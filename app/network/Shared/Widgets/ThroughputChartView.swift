@@ -3,7 +3,8 @@
 //  URnetwork
 //
 //  Compiled into the app and the widget extension: the app's Account >
-//  Widgets screen draws the dashboard chart with this very view.
+//  Widgets screen draws the dashboard chart with this very view, and the
+//  unpaid data provided line under the provider chart (UnpaidDataProvidedLine).
 //
 //  A static version of the app's TransferChart for one route: bytes (green,
 //  filled) and packets (pink, a line) sent above the axis and received
@@ -273,5 +274,30 @@ struct ThroughputChartView: View {
             path.addCurve(to: p2, control1: c1, control2: c2)
         }
         return path
+    }
+}
+
+/// The unpaid data provided line under the dashboard's provider chart: the
+/// words, and the network's unpaid data in the newest settled SN25 epoch as
+/// the provider screens format it, laid out as the balance's label row
+/// (BalanceBarView). The widget and the app's preview draw this very view.
+struct UnpaidDataProvidedLine: View {
+
+    let unpaid: WidgetUnpaidSnapshot
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Unpaid data provided")
+                .font(WidgetTheme.caption)
+                .foregroundStyle(WidgetTheme.textMuted)
+                .lineLimit(1)
+            Spacer()
+            Text(verbatim: formatBalanceBytes(Int(clamping: unpaid.unpaidByteCount)))
+                .font(WidgetTheme.label)
+                .foregroundStyle(WidgetTheme.text)
+                .lineLimit(1)
+                // the words give way before the figure
+                .layoutPriority(1)
+        }
     }
 }

@@ -75,6 +75,11 @@ struct DashboardView: View {
                 now: chartHorizon,
                 placeholder: entry.tunnel.providing ? nil : "Provider stats will appear when the provider is enabled."
             )
+            // under it the unpaid data provided line, while there is some;
+            // the charts give up its height
+            if let unpaid = entry.tunnel.unpaid {
+                UnpaidDataProvidedLine(unpaid: unpaid)
+            }
         }
     }
 

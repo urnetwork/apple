@@ -141,7 +141,8 @@ private struct WidgetPreviewCard<Content: View>: View {
 
 /// The dashboard widget at its large size, drawn as DashboardView draws it:
 /// location and provider count, the quick connect mark, the balance bar,
-/// the client and provider charts, and when the data was written.
+/// the client and provider charts with the unpaid data provided line, and
+/// when the data was written.
 private struct DashboardWidgetPreview: View {
 
     let data: WidgetPreviewData
@@ -244,6 +245,10 @@ private struct DashboardWidgetPreview: View {
                 placeholder: data.tunnel.providing ? nil : "Provider stats will appear when the provider is enabled."
             )
             .frame(height: 66)
+            // under it the unpaid data provided line, while there is some
+            if let unpaid = data.tunnel.unpaid {
+                UnpaidDataProvidedLine(unpaid: unpaid)
+            }
         }
     }
 

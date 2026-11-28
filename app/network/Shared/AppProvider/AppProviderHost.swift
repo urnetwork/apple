@@ -43,7 +43,7 @@ final class AppProviderHost {
     private let provider: SdkAppProvider
     private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
     private let pathQueue = DispatchQueue(label: "network.ur.app-provider.path")
-    private var path: NWPath?
+    private var path: Network.NWPath?
     private let chargingMonitor = ProvideChargingMonitor()
     private var observers: [NSObjectProtocol] = []
     // retained so their connections keep posting NEVPNStatusDidChange
@@ -326,7 +326,7 @@ final class AppProviderHost {
     /// PacketTunnelProvider.swift), so the provider pauses the same way in
     /// either process: never on a constrained path, on Wi-Fi or wired only
     /// when it is not expensive, and not before macOS 15.
-    nonisolated static func canProvideOnNetwork(_ path: NWPath) -> Bool {
+    nonisolated static func canProvideOnNetwork(_ path: Network.NWPath) -> Bool {
         guard #available(macOS 15, *) else {
             return false
         }

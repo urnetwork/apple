@@ -7,14 +7,16 @@
 //  the truth: the connected location, the connected providers with their
 //  coordinates and country colors, the per-minute throughput folded from the
 //  device's cumulative byte and packet counters, and, on a slow cadence, the transfer
-//  balance. Everything is written into the App Group container and WidgetKit
-//  is asked to re-render, within a budget.
+//  balance and, while a dashboard is placed, the unpaid data provided. Everything
+//  is written into the App Group container and WidgetKit is asked to re-render,
+//  within a budget.
 //
 //  All work happens on one serial queue; SDK listener callbacks hop onto it.
 //
 
 import Foundation
 import URnetworkExtensionSdk
+import WidgetKit
 import os
 
 final class WidgetSnapshotWriter {
@@ -68,8 +70,11 @@ final class WidgetSnapshotWriter {
     private var writeTimer: DispatchSourceTimer?
     private var balanceTimer: DispatchSourceTimer?
     private var balanceCallback: SubscriptionBalanceCallback?
+    private var providerStatusCallback: WidgetProviderStatusCallback?
 
     private var accumulator: WidgetThroughputAccumulator
+    /// The dashboard's unpaid data provided line, nil for none; owned by `queue`.
+    private var unpaid: WidgetUnpaidSnapshot?
     private var location: WidgetLocationSnapshot?
     private var providers: [WidgetProviderSnapshot] = []
     private var providing = false
@@ -99,10 +104,13 @@ final class WidgetSnapshotWriter {
         self.device = device
         self.logger = logger
         // resume the hour of history the previous tunnel session wrote, so a
-        // restart does not flatten the chart
+        // restart does not flatten the chart, and the unpaid data line, so
+        // it does not drop out until the next read
+        let resumed = WidgetSnapshotStore.loadTunnel()
         self.accumulator = WidgetThroughputAccumulator(
-            resuming: WidgetSnapshotStore.loadTunnel()?.throughput ?? .empty
+            resuming: resumed?.throughput ?? .empty
         )
+        self.unpaid = resumed?.unpaid
         self.dashboardReload = WidgetReloadThrottle(interval: Self.reloadBackstopInterval) {
             WidgetRefresh.reloadDashboard()
         }
@@ -271,6 +279,7 @@ final class WidgetSnapshotWriter {
             )
             balanceTimer.setEventHandler { [weak self] in
                 self?.refreshBalance()
+                self?.refreshUnpaid()
             }
             balanceTimer.resume()
             self.balanceTimer = balanceTimer
@@ -400,8 +409,9 @@ final class WidgetSnapshotWriter {
 
     /// Re-reads the mark and moves the write timer to the matching cadence.
     /// Becoming visible publishes right away and refreshes what the previews
-    /// show that the routine cadence leaves stale: the contracts and the
-    /// balance.
+    /// show that the routine cadence leaves stale: the contracts, the
+    /// balance and the unpaid data line, which the dashboard preview draws
+    /// whether or not a dashboard is placed.
     private func applyPreviewVisibility() {
         guard active else { return }
         let visible = WidgetPreviewVisibility.isVisible
@@ -416,6 +426,7 @@ final class WidgetSnapshotWriter {
             write()
             scheduleContractRefresh()
             refreshBalance()
+            refreshUnpaid()
         }
     }
 
@@ -461,7 +472,8 @@ final class WidgetSnapshotWriter {
             location: location,
             providers: providers,
             throughput: accumulator.snapshot,
-            contracts: contracts.peers(limit: Self.contractPeerLimit, stackLimit: Self.contractStackLimit)
+            contracts: contracts.peers(limit: Self.contractPeerLimit, stackLimit: Self.contractStackLimit),
+            unpaid: unpaid
         )
         var comparable = snapshot
         comparable.updatedAt = lastWritten?.updatedAt ?? snapshot.updatedAt
@@ -496,7 +508,55 @@ final class WidgetSnapshotWriter {
         api.subscriptionBalance(callback)
     }
 
+    // MARK: Unpaid data provided
+
+    /// Reads the provider status for the dashboard's unpaid data provided
+    /// line, which the SDK decides from the answer. Only while a dashboard,
+    /// the one widget with the line, is placed or the previews show: the
+    /// provider status is a heavier read than the balance. Where WidgetKit
+    /// cannot list the placed widgets it reads anyway.
+    private func refreshUnpaid() {
+        guard active else { return }
+        if previewVisible {
+            readUnpaid()
+            return
+        }
+        WidgetCenter.shared.getCurrentConfigurations { [weak self] result in
+            guard let self else { return }
+            if case .success(let infos) = result,
+               !infos.contains(where: { $0.kind == WidgetKinds.dashboard }) {
+                return
+            }
+            self.queue.async {
+                self.readUnpaid()
+            }
+        }
+    }
+
+    /// One read; a failed one keeps the last line.
+    private func readUnpaid() {
+        guard active, let api = device.getApi() else { return }
+        let callback = WidgetProviderStatusCallback { [weak self] result in
+            guard let self, let result else { return }
+            let unpaid = Self.unpaidSnapshot(SdkWidgetUnpaidDataProvidedForProviderStatus(result))
+            self.queue.async {
+                guard self.active, unpaid != self.unpaid else { return }
+                self.unpaid = unpaid
+                self.write()
+                // the line is the dashboard's alone
+                self.dashboardReload.request()
+            }
+        }
+        providerStatusCallback = callback
+        api.getProviderStatus(callback)
+    }
+
     // MARK: Mapping
+
+    static func unpaidSnapshot(_ unpaid: SdkWidgetUnpaidDataProvided?) -> WidgetUnpaidSnapshot? {
+        guard let unpaid else { return nil }
+        return WidgetUnpaidSnapshot(epoch: unpaid.epoch, unpaidByteCount: unpaid.unpaidByteCount)
+    }
 
     static func locationSnapshot(_ location: SdkConnectLocation?) -> WidgetLocationSnapshot? {
         guard let location else { return nil }
@@ -746,4 +806,10 @@ private final class SubscriptionBalanceCallback: NSObject, SdkSubscriptionBalanc
     private let c: (SdkSubscriptionBalanceResult?) -> Void
     init(c: @escaping (SdkSubscriptionBalanceResult?) -> Void) { self.c = c }
     func result(_ result: SdkSubscriptionBalanceResult?, err: Error?) { c(err == nil ? result : nil) }
+}
+
+private final class WidgetProviderStatusCallback: NSObject, SdkGetProviderStatusCallbackProtocol {
+    private let c: (SdkGetProviderStatusResult?) -> Void
+    init(c: @escaping (SdkGetProviderStatusResult?) -> Void) { self.c = c }
+    func result(_ result: SdkGetProviderStatusResult?, err: Error?) { c(err == nil ? result : nil) }
 }

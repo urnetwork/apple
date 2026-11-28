@@ -13,6 +13,8 @@
 //      cumulative packet counters it folds into one-minute throughput buckets
 //    - the app owns the account: the transfer balance, which is an API call
 //      the extension also makes on a slow cadence while the tunnel is up
+//    - the extension also reads the dashboard's unpaid data provided line on
+//      that cadence, while a dashboard is placed, into the tunnel snapshot
 //
 //  Reads and writes are whole-file and atomic; the newest `updatedAt` wins.
 //  Compiled into the app, the packet tunnel extension and the widget
@@ -201,6 +203,18 @@ struct WidgetTodaySnapshot: Codable, Equatable {
     }
 }
 
+/// The dashboard's unpaid data provided line: the network's data in the
+/// newest settled SN25 epoch that SN25 did not pay, because a device had no
+/// payout wallet. The SDK decides it from the provider status
+/// (SdkWidgetUnpaidDataProvidedForProviderStatus), so there is a line only
+/// while there is unpaid data. Data, never an amount. Android's
+/// WidgetUnpaidSnapshot, term for term.
+struct WidgetUnpaidSnapshot: Codable, Equatable {
+    /// The settled epoch the figure is for.
+    var epoch: Int64
+    var unpaidByteCount: Int64
+}
+
 struct WidgetTunnelSnapshot: Codable, Equatable {
     var version: Int = 1
     var updatedAt: Date
@@ -221,6 +235,10 @@ struct WidgetTunnelSnapshot: Codable, Equatable {
     /// (active peers, then most recently active, then most bytes). Optional
     /// so snapshots written before this field existed still decode.
     var contracts: [WidgetContractPeerSnapshot]? = nil
+    /// The unpaid data provided line, nil for none (and in snapshots written
+    /// before it existed). Account data, like the balance: it shows whatever
+    /// the tunnel does.
+    var unpaid: WidgetUnpaidSnapshot? = nil
 
     var contractPeers: [WidgetContractPeerSnapshot] { contracts ?? [] }
 

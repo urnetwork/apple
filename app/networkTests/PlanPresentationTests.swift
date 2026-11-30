@@ -160,4 +160,39 @@ struct PlanPresentationTests {
         #expect(presentation.yearlyLines == ["then $39.99/year"])
         #expect(presentation.termsLine(for: .yearly) == "$29.99 for your first year, then $39.99/year. Cancel anytime.")
     }
+
+    // The offer's button was decided before the trial: a user StoreKit says
+    // may not get the trial (or before StoreKit answers) was promised one.
+    @Test func theOfferButtonPromisesNoTrialWithoutEligibility() {
+        let offer = PlanOffer(percentOff: 25, monthsFree: 3, expiresAt: Date(), appleOfferCode: "ABC")
+        let ineligible = PlanPresentation.resolve(
+            tier: .standard,
+            offer: offer,
+            storeMonthly: nil,
+            storeYearly: nil,
+            trialDays: planFreeTrialDays(introOffer: Self.twoWeekTrial, isEligible: false),
+            equivalent: nil
+        )
+        #expect(ineligible.ctaTitle(for: .yearly) == "Subscribe")
+        #expect(!ineligible.ctaTitle(for: .yearly).localizedCaseInsensitiveContains("trial"))
+        let unknown = PlanPresentation.resolve(
+            tier: .standard,
+            offer: offer,
+            storeMonthly: nil,
+            storeYearly: nil,
+            trialDays: planFreeTrialDays(introOffer: Self.twoWeekTrial, isEligible: nil),
+            equivalent: nil
+        )
+        #expect(unknown.ctaTitle(for: .yearly) == "Subscribe")
+        // eligible: the trial with the offer, as before
+        let eligible = PlanPresentation.resolve(
+            tier: .standard,
+            offer: offer,
+            storeMonthly: nil,
+            storeYearly: nil,
+            trialDays: planFreeTrialDays(introOffer: Self.twoWeekTrial, isEligible: true),
+            equivalent: nil
+        )
+        #expect(eligible.ctaTitle(for: .yearly).hasPrefix("Start free trial"))
+    }
 }

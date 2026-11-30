@@ -58,7 +58,8 @@ extension PlanPresentation {
         }
         return resolve(
             tier: tier,
-            offer: offer,
+            // the App Store's offer code needs the trial eligibility (WelcomeOfferSurface.shownOffer)
+            offer: WelcomeOfferSurface.shownOffer(offer, distribution: .current, yearlyTrialPromised: yearlyTrialDays != nil),
             storeMonthly: monthlyPrice,
             storeYearly: yearlyPrice,
             trialDays: yearlyTrialDays,

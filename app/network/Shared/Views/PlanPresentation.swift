@@ -234,12 +234,15 @@ struct PlanPresentation: Equatable {
         case .monthly:
             return String(localized: "Subscribe")
         case .yearly:
+            // no trial may be promised (not eligible, or StoreKit has not said):
+            // the plain button, with or without the offer. The offer used to be
+            // checked first, so a user who already had a trial was promised one
+            guard trialDays != nil else {
+                return String(localized: "Subscribe")
+            }
             if let offer {
                 // an interpolated count selects the catalog's plural form ("1 month", "3 months")
                 return String(localized: "Start free trial with \(offer.monthsFree) months free")
-            }
-            guard trialDays != nil else {
-                return String(localized: "Subscribe")
             }
             return String(localized: "Start free trial")
         }

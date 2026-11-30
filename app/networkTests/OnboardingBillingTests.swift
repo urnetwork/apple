@@ -45,6 +45,27 @@ struct OnboardingBillingTests {
         #expect(WelcomeOfferSurface.redeemable(Self.offer, distribution: .direct))
     }
 
+    // MARK: the offer and the trial eligibility
+
+    @Test func theAppStoreShowsTheOfferOnlyToAUserWhoMayGetTheTrial() {
+        // the offer code is for new subscribers and stacks on the trial
+        #expect(WelcomeOfferSurface.shownOffer(Self.offer, distribution: .appStore, yearlyTrialPromised: true) == Self.offer)
+        // a user who already had a trial (or before StoreKit answers): the
+        // code would fail in Apple's sheet, so the plain price instead
+        #expect(WelcomeOfferSurface.shownOffer(Self.offer, distribution: .appStore, yearlyTrialPromised: false) == nil)
+        #expect(WelcomeOfferSurface.shownOffer(nil, distribution: .appStore, yearlyTrialPromised: true) == nil)
+    }
+
+    @Test func anAppStoreUserWithoutTheTrialBuysThePlainYearlyPlan() {
+        let shown = WelcomeOfferSurface.shownOffer(Self.offer, distribution: .appStore, yearlyTrialPromised: false)
+        #expect(OnboardingPurchase.forSelection(.yearly, offer: shown) == .purchase(.yearly))
+    }
+
+    @Test func theDirectDownloadOfferDoesNotDependOnStoreKit() {
+        // the Stripe prices say whether the coupon is redeemable; there is no StoreKit trial
+        #expect(WelcomeOfferSurface.shownOffer(Self.offer, distribution: .direct, yearlyTrialPromised: false) == Self.offer)
+    }
+
     // MARK: the onboarding offer page
 
     @Test func theAppStoreOfferPageFollowsTheHoldoutOnly() {

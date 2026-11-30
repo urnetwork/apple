@@ -18,6 +18,17 @@ struct StripePaymentSheetResponse: Equatable {
     /// The subscription the sheet pays (sub_...), which reports the payment.
     var subscriptionId: String = ""
     var errorMessage: String? = nil
+    /// Which secret the pay page confirms (SdkStripeIntentTypeSetup or
+    /// SdkStripeIntentTypePayment); "" from an older server.
+    var intentType: String = ""
+    /// The plan the server prepared; "" from an older server.
+    var plan: String = ""
+    /// The first charge in USD (the welcome offer applied when it is) and the
+    /// regular price of a period: what the pay page says above its form.
+    var amountFirstPeriodUsd: Double = 0
+    var regularPeriodUsd: Double = 0
+    /// The trial's end, when the card is first charged (RFC 3339); "" without a trial.
+    var trialEndAt: String = ""
 }
 
 struct StripeCheckoutSessionResponse: Equatable {
@@ -152,7 +163,12 @@ final class SdkStripeBillingClient: StripeBillingClient {
             paymentIntentClientSecret: result.paymentIntentClientSecret,
             publishableKey: result.publishableKey,
             trialDays: result.trialDays,
-            subscriptionId: result.subscriptionId
+            subscriptionId: result.subscriptionId,
+            intentType: result.intentType,
+            plan: result.plan,
+            amountFirstPeriodUsd: result.amountFirstPeriodUsd,
+            regularPeriodUsd: result.regularPeriodUsd,
+            trialEndAt: result.trialEndAt
         )
     }
 

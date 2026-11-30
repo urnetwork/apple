@@ -401,6 +401,18 @@ struct MainNavigationSplitView: View {
             )
             referralLinkViewModel.clearCelebration()
         }
+        // the welcome-back sheet and the Connect On Demand offer
+        // (Reengagement), never over the introduction or the welcome offer
+        .reengagementPrompts(
+            suppressed: displayIntroduction || presentOnboardingOffer,
+            connect: {
+                selectConnectTab()
+                connectViewModel.connect()
+            },
+            openFeedback: {
+                selectedTab = .support
+            }
+        )
     }
 
     /// The connect screen's upgrade sheet, from another section: the connect

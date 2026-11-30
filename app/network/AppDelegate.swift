@@ -39,9 +39,10 @@ final class BittensorKeyReminderTaps: ObservableObject {
 }
 
 /// The app's local notifications: the payout key's reminder opens the Key
-/// screen when tapped, and the trial reminder the Account screen. Only the
-/// trial reminder shows while the app is in front, since it fires once at its
-/// time (TrialReminderNotice); the others don't, as before there was a
+/// screen when tapped, the trial reminder the Account screen, and a
+/// re-engagement reminder that opens the app is recorded (Reengagement). Only
+/// the trial reminder shows while the app is in front, since it fires once at
+/// its time (TrialReminderNotice); the others don't, as before there was a
 /// delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
@@ -59,6 +60,13 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
         } else if TrialReminderNotice.isReminder(response.notification) {
             Task { @MainActor in
                 TrialReminderTaps.shared.tapped()
+            }
+        }
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           let opened = LocalNotificationScheduler.Opened(userInfo: response.notification.request.content.userInfo),
+           opened.kind == SdkLocalNotificationKindReengageReminder {
+            Task { @MainActor in
+                Reengagement.shared.reminderOpened(day: opened.day, highlight: opened.highlight)
             }
         }
         completionHandler()

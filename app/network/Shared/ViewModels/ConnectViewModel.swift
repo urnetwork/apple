@@ -2120,6 +2120,14 @@ enum StartConnectBalanceFetch {
             resume.set(continuation)
             // the callback is held by the closure until it reports
             let callback = StartConnectBalanceCallback { result in
+                // a plan response too: the re-engagement rules read it
+                if let result {
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            Reengagement.shared.setPlan(result)
+                        }
+                    }
+                }
                 resume.resume(result.map { result in
                     WidgetBalanceSnapshot(
                         updatedAt: Date(),

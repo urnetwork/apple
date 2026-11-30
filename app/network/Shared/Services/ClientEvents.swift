@@ -114,6 +114,12 @@ final class ClientEvents: ObservableObject {
         queue?.flush()
     }
 
+    /// The session's queue, for an sdk object that queues its own events
+    /// (Reengagement); nil without a session.
+    var eventQueue: SdkClientEventQueue? {
+        queue
+    }
+
     func add(_ event: SdkClientEvent?) {
         guard let event else { return }
         queue?.add(event)

@@ -335,6 +335,8 @@ class SubscriptionBalanceViewModel: ObservableObject {
         }
         applyCryptoPayments(result)
         applySubscriptionState(result)
+        // the reminder test's arm and the dated "what changed" items
+        Reengagement.shared.setPlan(result)
     }
 
     /// Feeds a balance result to the sdk's subscription state and shows what

@@ -343,6 +343,18 @@ struct MainTabView: View {
             )
             referralLinkViewModel.clearCelebration()
         }
+        // the welcome-back sheet and the Connect On Demand offer
+        // (Reengagement), never over the introduction or the welcome offer
+        .reengagementPrompts(
+            suppressed: displayIntroduction || presentOnboardingOffer,
+            connect: {
+                selectedTab = 0
+                connectViewModel.connect()
+            },
+            openFeedback: {
+                selectedTab = 3
+            }
+        )
 
     }
 

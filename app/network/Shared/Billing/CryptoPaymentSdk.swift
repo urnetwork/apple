@@ -471,7 +471,7 @@ extension CryptoInvoiceStore {
             if invoiceAttempt == nil {
                 start()
             }
-            end { $0.fail(errorClass, "") }
+            end { $0.fail(errorClass, storeId: "") }
         }
     }
 }

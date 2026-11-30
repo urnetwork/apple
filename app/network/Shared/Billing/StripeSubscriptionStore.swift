@@ -516,7 +516,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         if attemptEndsOnReport == purchaseId {
             attemptEndsOnReport = nil
         }
-        ClientEvents.shared.endPurchase(paymentAttempt) { $0.fail(refusal.code.isEmpty ? "refused" : refusal.code, purchaseId.storeId) }
+        ClientEvents.shared.endPurchase(paymentAttempt) { $0.fail(refusal.code.isEmpty ? "refused" : refusal.code, storeId: purchaseId.storeId) }
         guard let confirmed = confirmedPurchase, confirmed.id == purchaseId else {
             // an earlier payment's: a later one went to the poll since
             return
@@ -544,7 +544,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// not an error to show: the add-sign-in sheet opens instead
     /// (guestSignInRequiredSequence).
     private func refuseForGuest() {
-        ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(SdkPurchaseErrorCodeGuestSignInRequired, "") }
+        ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(SdkPurchaseErrorCodeGuestSignInRequired, storeId: "") }
         attempt += 1
         checkout = nil
         isPurchasing = false
@@ -557,7 +557,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     }
 
     private func fail(message: String?, errorClass: String) {
-        ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(errorClass, self.purchaseId?.storeId ?? "") }
+        ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(errorClass, storeId: self.purchaseId?.storeId ?? "") }
         attempt += 1
         checkout = nil
         isPurchasing = false

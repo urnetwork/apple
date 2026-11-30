@@ -6,8 +6,9 @@
 //  more days without a connection: what changed since then, one-tap Connect,
 //  and the five one-tap "why did you stop" answers, which are optional. When
 //  it shows and what it lists are the sdk's (ReengageInApp); this file holds
-//  the words, and the main screen's presentation of the sheet and of the
-//  Connect On Demand offer (ReengagementPrompts).
+//  the words, and the main screen's presentation of the sheet, of the
+//  Connect On Demand offer and of the product-updates prompt
+//  (ReengagementPrompts).
 //
 
 import SwiftUI
@@ -169,11 +170,13 @@ struct WelcomeBackSheet: View {
 
 /**
  * The main screen's re-engagement prompts (Reengagement): the welcome-back
- * sheet, and the Connect On Demand offer after a connection. Each waits for
- * the main screen to be in front with nothing else up (the introduction is
- * never covered), then shows once. The main screen coming to the front is
- * the start or foreground the sdk asks about. A modifier, so the iOS tab
- * view and the macOS split view share one presentation.
+ * sheet, the Connect On Demand offer after a connection, and the one-time
+ * product-updates prompt, which only points to the Settings row and collects
+ * nothing. Each waits for the main screen to be in front with nothing else
+ * up (the introduction is never covered), then shows once, one at a time.
+ * The main screen coming to the front is the start or foreground the sdk
+ * asks about. A modifier, so the iOS tab view and the macOS split view share
+ * one presentation.
  */
 struct ReengagementPrompts: ViewModifier {
 
@@ -184,6 +187,8 @@ struct ReengagementPrompts: ViewModifier {
     let connect: () -> Void
     // the feedback screen
     let openFeedback: () -> Void
+    // Account › Settings at the product-updates row
+    let openProductUpdatesSettings: () -> Void
 
     @ObservedObject private var reengagement = Reengagement.shared
     @EnvironmentObject var themeManager: ThemeManager
@@ -193,6 +198,7 @@ struct ReengagementPrompts: ViewModifier {
     // how the sheet is closing, read as it closes
     @State private var welcomeBackExit = WelcomeBackExit.dismissed
     @State private var autoConnectOfferPresented = false
+    @State private var productUpdatesPromptPresented = false
 
     private enum WelcomeBackExit {
         // Not now, the close button, or a swipe
@@ -238,6 +244,19 @@ struct ReengagementPrompts: ViewModifier {
             } message: {
                 Text("Turn on Connect On Demand, and URnetwork reconnects on its own after a restart or a network change, until you disconnect.")
             }
+            // a dialog closes only through its buttons: Escape on macOS is
+            // the cancel button
+            .alert("Get product news by email?", isPresented: $productUpdatesPromptPresented) {
+                Button("Open Settings") {
+                    reengagement.productUpdatesPromptClosed(openSettings: true)
+                    openProductUpdatesSettings()
+                }
+                Button("Not now", role: .cancel) {
+                    reengagement.productUpdatesPromptClosed(openSettings: false)
+                }
+            } message: {
+                Text("Your account has no email address. Add one in Settings to get product news and tips. Nothing turns on unless you choose it.")
+            }
             .onAppear {
                 reengagement.setMainScreenPresented(presentationActive)
                 present()
@@ -263,11 +282,21 @@ struct ReengagementPrompts: ViewModifier {
                     present()
                 }
             }
+            .onChange(of: reengagement.pendingProductUpdatesPrompt) { _ in
+                present()
+            }
+            .onChange(of: productUpdatesPromptPresented) { presented in
+                if !presented {
+                    present()
+                }
+            }
     }
 
-    /// Shows what waits, one at a time: the sheet first, then the offer.
+    /// Shows what waits, one at a time: the sheet first, then the offer,
+    /// then the product-updates prompt.
     private func present() {
-        guard presentationActive, !suppressed, welcomeBack == nil, !autoConnectOfferPresented else {
+        guard presentationActive, !suppressed, welcomeBack == nil, !autoConnectOfferPresented,
+              !productUpdatesPromptPresented else {
             return
         }
         if let next = reengagement.takeWelcomeBack() {
@@ -275,6 +304,8 @@ struct ReengagementPrompts: ViewModifier {
             welcomeBack = next
         } else if reengagement.takeAutoConnectOffer() {
             autoConnectOfferPresented = true
+        } else if reengagement.takeProductUpdatesPrompt() {
+            productUpdatesPromptPresented = true
         }
     }
 
@@ -306,8 +337,14 @@ extension View {
     func reengagementPrompts(
         suppressed: Bool,
         connect: @escaping () -> Void,
-        openFeedback: @escaping () -> Void
+        openFeedback: @escaping () -> Void,
+        openProductUpdatesSettings: @escaping () -> Void
     ) -> some View {
-        modifier(ReengagementPrompts(suppressed: suppressed, connect: connect, openFeedback: openFeedback))
+        modifier(ReengagementPrompts(
+            suppressed: suppressed,
+            connect: connect,
+            openFeedback: openFeedback,
+            openProductUpdatesSettings: openProductUpdatesSettings
+        ))
     }
 }

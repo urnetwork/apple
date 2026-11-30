@@ -4,12 +4,14 @@
 //
 //  In-app re-engagement (the sdk's ReengageInApp): a local reminder after 14
 //  and 30 days without a connection, the welcome-back sheet on the first
-//  start after 30 quiet days, and the one-time offer of Connect On Demand
-//  after a successful connection. Every rule is the sdk's. The app tells it
-//  the moments it asks for (a connection, its end, a start or return to the
-//  front, the Settings switch, every plan response) and carries out what it
-//  answers: the pending reminders (LocalNotificationScheduler) and the
-//  prompts (ReengagementPrompts), in the app's words.
+//  start after 30 quiet days, the one-time offer of Connect On Demand after a
+//  successful connection, and the one-time product-updates prompt after the
+//  first good week for a network with no email to send product updates to.
+//  Every rule is the sdk's. The app tells it the moments it asks for (a
+//  connection, its end, a start or return to the front, the Settings switch,
+//  every plan response) and carries out what it answers: the pending
+//  reminders (LocalNotificationScheduler) and the prompts
+//  (ReengagementPrompts), in the app's words.
 //
 //  One sdk object per signed-in network space, bound beside the session's
 //  ClientEventQueue (ClientEvents), which takes its events. Its state is a
@@ -57,6 +59,9 @@ final class Reengagement: ObservableObject {
     @Published private(set) var pendingWelcomeBack: WelcomeBack?
     /// The auto-connect offer, until the main screen takes it (takeAutoConnectOffer).
     @Published private(set) var pendingAutoConnectOffer = false
+    /// The product-updates prompt, until the main screen takes it
+    /// (takeProductUpdatesPrompt).
+    @Published private(set) var pendingProductUpdatesPrompt = false
 
     private var reengage: SdkReengageInApp?
     private weak var boundNetworkSpace: SdkNetworkSpace?
@@ -80,6 +85,11 @@ final class Reengagement: ObservableObject {
     // reminder taps that came before a session was bound: a cold launch from
     // the notification
     private var pendingReminderOpens: [(day: Int, highlight: String)] = []
+    // the welcome-back sheet is up: the product-updates prompt is not asked
+    // over it
+    private var welcomeBackShowing = false
+    // the preferences read the product-updates prompt waits for is on its way
+    private var productUpdatesPromptReading = false
 
     /**
      * Once, at launch: the connection the sdk hears about, and the device
@@ -126,6 +136,7 @@ final class Reengagement: ObservableObject {
         boundEventQueue = eventQueue
         pendingWelcomeBack = nil
         pendingAutoConnectOffer = false
+        pendingProductUpdatesPrompt = false
         handledConnected = nil
 
         reengage.setDeviceRegion(Locale.current.region?.identifier ?? "")
@@ -155,6 +166,7 @@ final class Reengagement: ObservableObject {
         startPending = false
         pendingWelcomeBack = nil
         pendingAutoConnectOffer = false
+        pendingProductUpdatesPrompt = false
         remindersEnabled = true
     }
 
@@ -231,12 +243,14 @@ final class Reengagement: ObservableObject {
     }
 
     func welcomeBackShown() {
+        welcomeBackShowing = true
         reengage?.welcomeBackShown()
     }
 
     /// The sheet closed, with its Connect tap or without a connection. The
     /// caller connects after a Connect tap.
     func welcomeBackClosed(connect: Bool) {
+        welcomeBackShowing = false
         if connect {
             reengage?.welcomeBackConnect()
         } else {
@@ -272,6 +286,64 @@ final class Reengagement: ObservableObject {
 
     func autoConnectOfferDismissed() {
         reengage?.autoConnectOfferDismissed(SdkReengageAutoConnectOnDemand)
+    }
+
+    // MARK: the product-updates prompt
+
+    /// The waiting prompt, taken once by the main screen as it shows it: the
+    /// sdk records it shown, and it never shows again.
+    func takeProductUpdatesPrompt() -> Bool {
+        guard pendingProductUpdatesPrompt, let reengage else {
+            return false
+        }
+        pendingProductUpdatesPrompt = false
+        reengage.productUpdatesPromptShown()
+        return true
+    }
+
+    /// The prompt closed, with its Open Settings tap or without it. The
+    /// caller opens Settings at the product-updates row after the tap.
+    func productUpdatesPromptClosed(openSettings: Bool) {
+        if openSettings {
+            reengage?.productUpdatesPromptOpened()
+        } else {
+            reengage?.productUpdatesPromptDismissed()
+        }
+    }
+
+    /**
+     * A start or return to the front that shows no welcome-back sheet asks
+     * for the product-updates prompt. The sdk says from this device alone
+     * whether it may be due, and only then are the preferences read, through
+     * Settings' read: the prompt is for a network with no email login and no
+     * address on file (ProductUpdatesView.PromptEligible), and the sdk
+     * settles it for good when the network is not. A failed read does
+     * nothing, and a later start asks again.
+     */
+    private func askProductUpdatesPrompt(_ reengage: SdkReengageInApp) {
+        guard !welcomeBackShowing, !pendingProductUpdatesPrompt, !productUpdatesPromptReading,
+              reengage.productUpdatesPromptDue(),
+              let api = boundNetworkSpace?.getApi() else {
+            return
+        }
+        productUpdatesPromptReading = true
+        Task { @MainActor [weak self] in
+            let preferences = try? await AccountPreferencesViewModel.fetchPreferences(api: api)
+            guard let self else {
+                return
+            }
+            self.productUpdatesPromptReading = false
+            // the session ended, the main screen left or the welcome-back
+            // sheet came meanwhile: a later start asks again
+            guard let preferences, let view = SdkNewProductUpdatesView(preferences),
+                  self.reengage === reengage, self.mainScreenPresented,
+                  self.pendingWelcomeBack == nil, !self.welcomeBackShowing else {
+                return
+            }
+            if reengage.shouldShowProductUpdatesPrompt(view.promptEligible) {
+                self.pendingProductUpdatesPrompt = true
+            }
+        }
     }
 
     // MARK: the connection
@@ -323,7 +395,7 @@ final class Reengagement: ObservableObject {
     /// A start or return to the front with the connection known: the
     /// reminders from now (a connection recorded first, and so is the end of
     /// one last seen up), then, with the main screen in front, the
-    /// welcome-back sheet.
+    /// welcome-back sheet, or else the product-updates prompt.
     private func runStart(connected: Bool) {
         let record = connected || handledConnected == true
         startPending = false
@@ -338,11 +410,16 @@ final class Reengagement: ObservableObject {
                 ? reengage.recordConnected(notificationsPermitted, utcOffsetSeconds: utcOffsetSeconds)
                 : reengage.getReminderPlan(notificationsPermitted, utcOffsetSeconds: utcOffsetSeconds)
             LocalNotificationScheduler.apply(plan, content: ReengageReminderNotice.content)
-            guard let self, self.mainScreenPresented, self.pendingWelcomeBack == nil,
-                  let welcomeBack = reengage.getWelcomeBack() else {
+            guard let self, self.mainScreenPresented, self.pendingWelcomeBack == nil else {
                 return
             }
-            self.pendingWelcomeBack = WelcomeBack(welcomeBack)
+            if let welcomeBack = reengage.getWelcomeBack() {
+                self.pendingWelcomeBack = WelcomeBack(welcomeBack)
+            } else {
+                // the welcome-back sheet goes first: a start that shows it
+                // does not ask for the prompt
+                self.askProductUpdatesPrompt(reengage)
+            }
         }
     }
 

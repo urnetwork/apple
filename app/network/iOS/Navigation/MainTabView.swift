@@ -337,8 +337,9 @@ struct MainTabView: View {
             )
             referralLinkViewModel.clearCelebration()
         }
-        // the welcome-back sheet and the Connect On Demand offer
-        // (Reengagement), never over the introduction or the welcome offer
+        // the welcome-back sheet, the Connect On Demand offer and the
+        // product-updates prompt (Reengagement), never over the introduction
+        // or the welcome offer
         .reengagementPrompts(
             suppressed: displayIntroduction || presentOnboardingOffer,
             connect: {
@@ -347,6 +348,10 @@ struct MainTabView: View {
             },
             openFeedback: {
                 selectedTab = 3
+            },
+            openProductUpdatesSettings: {
+                selectedTab = 1
+                deepLinkRouter.openProductUpdatesSettings()
             }
         )
 

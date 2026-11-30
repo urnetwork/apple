@@ -51,6 +51,28 @@ enum WelcomeOfferSurface {
         }
     }
 
+    /**
+     * The welcome offer this user may be shown, or nil for the plain plan. On
+     * the App Store the offer code is for new subscribers only and stacks on
+     * the yearly plan's introductory free trial, so it is shown only while
+     * StoreKit says this user may get that trial (`yearlyTrialPromised`, which
+     * AppStoreSubscriptionManager.yearlyTrialDays reads from
+     * isEligibleForIntroOffer). A user who already had a trial was shown the
+     * first-year price and a trial, and the code then failed in Apple's sheet;
+     * before StoreKit answers nothing is promised either. Such a user sees the
+     * plain price, and a tap buys the plain plan (OnboardingPurchase.forSelection
+     * reads the shown offer). The direct-download build's coupon has no such
+     * rule: the Stripe prices say whether it is redeemable.
+     */
+    static func shownOffer(_ offer: PlanOffer?, distribution: BillingDistribution, yearlyTrialPromised: Bool) -> PlanOffer? {
+        switch distribution {
+        case .appStore:
+            return yearlyTrialPromised ? offer : nil
+        case .direct:
+            return offer
+        }
+    }
+
     /// Whether the onboarding flow has the offer page. On the App Store build
     /// that is everyone outside the in-app holdout: the page restates the
     /// offer issued on page 1 and falls back to the plain yearly trial, without

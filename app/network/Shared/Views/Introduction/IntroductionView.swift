@@ -544,8 +544,12 @@ struct IntroductionView: View {
             // page 1 shows the welcome offer: issue it for everyone outside the holdout
             Task { await subscriptionBalanceViewModel.issueOnboardingOffer(surface: SdkOfferSurfaceIntroStep) }
         }
-        .onChange(of: subscriptionBalanceViewModel.onboardingOffer) { offer in
-            reportIntroOfferShownIfNeeded(offer)
+        .onChange(of: subscriptionBalanceViewModel.onboardingOffer) { _ in
+            reportIntroOfferShownIfNeeded()
+        }
+        .onChange(of: subscriptionManager.yearlyTrialDays) { _ in
+            // the App Store shows the offer once StoreKit says the trial applies
+            reportIntroOfferShownIfNeeded()
         }
         .onChange(of: subscriptionBalanceViewModel.offerScreenEnabled) { _ in
             // the balance can land after page 1 appeared
@@ -603,9 +607,11 @@ struct IntroductionView: View {
         
     }
 
-    /// The offer on page 1 counts as shown once, when it is on screen there.
-    private func reportIntroOfferShownIfNeeded(_ offer: PlanOffer?) {
-        guard let offer, !introOfferShownReported, routeState.path.isEmpty else { return }
+    /// The offer on page 1 counts as shown once, when it is on screen there:
+    /// the presentation's offer, which on the App Store needs the trial
+    /// eligibility (WelcomeOfferSurface.shownOffer), not merely an issued one.
+    private func reportIntroOfferShownIfNeeded() {
+        guard let offer = presentation.offer, !introOfferShownReported, routeState.path.isEmpty else { return }
         introOfferShownReported = true
         let price = presentation.firstYearPrice ?? presentation.yearly
         ClientEvents.shared.offerScreenShown(

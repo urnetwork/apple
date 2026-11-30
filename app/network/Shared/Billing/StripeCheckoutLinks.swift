@@ -11,7 +11,10 @@
 //  The pay page (mmm/ur.io /app/pay-sheet) mounts Stripe's Payment Element
 //  for the payment sheet's client secret, confirms the intent, and hands
 //  control back by navigating to the return url (success) or posting
-//  {type: "ur-pay", status} to the `urpay` script message handler.
+//  {type: "ur-pay", status} to the `urpay` script message handler. Above the
+//  form it says what the card is charged and, for the trial, on which date,
+//  from what its url carries; the url is the SDK's (SdkBuildPaySheetUrl,
+//  which windows and linux open too), built from the payment sheet's answer.
 //
 //  The bridge page (mmm/ur.io /checkout) mounts Stripe's Embedded Checkout
 //  for the session's client_secret — the card form stays in Stripe's iframe,
@@ -119,18 +122,36 @@ enum StripeCheckoutLinks {
 
     // MARK: URLs
 
-    /// The inline pay sheet: `https://ur.io/app/pay-sheet?cs=&pk=&plan=&return=urnetwork://pay/done`.
-    static func paySheetURL(clientSecret: String, publishableKey: String, plan: String) -> URL? {
-        guard !clientSecret.isEmpty, !publishableKey.isEmpty else {
+    /// The inline pay sheet for the server's answer, built by the SDK
+    /// (SdkBuildPaySheetUrl): `https://ur.io/app/pay-sheet?cs=&pk=&plan=` with
+    /// the first charge (`amount`), the regular price (`regular`), a trial's
+    /// first charge date (`trial_end`), `return=urnetwork://pay/done` and the
+    /// app's language (`lang`), so the page says above the form what the card
+    /// is charged and when. Each is left out when the answer does not name
+    /// it, and `lang` when `language` is "". nil when the answer has no
+    /// secret or no publishable key.
+    static func paySheetURL(sheet: StripePaymentSheetResponse, plan: String, language: String) -> URL? {
+        let result = SdkStripePaymentSheetResult()
+        result.setupIntentClientSecret = sheet.setupIntentClientSecret
+        result.paymentIntentClientSecret = sheet.paymentIntentClientSecret
+        result.intentType = sheet.intentType
+        result.publishableKey = sheet.publishableKey
+        result.plan = sheet.plan
+        result.amountFirstPeriodUsd = sheet.amountFirstPeriodUsd
+        result.regularPeriodUsd = sheet.regularPeriodUsd
+        result.trialDays = sheet.trialDays
+        result.trialEndAt = sheet.trialEndAt
+        let url = SdkBuildPaySheetUrl(result, plan, language)
+        guard !url.isEmpty else {
             return nil
         }
-        let query = [
-            ("cs", clientSecret),
-            ("pk", publishableKey),
-            ("plan", plan),
-            ("return", payReturn),
-        ]
-        return URL(string: paySheetPage + "?" + encodeQuery(query))
+        return URL(string: url)
+    }
+
+    /// The language the app's strings are in ("de", "pt-BR"), for the pay
+    /// page to match; "" when the bundle names none.
+    static func appLanguage() -> String {
+        Bundle.main.preferredLocalizations.first ?? ""
     }
 
     /// The embedded checkout bridge for a redirect_on_completion "never" session:
@@ -173,17 +194,6 @@ enum StripeCheckoutLinks {
         plan == .monthly ? SdkPlanMonthly : SdkPlanYearly
     }
 
-    /// The intent the pay sheet confirms: the SetupIntent for the yearly plan
-    /// (the trial defers the charge), the PaymentIntent for monthly.
-    static func intentClientSecret(setup: String, payment: String) -> String? {
-        if !setup.isEmpty {
-            return setup
-        }
-        if !payment.isEmpty {
-            return payment
-        }
-        return nil
-    }
 
     // MARK: returns
 

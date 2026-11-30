@@ -9,8 +9,11 @@
 //  order, and falls through only while nothing has rendered yet (so no
 //  payment can be lost by switching):
 //    1. the inline pay sheet: POST /subscription/stripe/payment-sheet, then
-//       ur.io/app/pay-sheet in the web view, which posts {type:"ur-pay",status}
-//       to the `urpay` handler and/or navigates to urnetwork://pay/done;
+//       ur.io/app/pay-sheet in the web view, at the SDK's url for the answer
+//       (StripeCheckoutLinks.paySheetURL), so the page says above the form
+//       what the card is charged and, for the trial, on which date; it posts
+//       {type:"ur-pay",status} to the `urpay` handler and/or navigates to
+//       urnetwork://pay/done;
 //    2. an embedded checkout session (ui_mode embedded, redirect_on_completion
 //       never) on ur.io/checkout, which navigates to
 //       urnetwork://checkout?status=complete|errorCode= (complete from
@@ -138,9 +141,14 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     private var refusedPurchaseIds: Set<StripePurchaseId> = []
     private var refusalSequence: Int = 0
 
-    init(client: StripeBillingClient, openExternal: ((URL) -> Bool)? = nil) {
+    /// The language the pay page is asked to speak (StripeCheckoutLinks.appLanguage
+    /// unless one is given; "" leaves it to the page).
+    private let paySheetLanguage: String
+
+    init(client: StripeBillingClient, openExternal: ((URL) -> Bool)? = nil, paySheetLanguage: String? = nil) {
         self.client = client
         self.openExternal = openExternal ?? Self.openInDefaultBrowser
+        self.paySheetLanguage = paySheetLanguage ?? StripeCheckoutLinks.appLanguage()
     }
 
     convenience init(api: SdkApi?) {
@@ -236,8 +244,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         do {
             let sheet = try await client.paymentSheet(plan: eventPlan, storefrontCountry: nil)
             guard attempt == self.attempt else { return }
-            if let secret = StripeCheckoutLinks.intentClientSecret(setup: sheet.setupIntentClientSecret, payment: sheet.paymentIntentClientSecret),
-               let url = StripeCheckoutLinks.paySheetURL(clientSecret: secret, publishableKey: sheet.publishableKey, plan: eventPlan) {
+            if let url = StripeCheckoutLinks.paySheetURL(sheet: sheet, plan: eventPlan, language: paySheetLanguage) {
                 purchaseId = sheet.subscriptionId.isEmpty ? nil : .subscription(sheet.subscriptionId)
                 checkout = StripeCheckoutRequest(id: attempt, stage: .paySheet, url: url)
                 return

@@ -46,8 +46,14 @@ struct StripeSubscriptionStoreTests {
     }
 
     @MainActor
-    private static func store(_ client: FakeClient, opened: @escaping (URL) -> Bool = { _ in true }) -> StripeSubscriptionStore {
-        StripeSubscriptionStore(client: client, openExternal: opened)
+    private static func store(
+        _ client: FakeClient,
+        opened: @escaping (URL) -> Bool = { _ in true },
+        paySheetLanguage: String = ""
+    ) -> StripeSubscriptionStore {
+        // no language unless a test names one, so the pay page urls do not
+        // depend on the test host's
+        StripeSubscriptionStore(client: client, openExternal: opened, paySheetLanguage: paySheetLanguage)
     }
 
     @Test @MainActor func theStoreIsStripe() {
@@ -98,6 +104,28 @@ struct StripeSubscriptionStoreTests {
         #expect(store.checkout?.url.absoluteString
             == "https://ur.io/app/pay-sheet?cs=seti_secret&pk=pk_1&plan=yearly&return=urnetwork%3A%2F%2Fpay%2Fdone")
         #expect(client.calls == ["paymentSheet:yearly"])
+    }
+
+    @Test @MainActor func thePaySheetSaysTheTrialsFirstChargeAndDateInTheAppsLanguage() async {
+        // the page shows above the form only what its url carries
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(
+            setupIntentClientSecret: "seti_secret",
+            publishableKey: "pk_1",
+            trialDays: 14,
+            subscriptionId: "sub_test_1",
+            intentType: SdkStripeIntentTypeSetup,
+            plan: "yearly",
+            amountFirstPeriodUsd: 40,
+            regularPeriodUsd: 40,
+            trialEndAt: "2026-12-14T03:12:45Z"
+        ))
+        let store = Self.store(client, paySheetLanguage: "de-DE")
+        await store.purchase(plan: .yearly, onSuccess: {})
+        #expect(store.checkout?.stage == .paySheet)
+        #expect(store.checkout?.url.absoluteString
+            == "https://ur.io/app/pay-sheet?cs=seti_secret&pk=pk_1&plan=yearly&amount=40&regular=40"
+            + "&trial_end=2026-12-14T03%3A12%3A45Z&return=urnetwork%3A%2F%2Fpay%2Fdone&lang=de")
     }
 
     @Test @MainActor func thePaySheetsSuccessMessageConfirmsAndStartsThePoll() async {

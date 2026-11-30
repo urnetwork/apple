@@ -9,9 +9,44 @@ struct StripeCheckoutLinksTests {
     // MARK: URLs
 
     @Test func thePaySheetURLCarriesTheSecretTheKeyThePlanAndTheReturn() {
-        let url = StripeCheckoutLinks.paySheetURL(clientSecret: "seti_1_secret_abc", publishableKey: "pk_test_9", plan: "yearly")
+        let sheet = StripePaymentSheetResponse(setupIntentClientSecret: "seti_1_secret_abc", publishableKey: "pk_test_9")
+        let url = StripeCheckoutLinks.paySheetURL(sheet: sheet, plan: "yearly", language: "")
         #expect(url?.absoluteString
             == "https://ur.io/app/pay-sheet?cs=seti_1_secret_abc&pk=pk_test_9&plan=yearly&return=urnetwork%3A%2F%2Fpay%2Fdone")
+    }
+
+    @Test func thePaySheetURLCarriesTheTrialsFirstChargeItsDateAndTheLanguage() {
+        // the server's answer for the yearly trial: the page says above the
+        // form what the card is charged and when (it said nothing before)
+        let sheet = StripePaymentSheetResponse(
+            setupIntentClientSecret: "seti_1_secret_abc",
+            publishableKey: "pk_test_9",
+            trialDays: 14,
+            intentType: SdkStripeIntentTypeSetup,
+            plan: "yearly",
+            amountFirstPeriodUsd: 29.99,
+            regularPeriodUsd: 39.99,
+            trialEndAt: "2026-12-14T03:12:45Z"
+        )
+        let url = StripeCheckoutLinks.paySheetURL(sheet: sheet, plan: "yearly", language: "pt-BR")
+        #expect(url?.absoluteString
+            == "https://ur.io/app/pay-sheet?cs=seti_1_secret_abc&pk=pk_test_9&plan=yearly&amount=29.99&regular=39.99"
+            + "&trial_end=2026-12-14T03%3A12%3A45Z&return=urnetwork%3A%2F%2Fpay%2Fdone&lang=pt")
+    }
+
+    @Test func thePaySheetURLCarriesTheMonthlyChargeAndNoDate() {
+        let sheet = StripePaymentSheetResponse(
+            paymentIntentClientSecret: "pi_2_secret_def",
+            publishableKey: "pk_test_9",
+            intentType: SdkStripeIntentTypePayment,
+            plan: "monthly",
+            amountFirstPeriodUsd: 5,
+            regularPeriodUsd: 5
+        )
+        let url = StripeCheckoutLinks.paySheetURL(sheet: sheet, plan: "monthly", language: "de")
+        #expect(url.map(StripeCheckoutLinks.queryParameters)
+            == ["cs": "pi_2_secret_def", "pk": "pk_test_9", "plan": "monthly", "amount": "5", "regular": "5",
+                "return": "urnetwork://pay/done", "lang": "de"])
     }
 
     @Test func theEmbeddedCheckoutURLCarriesTheSecretTheRedirectAndTheOnCompleteHandBack() {
@@ -26,13 +61,16 @@ struct StripeCheckoutLinksTests {
         #expect(StripeCheckoutLinks.escape("AZaz09-_.~") == "AZaz09-_.~")
         #expect(StripeCheckoutLinks.escape("é") == "%C3%A9")
         // an encoded secret round-trips through the page's URLSearchParams
-        let url = StripeCheckoutLinks.paySheetURL(clientSecret: "s&x=1", publishableKey: "pk", plan: "monthly")!
+        let sheet = StripePaymentSheetResponse(paymentIntentClientSecret: "s&x=1", publishableKey: "pk")
+        let url = StripeCheckoutLinks.paySheetURL(sheet: sheet, plan: "monthly", language: "")!
         #expect(StripeCheckoutLinks.queryParameters(url) == ["cs": "s&x=1", "pk": "pk", "plan": "monthly", "return": "urnetwork://pay/done"])
     }
 
     @Test func aMissingSecretOrKeyBuildsNoURL() {
-        #expect(StripeCheckoutLinks.paySheetURL(clientSecret: "", publishableKey: "pk", plan: "yearly") == nil)
-        #expect(StripeCheckoutLinks.paySheetURL(clientSecret: "cs", publishableKey: "", plan: "yearly") == nil)
+        let noSecret = StripePaymentSheetResponse(publishableKey: "pk")
+        let noKey = StripePaymentSheetResponse(setupIntentClientSecret: "cs")
+        #expect(StripeCheckoutLinks.paySheetURL(sheet: noSecret, plan: "yearly", language: "") == nil)
+        #expect(StripeCheckoutLinks.paySheetURL(sheet: noKey, plan: "yearly", language: "") == nil)
         #expect(StripeCheckoutLinks.embeddedCheckoutURL(clientSecret: "") == nil)
     }
 
@@ -44,9 +82,11 @@ struct StripeCheckoutLinksTests {
     }
 
     @Test func theSetupIntentWinsOverThePaymentIntent() {
-        #expect(StripeCheckoutLinks.intentClientSecret(setup: "seti", payment: "pi") == "seti")
-        #expect(StripeCheckoutLinks.intentClientSecret(setup: "", payment: "pi") == "pi")
-        #expect(StripeCheckoutLinks.intentClientSecret(setup: "", payment: "") == nil)
+        // an older server names no intent type: the SetupIntent first, as always
+        let both = StripePaymentSheetResponse(setupIntentClientSecret: "seti", paymentIntentClientSecret: "pi", publishableKey: "pk")
+        let payment = StripePaymentSheetResponse(paymentIntentClientSecret: "pi", publishableKey: "pk")
+        #expect(StripeCheckoutLinks.paySheetURL(sheet: both, plan: "yearly", language: "").map(StripeCheckoutLinks.queryParameters)?["cs"] == "seti")
+        #expect(StripeCheckoutLinks.paySheetURL(sheet: payment, plan: "monthly", language: "").map(StripeCheckoutLinks.queryParameters)?["cs"] == "pi")
     }
 
     // MARK: returns

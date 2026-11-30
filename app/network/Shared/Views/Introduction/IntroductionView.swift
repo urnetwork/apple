@@ -263,7 +263,7 @@ struct IntroductionView: View {
     /// (GuestPurchaseGate).
     private func openGuestConversion() {
         close()
-        connectViewModel.isPresentedUpgradeSheet = true
+        connectViewModel.presentUpgradeSheet(.other)
     }
 
     private func restorePurchases() {
@@ -305,6 +305,8 @@ struct IntroductionView: View {
     // the step the last route change skipped from, so it is not also counted as completed
     @State private var skippedStep: IntroStep? = nil
     @State private var introOfferShownReported = false
+    /// paywall.shown went out for page 1, the plan picker.
+    @State private var introPaywallShownReported = false
 
     /// Whether this run has the offer page: everyone outside the in-app holdout;
     /// on the direct download only once the Stripe prices say the welcome
@@ -541,6 +543,13 @@ struct IntroductionView: View {
         }
         .onAppear {
             ClientEvents.shared.stepShown(.welcome)
+            // page 1 is the onboarding's plan picker: one paywall impression
+            // per presentation. The welcome offer is issued as it renders, so
+            // its own exposure is offer.screen.shown
+            if !introPaywallShownReported {
+                introPaywallShownReported = true
+                ClientEvents.shared.paywallShown(entry: .onboardingPlan, offer: presentation.offer != nil)
+            }
             // page 1 shows the welcome offer: issue it for everyone outside the holdout
             Task { await subscriptionBalanceViewModel.issueOnboardingOffer(surface: SdkOfferSurfaceIntroStep) }
         }

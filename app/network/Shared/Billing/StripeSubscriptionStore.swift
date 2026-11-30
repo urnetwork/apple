@@ -113,8 +113,12 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// Bumped per purchase attempt: an answer for an earlier attempt is dropped.
     private var attempt: Int = 0
     private var plan: PaymentOption = .yearly
-    /// The started/completed/cancelled/failed pair: one terminal event per attempt.
-    private var outcomeEmitted: Bool = false
+    /// The purchase's attempt (ClientEvents.startPurchase): purchase.started,
+    /// then exactly one end, with the attempt's purchase id.
+    private var purchaseAttempt: SdkPurchaseAttempt?
+    /// A confirmed payment whose report went out with the confirmation: the
+    /// report's answer ends the attempt (refused, or else completed).
+    private var attemptEndsOnReport: StripePurchaseId?
     /// A page that failed to load falls back once per stage.
     private var loadFallbackTried: Bool = false
     private var isLoadingPrices: Bool = false
@@ -235,16 +239,21 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         checkout = nil
         openedInBrowser = nil
         purchaseId = nil
-        outcomeEmitted = false
+        attemptEndsOnReport = nil
         loadFallbackTried = false
         onPurchaseSuccess = onSuccess
-        ClientEvents.shared.purchaseStarted(store: storeName, product: eventProduct, plan: eventPlan, trial: false, price: eventPrice, currency: eventCurrency)
+        purchaseAttempt = ClientEvents.shared.startPurchase(store: storeName, product: eventProduct, plan: eventPlan, trial: false, price: eventPrice, currency: eventCurrency)
 
         // 1. the inline pay sheet
         do {
             let sheet = try await client.paymentSheet(plan: eventPlan, storefrontCountry: nil)
             guard attempt == self.attempt else { return }
             if let url = StripeCheckoutLinks.paySheetURL(sheet: sheet, plan: eventPlan, language: paySheetLanguage) {
+                // what the server prepared is what the page charges: the trial
+                // and the first period's price go on the attempt's end
+                if 0 < sheet.amountFirstPeriodUsd {
+                    purchaseAttempt?.setTerms(0 < sheet.trialDays, price: sheet.amountFirstPeriodUsd, currency: "USD")
+                }
                 purchaseId = sheet.subscriptionId.isEmpty ? nil : .subscription(sheet.subscriptionId)
                 checkout = StripeCheckoutRequest(id: attempt, stage: .paySheet, url: url)
                 return
@@ -379,12 +388,17 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             // report it so the server credits it now rather than when Stripe's
             // webhook lands, and confirm with the poll exactly like hosted
             if isPurchasing || checkout != nil || openedInBrowser != nil {
+                if let paidId, !reportedPurchaseIds.contains(paidId) {
+                    // the report goes out with the confirmation: its answer
+                    // ends the attempt, so a trial the server refuses is failed
+                    attemptEndsOnReport = paidId
+                } else {
+                    // reported before the payment (the browser's checkout), or
+                    // nothing to report: the confirmation completes it
+                    ClientEvents.shared.endPurchase(purchaseAttempt) { $0.complete(paidId?.storeId ?? "") }
+                }
                 reportPurchase(paidId)
                 confirm(paidId)
-                if !outcomeEmitted {
-                    outcomeEmitted = true
-                    ClientEvents.shared.purchaseCompleted(store: storeName, product: eventProduct, plan: eventPlan, trial: false, price: eventPrice, currency: eventCurrency)
-                }
                 checkout = nil
                 openedInBrowser = nil
                 isPurchasing = false
@@ -436,10 +450,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         guard checkout != nil || isPurchasing else {
             return
         }
-        if !outcomeEmitted {
-            outcomeEmitted = true
-            ClientEvents.shared.purchaseCancelled(store: storeName, product: eventProduct, plan: eventPlan, trial: false, price: eventPrice, currency: eventCurrency)
-        }
+        ClientEvents.shared.endPurchase(purchaseAttempt) { $0.cancel() }
         attempt += 1
         checkout = nil
         isPurchasing = false
@@ -455,6 +466,8 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             return
         }
         reportedPurchaseIds.insert(purchaseId)
+        // the attempt this payment belongs to, whatever starts after it
+        let attempt = purchaseAttempt
         client.reportStripePurchase(purchaseId) { [weak self] report in
             Task { @MainActor in
                 guard let self else {
@@ -463,10 +476,18 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
                 if let refusal = report?.refusal {
                     print("[StripeSubscriptionStore] purchase report: refused (\(refusal.code))")
                     // every later report of it answers the same, so it stays reported
-                    self.purchaseRefused(purchaseId, refusal: refusal)
+                    self.purchaseRefused(purchaseId, refusal: refusal, attempt: attempt)
                     return
                 }
                 print("[StripeSubscriptionStore] purchase report: \(report?.status ?? "no answer")")
+                let credited = report?.status == SdkPurchaseReportStatusCredited || report?.status == SdkPurchaseReportStatusAlreadyCredited
+                if self.attemptEndsOnReport == purchaseId || credited {
+                    // not refused: confirmed by the store, or credited already
+                    if self.attemptEndsOnReport == purchaseId {
+                        self.attemptEndsOnReport = nil
+                    }
+                    ClientEvents.shared.endPurchase(attempt) { $0.complete(purchaseId.storeId) }
+                }
                 if !SdkIsPurchaseReportTerminal(report?.status) {
                     self.reportedPurchaseIds.remove(purchaseId)
                 }
@@ -488,8 +509,14 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// again, from the give-up after the poll's budget too, and after a
     /// close the next time the sheet opens. Try again takes a new payment
     /// form: the server refuses every later report of this one the same way.
-    private func purchaseRefused(_ purchaseId: StripePurchaseId, refusal: StripePurchaseRefusal) {
+    private func purchaseRefused(_ purchaseId: StripePurchaseId, refusal: StripePurchaseRefusal, attempt paymentAttempt: SdkPurchaseAttempt?) {
         refusedPurchaseIds.insert(purchaseId)
+        // the payment's attempt fails, unless the store's confirmation already
+        // completed it (a refusal after a browser checkout's return)
+        if attemptEndsOnReport == purchaseId {
+            attemptEndsOnReport = nil
+        }
+        ClientEvents.shared.endPurchase(paymentAttempt) { $0.fail(refusal.code.isEmpty ? "refused" : refusal.code, purchaseId.storeId) }
         guard let confirmed = confirmedPurchase, confirmed.id == purchaseId else {
             // an earlier payment's: a later one went to the poll since
             return
@@ -499,11 +526,6 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         // a purchase started since is not about this one
         let anotherOpen = isPurchasing || checkout != nil
         if !anotherOpen {
-            if confirmed.attempt == attempt && !outcomeEmitted {
-                // the hosted page's attempt, which the browser's return has not ended
-                outcomeEmitted = true
-                ClientEvents.shared.purchaseFailed(store: storeName, product: eventProduct, plan: eventPlan, trial: false, price: eventPrice, currency: eventCurrency, errorClass: refusal.code.isEmpty ? "refused" : refusal.code)
-            }
             attempt += 1
             openedInBrowser = nil
             purchaseSuccess = false
@@ -522,10 +544,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// not an error to show: the add-sign-in sheet opens instead
     /// (guestSignInRequiredSequence).
     private func refuseForGuest() {
-        if !outcomeEmitted {
-            outcomeEmitted = true
-            ClientEvents.shared.purchaseFailed(store: storeName, product: eventProduct, plan: eventPlan, trial: false, price: eventPrice, currency: eventCurrency, errorClass: SdkPurchaseErrorCodeGuestSignInRequired)
-        }
+        ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(SdkPurchaseErrorCodeGuestSignInRequired, "") }
         attempt += 1
         checkout = nil
         isPurchasing = false
@@ -538,10 +557,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     }
 
     private func fail(message: String?, errorClass: String) {
-        if !outcomeEmitted {
-            outcomeEmitted = true
-            ClientEvents.shared.purchaseFailed(store: storeName, product: eventProduct, plan: eventPlan, trial: false, price: eventPrice, currency: eventCurrency, errorClass: errorClass)
-        }
+        ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(errorClass, self.purchaseId?.storeId ?? "") }
         attempt += 1
         checkout = nil
         isPurchasing = false

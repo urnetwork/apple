@@ -149,7 +149,8 @@ struct MainTabView: View {
                 networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
                 fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                 isPro: isPro,
-                openUpgradeSheet: openUpgradeSheet
+                // the device list's Get Pro: Pro raises the client limit
+                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
             )
             .background(themeManager.currentTheme.backgroundColor)
             .tabItem {
@@ -260,7 +261,7 @@ struct MainTabView: View {
             .environmentObject(themeManager)
         }
         // little data left (the sdk's LowDataWarningForBalance)
-        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet() }))
+        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet(.outOfData) }))
         .onAppear {
             setPresentationActive(presentationActive)
             withAnimation(.easeOut(duration: 1.0)) {
@@ -370,7 +371,7 @@ struct MainTabView: View {
                 presentOnboardingOffer = true
             } else {
                 // no active offer: the regular upgrade sheet
-                openUpgradeSheet()
+                openUpgradeSheet(.emailLink)
             }
         case .feedback(let rating, let reason, let token):
             selectedTab = 3
@@ -380,10 +381,10 @@ struct MainTabView: View {
 
     /// The connect screen's upgrade sheet, from another tab: the connect tab,
     /// where the sheet presents, with the sheet. An email's offer link without
-    /// an offer, and the Account device list's Get Pro.
-    private func openUpgradeSheet() {
+    /// an offer, and the Account device list's Get Pro, from `entry`.
+    private func openUpgradeSheet(_ entry: PaywallEntry) {
         selectedTab = 0
-        connectViewModel.isPresentedUpgradeSheet = true
+        connectViewModel.presentUpgradeSheet(entry)
     }
 
     /// What a tap on the Connect tab item does: select the tab, and when it

@@ -46,6 +46,14 @@ enum StripePurchaseId: Hashable {
     case session(String)
     /// The pay sheet's subscription (sub_...).
     case subscription(String)
+
+    /// The Stripe id itself: the purchase attempt's store reference.
+    var storeId: String {
+        switch self {
+        case .session(let id), .subscription(let id):
+            return id
+        }
+    }
 }
 
 /// Why the server will not credit a card payment it was told about: one of

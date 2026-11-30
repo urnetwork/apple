@@ -44,6 +44,34 @@ enum IntroStep: Int, CaseIterable {
     }
 }
 
+/// Where a paywall was opened from, for its paywall.shown: an entry point
+/// (the sdk's closed SdkPaywallEntryPoint* set, the same on every platform)
+/// and, for a Pro feature gate, the SdkPaywallFeature* it is about.
+struct PaywallEntry: Equatable {
+    var entryPoint: String
+    var feature: String = ""
+
+    /// a plan button the user chose with no other reason in view: Get Pro,
+    /// Upgrade, Change, Renew
+    static let getPro = PaywallEntry(entryPoint: SdkPaywallEntryPointGetPro)
+    /// the balance ran out or is running out
+    static let outOfData = PaywallEntry(entryPoint: SdkPaywallEntryPointOutOfData)
+    /// a payment that did not go through, or a refused purchase tried again
+    static let paymentFailed = PaywallEntry(entryPoint: SdkPaywallEntryPointPaymentFailed)
+    /// a campaign email's offer link
+    static let emailLink = PaywallEntry(entryPoint: SdkPaywallEntryPointEmailLink)
+    /// the onboarding's plan picker, its first page
+    static let onboardingPlan = PaywallEntry(entryPoint: SdkPaywallEntryPointOnboardingPlan)
+    /// the onboarding's welcome-offer page, its last
+    static let onboardingOffer = PaywallEntry(entryPoint: SdkPaywallEntryPointOnboardingOffer)
+    static let other = PaywallEntry(entryPoint: SdkPaywallEntryPointOther)
+
+    /// a Pro feature the network does not have
+    static func featureGate(_ feature: String) -> PaywallEntry {
+        PaywallEntry(entryPoint: SdkPaywallEntryPointFeatureGate, feature: feature)
+    }
+}
+
 /// Where a step's elapsed time comes from: the moment it was shown.
 struct IntroStepTiming {
     private var starts: [IntroStep: Date] = [:]
@@ -166,25 +194,69 @@ final class ClientEvents: ObservableObject {
         add(SdkNewOfferDeclinedEvent(control, elapsedMillis))
     }
 
+    // MARK: the paywall
+
+    /// paywall.shown: a surface that sells Pro was presented, opened from
+    /// `entry`, with the welcome offer on it or not. Once per presentation:
+    /// the caller guards it.
+    func paywallShown(entry: PaywallEntry, offer: Bool) {
+        add(SdkNewPaywallShownEvent(entry.entryPoint, entry.feature, offer))
+    }
+
     // MARK: purchases
 
-    // `store` is the App Store unless the caller sells through another one
-    // (the direct-download build's StripeSubscriptionStore: SdkEventStoreStripe).
+    /// The purchase attempt in flight, one at a time in the app: started by
+    /// `startPurchase`, ended by `endPurchase`.
+    private var purchaseAttempt: SdkPurchaseAttempt?
 
-    func purchaseStarted(store: String = SdkEventStoreApple, product: String, plan: String, trial: Bool, price: Double, currency: String) {
-        add(SdkNewPurchaseStartedEvent(store, product, plan, trial, price, currency))
+    /// The attempt in flight, for an end observed away from its start.
+    var currentPurchase: SdkPurchaseAttempt? {
+        purchaseAttempt
     }
 
-    func purchaseCompleted(store: String = SdkEventStoreApple, product: String, plan: String, trial: Bool, price: Double, currency: String) {
+    /// A purchase attempt (the sdk's PurchaseAttempt) for the purchase the
+    /// user just committed to: sends its purchase.started, with the attempt's
+    /// purchase_id, and first abandons an attempt an earlier purchase left
+    /// open, so every start gets exactly one end. `store` is the App Store
+    /// unless the caller sells through another one (the direct-download
+    /// build's StripeSubscriptionStore, a coin's invoice).
+    @discardableResult
+    func startPurchase(store: String = SdkEventStoreApple, product: String, plan: String, trial: Bool, price: Double, currency: String) -> SdkPurchaseAttempt? {
+        guard let attempt = SdkNewPurchaseAttempt(store, product, plan, trial, price, currency) else {
+            return nil
+        }
+        if let previous = purchaseAttempt {
+            add(previous.abandon())
+        }
+        purchaseAttempt = attempt
+        add(attempt.start())
+        return attempt
+    }
+
+    /// Sends `attempt`'s end, the one event `end` builds from it (complete,
+    /// cancel, fail or abandon; the sdk builds nothing for an attempt already
+    /// ended), and forgets the attempt.
+    func endPurchase(_ attempt: SdkPurchaseAttempt?, _ end: (SdkPurchaseAttempt) -> SdkClientEvent?) {
+        guard let attempt else { return }
+        if purchaseAttempt === attempt {
+            purchaseAttempt = nil
+        }
+        add(end(attempt))
+    }
+
+    /// A purchase.failed error class from an error: its type's name as a
+    /// token (letters, digits, underscores and dots), never its message.
+    static func errorClass(_ error: Error) -> String {
+        let name = String(describing: type(of: error))
+        let token = name.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_" || $0 == ".") }
+        return token.isEmpty ? "error" : String(token.prefix(64))
+    }
+
+    /// A purchase that completed with no attempt in this process: a coin's
+    /// invoice an earlier session started (CryptoInvoiceStore). Every purchase
+    /// this process starts goes through `startPurchase`.
+    func purchaseCompleted(store: String, product: String, plan: String, trial: Bool, price: Double, currency: String) {
         add(SdkNewPurchaseCompletedEvent(store, product, plan, trial, price, currency))
-    }
-
-    func purchaseCancelled(store: String = SdkEventStoreApple, product: String, plan: String, trial: Bool, price: Double, currency: String) {
-        add(SdkNewPurchaseCancelledEvent(store, product, plan, trial, price, currency))
-    }
-
-    func purchaseFailed(store: String = SdkEventStoreApple, product: String, plan: String, trial: Bool, price: Double, currency: String, errorClass: String) {
-        add(SdkNewPurchaseFailedEvent(store, product, plan, trial, price, currency, errorClass))
     }
 
     // MARK: activation

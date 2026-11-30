@@ -60,7 +60,7 @@ struct PlanPresentationTests {
         #expect(presentation.firstYearPrice?.display == "$29.99")
         #expect(presentation.yearlyTitle == "$29.99 for your first year")
         #expect(presentation.yearlyLines == ["then $39.99/year", "Includes 14 day free trial"])
-        #expect(presentation.ctaTitle(for: .yearly) == "Start free trial with 3 months free")
+        #expect(presentation.ctaTitle(for: .yearly) == "Start free trial with 25% off your first year")
         #expect(presentation.termsLine(for: .yearly) == "14 days free, then $29.99 for your first year, then $39.99/year. Cancel anytime.")
         #expect(presentation.availableUntilLine()?.hasPrefix("Available until ") == true)
     }
@@ -78,7 +78,8 @@ struct PlanPresentationTests {
             trialDays: 1,
             equivalent: nil
         )
-        #expect(one.ctaTitle(for: .yearly) == "Start free trial with 1 month free")
+        // the offer button states the percent off, whatever the months field says
+        #expect(one.ctaTitle(for: .yearly) == "Start free trial with 25% off your first year")
         #expect(one.termsLine(for: .yearly) == "1 day free, then $29.99 for your first year, then $39.99/year. Cancel anytime.")
         let plain = PlanPresentation.resolve(
             tier: .standard, offer: nil, storeMonthly: nil, storeYearly: nil, trialDays: 1, equivalent: nil
@@ -86,9 +87,10 @@ struct PlanPresentationTests {
         #expect(plain.termsLine(for: .yearly) == "1 day free, then $39.99/year. Cancel anytime.")
     }
 
-    @Test func theOfferHeadlineSelectsItsPluralForm() {
-        #expect(PlanPresentation.monthsFreeHeadline(1) == "1 month of Pro, free")
-        #expect(PlanPresentation.monthsFreeHeadline(3) == "3 months of Pro, free")
+    // The welcome offer is 25% off the first year; "3 months of Pro, free"
+    // read as a three-month trial, so the headline states the percent off.
+    @Test func theOfferHeadlineStatesThePercentOff() {
+        #expect(PlanPresentation.percentOffHeadline(25) == "25% off your first year")
     }
 
     @Test func aLoadedProductRefinesItsOwnRowInItsOwnCurrency() {

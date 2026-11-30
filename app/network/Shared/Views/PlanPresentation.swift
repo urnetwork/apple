@@ -223,10 +223,10 @@ struct PlanPresentation: Equatable {
 
     // MARK: button and terms
 
-    /// The welcome offer's headline, "3 months of Pro, free". The interpolated
-    /// count selects the catalog's plural form ("1 month", "3 months").
-    static func monthsFreeHeadline(_ months: Int) -> String {
-        String(localized: "\(months) months of Pro, free")
+    /// The welcome offer's headline, "25% off your first year": the offer itself
+    /// (it read "3 months of Pro, free", which sounds like a longer trial).
+    static func percentOffHeadline(_ percentOff: Int) -> String {
+        String(format: String(localized: "%lld%% off your first year"), percentOff)
     }
 
     func ctaTitle(for option: PaymentOption) -> String {
@@ -235,8 +235,8 @@ struct PlanPresentation: Equatable {
             return String(localized: "Subscribe")
         case .yearly:
             if let offer {
-                // an interpolated count selects the catalog's plural form ("1 month", "3 months")
-                return String(localized: "Start free trial with \(offer.monthsFree) months free")
+                // the offer is 25% off the first year, stated as such (not "3 months free")
+                return String(format: String(localized: "Start free trial with %lld%% off your first year"), offer.percentOff)
             }
             guard trialDays != nil else {
                 return String(localized: "Subscribe")

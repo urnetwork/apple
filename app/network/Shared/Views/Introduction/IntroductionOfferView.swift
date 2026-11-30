@@ -4,10 +4,10 @@
 //
 //  The last onboarding page, reached by everyone who is not in the holdout,
 //  Skip included: the welcome offer, once, as an honest soft paywall. The
-//  headline leads with the months free, the card leads with the amount
-//  billed, the deadline is a static date, the trial timeline says when the
-//  charge happens, one primary button starts the trial, and the free plan is
-//  one tap away underneath. No countdown, no second offer on decline.
+//  headline states the offer (25% off the first year), the card leads with
+//  the amount billed, the deadline is a static date, the trial timeline says
+//  when the charge happens, one primary button starts the trial, and the free
+//  plan is one tap away underneath. No countdown, no second offer on decline.
 //
 //  Also presented on its own from an email's offer link (`standalone`), with
 //  a close control instead of the onboarding chrome.
@@ -171,14 +171,9 @@ struct IntroductionOfferView: View {
 
                         Spacer().frame(height: 8)
 
-                        Text(PlanPresentation.monthsFreeHeadline(offer.monthsFree))
+                        // the headline is the offer itself, so no sub-line repeats it
+                        Text(PlanPresentation.percentOffHeadline(offer.percentOff))
                             .font(themeManager.currentTheme.titleFont)
-
-                        Spacer().frame(height: 8)
-
-                        Text(String(format: String(localized: "%lld%% off your first year"), offer.percentOff))
-                            .font(themeManager.currentTheme.bodyFontLarge)
-                            .foregroundColor(themeManager.currentTheme.textMutedColor)
                     } else {
                         // no offer this build can redeem (none issued, or the
                         // App Store build without its offer code): the card

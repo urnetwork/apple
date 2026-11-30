@@ -315,6 +315,8 @@ struct SettingsView: View {
             // the network is gone, and so is its payout key on this device
             BittensorLocalKeyStore.shared.forgetNetwork(networkId: deviceManager.parsedJwt?.networkId?.idStr)
             BittensorKeyReminderNotice.withdraw()
+            // and its subscription, which no longer charges at a trial's end
+            TrialReminderNotice.withdraw()
             deviceManager.logout()
             break
         case .failure(let error):

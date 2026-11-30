@@ -273,15 +273,27 @@ struct AccountRootView: View {
                             }
                         }
 
+                        // the free trial's end, and what it turns into then
+                        if let trial = subscriptionBalanceViewModel.trialStatus {
+                            TrialStatusLine(trial: trial)
+                        }
+
                         /**
-                         * A renewal whose payment did not go through, while the
-                         * store retries it: every build, whatever store bills
-                         * the plan (see PaymentPastDue)
+                         * A payment that did not go through, a free trial's
+                         * first charge or a renewal, while the store retries
+                         * it: every build, whatever store bills the plan (see
+                         * PaymentPastDue)
                          */
-                        if subscriptionBalanceViewModel.paymentPastDue != nil {
-                            PaymentPastDueNotice(updatePaymentMethodURL: {
-                                await subscriptionBalanceViewModel.updatePaymentMethodURL()
-                            })
+                        if let pastDue = subscriptionBalanceViewModel.paymentPastDue {
+                            PaymentPastDueNotice(
+                                pastDue: pastDue,
+                                updatePaymentMethodURL: {
+                                    await subscriptionBalanceViewModel.updatePaymentMethodURL()
+                                },
+                                openUpgradeSheet: {
+                                    viewModel.isPresentedUpgradeSheet = true
+                                }
+                            )
                         }
 
                         #if DIRECT_DOWNLOAD
@@ -628,6 +640,8 @@ struct AccountRootView: View {
 //        .frame(maxWidth: 600)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
+            // the plan shows: the trial's details are read again too
+            subscriptionBalanceViewModel.refreshSubscriptionState()
             Task {
                 await subscriptionBalanceViewModel.fetchSubscriptionBalance()
             }

@@ -79,6 +79,9 @@ extension RedeemBalanceCodeSheet {
     enum RedeemBalanceCodeError: Error {
         case inProgress
         case unknown(String)
+        /// The code is good but the server will not redeem it here, in this
+        /// app's words (ViewModel.refusalMessage). Nothing was used up.
+        case refused(String)
     }
     
     @MainActor
@@ -88,6 +91,13 @@ extension RedeemBalanceCodeSheet {
         @Published var code: String = ""
 //        @Published var codeInvalid: Bool = false
         @Published var redeemState: ValidationState = .notChecked
+        /// Why the server would not redeem the code on this account, when the
+        /// code itself is good: a year from a discounted gift pack, on the
+        /// account that bought the pack or on one that got the welcome offer
+        /// (owner 2026-11-30, "No self-redeem of discounted gifts"; the sdk's
+        /// ClassifyBalanceCodeRedeem). Nothing was used up, so the code is not
+        /// called invalid: it can go to someone else. Cleared by the next redeem.
+        @Published private(set) var refusalMessage: String?
         
         let domain = "[RedeemBalanceCodeSheetViewModel]"
         
@@ -111,6 +121,9 @@ extension RedeemBalanceCodeSheet {
             }
             
             self.redeemState = .validating
+            if self.refusalMessage != nil {
+                self.refusalMessage = nil
+            }
             
 //            if isProcessing {
 //                return .failure(RedeemBalanceCodeError.inProgress)
@@ -134,6 +147,13 @@ extension RedeemBalanceCodeSheet {
                     if let redeemed = await redeemedEarlier(code) {
                         self.redeemState = .valid
                         return .success(redeemed)
+                    }
+                    // a refusal the sdk names (the redeemed list was read
+                    // above): the code is good, but not on this account
+                    if let message = Self.refusalMessage(outcome: SdkClassifyBalanceCodeRedeem(result, nil, code)) {
+                        self.refusalMessage = message
+                        self.redeemState = .notChecked
+                        return .failure(RedeemBalanceCodeError.refused(message))
                     }
                     self.redeemState = .invalid
 //                    codeInvalid = true
@@ -175,6 +195,19 @@ extension RedeemBalanceCodeSheet {
                 }
             }
             return nil
+        }
+
+        /// This app's words for a refusal of a good code (the sdk's
+        /// BalanceCodeRedeemOutcome*), nil for any other outcome.
+        nonisolated static func refusalMessage(outcome: String) -> String? {
+            switch outcome {
+            case SdkBalanceCodeRedeemOutcomeOwnGift:
+                return String(localized: "This gift can't be redeemed by the account that bought it. Share it with someone else.")
+            case SdkBalanceCodeRedeemOutcomeWelcomeOffer:
+                return String(localized: "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else.")
+            default:
+                return nil
+            }
         }
 
         /// A code as the server matches it (mmm/GIFTOFPRIVACY.md 9.1, call 2):

@@ -628,6 +628,7 @@ struct ConnectView_iOS: View {
             updatePaymentMethodURL: {
                 await subscriptionBalanceViewModel.updatePaymentMethodURL()
             },
+            trialStatus: subscriptionBalanceViewModel.trialStatus,
             selectedWindowType: $deviceManager.selectedWindowType,
             fixedIpSize: $deviceManager.fixedIpSize,
             allowDirect: $deviceManager.allowDirect,

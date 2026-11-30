@@ -2,16 +2,20 @@
 //  PaymentPastDueTests.swift
 //  networkTests
 //
-//  The past-due notice for a renewal whose payment did not go through (support
-//  review 2026-10-26: Stripe failed renewals). It shows exactly while the
-//  latest balance carries payment_past_due, and "Update payment method" opens
-//  ur.io's Manage Subscription signed in with a one-time code, or without one
-//  when no code could be made, never the wire's update_payment_url. Both plan
-//  cards show it in every build, and its copy is in the string catalog in
-//  every language.
+//  The payment failed notice for a payment that did not go through (support
+//  review 2026-10-26: Stripe failed renewals; owner 2026-11-30: a free
+//  trial's failed first charge, Retry payment and Pay with crypto). It shows
+//  exactly while the sdk's subscription state carries the balance's
+//  payment_past_due, in the words of the sdk's key. "Retry payment" opens the
+//  invoice page the server names, and "Update payment method" opens ur.io's
+//  Manage Subscription signed in with a one-time code, or without one when no
+//  code could be made, never the wire's update_payment_url. Both plan cards
+//  show it, and the trial's status line, in every build, and its copy is in
+//  the string catalog in every language.
 //
-//  No network and no device: gomobile values, a fake api service, and the
-//  Swift sources and the generated string catalog.
+//  No network and no device: gomobile values, the sdk's own rule
+//  (SubscriptionStateFor), a fake api service, and the Swift sources and the
+//  generated string catalog.
 //
 
 import Foundation
@@ -49,10 +53,40 @@ private final class IdlePurchaseConfirmation: PurchaseConfirming {
     func startPurchaseConfirmation() {}
 }
 
+/// The sdk's rule over the last balance, with no details read yet: the
+/// tracker's state as the balance alone makes it. Plans no reminder.
+@MainActor
+private final class BalanceSubscriptionState: SubscriptionStateTracking {
+    var onChange: (() -> Void)?
+    private let cryptoPaySupported: Bool
+    private var balance: SdkSubscriptionBalanceResult?
+
+    init(cryptoPaySupported: Bool) {
+        self.cryptoPaySupported = cryptoPaySupported
+    }
+
+    var state: SubscriptionState {
+        SubscriptionState(SdkSubscriptionStateFor(balance, nil, cryptoPaySupported, Int64(Date().timeIntervalSince1970 * 1000)))
+    }
+
+    func updateBalance(_ balance: SdkSubscriptionBalanceResult) {
+        self.balance = balance
+    }
+
+    func refresh() {}
+
+    func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
+        .unchanged
+    }
+}
+
 @MainActor
 struct PaymentPastDueTests {
 
     private static let manageSubscription = URL(string: "https://ur.io/app/subscription")!
+    /// 2026-10-20T18:00:00Z
+    private static let failTimeMillis: Int64 = 1_792_519_200_000
+    private static let invoicePage = "https://invoice.example/i/test"
 
     // …/apple/app/networkTests/PaymentPastDueTests.swift -> …/apple/app/network
     private static let network = URL(fileURLWithPath: #filePath)
@@ -60,12 +94,19 @@ struct PaymentPastDueTests {
         .deletingLastPathComponent()
         .appendingPathComponent("network")
 
-    /// The server's value, as the SDK decodes it.
-    private static func sdkPastDue(updatePaymentUrl: String = "https://ur.io/app/subscription") -> SdkPaymentPastDue {
+    /// The server's value, as the SDK decodes it. An older server sends no
+    /// payment_url and no first_charge.
+    private static func sdkPastDue(
+        updatePaymentUrl: String = "https://ur.io/app/subscription",
+        paymentUrl: String = "",
+        firstCharge: Bool = false
+    ) -> SdkPaymentPastDue {
         let pastDue = SdkPaymentPastDue()
         pastDue.store = "stripe"
         pastDue.failTime = "2026-10-20T18:00:00Z"
         pastDue.updatePaymentUrl = updatePaymentUrl
+        pastDue.paymentUrl = paymentUrl
+        pastDue.firstCharge = firstCharge
         return pastDue
     }
 
@@ -75,13 +116,17 @@ struct PaymentPastDueTests {
         return result
     }
 
-    private func makeViewModel(_ urApiService: UrApiServiceProtocol = MockUrApiService()) -> SubscriptionBalanceViewModel {
+    private func makeViewModel(
+        _ urApiService: UrApiServiceProtocol = MockUrApiService(),
+        cryptoPaySupported: Bool = false
+    ) -> SubscriptionBalanceViewModel {
         // a Pro network: no background poll, and these tests start nothing
         SubscriptionBalanceViewModel(
             urApiService: urApiService,
             isPro: true,
             refreshJwt: {},
-            purchaseConfirmation: IdlePurchaseConfirmation()
+            purchaseConfirmation: IdlePurchaseConfirmation(),
+            subscriptionState: BalanceSubscriptionState(cryptoPaySupported: cryptoPaySupported)
         )
     }
 
@@ -91,10 +136,19 @@ struct PaymentPastDueTests {
         let viewModel = makeViewModel()
         #expect(viewModel.paymentPastDue == nil)
 
-        viewModel.applyPlanData(Self.balance(Self.sdkPastDue()))
+        viewModel.applyPlanData(Self.balance(Self.sdkPastDue(paymentUrl: Self.invoicePage)))
 
         let pastDue = try #require(viewModel.paymentPastDue)
-        #expect(pastDue == PaymentPastDue(store: "stripe", failTime: "2026-10-20T18:00:00Z"))
+        #expect(pastDue == PaymentPastDue(
+            store: "stripe",
+            failTimeMillis: Self.failTimeMillis,
+            firstCharge: false,
+            messageKey: SdkPaymentFailedMessageRenewal,
+            retryUrl: URL(string: Self.invoicePage),
+            cryptoOffered: false
+        ))
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue)
+            == String(localized: "Your UR Pro payment didn't go through. Update your payment method to keep Pro."))
     }
 
     @Test func aBalanceWithoutPaymentPastDueHidesTheNotice() {
@@ -103,13 +157,67 @@ struct PaymentPastDueTests {
         viewModel.applyPlanData(SdkSubscriptionBalanceResult())
         #expect(viewModel.paymentPastDue == nil)
 
-        // the renewal went through, or the retries ended: the next balance
+        // the payment went through, or the retries ended: the next balance
         // without it hides the notice, with no state left behind
         viewModel.applyPlanData(Self.balance(Self.sdkPastDue()))
         #expect(viewModel.paymentPastDue != nil)
         viewModel.applyPlanData(Self.balance(nil))
         #expect(viewModel.paymentPastDue == nil)
         #expect(PaymentPastDue(nil) == nil)
+    }
+
+    @Test func aFreeTrialsFailedFirstChargeReadsTheTrialNotice() throws {
+        let viewModel = makeViewModel()
+        viewModel.applyPlanData(Self.balance(Self.sdkPastDue(paymentUrl: Self.invoicePage, firstCharge: true)))
+
+        let pastDue = try #require(viewModel.paymentPastDue)
+        #expect(pastDue.firstCharge)
+        #expect(pastDue.messageKey == SdkPaymentFailedMessageFirstCharge)
+        #expect(SubscriptionStateText.paymentFailedMessage(pastDue)
+            == String(localized: "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."))
+    }
+
+    @Test func retryPaymentIsTheInvoicePageTheServerNames() throws {
+        let viewModel = makeViewModel()
+        viewModel.applyPlanData(Self.balance(Self.sdkPastDue(paymentUrl: Self.invoicePage)))
+        let named = try #require(viewModel.paymentPastDue)
+        #expect(named.retryUrl == URL(string: Self.invoicePage))
+
+        // none on file, or an older server: no retry, and Update payment
+        // method is the action
+        viewModel.applyPlanData(Self.balance(Self.sdkPastDue()))
+        let none = try #require(viewModel.paymentPastDue)
+        #expect(none.retryUrl == nil)
+
+        // only an https page opens (the sdk's rule)
+        viewModel.applyPlanData(Self.balance(Self.sdkPastDue(paymentUrl: "http://invoice.example/i/test")))
+        let plain = try #require(viewModel.paymentPastDue)
+        #expect(plain.retryUrl == nil)
+    }
+
+    @Test func payWithCryptoIsOfferedOnlyWhereTheBuildSellsCrypto() throws {
+        let coin = SdkCryptoPaymentAsset()
+        coin.asset = "xmr"
+        let withCoin = Self.balance(Self.sdkPastDue())
+        withCoin.cryptoAssets = SdkNewCryptoPaymentAssetList()
+        withCoin.cryptoAssets?.add(coin)
+
+        // the App Store builds sell no crypto
+        #expect(!BillingDistribution.appStore.sellsCrypto)
+        let appStore = makeViewModel(cryptoPaySupported: false)
+        appStore.applyPlanData(withCoin)
+        let appStoreNotice = try #require(appStore.paymentPastDue)
+        #expect(!appStoreNotice.cryptoOffered)
+
+        // the direct download does, while the balance lists a coin
+        #expect(BillingDistribution.direct.sellsCrypto)
+        let direct = makeViewModel(cryptoPaySupported: true)
+        direct.applyPlanData(withCoin)
+        let directNotice = try #require(direct.paymentPastDue)
+        #expect(directNotice.cryptoOffered)
+        direct.applyPlanData(Self.balance(Self.sdkPastDue()))
+        let noCoin = try #require(direct.paymentPastDue)
+        #expect(!noCoin.cryptoOffered)
     }
 
     // MARK: the link
@@ -187,42 +295,47 @@ struct PaymentPastDueTests {
         return String(line[..<comment.lowerBound])
     }
 
-    /// The notice on both plan cards, under no #if that names DIRECT_DOWNLOAD
-    /// (the crypto lines sit in one), so every build shows it: iOS and macOS,
-    /// App Store and direct download.
-    @Test func bothPlanCardsShowTheNoticeInEveryBuild() throws {
+    /// The notice and the trial's status line on both plan cards, each under
+    /// no #if that names DIRECT_DOWNLOAD (the crypto lines sit in one), so
+    /// every build shows them: iOS and macOS, App Store and direct download.
+    @Test func bothPlanCardsShowTheNoticeAndTheTrialInEveryBuild() throws {
         let planCards = [
             "Main/Account/AccountRootView.swift",
             "Main/Connect/ConnectActions/ConnectActions.swift",
         ]
         for path in planCards {
             let source = try String(contentsOf: Self.network.appendingPathComponent(path), encoding: .utf8)
-            // the conditions of the #if blocks each line is in
-            var conditions: [String] = []
-            var shown = 0
-            for (index, line) in source.components(separatedBy: "\n").enumerated() {
-                let trimmed = line.trimmingCharacters(in: .whitespaces)
-                if trimmed.hasPrefix("#if ") {
-                    conditions.append(String(trimmed.dropFirst(4)))
-                } else if trimmed.hasPrefix("#elseif "), let last = conditions.popLast() {
-                    // the branch depends on the #if's condition too
-                    conditions.append(last + " " + trimmed.dropFirst(8))
-                } else if trimmed.hasPrefix("#endif") {
-                    _ = conditions.popLast()
-                } else if Self.code(line).contains("PaymentPastDueNotice(") {
-                    shown += 1
-                    let gated = conditions.contains { $0.contains("DIRECT_DOWNLOAD") }
-                    #expect(!gated, "\(path):\(index + 1) shows the notice only in some builds")
+            for view in ["PaymentPastDueNotice(", "TrialStatusLine("] {
+                // the conditions of the #if blocks each line is in
+                var conditions: [String] = []
+                var shown = 0
+                for (index, line) in source.components(separatedBy: "\n").enumerated() {
+                    let trimmed = line.trimmingCharacters(in: .whitespaces)
+                    if trimmed.hasPrefix("#if ") {
+                        conditions.append(String(trimmed.dropFirst(4)))
+                    } else if trimmed.hasPrefix("#elseif "), let last = conditions.popLast() {
+                        // the branch depends on the #if's condition too
+                        conditions.append(last + " " + trimmed.dropFirst(8))
+                    } else if trimmed.hasPrefix("#endif") {
+                        _ = conditions.popLast()
+                    } else if Self.code(line).contains(view) {
+                        shown += 1
+                        let gated = conditions.contains { $0.contains("DIRECT_DOWNLOAD") }
+                        #expect(!gated, "\(path):\(index + 1) shows \(view) only in some builds")
+                    }
                 }
+                #expect(shown == 1, "\(path) shows \(view) \(shown) times")
             }
-            #expect(shown == 1, "\(path) shows the notice \(shown) times")
         }
     }
 
     // MARK: the copy
 
     private static let notice = "Your UR Pro payment didn't go through. Update your payment method to keep Pro."
+    private static let trialNotice = "Your free trial has ended, but the first payment didn't go through. Retry the payment to keep Pro."
     private static let action = "Update payment method"
+    private static let retry = "Retry payment"
+    private static let payWithCrypto = "Pay with crypto"
 
     @Test func theCopyIsTranslatedIntoEveryLanguage() throws {
         let data = try Data(contentsOf: Self.network.appendingPathComponent("Shared/Resources/Localizable.xcstrings"))
@@ -237,7 +350,7 @@ struct PaymentPastDueTests {
         }
         #expect(locales.count == 27)
 
-        for key in [Self.notice, Self.action] {
+        for key in [Self.notice, Self.trialNotice, Self.action, Self.retry, Self.payWithCrypto] {
             let entry = try #require(strings[key] as? [String: Any], "\(key.debugDescription) is not in the catalog")
             #expect(entry["extractionState"] as? String != "stale", "\(key.debugDescription) is stale")
             let translations = try #require(entry["localizations"] as? [String: Any])

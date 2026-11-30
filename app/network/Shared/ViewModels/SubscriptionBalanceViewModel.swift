@@ -5,6 +5,7 @@
 //  Created by Stuart Kuentzel on 2025/03/12.
 //
 
+import Combine
 import Foundation
 // StoreKit is not linked in the direct-download build (Stripe billing; see BillingDistribution)
 #if !DIRECT_DOWNLOAD
@@ -158,10 +159,20 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// year, neither of which renews.
     @Published private(set) var currentSubscriptionStoreClass: String = ""
 
-    /// The renewal the store is retrying after its payment did not go
-    /// through, for the plan cards' past-due notice in every build: set
-    /// exactly while the latest balance carries one (see PaymentPastDue).
+    /// The payment the store is retrying after it did not go through, for
+    /// the plan cards' notice in every build: set exactly while the sdk's
+    /// subscription state carries one (see PaymentPastDue).
     @Published private(set) var paymentPastDue: PaymentPastDue?
+    /// The free trial's status line on the plan cards (TrialStatusLine), while
+    /// the network is in a store's free trial.
+    @Published private(set) var trialStatus: TrialStatus?
+
+    /// The sdk's subscription state for this session (SubscriptionState): every
+    /// balance read here is fed to it, and the notice and the trial come from it.
+    private let subscriptionState: SubscriptionStateTracking
+    /// Applies its trial reminder plan to the local notification.
+    private let trialReminder: TrialReminderScheduler
+    private var trialReminderSwitch: AnyCancellable?
 
     /// The method row's coin tabs for the plan a coin buys on a surface: the
     /// welcome offer while one is active, else yearly.
@@ -179,7 +190,9 @@ class SubscriptionBalanceViewModel: ObservableObject {
         lowDataWarning: @escaping (SdkSubscriptionBalanceResult) -> SdkLowDataWarning? = { _ in nil },
         purchaseConfirmation: PurchaseConfirming,
         storefrontLookupTimeout: TimeInterval = 2,
-        lookupStorefrontCountry: @escaping () async -> String? = SubscriptionBalanceViewModel.appStoreStorefrontCountry
+        lookupStorefrontCountry: @escaping () async -> String? = SubscriptionBalanceViewModel.appStoreStorefrontCountry,
+        // the session's SubscriptionStateTracker; none shows nothing
+        subscriptionState: SubscriptionStateTracking? = nil
     ) {
         self.urApiService = urApiService
         self.refreshJwt = refreshJwt
@@ -190,10 +203,25 @@ class SubscriptionBalanceViewModel: ObservableObject {
         self.purchaseConfirmation = purchaseConfirmation
         self.storefrontLookupTimeout = storefrontLookupTimeout
         self.lookupStorefrontCountry = lookupStorefrontCountry
+        let subscriptionState = subscriptionState ?? NoSubscriptionState()
+        self.subscriptionState = subscriptionState
+        self.trialReminder = TrialReminderScheduler(makePlan: { enabled, scheduledReminderId in
+            subscriptionState.trialReminderPlan(enabled: enabled, scheduledReminderId: scheduledReminderId)
+        })
         purchaseConfirmation.setForeground(active)
         purchaseConfirmation.onStateChanged = { [weak self] state in
             self?.purchaseConfirmationStateChanged(state)
         }
+        subscriptionState.onChange = { [weak self] in
+            self?.subscriptionStateChanged()
+        }
+        // the switch in Settings, from any window
+        trialReminderSwitch = TrialReminderPreference.shared.$enabled.dropFirst().sink { [weak self] _ in
+            self?.trialReminder.apply()
+        }
+        // at start: the sdk leaves the reminder as it is until the trial is
+        // known (TrialReminderScheduler)
+        trialReminder.apply()
     }
 
     deinit {
@@ -306,14 +334,35 @@ class SubscriptionBalanceViewModel: ObservableObject {
             if ids != experimentIds { experimentIds = ids }
         }
         applyCryptoPayments(result)
-        applyPaymentPastDue(result)
+        applySubscriptionState(result)
     }
 
-    /// Reads the failing renewal off a balance result; a balance without one
-    /// (no failing renewal, or an older server) clears it.
-    func applyPaymentPastDue(_ result: SdkSubscriptionBalanceResult) {
-        let pastDue = PaymentPastDue(result.paymentPastDue)
-        if pastDue != paymentPastDue { paymentPastDue = pastDue }
+    /// Feeds a balance result to the sdk's subscription state and shows what
+    /// it makes of it: the payment failed notice (a balance without
+    /// payment_past_due, or an older server's, clears it) and the trial. The
+    /// details the trial needs come later, as a change.
+    func applySubscriptionState(_ result: SdkSubscriptionBalanceResult) {
+        subscriptionState.updateBalance(result)
+        publishSubscriptionState()
+    }
+
+    /// The sdk's subscription state changed: a balance moved it, or its
+    /// details read answered. The reminder follows.
+    private func subscriptionStateChanged() {
+        publishSubscriptionState()
+        trialReminder.apply()
+    }
+
+    private func publishSubscriptionState() {
+        let state = subscriptionState.state
+        if state.paymentPastDue != paymentPastDue { paymentPastDue = state.paymentPastDue }
+        if state.trial != trialStatus { trialStatus = state.trial }
+    }
+
+    /// A screen that shows the plan opened: the sdk reads the subscription's
+    /// details again (the trial's end and price, and whether it renews).
+    func refreshSubscriptionState() {
+        subscriptionState.refresh()
     }
 
     /// The past-due notice's link, with a one-time auth code made for it (see

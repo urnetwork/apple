@@ -1012,6 +1012,29 @@ class VPNManager: ObservableObject {
         }
     }
 
+    /// Connect On Demand as the auto-connect offer reads it (Reengagement):
+    /// a profile carries the automatic recovery policy. Every start and
+    /// adoption applies it while the tunnel should run.
+    var connectOnDemandIsOn: Bool {
+        observedVpnManagers.contains { Self.automaticRecoveryPolicyIsCurrent($0) }
+    }
+
+    /**
+     * The auto-connect offer's Turn on, after the user's tap: the automatic
+     * recovery policy, applied and saved as a start applies it. It goes
+     * through the serialized reconcile, whose start adopts the running
+     * tunnel and ensures the policy on its profile
+     * (ensureAutomaticRecoveryPolicy), so it never races a disconnect's save.
+     * Only while the tunnel should run: it never starts a tunnel the user
+     * stopped, and never stops one.
+     */
+    func turnOnConnectOnDemand() {
+        guard !isClosed, desiredState.shouldRun else {
+            return
+        }
+        requestVpnServiceUpdate(force: true, coalesceBurst: false)
+    }
+
     private func liveTunnelStateMatches(expectedStarted: Bool) -> Bool {
         if !expectedStarted {
             return observedVpnManagers.allSatisfy {

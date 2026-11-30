@@ -420,6 +420,10 @@ struct NetworkApp: App {
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel
         #endif
+        // the re-engagement rules hear of every connection and its end,
+        // window shown or not, and read and turn on Connect On Demand through
+        // the vpn manager (Reengagement)
+        Reengagement.shared.follow(connectViewModel: connectViewModel, deviceManager: deviceManager)
 
         /**
          * Start the StoreKit transaction listener at PROCESS launch, per

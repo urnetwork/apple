@@ -601,18 +601,32 @@ struct SettingsForm_macOS: View {
                         Spacer()
                     }
                     
-                    HStack {
-                        // TODO: this should be a different UI element
-                        // once notifications are enabled, they cannot revoke them through our UI
-                        Toggle(isOn: $canReceiveNotifications) {
-                            Text("Receive connection notifications")
-                                .font(themeManager.currentTheme.bodyFont)
-                                .foregroundColor(themeManager.currentTheme.textColor)
-                            
+                    VStack(alignment: .leading) {
+
+                        HStack {
+                            // TODO: this should be a different UI element
+                            // once notifications are enabled, they cannot revoke them through our UI
+                            Toggle(isOn: $canReceiveNotifications) {
+                                Text("Receive connection notifications")
+                                    .font(themeManager.currentTheme.bodyFont)
+                                    .foregroundColor(themeManager.currentTheme.textColor)
+
+                            }
+                            .disabled(canReceiveNotifications)
+
+                            Spacer()
                         }
-                        .disabled(canReceiveNotifications)
-                        
-                        Spacer()
+
+                        Spacer().frame(height: 16)
+                        Divider()
+                        Spacer().frame(height: 16)
+
+                        // the reminders after 14 and 30 days without a connection
+                        HStack {
+                            ConnectionRemindersToggle()
+
+                            Spacer()
+                        }
                     }
                     .padding()
                     .background(themeManager.currentTheme.tintedBackgroundBase)

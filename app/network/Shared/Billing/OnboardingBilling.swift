@@ -87,4 +87,43 @@ enum WelcomeOfferSurface {
             return offerIssued && stripeOfferEligible
         }
     }
+
+    /// Whether a tap on a surface's yearly plan gets the welcome offer, so the
+    /// surface may show the offer's price. On the App Store only the offer
+    /// code's redeem sheet applies it (`redeemsOffer`: the surface has that
+    /// path); a plain purchase buys the product at its own price. The
+    /// direct-download build's server applies the Stripe coupon to the yearly
+    /// purchase itself whenever the prices said it is redeemable.
+    static func purchaseGetsOffer(distribution: BillingDistribution, redeemsOffer: Bool) -> Bool {
+        switch distribution {
+        case .appStore:
+            return redeemsOffer
+        case .direct:
+            return true
+        }
+    }
+
+    /**
+     * What an upgrade sheet shows: the presentation as computed, without the
+     * welcome offer when a tap on the yearly plan would not get it. The upgrade
+     * sheets from Connect and Account showed "$29.99 for your first year" but
+     * bought the yearly product outright at $39.99, because only the onboarding
+     * surfaces pass the offer code's redeem path. Without the offer the yearly
+     * card, the button and the terms come from the product the tap buys (the
+     * StoreKit price in the storefront's currency and format), and the trial
+     * line still follows StoreKit's eligibility.
+     */
+    static func sheetPresentation(
+        _ presentation: PlanPresentation,
+        distribution: BillingDistribution,
+        redeemsOffer: Bool
+    ) -> PlanPresentation {
+        guard presentation.offer != nil,
+              !purchaseGetsOffer(distribution: distribution, redeemsOffer: redeemsOffer) else {
+            return presentation
+        }
+        var plain = presentation
+        plain.offer = nil
+        return plain
+    }
 }

@@ -121,12 +121,19 @@ class SubscriptionBalanceViewModel: ObservableObject {
     private let storefrontLookupTimeout: TimeInterval
     private let lookupStorefrontCountry: () async -> String?
 
+    /// Whether the plan response has assigned the in-app offer surface. This
+    /// app shows the welcome offer only then, so it is what the sdk's welcome
+    /// offer decision takes as whether the offer can be shown here at all.
+    var offerExperimentAssigned: Bool {
+        experimentVariants[SdkExperimentSurfaceOfferInApp] != nil
+    }
+
     /// The in-app offer surface's assignment: the intro plan step and the
     /// final offer screen show the welcome offer unless the network is in the
-    /// holdout, or the server has not assigned it at all.
+    /// holdout, or the server has not assigned it at all (the sdk's welcome
+    /// offer decision, SdkWelcomeOfferShows).
     var offerScreenEnabled: Bool {
-        guard let variant = experimentVariants[SdkExperimentSurfaceOfferInApp] else { return false }
-        return variant != "holdout"
+        SdkWelcomeOfferShows(offerExperimentVariant, offerExperimentAssigned)
     }
 
     var offerExperimentId: String {

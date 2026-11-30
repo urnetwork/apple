@@ -307,6 +307,8 @@ class SubscriptionBalanceViewModel: ObservableObject {
         }
         applyCryptoPayments(result)
         applyPaymentPastDue(result)
+        // the reminder test's arm and the dated "what changed" items
+        Reengagement.shared.setPlan(result)
     }
 
     /// Reads the failing renewal off a balance result; a balance without one

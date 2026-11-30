@@ -443,6 +443,11 @@ struct SettingsForm_iOS: View {
                 SlowInternetNotifyToggle()
 
                 /**
+                 * The reminders after 14 and 30 days without a connection
+                 */
+                ConnectionRemindersToggle()
+
+                /**
                  * Discord Link
                  */
                 HStack {

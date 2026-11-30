@@ -409,6 +409,9 @@ struct NetworkApp: App {
             // and ends the slow internet Live Activity at once
             TransportDelayActivityAppDriver.shared.signedOut()
             #endif
+            // and clears the re-engagement state the app and the tunnel
+            // share, with its reminders
+            Reengagement.shared.signedOut()
         }
         // a Mac App Store purchase can't go through with the kill switch on
         // (ConnectViewModel.purchaseAroundConnection): it reads the setting
@@ -420,6 +423,10 @@ struct NetworkApp: App {
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel
         #endif
+        // the re-engagement rules hear of every connection and its end,
+        // window shown or not, and read and turn on Connect On Demand through
+        // the vpn manager (Reengagement)
+        Reengagement.shared.follow(connectViewModel: connectViewModel, deviceManager: deviceManager)
 
         /**
          * Start the StoreKit transaction listener at PROCESS launch, per

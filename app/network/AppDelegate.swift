@@ -39,8 +39,9 @@ final class BittensorKeyReminderTaps: ObservableObject {
 }
 
 /// The app's local notifications: the payout key's reminder opens the Key
-/// screen when tapped. None shows while the app is in front, as before there
-/// was a delegate.
+/// screen when tapped, and a re-engagement reminder that opens the app is
+/// recorded (Reengagement). None shows while the app is in front, as before
+/// there was a delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = AppNotificationDelegate()
@@ -53,6 +54,13 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
         if response.notification.request.identifier == BittensorKeyReminderNotice.identifier {
             Task { @MainActor in
                 BittensorKeyReminderTaps.shared.tapped()
+            }
+        }
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           let opened = LocalNotificationScheduler.Opened(userInfo: response.notification.request.content.userInfo),
+           opened.kind == SdkLocalNotificationKindReengageReminder {
+            Task { @MainActor in
+                Reengagement.shared.reminderOpened(day: opened.day, highlight: opened.highlight)
             }
         }
         completionHandler()

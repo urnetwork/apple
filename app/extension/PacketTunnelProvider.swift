@@ -330,6 +330,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         #if os(iOS)
         // the slow internet Live Activity (TransportDelayActivityController)
         var transportDelayActivity: TransportDelayActivityController?
+        // the connections the re-engagement reminders count
+        // (TunnelReengageRecorder)
+        var reengageRecorder: TunnelReengageRecorder?
         #endif
         var networkStateRefresh: (() -> Void)?
         var destinationRecovery: DestinationRecovery?
@@ -1718,6 +1721,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             // delay listener (apple/DELAY.md §5.5, spike S1)
             let transportDelayActivity = TransportDelayActivityController(device: device, diagnosticLog: diagnosticLog)
             transportDelayActivity.start()
+            // a connection this tunnel holds with the app closed counts for
+            // the re-engagement reminders; nil without the app group
+            let reengageRecorder = TunnelReengageRecorder(device: device)
+            reengageRecorder?.start()
 #endif
 
             let closeSession = {
@@ -1726,6 +1733,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 snapshotWriter.close()
 #if os(iOS)
                 transportDelayActivity.close()
+                reengageRecorder?.close()
 #endif
                 packetReceiverSub?.close()
                 defaultPathObservation.invalidate()
@@ -1757,6 +1765,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 $0.snapshotWriter = snapshotWriter
 #if os(iOS)
                 $0.transportDelayActivity = transportDelayActivity
+                $0.reengageRecorder = reengageRecorder
 #endif
                 $0.networkStateRefresh = networkStateRefresh
             }) else {
@@ -1841,6 +1850,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 #if os(iOS)
                     // and the slow internet Live Activity may show
                     transportDelayActivity.tunnelStarted()
+                    // and a connection it holds restarts the quiet stretch
+                    reengageRecorder?.tunnelStarted()
 #endif
                 }
             }
@@ -2507,6 +2518,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 // ends the slow internet Live Activity at once; synchronous
                 // for the same reason
                 retiringProvider?.transportDelayActivity?.tunnelStopped()
+                // records the end of a connection the tunnel held, as the
+                // start of the quiet stretch; synchronous for the same reason,
+                // and it waits on no notification
+                retiringProvider?.reengageRecorder?.tunnelStopped()
                 #endif
 
                 if let close = retiringProvider?.close {
@@ -2668,6 +2683,14 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     // the system extension cannot write the user's shared store; the
                     // app records its own logout intent
                     TunnelIntentStore.record(connect: false, source: TunnelIntentStore.sourceApp, owner: retiringState?.owner)
+                    #endif
+                    #if os(iOS)
+                    // the re-engagement state the app shares was the signed out
+                    // account's: cleared with its reminders once the session's
+                    // recorder has stopped, so nothing it had in flight lands
+                    // after the clear
+                    provider?.reengageRecorder?.close()
+                    TunnelReengageRecorder.signedOut()
                     #endif
                     SharedTunnelJwtStore.clear()
                     try provider?.localState.logout()

@@ -6,10 +6,13 @@
 //  a free trial ends, with the date and the price, while the Settings switch
 //  "Trial reminder" is on (on by default). The sdk's tracker plans it
 //  (SubscriptionStateTracker.trialReminderPlan: schedule, move, cancel or
-//  leave it, and when it fires); this file applies the plan to the
-//  notification center and keeps the id of the reminder scheduled last, which
-//  the next plan is made against. Never a push: the notification is
-//  scheduled on the device.
+//  leave it, and when it fires); this file applies the plan and keeps the id
+//  of the reminder scheduled last, which the next plan is made against. The
+//  reminder is one family of the app's local notifications: it is kept
+//  pending through the LocalNotificationScheduler that keeps the
+//  re-engagement reminders, as kind trial.reminder under the sdk's one trial
+//  key, so neither family cancels the other. Never a push: the notification
+//  is scheduled on the device.
 //
 //  The app asks for notification permission only from Settings, so this
 //  never prompts: without permission no reminder is scheduled, quietly, and
@@ -17,9 +20,9 @@
 //  too, since it fires once (AppNotificationDelegate), and a tap opens the
 //  Account screen, whose plan card shows the trial (TrialReminderTaps).
 //
-//  A reminder stays scheduled across a sign-out, since the store still
-//  charges the account then. Deleting the account cancels its subscription,
-//  and the reminder is withdrawn with it (withdraw).
+//  Sign-out drops it with the re-engagement reminders (NetworkApp's
+//  logoutStarted), as every app drops both families at sign-out; deleting the
+//  account, which cancels its subscription, withdraws it too (withdraw).
 //
 
 import Foundation
@@ -85,26 +88,24 @@ protocol TrialReminderPosting {
 /// with the trial's end, the body by its body key with the price.
 struct TrialReminderNotice: TrialReminderPosting {
 
-    /// Marks the reminder's notifications, whose ids are the sdk's.
+    /// Marks the reminder's notifications (identifier: the sdk's trial key).
     static let category = "network.ur.trial-reminder"
 
     static func isReminder(_ notification: UNNotification) -> Bool {
         notification.request.content.categoryIdentifier == category
     }
 
-    /// The account is gone, and its subscription with it: the reminder goes.
+    /// Signed out, or the account is gone with its subscription: the
+    /// family's reminder goes, pending or shown, and no id is kept.
     static func withdraw(defaults: UserDefaults = .standard) {
-        let id = TrialReminderSetting.scheduledReminderId(in: defaults)
-        if !id.isEmpty {
-            TrialReminderNotice().cancel(id)
-        }
+        LocalNotificationScheduler.withdraw(keys: SdkTrialReminderKeys())
         TrialReminderSetting.setScheduledReminderId("", in: defaults)
     }
 
+    /// The trial family's one key, pending and shown: the reminder kept last
+    /// is the one under it, whatever its id.
     func cancel(_ id: String) {
-        let center = UNUserNotificationCenter.current()
-        center.removePendingNotificationRequests(withIdentifiers: [id])
-        center.removeDeliveredNotifications(withIdentifiers: [id])
+        LocalNotificationScheduler.withdraw(keys: SdkTrialReminderKeys())
     }
 
     func schedule(_ reminder: TrialReminder, done: @escaping @Sendable @MainActor (Bool) -> Void) {
@@ -129,16 +130,14 @@ struct TrialReminderNotice: TrialReminderPosting {
                 content.title = title
                 content.body = body
                 content.categoryIdentifier = Self.category
-                let fireTime = Date(timeIntervalSince1970: TimeInterval(reminder.fireTimeMillis) / 1000)
-                // a trigger's interval must be positive: a time already
-                // passed shows at once
-                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, fireTime.timeIntervalSinceNow), repeats: false)
-                // the same id replaces rather than stacks
-                let request = UNNotificationRequest(identifier: reminder.id, content: content, trigger: trigger)
-                center.add(request) { error in
-                    if let error {
-                        print("[TrialReminderNotice]schedule failed: \(error.localizedDescription)")
-                    }
+                // the family's one key: a new reminder replaces the one
+                // pending, rather than stacks
+                LocalNotificationScheduler.schedule(
+                    key: SdkTrialReminderNotificationKey,
+                    kind: SdkLocalNotificationKindTrialReminder,
+                    fireAtUnixMillis: reminder.fireTimeMillis,
+                    content: content
+                ) { error in
                     answer(error == nil)
                 }
             default:

@@ -412,6 +412,9 @@ struct NetworkApp: App {
             // and clears the re-engagement state the app and the tunnel
             // share, with its reminders
             Reengagement.shared.signedOut()
+            // and drops the trial reminder: both local notification families
+            // go at sign-out
+            TrialReminderNotice.withdraw()
         }
         // a Mac App Store purchase can't go through with the kill switch on
         // (ConnectViewModel.purchaseAroundConnection): it reads the setting

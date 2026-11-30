@@ -4,7 +4,8 @@
 //
 //  The platform half of the sdk's local notification plans
 //  (LocalNotificationPlan). The sdk decides each family of notifications (the
-//  re-engagement reminder, and any other family with keys of its own); here
+//  re-engagement reminder, the trial reminder, and any other family with keys
+//  of its own); here
 //  a family's plan is kept pending with the system scheduler. A plan is the
 //  family's complete pending set: its keys are cancelled, then each of its
 //  notifications is scheduled under its key, so a key scheduled again
@@ -73,30 +74,51 @@ enum LocalNotificationScheduler {
         guard let notifications = plan.notifications else {
             return
         }
-        let now = Date()
         for i in 0..<notifications.len() {
             guard let notification = notifications.get(i),
                   !notification.key.isEmpty,
                   let notificationContent = content(notification) else {
                 continue
             }
-            notificationContent.userInfo[kindKey] = notification.kind
             notificationContent.userInfo[dayKey] = notification.day
             notificationContent.userInfo[highlightKey] = notification.highlight
-            let fireAt = Date(timeIntervalSince1970: TimeInterval(notification.fireAtUnixMillis) / 1000)
-            // the trigger needs a positive interval; a time already past
-            // fires at once
-            let trigger = UNTimeIntervalNotificationTrigger(
-                timeInterval: max(1, fireAt.timeIntervalSince(now)),
-                repeats: false
+            schedule(
+                key: notification.key,
+                kind: notification.kind,
+                fireAtUnixMillis: notification.fireAtUnixMillis,
+                content: notificationContent
             )
-            let key = notification.key
-            let request = UNNotificationRequest(identifier: key, content: notificationContent, trigger: trigger)
-            center.add(request) { error in
-                if let error {
-                    print("[LocalNotificationScheduler]schedule \(key) failed: \(error.localizedDescription)")
-                }
+        }
+    }
+
+    /**
+     * Schedules one notification of a family whose plan the app applies
+     * itself (the trial reminder: TrialReminderScheduler applies the sdk's
+     * plan) under `key`, replacing what was pending there, at its time, as
+     * `apply` schedules each of a plan's. Its kind goes in its userInfo, for
+     * the tap (Opened). `completion` answers whether the center took it.
+     */
+    static func schedule(
+        key: String,
+        kind: String,
+        fireAtUnixMillis: Int64,
+        content: UNMutableNotificationContent,
+        completion: (@Sendable (Error?) -> Void)? = nil
+    ) {
+        content.userInfo[kindKey] = kind
+        let fireAt = Date(timeIntervalSince1970: TimeInterval(fireAtUnixMillis) / 1000)
+        // the trigger needs a positive interval; a time already past fires at
+        // once
+        let trigger = UNTimeIntervalNotificationTrigger(
+            timeInterval: max(1, fireAt.timeIntervalSinceNow),
+            repeats: false
+        )
+        let request = UNNotificationRequest(identifier: key, content: content, trigger: trigger)
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error {
+                print("[LocalNotificationScheduler]schedule \(key) failed: \(error.localizedDescription)")
             }
+            completion?(error)
         }
     }
 

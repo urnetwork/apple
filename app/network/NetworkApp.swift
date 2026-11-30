@@ -409,6 +409,9 @@ struct NetworkApp: App {
             // and ends the slow internet Live Activity at once
             TransportDelayActivityAppDriver.shared.signedOut()
             #endif
+            // and clears the re-engagement state the app and the tunnel
+            // share, with its reminders
+            Reengagement.shared.signedOut()
         }
         // a Mac App Store purchase can't go through with the kill switch on
         // (ConnectViewModel.purchaseAroundConnection): it reads the setting

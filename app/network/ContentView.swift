@@ -113,7 +113,9 @@ struct ContentView: View {
                                             logout: {
                                                 // the session's pending product events go out before it ends
                                                 ClientEvents.shared.stop()
-                                                // and its connection reminders end with it
+                                                // and the re-engagement object goes with its
+                                                // queue; the logout clears its state
+                                                // (Reengagement.signedOut)
                                                 Reengagement.shared.stop()
                                                 deviceManager.logout()
                                             }
@@ -280,7 +282,7 @@ struct ContentView: View {
             // the product-event sender lives with the device session: bound to
             // its network space when the session comes up, closed when it ends.
             // The re-engagement rules bind beside it, on the same space and
-            // queue, and their reminders end with the session
+            // queue, and let it go with the session
             if device != nil, let networkSpace = deviceManager.networkSpace {
                 ClientEvents.shared.start(networkSpace: networkSpace)
                 Reengagement.shared.start(networkSpace: networkSpace, eventQueue: ClientEvents.shared.eventQueue)

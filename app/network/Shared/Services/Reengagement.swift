@@ -13,9 +13,14 @@
 //
 //  One sdk object per signed-in network space, bound beside the session's
 //  ClientEventQueue (ClientEvents), which takes its events. Its state is a
-//  file in the space's local state, which a sign-out clears; the sign-out
-//  also withdraws the reminders. Nothing here turns anything on without the
-//  user's tap, and nothing disconnects. Main actor only.
+//  file in the app group's re-engagement directory
+//  (DiagnosticsLogContract.reengageDirectoryURL), which the packet tunnel
+//  opens too (TunnelReengageRecorder): Connect On Demand keeps the tunnel up
+//  with the app closed, and the connections only the tunnel sees count as
+//  well. Without the group the state is the space's own. A sign-out clears
+//  the state and withdraws the reminders (signedOut). Nothing here turns
+//  anything on without the user's tap, and nothing disconnects. Main actor
+//  only.
 //
 
 import Combine
@@ -105,7 +110,14 @@ final class Reengagement: ObservableObject {
         if reengage != nil, boundNetworkSpace === networkSpace, boundEventQueue === eventQueue {
             return
         }
-        guard let reengage = SdkNewReengageInApp(networkSpace, ClientEvents.platform, eventQueue) else {
+        // the state the tunnel shares, else the space's own
+        let opened: SdkReengageInApp?
+        if let directory = DiagnosticsLogContract.reengageDirectoryURL {
+            opened = SdkNewReengageInAppInDir(directory.path, ClientEvents.platform, eventQueue)
+        } else {
+            opened = SdkNewReengageInApp(networkSpace, ClientEvents.platform, eventQueue)
+        }
+        guard let reengage = opened else {
             stop()
             return
         }
@@ -129,8 +141,9 @@ final class Reengagement: ObservableObject {
         }
     }
 
-    /// The session ended (a sign-out, or the device went away): its
-    /// reminders are withdrawn and nothing more reaches its sdk object.
+    /// The session's device or event queue went away: nothing more reaches
+    /// its sdk object. The state and the reminders stay; a sign-out clears
+    /// them (signedOut).
     func stop() {
         guard reengage != nil else {
             return
@@ -143,6 +156,24 @@ final class Reengagement: ObservableObject {
         pendingWelcomeBack = nil
         pendingAutoConnectOffer = false
         remindersEnabled = true
+    }
+
+    /**
+     * A sign-out began (DeviceManager.logoutStarted, which every sign-out
+     * with a device runs): the state is cleared, since the sign-out clears
+     * only the space's own directory, and the reminders are withdrawn. The
+     * app's Sign out has stopped the session by now, so an unbound state is
+     * opened for the clear. The tunnel clears it again when the logout
+     * reaches it, after anything it recorded meanwhile.
+     */
+    func signedOut() {
+        if let reengage {
+            reengage.reset()
+        } else if let directory = DiagnosticsLogContract.reengageDirectoryURL {
+            SdkNewReengageInAppInDir(directory.path, ClientEvents.platform, nil)?.reset()
+        }
+        stop()
+        pendingReminderOpens = []
         LocalNotificationScheduler.withdraw(keys: SdkReengageReminderKeys())
     }
 

@@ -4,7 +4,8 @@
 //
 //  The app <-> extension log-layout contract: the app group identifier, the
 //  "Logs/<processName>" layout underneath it, and the rules for deciding
-//  whether the shared root was really reached.
+//  whether the shared root was really reached. Also the one other directory
+//  the two processes share there, the re-engagement state's.
 //
 //  This file is compiled into BOTH the app target and the packet tunnel
 //  extension target (project.pbxproj lists it explicitly in the URnetworkVPN
@@ -123,6 +124,21 @@ enum DiagnosticsLogContract {
         guard isShared, !setLogDirFailed, !actualRoot.isEmpty else { return false }
         return URL(fileURLWithPath: actualRoot).standardizedFileURL.path
             == requestedRoot.standardizedFileURL.path
+    }
+
+    // MARK: - Re-engagement state
+
+    /// Where the app and the packet tunnel keep the sdk's re-engagement state
+    /// together (NewReengageInAppInDir), so a connection the tunnel holds
+    /// while the app is closed (Connect On Demand) restarts the quiet stretch
+    /// too. The system extension (direct-download build) runs as root,
+    /// outside the user's group, and does not open it.
+    static let reengageDirectoryName = "Reengage"
+
+    /// That directory in this process's app group, or nil without the group.
+    static var reengageDirectoryURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupIdentifier)?
+            .appendingPathComponent(reengageDirectoryName, isDirectory: true)
     }
 
     // MARK: - Direct-download build (system extension)

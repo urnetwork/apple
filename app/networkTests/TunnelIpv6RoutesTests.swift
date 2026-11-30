@@ -88,6 +88,14 @@ struct TunnelIpv6RoutesTests {
         #expect(base != tunnelNetworkSettingsSignature(ipv4Address: "10.1.2.3", ipv6Address: nil, dnsServers: ["65.49.70.65", "2001:db8::65:49:70:65"], mtu: 1420))
         #expect(base != tunnelNetworkSettingsSignature(ipv4Address: "10.1.2.3", ipv6Address: "fd00:7572:6e65:1::1", dnsServers: ["65.49.70.65"], mtu: 1420))
         #expect(base != tunnelNetworkSettingsSignature(ipv4Address: "10.1.2.3", ipv6Address: "fd00:7572:6e65:1::1", dnsServers: ["65.49.70.65", "2001:db8::65:49:70:65"], mtu: 1280))
+        #expect(base != tunnelNetworkSettingsSignature(ipv4Address: "10.1.2.3", ipv6Address: "fd00:7572:6e65:1::1", dnsServers: ["65.49.70.65", "2001:db8::65:49:70:65"], mtu: 1420, capture: false))
+    }
+
+    // A tunnel up only to provide installs no routes, and switching to or from
+    // it re-applies the settings.
+    @Test func signatureSpellsATunnelThatTakesNoTrafficAsRoutesOff() {
+        let signature = tunnelNetworkSettingsSignature(ipv4Address: "10.1.2.3", ipv6Address: "fd00:7572:6e65:1::1", dnsServers: [], mtu: 1280, capture: false)
+        #expect(signature == "v4=10.1.2.3|v6=fd00:7572:6e65:1::1|dns=|mtu=1280|routes=off")
     }
 
     @Test func signatureSpellsAMissingIpv6InterfaceAsOff() {

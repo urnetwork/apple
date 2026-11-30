@@ -1375,6 +1375,19 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     }
                 }
             })
+            // re-apply the network settings when the kill switch changes: it
+            // decides whether a tunnel up only to provide takes the device's
+            // traffic (DeviceLocal.TunnelCapturesTraffic)
+            let routeLocalChangeSub = device.add(RouteLocalChangeListener { _ in
+                DispatchQueue.main.async {
+                    guard self.device === device, !device.getDone() else { return }
+                    self.applyTunnelNetworkSettings(device: device, providerTicket: providerTicket) { error in
+                        if let error = error {
+                            self.logger.error("[PacketTunnelProvider]failed to set tunnel network settings: \(error.localizedDescription)")
+                        }
+                    }
+                }
+            })
             let updateWindowStatus = { (_: SdkWindowStatus?) in self.recoverySession.snapshot(ticket: sessionTicket)?.reconcileReadiness?() }
             let windowStatusChangeSub = device.add(WindowStatusChangeListener { windowStatus in
                 DispatchQueue.main.async {
@@ -1747,6 +1760,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 locationChangeSub?.close()
                 localStateSaveSub?.close()
                 dnsResolverSettingsChangeSub?.close()
+                routeLocalChangeSub?.close()
                 windowStatusChangeSub?.close()
                 provideNetworkModeChangeSub?.close()
     //            packetContext.wrappingIncrement(ordering: .relaxed)
@@ -1909,19 +1923,31 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     private func makeTunnelNetworkSettingsPlan(device: SdkDeviceLocal) -> TunnelNetworkSettingsPlan {
         let networkSettings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
 
+        // Whether the tunnel takes the device's own traffic, which the sdk
+        // decides (DeviceLocal.TunnelCapturesTraffic). A tunnel up only to
+        // provide (connect off, the kill switch off) takes none of it: it
+        // keeps its addresses and installs no routes and no DNS, so the
+        // device's traffic keeps its native path while the provider runs in
+        // this process, as android's escape mode does. A connect intended, a
+        // destination or the kill switch takes the traffic as before.
+        let connectIntended = recoverySession.snapshot()?.connectIntended ?? false
+        let capture = device.tunnelCapturesTraffic(connectIntended)
+
         // IPv4 Configuration
         let tunnelLocalAddress = device.tunnelLocalAddress()
         let ipv4Settings = NEIPv4Settings(addresses: [tunnelLocalAddress], subnetMasks: ["255.255.255.0"])
-        ipv4Settings.includedRoutes = [NEIPv4Route.default()]
-        // exclude the local network from the tunnel, matching Android (MainService's
-        // excludeRoute set): the RFC1918 private ranges bypass the tunnel so LAN
-        // traffic reaches local devices directly. DNS is unaffected — it still routes
-        // to the tunnel resolver via matchDomains below.
-        ipv4Settings.excludedRoutes = [
-            NEIPv4Route(destinationAddress: "10.0.0.0", subnetMask: "255.0.0.0"),
-            NEIPv4Route(destinationAddress: "172.16.0.0", subnetMask: "255.240.0.0"),
-            NEIPv4Route(destinationAddress: "192.168.0.0", subnetMask: "255.255.0.0"),
-        ]
+        if capture {
+            ipv4Settings.includedRoutes = [NEIPv4Route.default()]
+            // exclude the local network from the tunnel, matching Android (MainService's
+            // excludeRoute set): the RFC1918 private ranges bypass the tunnel so LAN
+            // traffic reaches local devices directly. DNS is unaffected — it still routes
+            // to the tunnel resolver via matchDomains below.
+            ipv4Settings.excludedRoutes = [
+                NEIPv4Route(destinationAddress: "10.0.0.0", subnetMask: "255.0.0.0"),
+                NEIPv4Route(destinationAddress: "172.16.0.0", subnetMask: "255.240.0.0"),
+                NEIPv4Route(destinationAddress: "192.168.0.0", subnetMask: "255.255.0.0"),
+            ]
+        }
         networkSettings.ipv4Settings = ipv4Settings
 
         // IPv6 Configuration: the tunnel is dual-stack (connect/IPV6.md C2).
@@ -1935,8 +1961,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             addresses: [tunnelLocalAddressIpv6],
             networkPrefixLengths: [NSNumber(value: SdkGetTunnelLocalPrefixLengthIpv6())]
         )
-        ipv6Settings.includedRoutes = [NEIPv6Route.default()]
-        ipv6Settings.excludedRoutes = tunnelIpv6ExcludedRoutes().map { $0.neRoute }
+        if capture {
+            ipv6Settings.includedRoutes = [NEIPv6Route.default()]
+            ipv6Settings.excludedRoutes = tunnelIpv6ExcludedRoutes().map { $0.neRoute }
+        }
         networkSettings.ipv6Settings = ipv6Settings
 
         // DNS from the SDK device: the dns settings' unencrypted local servers
@@ -1947,7 +1975,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         // encrypted DNS at the OS level here (e.g.
         // NEDNSOverHTTPSSettings/NEDNSOverTLSSettings) would bypass the mux
         // and hide queries from it.
-        let dnsServers = self.tunnelDnsServers(device: device)
+        // A tunnel that takes no traffic claims no DNS either.
+        let dnsServers = capture ? self.tunnelDnsServers(device: device) : []
         if !dnsServers.isEmpty {
             let dnsSettings = NEDNSSettings(servers: dnsServers)
             dnsSettings.matchDomains = [""]
@@ -1965,7 +1994,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             ipv4Address: tunnelLocalAddress,
             ipv6Address: tunnelLocalAddressIpv6,
             dnsServers: dnsServers,
-            mtu: tunnelMtu
+            mtu: tunnelMtu,
+            capture: capture
         )
         return TunnelNetworkSettingsPlan(
             settings: networkSettings,

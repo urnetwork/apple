@@ -90,7 +90,19 @@ struct UpgradeSubscriptionSheet: View {
 
     @State var selectedPaymentOption: PaymentOption = .yearly
 
+    /// What the plans show: the welcome offer only when a tap on yearly gets
+    /// it (WelcomeOfferSurface.sheetPresentation). Without a redeem path the
+    /// App Store sheet buys the product outright, so it shows the product's
+    /// own StoreKit price, never the offer's first year.
     private var presentation: PlanPresentation {
+        WelcomeOfferSurface.sheetPresentation(
+            storePresentation,
+            distribution: .current,
+            redeemsOffer: redeemOffer != nil
+        )
+    }
+
+    private var storePresentation: PlanPresentation {
         if let presentationOverride {
             return presentationOverride
         }

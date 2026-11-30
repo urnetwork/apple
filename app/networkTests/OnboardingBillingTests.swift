@@ -76,4 +76,60 @@ struct OnboardingBillingTests {
         #expect(!WelcomeOfferSurface.sheetEnabled(distribution: .direct, offerIssued: true, stripeOfferEligible: false))
         #expect(!WelcomeOfferSurface.sheetEnabled(distribution: .direct, offerIssued: false, stripeOfferEligible: true))
     }
+
+    // MARK: the upgrade sheets (Connect, Account)
+
+    /// The welcome offer over StoreKit's yearly price, with an eligible trial.
+    private static func offerPresentation() -> PlanPresentation {
+        PlanPresentation.resolve(
+            tier: .standard,
+            offer: Self.offer,
+            storeMonthly: nil,
+            storeYearly: PlanPrice(amount: Decimal(string: "39.99")!, currencyCode: "USD", format: PlanPrice.formatUsd),
+            trialDays: 14,
+            equivalent: PlanEquivalent(monthlyEquivalent: Decimal(string: "3.34")!, showEquivalent: true, savingPercent: 33)
+        )
+    }
+
+    @Test func anAppStoreSheetWithoutTheRedeemPathShowsTheProductItBuys() {
+        // the Connect and Account sheets buy the yearly product outright: they
+        // showed "$29.99 for your first year" and charged $39.99
+        let shown = WelcomeOfferSurface.sheetPresentation(Self.offerPresentation(), distribution: .appStore, redeemsOffer: false)
+        #expect(shown.offer == nil)
+        #expect(shown.yearlyTitle == "$39.99/year")
+        #expect(shown.yearlyLines == ["≈ $3.34/month · billed once a year", "Includes 14 day free trial"])
+        #expect(shown.ctaTitle(for: .yearly) == "Start free trial")
+        #expect(shown.termsLine(for: .yearly) == "14 days free, then $39.99/year. Cancel anytime.")
+        #expect(shown.availableUntilLine() == nil)
+    }
+
+    @Test func anAppStoreSheetWithoutTheRedeemPathPrintsTheStorefrontPrice() {
+        // a euro storefront: StoreKit's own yearly price, not a first year computed from it
+        let euro: (Decimal) -> String = { "€\($0)" }
+        let presentation = PlanPresentation.resolve(
+            tier: .standard,
+            offer: Self.offer,
+            storeMonthly: nil,
+            storeYearly: PlanPrice(amount: Decimal(string: "44.99")!, currencyCode: "EUR", format: euro),
+            trialDays: nil,
+            equivalent: nil
+        )
+        let shown = WelcomeOfferSurface.sheetPresentation(presentation, distribution: .appStore, redeemsOffer: false)
+        #expect(shown.firstYearPrice == nil)
+        #expect(shown.yearlyTitle == "€44.99/year")
+        #expect(shown.termsLine(for: .yearly) == "€44.99 billed today, then every year. Cancel anytime.")
+    }
+
+    @Test func anAppStoreSheetWithTheRedeemPathKeepsTheOffer() {
+        let presentation = Self.offerPresentation()
+        #expect(WelcomeOfferSurface.purchaseGetsOffer(distribution: .appStore, redeemsOffer: true))
+        #expect(WelcomeOfferSurface.sheetPresentation(presentation, distribution: .appStore, redeemsOffer: true) == presentation)
+    }
+
+    @Test func theDirectDownloadSheetKeepsTheStripeOffer() {
+        // the server applies the coupon to the Stripe yearly purchase itself
+        let presentation = Self.offerPresentation()
+        #expect(WelcomeOfferSurface.purchaseGetsOffer(distribution: .direct, redeemsOffer: false))
+        #expect(WelcomeOfferSurface.sheetPresentation(presentation, distribution: .direct, redeemsOffer: false) == presentation)
+    }
 }

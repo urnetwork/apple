@@ -18786,6 +18786,7 @@
     },
     "%lld months of Pro, free" : {
       "comment" : "Onboarding offer screen headline. The number is the months the discount equals.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -24639,7 +24640,7 @@
       }
     },
     "%lld%% off your first year" : {
-      "comment" : "Onboarding offer screen sub-line under the headline. The number is the percent off the first year.",
+      "comment" : "Onboarding offer screen headline, under the Welcome offer eyebrow, and the welcome offer line on the Account plan row: the welcome offer itself. The number is the percent off the first year (25).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -246939,6 +246940,7 @@
     },
     "Start free trial with %lld months free" : {
       "comment" : "Onboarding offer screen: the single primary button. The number is the months the discount equals.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -247502,6 +247504,185 @@
               }
             }
             }
+          }
+        }
+      }
+    },
+    "Start free trial with %lld%% off your first year" : {
+      "comment" : "Onboarding offer screen, and the plan picker while the welcome offer is active: the single primary button. The number is the percent off the first year (the welcome offer is 25% off the first year; this replaces the old \"3 months free\" wording).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابدأ التجربة المجانية مع خصم %lld%% على سنتك الأولى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začít zkušební období se slevou %lld %% na první rok"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kostenlos testen, mit %lld %% Rabatt auf dein erstes Jahr"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ξεκίνα τη δωρεάν δοκιμή με %lld%% έκπτωση στον πρώτο χρόνο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start free trial with %lld%% off your first year"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la prueba gratis con un %lld%% de descuento en tu primer año"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la prueba gratis con %lld%% de descuento en tu primer año"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar la prueba gratis con %lld%% de descuento en tu primer año"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع دورهٔ آزمایشی رایگان با %lld%% تخفیف برای سال اول"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit avec %lld %% de réduction sur votre première année"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התחילו ניסיון בחינם עם %lld%% הנחה על השנה הראשונה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले साल पर %lld%% की छूट के साथ ट्रायल शुरू करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai uji coba gratis dengan diskon %lld%% untuk tahun pertama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia la prova gratuita con il %lld%% di sconto sul primo anno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無料トライアルを開始（初年度%lld%%オフ）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무료 체험 시작 + 첫해 %lld%% 할인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start gratis proefperiode met %lld%% korting op je eerste jaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpocznij okres próbny ze zniżką %lld%% na pierwszy rok"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar o teste grátis com %lld%% de desconto no primeiro ano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar o teste grátis com %lld%% de desconto no primeiro ano"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar o teste grátis com %lld%% de desconto no primeiro ano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать пробный период со скидкой %lld%% на первый год"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta gratis provperiod med %lld %% rabatt på ditt första år"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มทดลองใช้ฟรี พร้อมลด %lld%% สำหรับปีแรก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz denemeyi başlat (ilk yılınızda %%%lld indirim)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати пробний період зі знижкою %lld%% на перший рік"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu dùng thử miễn phí, giảm %lld%% cho năm đầu tiên"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始免费试用，首年立减 %lld%%"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始免費試用，首年減 %lld%%"
           }
         }
       }

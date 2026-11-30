@@ -59199,6 +59199,185 @@
         }
       }
     },
+    "Check %@ and tap the link to confirm. Nothing is sent until you do." : {
+      "comment" : "Account settings, under the email field: the \"Send me product updates\" tick is on and the confirmation email waits for its link to be tapped. Nothing is mailed until then. The placeholder is the typed email address; keep it as it is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتح بريد %@ واضغط على الرابط للتأكيد. لن نرسل أي شيء قبل ذلك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřete e-mail na adrese %@ a potvrďte odkazem. Do té doby vám nic nepošleme."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh in %@ nach und tippe auf den Link, um zu bestätigen. Bis dahin senden wir nichts."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγξε το %@ και πάτησε τον σύνδεσμο για επιβεβαίωση. Δεν στέλνουμε τίποτα μέχρι τότε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check %@ and tap the link to confirm. Nothing is sent until you do."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa %@ y toca el enlace para confirmar. No enviaremos nada hasta entonces."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa %@ y toca el enlace para confirmar. No enviaremos nada hasta entonces."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa %@ y toca el enlace para confirmar. No enviaremos nada hasta entonces."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صندوق %@ را بررسی کنید و برای تأیید روی پیوند بزنید. تا آن زمان چیزی ارسال نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consulte %@ et touche le lien pour confirmer. Rien n'est envoyé d'ici là."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בדקו את %@ והקישו על הקישור כדי לאשר. לא יישלח דבר עד אז."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ देखें और पुष्टि के लिए लिंक पर टैप करें। तब तक कुछ नहीं भेजा जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka %@ dan ketuk tautannya untuk mengonfirmasi. Tidak ada yang dikirim sebelum itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla %@ e tocca il link per confermare. Fino ad allora non inviamo nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を確認し、リンクをタップして確定してください。確定するまで何も送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 확인하고 링크를 눌러 확인을 완료하세요. 그 전에는 아무것도 보내지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kijk in %@ en tik op de link om te bevestigen. Tot dan sturen we niets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź skrzynkę %@ i kliknij link, aby potwierdzić. Do tego czasu nic nie wyślemy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica %@ e toca no link para confirmar. Não enviamos nada até lá."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira %@ e toque no link para confirmar. Nada é enviado até lá."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica %@ e toca no link para confirmar. Não enviamos nada até lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте %@ и нажмите на ссылку, чтобы подтвердить. До этого мы ничего не отправим."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolla %@ och tryck på länken för att bekräfta. Inget skickas innan dess."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบ %@ แล้วแตะลิงก์เพื่อยืนยัน เราจะไม่ส่งอะไรจนกว่าคุณจะยืนยัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ adresini kontrol et ve onaylamak için bağlantıya dokun. O zamana kadar hiçbir şey gönderilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте %@ і натисніть посилання, щоб підтвердити. Доти ми нічого не надсилатимемо."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra %@ và nhấn vào liên kết để xác nhận. Chúng tôi sẽ không gửi gì cho đến khi bạn xác nhận."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请查收 %@ 中的邮件并点击链接确认。确认前我们不会发送任何内容。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請查看 %@ 的郵件並點按連結確認。確認前我們不會傳送任何內容。"
+          }
+        }
+      }
+    },
     "Check for updates" : {
       "comment" : "macOS Settings > Software update button that checks now.",
       "localizations" : {
@@ -89188,6 +89367,185 @@
         }
       }
     },
+    "Couldn't save. Check your connection and try again." : {
+      "comment" : "Account settings: the product-updates change did not reach the server, so nothing changed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر الحفظ. تحقق من اتصالك وحاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se uložit. Zkontrolujte připojení a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern fehlgeschlagen. Prüfe deine Verbindung und versuch es noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αποθήκευση απέτυχε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save. Check your connection and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذخیره نشد. اتصال خود را بررسی کنید و دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échec de l'enregistrement. Vérifie ta connexion et réessaie."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השמירה נכשלה. בדקו את החיבור ונסו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेव नहीं हो सका। अपना कनेक्शन जांचें और फिर कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal menyimpan. Periksa koneksi kamu dan coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare. Controlla la connessione e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存できませんでした。接続を確認してもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 못했습니다. 연결을 확인하고 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslaan mislukt. Controleer je verbinding en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar. Verifica a tua ligação e tenta novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar. Verifique sua conexão e tente de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar. Verifica a tua ligação e tenta novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить. Проверьте подключение и попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att spara. Kontrollera anslutningen och försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilemedi. Bağlantını kontrol edip yeniden dene."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти. Перевірте з'єднання та спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không lưu được. Hãy kiểm tra kết nối và thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存。请检查网络连接后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存。請檢查網絡連線後再試。"
+          }
+        }
+      }
+    },
     "Couldn't set up payouts. Try again." : {
       "comment" : "Earnings screen, the payout card for the network's payouts. A general error under the Set up payouts button.",
       "localizations" : {
@@ -115165,6 +115523,185 @@
         }
       }
     },
+    "Enter your email address to turn this on." : {
+      "comment" : "Account settings: shown under the email field when the \"Send me product updates\" tick is turned on with the field empty (accounts with no email login). The tick stays off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أدخل عنوان بريدك الإلكتروني لتفعيل هذا الخيار."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro zapnutí zadejte svou e-mailovou adresu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deine E-Mail-Adresse ein, um das einzuschalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συμπλήρωσε τη διεύθυνση email σου για να το ενεργοποιήσεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your email address to turn this on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe tu dirección de correo para activarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe tu dirección de correo electrónico para activarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe tu dirección de correo electrónico para activarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای روشن کردن این گزینه، نشانی ایمیل خود را وارد کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisis ton adresse e-mail pour activer cette option."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הזינו את כתובת האימייל שלכם כדי להפעיל את זה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे चालू करने के लिए अपना ईमेल पता डालें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masukkan alamat email kamu untuk mengaktifkannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci il tuo indirizzo email per attivarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにするにはメールアドレスを入力してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜려면 이메일 주소를 입력하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vul je e-mailadres in om dit aan te zetten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wpisz swój adres e-mail, aby to włączyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduz o teu endereço de email para ativar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digite seu endereço de e-mail para ativar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduz o teu endereço de email para ativar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите адрес электронной почты, чтобы включить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ange din e-postadress för att slå på det här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใส่อีเมลของคุณเพื่อเปิดใช้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açmak için e-posta adresini gir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть адресу електронної пошти, щоб увімкнути."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập địa chỉ email của bạn để bật tính năng này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入你的电子邮箱地址即可开启。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入你的電郵地址即可開啟。"
+          }
+        }
+      }
+    },
     "Enter your new email. We'll send a code to your current email and another to the new one. Your email changes when you enter both. Your password stays the same." : {
       "comment" : "The email change sheet, first step: how the change works, above the new email field.",
       "localizations" : {
@@ -130947,6 +131484,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "獲取 Pro"
+          }
+        }
+      }
+    },
+    "Get product news by email?" : {
+      "comment" : "Title of the one-time prompt, shown once after a week with connections to an account with no email login. It only points to the product-updates setting; nothing turns on from it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد أخبار المنتج عبر البريد الإلكتروني؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chcete novinky o produktu e-mailem?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktneuigkeiten per E-Mail?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θέλεις νέα για το προϊόν μέσω email;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get product news by email?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres recibir novedades del producto por correo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres recibir novedades del producto por correo electrónico?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quieres recibir novedades del producto por correo electrónico?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اخبار محصول را با ایمیل می‌خواهید؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recevoir les nouveautés du produit par e-mail ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לקבל חדשות על המוצר באימייל?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोडक्ट की खबरें ईमेल पर चाहिए?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mau kabar produk lewat email?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuoi le novità sul prodotto via email?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "製品のニュースをメールで受け取りますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제품 소식을 이메일로 받으시겠어요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Productnieuws per e-mail ontvangen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chcesz dostawać nowości o produkcie e-mailem?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queres receber novidades do produto por email?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quer receber novidades do produto por e-mail?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queres receber novidades do produto por email?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получать новости о продукте по почте?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vill du få produktnyheter via e-post?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รับข่าวสารผลิตภัณฑ์ทางอีเมลไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürün haberlerini e-postayla almak ister misin?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримувати новини про продукт поштою?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhận tin tức sản phẩm qua email?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过邮件接收产品新闻？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過電郵接收產品消息？"
           }
         }
       }
@@ -179724,6 +180440,185 @@
         }
       }
     },
+    "Open Settings" : {
+      "comment" : "Button of the one-time prompt (see product_updates_prompt_title) that opens the app's Settings at the product-updates setting. Use the same word for Settings as the key settings.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإعدادات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Nastavení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα Ρυθμίσεων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configuración"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن تنظیمات"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les Paramètres"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת ההגדרות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Pengaturan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configurações"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configurações"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Definições"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Настройки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Inställningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดการตั้งค่า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar'ı aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити Налаштування"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟設定"
+          }
+        }
+      }
+    },
     "Open source software" : {
       "comment" : "Licenses screen: section header for the open source libraries and fonts",
       "localizations" : {
@@ -198566,6 +199461,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在處理訂閱餘額..."
+          }
+        }
+      }
+    },
+    "Product updates go to %@." : {
+      "comment" : "Account settings, under the email field: the address is confirmed and product updates go there. The placeholder is the email address; keep it as it is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تصل تحديثات المنتج إلى %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novinky o produktu chodí na %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkt-Updates gehen an %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ενημερώσεις του προϊόντος στέλνονται στο %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Product updates go to %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las novedades del producto llegan a %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las novedades del producto llegan a %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las novedades del producto llegan a %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به‌روزرسانی‌های محصول به %@ ارسال می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les nouveautés du produit sont envoyées à %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדכוני המוצר נשלחים אל %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रोडक्ट अपडेट %@ पर भेजे जाते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembaruan produk dikirim ke %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli aggiornamenti sul prodotto arrivano a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "製品のアップデートは %@ に届きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제품 업데이트는 %@(으)로 보내 드립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Productupdates gaan naar %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizacje produktu trafiają na %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As atualizações do produto vão para %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As atualizações do produto vão para %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As atualizações do produto vão para %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новости о продукте приходят на %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktuppdateringar skickas till %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อมูลอัปเดตผลิตภัณฑ์จะส่งไปที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ürün güncellemeleri %@ adresine gider."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновлення продукту надходять на %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật sản phẩm được gửi đến %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "产品更新将发送至 %@。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "產品更新會傳送至 %@。"
           }
         }
       }
@@ -229714,6 +230788,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "發送重設連結"
+          }
+        }
+      }
+    },
+    "Send the link again" : {
+      "comment" : "Account settings: a link under the pending line that sends the confirmation email again (limited to a few a day).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرسل الرابط مرة أخرى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslat odkaz znovu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link erneut senden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποστολή του συνδέσμου ξανά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the link again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar el enlace de nuevo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar el enlace de nuevo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar el enlace de nuevo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارسال دوباره پیوند"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoyer le lien"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שליחת הקישור שוב"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लिंक फिर से भेजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kirim ulang tautan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invia di nuovo il link"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを再送信"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 다시 보내기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link opnieuw sturen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyślij link ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar o link novamente"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar o link de novo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar o link novamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить ссылку ещё раз"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka länken igen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งลิงก์อีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantıyı yeniden gönder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати посилання ще раз"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi lại liên kết"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新发送链接"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新傳送連結"
           }
         }
       }
@@ -312000,6 +313253,185 @@
         }
       }
     },
+    "We'll email product news and tips to this address once you confirm it from the link we send. Unsubscribe anytime." : {
+      "comment" : "Account settings, under the \"Send me product updates\" tick and its email field, shown only to accounts with no email login (seed phrase, wallet, guest). It is part of the consent the tick records (consent text version product_updates_email_1): say plainly that it is product news and tips, by email, to the typed address, only after the address is confirmed from a link we send, and that unsubscribing is always possible. Changing the English needs a new consent text version (sdk ProductUpdatesConsentTextVersion).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سنرسل أخبار المنتج ونصائح الاستخدام إلى هذا العنوان بعد أن تؤكده من الرابط الذي نرسله. يمكنك إلغاء الاشتراك في أي وقت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tuto adresu budeme posílat novinky o produktu a tipy, jakmile ji potvrdíte odkazem, který vám pošleme. Odhlásit se můžete kdykoli."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir senden Produktneuigkeiten und Tipps an diese Adresse, sobald du sie über den Link bestätigst, den wir dir schicken. Du kannst dich jederzeit abmelden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα στέλνουμε νέα και συμβουλές για το προϊόν σε αυτή τη διεύθυνση μόλις την επιβεβαιώσεις από τον σύνδεσμο που θα σου στείλουμε. Μπορείς να διαγραφείς οποιαδήποτε στιγμή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll email product news and tips to this address once you confirm it from the link we send. Unsubscribe anytime."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviaremos novedades y consejos del producto a esta dirección cuando la confirmes con el enlace que te enviaremos. Puedes darte de baja cuando quieras."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviaremos novedades y consejos del producto a esta dirección cuando la confirmes con el enlace que te enviaremos. Puedes cancelar la suscripción cuando quieras."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviaremos novedades y consejos del producto a esta dirección cuando la confirmes con el enlace que te enviaremos. Puedes cancelar la suscripción cuando quieras."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پس از اینکه این نشانی را با پیوندی که می‌فرستیم تأیید کنید، اخبار و نکات محصول را به آن ایمیل می‌کنیم. هر زمان بخواهید می‌توانید لغو اشتراک کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous enverrons les nouveautés et astuces du produit à cette adresse dès que tu l'auras confirmée grâce au lien que nous t'envoyons. Tu peux te désabonner à tout moment."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נשלח חדשות וטיפים על המוצר לכתובת הזו אחרי שתאשרו אותה דרך הקישור שנשלח. אפשר לבטל את המינוי בכל עת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हमारे भेजे लिंक से इस पते की पुष्टि करने के बाद हम इस पर प्रोडक्ट की खबरें और टिप्स ईमेल करेंगे। आप कभी भी सदस्यता छोड़ सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kami akan mengirim kabar dan tips produk ke alamat ini setelah kamu mengonfirmasinya lewat tautan yang kami kirim. Berhenti berlangganan kapan saja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invieremo novità e consigli sul prodotto a questo indirizzo dopo che l'avrai confermato con il link che ti mandiamo. Puoi annullare l'iscrizione quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お送りするリンクでこのアドレスを確認すると、製品のニュースとヒントをメールでお届けします。配信はいつでも停止できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내 드리는 링크로 이 주소를 확인하면 제품 소식과 팁을 이메일로 보내 드립니다. 언제든지 구독을 해지할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We mailen productnieuws en tips naar dit adres zodra je het bevestigt via de link die we je sturen. Je kunt je altijd afmelden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Będziemy wysyłać nowości i porady o produkcie na ten adres, gdy potwierdzisz go linkiem, który wyślemy. Możesz zrezygnować w każdej chwili."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos enviar novidades e dicas do produto para este endereço quando o confirmares pelo link que te enviamos. Podes cancelar a subscrição a qualquer momento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos enviar novidades e dicas do produto para este endereço quando você o confirmar pelo link que enviaremos. Cancele a inscrição quando quiser."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos enviar novidades e dicas do produto para este endereço quando o confirmares pelo link que te enviamos. Podes cancelar a subscrição a qualquer momento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мы будем присылать новости и советы о продукте на этот адрес, когда вы подтвердите его по ссылке из нашего письма. Отписаться можно в любой момент."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi mejlar produktnyheter och tips till den här adressen när du har bekräftat den via länken vi skickar. Du kan avsluta prenumerationen när som helst."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราจะส่งข่าวสารและเคล็ดลับของผลิตภัณฑ์ไปที่อีเมลนี้หลังจากคุณยืนยันผ่านลิงก์ที่เราส่งให้ ยกเลิกการรับได้ทุกเมื่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderdiğimiz bağlantıyla bu adresi onayladığında ürün haberlerini ve ipuçlarını bu adrese e-postayla göndereceğiz. Aboneliğini istediğin zaman iptal edebilirsin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ми надсилатимемо новини та поради про продукт на цю адресу, щойно ви підтвердите її за посиланням із нашого листа. Відписатися можна будь-коли."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chúng tôi sẽ gửi tin tức và mẹo về sản phẩm đến địa chỉ này sau khi bạn xác nhận bằng liên kết chúng tôi gửi. Bạn có thể hủy đăng ký bất cứ lúc nào."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你通过我们发送的链接确认此地址后，我们会将产品新闻和使用技巧发送到这里。你可以随时退订。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你透過我們傳送的連結確認此地址後，我們會將產品消息和使用貼士傳送到這裡。你可以隨時取消訂閱。"
+          }
+        }
+      }
+    },
     "We'll let you know when you can claim your spot. A claimed fleet that ranks 201 or lower earns nothing." : {
       "comment" : "Earnings Top 200 tile: under earnings_top200_claiming_soon while claiming isn't open. The second sentence is the claim warning (leaderboard_protocol_claim_warning): a fleet that claimed a spot but ranks 201st or lower earns nothing.",
       "localizations" : {
@@ -312533,6 +313965,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我們正在確認你的購買。你的計劃會自動更新。"
+          }
+        }
+      }
+    },
+    "We've sent several links already. Try again later." : {
+      "comment" : "Account settings: the confirmation email was sent several times lately, so no new one went out now. The address stays on file.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أرسلنا عدة روابط بالفعل. حاول مرة أخرى لاحقًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už jsme poslali několik odkazů. Zkuste to později."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir haben schon mehrere Links gesendet. Versuch es später noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχουμε ήδη στείλει αρκετούς συνδέσμους. Δοκίμασε ξανά αργότερα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We've sent several links already. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya enviamos varios enlaces. Inténtalo más tarde."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya enviamos varios enlaces. Inténtalo más tarde."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya enviamos varios enlaces. Inténtalo más tarde."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تاکنون چند پیوند فرستاده‌ایم. بعداً دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons déjà envoyé plusieurs liens. Réessaie plus tard."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כבר שלחנו כמה קישורים. נסו שוב מאוחר יותר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हम पहले ही कई लिंक भेज चुके हैं। बाद में फिर कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kami sudah mengirim beberapa tautan. Coba lagi nanti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbiamo già inviato diversi link. Riprova più tardi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに複数のリンクを送信しました。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 링크를 여러 번 보냈습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We hebben al meerdere links gestuurd. Probeer het later opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wysłaliśmy już kilka linków. Spróbuj ponownie później."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já enviámos vários links. Tenta novamente mais tarde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já enviamos vários links. Tente de novo mais tarde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já enviámos vários links. Tenta novamente mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мы уже отправили несколько ссылок. Попробуйте позже."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi har redan skickat flera länkar. Försök igen senare."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราส่งลิงก์ไปหลายครั้งแล้ว โปรดลองอีกครั้งภายหลัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten birkaç bağlantı gönderdik. Daha sonra yeniden dene."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ми вже надіслали кілька посилань. Спробуйте пізніше."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chúng tôi đã gửi vài liên kết rồi. Hãy thử lại sau."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们已发送多条链接，请稍后再试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們已傳送多條連結，請稍後再試。"
           }
         }
       }
@@ -323343,6 +324954,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 %@ 錢包中沒有可用於簽名的帳戶。請在錢包中新增或連接一個帳戶，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Your account has no email address. Add one in Settings to get product news and tips. Nothing turns on unless you choose it." : {
+      "comment" : "Body of the one-time prompt (see product_updates_prompt_title). \"Settings\" is the app's Settings screen: use the same word as the key settings. Say that nothing is turned on unless the user does it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد عنوان بريد إلكتروني في حسابك. أضف عنوانًا في الإعدادات لتصلك أخبار المنتج ونصائح الاستخدام. لن يُفعَّل أي شيء ما لم تختره."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš účet nemá e-mailovou adresu. Přidejte ji v Nastavení a dostávejte novinky o produktu a tipy. Nic se nezapne, dokud to sami nezvolíte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Konto hat keine E-Mail-Adresse. Füge in den Einstellungen eine hinzu, um Produktneuigkeiten und Tipps zu bekommen. Nichts wird eingeschaltet, wenn du es nicht auswählst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο λογαριασμός σου δεν έχει διεύθυνση email. Πρόσθεσε μία στις Ρυθμίσεις για να λαμβάνεις νέα και συμβουλές για το προϊόν. Τίποτα δεν ενεργοποιείται αν δεν το επιλέξεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your account has no email address. Add one in Settings to get product news and tips. Nothing turns on unless you choose it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta no tiene dirección de correo. Añade una en Ajustes para recibir novedades y consejos del producto. No se activa nada a menos que lo elijas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta no tiene dirección de correo electrónico. Agrega una en Configuración para recibir novedades y consejos del producto. No se activa nada a menos que lo elijas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cuenta no tiene dirección de correo electrónico. Agrega una en Ajustes para recibir novedades y consejos del producto. No se activa nada a menos que lo elijas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حساب شما نشانی ایمیل ندارد. برای دریافت اخبار و نکات محصول، در تنظیمات یکی اضافه کنید. تا خودتان انتخاب نکنید، چیزی روشن نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton compte n'a pas d'adresse e-mail. Ajoutes-en une dans les Paramètres pour recevoir les nouveautés et astuces du produit. Rien ne s'active sans ton choix."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בחשבון שלכם אין כתובת אימייל. הוסיפו כתובת בהגדרות כדי לקבל חדשות וטיפים על המוצר. שום דבר לא מופעל בלי שתבחרו בכך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके खाते में कोई ईमेल पता नहीं है। प्रोडक्ट की खबरें और टिप्स पाने के लिए सेटिंग में एक पता जोड़ें। आपके चुने बिना कुछ भी चालू नहीं होता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akunmu belum punya alamat email. Tambahkan di Pengaturan untuk mendapat kabar dan tips produk. Tidak ada yang aktif kecuali kamu memilihnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo account non ha un indirizzo email. Aggiungine uno in Impostazioni per ricevere novità e consigli sul prodotto. Non si attiva nulla se non lo scegli tu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントにメールアドレスがありません。設定でアドレスを追加すると、製品のニュースとヒントを受け取れます。ご自身で選ばない限り、何もオンになりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정에 이메일 주소가 없습니다. 설정에서 주소를 추가하면 제품 소식과 팁을 받을 수 있습니다. 직접 선택하지 않으면 아무것도 켜지지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je account heeft geen e-mailadres. Voeg er een toe in Instellingen om productnieuws en tips te ontvangen. Er gaat niets aan tenzij je dat kiest."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje konto nie ma adresu e-mail. Dodaj go w Ustawieniach, aby dostawać nowości i porady o produkcie. Nic się nie włączy bez Twojej decyzji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua conta não tem endereço de email. Adiciona um nas Configurações para receber novidades e dicas do produto. Nada é ativado sem a tua escolha."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua conta não tem endereço de e-mail. Adicione um em Configurações para receber novidades e dicas do produto. Nada é ativado sem a sua escolha."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua conta não tem endereço de email. Adiciona um nas Definições para receber novidades e dicas do produto. Nada é ativado sem a tua escolha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В вашем аккаунте нет адреса электронной почты. Добавьте его в Настройках, чтобы получать новости и советы о продукте. Ничего не включится без вашего выбора."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt konto har ingen e-postadress. Lägg till en i Inställningar för att få produktnyheter och tips. Inget slås på om du inte väljer det."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บัญชีของคุณยังไม่มีอีเมล เพิ่มอีเมลในการตั้งค่าเพื่อรับข่าวสารและเคล็ดลับของผลิตภัณฑ์ จะไม่มีอะไรเปิดใช้งานจนกว่าคุณจะเลือกเอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabında e-posta adresi yok. Ürün haberlerini ve ipuçlarını almak için Ayarlar'dan bir adres ekle. Sen seçmedikçe hiçbir şey açılmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вашому акаунті немає адреси електронної пошти. Додайте її в Налаштуваннях, щоб отримувати новини та поради про продукт. Нічого не ввімкнеться без вашого вибору."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tài khoản của bạn chưa có địa chỉ email. Thêm một địa chỉ trong Cài đặt để nhận tin tức và mẹo về sản phẩm. Không có gì được bật trừ khi bạn chọn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的账户没有电子邮箱地址。在设置中添加一个，即可接收产品新闻和使用技巧。除非你自己选择，否则不会开启任何内容。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的帳戶沒有電郵地址。在設定中加入一個，即可接收產品消息和使用貼士。除非你自行選擇，否則不會開啟任何內容。"
           }
         }
       }

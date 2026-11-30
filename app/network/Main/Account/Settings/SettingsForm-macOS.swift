@@ -618,6 +618,18 @@ struct SettingsForm_macOS: View {
                     .background(themeManager.currentTheme.tintedBackgroundBase)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
+                    Spacer().frame(height: 16)
+
+                    // the free trial's reminder, on by default
+                    HStack {
+                        TrialReminderToggle()
+
+                        Spacer()
+                    }
+                    .padding()
+                    .background(themeManager.currentTheme.tintedBackgroundBase)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
                     
                     Spacer().frame(height: 32)
                     

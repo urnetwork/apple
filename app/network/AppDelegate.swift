@@ -39,8 +39,10 @@ final class BittensorKeyReminderTaps: ObservableObject {
 }
 
 /// The app's local notifications: the payout key's reminder opens the Key
-/// screen when tapped. None shows while the app is in front, as before there
-/// was a delegate.
+/// screen when tapped, and the trial reminder the Account screen. Only the
+/// trial reminder shows while the app is in front, since it fires once at its
+/// time (TrialReminderNotice); the others don't, as before there was a
+/// delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = AppNotificationDelegate()
@@ -54,6 +56,10 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
             Task { @MainActor in
                 BittensorKeyReminderTaps.shared.tapped()
             }
+        } else if TrialReminderNotice.isReminder(response.notification) {
+            Task { @MainActor in
+                TrialReminderTaps.shared.tapped()
+            }
         }
         completionHandler()
     }
@@ -63,7 +69,7 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler([])
+        completionHandler(TrialReminderNotice.isReminder(notification) ? [.banner, .list] : [])
     }
 }
 

@@ -90,7 +90,13 @@ struct MainView: View {
                         result
                     )
                 },
-                purchaseConfirmation: SdkPurchaseConfirmation(api: api)
+                purchaseConfirmation: SdkPurchaseConfirmation(api: api),
+                // the payment failed notice, the trial and its reminder, for
+                // this session (closed with it)
+                subscriptionState: SubscriptionStateTracker(
+                    api: api,
+                    cryptoPaySupported: BillingDistribution.current.sellsCrypto
+                )
             )
             
         )

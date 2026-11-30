@@ -442,6 +442,9 @@ struct SettingsForm_iOS: View {
                  */
                 SlowInternetNotifyToggle()
 
+                // the free trial's reminder, on by default
+                TrialReminderToggle()
+
                 /**
                  * Discord Link
                  */

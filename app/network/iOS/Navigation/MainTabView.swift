@@ -241,6 +241,12 @@ struct MainTabView: View {
             guard pending, deepLinkRouter.consumeEarningsKey() else { return }
             selectedTab = 1
         }
+        // the trial reminder's notification: Account, whose plan card shows
+        // the trial and Manage subscription
+        .onReceive(TrialReminderTaps.shared.$pending) { pending in
+            guard pending, TrialReminderTaps.shared.consume() else { return }
+            selectedTab = 1
+        }
         // the Earnings Top 200 tile's "See the Protocol leaderboard"
         .onReceive(deepLinkRouter.$pendingProtocolLeaderboard) { pending in
             guard pending, deepLinkRouter.consumeProtocolLeaderboard() else { return }

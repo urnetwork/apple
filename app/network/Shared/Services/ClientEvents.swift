@@ -194,6 +194,16 @@ final class ClientEvents: ObservableObject {
         add(SdkNewOfferDeclinedEvent(control, elapsedMillis))
     }
 
+    /// `offer.screen.eligible`: the onboarding's welcome offer decision
+    /// (SdkWelcomeOfferShows), sent in every arm, the holdout where it would
+    /// have seen the offer, so the in-app offer experiments count the
+    /// networks that reached it. None when this app cannot show the offer in
+    /// any arm (`available` false); the server keeps the first per network
+    /// and surface.
+    func offerScreenEligible(surface: String, experiment: String, variant: String, available: Bool) {
+        add(SdkNewOfferScreenEligibleEvent(surface, experiment, variant, available))
+    }
+
     // MARK: the paywall
 
     /// paywall.shown: a surface that sells Pro was presented, opened from

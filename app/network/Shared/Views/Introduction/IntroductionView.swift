@@ -307,6 +307,24 @@ struct IntroductionView: View {
     @State private var introOfferShownReported = false
     /// paywall.shown went out for page 1, the plan picker.
     @State private var introPaywallShownReported = false
+    @State private var offerDecisionRecorded = false
+
+    /// The onboarding's welcome offer decision, recorded once per run in every
+    /// arm as soon as the plan response has assigned the in-app offer, the
+    /// holdout included, where it would have seen the offer
+    /// (offer.screen.eligible): the in-app offer experiments read their
+    /// exposure from it. Keyed on the assignment, never on whether the offer
+    /// shows, so neither arm records it later than the other.
+    private func recordOfferDecisionIfNeeded() {
+        guard !offerDecisionRecorded, subscriptionBalanceViewModel.offerExperimentAssigned else { return }
+        offerDecisionRecorded = true
+        ClientEvents.shared.offerScreenEligible(
+            surface: SdkOfferSurfaceIntroStep,
+            experiment: subscriptionBalanceViewModel.offerExperimentId,
+            variant: subscriptionBalanceViewModel.offerExperimentVariant,
+            available: subscriptionBalanceViewModel.offerExperimentAssigned
+        )
+    }
 
     /// Whether this run has the offer page: everyone outside the in-app holdout;
     /// on the direct download only once the Stripe prices say the welcome
@@ -550,8 +568,13 @@ struct IntroductionView: View {
                 introPaywallShownReported = true
                 ClientEvents.shared.paywallShown(entry: .onboardingPlan, offer: presentation.offer != nil)
             }
+            recordOfferDecisionIfNeeded()
             // page 1 shows the welcome offer: issue it for everyone outside the holdout
             Task { await subscriptionBalanceViewModel.issueOnboardingOffer(surface: SdkOfferSurfaceIntroStep) }
+        }
+        .onChange(of: subscriptionBalanceViewModel.offerExperimentAssigned) { _ in
+            // the balance can land after page 1 appeared, in either arm
+            recordOfferDecisionIfNeeded()
         }
         .onChange(of: subscriptionBalanceViewModel.onboardingOffer) { _ in
             reportIntroOfferShownIfNeeded()

@@ -83,6 +83,9 @@ struct UpgradeSubscriptionSheet: View {
     /// when the free data refreshes and offers Wait for refresh, which
     /// dismisses it (upgradeShowsFreeRefresh).
     var showsFreeRefresh: Bool = false
+    /// Where the sheet was opened from, for its paywall.shown, sent once per
+    /// presentation; nil when it opens on something other than the plans.
+    var paywallEntry: PaywallEntry? = .other
     /// The signed-in network's name: the success view says which account the
     /// plan is on.
     let networkName: String?
@@ -120,6 +123,8 @@ struct UpgradeSubscriptionSheet: View {
     /// success view.
     @EnvironmentObject var proCelebration: ProCelebrationState
     @State private var celebratedPurchase: Bool = false
+    /// paywall.shown went out for this presentation.
+    @State private var paywallShownReported: Bool = false
 
     #if DIRECT_DOWNLOAD
     /// The direct-download build's crypto invoice (the method row's coins).
@@ -470,6 +475,12 @@ struct UpgradeSubscriptionSheet: View {
             celebrateIfConfirmed()
         }
         .onAppear {
+            // the paywall impression, once per presentation: a sheet covered
+            // by another and shown again sends none
+            if let paywallEntry, !paywallShownReported {
+                paywallShownReported = true
+                ClientEvents.shared.paywallShown(entry: paywallEntry, offer: presentation.offer != nil)
+            }
             // the sheet can't be allowed to spin forever on a product fetch
             // that failed at app init -- retry when it opens
             retryFetchProducts()

@@ -326,15 +326,19 @@ class AppStoreSubscriptionManager: ObservableObject {
         self.restoreResultMessage = nil
 
         let productId = yearly?.id ?? "supporter_yearly_26"
-        let (price, currency) = yearly.map(Self.eventPrice) ?? (0, "")
-        ClientEvents.shared.purchaseStarted(product: productId, plan: SdkPlanYearly, trial: true, price: price, currency: currency)
+        let (price, currency) = yearly.map(Self.eventPrice) ?? (-1, "")
+        // the attempt the redeemed transaction ends; a redeem sheet closed
+        // without a redemption leaves it open, for the next attempt to abandon
+        let attempt = ClientEvents.shared.startPurchase(product: productId, plan: SdkPlanYearly, trial: true, price: price, currency: currency)
 
         // the redeemed transaction lands through the monitor; the sink in init
         // calls this, which shows the success screen and starts the poll
         self.onPurchaseSuccess = { [weak self] in
             guard let self else { return }
             self.setPurchaseSuccess(true)
-            ClientEvents.shared.purchaseCompleted(product: productId, plan: SdkPlanYearly, trial: true, price: price, currency: currency)
+            // the transaction the server just credited: its id is the ledger's
+            let transactionId = self.transactionMonitor.lastCreditedTransactionId.map { String($0) } ?? ""
+            ClientEvents.shared.endPurchase(attempt) { $0.complete(transactionId) }
             onSuccess()
         }
 
@@ -362,7 +366,7 @@ class AppStoreSubscriptionManager: ObservableObject {
             #endif
         } catch {
             print("offer code redeem sheet failed: \(error)")
-            ClientEvents.shared.purchaseFailed(product: productId, plan: SdkPlanYearly, trial: true, price: price, currency: currency, errorClass: "redeem_sheet")
+            ClientEvents.shared.endPurchase(attempt) { $0.fail("redeem_sheet", storeId: "") }
             self.purchaseError = String(localized: "The purchase could not be completed. Please try again.")
         }
 
@@ -377,7 +381,12 @@ class AppStoreSubscriptionManager: ObservableObject {
         let plan = Self.plan(forProductId: product.id)
         let trial = Self.hasFreeTrial(product)
         let (price, currency) = Self.eventPrice(product)
-        ClientEvents.shared.purchaseStarted(product: product.id, plan: plan, trial: trial, price: price, currency: currency)
+        // the purchase's attempt: every way out below ends it once, and a way
+        // out that knows no outcome abandons it
+        let attempt = ClientEvents.shared.startPurchase(product: product.id, plan: plan, trial: trial, price: price, currency: currency)
+        defer {
+            ClientEvents.shared.endPurchase(attempt) { $0.abandon() }
+        }
 
         /**
          * A new attempt starts clean.
@@ -405,6 +414,7 @@ class AppStoreSubscriptionManager: ObservableObject {
              * (the user tapped "buy" and nothing at all happened).
              */
             guard let networkId = self.networkId, let networkUUID = UUID(uuidString: networkId.idStr) else {
+                ClientEvents.shared.endPurchase(attempt) { $0.fail("network_not_found", storeId: "") }
                 self.purchaseError = String(localized: "Your account isn't ready for purchases. Please restart the app and try again.")
                 await setIsPurchasing(false)
                 return
@@ -436,7 +446,19 @@ class AppStoreSubscriptionManager: ObservableObject {
                         jws: verification.jwsRepresentation
                     )
 
-                    ClientEvents.shared.purchaseCompleted(product: product.id, plan: plan, trial: trial, price: price, currency: currency)
+                    // the transaction id is the ledger's (subscription_renewal.transaction_id):
+                    // the App Store took the purchase, unless the server refused it
+                    let transactionId = String(transaction.id)
+                    switch outcome {
+                    case .wrongNetwork:
+                        ClientEvents.shared.endPurchase(attempt) { $0.fail("wrong_network", storeId: transactionId) }
+                    case .invalid:
+                        ClientEvents.shared.endPurchase(attempt) { $0.fail("invalid", storeId: transactionId) }
+                    case .sandboxPurchase:
+                        ClientEvents.shared.endPurchase(attempt) { $0.fail("sandbox_purchase", storeId: transactionId) }
+                    case .credited, .deferredNoSession, .transientFailure, .alreadyInFlight:
+                        ClientEvents.shared.endPurchase(attempt) { $0.complete(transactionId) }
+                    }
 
                     switch outcome {
                     case .credited:
@@ -503,7 +525,7 @@ class AppStoreSubscriptionManager: ObservableObject {
 
             case .userCancelled:
                 print("Purchase cancelled by user")
-                ClientEvents.shared.purchaseCancelled(product: product.id, plan: plan, trial: trial, price: price, currency: currency)
+                ClientEvents.shared.endPurchase(attempt) { $0.cancel() }
                 throw SKError(.paymentCancelled)
 
             case .pending:
@@ -515,6 +537,8 @@ class AppStoreSubscriptionManager: ObservableObject {
                  * them to the product list as if nothing happened.
                  */
                 print("Purchase pending approval")
+                // not complete: its transaction lands later on Transaction.updates
+                ClientEvents.shared.endPurchase(attempt) { $0.fail("pending", storeId: "") }
                 setPurchasePending(true)
 
             @unknown default:
@@ -522,8 +546,10 @@ class AppStoreSubscriptionManager: ObservableObject {
             }
         } catch {
             print("Purchase failed: \(error)")
-            if !Self.isUserCancellation(error) {
-                ClientEvents.shared.purchaseFailed(product: product.id, plan: plan, trial: trial, price: price, currency: currency, errorClass: String(describing: type(of: error)))
+            if Self.isUserCancellation(error) {
+                ClientEvents.shared.endPurchase(attempt) { $0.cancel() }
+            } else {
+                ClientEvents.shared.endPurchase(attempt) { $0.fail(ClientEvents.errorClass(error), storeId: "") }
                 self.purchaseError = String(localized: "The purchase could not be completed. Please try again.")
             }
             await setIsPurchasing(false)

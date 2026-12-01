@@ -309,6 +309,12 @@ struct IntroductionOfferView: View {
         .onAppear {
             guard shownAt == nil else { return }
             shownAt = Date()
+            // the onboarding's last page, or the same page an email's offer
+            // link opens on its own (OnboardingOfferSheet)
+            ClientEvents.shared.paywallShown(
+                entry: surface == SdkOfferSurfaceEmailLink ? .emailLink : .onboardingOffer,
+                offer: presentation.offer != nil
+            )
             let price = presentation.firstYearPrice ?? presentation.yearly
             ClientEvents.shared.offerScreenShown(
                 surface: surface,

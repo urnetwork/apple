@@ -287,6 +287,12 @@ struct AccountNavStackView: View {
                 .navigationTitle("VLESS")
                 .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
+        case .hotspotProxy:
+
+            HotspotProxyView()
+                .navigationTitle("Hotspot proxy")
+                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+
         case .manageDevices:
 
             // the network's devices and hosted proxies, each removable to

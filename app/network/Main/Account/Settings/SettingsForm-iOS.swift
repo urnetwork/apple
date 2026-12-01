@@ -377,6 +377,30 @@ struct SettingsForm_iOS: View {
                 .onTapGesture {
                     navigate(.vless)
                 }
+
+                /**
+                 * Hotspot proxy: the devices on this device's Personal
+                 * Hotspot use URnetwork through a proxy in the tunnel
+                 * extension (HotspotProxyView)
+                 */
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Hotspot proxy")
+                            .font(themeManager.currentTheme.bodyFont)
+                            .foregroundColor(themeManager.currentTheme.textColor)
+                        Text("Share URnetwork with the devices on your hotspot.")
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                }
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    navigate(.hotspotProxy)
+                }
+                .accessibilityAddTraits(.isButton)
                 
                 /**
                  * Cloud proxies: the app has no protocol switch, so WireGuard,

@@ -976,6 +976,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         self.completeTunnelSettingsTransition(publicationSettings, errorDescription: "Tunnel network settings session was superseded")
         self.reasserting = true
         memoryMonitor?.sample(event: "device-created")
+        // The hotspot proxy (sdk hotspot): the devices on this device's
+        // Personal Hotspot or Internet Sharing use the tunnel through an HTTP
+        // or SOCKS5 proxy here. The sdk keeps it off until the owner turns it
+        // on in the app, finds the hotspot itself, and closes it with the
+        // device. Started before the rpc server, so the app's queued choice
+        // finds it at the first sync.
+        _ = HotspotStartHotspotProxy(device)
         let currentProvider = {
             guard let state = self.providerSessions.snapshot(ticket: providerTicket) else { return false }
             return state.value.shouldSaveKeyMaterial && !device.getDone()

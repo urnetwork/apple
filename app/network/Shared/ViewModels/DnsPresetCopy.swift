@@ -7,10 +7,10 @@ import Foundation
 
 /**
  * The words of the dns screen's provider picker (connect ADBLOCK3RD.md F1,
- * G1). The sdk decides what the screen shows and hands it localization key
- * ids (`GetDnsPicks`, `DescribeDnsResolverSettings`,
- * `DescribeDnsResolverStatus`, `ValidateDnsPresetPersonalId`); each id maps
- * here to its message.
+ * G1) and its recent lookups. The sdk decides what the screen shows and hands
+ * it localization key ids (`GetDnsPicks`, `DescribeDnsResolverSettings`,
+ * `DescribeDnsResolverStatus`, `ValidateDnsPresetPersonalId`,
+ * `DescribeDnsLookup`); each id maps here to its message.
  *
  * Apple keys a string by its English text, so every message is the
  * localizations store's `source` exactly: its English with `%@` for a String
@@ -120,6 +120,18 @@ enum DnsPresetKey {
     static let errorPersonalIdInvalid = "dns_preset_error_personal_id_invalid"
     static let errorPersonalIdOtherProvider = "dns_preset_error_personal_id_other_provider"
     static let errorPersonalIdNotAccepted = "dns_preset_error_personal_id_not_accepted"
+
+    // a recent lookup's result and who answered it (DnsLookupSummary.ResultKey,
+    // SourceKey; sdk dns_lookup_view_controller.go). A source can also be a
+    // preset's name or the label of a pick that is not a preset, above.
+    static let lookupNoRecords = "dns_lookup_no_records"
+    static let lookupBlocked = "dns_lookup_blocked"
+    static let lookupFailed = "dns_lookup_failed"
+    static let lookupTruncated = "dns_lookup_truncated"
+    static let lookupSourceFailover = "dns_lookup_source_failover"
+    static let lookupSourceLocal = "dns_lookup_source_local"
+    static let lookupSourceFallback = "fast_dns_on_connect"
+    static let lookupSourceBlocker = "dns_builtin_blocker_label"
 }
 
 /// The help page of the dns providers on ur.io, behind "Learn more". The
@@ -385,4 +397,74 @@ func dnsPresetErrorMessage(_ errorId: String) -> LocalizedStringResource {
         // not know
         return "This ID isn't in the right format."
     }
+}
+
+/// The fixed words of the recent lookups list (DnsLookupsSection), beside
+/// the keys the sdk returns. Each is its key's source in the localizations
+/// store, the key named on it.
+enum DnsLookupCopy {
+    /// dns_lookups_title
+    static let title: LocalizedStringResource = "Recent lookups"
+    /// dns_lookups_note
+    static let note: LocalizedStringResource = "Kept only on this device for a few minutes. Never sent anywhere."
+    /// dns_lookups_empty
+    static let empty: LocalizedStringResource = "DNS lookups appear here while connected."
+    /// dns_lookup_cached
+    static let cached: LocalizedStringResource = "Cached"
+    /// dns_lookup_stale
+    static let stale: LocalizedStringResource = "Stale"
+
+    /// dns_lookup_latency: how long the lookup took.
+    static func latency(milliseconds: Int64) -> LocalizedStringResource {
+        "\(Int(milliseconds)) ms"
+    }
+}
+
+/// The result of a recent lookup that shows no addresses
+/// (DnsLookupSummary.ResultKey).
+func dnsLookupResultText(_ resultKey: String) -> LocalizedStringResource? {
+    switch resultKey {
+    case DnsPresetKey.lookupNoRecords:
+        return "No records"
+    case DnsPresetKey.lookupBlocked:
+        return "Lookup blocked"
+    case DnsPresetKey.lookupFailed:
+        return "Lookup failed"
+    case DnsPresetKey.lookupTruncated:
+        return "Too large, retried over TCP"
+    default:
+        return nil
+    }
+}
+
+/// Who answered a recent lookup (DnsLookupSummary.SourceKey): URnetwork's
+/// backup dns, the device itself, Fast DNS on connect or URnetwork's ad
+/// blocker; a pick that is not a preset by its label (`dnsPickLabel`,
+/// `country` naming a regional pick's country); else the selected preset by
+/// its name (`dnsPresetName`, with SourceNameProvider). nil when nothing
+/// answered, or for a key this build does not know.
+func dnsLookupSourceText(_ sourceKey: String, provider: String, country: String) -> String? {
+    let label: LocalizedStringResource
+    switch sourceKey {
+    case "":
+        return nil
+    case DnsPresetKey.lookupSourceFailover:
+        label = "URnetwork DNS (backup)"
+    case DnsPresetKey.lookupSourceLocal:
+        label = "Answered on this device"
+    case DnsPresetKey.lookupSourceFallback:
+        label = "Fast DNS on connect"
+    case DnsPresetKey.lookupSourceBlocker:
+        label = "URnetwork ad blocker"
+    default:
+        if let pickLabel = dnsPickLabel(sourceKey, country: country) {
+            label = pickLabel
+        } else {
+            // a name key this build does not know names the adblock
+            // provider alone, and any other key nothing
+            let name = dnsPresetName(sourceKey, provider: provider)
+            return name.isEmpty ? nil : name
+        }
+    }
+    return String(localized: label)
 }

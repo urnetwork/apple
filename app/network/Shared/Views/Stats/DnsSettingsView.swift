@@ -189,10 +189,11 @@ private struct DnsBlockedCountLine: View {
  * pick applies in one tap. The selected preset says
  * where the lookups go, its status, what verification found and, for a
  * filtering one, this connection's blocked lookups. Then Fast DNS on
- * connect, URnetwork's own blocker, and the notes. The sdk lists the picks,
- * describes the selection and its status, and checks a personal id; this
- * view renders what it says and saves through the store, which starts every
- * save from the sdk's helpers (DnsSettingsStore).
+ * connect, URnetwork's own blocker, the notes, and the device's recent
+ * lookups, live while the screen shows (DnsLookupsSection). The sdk lists
+ * the picks, describes the selection, its status and each lookup, and checks
+ * a personal id; this view renders what it says and saves through the
+ * store, which starts every save from the sdk's helpers (DnsSettingsStore).
  *
  * The custom editor's changes apply together with the Update button. Its
  * draft starts from the settings in force as custom settings, and while the
@@ -358,6 +359,10 @@ struct DnsSettingsView: View {
 
                     notesSection
 
+                    // at the end: the selected preset's status shows under
+                    // its pick, so the screen has no status block of its own
+                    DnsLookupsSection(store: dnsSettingsStore.lookups, countryName: { countryName($0) })
+
                 }
                 .formStyle(.grouped)
                 .scrollContentBackground(.hidden)
@@ -387,9 +392,12 @@ struct DnsSettingsView: View {
             // here, by the screen as a whole: a selected row's own appearance
             // overlaps the next one's when the selection moves
             dnsSettingsStore.setBlockedCountShown(showsBlockedCount)
+            // the recent lookups' controller is open while the screen shows
+            dnsSettingsStore.lookups.setShown(true)
         }
         .onDisappear {
             dnsSettingsStore.setBlockedCountShown(false)
+            dnsSettingsStore.lookups.setShown(false)
         }
         .onChange(of: showsBlockedCount) { shown in
             dnsSettingsStore.setBlockedCountShown(shown)

@@ -486,7 +486,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
                     if self.attemptEndsOnReport == purchaseId {
                         self.attemptEndsOnReport = nil
                     }
-                    ClientEvents.shared.endPurchase(attempt) { $0.complete(purchaseId.storeId) }
+                    // the invoice the answer names (the server's ledgers key the
+                    // credit on it), else the id the payment was reported by
+                    let storeId = report.map { $0.storeId.isEmpty ? purchaseId.storeId : $0.storeId } ?? purchaseId.storeId
+                    ClientEvents.shared.endPurchase(attempt) { $0.complete(storeId) }
                 }
                 if !SdkIsPurchaseReportTerminal(report?.status) {
                     self.reportedPurchaseIds.remove(purchaseId)

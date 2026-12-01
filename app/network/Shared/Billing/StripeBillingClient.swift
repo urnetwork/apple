@@ -74,6 +74,11 @@ struct StripePurchaseReport: Equatable {
     /// status is then invalid). Final: every later report of the same
     /// payment answers the same.
     var refusal: StripePurchaseRefusal? = nil
+    /// The Stripe id the payment's purchase attempt ends with
+    /// (SdkPurchaseReportStoreId): the invoice the answer names, which the
+    /// server's ledgers key the credit on, else the id the payment was
+    /// reported by. Empty when the answer was built without one.
+    var storeId: String = ""
 }
 
 enum StripeBillingError: LocalizedError, Equatable {
@@ -235,20 +240,22 @@ final class SdkStripeBillingClient: StripeBillingClient {
             args.subscriptionId = subscriptionId
         }
         api.reportStripePurchase(args, callback: StripePurchaseReportCallback { result, err in
-            done(Self.report(result, err: err))
+            done(Self.report(result, err: err, reportedId: purchaseId.storeId))
         })
     }
 
-    /// The answer a report's callback carries: the status, and the server's
-    /// refusal when it names one (VerifyStorePurchaseResult.Error); nil with
-    /// no answer.
-    static func report(_ result: SdkVerifyStorePurchaseResult?, err: Error?) -> StripePurchaseReport? {
+    /// The answer a report's callback carries: the status, the server's
+    /// refusal when it names one (VerifyStorePurchaseResult.Error), and the
+    /// store id the payment's attempt ends with (the invoice the answer names,
+    /// else `reportedId`); nil with no answer.
+    static func report(_ result: SdkVerifyStorePurchaseResult?, err: Error?, reportedId: String = "") -> StripePurchaseReport? {
         guard err == nil, let result else {
             return nil
         }
         return StripePurchaseReport(
             status: result.status,
-            refusal: result.error.map { StripePurchaseRefusal(code: $0.code, message: $0.message) }
+            refusal: result.error.map { StripePurchaseRefusal(code: $0.code, message: $0.message) },
+            storeId: SdkPurchaseReportStoreId(result, reportedId)
         )
     }
 }

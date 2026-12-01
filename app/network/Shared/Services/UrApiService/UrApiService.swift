@@ -201,9 +201,12 @@ extension UrApiService {
 // MARK - feedback
 extension UrApiService {
     
+    /// `emailReason` is the why= of the email link that opened the form, ""
+    /// when none did; the sdk sends only the emails' reason ids, never free text.
     func sendFeedback(
         feedback: String,
-        starCount: Int
+        starCount: Int,
+        emailReason: String
     ) async throws -> SdkFeedbackSendResult {
         let api = try requireApi()
         return try await withCheckedThrowingContinuation { continuation in
@@ -229,6 +232,7 @@ extension UrApiService {
             needs.other = feedback
             args.needs = needs
             args.starCount = starCount
+            args.emailReason = emailReason
             
             api.sendFeedback(args, callback: callback)
             

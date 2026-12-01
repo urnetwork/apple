@@ -17,7 +17,8 @@ extension FeedbackView {
         @Published private(set) var isSending: Bool = false
         @Published private(set) var starCount: Int? = nil
         @Published var attachLogs: Bool = false
-        /// The reason an email's one-tap answer carried, for the feedback event.
+        /// The reason an email's one-tap answer carried, for the feedback event
+        /// and sent with the feedback as its email reason; cleared once sent.
         private(set) var prefilledReason: String = ""
         
         let domain = "[FeedbackViewModel]"
@@ -40,11 +41,11 @@ extension FeedbackView {
             if let rating = prefill.rating {
                 starCount = rating
             }
-            if let reason = prefill.reason {
-                prefilledReason = reason
-                if feedback.isEmpty, let text = prefill.reasonText {
-                    feedback = text
-                }
+            // the latest link's answer: a rating link carries none, so an
+            // earlier link's reason does not go with this feedback
+            prefilledReason = prefill.reason ?? ""
+            if feedback.isEmpty, let text = prefill.reasonText {
+                feedback = text
             }
         }
         
@@ -57,7 +58,11 @@ extension FeedbackView {
             
             do {
                 
-                let result = try await urApiService.sendFeedback(feedback: self.feedback, starCount: self.starCount ?? 0)
+                let result = try await urApiService.sendFeedback(
+                    feedback: self.feedback,
+                    starCount: self.starCount ?? 0,
+                    emailReason: self.prefilledReason
+                )
 
                 ClientEvents.shared.feedbackSubmitted(
                     rating: self.starCount ?? 0,

@@ -21,7 +21,7 @@ class MockUrApiService: UrApiServiceProtocol {
         return
     }
     
-    func sendFeedback(feedback: String, starCount: Int) async throws -> SdkFeedbackSendResult {
+    func sendFeedback(feedback: String, starCount: Int, emailReason: String) async throws -> SdkFeedbackSendResult {
         return SdkFeedbackSendResult()
     }
     

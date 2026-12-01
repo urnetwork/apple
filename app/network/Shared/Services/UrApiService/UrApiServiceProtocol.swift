@@ -20,7 +20,7 @@ protocol UrApiServiceProtocol {
     /**
      * Feedback
      */
-    func sendFeedback(feedback: String, starCount: Int) async throws -> SdkFeedbackSendResult
+    func sendFeedback(feedback: String, starCount: Int, emailReason: String) async throws -> SdkFeedbackSendResult
     
     /**
      * Provider list

@@ -28599,6 +28599,185 @@
         }
       }
     },
+    "A new password disconnects the devices using the old one." : {
+      "comment" : "Muted note under the New password button on the Hotspot proxy screen: new credentials disconnect the devices signed in with the old ones.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تؤدي كلمة المرور الجديدة إلى قطع اتصال الأجهزة التي تستخدم القديمة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové heslo odpojí zařízení, která používají staré."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein neues Passwort trennt die Geräte, die das alte verwenden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας νέος κωδικός αποσυνδέει τις συσκευές που χρησιμοποιούν τον παλιό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new password disconnects the devices using the old one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nueva contraseña desconecta los dispositivos que usan la anterior."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nueva contraseña desconecta los dispositivos que usan la anterior."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nueva contraseña desconecta los dispositivos que usan la anterior."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمز عبور جدید، اتصال دستگاه‌هایی را که از رمز قبلی استفاده می‌کنند قطع می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nouveau mot de passe déconnecte les appareils qui utilisent l'ancien."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיסמה חדשה מנתקת את המכשירים שמשתמשים בישנה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया पासवर्ड पुराने पासवर्ड वाले डिवाइस को डिस्कनेक्ट कर देता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kata sandi baru memutuskan perangkat yang memakai kata sandi lama."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una nuova password disconnette i dispositivi che usano quella vecchia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいパスワードにすると、古いパスワードを使っているデバイスは切断されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 비밀번호를 만들면 이전 비밀번호를 쓰는 기기의 연결이 끊어집니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuw wachtwoord verbreekt de verbinding van apparaten die het oude gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe hasło rozłącza urządzenia, które używają starego."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma nova palavra-passe desliga os dispositivos que usam a antiga."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma nova senha desconecta os dispositivos que usam a antiga."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma nova palavra-passe desliga os dispositivos que usam a antiga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый пароль отключает устройства, которые используют старый."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett nytt lösenord kopplar från enheterna som använder det gamla."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รหัสผ่านใหม่จะตัดการเชื่อมต่ออุปกรณ์ที่ใช้รหัสผ่านเดิม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni şifre, eski şifreyi kullanan cihazların bağlantısını keser."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий пароль відключає пристрої, які використовують старий."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật khẩu mới sẽ ngắt kết nối các thiết bị dùng mật khẩu cũ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新密码会断开使用旧密码的设备。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新密碼會中斷使用舊密碼的裝置。"
+          }
+        }
+      }
+    },
     "A new seedphrase will be generated and linked to your account." : {
       "comment" : "A description of the seedphrase generation process.",
       "extractionState" : "stale",
@@ -75172,6 +75351,185 @@
         }
       }
     },
+    "Connect URnetwork to start sharing." : {
+      "comment" : "Status on the Hotspot proxy screen while the proxy is on and the part of the app that runs it is not running: on iPhone, iPad and Mac the proxy runs with the VPN, so it starts once URnetwork is connected; on Windows and Linux the URnetwork service cannot be reached.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصل بـ URnetwork لبدء المشاركة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro zahájení sdílení se připojte k URnetwork."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde URnetwork, um mit dem Teilen zu beginnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδεθείτε στο URnetwork για να ξεκινήσει η κοινή χρήση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect URnetwork to start sharing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta URnetwork para empezar a compartir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta URnetwork para comenzar a compartir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecta URnetwork para comenzar a compartir."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای شروع اشتراک‌گذاری، به URnetwork متصل شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez URnetwork pour commencer le partage."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התחברו ל-URnetwork כדי להתחיל לשתף."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर करना शुरू करने के लिए URnetwork कनेक्ट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubungkan URnetwork untuk mulai berbagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connetti URnetwork per iniziare a condividere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有を始めるには、URnetwork に接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유를 시작하려면 URnetwork에 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbind URnetwork om te beginnen met delen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby zacząć udostępniać, połącz się z URnetwork."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligue a URnetwork para começar a partilhar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecte a URnetwork para começar a compartilhar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligue a URnetwork para começar a partilhar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы начать делиться, подключитесь к URnetwork."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anslut URnetwork för att börja dela."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เชื่อมต่อ URnetwork เพื่อเริ่มแชร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşmaya başlamak için URnetwork'e bağlanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб почати ділитися, підключіться до URnetwork."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối URnetwork để bắt đầu chia sẻ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接 URnetwork 即可开始共享。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接 URnetwork 即可開始共享。"
+          }
+        }
+      }
+    },
     "Connect URnetwork VPN" : {
       "comment" : "Used in Shared/Intents/ConnectIntent.swift.",
       "localizations" : {
@@ -83097,6 +83455,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "複製客戶端 ID"
+          }
+        }
+      }
+    },
+    "Copy connection details" : {
+      "comment" : "Button on the Hotspot proxy screen that copies the proxy addresses with their credentials, as HTTP and SOCKS5 proxy URLs, for another device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نسخ تفاصيل الاتصال"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopírovat údaje pro připojení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindungsdaten kopieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αντιγραφή στοιχείων σύνδεσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy connection details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar datos de conexión"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar datos de conexión"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar datos de conexión"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کپی جزئیات اتصال"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier les informations de connexion"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "העתקת פרטי החיבור"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्शन विवरण कॉपी करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salin detail koneksi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copia i dati di connessione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続情報をコピー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 정보 복사"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindingsgegevens kopiëren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiuj dane połączenia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar dados de ligação"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar dados de conexão"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar dados de ligação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копировать данные для подключения"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiera anslutningsuppgifter"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คัดลอกรายละเอียดการเชื่อมต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı bilgilerini kopyala"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копіювати дані для підключення"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép thông tin kết nối"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制连接信息"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複製連線資料"
           }
         }
       }
@@ -99931,6 +100468,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "裝置配對"
+          }
+        }
+      }
+    },
+    "Devices on this computer's hotspot or Internet sharing can use URnetwork through an HTTP or SOCKS5 proxy on this computer. Their traffic goes only through URnetwork, so nothing is shared while you are disconnected." : {
+      "comment" : "Muted text under the switch on the Hotspot proxy screen on a computer (macOS, Windows, Linux): who can use the proxy, how, and that their traffic only goes through the tunnel. The hotspot is the computer's own Wi-Fi hotspot (the Windows mobile hotspot, a Linux hotspot) or its Internet sharing (macOS Internet Sharing, a shared connection).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للأجهزة المتصلة بنقطة اتصال هذا الكمبيوتر أو بمشاركة الإنترنت منه استخدام URnetwork من خلال وكيل HTTP أو SOCKS5 على هذا الكمبيوتر. تمر حركة بياناتها عبر URnetwork فقط، لذلك لا تتم مشاركة أي شيء أثناء قطع الاتصال."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení na hotspotu tohoto počítače nebo připojená přes sdílení internetu mohou používat URnetwork přes proxy HTTP nebo SOCKS5 v tomto počítači. Jejich provoz jde pouze přes URnetwork, takže když jste odpojeni, nic se nesdílí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte im Hotspot oder in der Internetfreigabe dieses Computers können URnetwork über einen HTTP- oder SOCKS5-Proxy auf diesem Computer nutzen. Ihr Datenverkehr läuft nur über URnetwork, daher wird nichts geteilt, solange du nicht verbunden bist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι συσκευές στο hotspot ή στην κοινή χρήση Διαδικτύου αυτού του υπολογιστή μπορούν να χρησιμοποιούν το URnetwork μέσω ενός διακομιστή μεσολάβησης HTTP ή SOCKS5 σε αυτόν τον υπολογιστή. Η κίνησή τους περνά μόνο μέσω του URnetwork, οπότε τίποτα δεν μοιράζεται όσο είστε αποσυνδεδεμένοι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices on this computer's hotspot or Internet sharing can use URnetwork through an HTTP or SOCKS5 proxy on this computer. Their traffic goes only through URnetwork, so nothing is shared while you are disconnected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos del punto de acceso o de la conexión compartida de este ordenador pueden usar URnetwork a través de un proxy HTTP o SOCKS5 en este ordenador. Su tráfico solo pasa por URnetwork, así que no se comparte nada mientras estés desconectado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos del punto de acceso o de la conexión compartida de esta computadora pueden usar URnetwork a través de un proxy HTTP o SOCKS5 en esta computadora. Su tráfico solo pasa por URnetwork, así que no se comparte nada mientras estés desconectado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos del punto de acceso o de la conexión compartida de esta computadora pueden usar URnetwork a través de un proxy HTTP o SOCKS5 en esta computadora. Su tráfico solo pasa por URnetwork, así que no se comparte nada mientras estés desconectado."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌های متصل به هات‌اسپات یا اشتراک‌گذاری اینترنت این رایانه می‌توانند از راه یک پروکسی HTTP یا SOCKS5 روی این رایانه از URnetwork استفاده کنند. ترافیک آن‌ها فقط از URnetwork عبور می‌کند، بنابراین وقتی اتصال شما قطع است چیزی به اشتراک گذاشته نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les appareils connectés au point d'accès ou au partage Internet de cet ordinateur peuvent utiliser URnetwork via un proxy HTTP ou SOCKS5 sur cet ordinateur. Leur trafic passe uniquement par URnetwork : rien n'est partagé tant que vous êtes déconnecté."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מכשירים בנקודה החמה או בשיתוף האינטרנט של המחשב הזה יכולים להשתמש ב-URnetwork דרך פרוקסי HTTP או SOCKS5 במחשב הזה. התעבורה שלהם עוברת רק דרך URnetwork, כך ששום דבר לא משותף כשאתם מנותקים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कंप्यूटर के हॉटस्पॉट या इंटरनेट शेयरिंग से जुड़े डिवाइस इस कंप्यूटर पर HTTP या SOCKS5 प्रॉक्सी के ज़रिए URnetwork का उपयोग कर सकते हैं। उनका ट्रैफ़िक सिर्फ़ URnetwork से होकर जाता है, इसलिए डिस्कनेक्ट रहने पर कुछ भी शेयर नहीं होता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat di hotspot atau berbagi internet komputer ini dapat menggunakan URnetwork melalui proxy HTTP atau SOCKS5 di komputer ini. Lalu lintasnya hanya melewati URnetwork, jadi tidak ada yang dibagikan saat Anda terputus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dispositivi collegati all'hotspot o alla condivisione Internet di questo computer possono usare URnetwork tramite un proxy HTTP o SOCKS5 su questo computer. Il loro traffico passa solo attraverso URnetwork, quindi non viene condiviso nulla mentre sei disconnesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピュータのホットスポットやインターネット共有でつないだデバイスは、このコンピュータの HTTP または SOCKS5 プロキシを通じて URnetwork を使えます。通信は URnetwork だけを通るため、接続していない間は何も共有されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터의 핫스팟이나 인터넷 공유에 연결된 기기는 이 컴퓨터의 HTTP 또는 SOCKS5 프록시를 통해 URnetwork를 사용할 수 있습니다. 트래픽은 URnetwork로만 전달되므로 연결이 끊긴 동안에는 아무것도 공유되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparaten op de hotspot of internetdeling van deze computer kunnen URnetwork gebruiken via een HTTP- of SOCKS5-proxy op deze computer. Hun verkeer gaat alleen via URnetwork, dus er wordt niets gedeeld zolang je niet verbonden bent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenia w hotspocie tego komputera lub korzystające z udostępnionego przez niego internetu mogą używać URnetwork przez serwer proxy HTTP lub SOCKS5 na tym komputerze. Ich ruch przechodzi wyłącznie przez URnetwork, więc gdy nie masz połączenia, nic nie jest udostępniane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos ligados ao ponto de acesso ou à partilha de internet deste computador podem usar a URnetwork através de um proxy HTTP ou SOCKS5 neste computador. O tráfego deles passa apenas pela URnetwork, por isso nada é partilhado enquanto estiver desligado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos conectados ao ponto de acesso ou ao compartilhamento de internet deste computador podem usar a URnetwork por meio de um proxy HTTP ou SOCKS5 neste computador. O tráfego deles passa apenas pela URnetwork, então nada é compartilhado enquanto você estiver desconectado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos ligados ao ponto de acesso ou à partilha de internet deste computador podem usar a URnetwork através de um proxy HTTP ou SOCKS5 neste computador. O tráfego deles passa apenas pela URnetwork, por isso nada é partilhado enquanto estiver desligado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства в точке доступа этого компьютера или подключённые через общий доступ к интернету могут пользоваться URnetwork через прокси HTTP или SOCKS5 на этом компьютере. Их трафик идёт только через URnetwork, поэтому, пока вы не подключены, ничего не передаётся."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheter i den här datorns surfzon eller internetdelning kan använda URnetwork via en HTTP- eller SOCKS5-proxy på den här datorn. Deras trafik går bara via URnetwork, så inget delas när du inte är ansluten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่เชื่อมต่อฮอตสปอตหรือการแชร์อินเทอร์เน็ตของคอมพิวเตอร์เครื่องนี้สามารถใช้ URnetwork ผ่านพร็อกซี HTTP หรือ SOCKS5 บนคอมพิวเตอร์เครื่องนี้ได้ การรับส่งข้อมูลของอุปกรณ์เหล่านั้นผ่าน URnetwork เท่านั้น จึงไม่มีการแชร์ใดๆ ขณะที่คุณไม่ได้เชื่อมต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayarın hotspot'una veya internet paylaşımına bağlı cihazlar, bu bilgisayardaki bir HTTP veya SOCKS5 proxy'si üzerinden URnetwork'ü kullanabilir. Trafikleri yalnızca URnetwork üzerinden geçer; bu nedenle bağlantınız kesikken hiçbir şey paylaşılmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрої в точці доступу цього комп'ютера або підключені через спільний доступ до інтернету можуть користуватися URnetwork через проксі HTTP або SOCKS5 на цьому комп'ютері. Їхній трафік іде лише через URnetwork, тож поки ви не підключені, нічого не передається."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thiết bị trong điểm phát sóng hoặc chia sẻ Internet của máy tính này có thể dùng URnetwork thông qua proxy HTTP hoặc SOCKS5 trên máy tính này. Lưu lượng của chúng chỉ đi qua URnetwork, nên không có gì được chia sẻ khi bạn ngắt kết nối."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接到这台电脑的热点或互联网共享的设备，可以通过这台电脑上的 HTTP 或 SOCKS5 代理使用 URnetwork。它们的流量只经过 URnetwork，因此在你断开连接时不会共享任何内容。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接到這部電腦的熱點或互聯網共享的裝置，可以透過這部電腦上的 HTTP 或 SOCKS5 代理使用 URnetwork。它們的流量只經過 URnetwork，因此在你中斷連線時不會共享任何內容。"
+          }
+        }
+      }
+    },
+    "Devices on your Personal Hotspot can use URnetwork through an HTTP or SOCKS5 proxy on this device. Their traffic goes only through URnetwork, so nothing is shared while you are disconnected." : {
+      "comment" : "Muted text under the switch on the Hotspot proxy screen on iPhone and iPad: who can use the proxy, how, and that their traffic only goes through the tunnel. Personal Hotspot is the iOS feature's name; use the name iOS shows in the language.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للأجهزة المتصلة بنقطة الاتصال الشخصية استخدام URnetwork من خلال وكيل HTTP أو SOCKS5 على هذا الجهاز. تمر حركة بياناتها عبر URnetwork فقط، لذلك لا تتم مشاركة أي شيء أثناء قطع الاتصال."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení připojená k vašemu osobnímu hotspotu mohou používat URnetwork přes proxy HTTP nebo SOCKS5 v tomto zařízení. Jejich provoz jde pouze přes URnetwork, takže když jste odpojeni, nic se nesdílí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte in deinem persönlichen Hotspot können URnetwork über einen HTTP- oder SOCKS5-Proxy auf diesem Gerät nutzen. Ihr Datenverkehr läuft nur über URnetwork, daher wird nichts geteilt, solange du nicht verbunden bist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι συσκευές στο Προσωπικό hotspot μπορούν να χρησιμοποιούν το URnetwork μέσω ενός διακομιστή μεσολάβησης HTTP ή SOCKS5 σε αυτή τη συσκευή. Η κίνησή τους περνά μόνο μέσω του URnetwork, οπότε τίποτα δεν μοιράζεται όσο είστε αποσυνδεδεμένοι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices on your Personal Hotspot can use URnetwork through an HTTP or SOCKS5 proxy on this device. Their traffic goes only through URnetwork, so nothing is shared while you are disconnected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos conectados a Compartir Internet pueden usar URnetwork a través de un proxy HTTP o SOCKS5 en este dispositivo. Su tráfico solo pasa por URnetwork, así que no se comparte nada mientras estés desconectado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos conectados a tu hotspot personal pueden usar URnetwork a través de un proxy HTTP o SOCKS5 en este dispositivo. Su tráfico solo pasa por URnetwork, así que no se comparte nada mientras estés desconectado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos conectados a tu hotspot personal pueden usar URnetwork a través de un proxy HTTP o SOCKS5 en este dispositivo. Su tráfico solo pasa por URnetwork, así que no se comparte nada mientras estés desconectado."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌های متصل به هات‌اسپات شخصی شما می‌توانند از راه یک پروکسی HTTP یا SOCKS5 روی این دستگاه از URnetwork استفاده کنند. ترافیک آن‌ها فقط از URnetwork عبور می‌کند، بنابراین وقتی اتصال شما قطع است چیزی به اشتراک گذاشته نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les appareils connectés à votre partage de connexion peuvent utiliser URnetwork via un proxy HTTP ou SOCKS5 sur cet appareil. Leur trafic passe uniquement par URnetwork : rien n'est partagé tant que vous êtes déconnecté."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מכשירים המחוברים לנקודה החמה האישית שלכם יכולים להשתמש ב-URnetwork דרך פרוקסי HTTP או SOCKS5 במכשיר הזה. התעבורה שלהם עוברת רק דרך URnetwork, כך ששום דבר לא משותף כשאתם מנותקים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके पर्सनल हॉटस्पॉट से जुड़े डिवाइस इस डिवाइस पर HTTP या SOCKS5 प्रॉक्सी के ज़रिए URnetwork का उपयोग कर सकते हैं। उनका ट्रैफ़िक सिर्फ़ URnetwork से होकर जाता है, इसलिए डिस्कनेक्ट रहने पर कुछ भी शेयर नहीं होता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat di Hotspot Pribadi Anda dapat menggunakan URnetwork melalui proxy HTTP atau SOCKS5 di perangkat ini. Lalu lintasnya hanya melewati URnetwork, jadi tidak ada yang dibagikan saat Anda terputus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dispositivi collegati al tuo hotspot personale possono usare URnetwork tramite un proxy HTTP o SOCKS5 su questo dispositivo. Il loro traffico passa solo attraverso URnetwork, quindi non viene condiviso nulla mentre sei disconnesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターネット共有でつないだデバイスは、このデバイスの HTTP または SOCKS5 プロキシを通じて URnetwork を使えます。通信は URnetwork だけを通るため、接続していない間は何も共有されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인용 핫스팟에 연결된 기기는 이 기기의 HTTP 또는 SOCKS5 프록시를 통해 URnetwork를 사용할 수 있습니다. 트래픽은 URnetwork로만 전달되므로 연결이 끊긴 동안에는 아무것도 공유되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparaten op je persoonlijke hotspot kunnen URnetwork gebruiken via een HTTP- of SOCKS5-proxy op dit apparaat. Hun verkeer gaat alleen via URnetwork, dus er wordt niets gedeeld zolang je niet verbonden bent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenia w Twoim hotspocie osobistym mogą korzystać z URnetwork przez serwer proxy HTTP lub SOCKS5 na tym urządzeniu. Ich ruch przechodzi wyłącznie przez URnetwork, więc gdy nie masz połączenia, nic nie jest udostępniane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos ligados ao seu hotspot pessoal podem usar a URnetwork através de um proxy HTTP ou SOCKS5 neste dispositivo. O tráfego deles passa apenas pela URnetwork, por isso nada é partilhado enquanto estiver desligado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos conectados ao seu Acesso Pessoal podem usar a URnetwork por meio de um proxy HTTP ou SOCKS5 neste dispositivo. O tráfego deles passa apenas pela URnetwork, então nada é compartilhado enquanto você estiver desconectado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos ligados ao seu hotspot pessoal podem usar a URnetwork através de um proxy HTTP ou SOCKS5 neste dispositivo. O tráfego deles passa apenas pela URnetwork, por isso nada é partilhado enquanto estiver desligado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства, подключённые через режим модема, могут пользоваться URnetwork через прокси HTTP или SOCKS5 на этом устройстве. Их трафик идёт только через URnetwork, поэтому, пока вы не подключены, ничего не передаётся."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheter som är anslutna via Internetdelning kan använda URnetwork via en HTTP- eller SOCKS5-proxy på den här enheten. Deras trafik går bara via URnetwork, så inget delas när du inte är ansluten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่เชื่อมต่อฮอตสปอตส่วนบุคคลของคุณสามารถใช้ URnetwork ผ่านพร็อกซี HTTP หรือ SOCKS5 บนอุปกรณ์เครื่องนี้ได้ การรับส่งข้อมูลของอุปกรณ์เหล่านั้นผ่าน URnetwork เท่านั้น จึงไม่มีการแชร์ใดๆ ขณะที่คุณไม่ได้เชื่อมต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişisel Erişim Noktanıza bağlı cihazlar, bu cihazdaki bir HTTP veya SOCKS5 proxy'si üzerinden URnetwork'ü kullanabilir. Trafikleri yalnızca URnetwork üzerinden geçer; bu nedenle bağlantınız kesikken hiçbir şey paylaşılmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрої, підключені через режим модема, можуть користуватися URnetwork через проксі HTTP або SOCKS5 на цьому пристрої. Їхній трафік іде лише через URnetwork, тож поки ви не підключені, нічого не передається."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thiết bị kết nối với Điểm truy cập cá nhân của bạn có thể dùng URnetwork thông qua proxy HTTP hoặc SOCKS5 trên thiết bị này. Lưu lượng của chúng chỉ đi qua URnetwork, nên không có gì được chia sẻ khi bạn ngắt kết nối."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接到你的个人热点的设备，可以通过这台设备上的 HTTP 或 SOCKS5 代理使用 URnetwork。它们的流量只经过 URnetwork，因此在你断开连接时不会共享任何内容。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接到你的個人熱點的裝置，可以透過這部裝置上的 HTTP 或 SOCKS5 代理使用 URnetwork。它們的流量只經過 URnetwork，因此在你中斷連線時不會共享任何內容。"
           }
         }
       }
@@ -135070,6 +135965,185 @@
         }
       }
     },
+    "Hotspot proxy" : {
+      "comment" : "The hotspot proxy: its row in Settings and the title of its screen. The app runs an HTTP and a SOCKS5 proxy on the device so the devices on its hotspot (a phone's Wi-Fi hotspot or USB tethering, iOS Personal Hotspot, a computer's mobile hotspot or Internet sharing) can use URnetwork.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وكيل نقطة الاتصال"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy pro hotspot"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotspot-Proxy"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διακομιστής μεσολάβησης hotspot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotspot proxy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy del punto de acceso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy del punto de acceso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy del punto de acceso"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پروکسی نقطه اتصال"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy du point d'accès"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פרוקסי לנקודה חמה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हॉटस्पॉट प्रॉक्सी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy hotspot"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy dell'hotspot"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テザリング プロキシ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "핫스팟 프록시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotspotproxy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy hotspotu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy do ponto de acesso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy do ponto de acesso"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy do ponto de acesso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокси для точки доступа"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy för surfzon"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พร็อกซีฮอตสปอต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotspot proxy'si"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проксі для точки доступу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy điểm phát sóng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热点代理"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熱點代理"
+          }
+        }
+      }
+    },
     "How are we doing?" : {
       "comment" : "Call to action",
       "localizations" : {
@@ -139541,6 +140615,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如何使用 API 金鑰"
+          }
+        }
+      }
+    },
+    "HTTP proxy" : {
+      "comment" : "Label of the HTTP proxy address (host:port) on the Hotspot proxy screen, which a shared device enters as its HTTP proxy.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وكيل HTTP"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP-Proxy"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διακομιστής μεσολάβησης HTTP"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP proxy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پروکسی HTTP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פרוקסי HTTP"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP प्रॉक्सी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP プロキシ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP 프록시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP-proxy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокси HTTP"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP-proxy"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พร็อกซี HTTP"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP proxy'si"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проксі HTTP"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy HTTP"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP 代理"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HTTP 代理"
           }
         }
       }
@@ -166825,6 +168078,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新電郵"
+          }
+        }
+      }
+    },
+    "New password" : {
+      "comment" : "Button on the Hotspot proxy screen that replaces the proxy's user name and password with new generated ones.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلمة مرور جديدة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové heslo"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Passwort"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέος κωδικός πρόσβασης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New password"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva contraseña"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva contraseña"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva contraseña"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمز عبور جدید"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau mot de passe"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סיסמה חדשה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया पासवर्ड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kata sandi baru"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova password"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいパスワード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 비밀번호"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw wachtwoord"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe hasło"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova palavra-passe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova senha"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova palavra-passe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый пароль"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nytt lösenord"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รหัสผ่านใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni şifre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий пароль"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật khẩu mới"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新密码"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新密碼"
           }
         }
       }
@@ -235625,6 +237057,364 @@
         }
       }
     },
+    "Share URnetwork with the devices on your hotspot." : {
+      "comment" : "Muted note under the Hotspot proxy row in Settings: what the screen it opens does.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شارك URnetwork مع الأجهزة المتصلة بنقطة الاتصال الخاصة بك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílejte URnetwork se zařízeními na svém hotspotu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile URnetwork mit den Geräten in deinem Hotspot."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μοιραστείτε το URnetwork με τις συσκευές στο hotspot σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share URnetwork with the devices on your hotspot."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte URnetwork con los dispositivos de tu punto de acceso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte URnetwork con los dispositivos de tu punto de acceso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte URnetwork con los dispositivos de tu punto de acceso."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork را با دستگاه‌های متصل به نقطه اتصال خود به اشتراک بگذارید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagez URnetwork avec les appareils de votre point d'accès."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שתפו את URnetwork עם המכשירים בנקודה החמה שלכם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने हॉटस्पॉट से जुड़े डिवाइस के साथ URnetwork शेयर करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagikan URnetwork dengan perangkat di hotspot Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi URnetwork con i dispositivi del tuo hotspot."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テザリング中のデバイスと URnetwork を共有します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "핫스팟에 연결된 기기와 URnetwork를 공유하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deel URnetwork met de apparaten op je hotspot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij URnetwork urządzeniom w swoim hotspocie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhe a URnetwork com os dispositivos do seu ponto de acesso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhe a URnetwork com os dispositivos do seu ponto de acesso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhe a URnetwork com os dispositivos do seu ponto de acesso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Делитесь URnetwork с устройствами в вашей точке доступа."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela URnetwork med enheterna i din surfzon."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แชร์ URnetwork กับอุปกรณ์ที่เชื่อมต่อฮอตสปอตของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork'ü hotspot'unuzdaki cihazlarla paylaşın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Діліться URnetwork із пристроями у вашій точці доступу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia sẻ URnetwork với các thiết bị trong điểm phát sóng của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与连接到你热点的设备共享 URnetwork。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與連接到你熱點的裝置共享 URnetwork。"
+          }
+        }
+      }
+    },
+    "Share with hotspot devices" : {
+      "comment" : "Label of the switch that turns the hotspot proxy on, on the Hotspot proxy screen. Off by default.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المشاركة مع أجهزة نقطة الاتصال"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílet se zařízeními na hotspotu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Hotspot-Geräten teilen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κοινή χρήση με συσκευές του hotspot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share with hotspot devices"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir con dispositivos del punto de acceso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir con dispositivos del punto de acceso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir con dispositivos del punto de acceso"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشتراک‌گذاری با دستگاه‌های نقطه اتصال"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager avec les appareils du point d'accès"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שיתוף עם מכשירים בנקודה החמה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हॉटस्पॉट डिवाइस के साथ शेयर करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagikan ke perangkat hotspot"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi con i dispositivi dell'hotspot"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テザリング中のデバイスと共有"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "핫스팟 기기와 공유"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delen met hotspotapparaten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępniaj urządzeniom w hotspocie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar com dispositivos do ponto de acesso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar com dispositivos do ponto de acesso"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar com dispositivos do ponto de acesso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Делиться с устройствами точки доступа"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela med enheter i surfzonen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แชร์กับอุปกรณ์ในฮอตสปอต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hotspot cihazlarıyla paylaş"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ділитися з пристроями точки доступу"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia sẻ với thiết bị trong điểm phát sóng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与热点设备共享"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與熱點裝置共享"
+          }
+        }
+      }
+    },
     "Share your code. Friends enter it when they sign up." : {
       "comment" : "Refer overlay",
       "localizations" : {
@@ -246562,6 +248352,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SOCKS 和 WireGuard 已停止運作"
+          }
+        }
+      }
+    },
+    "SOCKS5 proxy" : {
+      "comment" : "Label of the SOCKS5 proxy address (host:port) on the Hotspot proxy screen, which a shared device enters as its SOCKS proxy.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وكيل SOCKS5"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5-Proxy"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διακομιστής μεσολάβησης SOCKS5"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5 proxy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پروکسی SOCKS5"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פרוקסי SOCKS5"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5 प्रॉक्सी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5 プロキシ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5 프록시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5-proxy"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокси SOCKS5"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5-proxy"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พร็อกซี SOCKS5"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5 proxy'si"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проксі SOCKS5"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy SOCKS5"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5 代理"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SOCKS5 代理"
           }
         }
       }
@@ -262544,6 +264513,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法載入付款表格。請檢查您的網絡連線，然後再試一次。"
+          }
+        }
+      }
+    },
+    "The proxy could not start on your hotspot. Another app may be using its ports." : {
+      "comment" : "Error on the Hotspot proxy screen when the proxy could not listen on the hotspot, usually because another app holds its ports.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تشغيل الوكيل على نقطة الاتصال. ربما يستخدم تطبيق آخر منافذه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy se na vašem hotspotu nepodařilo spustit. Jeho porty možná používá jiná aplikace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Proxy konnte auf deinem Hotspot nicht starten. Möglicherweise verwendet eine andere App seine Ports."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η εκκίνηση του διακομιστή μεσολάβησης στο hotspot σας. Ίσως κάποια άλλη εφαρμογή χρησιμοποιεί τις θύρες του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The proxy could not start on your hotspot. Another app may be using its ports."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar el proxy en tu punto de acceso. Es posible que otra aplicación esté usando sus puertos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar el proxy en tu punto de acceso. Es posible que otra app esté usando sus puertos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar el proxy en tu punto de acceso. Es posible que otra app esté usando sus puertos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پروکسی روی نقطه اتصال شما راه‌اندازی نشد. ممکن است برنامهٔ دیگری از درگاه‌های آن استفاده کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le proxy n'a pas pu démarrer sur votre point d'accès. Une autre application utilise peut-être ses ports."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה להפעיל את הפרוקסי בנקודה החמה שלכם. ייתכן שאפליקציה אחרת משתמשת ביציאות שלו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके हॉटस्पॉट पर प्रॉक्सी शुरू नहीं हो सका। हो सकता है कोई दूसरा ऐप इसके पोर्ट इस्तेमाल कर रहा हो।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy tidak dapat dimulai di hotspot Anda. Mungkin aplikasi lain sedang menggunakan port-nya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile avviare il proxy sul tuo hotspot. Un'altra app potrebbe usare le sue porte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テザリングでプロキシを開始できませんでした。別のアプリがそのポートを使用している可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "핫스팟에서 프록시를 시작할 수 없습니다. 다른 앱이 해당 포트를 사용 중일 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De proxy kon niet starten op je hotspot. Misschien gebruikt een andere app de poorten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się uruchomić serwera proxy w hotspocie. Być może inna aplikacja używa jego portów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar o proxy no seu ponto de acesso. Outra aplicação pode estar a usar as portas dele."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar o proxy no seu ponto de acesso. Outro app pode estar usando as portas dele."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar o proxy no seu ponto de acesso. Outra aplicação pode estar a usar as portas dele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить прокси на точке доступа. Возможно, его порты занимает другое приложение."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxyn kunde inte starta i din surfzon. En annan app kanske använder dess portar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่สามารถเริ่มพร็อกซีบนฮอตสปอตของคุณได้ แอปอื่นอาจกำลังใช้พอร์ตของพร็อกซีอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy hotspot'unuzda başlatılamadı. Portlarını başka bir uygulama kullanıyor olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося запустити проксі на вашій точці доступу. Можливо, його порти використовує інша програма."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể khởi động proxy trên điểm phát sóng của bạn. Có thể một ứng dụng khác đang dùng các cổng của nó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法在你的热点上启动代理。可能有其他应用正在使用它的端口。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法在你的熱點上啟動代理。可能有其他應用程式正在使用它的連接埠。"
           }
         }
       }
@@ -289193,6 +291341,185 @@
         }
       }
     },
+    "Turn on a hotspot or Internet sharing on this computer to start sharing." : {
+      "comment" : "Status on the Hotspot proxy screen on a computer (macOS, Windows, Linux) while the proxy is on and the computer shares no connection to listen on: no Windows mobile hotspot, no macOS Internet Sharing, no Linux hotspot or shared connection.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل نقطة اتصال أو مشاركة الإنترنت على هذا الكمبيوتر لبدء المشاركة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro zahájení sdílení zapněte na tomto počítači hotspot nebo sdílení internetu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte auf diesem Computer einen Hotspot oder die Internetfreigabe ein, um mit dem Teilen zu beginnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργοποιήστε ένα hotspot ή την κοινή χρήση Διαδικτύου σε αυτόν τον υπολογιστή για να ξεκινήσει η κοινή χρήση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on a hotspot or Internet sharing on this computer to start sharing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa un punto de acceso o la conexión compartida en este ordenador para empezar a compartir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa un punto de acceso o la conexión compartida en esta computadora para comenzar a compartir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa un punto de acceso o la conexión compartida en esta computadora para comenzar a compartir."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای شروع اشتراک‌گذاری، یک هات‌اسپات یا اشتراک‌گذاری اینترنت را روی این رایانه روشن کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez un point d'accès ou le partage Internet sur cet ordinateur pour commencer le partage."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעילו נקודה חמה או שיתוף אינטרנט במחשב הזה כדי להתחיל לשתף."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर करना शुरू करने के लिए इस कंप्यूटर पर हॉटस्पॉट या इंटरनेट शेयरिंग चालू करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan hotspot atau berbagi internet di komputer ini untuk mulai berbagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva un hotspot o la condivisione Internet su questo computer per iniziare a condividere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有を始めるには、このコンピュータでホットスポットまたはインターネット共有をオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유를 시작하려면 이 컴퓨터에서 핫스팟이나 인터넷 공유를 켜세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet op deze computer een hotspot of internetdeling aan om te beginnen met delen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby zacząć udostępniać, włącz na tym komputerze hotspot lub udostępnianie internetu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative um ponto de acesso ou a partilha de internet neste computador para começar a partilhar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative um ponto de acesso ou o compartilhamento de internet neste computador para começar a compartilhar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative um ponto de acesso ou a partilha de internet neste computador para começar a partilhar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы начать делиться, включите на этом компьютере точку доступа или общий доступ к интернету."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på en surfzon eller internetdelning på den här datorn för att börja dela."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดฮอตสปอตหรือการแชร์อินเทอร์เน็ตบนคอมพิวเตอร์เครื่องนี้เพื่อเริ่มแชร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşmaya başlamak için bu bilgisayarda bir hotspot veya internet paylaşımını açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб почати ділитися, увімкніть на цьому комп'ютері точку доступу або спільний доступ до інтернету."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật điểm phát sóng hoặc chia sẻ Internet trên máy tính này để bắt đầu chia sẻ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在这台电脑上打开热点或互联网共享即可开始共享。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在這部電腦上開啟熱點或互聯網共享即可開始共享。"
+          }
+        }
+      }
+    },
     "Turn on Connect On Demand, and URnetwork reconnects on its own after a restart or a network change, until you disconnect." : {
       "comment" : "The Apple auto-connect offer. 'Connect On Demand' is the name iOS and macOS give the VPN setting: use the name Apple shows in the language.",
       "localizations" : {
@@ -289368,6 +291695,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟「按需要連接」後，URnetwork 會在重新啟動或切換網絡後自動重新連線，直到你中斷連線。"
+          }
+        }
+      }
+    },
+    "Turn on Personal Hotspot and connect a device to start sharing." : {
+      "comment" : "Status on the Hotspot proxy screen on iPhone and iPad while the proxy is on and there is no Personal Hotspot to listen on. iOS makes the hotspot's address only once a device joins, so the line asks for both. Use the name iOS shows for Personal Hotspot in the language.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل نقطة الاتصال الشخصية ووصّل جهازًا لبدء المشاركة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro zahájení sdílení zapněte osobní hotspot a připojte zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte den persönlichen Hotspot ein und verbinde ein Gerät, um mit dem Teilen zu beginnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργοποιήστε το Προσωπικό hotspot και συνδέστε μια συσκευή για να ξεκινήσει η κοινή χρήση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Personal Hotspot and connect a device to start sharing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Compartir Internet y conecta un dispositivo para empezar a compartir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el hotspot personal y conecta un dispositivo para comenzar a compartir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa el hotspot personal y conecta un dispositivo para comenzar a compartir."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای شروع اشتراک‌گذاری، هات‌اسپات شخصی را روشن کنید و یک دستگاه را وصل کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez le partage de connexion et connectez un appareil pour commencer le partage."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעילו את הנקודה החמה האישית וחברו מכשיר כדי להתחיל לשתף."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेयर करना शुरू करने के लिए पर्सनल हॉटस्पॉट चालू करें और कोई डिवाइस कनेक्ट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan Hotspot Pribadi dan sambungkan perangkat untuk mulai berbagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva l'hotspot personale e collega un dispositivo per iniziare a condividere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有を始めるには、インターネット共有をオンにしてデバイスを接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유를 시작하려면 개인용 핫스팟을 켜고 기기를 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet je persoonlijke hotspot aan en verbind een apparaat om te beginnen met delen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby zacząć udostępniać, włącz hotspot osobisty i podłącz urządzenie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative o hotspot pessoal e ligue um dispositivo para começar a partilhar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative o Acesso Pessoal e conecte um dispositivo para começar a compartilhar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative o hotspot pessoal e ligue um dispositivo para começar a partilhar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы начать делиться, включите режим модема и подключите устройство."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på Internetdelning och anslut en enhet för att börja dela."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดฮอตสปอตส่วนบุคคลและเชื่อมต่ออุปกรณ์เพื่อเริ่มแชร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paylaşmaya başlamak için Kişisel Erişim Noktası'nı açın ve bir cihaz bağlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб почати ділитися, увімкніть режим модема та підключіть пристрій."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật Điểm truy cập cá nhân và kết nối một thiết bị để bắt đầu chia sẻ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开个人热点并连接一台设备即可开始共享。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟個人熱點並連接一部裝置即可開始共享。"
           }
         }
       }
@@ -305715,6 +308221,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用戶 ID（UUID）"
+          }
+        }
+      }
+    },
+    "Username" : {
+      "comment" : "Label of the generated user name a shared device signs in to the hotspot proxy with.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اسم المستخدم"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uživatelské jméno"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutzername"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όνομα χρήστη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Username"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de usuario"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de usuario"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de usuario"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نام کاربری"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom d'utilisateur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שם משתמש"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपयोगकर्ता नाम"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama pengguna"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome utente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ユーザー名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 이름"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikersnaam"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nazwa użytkownika"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de utilizador"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de usuário"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome de utilizador"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя пользователя"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Användarnamn"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชื่อผู้ใช้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanıcı adı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ім'я користувача"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên người dùng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用户名"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用者名稱"
           }
         }
       }

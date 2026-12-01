@@ -36,6 +36,9 @@ enum AccountNavigationPath: Hashable {
     case widgets
     case extenders
     case vless
+    /// Settings › Hotspot proxy: the devices on this device's hotspot use
+    /// URnetwork through a proxy here (HotspotProxyView)
+    case hotspotProxy
     case blockedLocations
     /// Settings › Excluded exit locations: places the connection's picks avoid
     case excludedExitLocations

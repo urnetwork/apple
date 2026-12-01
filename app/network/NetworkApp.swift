@@ -323,6 +323,10 @@ struct NetworkApp: App {
     // the menu bar's slow internet row: its own store, for the device's life,
     // since the device stores reset when the window hides (apple/DELAY.md §5.3)
     @StateObject private var menuBarTransportDelayStore: TransportDelayStore
+    // the menu bar's network rows: this device, the other devices and the
+    // listeners (owner 2026-12-01), one sdk controller per sign-in, read only
+    // while the menu is open
+    @StateObject private var networkMenuStore = NetworkMenuStore()
     #endif
     // what providing does on battery, and the power state (P077)
     @StateObject var providePowerStore = ProvidePowerStore()
@@ -827,6 +831,9 @@ struct NetworkApp: App {
                 .onReceive(deviceManager.$device) { device in
                     updateConnectViewModel(device)
                     updateMenuBarTransportDelay(device)
+                    // a sign-in opens the menu bar's network controller on
+                    // the account api, a sign out closes it
+                    networkMenuStore.follow(api: deviceManager.api, device: device)
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
@@ -993,6 +1000,14 @@ struct NetworkApp: App {
             // only while slow, from the menu bar's own store: cached values,
             // no sdk call while the menu draws
             SlowInternetMenuBarRow(state: menuBarTransportDelayStore.state)
+
+            // this device, the network's devices and its listeners: a click
+            // copies, "Review in app" opens the window (sidecar DESIGN-UI D1)
+            NetworkMenuSection(
+                state: networkMenuStore.state,
+                copy: { networkMenuStore.copy($0) },
+                openApp: { showWindow() }
+            )
             
             Divider()
             

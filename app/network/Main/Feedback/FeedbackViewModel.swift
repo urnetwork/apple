@@ -41,11 +41,11 @@ extension FeedbackView {
             if let rating = prefill.rating {
                 starCount = rating
             }
-            if let reason = prefill.reason {
-                prefilledReason = reason
-                if feedback.isEmpty, let text = prefill.reasonText {
-                    feedback = text
-                }
+            // the latest link's answer: a rating link carries none, so an
+            // earlier link's reason does not go with this feedback
+            prefilledReason = prefill.reason ?? ""
+            if feedback.isEmpty, let text = prefill.reasonText {
+                feedback = text
             }
         }
         

@@ -17,7 +17,8 @@ extension FeedbackView {
         @Published private(set) var isSending: Bool = false
         @Published private(set) var starCount: Int? = nil
         @Published var attachLogs: Bool = false
-        /// The reason an email's one-tap answer carried, for the feedback event.
+        /// The reason an email's one-tap answer carried, for the feedback event
+        /// and sent with the feedback as its email reason; cleared once sent.
         private(set) var prefilledReason: String = ""
         
         let domain = "[FeedbackViewModel]"
@@ -57,7 +58,11 @@ extension FeedbackView {
             
             do {
                 
-                let result = try await urApiService.sendFeedback(feedback: self.feedback, starCount: self.starCount ?? 0)
+                let result = try await urApiService.sendFeedback(
+                    feedback: self.feedback,
+                    starCount: self.starCount ?? 0,
+                    emailReason: self.prefilledReason
+                )
 
                 ClientEvents.shared.feedbackSubmitted(
                     rating: self.starCount ?? 0,

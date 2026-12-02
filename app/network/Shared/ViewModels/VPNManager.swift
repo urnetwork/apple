@@ -152,18 +152,14 @@ class VPNManager: ObservableObject {
     
 //    var tunnelRequestStatus: TunnelRequestStatus = .none
     
-    private var routeLocalSub: SdkSubProtocol?
-    
-    private var deviceOfflineSub: SdkSubProtocol?
-    
-    private var deviceConnectSub: SdkSubProtocol?
-    
+    // the device's route local, offline, connect, provide and provide paused
+    // listeners, added off the main actor, which close with it
+    private let follow: VPNDeviceFollow
+
 //    var deviceRemoteSub: SdkSubProtocol?
-    
+
     private var tunnelSub: SdkSubProtocol?
-    
-    private var deviceProvideSub: SdkSubProtocol?
-    private var deviceProvidePausedSub: SdkSubProtocol?
+
     // SDK state listeners can arrive in a burst for one logical transition.
     // Keep their payloads locally and reconcile only the final "tunnel should
     // run" bit. A pause-only or connect<->provide handoff while the tunnel is
@@ -218,16 +214,30 @@ class VPNManager: ObservableObject {
     private let queue = DispatchQueue(label: "network.ur.app.pathMonitor")
     
     
-    init(device: SdkDeviceRemote, settings: VPNManagerSettings = VPNManagerSettings()) {
+    /// Follows `device` from what `follow` read and added off the main
+    /// actor (VPNDeviceFollow.start): the manager makes no call on the
+    /// device here. The reports the listeners made since the reads apply
+    /// over them.
+    init(
+        device: SdkDeviceRemote,
+        follow: VPNDeviceFollow,
+        started: VPNDeviceFollow.Started,
+        settings: VPNManagerSettings = VPNManagerSettings()
+    ) {
         print("[VPNManager]init")
         self.device = device
         self.settings = settings
-        self.desiredState = VPNDesiredState(
-            provideEnabled: device.getProvideEnabled(),
-            connectEnabled: device.getConnectEnabled(),
-            routeLocal: device.getRouteLocal(),
-            providePaused: device.getProvidePaused()
-        )
+        self.follow = follow
+        #if os(macOS)
+        // the app's provider serves the device rpc while the tunnel is down,
+        // so the remote dials the session from launch, not from the first
+        // connect: start set it on the device, and the same session goes to
+        // the provider (appProviderHost)
+        if let rpcSession = started.rpcSession {
+            self.currentRpcSession = rpcSession.session
+            self.currentRpcSessionState = rpcSession.state
+        }
+        #endif
         
         // NWPathMonitor immediately emits its current path. Treat that first
         // value as a baseline; only an actual path transition should trigger a
@@ -262,78 +272,30 @@ class VPNManager: ObservableObject {
         }
         self.monitor.start(queue: queue)
 
-        self.routeLocalSub = device.add(RouteLocalChangeListener { [weak self] routeLocal in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.routeLocal = routeLocal
-                self.requestVpnServiceUpdate()
-            }
-        })
-             
-        self.deviceOfflineSub = device.add(OfflineChangeListener { [weak self] _, _ in
-            DispatchQueue.main.async {
-                // Offline changes do not alter whether the packet tunnel is
-                // needed. Reconcile cached state so a concurrent real state
-                // change is folded into the same main-queue turn.
-                self?.requestVpnServiceUpdate()
-            }
-        })
-        
-        self.deviceConnectSub = device.add(ConnectChangeListener { [weak self] connectEnabled in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.connectEnabled = connectEnabled
-                self.requestVpnServiceUpdate()
-            }
-        })
-        
-//        self.tunnelSub = device.add(TunnelChangeListener { [weak self] _ in
-//            DispatchQueue.main.async {
-//                self?.updateTunnel()
-//            }
-//        })
-        
-//        self.contractStatusSub = device.add(ContractStatusChangeListener { [weak self] _ in
-//            DispatchQueue.main.async {
-//                self?.updateContractStatus()
-//            }
-//        })
-        
-        self.deviceProvidePausedSub = device.add(ProvidePausedChangeListener { [weak self] providePaused in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.providePaused = providePaused
-                self.requestVpnServiceUpdate()
-            }
-        })
-        
-        self.deviceProvideSub = device.add(ProvideChangeListener { [weak self] provideEnabled in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.provideEnabled = provideEnabled
-                self.requestVpnServiceUpdate()
-            }
-        })
-        
-//        updateTunnel()
-//        updateContractStatus()
-
-        #if os(macOS)
-        // the app's provider serves the device rpc while the tunnel is down,
-        // so the remote dials the session from launch, not from the first
-        // connect; the same session goes to the provider (appProviderHost)
-        if let session = prepareRpcSession() {
-            do {
-                try device.setRpcServer(session.clientPem, serverCertPem: session.serverCertPem, hostPort: session.hostPort)
-            } catch {
-                print("[VPNManager]setRpcServer failed: \(error.localizedDescription)")
-            }
-        }
-        #endif
+        // the device's state as start read it, with the reports its
+        // listeners made since over it
+        self.desiredState = follow.attach(self, started: started)
 
         // Force one initial application: a newly created manager also installs
         // the per-session RPC material, even if an old tunnel is still up.
         requestVpnServiceUpdate(force: true, coalesceBurst: false)
+    }
+
+    /// Follows `device` from the main actor, reading it and adding the
+    /// listeners in this turn: DeviceManager.setDevice's (tests). A device
+    /// brought up off the main actor is followed with the designated init.
+    convenience init(device: SdkDeviceRemote, settings: VPNManagerSettings = VPNManagerSettings()) {
+        let follow = VPNDeviceFollow()
+        let started = VPNDeviceFollow.start(device, listeners: follow.makeListeners())
+        self.init(device: device, follow: follow, started: started, settings: settings)
+    }
+
+    /// A report of the device's listeners (VPNDeviceFollow): the state the
+    /// tunnel follows changed, or the device went offline or online, which
+    /// changes nothing but reconciles in the same main-queue turn.
+    func deviceReported(_ update: (inout VPNDesiredState) -> Void) {
+        update(&desiredState)
+        requestVpnServiceUpdate()
     }
     
     #if os(iOS)
@@ -427,7 +389,10 @@ class VPNManager: ObservableObject {
 //        self.close()
 //    }
     
-    func close() {
+    /// Ends the manager. Its subs on the device close on `queue`, off the
+    /// main actor: the device's teardown queue, ahead of the device
+    /// (DeviceManager.retireFollowedDevice).
+    func close(closingOn queue: DispatchQueue = .global(qos: .userInitiated)) {
         guard !isClosed else {
             return
         }
@@ -463,31 +428,12 @@ class VPNManager: ObservableObject {
             waiter(cancellationError)
         }
         
-        self.routeLocalSub?.close()
-        self.routeLocalSub = nil
-        
-        self.deviceOfflineSub?.close()
-        self.deviceOfflineSub = nil
-        
-        self.deviceConnectSub?.close()
-        self.deviceConnectSub = nil
-        
-//        self.deviceRemoteSub?.close()
-//        self.deviceRemoteSub = nil
-        
-        self.tunnelSub?.close()
+        // a DeviceRemote sub's close takes the device's state lock, which a
+        // command holds through its rpc to the extension: the device's
+        // listeners close off the main actor (VPNDeviceFollow)
+        follow.close(also: [tunnelSub, contractStatusSub, rpcRemoteChangeSub], on: queue)
         self.tunnelSub = nil
-        
-        self.contractStatusSub?.close()
         self.contractStatusSub = nil
-        
-        self.deviceProvideSub?.close()
-        self.deviceProvideSub = nil
-        
-        self.deviceProvidePausedSub?.close()
-        self.deviceProvidePausedSub = nil
-
-        self.rpcRemoteChangeSub?.close()
         self.rpcRemoteChangeSub = nil
         self.rpcConnectTimeoutWork?.cancel()
         self.rpcConnectTimeoutWork = nil
@@ -1984,16 +1930,25 @@ class VPNManager: ObservableObject {
         if let session = self.currentRpcSession {
             return session
         }
+        guard let prepared = Self.loadOrCreateRpcSession() else {
+            return nil
+        }
+        self.currentRpcSession = prepared.session
+        self.currentRpcSessionState = prepared.state
+        return prepared.session
+    }
 
+    /// The last session saved, else fresh mTLS material on a random listen
+    /// port, saved as pending; nil when the storage is unavailable or the
+    /// material cannot be made. It reads and writes only the keychain, so it
+    /// runs off the main actor too (VPNDeviceFollow.start), where the key
+    /// generation costs nothing visible.
+    nonisolated static func loadOrCreateRpcSession() -> (session: RpcSession, state: RpcSessionPersistenceState)? {
         switch RpcSessionStore.loadResult() {
         case .confirmed(let session):
-            self.currentRpcSession = session
-            self.currentRpcSessionState = .confirmed
-            return session
+            return (session: session, state: .confirmed)
         case .pending(let session):
-            self.currentRpcSession = session
-            self.currentRpcSessionState = .pending
-            return session
+            return (session: session, state: .pending)
         case .missing:
             break
         case .corrupt(let reason):
@@ -2028,9 +1983,7 @@ class VPNManager: ObservableObject {
             print("[VPNManager]failed to persist pending RPC session")
             return nil
         }
-        self.currentRpcSession = session
-        self.currentRpcSessionState = .pending
-        return session
+        return (session: session, state: .pending)
     }
 
     // applyRpcSession resets the app device's rpc transport to dial the
@@ -2928,6 +2881,168 @@ class VPNManager: ObservableObject {
                 }
             }
         }
+    }
+}
+
+/**
+ * A vpn manager's following of its device, started off the main actor at
+ * the device's bring-up (DeviceManager.bringUpDevice, on its device work
+ * queue): the state the tunnel follows is read, then the listeners are
+ * added, so every report is newer than the reads. A report that reaches the
+ * main actor before the manager exists is held, and the manager applies it
+ * over the reads (attach). Each of these calls takes the sdk DeviceRemote's
+ * state lock, which a command holds through its rpc to the extension, and
+ * once the rpc is up each is an rpc of its own: made in the manager's init on
+ * the main actor, they froze it at launch. The listeners close off the main
+ * actor too (close).
+ */
+@MainActor
+final class VPNDeviceFollow {
+    /// The listeners, made on the main actor so their reports return to it,
+    /// and added by `start` wherever it runs. Unchecked: sdk listener objects
+    /// the sdk calls from its own threads, unchanged after they are made.
+    struct Listeners: @unchecked Sendable {
+        fileprivate let routeLocal: RouteLocalChangeListener
+        fileprivate let offline: OfflineChangeListener
+        fileprivate let connect: ConnectChangeListener
+        fileprivate let providePaused: ProvidePausedChangeListener
+        fileprivate let provide: ProvideChangeListener
+    }
+
+    /// What `start` read and added. Unchecked: sdk subs, closed once.
+    struct Started: @unchecked Sendable {
+        let desiredState: VPNDesiredState
+        fileprivate let subs: [SdkSubProtocol]
+        #if os(macOS)
+        // the rpc session start set on the device (VPNManager
+        // .loadOrCreateRpcSession)
+        let rpcSession: (session: RpcSession, state: RpcSessionPersistenceState)?
+        #endif
+
+        /// Closes the listeners on `queue`: a bring-up retired before its
+        /// device was published.
+        func close(on queue: DispatchQueue) {
+            closeOnDeviceWorkQueue(queue, subs)
+        }
+    }
+
+    private weak var manager: VPNManager?
+    private var pendingUpdates: [(inout VPNDesiredState) -> Void] = []
+    private var subs: [SdkSubProtocol] = []
+    private var closed = false
+
+    func makeListeners() -> Listeners {
+        Listeners(
+            routeLocal: RouteLocalChangeListener { [weak self] routeLocal in
+                DispatchQueue.main.async {
+                    self?.report { $0.routeLocal = routeLocal }
+                }
+            },
+            // offline changes do not alter whether the packet tunnel is
+            // needed; the reconcile folds a concurrent real state change into
+            // the same main-queue turn
+            offline: OfflineChangeListener { [weak self] _, _ in
+                DispatchQueue.main.async {
+                    self?.report { _ in }
+                }
+            },
+            connect: ConnectChangeListener { [weak self] connectEnabled in
+                DispatchQueue.main.async {
+                    self?.report { $0.connectEnabled = connectEnabled }
+                }
+            },
+            providePaused: ProvidePausedChangeListener { [weak self] providePaused in
+                DispatchQueue.main.async {
+                    self?.report { $0.providePaused = providePaused }
+                }
+            },
+            provide: ProvideChangeListener { [weak self] provideEnabled in
+                DispatchQueue.main.async {
+                    self?.report { $0.provideEnabled = provideEnabled }
+                }
+            }
+        )
+    }
+
+    /// Reads the state the tunnel follows from `device`, then adds
+    /// `listeners`; on macOS also sets the device's rpc session, which the
+    /// app's provider serves while the tunnel is down. Runs on any thread.
+    nonisolated static func start(_ device: SdkDeviceRemote, listeners: Listeners) -> Started {
+        let desiredState = VPNDesiredState(
+            provideEnabled: device.getProvideEnabled(),
+            connectEnabled: device.getConnectEnabled(),
+            routeLocal: device.getRouteLocal(),
+            providePaused: device.getProvidePaused()
+        )
+        let subs = [
+            device.add(listeners.routeLocal),
+            device.add(listeners.offline),
+            device.add(listeners.connect),
+            device.add(listeners.providePaused),
+            device.add(listeners.provide),
+        ].compactMap { $0 }
+        #if os(macOS)
+        // the remote dials the session from launch, not from the first
+        // connect, since the app's provider serves it while the tunnel is down
+        let rpcSession = VPNManager.loadOrCreateRpcSession()
+        if let rpcSession {
+            do {
+                try device.setRpcServer(
+                    rpcSession.session.clientPem,
+                    serverCertPem: rpcSession.session.serverCertPem,
+                    hostPort: rpcSession.session.hostPort
+                )
+            } catch {
+                print("[VPNManager]setRpcServer failed: \(error.localizedDescription)")
+            }
+        }
+        return Started(desiredState: desiredState, subs: subs, rpcSession: rpcSession)
+        #else
+        return Started(desiredState: desiredState, subs: subs)
+        #endif
+    }
+
+    /// `manager` follows the device from now on: the returned state is the
+    /// reads with the reports held since applied over them, in order.
+    func attach(_ manager: VPNManager, started: Started) -> VPNDesiredState {
+        var desiredState = started.desiredState
+        guard !closed else {
+            closeOnDeviceWorkQueue(DispatchQueue.global(qos: .userInitiated), started.subs)
+            return desiredState
+        }
+        self.manager = manager
+        subs = started.subs
+        for update in pendingUpdates {
+            update(&desiredState)
+        }
+        pendingUpdates = []
+        return desiredState
+    }
+
+    private func report(_ update: @escaping (inout VPNDesiredState) -> Void) {
+        guard !closed else {
+            return
+        }
+        if let manager {
+            manager.deviceReported(update)
+        } else {
+            pendingUpdates.append(update)
+        }
+    }
+
+    /// Stops following: the listeners, and `also` (the manager's other device
+    /// subs), close on `queue`, and the reports still on their way are
+    /// dropped.
+    func close(
+        also otherSubs: [SdkSubProtocol?] = [],
+        on queue: DispatchQueue = .global(qos: .userInitiated)
+    ) {
+        closed = true
+        pendingUpdates = []
+        manager = nil
+        let closingSubs: [SdkSubProtocol?] = subs.map { Optional($0) } + otherSubs
+        closeOnDeviceWorkQueue(queue, closingSubs)
+        subs = []
     }
 }
 

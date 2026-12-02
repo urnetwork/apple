@@ -550,13 +550,10 @@ struct NetworkApp: App {
     // Force one here so anything that could have changed out-of-band (e.g. a
     // network name changed from another device or the web dashboard) shows up
     // when the user comes back to the app, not just after a local rename or a
-    // full logout/login.
+    // full logout/login. The request goes to the device off the main actor
+    // (DeviceManager.refreshJwt).
     private func refreshJwtOnForeground() {
-        do {
-            try deviceManager.device?.refreshToken(0)
-        } catch {
-            print("Error refreshing JWT on foreground: \(error)")
-        }
+        deviceManager.refreshJwt()
     }
 
     private func setPresentationActive(_ active: Bool) {

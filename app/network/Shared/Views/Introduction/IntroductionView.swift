@@ -436,6 +436,9 @@ struct IntroductionView: View {
                             
                         }
                         .background(themeManager.currentTheme.backgroundColor)
+                        // handed on: a presentation of the iOS app on a Mac
+                        // gets no environment objects of its own
+                        .environmentObject(themeManager)
                     }
                     .navigationDestination(for: IntroductionRoute.self) { route in
                         switch route {

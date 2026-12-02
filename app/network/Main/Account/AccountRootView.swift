@@ -37,7 +37,6 @@ struct AccountRootView: View {
     @State private var isPresentedManageSubscriptions: Bool = false
     @State private var isPresentedDataInfo: Bool = false
     @EnvironmentObject var connectViewModel: ConnectViewModel
-    @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
     /// A Pro network's plan label replays the Pro celebration.
     @EnvironmentObject var proCelebration: ProCelebrationState
     
@@ -712,7 +711,11 @@ struct AccountRootView: View {
             }
         }
         #endif
-        .sheetOffTheFold(isPresented: $viewModel.isPresentedUpgradeSheet) {
+        // the screens' objects handed to the sheet (signedInSheet): the iOS
+        // app on a Mac presented the upgrade sheet without them, and it
+        // stopped on SubscriptionBalanceViewModel (TestFlight crash feedback,
+        // build 2026.10.1)
+        .signedInSheet(isPresented: $viewModel.isPresentedUpgradeSheet) {
             // a legacy guest adds a sign-in method to this network first: a
             // plan bought on a guest network is stranded. The gate covers
             // every way in (Get Pro; on the direct download the crypto renew,
@@ -781,12 +784,11 @@ struct AccountRootView: View {
                     }
                 )
             }
-            .environmentObject(themeManager)
         }
         #if os(iOS)
         // a legacy guest converts in place (see GuestAccount): a sign-in
         // method is added to THIS network, so its plan and balance stay
-        .sheetOffTheFold(isPresented: $viewModel.isPresentedCreateAccount) {
+        .signedInSheet(isPresented: $viewModel.isPresentedCreateAccount) {
             createAccountSheet
         }
         .toolbar {
@@ -805,7 +807,7 @@ struct AccountRootView: View {
         #if os(macOS)
         // a legacy guest converts in place (see GuestAccount): a sign-in
         // method is added to THIS network, so its plan and balance stay
-        .sheetOffTheFold(isPresented: $viewModel.isPresentedCreateAccount) {
+        .signedInSheet(isPresented: $viewModel.isPresentedCreateAccount) {
             createAccountSheet
                 .frame(minWidth: 520, minHeight: 620)
         }
@@ -870,15 +872,12 @@ struct AccountRootView: View {
      * "Create an account" for a legacy guest: add a sign-in method to the
      * current network, then re-sign the jwt so guest mode clears. This used to
      * run the login flow and sign in to a NEW network, stranding a guest's
-     * paid plan and balance on the old one.
+     * paid plan and balance on the old one. Presented with signedInSheet,
+     * which hands it every object it reads, the direct download's deep link
+     * router (the add sign-in sheet's browser sign-in) included.
      */
     private var createAccountSheet: some View {
         GuestConversionSheet(urApiService: urApiService)
-            .environmentObject(themeManager)
-            .environmentObject(deviceManager)
-            .environmentObject(snackbarManager)
-            .environmentObject(subscriptionBalanceViewModel)
-            .environmentObject(connectWalletProviderViewModel)
     }
 
 }

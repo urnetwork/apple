@@ -25,14 +25,15 @@ struct TunnelIpv6Route: Equatable {
 /// mirror the RFC1918 exclusions on IPv4: link-local, unique-local (a home
 /// network's own ULA space, which also covers the tunnel interface's own /64
 /// -- that prefix carries nothing but this host, so the exclusion costs
-/// nothing), multicast, and loopback. Every other IPv6 destination, including
-/// the tunnel's own resolver address, goes through the tunnel.
+/// nothing) and multicast. Every other IPv6 destination, including the
+/// tunnel's own resolver address, goes through the tunnel. Loopback is not in
+/// the set: it never routes to the tunnel, and iOS rejects a route to ::1 on
+/// every settings apply ("IPv6Route Destination address in loopback").
 func tunnelIpv6ExcludedRoutes() -> [TunnelIpv6Route] {
     [
         TunnelIpv6Route(address: "fe80::", prefixLength: 10),
         TunnelIpv6Route(address: "fc00::", prefixLength: 7),
         TunnelIpv6Route(address: "ff00::", prefixLength: 8),
-        TunnelIpv6Route(address: "::1", prefixLength: 128),
     ]
 }
 

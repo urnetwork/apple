@@ -13,13 +13,19 @@ import Testing
  */
 struct TunnelIpv6RoutesTests {
 
-    @Test func exclusionsAreLinkLocalUlaMulticastAndLoopback() {
+    @Test func exclusionsAreLinkLocalUlaAndMulticast() {
         #expect(tunnelIpv6ExcludedRoutes() == [
             TunnelIpv6Route(address: "fe80::", prefixLength: 10),
             TunnelIpv6Route(address: "fc00::", prefixLength: 7),
             TunnelIpv6Route(address: "ff00::", prefixLength: 8),
-            TunnelIpv6Route(address: "::1", prefixLength: 128),
         ])
+    }
+
+    // iOS rejects an excluded route to loopback on every settings apply
+    // ("IPv6Route Destination address in loopback", "failed to add an IPv6
+    // route"), and loopback never routes to the tunnel.
+    @Test func noExclusionCoversLoopback() {
+        #expect(!tunnelIpv6Excluded("::1"))
     }
 
     @Test func excludedAddressesBypassTheTunnel() {
@@ -31,7 +37,6 @@ struct TunnelIpv6RoutesTests {
             "fd00:7572:6e65:1234::abcd",    // the tunnel interface's own ULA /48
             "ff02::1",                      // multicast
             "ff05::1:3",
-            "::1",                          // loopback
         ] {
             #expect(tunnelIpv6Excluded(address), "\(address) must bypass the tunnel")
         }
@@ -63,8 +68,8 @@ struct TunnelIpv6RoutesTests {
 
     @Test func neRoutesMirrorTheExclusions() {
         let routes = tunnelIpv6ExcludedRoutes().map { $0.neRoute }
-        #expect(routes.map { $0.destinationAddress } == ["fe80::", "fc00::", "ff00::", "::1"])
-        #expect(routes.map { $0.destinationNetworkPrefixLength.intValue } == [10, 7, 8, 128])
+        #expect(routes.map { $0.destinationAddress } == ["fe80::", "fc00::", "ff00::"])
+        #expect(routes.map { $0.destinationNetworkPrefixLength.intValue } == [10, 7, 8])
     }
 
     // Every input that changes the applied settings changes the signature, and

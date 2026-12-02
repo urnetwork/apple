@@ -83,9 +83,7 @@ struct GuestPurchaseGate<Checkout: View>: View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
-    @EnvironmentObject var snackbarManager: UrSnackbarManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
-    @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
 
     @Environment(\.dismiss) private var dismiss
 
@@ -136,7 +134,10 @@ struct GuestPurchaseGate<Checkout: View>: View {
                 isPresentedConversion = true
             }
         }
-        .sheetOffTheFold(
+        // the signed-in screens' objects handed to the conversion
+        // (signedInSheet), the direct download's deep link router included,
+        // which the add sign-in sheet's browser sign-in reads
+        .signedInSheet(
             isPresented: $isPresentedConversion,
             onDismiss: {
                 if GuestAccount.conversionClosed(signInMethodAdded: signInMethodAdded) == .closePurchase {
@@ -148,11 +149,6 @@ struct GuestPurchaseGate<Checkout: View>: View {
                 urApiService: urApiService,
                 onConverted: { signInMethodAdded = true }
             )
-            .environmentObject(themeManager)
-            .environmentObject(deviceManager)
-            .environmentObject(snackbarManager)
-            .environmentObject(subscriptionBalanceViewModel)
-            .environmentObject(connectWalletProviderViewModel)
         }
     }
 

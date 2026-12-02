@@ -252,12 +252,13 @@ struct MainTabView: View {
             guard pending, deepLinkRouter.consumeProtocolLeaderboard() else { return }
             selectedTab = 2
         }
-        .sheetOffTheFold(isPresented: $presentOnboardingOffer) {
+        // the screens' objects handed to the sheet (signedInSheet): the iOS
+        // app on a Mac presents without them
+        .signedInSheet(isPresented: $presentOnboardingOffer) {
             // a legacy guest adds a sign-in method to this network first
             GuestPurchaseGate(urApiService: urApiService) {
                 OnboardingOfferSheet(dismiss: { presentOnboardingOffer = false })
             }
-            .environmentObject(themeManager)
         }
         // little data left (the sdk's LowDataWarningForBalance)
         .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet() }))
@@ -273,7 +274,11 @@ struct MainTabView: View {
         .onDisappear {
             setPresentationActive(false)
         }
-        .fullScreenCover(isPresented: $displayIntroduction) {
+        // the screens' objects handed to the cover (signedInFullScreenCover):
+        // the iOS app on a Mac presented it at launch without them, and
+        // IntroductionView stopped on the first it read (TestFlight crash
+        // feedback, builds 2026.8.19 and 2026.9.4)
+        .signedInFullScreenCover(isPresented: $displayIntroduction) {
 
             ZStack {
 

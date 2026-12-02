@@ -343,15 +343,16 @@ import URnetworkSdk
             .onAppear {
                 presentWidgetDestination()
             }
-            // referrals: the Account section's screen, unchanged, in a sheet
-            .sheetOffTheFold(isPresented: $isPresentedReferrals) {
+            // referrals: the Account section's screen, unchanged, in a sheet,
+            // with the screens' objects (its gold panel reads the device
+            // manager)
+            .signedInSheet(isPresented: $isPresentedReferrals) {
                 ReferralsSheet(
                     api: urApiService,
                     sdkApi: api,
                     referralLinkViewModel: referralLinkViewModel,
                     dismiss: { isPresentedReferrals = false }
                 )
-                .environmentObject(themeManager)
                 .frame(minWidth: 560, minHeight: 640)
             }
             // "About your data", from the usage bar and the out-of-balance notice
@@ -388,8 +389,9 @@ import URnetworkSdk
                     isPresentedManageDevices = false
                 }
             }
-            // upgrade subscription
-            .sheetOffTheFold(isPresented: $connectViewModel.isPresentedUpgradeSheet) {
+            // upgrade subscription, with the screens' objects handed to the
+            // sheet (signedInSheet), as the other plan sheets
+            .signedInSheet(isPresented: $connectViewModel.isPresentedUpgradeSheet) {
                 // a legacy guest adds a sign-in method to this network
                 // first: a plan bought on a guest network is stranded
                 GuestPurchaseGate(urApiService: urApiService) {
@@ -457,7 +459,6 @@ import URnetworkSdk
                         }
                     )
                 }
-                .environmentObject(themeManager)
             }
 
             .toolbar {

@@ -450,16 +450,23 @@ class DeviceManager: ObservableObject {
     // added off the main actor
     @Published private(set) var device: SdkDeviceRemote? = nil
 
-    /// The sdk work of the startup, of each device's bring-up and of the
-    /// settings writes, run in the order it was queued, never on the main
-    /// actor (DeviceBringUp). A DeviceRemote call takes the device's state
-    /// lock, which the device's sync and every command hold through their
-    /// rpc to the tunnel extension, and once the rpc is up a read, a write or
-    /// a listener is an rpc of its own.
+    /// The sdk work of the startup and of each device's bring-up, run in the
+    /// order it was queued, never on the main actor (DeviceBringUp). A
+    /// DeviceRemote call takes the device's state lock, which the device's
+    /// sync and every command hold through their rpc to the tunnel extension,
+    /// and once the rpc is up a read, a write or a listener is an rpc of its
+    /// own.
     let deviceWorkQueue: DispatchQueue
+    // the followed device's own queues (DeviceQueues)
+    private var deviceQueues = DeviceQueues()
+    // the bring-up in flight, and the followed device's: a sign-out retires
+    // both, and nothing of theirs lands in the local state it wipes
+    // (DeviceBringUpRetirement)
+    private var bringUpInFlight: DeviceBringUpRetirement?
+    private var deviceRetirement: DeviceBringUpRetirement?
     // the reports of the followed device's listeners (DeviceFollow)
     private var deviceFollow: DeviceFollow?
-    // the followed device's listener subs, closed on the device work queue
+    // the followed device's listener subs, closed on its teardown queue
     private var deviceListenerSubs: [SdkSubProtocol?] = []
     // the published device's instance id, which its jwt refreshes carry to
     // the tunnel's shared credential (bringUpDevice)
@@ -616,26 +623,31 @@ class DeviceManager: ObservableObject {
         )
     }
 
-    /// A setting's write to the app's local state mirror, then to the device,
-    /// on the device work queue, in the order the writes were made: a
+    /// A setting's write: to the app's local state mirror in this turn, then
+    /// to the device on its write queue, in the order the writes were made. A
     /// DeviceRemote write is an rpc under the device's state lock once the
-    /// rpc is up, and a toggle froze the main actor for as long. The local
-    /// state and the device are the ones the manager has when the write is
-    /// made.
+    /// rpc is up, and a toggle froze the main actor for as long. The mirror's
+    /// write is a small file and stays here: queued behind a slow device
+    /// write, it could land after a sign-out wiped the mirror and the next
+    /// account signed in, and become that account's setting (the sdk drops a
+    /// late write only while no one is signed in).
     private func writeSetting(
         _ setting: String,
-        localState writeLocalState: (@Sendable (SdkLocalState) throws -> Void)? = nil,
+        localState writeLocalState: ((SdkLocalState) throws -> Void)? = nil,
         device writeDevice: (@Sendable (SdkDeviceRemote) -> Void)? = nil
     ) {
-        let write = DeviceSettingWrite(
-            setting: setting,
-            localState: writeLocalState == nil ? nil : asyncLocalState?.getLocalState(),
-            device: writeDevice == nil ? nil : device,
-            writeLocalState: writeLocalState,
-            writeDevice: writeDevice
-        )
-        deviceWorkQueue.async {
-            write.run()
+        if let writeLocalState, let localState = asyncLocalState?.getLocalState() {
+            do {
+                try writeLocalState(localState)
+            } catch {
+                print("error setting \(setting): \(error)")
+            }
+        }
+        if let writeDevice, let device {
+            let work = DeviceWorkValue(value: device)
+            deviceQueues.writes.async {
+                writeDevice(work.value)
+            }
         }
     }
     
@@ -839,12 +851,12 @@ class DeviceManager: ObservableObject {
         let plan = PerformanceProfilePropagationPlan(hasLiveDevice: device != nil)
         let performanceProfile = DeviceWorkValue(value: profile)
 
-        // Save to storage, and update the live device when available, on the
-        // device work queue (writeSetting). Persistence is intentionally
-        // independent: a user choice made while the app is recreating its
-        // DeviceRemote must not be discarded just because that short-lived
-        // presentation gap has no device yet.
-        var writeLocalState: (@Sendable (SdkLocalState) throws -> Void)? = nil
+        // Save to storage, and update the live device when available
+        // (writeSetting). Persistence is intentionally independent: a user
+        // choice made while the app is recreating its DeviceRemote must not
+        // be discarded just because that short-lived presentation gap has no
+        // device yet.
+        var writeLocalState: ((SdkLocalState) throws -> Void)? = nil
         if plan.persist {
             writeLocalState = { localState in
                 try localState.setPerformanceProfile(performanceProfile.value)
@@ -962,7 +974,7 @@ class DeviceManager: ObservableObject {
     private var extenderProvideSource: ExtenderProvideSource?
     private var extenderProvideCallbackOwner: ExtenderProvideCallbackOwner?
     private var closeExtenderProvideStatusListener: (() -> Void)?
-    // where the extender source's writes run: the device work queue for a
+    // where the extender source's writes run: the device's write queue for a
     // device brought up off the main actor, nil (at once) for a source set up
     // on it (setupExtenderProvide)
     private var extenderProvideWriteQueue: DispatchQueue?
@@ -1037,18 +1049,24 @@ class DeviceManager: ObservableObject {
         setDevice(device: nil)
     }
 
-    /// Stops following the device: its listeners retire and close on the
-    /// device work queue (cleanupDeviceListeners), its vpn manager closes,
-    /// and the device closes off the main actor (closeOffMainActor): the
-    /// sdk's DeviceRemote.Close takes the device's state lock, which a
-    /// connect or disconnect command still in the sdk keeps through its rpc
-    /// to the extension, up to the 60 s rpc timeout, and it closes every
-    /// controller still open on the device, each with an rpc of its own.
+    /// Stops following the device: its listeners retire and close, its vpn
+    /// manager closes, and the device closes, one after another on the
+    /// device's teardown queue, never on the main actor: the sdk's
+    /// DeviceRemote.Close takes the device's state lock, which a connect or
+    /// disconnect command still in the sdk keeps through its rpc to the
+    /// extension, up to the 60 s rpc timeout, and it closes every controller
+    /// still open on the device, each with an rpc of its own. The next device
+    /// has queues of its own, so a call still waiting here never holds up its
+    /// bring-up, writes or teardown.
     private func retireFollowedDevice() {
+        let teardownQueue = deviceQueues.teardown
         cleanupDeviceListeners()
-        self.vpnManager?.close()
+        self.vpnManager?.close(closingOn: teardownQueue)
         self.vpnManager = nil
-        Self.closeOffMainActor(self.device)
+        Self.closeOffMainActor(self.device, queue: teardownQueue)
+        deviceRetirement?.retire()
+        deviceRetirement = nil
+        deviceQueues = DeviceQueues()
     }
 
     /// The device's listeners and the state they report, added and read on
@@ -1088,11 +1106,16 @@ class DeviceManager: ObservableObject {
             completion(.failed)
             return
         }
-        let deviceWorkQueue = self.deviceWorkQueue
+        // a later bring-up replaces one still in flight
+        bringUpInFlight?.retire()
+        bringUpInFlight = follow.retirement
         readOnDeviceWorkQueue(deviceWorkQueue, bringUp.run) { [weak self] outcome in
-            guard let self, admitted(), !self.isLoggingOut else {
+            if let self, self.bringUpInFlight === follow.retirement {
+                self.bringUpInFlight = nil
+            }
+            guard let self, admitted(), !self.isLoggingOut, !follow.retirement.isRetired else {
                 follow.retire()
-                outcome.close(on: deviceWorkQueue)
+                outcome.close()
                 completion(.retired)
                 return
             }
@@ -1121,14 +1144,17 @@ class DeviceManager: ObservableObject {
             follow: DeviceFollow(),
             vpnFollow: startupMode.allowsVPNProfileSystemAccess ? VPNDeviceFollow() : nil,
             authOwner: DeviceAuthCallbackOwner(),
-            extenderOwner: ExtenderProvideCallbackOwner()
+            extenderOwner: ExtenderProvideCallbackOwner(),
+            queues: DeviceQueues(),
+            retirement: DeviceBringUpRetirement()
         )
         let bringUp = DeviceBringUp(
             networkSpace: networkSpace,
             localState: localState,
             clientJwt: clientJwt,
             allowsVPNProfileSystemAccess: startupMode.allowsVPNProfileSystemAccess,
-            deviceWorkQueue: deviceWorkQueue,
+            queues: follow.queues,
+            retirement: follow.retirement,
             listeners: makeDeviceListeners(follow: follow.follow, localState: localState),
             providerNetworkKeyListener: makeProviderNetworkKeyListener(follow: follow.follow),
             authListeners: makeDeviceAuthListeners(follow: follow.follow, owner: follow.authOwner),
@@ -1167,13 +1193,23 @@ class DeviceManager: ObservableObject {
     }
 
     /// Publishes a device bringUpDevice built and followed off the main
-    /// actor, as setDevice publishes one, with no call on the device: its
-    /// listeners were added and the state they report read on the device
-    /// work queue. The reports `follow` held meanwhile, newer than those
+    /// actor, as initDevice and setDevice published one, with no call on the
+    /// device: its listeners were added and the state they report read off
+    /// the main actor. The reports `follow` held meanwhile, newer than those
     /// reads, apply last, once everything else is published.
     private func publishDevice(_ built: DeviceBringUpResult, follow: DeviceBringUpFollow) {
         let device = built.device
         retireFollowedDevice()
+        deviceQueues = follow.queues
+        deviceRetirement = follow.retirement
+        // the saved settings the device was seeded with, before the device
+        // itself: whatever follows $device reads them
+        withDeviceStateLoad {
+            self.blockerEnabled = built.blockerEnabled
+            // the kill switch toggle showed off after every launch, the saved
+            // setting aside
+            self.routeLocal = built.routeLocal
+        }
         self.device = device
 
         // the listeners setupDeviceListeners adds, added by the bring-up
@@ -1186,10 +1222,10 @@ class DeviceManager: ObservableObject {
         closeDeviceAuthLogoutListener = built.closeAuthLogoutListener
         closeDeviceAccountSignInRequiredListener = built.closeAccountSignInRequiredListener
         // the provider extender status and setting (N2, N7): its writes go
-        // to the device on the device work queue
+        // to the device on its write queue
         extenderProvideCallbackOwner = follow.extenderOwner
         extenderProvideSource = device
-        extenderProvideWriteQueue = deviceWorkQueue
+        extenderProvideWriteQueue = follow.queues.writes
         closeExtenderProvideStatusListener = built.closeExtenderProvideStatusListener
         applyExtenderProvideStatus(
             built.extenderProvide.status,
@@ -1209,10 +1245,6 @@ class DeviceManager: ObservableObject {
             if let provideNetworkMode = ProvideNetworkMode(rawValue: built.provideNetworkMode) {
                 self.allowProvidingCell = provideNetworkMode == .All
             }
-            self.blockerEnabled = built.blockerEnabled
-            // the kill switch toggle showed off after every launch, the saved
-            // setting aside
-            self.routeLocal = built.routeLocal
         }
         applyPerformanceProfile(built.performanceProfile)
 
@@ -1279,9 +1311,9 @@ class DeviceManager: ObservableObject {
         writeExtenderProvide { $0.writeProvideExtenderPortMapping(portMapping) }
     }
 
-    /// A write to the extender source: on the device work queue for a device
-    /// brought up off the main actor (a DeviceRemote write is an rpc under
-    /// its state lock), at once for a source set up on the main actor.
+    /// A write to the extender source: on the device's write queue for a
+    /// device brought up off the main actor (a DeviceRemote write is an rpc
+    /// under its state lock), at once for a source set up on the main actor.
     private func writeExtenderProvide(_ write: @escaping @Sendable (ExtenderProvideSource) -> Void) {
         guard let source = extenderProvideSource else {
             return
@@ -1498,14 +1530,14 @@ class DeviceManager: ObservableObject {
         )
     }
 
-    /// Asks the device for a fresh jwt now, on the device work queue (the
-    /// app's return to the foreground, NetworkApp.refreshJwtOnForeground).
+    /// Asks the device for a fresh jwt now, off the main actor (the app's
+    /// return to the foreground, NetworkApp.refreshJwtOnForeground).
     func refreshJwt() {
         guard let device else {
             return
         }
         let work = DeviceWorkValue(value: device)
-        deviceWorkQueue.async {
+        deviceQueues.writes.async {
             do {
                 try work.value.refreshToken(0)
             } catch {
@@ -1627,11 +1659,21 @@ private struct DeviceCloseWork: @unchecked Sendable {
 
 // MARK: Off the main actor
 
-/// A value handed to the device work queue. Unchecked: sdk objects are
-/// gomobile proxies callable from any thread, and nothing changes the value
-/// after the hand off.
+/// A value handed to a device queue. Unchecked: sdk objects are gomobile
+/// proxies callable from any thread, and nothing changes the value after the
+/// hand off.
 private struct DeviceWorkValue<Value>: @unchecked Sendable {
     let value: Value
+}
+
+/// The followed device's own queues. One of its calls can wait in an rpc to
+/// the tunnel extension for up to the sdk's 60 s: with queues of its own it
+/// never holds up the next device's.
+private struct DeviceQueues: Sendable {
+    // its settings writes, jwt refresh and extender reads, in the order made
+    let writes = DispatchQueue(label: "network.ur.device-writes", qos: .userInitiated)
+    // its listeners, then the device, closing one after another
+    let teardown = DispatchQueue(label: "network.ur.device-teardown", qos: .userInitiated)
 }
 
 /// `close`, made to run on `queue` whatever thread calls it: a listener's
@@ -1645,28 +1687,43 @@ private func closingOn(_ queue: DispatchQueue, _ close: @escaping () -> Void) ->
     }
 }
 
-/// A setting write handed to the device work queue (DeviceManager
-/// .writeSetting): the local state mirror first, then the device. Unchecked:
-/// the local state and the device are gomobile proxies callable from any
-/// thread, and nothing changes the write after it is made.
-private struct DeviceSettingWrite: @unchecked Sendable {
-    let setting: String
-    let localState: SdkLocalState?
-    let device: SdkDeviceRemote?
-    let writeLocalState: (@Sendable (SdkLocalState) throws -> Void)?
-    let writeDevice: (@Sendable (SdkDeviceRemote) -> Void)?
+/**
+ * Whether a device's bring-up may still write the local state it was seeded
+ * from: a sign-out wipes that state, and the next sign-in owns it. An
+ * instance id that landed after a wipe would leave the stored sign-in neither
+ * empty nor usable, and the next launch would offer a retry instead of the
+ * sign-in screen; provide keys that did would be the next account's. Set on
+ * the main actor and checked on the device queues: unlessRetired holds the
+ * lock through its short write, so once `retire` returns nothing more lands.
+ * The setters the sdk fences itself, while no one is signed in, are left to
+ * it.
+ */
+private final class DeviceBringUpRetirement: @unchecked Sendable {
+    private let stateLock = NSLock()
+    private var retired = false
 
-    func run() {
-        if let localState, let writeLocalState {
-            do {
-                try writeLocalState(localState)
-            } catch {
-                print("error setting \(setting): \(error)")
-            }
+    func retire() {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        retired = true
+    }
+
+    var isRetired: Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return retired
+    }
+
+    /// Runs `write` unless retired; returns whether it ran.
+    @discardableResult
+    func unlessRetired(_ write: () throws -> Void) rethrows -> Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        guard !retired else {
+            return false
         }
-        if let device, let writeDevice {
-            writeDevice(device)
-        }
+        try write()
+        return true
     }
 }
 
@@ -1755,17 +1812,22 @@ private final class DeviceFollow {
 }
 
 /// The main actor's side of a bring-up (DeviceManager.prepareBringUp): the
-/// follows its reports wait in, and the owners its auth and extender reports
-/// apply under.
+/// follows its reports wait in, the owners its auth and extender reports
+/// apply under, the device's own queues, and the fence its local state writes
+/// stop at.
 @MainActor
 private struct DeviceBringUpFollow {
     let follow: DeviceFollow
     let vpnFollow: VPNDeviceFollow?
     let authOwner: DeviceAuthCallbackOwner
     let extenderOwner: ExtenderProvideCallbackOwner
+    let queues: DeviceQueues
+    let retirement: DeviceBringUpRetirement
 
-    /// A bring-up that did not publish: the reports it held are dropped.
+    /// A bring-up that did not publish: the reports it held are dropped, and
+    /// nothing of it writes its local state any more.
     func retire() {
+        retirement.retire()
         follow.retire()
         vpnFollow?.close()
     }
@@ -1867,7 +1929,8 @@ private struct DeviceBringUp: @unchecked Sendable {
     // the tunnel's shared state, its rpc session and the vpn manager: off for
     // the hardware ui acceptance startup (AppStartupMode)
     let allowsVPNProfileSystemAccess: Bool
-    let deviceWorkQueue: DispatchQueue
+    let queues: DeviceQueues
+    let retirement: DeviceBringUpRetirement
     let listeners: DeviceListeners
     let providerNetworkKeyListener: ProvideSecretKeysListener
     let authListeners: DeviceAuthListeners
@@ -1897,11 +1960,18 @@ private struct DeviceBringUp: @unchecked Sendable {
             let snapshot = try localState.getAuthStateSnapshot()
             instanceId = snapshot.getInstanceId()
             if instanceId == nil {
-                instanceId = SdkNewId()
-                try localState.setInstanceId(instanceId)
+                let newInstanceId = SdkNewId()
+                instanceId = newInstanceId
+                guard try retirement.unlessRetired({ try localState.setInstanceId(newInstanceId) }) else {
+                    return .failed("[DeviceManager] stage=auth-observation result=retired")
+                }
             }
         } catch {
             return .failed("[DeviceManager] stage=auth-observation result=failed")
+        }
+        // signed out, or replaced, meanwhile: no device on its credential
+        guard !retirement.isRetired else {
+            return .failed("[DeviceManager] stage=construction result=retired")
         }
 
         var newDeviceError: NSError?
@@ -1964,8 +2034,12 @@ private struct DeviceBringUp: @unchecked Sendable {
         if let providerSecretKeys = localState.getProvideSecretKeys() {
             device.loadProvideSecretKeys(providerSecretKeys)
         } else {
-            // the keys the device generates are saved once, on this queue
-            let saveListener = ProvideSecretKeysSaveListener(localState: localState, queue: deviceWorkQueue)
+            // the keys the device generates are saved once, off the main actor
+            let saveListener = ProvideSecretKeysSaveListener(
+                localState: localState,
+                queue: queues.writes,
+                retirement: retirement
+            )
             saveListener.sub = device.add(saveListener)
             device.initProvideSecretKeys()
         }
@@ -2055,21 +2129,21 @@ private struct DeviceBringUp: @unchecked Sendable {
         let extenderProvide = ExtenderProvideRead(device.readExtenderProvideStatus(), from: device)
 
         let listenerSubs = listeners.add(to: device)
-        let closeAuthRefreshListener = closingOn(deviceWorkQueue, device.observeAuthRefresh(authListeners.refreshed))
-        let closeAuthLogoutListener = closingOn(deviceWorkQueue, device.observeAuthLogout(authListeners.loggedOut))
+        let closeAuthRefreshListener = closingOn(queues.teardown, device.observeAuthRefresh(authListeners.refreshed))
+        let closeAuthLogoutListener = closingOn(queues.teardown, device.observeAuthLogout(authListeners.loggedOut))
         let closeAccountSignInRequiredListener = closingOn(
-            deviceWorkQueue,
+            queues.teardown,
             device.observeAccountSignInRequired(authListeners.accountSignInRequired)
         )
-        // a reported status's settings are read on this queue, never on the
-        // main actor, which the report then goes to
-        let deviceWorkQueue = self.deviceWorkQueue
+        // a reported status's settings are read on the device's write queue,
+        // never on the main actor, which the report then goes to
+        let writeQueue = queues.writes
         let extenderProvideReported = self.extenderProvideReported
         let source = DeviceWorkValue(value: device)
         let closeExtenderProvideStatusListener = closingOn(
-            deviceWorkQueue,
+            queues.teardown,
             device.observeExtenderProvideStatus { status in
-                deviceWorkQueue.async {
+                writeQueue.async {
                     let read = ExtenderProvideRead(status, from: source.value)
                     DispatchQueue.main.async {
                         extenderProvideReported(read)
@@ -2100,7 +2174,8 @@ private struct DeviceBringUp: @unchecked Sendable {
             closeAuthLogoutListener: closeAuthLogoutListener,
             closeAccountSignInRequiredListener: closeAccountSignInRequiredListener,
             closeExtenderProvideStatusListener: closeExtenderProvideStatusListener,
-            vpnStarted: vpnStarted
+            vpnStarted: vpnStarted,
+            queues: queues
         ))
     }
 }
@@ -2112,12 +2187,12 @@ private enum DeviceBringUpOutcome: @unchecked Sendable {
     case failed(String)
     case built(DeviceBringUpResult)
 
-    /// Closes what a bring-up retired before its publish built, on `queue`.
-    func close(on queue: DispatchQueue) {
+    /// Closes what a bring-up retired before its publish built.
+    func close() {
         guard case .built(let built) = self else {
             return
         }
-        built.close(on: queue)
+        built.close()
     }
 }
 
@@ -2143,45 +2218,52 @@ private struct DeviceBringUpResult: @unchecked Sendable {
     let extenderProvide: ExtenderProvideRead
     let providerNetworkKeySub: SdkSubProtocol?
     let listenerSubs: [SdkSubProtocol?]
-    // each closes its listener on the device work queue, whatever calls it
+    // each closes its listener on the device's teardown queue, whatever calls
+    // it
     let closeAuthRefreshListener: () -> Void
     let closeAuthLogoutListener: () -> Void
     let closeAccountSignInRequiredListener: () -> Void
     let closeExtenderProvideStatusListener: () -> Void
     let vpnStarted: VPNDeviceFollow.Started?
+    let queues: DeviceQueues
 
-    /// Closes the listeners, then the device, on `queue`: a bring-up retired
-    /// before its publish.
-    func close(on queue: DispatchQueue) {
+    /// Closes the listeners, then the device, on its teardown queue: a
+    /// bring-up retired before its publish.
+    func close() {
         closeAuthRefreshListener()
         closeAuthLogoutListener()
         closeAccountSignInRequiredListener()
         closeExtenderProvideStatusListener()
-        vpnStarted?.close(on: queue)
-        closeOnDeviceWorkQueue(queue, listenerSubs + [providerNetworkKeySub])
-        DeviceManager.closeOffMainActor(device, queue: queue)
+        vpnStarted?.close(on: queues.teardown)
+        closeOnDeviceWorkQueue(queues.teardown, listenerSubs + [providerNetworkKeySub])
+        DeviceManager.closeOffMainActor(device, queue: queues.teardown)
     }
 }
 
 /// Saves the provider keys a new device generated to its space's local
 /// state, once, then closes, on `queue`: never on the main actor, where the
-/// close waits on the DeviceRemote's state lock. Unchecked: `sub` is set
-/// once, right after the listener is added on `queue` (the bring-up runs
-/// there), before any save it queues there can run.
+/// close waits on the DeviceRemote's state lock. A retired bring-up or device
+/// saves nothing (DeviceBringUpRetirement). Unchecked: `sub` is set once, right
+/// after the listener is added and before the device makes its keys, and read
+/// on `queue` after that.
 private final class ProvideSecretKeysSaveListener: NSObject, SdkProvideSecretKeysListenerProtocol, @unchecked Sendable {
     private let localState: SdkLocalState
     private let queue: DispatchQueue
+    private let retirement: DeviceBringUpRetirement
     var sub: SdkSubProtocol?
 
-    init(localState: SdkLocalState, queue: DispatchQueue) {
+    init(localState: SdkLocalState, queue: DispatchQueue, retirement: DeviceBringUpRetirement) {
         self.localState = localState
         self.queue = queue
+        self.retirement = retirement
     }
 
     func provideSecretKeysChanged(_ provideSecretKeysList: SdkProvideSecretKeyList?) {
         let keys = DeviceWorkValue(value: provideSecretKeysList)
         queue.async {
-            try? self.localState.setProvideSecretKeys(keys.value)
+            _ = try? self.retirement.unlessRetired {
+                try self.localState.setProvideSecretKeys(keys.value)
+            }
             self.sub?.close()
             self.sub = nil
         }
@@ -2278,6 +2360,8 @@ extension DeviceManager {
     private func retireStoredAuthenticationStartup() {
         storedAuthenticationStartupOwner = nil
         storedAuthenticationStartupState = .settled
+        // and whatever device was still being brought up for it
+        bringUpInFlight?.retire()
     }
 
     private func failStoredAuthenticationStartup() {
@@ -2918,8 +3002,8 @@ extension DeviceManager {
         deviceAuthInstanceId = nil
         // a DeviceRemote sub's close takes the device's state lock, which a
         // command holds through its rpc to the extension: they close on the
-        // device work queue, after the work queued there so far
-        closeOnDeviceWorkQueue(deviceWorkQueue, deviceListenerSubs + [providerNetworkKeySub])
+        // device's teardown queue
+        closeOnDeviceWorkQueue(deviceQueues.teardown, deviceListenerSubs + [providerNetworkKeySub])
         deviceListenerSubs = []
         providerNetworkKeySub = nil
         providerHasNetworkKey = false
@@ -3158,10 +3242,9 @@ extension DeviceManager {
 
     /**
      * Records that the post-signup introduction finished or was skipped. The
-     * flag is written to the local state and pushed to the device, on the
-     * device work queue (writeSetting), so a later launch never prompts again
-     * for this network; a rebuilt view reads the in-memory flag the caller
-     * sets (IntroductionGate.finish).
+     * flag is written to the local state and pushed to the device
+     * (writeSetting), so a rebuilt view or a later launch never prompts again
+     * for this network.
      */
     func completeIntroFunnel() {
         writeSetting(
@@ -3204,6 +3287,9 @@ extension DeviceManager {
         let owner = DeviceLogoutOwner(manager: self)
         logoutOwner = owner
         isLoggingOut = true
+        // from here nothing of this account's device is saved: the sign-out
+        // wipes the local state (DeviceBringUpRetirement)
+        deviceRetirement?.retire()
         networkClientAuthenticationOwner = nil
         retireNetworkLoginRequests()
         retireStoredAuthenticationStartup()
@@ -3261,7 +3347,7 @@ extension DeviceManager {
             // until the removal's retry answers (completeLogoutLocalState).
             print("[logout] profile cleanup unresolved, retried after the local cleanup: \(error.localizedDescription)")
         }
-        owner.vpnManager?.close()
+        owner.vpnManager?.close(closingOn: deviceQueues.teardown)
         if vpnManager === owner.vpnManager { vpnManager = nil }
         guard let localState = owner.localState else {
             completeLogoutLocalState(owner, success: true)

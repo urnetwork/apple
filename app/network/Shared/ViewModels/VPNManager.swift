@@ -389,7 +389,10 @@ class VPNManager: ObservableObject {
 //        self.close()
 //    }
     
-    func close() {
+    /// Ends the manager. Its subs on the device close on `queue`, off the
+    /// main actor: the device's teardown queue, ahead of the device
+    /// (DeviceManager.retireFollowedDevice).
+    func close(closingOn queue: DispatchQueue = .global(qos: .userInitiated)) {
         guard !isClosed else {
             return
         }
@@ -428,7 +431,7 @@ class VPNManager: ObservableObject {
         // a DeviceRemote sub's close takes the device's state lock, which a
         // command holds through its rpc to the extension: the device's
         // listeners close off the main actor (VPNDeviceFollow)
-        follow.close(also: [tunnelSub, contractStatusSub, rpcRemoteChangeSub])
+        follow.close(also: [tunnelSub, contractStatusSub, rpcRemoteChangeSub], on: queue)
         self.tunnelSub = nil
         self.contractStatusSub = nil
         self.rpcRemoteChangeSub = nil
@@ -3028,14 +3031,17 @@ final class VPNDeviceFollow {
     }
 
     /// Stops following: the listeners, and `also` (the manager's other device
-    /// subs), close off the main actor, and the reports still on their way
-    /// are dropped.
-    func close(also otherSubs: [SdkSubProtocol?] = []) {
+    /// subs), close on `queue`, and the reports still on their way are
+    /// dropped.
+    func close(
+        also otherSubs: [SdkSubProtocol?] = [],
+        on queue: DispatchQueue = .global(qos: .userInitiated)
+    ) {
         closed = true
         pendingUpdates = []
         manager = nil
         let closingSubs: [SdkSubProtocol?] = subs.map { Optional($0) } + otherSubs
-        closeOnDeviceWorkQueue(DispatchQueue.global(qos: .userInitiated), closingSubs)
+        closeOnDeviceWorkQueue(queue, closingSubs)
         subs = []
     }
 }

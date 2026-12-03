@@ -147,6 +147,9 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
     short to notify about.
   - They appear only after the level has been non-zero for at least 30 s of
     the last 60 s.
+  - On iPhone, time the phone sleeps is normal time, not slow time
+    (2026-12-03). Nothing is measured while it sleeps, so the level is 0 then
+    (connect/DELAY.md D4).
   - Once shown, they stay at least 60 s and end with the 3 s recovered state.
   - The reason: worst-of-10 already stretches one bad second to about 10 s,
     and without a dwell that would post a notification. The calibration
@@ -387,7 +390,7 @@ log): the extension can do none of these, the table's third row.**
   - An episode is over once nothing shows and the level has been normal for
     60 s, the rule that already ends a dismissal (§14). A connection that
     comes and goes is one episode, however long it does. Connecting again
-    opens a new one.
+    opens a new one. Time the phone sleeps counts as normal here too.
   - It says "Slow internet" or "Using a slower fallback connection" by what
     most of the slow time in the last 60 s was, not by the last reading.
     Normal time does not count, and with equal times the last reading decides.
@@ -909,6 +912,23 @@ tests below ran on a Mac.
   - iPhone only. Android's notification is silent, Windows posts one balloon
     per episode and Linux follows its own rule (§9). All three still say slow
     or fallback by the last reading. The Mac has no notification.
+- **Sleep is not slow time (2026-12-03, §3).** A level that was slow as the
+  phone fell asleep counted as slow for the whole sleep. One slow reading
+  after waking then showed a banner at once.
+  - `TransportDelaySleep` measures the sleep at each step with two system
+    clocks: one keeps counting while the phone sleeps, the other stops. It
+    waits for no call from iOS, whose sleep and wake calls to the extension
+    can come after the first reading. Setting the phone's time does not change
+    it. connect measures sleep the same way (connect/DELAY.md §5.2).
+  - The policy takes that time as normal (`slept`). From the wake on, the
+    level is what it was before, until the next reading.
+  - The policy's timer runs on the wall clock, so a deadline that passes in
+    sleep steps as the phone wakes, and the 30 s count from there.
+  - Only the phone's own sleep is seen, not iOS stopping the extension alone
+    while the phone is awake.
+  - Android's dwell still counts sleep as slow time.
+  - The pure files and their tests ran on a Mac that stayed awake. Not yet
+    seen on a phone.
 - **Spike S1 instrumentation.**
   - Extension log lines tagged `live-activity`: the iOS version, every start
     attempt and outcome, and every ActivityKit error. App-side lines are

@@ -9,11 +9,12 @@
 //
 //  A notification surface must not flap, so it dwells: it appears only once
 //  the level has been above 0 for 30 s of the last 60 s, then stays at
-//  least 60 s, and a 3 s recovered state precedes its end. The in-app pill
-//  follows the sdk's level directly and does not use this; the dashboard
-//  widget's pill shows its content (§5.7). The notify toggle gates only the
-//  notification (TransportDelayNotice), like the Windows and Linux trays'
-//  balloon (§3).
+//  least 60 s, and a 3 s recovered state precedes its end. It says slow or
+//  fallback by what most of the slow time in those 60 s was, not by the last
+//  reading. The in-app pill follows the sdk's level directly and does not use
+//  this; the dashboard widget's pill shows its content (§5.7). The notify
+//  toggle gates only the notification (TransportDelayNotice), like the
+//  Windows and Linux trays' balloon (§3).
 //
 //  A slow episode is over once the level has been normal for 60 s. An
 //  activity that ends and appears again before that is in the same episode:
@@ -96,9 +97,11 @@ struct TransportDelayActivityPolicy {
     /// The last start or update.
     private(set) var updatedAt: Date? = nil
 
-    /// The slow spans that ended within the window, oldest first, and the
-    /// start of the one still open.
-    private var slowSpans: [(start: Date, end: Date)] = []
+    /// The slow spans that ended within the window, oldest first. Each was on
+    /// the fallback connection from start to end, or not at all.
+    private var slowSpans: [(start: Date, end: Date, fallback: Bool)] = []
+    /// The start of the slow span still open, which is on the fallback when
+    /// `reading` is.
     private var slowSince: Date? = nil
     /// When the level returned to normal, nil while it is slow.
     private var normalSince: Date? = nil
@@ -173,15 +176,21 @@ struct TransportDelayActivityPolicy {
 
     /// The slow time within the window that ends at `now`.
     func slowDuration(now: Date) -> TimeInterval {
+        slowDuration(now: now, fallback: false) + slowDuration(now: now, fallback: true)
+    }
+
+    /// The part of it that was on the fallback connection (`true`), or that
+    /// was not (`false`).
+    func slowDuration(now: Date, fallback: Bool) -> TimeInterval {
         let windowStart = now.addingTimeInterval(-Self.dwellWindow)
         var duration: TimeInterval = 0
-        for span in slowSpans {
+        for span in slowSpans where span.fallback == fallback {
             let start = max(span.start, windowStart)
             if start < span.end {
                 duration += span.end.timeIntervalSince(start)
             }
         }
-        if let slowSince {
+        if let slowSince, reading.fallback == fallback {
             let start = max(slowSince, windowStart)
             if start < now {
                 duration += now.timeIntervalSince(start)
@@ -190,10 +199,30 @@ struct TransportDelayActivityPolicy {
         return duration
     }
 
+    /// Whether to say fallback rather than slow at `now`: most of the slow
+    /// time in the window was on the fallback connection. A few readings of
+    /// the other kind do not change it. With equal times the last reading
+    /// decides.
+    func saysFallback(now: Date) -> Bool {
+        let fallback = slowDuration(now: now, fallback: true)
+        let other = slowDuration(now: now, fallback: false)
+        return fallback == other ? reading.fallback : other < fallback
+    }
+
+    /// What shows for the slow reading at `now`: its level and its numbers,
+    /// and slow or fallback by the whole window.
+    private func slowContent(previousLevel: Int, now: Date) -> ContentState {
+        var next = ContentState(reading: reading, previousLevel: previousLevel)
+        next.fallback = saysFallback(now: now)
+        return next
+    }
+
     private mutating func apply(_ next: TransportDelayReading, now: Date) {
         let isSlow = 0 < next.level
-        if let since = slowSince, !isSlow {
-            slowSpans.append((start: since, end: now))
+        // a slow span ends when the level returns to normal, or when the
+        // reading moves to or from the fallback
+        if let since = slowSince, !isSlow || next.fallback != reading.fallback {
+            slowSpans.append((start: since, end: now, fallback: reading.fallback))
             slowSince = nil
         }
         if isSlow {
@@ -233,7 +262,7 @@ struct TransportDelayActivityPolicy {
             guard !suppressed, 0 < reading.level, Self.dwellRequired <= slowDuration(now: now) else {
                 return nil
             }
-            let next = ContentState(reading: reading, previousLevel: 0)
+            let next = slowContent(previousLevel: 0, now: now)
             let resumes = episodeOpen
             episodeOpen = true
             phase = .shown(since: now)
@@ -242,15 +271,15 @@ struct TransportDelayActivityPolicy {
             return resumes ? .resume(next) : .start(next)
 
         case .shown(let since):
-            let shown = content ?? ContentState(reading: reading, previousLevel: 0)
+            let shown = content ?? slowContent(previousLevel: 0, now: now)
             if 0 < reading.level {
-                let changed = reading.level != shown.level || reading.fallback != shown.fallback
+                // a change of level fades the squares that change; a refresh
+                // moves only the numbers
+                let next = slowContent(previousLevel: shown.level, now: now)
+                let changed = next.level != shown.level || next.fallback != shown.fallback
                 guard changed || refreshDue(now: now) else {
                     return nil
                 }
-                // a change of level fades the squares that change; a refresh
-                // moves only the numbers
-                let next = ContentState(reading: reading, previousLevel: shown.level)
                 content = next
                 updatedAt = now
                 return .update(next)
@@ -276,7 +305,7 @@ struct TransportDelayActivityPolicy {
             if 0 < reading.level {
                 // slow again before the end: the same activity carries on, and
                 // stays its minimum again
-                let next = ContentState(reading: reading, previousLevel: 0)
+                let next = slowContent(previousLevel: 0, now: now)
                 phase = .shown(since: now)
                 content = next
                 updatedAt = now

@@ -11,7 +11,8 @@ import Testing
  * The slow internet Live Activity's dwell (apple/DELAY.md §5.5): it appears
  * only once the level has been above 0 for 30 s of the last 60 s, stays at
  * least 60 s, shows the recovered state 3 s before it ends, updates at once
- * on a level change and refreshes its numbers at most every 30 s. An episode
+ * on a level change and refreshes its numbers at most every 30 s. It says slow
+ * or fallback by what most of the slow time in the window was, and an episode
  * is over once the level has been normal for 60 s. The policy is a pure value,
  * so each test steps it through time by hand.
  */
@@ -36,6 +37,13 @@ struct TransportDelayActivityPolicyTests {
             downDelayMillis: down,
             fallback: fallback
         )
+    }
+
+    /// The content showing `reading`, which says slow or fallback as given.
+    private static func content(_ reading: TransportDelayReading, previousLevel: Int = 0, fallback: Bool) -> ContentState {
+        var content = ContentState(reading: reading, previousLevel: previousLevel)
+        content.fallback = fallback
+        return content
     }
 
     /// A policy enabled at 0, slow from 0, shown at 30.
@@ -134,13 +142,6 @@ struct TransportDelayActivityPolicyTests {
         }
     }
 
-    // the copy switches with the fallback at once, the level unchanged
-    @Test func theFallbackSwitchesAtOnce() {
-        var policy = shownPolicy(level: 2)
-        let action = policy.step(.reading(Self.slow(2, fallback: true)), now: at(31))
-        #expect(action == .update(ContentState(reading: Self.slow(2, fallback: true), previousLevel: 2)))
-    }
-
     // back to normal it stays its minimum 60 s, showing the last slow content
     // (refreshed so it does not go stale), then shows the recovered state
     @Test func itStaysAtLeastSixtySeconds() {
@@ -201,6 +202,90 @@ struct TransportDelayActivityPolicyTests {
         #expect(policy.step(.reading(Self.slow(2)), now: at(95)) == nil)
         #expect(policy.step(.tick, now: at(124)) == nil)
         #expect(policy.step(.tick, now: at(125)) == .resume(ContentState(reading: Self.slow(2), previousLevel: 0)))
+    }
+
+    // MARK: slow or fallback
+
+    // at its start it says what most of the slow time was, not what the last
+    // reading is
+    @Test func itSaysWhatMostOfTheSlowTimeWas() {
+        var policy = Policy()
+        _ = policy.step(.enabled(true), now: at(0))
+        _ = policy.step(.reading(Self.slow(2)), now: at(0))
+        // on the fallback for the last 10 s of the 30
+        _ = policy.step(.reading(Self.slow(2, fallback: true)), now: at(20))
+        #expect(policy.slowDuration(now: at(30), fallback: false) == 20)
+        #expect(policy.slowDuration(now: at(30), fallback: true) == 10)
+        let slow = policy.step(.tick, now: at(30))
+        #expect(slow == .start(Self.content(Self.slow(2, fallback: true), fallback: false)))
+
+        // and the other way around
+        var other = Policy()
+        _ = other.step(.enabled(true), now: at(0))
+        _ = other.step(.reading(Self.slow(2, fallback: true)), now: at(0))
+        _ = other.step(.reading(Self.slow(2)), now: at(20))
+        let fallback = other.step(.tick, now: at(30))
+        #expect(fallback == .start(Self.content(Self.slow(2), fallback: true)))
+    }
+
+    // normal time does not count: a window that was normal for longer than it
+    // was on the fallback still says fallback
+    @Test func normalTimeDoesNotCount() {
+        var policy = Policy()
+        _ = policy.step(.enabled(true), now: at(0))
+        _ = policy.step(.reading(Self.slow(1, fallback: true)), now: at(0))
+        _ = policy.step(.reading(Self.slow(1)), now: at(16))
+        _ = policy.step(.reading(.normal), now: at(26))
+        _ = policy.step(.reading(Self.slow(1)), now: at(56))
+        // 16 s on the fallback, 14 s slow without it, 30 s normal
+        #expect(policy.step(.tick, now: at(60)) == .start(Self.content(Self.slow(1), fallback: true)))
+    }
+
+    // with equal times the last reading decides
+    @Test func theLastReadingDecidesBetweenEqualTimes() {
+        var policy = Policy()
+        _ = policy.step(.enabled(true), now: at(0))
+        _ = policy.step(.reading(Self.slow(2)), now: at(0))
+        _ = policy.step(.reading(Self.slow(2, fallback: true)), now: at(15))
+        #expect(policy.saysFallback(now: at(30)))
+        #expect(!policy.saysFallback(now: at(29)))
+    }
+
+    // while up, a few readings of the other kind change nothing
+    @Test func aFewReadingsOfTheOtherKindChangeNothing() {
+        var policy = shownPolicy(level: 2)
+        for second in stride(from: 31.0, to: 59, by: 4) {
+            #expect(policy.step(.reading(Self.slow(2, fallback: true)), now: at(second)) == nil)
+            #expect(policy.step(.reading(Self.slow(2)), now: at(second + 2)) == nil)
+        }
+        #expect(policy.content?.fallback == false)
+    }
+
+    // on the fallback for most of the window, it says so by the next refresh
+    // at the latest, the level unchanged
+    @Test func itFollowsTheWindow() {
+        var policy = shownPolicy(level: 2)
+        let fallback = Self.slow(2, fallback: true)
+        #expect(policy.step(.reading(fallback), now: at(40)) == nil)
+        // 40 s slow, then 20 s on the fallback
+        #expect(policy.step(.tick, now: at(60)) == .update(Self.content(fallback, previousLevel: 2, fallback: false)))
+        // 10 s slow, then 50 s on the fallback
+        #expect(policy.step(.tick, now: at(90)) == .update(Self.content(fallback, previousLevel: 2, fallback: true)))
+        #expect(policy.step(.tick, now: at(100)) == nil)
+    }
+
+    // back to normal, it keeps saying the same while it waits out its
+    // minimum, though the window moves on
+    @Test func itKeepsWhatItSaysWhileItWaitsOutItsMinimum() {
+        var policy = shownPolicy(level: 2)
+        _ = policy.step(.reading(Self.slow(2, fallback: true)), now: at(31))
+        #expect(policy.step(.reading(.normal), now: at(56)) == nil)
+        #expect(policy.step(.tick, now: at(60)) == .update(Self.content(Self.slow(2), previousLevel: 2, fallback: false)))
+        // the window now holds more of the fallback than of the rest
+        #expect(policy.saysFallback(now: at(80)))
+        #expect(policy.step(.tick, now: at(80)) == nil)
+        #expect(policy.content?.fallback == false)
+        #expect(policy.step(.tick, now: at(90)) == .update(Self.content(Self.slow(2), previousLevel: 2, fallback: false).recoveredState))
     }
 
     // MARK: episodes
@@ -533,6 +618,24 @@ struct TransportDelayEpisodeTests {
             "630 post slow",
             "700 update recovered",
             "703 withdraw",
+        ])
+    }
+
+    // on the fallback only at the end of the dwell, the banner says slow; on
+    // it for most of the window, the notification says so without a banner
+    @Test func itSaysFallbackOnceMostOfTheWindowWasOnIt() {
+        let lines = Self.timeline([
+            (0, Self.slow()),
+            (25, Self.slow(fallback: true)),
+            (31, Self.slow()),
+            (40, Self.slow(fallback: true)),
+            (130, .normal),
+        ], until: 300)
+        #expect(lines == [
+            "30 post slow",
+            "90 update slow fallback",
+            "130 update recovered",
+            "133 withdraw",
         ])
     }
 

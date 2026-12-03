@@ -20,6 +20,9 @@
 //  activity that ends and appears again before that is in the same episode:
 //  it resumes, and the notification does not alert again.
 //
+//  Nothing is measured while the phone sleeps, so that time counts as normal
+//  (connect/DELAY.md D4). The driver says how long it was (TransportDelaySleep).
+//
 //  Compiled into the app, the packet tunnel extension and the widget
 //  extension (for TransportDelaySharedState.swift).
 //
@@ -67,6 +70,8 @@ struct TransportDelayActivityPolicy {
         case enabled(Bool)
         /// Time passed (the driver's deadline, `nextDeadline`).
         case tick
+        /// The phone slept this long since the last step.
+        case slept(TimeInterval)
         /// The activity went away without an end from here: the user
         /// dismissed it, or the system ended it (its eight hours).
         case gone(dismissedByUser: Bool)
@@ -122,6 +127,13 @@ struct TransportDelayActivityPolicy {
             enabled = next
         case .tick:
             break
+        case .slept(let duration):
+            // normal while it slept, and from now on as it was before, until
+            // the next reading
+            let held = reading
+            apply(.normal, now: now.addingTimeInterval(-duration))
+            endEpisodeIfQuiet(now: now)
+            apply(held, now: now)
         case .gone(let dismissedByUser):
             if phase != .hidden {
                 hide()
@@ -337,6 +349,38 @@ struct TransportDelayActivityPolicy {
     private mutating func prune(now: Date) {
         let windowStart = now.addingTimeInterval(-Self.dwellWindow)
         slowSpans.removeAll { $0.end <= windowStart }
+    }
+}
+
+/// How long the phone slept between steps. Two system clocks tell it: one
+/// keeps counting while the phone sleeps, the other stops. What the first gains
+/// on the second is sleep. It is right at the first step after the phone wakes,
+/// while iOS's sleep and wake calls to the extension can come after the first
+/// reading. Setting the phone's time does not look like sleep.
+struct TransportDelaySleep {
+
+    /// A shorter sleep waits for the next time: the two clocks are read one
+    /// after the other, a moment apart.
+    static let minimum: Duration = .seconds(1)
+
+    private let counting = ContinuousClock.now
+    private let stopping = SuspendingClock.now
+    /// The sleep returned so far.
+    private var taken: Duration = .zero
+
+    /// The sleep not returned yet, nil for less than the minimum.
+    mutating func take() -> TimeInterval? {
+        take(total: (ContinuousClock.now - counting) - (SuspendingClock.now - stopping))
+    }
+
+    /// The same, with `total` all the sleep so far.
+    mutating func take(total: Duration) -> TimeInterval? {
+        let slept = total - taken
+        guard Self.minimum <= slept else {
+            return nil
+        }
+        taken = total
+        return slept / .seconds(1)
     }
 }
 

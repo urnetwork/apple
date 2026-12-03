@@ -226,6 +226,8 @@ struct DnsSettingsView: View {
     @State private var personalIdErrorId: String? = nil
     // the picks and the suggested servers, read from the sdk once
     @StateObject private var content: DnsPickerContent
+    // scrolls the list to the recent lookups' title, for their "N new" pill
+    @State private var lookupsScroll = DnsLookupsScroll()
 
     private let connectedCountryCode: String?
     private let connectedCountryName: String?
@@ -361,12 +363,21 @@ struct DnsSettingsView: View {
 
                     // at the end: the selected preset's status shows under
                     // its pick, so the screen has no status block of its own
-                    DnsLookupsSection(store: dnsSettingsStore.lookups, countryName: { countryName($0) })
+                    DnsLookupsSection(
+                        store: dnsSettingsStore.lookups,
+                        scroll: lookupsScroll,
+                        countryName: { countryName($0) }
+                    )
 
                 }
                 .formStyle(.grouped)
                 .scrollContentBackground(.hidden)
                 .disabled(dnsSettingsStore.settings == nil)
+                .modifier(DnsLookupsNewPillOverlay(
+                    store: dnsSettingsStore.lookups,
+                    scroll: lookupsScroll,
+                    proxy: proxy
+                ))
             }
 
             if customOpen {

@@ -31,9 +31,10 @@ final class TransportDelayLiveActivityPreference: ObservableObject {
     }
 
     /// Turned off, the extension withdraws its notification at once (the
-    /// Darwin notification); turned on, it posts again if the connection is
-    /// still slow. Turning it on asks for notification permission when the
-    /// user has not been asked yet: without it the extension cannot post.
+    /// Darwin notification); turned on, it posts from the next slow episode on
+    /// (TransportDelayNotice). Turning it on asks for notification permission
+    /// when the user has not been asked yet: without it the extension cannot
+    /// post.
     func setEnabled(_ enabled: Bool) {
         guard enabled != self.enabled else {
             return

@@ -5,8 +5,9 @@
 //  Tells the user their internet is slow from the process that owns the
 //  device (apple/DELAY.md §5.5, §5.6): the device's transport delay listener
 //  feeds the dwell policy (TransportDelayActivityPolicy), and the policy's
-//  start, update and end become a local notification posted from here, as
-//  the notify toggle allows (TransportDelayNotice), which gates nothing else.
+//  actions become a local notification posted from here, as the notify
+//  toggle allows (TransportDelayNotice), which gates nothing else. Only an
+//  episode's first post alerts; later ones replace it in place, quietly.
 //  Each step also publishes Widgets/transport-delay.json, which the
 //  dashboard widget's pill shows (apple/DELAY.md §5.7) and the app's Live
 //  Activity path follows in the foreground (off until server pushes can keep
@@ -181,11 +182,14 @@ final class TransportDelayActivityController {
         return true
     }
 
-    /// Posts or withdraws the notification, as TransportDelayNotice has it.
+    /// Posts, updates or withdraws the notification, as TransportDelayNotice
+    /// has it.
     private func perform(_ change: TransportDelayNotice.Change?) {
         switch change {
         case .post(let kind):
-            post(kind)
+            post(kind, alerts: true)
+        case .update(let kind):
+            post(kind, alerts: false)
         case .withdraw:
             TransportDelayNotification.remove()
             write("notification removed")
@@ -194,10 +198,10 @@ final class TransportDelayActivityController {
         }
     }
 
-    private func post(_ kind: TransportDelayNotification.Kind) {
+    private func post(_ kind: TransportDelayNotification.Kind, alerts: Bool) {
         let request = UNNotificationRequest(
             identifier: TransportDelayNotification.identifier,
-            content: TransportDelayNotification.content(kind),
+            content: TransportDelayNotification.content(kind, alerts: alerts),
             trigger: nil
         )
         // the same identifier replaces the notice in place
@@ -209,7 +213,7 @@ final class TransportDelayActivityController {
                     // "Receive connection notifications" is off
                     self.write("notification failed \(error.domain) code=\(error.code)")
                 } else {
-                    self.write("notification posted \(kind.logName)")
+                    self.write("notification \(alerts ? "posted" : "updated") \(kind.logName)")
                 }
             }
         }
@@ -347,6 +351,8 @@ final class TransportDelayActivityController {
         switch action {
         case .start(let content):
             write("policy start level=\(content.level) fallback=\(content.fallback)")
+        case .resume(let content):
+            write("policy resume level=\(content.level) fallback=\(content.fallback)")
         case .update(let content):
             if content.recovered {
                 write("policy recovered")
@@ -379,7 +385,7 @@ enum TransportDelayNotification {
     /// What the notification says, as TransportDelayNotice decides it.
     typealias Kind = TransportDelayNotice.Kind
 
-    static func content(_ kind: Kind) -> UNNotificationContent {
+    static func content(_ kind: Kind, alerts: Bool) -> UNNotificationContent {
         let content = UNMutableNotificationContent()
         switch kind {
         case .slow(let fallback):
@@ -389,9 +395,10 @@ enum TransportDelayNotification {
             content.title = localized("Internet back to normal")
             content.body = localized("Delays cleared")
         }
-        // a banner without a sound: news about the connection, not an alarm
+        // a banner without a sound: news about the connection, not an alarm. An
+        // update is passive: iOS only adds it to the notification list
         content.sound = nil
-        content.interruptionLevel = .active
+        content.interruptionLevel = alerts ? .active : .passive
         content.threadIdentifier = identifier
         return content
     }

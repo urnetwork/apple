@@ -23,7 +23,7 @@ DownQuality)`.
 |---|---|---|
 | Connect screen, top right (iOS) | Nothing. | A "Poor signal" pill with the tunnel indicator and both delays (§5.2). It is a readout: nothing opens from it. |
 | Connect screen, Mac | Nothing. | The same pill as a toolbar item, plus a "Slow internet" row in the menu bar extra. |
-| Notification (iPhone) | None. | The tunnel extension posts "Slow internet" once the level has been above 0 for 30 s of the last 60 s, replaces it with "Internet back to normal" on recovery, and removes it 3 s later (§5.5). |
+| Notification (iPhone) | None. | The tunnel extension posts "Slow internet" once the level has been above 0 for 30 s of the last 60 s, replaces it with "Internet back to normal" on recovery, and removes it 3 s later. Only the first post of a slow episode shows a banner (§5.5). |
 | Live Activity (iPhone) | None. | Off for now. With server pushes, the next step (§5.5): appears with a fade, deepens with q, shows the upload and download delay numbers when expanded, and fades out when q returns to 0. |
 | Dashboard widget (iPhone, Android) | The provider count under the location. | The pill takes the provider count's place under the location, on the notice's dwell (§5.7). |
 | Android | The normal VPN notification. | The VPN notification switches to the slow presentation (§7.2). No Live Update promotion (§7.3). |
@@ -372,9 +372,29 @@ log): the extension can do none of these, the table's third row.**
   - replaced by "Internet back to normal" at the recovered state;
   - removed at the end, and at once when the tunnel stops.
 
-  A change of level or numbers posts nothing, since each post alerts. The
-  notification plays no sound, and it needs notification permission, which
-  the toggle asks for (§6).
+  A change of level or numbers posts nothing. The notification plays no
+  sound, and it needs notification permission, which the toggle asks for
+  (§6).
+- **One banner per slow episode (2026-12-03).** An iPhone kept showing "Using
+  a slower fallback connection" (owner report). iOS alerts again for each post
+  of a notification it already shows, so every change of the words was a new
+  banner, "Internet back to normal" too, and the next episode could start 30 s
+  after the last one ended.
+  - Only an episode's first post shows a banner. Every later post of the
+    episode replaces it quietly: the same identifier, interruption level
+    passive. That covers a change of the words, "Internet back to normal",
+    and the notice coming back after its end.
+  - An episode is over once nothing shows and the level has been normal for
+    60 s, the rule that already ends a dismissal (§14). A connection that
+    comes and goes is one episode, however long it does. Connecting again
+    opens a new one.
+  - It says "Slow internet" or "Using a slower fallback connection" by what
+    most of the slow time in the last 60 s was, not by the last reading.
+    Normal time does not count, and with equal times the last reading decides.
+    While the notice shows, this is checked at each reading and at the 30 s
+    refresh. While it waits out its minimum on a normal reading, it keeps what
+    it says.
+  - The dwell's times are as before.
 - **The Live Activity is off.** `TransportDelayActivityAppDriver.showsActivity`
   is false, and the app no longer declares `NSSupportsLiveActivities`. An
   activity the app started would freeze once the app is suspended. The
@@ -495,6 +515,8 @@ pill" proposal (a local HTML mock rendered to PNG). It applies to the iOS
 - **Values.** The in-app pill's rules (`SlowInternetPillContent`): each
   direction's delay, else its limited rate, else hidden. A tight row drops the
   better direction, then the numbers.
+  - On iPhone the label says what the notice says (§5.5). On Android it
+    follows the last reading.
   - The numbers are as of the widget's last update; the footer's "Updated"
     already says how old.
   - Android's compact (2×1) size has no room for words, so it shows the tunnel
@@ -755,8 +777,9 @@ indicator has nothing of the user's to measure.
   attributes) { states }` for each level, plus expanded, minimal, Lock Screen and
   recovered.
 - **Lifecycle policy as a pure function.** `(previous level, new level, toggle,
-  tunnel, now) → start, update, end or nothing`, with tests for the 3 s
-  recovered end and the 30 s number refresh.
+  tunnel, now) → start, resume, update, end or nothing`, with tests for the
+  3 s recovered end and the 30 s number refresh. The episode, its words and
+  its one banner are pure too (§5.5).
 - **Android.** `VpnNotificationPolicyTest` gets slow-state, recovered and
   coalescing cases. Update the connect fakes.
 
@@ -792,6 +815,11 @@ Accepted 2026-10-28:
 10. **The pill on the dashboard widget:** variant A on iPhone and Android
     (§5.7). The pill takes the provider count's place under the location, on
     the notice's dwell.
+
+Accepted 2026-12-03:
+
+11. **The iPhone notice:** one banner per slow episode. It says slow or
+    fallback by the whole window, not by the last reading (§5.5).
 
 Still open:
 
@@ -865,6 +893,22 @@ tests below ran on a Mac.
   at each change of the script. The pill therefore runs through levels 2, 4
   and 3, then recovers at 75 s, on a phone with no slow network. It still
   needs the device remote linked.
+- **One banner per slow episode (2026-12-03, §5.5).**
+  - `TransportDelayActivityPolicy` opens an episode at `start`. It returns
+    `resume` when the activity appears again before the level has been normal
+    for `quietTime` (60 s).
+  - `TransportDelayNotice` posts at `start`, which is the banner, and updates
+    after it, which is passive.
+  - The policy remembers which slow spans were on the fallback, and
+    `saysFallback` compares the two. The answer is in its content, so the
+    dashboard widget's pill says the same.
+  - `TransportDelayEpisodeTests` steps both the way the extension does. Ten
+    minutes of readings that change between slow and the fallback every 7 s
+    gave 66 banners before, and give one.
+  - The pure files and their tests ran on a Mac. Not yet seen on a phone.
+  - iPhone only. Android's notification is silent, Windows posts one balloon
+    per episode and Linux follows its own rule (§9). All three still say slow
+    or fallback by the last reading. The Mac has no notification.
 - **Spike S1 instrumentation.**
   - Extension log lines tagged `live-activity`: the iOS version, every start
     attempt and outcome, and every ActivityKit error. App-side lines are

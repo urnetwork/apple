@@ -156,6 +156,61 @@ struct DnsLookupsProjection {
     }
 }
 
+/**
+ * Where the lookups are in the dns screen's list, in the window's
+ * coordinates: what the list, the section's title and its rows each report of
+ * themselves as it scrolls. A part that is not laid out reports nothing.
+ */
+struct DnsLookupsPlace: Equatable {
+    // the list's visible area
+    var listTop: CGFloat? = nil
+    var listBottom: CGFloat? = nil
+    var titleBottom: CGFloat? = nil
+    // the top of the first row laid out
+    var rowsTop: CGFloat? = nil
+
+    /// Adds what another part reports.
+    mutating func merge(_ other: DnsLookupsPlace) {
+        listTop = listTop ?? other.listTop
+        listBottom = listBottom ?? other.listBottom
+        titleBottom = titleBottom ?? other.titleBottom
+        if let otherRowsTop = other.rowsTop {
+            rowsTop = min(rowsTop ?? otherRowsTop, otherRowsTop)
+        }
+    }
+}
+
+/**
+ * Whether the dns screen's list is at the top of the lookups, from where they
+ * are in it. It is away from their top only while the section's title is
+ * above the visible area: not while the title shows, and not while the
+ * section is still below.
+ *
+ * A list lays out what shows, so a title that reports nothing is above or
+ * below. The rows tell which, however fast the list scrolled: the title is
+ * above a row that has reached the visible area, and with no row there the
+ * section is below. A title that has not reported since the screen opened is
+ * never taken to be above.
+ */
+struct DnsLookupsTop {
+    // the title has reported since the screen opened
+    private var titleReported = false
+
+    mutating func atTop(_ place: DnsLookupsPlace) -> Bool {
+        guard let listTop = place.listTop, let listBottom = place.listBottom else {
+            return true
+        }
+        if let titleBottom = place.titleBottom {
+            titleReported = true
+            return listTop < titleBottom
+        }
+        guard titleReported, let rowsTop = place.rowsTop else {
+            return true
+        }
+        return listBottom <= rowsTop
+    }
+}
+
 private class DnsLookupsListener: NSObject, SdkDnsLookupsListenerProtocol {
     private let callback: () -> Void
     init(callback: @escaping () -> Void) {
@@ -181,6 +236,13 @@ private class DnsLookupsListener: NSObject, SdkDnsLookupsListenerProtocol {
  * is read on the main actor, as BlockActionsStore reads its own, and the
  * rows are published only when they change.
  *
+ * While the screen's list is away from the top of the lookups
+ * (`DnsLookupsTop`) the controller holds the rows still under the reader and
+ * counts the newer lookups, as the contract details one does
+ * (ContractDetailsStore): the "N new" pill's count. A screen opens at the
+ * top, and so does a controller: one that opens while the screen is away
+ * hears it.
+ *
  * Opening the controller adds its listener on the device and reads the
  * device's window, rpcs under the device's state lock, which a connect or
  * disconnect command holds through its own rpc: it opens on the device work
@@ -194,12 +256,20 @@ final class DnsLookupsStore: ObservableObject {
 
     /// newest first
     @Published private(set) var lookups: [DnsLookupItem] = []
+    /// The newer lookups the controller holds back while the list is away
+    /// from their top, 0 at the top.
+    @Published private(set) var pendingCount = 0
+    /// The screen's list is at the top of the lookups.
+    @Published private(set) var atTop = true
 
     private var device: SdkDeviceRemote?
     private var viewController: SdkDnsLookupViewController?
     // the controller's own listener
     private var lookupsSub: SdkSubProtocol?
     private var projection = DnsLookupsProjection()
+    private var top = DnsLookupsTop()
+    // the pill's scroll to the top is under way
+    private var returning = false
     // the dns screen shows the lookups
     private var shown = false
     // an open is queued on the device work queue
@@ -239,6 +309,49 @@ final class DnsLookupsStore: ObservableObject {
             open()
         } else {
             close()
+            // the next screen opens at the top
+            top = DnsLookupsTop()
+            returning = false
+            atTop = true
+        }
+    }
+
+    /// The screen's list scrolled: where the lookups are in it now.
+    func listScrolled(_ place: DnsLookupsPlace) {
+        guard shown, !returning else {
+            return
+        }
+        setAtTop(top.atTop(place))
+    }
+
+    /// The pill was tapped: the list is at the top from here on, with every
+    /// row, and scrolls there. A row added while a list moves can throw it
+    /// off, so newer ones wait for `returned`.
+    func returnToTop() {
+        setAtTop(true)
+        returning = true
+    }
+
+    /// The pill's scroll is over: at the top, or where the reader stopped it.
+    func returned() {
+        guard returning else {
+            return
+        }
+        returning = false
+        update()
+    }
+
+    /// The list is at the top of the lookups (`true`) or away from it. The
+    /// controller hears a change; that call makes none on the device. Back at
+    /// the top the rows are read at once, ahead of the controller's report.
+    private func setAtTop(_ atTop: Bool) {
+        guard self.atTop != atTop else {
+            return
+        }
+        self.atTop = atTop
+        viewController?.setAtTop(atTop)
+        if atTop {
+            update()
         }
     }
 
@@ -278,6 +391,10 @@ final class DnsLookupsStore: ObservableObject {
                 self.update()
             }
         })
+        if !atTop {
+            // the screen is scrolled away since before this controller
+            viewController.setAtTop(false)
+        }
         update()
     }
 
@@ -297,10 +414,13 @@ final class DnsLookupsStore: ObservableObject {
         if !lookups.isEmpty {
             lookups = []
         }
+        if pendingCount != 0 {
+            pendingCount = 0
+        }
     }
 
     private func update() {
-        guard let viewController else {
+        guard let viewController, !returning else {
             return
         }
         var sdkLookups: [SdkDnsLookup] = []
@@ -321,6 +441,10 @@ final class DnsLookupsStore: ObservableObject {
         // eviction, which often leave the rows as they were
         if rows != lookups {
             lookups = rows
+        }
+        let pending = Int(viewController.pendingCount())
+        if pending != pendingCount {
+            pendingCount = pending
         }
     }
 }

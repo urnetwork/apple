@@ -100,8 +100,9 @@ struct ConnectActions: View {
     let usedByteCount: Int
     // insufficient balance: the participate flow (introduction) for more data
     let promptMoreDataFlow: () -> Void
-    // Get Pro: the same upgrade sheet Account presents from its plan row
-    let openUpgradeSheet: () -> Void
+    // Get Pro: the same upgrade sheet Account presents from its plan row,
+    // from where it was opened (its paywall.shown entry point)
+    let openUpgradeSheet: (PaywallEntry) -> Void
     let meanReliabilityWeight: Double
     // the usage bar's referral row
     let referralLine: ReferralBonusLine
@@ -647,7 +648,7 @@ struct ConnectActions: View {
         if hold.offersUpgrade {
             UrButton(
                 text: "Get Pro",
-                action: openUpgradeSheet,
+                action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) },
                 style: .outlineSecondary,
                 accessibilityIdentifier: "acceptance.clientLimit.upgrade"
             )
@@ -727,7 +728,7 @@ struct ConnectActions: View {
     private var proFeaturesUpgradeButton: some View {
         UrButton(
             text: "Get Pro",
-            action: openUpgradeSheet,
+            action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol)) },
             style: .outlineSecondary,
             accessibilityIdentifier: "acceptance.proFeatures.upgrade"
         )
@@ -855,7 +856,7 @@ struct ConnectActions: View {
                     // only once the server said Free
                     if shownPlan.offersUpgrade {
                         Button(action: {
-                            openUpgradeSheet()
+                            openUpgradeSheet(.getPro)
                         }) {
                             Text("Get Pro")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -888,7 +889,7 @@ struct ConnectActions: View {
                 PaymentPastDueNotice(
                     pastDue: paymentPastDue,
                     updatePaymentMethodURL: updatePaymentMethodURL,
-                    openUpgradeSheet: openUpgradeSheet
+                    openUpgradeSheet: { openUpgradeSheet(.paymentFailed) }
                 )
             }
 

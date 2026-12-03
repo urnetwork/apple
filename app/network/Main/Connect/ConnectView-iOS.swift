@@ -278,7 +278,8 @@ struct ConnectView_iOS: View {
             proFeaturesNoticeStore.refresh()
             if opensUpgradeAfterManageDevices {
                 opensUpgradeAfterManageDevices = false
-                openUpgradeSheet()
+                // the device list's Get Pro: Pro raises the client limit
+                openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit))
             }
         }) {
             if let device = deviceManager.device {
@@ -360,6 +361,7 @@ struct ConnectView_iOS: View {
                             openedByStartConnectBlock: connectViewModel.upgradeOpenedByStartConnectBlock,
                             isPro: isPro
                         ),
+                        paywallEntry: connectViewModel.upgradeSheetEntry,
                         networkName: deviceManager.parsedJwt?.networkName,
                         dismiss: {
                             connectViewModel.isPresentedUpgradeSheet = false
@@ -487,7 +489,7 @@ struct ConnectView_iOS: View {
                         },
                         contractStatus: connectViewModel.contractStatus,
                         openUpgradeSheet: {
-                            connectViewModel.isPresentedUpgradeSheet = true
+                            connectViewModel.presentUpgradeSheet(.other)
                         },
                         currentPlan: isPro ? .supporter : .none,
                         isPollingSubscriptionBalance: subscriptionBalanceViewModel.isPolling,
@@ -659,10 +661,10 @@ struct ConnectView_iOS: View {
     }
 
     /// Get Pro, from the drawer and from the device list it opens: the
-    /// upgrade sheet, over the collapsed drawer.
-    private func openUpgradeSheet() {
+    /// upgrade sheet, over the collapsed drawer, from `entry`.
+    private func openUpgradeSheet(_ entry: PaywallEntry) {
         isSheetExpanded = false
-        connectViewModel.isPresentedUpgradeSheet = true
+        connectViewModel.presentUpgradeSheet(entry)
     }
 
     /**

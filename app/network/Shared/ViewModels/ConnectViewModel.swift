@@ -257,6 +257,17 @@ class ConnectViewModel: ObservableObject {
     /// when the free data refreshes (upgradeShowsFreeRefresh). Cleared when the
     /// sheet closes.
     @Published private(set) var upgradeOpenedByStartConnectBlock = false
+
+    /// Where the upgrade sheet was opened from, for its paywall.shown; nil
+    /// when it opens on something other than the plans. Set with the
+    /// presentation (presentUpgradeSheet).
+    @Published private(set) var upgradeSheetEntry: PaywallEntry? = .other
+
+    /// Opens the upgrade sheet from `entry` (nil: no paywall impression).
+    func presentUpgradeSheet(_ entry: PaywallEntry?) {
+        upgradeSheetEntry = entry
+        isPresentedUpgradeSheet = true
+    }
     
     private var api: SdkApi?
     var device: SdkDeviceRemote?
@@ -787,7 +798,7 @@ class ConnectViewModel: ObservableObject {
                     self.publishBalanceRecoveryState()
                 }
                 self?.upgradeOpenedByStartConnectBlock = true
-                self?.isPresentedUpgradeSheet = true
+                self?.presentUpgradeSheet(.outOfData)
                 onUpgrade?()
             }
         }

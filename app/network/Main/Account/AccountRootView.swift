@@ -176,7 +176,7 @@ struct AccountRootView: View {
                             if (shownPlan.offersUpgrade && !isGuest) {
 
                                 Button(action: {
-                                    viewModel.isPresentedUpgradeSheet = true
+                                    viewModel.presentUpgradeSheet(.getPro)
                                 }) {
                                     Text("Get Pro")
                                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -290,7 +290,7 @@ struct AccountRootView: View {
                                     await subscriptionBalanceViewModel.updatePaymentMethodURL()
                                 },
                                 openUpgradeSheet: {
-                                    viewModel.isPresentedUpgradeSheet = true
+                                    viewModel.presentUpgradeSheet(.paymentFailed)
                                 }
                             )
                         }
@@ -654,7 +654,8 @@ struct AccountRootView: View {
             // paid while only the row showed it: the upgrade sheet shows the
             // success a card purchase shows
             if cryptoInvoiceStore.paidWhere == .accountRow && !viewModel.isPresentedUpgradeSheet {
-                viewModel.isPresentedUpgradeSheet = true
+                // the success, not the plans: no paywall impression
+                viewModel.presentUpgradeSheet(nil)
             }
         }
         #endif
@@ -774,6 +775,7 @@ struct AccountRootView: View {
                     restoreMessage: subscriptionStore.restoreResultMessage,
                     purchaseConfirmingTitle: subscriptionStore.purchaseConfirmingTitle,
                     purchaseConfirmingMessage: subscriptionStore.purchaseConfirmingMessage,
+                    paywallEntry: viewModel.upgradeSheetEntry,
                     networkName: networkName,
                     dismiss: {
                         viewModel.isPresentedUpgradeSheet = false
@@ -855,14 +857,15 @@ struct AccountRootView: View {
 
         if let term = subscriptionBalanceViewModel.cryptoTerm {
             CryptoTermNotice(term: term, renew: {
-                viewModel.isPresentedUpgradeSheet = true
+                viewModel.presentUpgradeSheet(.getPro)
             })
         }
 
         if cryptoInvoiceStore.hasInvoiceInProgress {
             CryptoPaymentInProgressRow(store: cryptoInvoiceStore, open: {
                 cryptoInvoiceStore.presentInvoice()
-                viewModel.isPresentedUpgradeSheet = true
+                // the invoice in progress, not the plans: no paywall impression
+                viewModel.presentUpgradeSheet(nil)
             })
         }
     }

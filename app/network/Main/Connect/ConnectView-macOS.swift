@@ -132,7 +132,7 @@ import URnetworkSdk
                             },
                             contractStatus: connectViewModel.contractStatus,
                             openUpgradeSheet: {
-                                 connectViewModel.isPresentedUpgradeSheet = true
+                                 connectViewModel.presentUpgradeSheet(.other)
                             },
                             currentPlan: isPro ? .supporter : .none,
                             isPollingSubscriptionBalance: subscriptionBalanceViewModel.isPolling,
@@ -170,8 +170,8 @@ import URnetworkSdk
                                 pendingByteCount: subscriptionBalanceViewModel.pendingByteCount,
                                 usedByteCount: subscriptionBalanceViewModel.usedBalanceByteCount,
                                 promptMoreDataFlow: promptMoreDataFlow,
-                                openUpgradeSheet: {
-                                    connectViewModel.isPresentedUpgradeSheet = true
+                                openUpgradeSheet: { entry in
+                                    connectViewModel.presentUpgradeSheet(entry)
                                 },
                                 meanReliabilityWeight: meanReliabilityWeight,
                                 referralLine: referralLinkViewModel.referralBonusLine,
@@ -367,7 +367,8 @@ import URnetworkSdk
                 proFeaturesNoticeStore.refresh()
                 if opensUpgradeAfterManageDevices {
                     opensUpgradeAfterManageDevices = false
-                    connectViewModel.isPresentedUpgradeSheet = true
+                    // the device list's Get Pro: Pro raises the client limit
+                    connectViewModel.presentUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit))
                 }
             }) {
                 if let device = deviceManager.device {
@@ -449,6 +450,7 @@ import URnetworkSdk
                             openedByStartConnectBlock: connectViewModel.upgradeOpenedByStartConnectBlock,
                             isPro: isPro
                         ),
+                        paywallEntry: connectViewModel.upgradeSheetEntry,
                         networkName: deviceManager.parsedJwt?.networkName,
                         dismiss: {
                             connectViewModel.isPresentedUpgradeSheet = false

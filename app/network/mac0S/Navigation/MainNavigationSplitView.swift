@@ -194,7 +194,8 @@ struct MainNavigationSplitView: View {
                     networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
                     fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                     isPro: isPro,
-                    openUpgradeSheet: openUpgradeSheet
+                    // the device list's Get Pro: Pro raises the client limit
+                    openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
                 )
             case .leaderboard:
                 LeaderboardView(api: urApiService)
@@ -286,7 +287,7 @@ struct MainNavigationSplitView: View {
                 if offerOnItsOwn {
                     presentOnboardingOffer = true
                 } else {
-                    openUpgradeSheet()
+                    openUpgradeSheet(.emailLink)
                 }
             case .feedback(let rating, let reason, let token):
                 selectedTab = .support
@@ -343,7 +344,7 @@ struct MainNavigationSplitView: View {
             .frame(minWidth: 560, minHeight: 700)
         }
         // little data left (the sdk's LowDataWarningForBalance)
-        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet() }))
+        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet(.outOfData) }))
         .onChange(of: presentationActive) { active in
             setPresentationActive(active)
         }
@@ -399,10 +400,10 @@ struct MainNavigationSplitView: View {
 
     /// The connect screen's upgrade sheet, from another section: the connect
     /// screen, where the sheet presents, with the sheet. An email's offer link
-    /// without an offer, and the Account device list's Get Pro.
-    private func openUpgradeSheet() {
+    /// without an offer, and the Account device list's Get Pro, from `entry`.
+    private func openUpgradeSheet(_ entry: PaywallEntry) {
         selectedTab = .connect
-        connectViewModel.isPresentedUpgradeSheet = true
+        connectViewModel.presentUpgradeSheet(entry)
     }
 
     /// What a click on the Connect sidebar item does: select the tab. The

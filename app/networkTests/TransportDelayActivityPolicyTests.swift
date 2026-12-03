@@ -11,8 +11,9 @@ import Testing
  * The slow internet Live Activity's dwell (apple/DELAY.md §5.5): it appears
  * only once the level has been above 0 for 30 s of the last 60 s, stays at
  * least 60 s, shows the recovered state 3 s before it ends, updates at once
- * on a level change and refreshes its numbers at most every 30 s. The policy
- * is a pure value, so each test steps it through time by hand.
+ * on a level change and refreshes its numbers at most every 30 s. An episode
+ * is over once the level has been normal for 60 s. The policy is a pure value,
+ * so each test steps it through time by hand.
  */
 struct TransportDelayActivityPolicyTests {
 
@@ -193,13 +194,66 @@ struct TransportDelayActivityPolicyTests {
     }
 
     // after an end, the next activity dwells on new slow time
-    @Test func afterAnEndANewActivityNeedsNewSlowTime() {
+    @Test func afterAnEndTheNextActivityNeedsNewSlowTime() {
         var policy = shownPolicy(level: 2)
         _ = policy.step(.reading(.normal), now: at(91))
         #expect(policy.step(.tick, now: at(94)) == .end)
         #expect(policy.step(.reading(Self.slow(2)), now: at(95)) == nil)
         #expect(policy.step(.tick, now: at(124)) == nil)
-        #expect(policy.step(.tick, now: at(125)) == .start(ContentState(reading: Self.slow(2), previousLevel: 0)))
+        #expect(policy.step(.tick, now: at(125)) == .resume(ContentState(reading: Self.slow(2), previousLevel: 0)))
+    }
+
+    // MARK: episodes
+
+    // normal for less than the quiet time, it appears again in the same
+    // episode; normal for all of it, it opens a new one
+    @Test func anEpisodeIsOverAfterTheQuietTime() {
+        for (normal, expected) in [(59.0, true), (60.0, false)] {
+            var policy = shownPolicy(level: 2)
+            #expect(policy.episodeOpen)
+            _ = policy.step(.reading(.normal), now: at(100))
+            #expect(policy.step(.tick, now: at(103)) == .end)
+            #expect(policy.episodeOpen)
+            let slow = 100 + normal
+            #expect(policy.step(.reading(Self.slow(1)), now: at(slow)) == nil)
+            #expect(policy.episodeOpen == expected)
+            let shown = ContentState(reading: Self.slow(1), previousLevel: 0)
+            #expect(policy.step(.tick, now: at(slow + 30)) == (expected ? .resume(shown) : .start(shown)))
+        }
+    }
+
+    // a slow reading, however short, starts the quiet time over
+    @Test func aSlowReadingStartsTheQuietTimeOver() {
+        var policy = shownPolicy(level: 2)
+        _ = policy.step(.reading(.normal), now: at(100))
+        _ = policy.step(.tick, now: at(103))
+        _ = policy.step(.reading(Self.slow(1)), now: at(150))
+        _ = policy.step(.reading(.normal), now: at(151))
+        _ = policy.step(.tick, now: at(210))
+        #expect(policy.episodeOpen)
+        _ = policy.step(.tick, now: at(211))
+        #expect(!policy.episodeOpen)
+    }
+
+    // the quiet time runs from the return to normal, also while the activity
+    // waits out its minimum, but an episode is not over while it shows
+    @Test func anEpisodeIsNotOverWhileItShows() {
+        var policy = shownPolicy(level: 2)
+        _ = policy.step(.reading(.normal), now: at(31))
+        _ = policy.step(.tick, now: at(90))
+        #expect(policy.phase == .recovered(since: at(90)))
+        // normal for 61 s, but slow again while it still shows
+        #expect(policy.step(.reading(Self.slow(1)), now: at(92)) == .update(ContentState(reading: Self.slow(1), previousLevel: 0)))
+        #expect(policy.episodeOpen)
+
+        // normal for 62 s at its end: the episode is over
+        var other = shownPolicy(level: 2)
+        _ = other.step(.reading(.normal), now: at(31))
+        _ = other.step(.tick, now: at(90))
+        #expect(other.step(.tick, now: at(93)) == .end)
+        _ = other.step(.reading(Self.slow(1)), now: at(95))
+        #expect(!other.episodeOpen)
+        #expect(other.step(.tick, now: at(125)) == .start(ContentState(reading: Self.slow(1), previousLevel: 0)))
     }
 
     // MARK: ending
@@ -212,26 +266,26 @@ struct TransportDelayActivityPolicyTests {
         #expect(policy.step(.tick, now: at(200)) == nil)
     }
 
-    // a user's dismissal holds for the rest of the slow spell; a new spell,
-    // after a whole window without slow time, shows again
-    @Test func aDismissalHoldsUntilTheSpellIsOver() {
+    // a user's dismissal holds for the rest of the episode; the next one,
+    // after the quiet time, shows again
+    @Test func aDismissalHoldsUntilTheEpisodeIsOver() {
         var policy = shownPolicy(level: 2)
         #expect(policy.step(.gone(dismissedByUser: true), now: at(40)) == nil)
         #expect(policy.suppressed)
         #expect(policy.step(.tick, now: at(200)) == nil)
         #expect(policy.nextDeadline(now: at(200)) == nil)
-        // a short normal gap is the same spell
+        // a short normal gap is the same episode
         _ = policy.step(.reading(.normal), now: at(300))
         #expect(policy.step(.reading(Self.slow(2)), now: at(330)) == nil)
         #expect(policy.step(.tick, now: at(400)) == nil)
-        // a whole minute normal, then a new spell dwells and shows
+        // a whole minute normal, then a new episode dwells and shows
         _ = policy.step(.reading(.normal), now: at(400))
         _ = policy.step(.reading(Self.slow(2)), now: at(470))
         #expect(!policy.suppressed)
         #expect(policy.step(.tick, now: at(500)) == .start(ContentState(reading: Self.slow(2), previousLevel: 0)))
     }
 
-    // connecting again lifts a dismissal
+    // connecting again opens a new episode, which lifts a dismissal
     @Test func connectingAgainLiftsADismissal() {
         var policy = shownPolicy(level: 2)
         _ = policy.step(.gone(dismissedByUser: true), now: at(40))
@@ -239,14 +293,14 @@ struct TransportDelayActivityPolicyTests {
         #expect(policy.step(.enabled(true), now: at(42)) == .start(ContentState(reading: Self.slow(2), previousLevel: 0)))
     }
 
-    // the system ends an activity at eight hours: a new one starts at once
-    // if the connection is still slow
-    @Test func theSystemsEndAtItsLimitStartsANewOne() {
+    // the system ends an activity at eight hours: a new one appears at once,
+    // in the same episode, if the connection is still slow
+    @Test func theSystemsEndAtItsLimitShowsANewOne() {
         var policy = shownPolicy(level: 3)
         let later = 30 + Policy.maximumDuration
         _ = policy.step(.tick, now: at(later - 1))
         #expect(policy.shownDuration(now: at(later)) == Policy.maximumDuration)
-        #expect(policy.step(.gone(dismissedByUser: false), now: at(later)) == .start(ContentState(reading: Self.slow(3), previousLevel: 0)))
+        #expect(policy.step(.gone(dismissedByUser: false), now: at(later)) == .resume(ContentState(reading: Self.slow(3), previousLevel: 0)))
         #expect(policy.phase == .shown(since: at(later)))
     }
 
@@ -257,7 +311,8 @@ struct TransportDelayActivityPolicyTests {
 
 /**
  * The slow internet notification over the policy's episodes (apple/DELAY.md
- * §3, §5.5). "Notify me when my internet is slow" gates only the
+ * §3, §5.5). Only an episode's first post alerts; the later ones update it
+ * without alerting. "Notify me when my internet is slow" gates only the
  * notification: the dwell, and the dashboard widget's pill with it, run
  * whatever it says. An episode's notification moment is its start, spent
  * whether or not the toggle posts it, so the toggle turned on mid-episode
@@ -278,19 +333,30 @@ struct TransportDelayNoticeTests {
         ContentState(reading: slow(level, fallback: fallback), previousLevel: 0)
     }
 
-    // posted at the start, then again only when what it says changes: the
-    // fallback, the recovered state, slow again during it. A change of level
-    // posts nothing, and the end withdraws it
-    @Test func itPostsOnlyWhenWhatItSaysChanges() {
+    // posted at the start, which alerts, then updated without alerting when
+    // what it says changes: the fallback, the recovered state, slow again
+    // during it. A change of level does nothing, and the end withdraws it
+    @Test func onlyTheFirstPostAlerts() {
         var notice = Notice()
         #expect(notice.step(.start(Self.content(2)), enabled: true) == .post(.slow(fallback: false)))
         #expect(notice.step(.update(Self.content(3)), enabled: true) == nil)
-        #expect(notice.step(.update(Self.content(3, fallback: true)), enabled: true) == .post(.slow(fallback: true)))
-        #expect(notice.step(.update(Self.content(3).recoveredState), enabled: true) == .post(.recovered))
-        #expect(notice.step(.update(Self.content(1)), enabled: true) == .post(.slow(fallback: false)))
+        #expect(notice.step(.update(Self.content(3, fallback: true)), enabled: true) == .update(.slow(fallback: true)))
+        #expect(notice.step(.update(Self.content(3).recoveredState), enabled: true) == .update(.recovered))
+        #expect(notice.step(.update(Self.content(1)), enabled: true) == .update(.slow(fallback: false)))
         #expect(notice.setting(enabled: true) == nil)
         #expect(notice.step(.end, enabled: true) == .withdraw)
         #expect(notice.posted == nil)
+    }
+
+    // withdrawn at its end and slow again in the same episode, it comes back
+    // without alerting; the next episode alerts, though it says the same
+    @Test func aResumedEpisodeDoesNotAlertAgain() {
+        var notice = Notice()
+        #expect(notice.step(.start(Self.content(2)), enabled: true) == .post(.slow(fallback: false)))
+        #expect(notice.step(.end, enabled: true) == .withdraw)
+        #expect(notice.step(.resume(Self.content(2)), enabled: true) == .update(.slow(fallback: false)))
+        #expect(notice.step(.end, enabled: true) == .withdraw)
+        #expect(notice.step(.start(Self.content(2)), enabled: true) == .post(.slow(fallback: false)))
     }
 
     // the toggle off spends the episode's moment unposted: turned on
@@ -302,6 +368,9 @@ struct TransportDelayNoticeTests {
         #expect(notice.step(.update(Self.content(4)), enabled: true) == nil)
         #expect(notice.step(.update(Self.content(4, fallback: true)), enabled: true) == nil)
         #expect(notice.step(.update(Self.content(4).recoveredState), enabled: true) == nil)
+        #expect(notice.step(.end, enabled: true) == nil)
+        // slow again in the same episode
+        #expect(notice.step(.resume(Self.content(2)), enabled: true) == nil)
         #expect(notice.step(.end, enabled: true) == nil)
         #expect(notice.step(.start(Self.content(1)), enabled: true) == .post(.slow(fallback: false)))
     }
@@ -315,9 +384,17 @@ struct TransportDelayNoticeTests {
         #expect(notice.setting(enabled: true) == nil)
         #expect(notice.step(.update(Self.content(2, fallback: true)), enabled: true) == nil)
         #expect(notice.step(.end, enabled: true) == nil)
+        #expect(notice.step(.resume(Self.content(2)), enabled: true) == nil)
         // the next episode posts; an update read with the toggle off withdraws
         #expect(notice.step(.start(Self.content(2)), enabled: true) == .post(.slow(fallback: false)))
         #expect(notice.step(.update(Self.content(3)), enabled: false) == .withdraw)
+        #expect(notice.step(.update(Self.content(3, fallback: true)), enabled: true) == nil)
+        // off as the episode resumes
+        #expect(notice.step(.end, enabled: true) == nil)
+        #expect(notice.step(.start(Self.content(2)), enabled: true) == .post(.slow(fallback: false)))
+        #expect(notice.step(.end, enabled: true) == .withdraw)
+        #expect(notice.step(.resume(Self.content(2)), enabled: false) == nil)
+        #expect(notice.step(.update(Self.content(2, fallback: true)), enabled: true) == nil)
     }
 
     // with the toggle off nothing posts, while the dwell still shows its
@@ -339,6 +416,145 @@ struct TransportDelayNoticeTests {
             staleDate: nil
         )
         #expect(SlowInternetWidgetPill.decide(snapshot: snapshot, showsTunnelData: true, now: now)?.level == 2)
+    }
+}
+
+/**
+ * The policy and the notice together, stepped the way the extension steps
+ * them: at each reading and at each of the policy's deadlines. One banner per
+ * slow episode, whatever the readings do within it (owner report, 2026-12-03:
+ * the iPhone kept showing "Using a slower fallback connection").
+ */
+struct TransportDelayEpisodeTests {
+
+    typealias Policy = TransportDelayActivityPolicy
+    typealias Notice = TransportDelayNotice
+    typealias Script = [(at: TimeInterval, reading: TransportDelayReading)]
+
+    private static let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private static func slow(_ level: Int = 2, fallback: Bool = false) -> TransportDelayReading {
+        TransportDelayReading(upQuality: TransportDelayLevel.quality(level: level), upDelayMillis: 640, fallback: fallback)
+    }
+
+    /// What the notification does over `script`, whose readings each hold from
+    /// their second until the next one's: "30 post slow" is the banner.
+    private static func timeline(_ script: Script, until end: TimeInterval) -> [String] {
+        var policy = Policy()
+        var notice = Notice()
+        _ = policy.step(.enabled(true), now: t0)
+        var lines: [String] = []
+        var elapsed: TimeInterval = 0
+        var index = 0
+        while elapsed <= end {
+            let now = t0.addingTimeInterval(elapsed)
+            var event = Policy.Event.tick
+            if index < script.count, script[index].at <= elapsed {
+                event = .reading(script[index].reading)
+                index += 1
+            }
+            if let action = policy.step(event, now: now) {
+                switch notice.step(action, enabled: true) {
+                case .post(let kind):
+                    lines.append("\(Int(elapsed)) post \(kind.logName)")
+                case .update(let kind):
+                    lines.append("\(Int(elapsed)) update \(kind.logName)")
+                case .withdraw:
+                    lines.append("\(Int(elapsed)) withdraw")
+                case nil:
+                    break
+                }
+            }
+            let reading = index < script.count ? script[index].at : nil
+            let deadline = policy.nextDeadline(now: now).map { $0.timeIntervalSince(t0) }
+            guard let next = [reading, deadline].compactMap({ $0 }).min() else {
+                break
+            }
+            elapsed = next
+        }
+        return lines
+    }
+
+    // ten minutes of readings that change between slow and the fallback every
+    // 7 s and are normal for 4 s of every 49: 66 banners before, one now
+    @Test func aConnectionThatComesAndGoesAlertsOnce() {
+        var script: Script = []
+        for (n, second) in stride(from: 0.0, to: 600, by: 7).enumerated() {
+            script.append((second, Self.slow(fallback: n % 2 == 1)))
+            if n % 7 == 6 {
+                script.append((second + 2, .normal))
+                script.append((second + 6, Self.slow(3, fallback: n % 2 == 1)))
+            }
+        }
+        script.append((600, .normal))
+        let lines = Self.timeline(script, until: 900)
+        #expect(lines.filter { $0.contains("post") } == ["30 post slow"])
+        // and it does not stay behind
+        #expect(lines.last?.hasSuffix("withdraw") == true)
+    }
+
+    // slow again 10 s after a return to normal: the notification comes back
+    // without a banner
+    @Test func slowAgainWithinTheQuietTimeUpdates() {
+        let lines = Self.timeline([
+            (0, Self.slow()),
+            (100, .normal),
+            (110, Self.slow()),
+            (210, .normal),
+        ], until: 400)
+        #expect(lines == [
+            "30 post slow",
+            "100 update recovered",
+            "103 withdraw",
+            "140 update slow",
+            "210 update recovered",
+            "213 withdraw",
+        ])
+    }
+
+    // a real slow connection is announced once per episode: after a normal
+    // minute, the next one is
+    @Test func eachEpisodeIsAnnouncedOnce() {
+        let lines = Self.timeline([
+            (0, Self.slow(fallback: true)),
+            (100, .normal),
+            (160, Self.slow()),
+            (260, .normal),
+            (600, Self.slow(4)),
+            (700, .normal),
+        ], until: 900)
+        #expect(lines == [
+            "30 post slow fallback",
+            "100 update recovered",
+            "103 withdraw",
+            "190 post slow",
+            "260 update recovered",
+            "263 withdraw",
+            "630 post slow",
+            "700 update recovered",
+            "703 withdraw",
+        ])
+    }
+
+    // MARK: the wiring
+
+    // …/apple/app/networkTests/TransportDelayActivityPolicyTests.swift -> …/apple/app
+    private static let appRoot = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent()
+        .deletingLastPathComponent()
+
+    // the extension's half: a post is a banner, an update is passive, which
+    // iOS only adds to the notification list, and both are one notification
+    @Test func theExtensionAlertsOnlyForAPost() throws {
+        let text = try String(
+            contentsOf: Self.appRoot.appendingPathComponent("extension/TransportDelayActivityController.swift"),
+            encoding: .utf8
+        )
+        #expect(text.contains("case .post(let kind):\n            post(kind, alerts: true)"))
+        #expect(text.contains("case .update(let kind):\n            post(kind, alerts: false)"))
+        #expect(text.contains("content.interruptionLevel = alerts ? .active : .passive"))
+        #expect(text.components(separatedBy: "UNNotificationRequest(").count - 1 == 1)
+        #expect(text.contains("identifier: TransportDelayNotification.identifier"))
     }
 }
 
@@ -443,6 +659,8 @@ struct TransportDelaySimulationTests {
             switch policy.step(.reading(reading), now: now) {
             case .start(let content):
                 summary.append("\(Int(elapsed)) start \(content.level)")
+            case .resume(let content):
+                summary.append("\(Int(elapsed)) resume \(content.level)")
             case .update(let content):
                 summary.append("\(Int(elapsed)) update \(content.recovered ? "recovered" : String(content.level))")
             case .end:

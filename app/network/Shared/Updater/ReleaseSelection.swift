@@ -121,10 +121,11 @@ struct UpdateOffer: Equatable {
     let assetURL: URL
     /// Lowercase SHA-256 hex.
     let digestHex: String
-    /// The release's SHA256SUMS and SHA256SUMS.sig (https), when attached:
-    /// the release-signature check (ReleaseSignature).
+    /// The release's SHA256SUMS, SHA256SUMS.sig and SHA256SUMS.sigs (https),
+    /// when attached: the release-signature check (ReleaseSignature).
     var sumsURL: URL? = nil
     var signatureURL: URL? = nil
+    var signaturesURL: URL? = nil
 }
 
 enum ReleaseSelection {
@@ -197,7 +198,8 @@ enum ReleaseSelection {
         return .success(UpdateOffer(
             version: version, tag: release.tag, assetName: name, assetURL: url, digestHex: digestHex,
             sumsURL: httpsURL(ReleaseSignature.sumsAssetName),
-            signatureURL: httpsURL(ReleaseSignature.signatureAssetName)
+            signatureURL: httpsURL(ReleaseSignature.signatureAssetName),
+            signaturesURL: httpsURL(ReleaseSignature.signaturesAssetName)
         ))
     }
 

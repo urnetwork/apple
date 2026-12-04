@@ -230,6 +230,15 @@ struct TransportDelayActivityPolicy {
     }
 
     private mutating func apply(_ next: TransportDelayReading, now: Date) {
+        // with no network there is no connection to call slow: the slow time
+        // before it does not count once the network is back
+        if next.noNetwork {
+            slowSpans = []
+            slowSince = nil
+            normalSince = normalSince ?? now
+            reading = next
+            return
+        }
         let isSlow = 0 < next.level
         // a slow span ends when the level returns to normal, or when the
         // reading moves to or from the fallback
@@ -262,7 +271,9 @@ struct TransportDelayActivityPolicy {
 
     private mutating func evaluate(now: Date) -> Action? {
         prune(now: now)
-        guard enabled else {
+        // no tunnel, or no network: the activity ends at once, with no
+        // recovered state
+        guard enabled, !reading.noNetwork else {
             if phase != .hidden {
                 hide()
                 return .end

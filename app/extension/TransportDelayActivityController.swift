@@ -449,7 +449,8 @@ extension TransportDelayReading {
             downBitsPerSecond: delay.downBitsPerSecond,
             upDelayMillis: delay.upQueueDelayMillis,
             downDelayMillis: delay.downQueueDelayMillis,
-            fallback: delay.fallback
+            fallback: delay.fallback,
+            noNetwork: delay.noNetwork
         )
     }
 }

@@ -2126,7 +2126,6 @@ private struct BackgroundListenWork: @unchecked Sendable {
     }
 }
 
-/// What BackgroundListenWork added and read, handed back to the main actor.
 #if os(macOS)
 /// The hidden window's notice listeners added, then the two statuses read, on
 /// the command queue (addBackgroundNoticeListeners). Unchecked, as
@@ -2170,6 +2169,7 @@ private struct BackgroundNoticeListened: @unchecked Sendable {
 }
 #endif
 
+/// What BackgroundListenWork added and read, handed back to the main actor.
 private struct BackgroundListened: @unchecked Sendable {
     let tunnelSub: SdkSubProtocol?
     let locationSub: SdkSubProtocol?

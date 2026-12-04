@@ -46,8 +46,9 @@ extension SlowInternetPillContent {
     /// - on a return to normal from the slow content, the recovered state,
     ///   which then holds;
     /// - nil, the pill leaving, when the reading goes away (unavailable: a
-    ///   reset, or the device remote unlinked) or something more severe has
-    ///   the top of the screen (`hidden`). Neither is a recovery.
+    ///   reset, or the device remote unlinked; or the phone has no network)
+    ///   or something more severe has the top of the screen (`hidden`). None
+    ///   of these is a recovery.
     static func next(after shown: SlowInternetPillContent?, state: TransportDelayState, hidden: Bool) -> SlowInternetPillContent? {
         guard !hidden else {
             return nil
@@ -55,7 +56,7 @@ extension SlowInternetPillContent {
         if 0 < state.level {
             return SlowInternetPillContent(reading: state.reading)
         }
-        guard state.available, let shown else {
+        guard state.available, !state.reading.noNetwork, let shown else {
             return nil
         }
         if shown.recovered {

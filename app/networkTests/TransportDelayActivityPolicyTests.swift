@@ -445,6 +445,37 @@ struct TransportDelayActivityPolicyTests {
         #expect(policy.step(.tick, now: at(200)) == nil)
     }
 
+    // airplane mode or no signal: with no network there is no connection to
+    // call slow (owner, 2026-12-04). The activity ends at once, with no
+    // recovered state, and the slow time before does not count once the
+    // network is back
+    @Test func noNetworkEndsAtOnce() {
+        var policy = shownPolicy(level: 4)
+        var noNetwork = Self.slow(4)
+        noNetwork.noNetwork = true
+        #expect(policy.step(.reading(noNetwork), now: at(31)) == .end)
+        #expect(policy.phase == .hidden)
+        #expect(policy.step(.tick, now: at(40)) == nil)
+        // back and still slow: 30 s of new slow time first
+        #expect(policy.step(.reading(Self.slow(4)), now: at(41)) == nil)
+        #expect(policy.step(.tick, now: at(70)) == nil)
+        #expect(policy.step(.tick, now: at(71)) == .resume(ContentState(reading: Self.slow(4), previousLevel: 0)))
+    }
+
+    // a reading saved by an extension from before `noNetwork` existed still
+    // decodes, with a network
+    @Test func aReadingFromBeforeNoNetworkDecodes() throws {
+        let json = #"{"upQuality":0.5,"downQuality":0,"upBitsPerSecond":48000,"downBitsPerSecond":0,"upDelayMillis":640,"downDelayMillis":1200,"fallback":false}"#
+        let reading = try JSONDecoder().decode(TransportDelayReading.self, from: Data(json.utf8))
+        #expect(reading.upQuality == 0.5)
+        #expect(reading.upDelayMillis == 640)
+        #expect(!reading.noNetwork)
+        var noNetwork = reading
+        noNetwork.noNetwork = true
+        let again = try JSONDecoder().decode(TransportDelayReading.self, from: JSONEncoder().encode(noNetwork))
+        #expect(again == noNetwork)
+    }
+
     // a user's dismissal holds for the rest of the episode; the next one,
     // after the quiet time, shows again
     @Test func aDismissalHoldsUntilTheEpisodeIsOver() {

@@ -428,7 +428,8 @@ struct VPNReconciliationSupportTests {
         var disconnects = 0
         let reaction = InsufficientBalanceContractReaction(
             disconnect: { disconnects += 1 },
-            notice: { notices.append($0) }
+            notice: { notices.append($0) },
+            quietTime: FakeNoticeQuietTime()
         )
         var hold = VPNOutOfBalanceHold()
         var restarts = 0

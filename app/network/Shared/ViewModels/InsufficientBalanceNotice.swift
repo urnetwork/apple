@@ -6,11 +6,28 @@
 //  account at a data limit. It says what the traffic is doing, which while the
 //  tunnel runs is held in it until the user acts. The app asks for notification
 //  permission only from Settings, so this never prompts; it posts only when
-//  notifications are already authorized.
+//  notifications are already authorized. Whether a new one alerts is the sdk's
+//  quiet time (SdkNoticeQuietTime).
 //
 
 import Foundation
 import UserNotifications
+import URnetworkSdk
+
+/// The sdk's quiet time for the notice (InsufficientBalanceNoticeQuietTime),
+/// for InsufficientBalanceContractReaction. Without the sdk object every
+/// notice alerts, as before the quiet time.
+final class SdkNoticeQuietTime: NoticeQuietTime {
+    private let quietTime = SdkNewInsufficientBalanceNoticeQuietTime()
+
+    func post() -> Bool {
+        quietTime?.post() ?? true
+    }
+
+    func remove() {
+        quietTime?.remove()
+    }
+}
 
 enum InsufficientBalanceNotice {
 

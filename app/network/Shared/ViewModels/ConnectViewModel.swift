@@ -404,7 +404,8 @@ class ConnectViewModel: ObservableObject {
     }
     private lazy var insufficientBalanceReaction = InsufficientBalanceContractReaction(
         disconnect: { [weak self] in self?.disconnect() },
-        notice: { action in InsufficientBalanceNotice.apply(action) }
+        notice: { action in InsufficientBalanceNotice.apply(action) },
+        quietTime: SdkNoticeQuietTime()
     )
 
     // the device's last client limit status, as read or reported over its link
@@ -681,6 +682,7 @@ class ConnectViewModel: ObservableObject {
         }
         #if os(macOS)
         addDevicePostQuantumUnavailableListener()
+        addBackgroundNoticeListeners()
         #endif
     }
 
@@ -1813,6 +1815,55 @@ extension ConnectViewModel {
         }
     }
 
+    /**
+     * Suspended, the out-of-data and too-many-devices notices keep following
+     * the device, so they are posted and taken away with the window closed, as
+     * the Windows and Linux trays do (owner, 2026-12-04): the contract status,
+     * the client limit status and the link to the extension that holds both.
+     * As the hidden tunnel and location are, the listeners are added and both
+     * statuses read on the command queue, after the commands queued so far, so
+     * hiding the window makes no device call on the main actor. A read is
+     * dropped when a report applied after it was made, and all of it when a
+     * setup, suspend or reset retired them first; the listeners then close.
+     */
+    private func addBackgroundNoticeListeners() {
+        guard let device else {
+            return
+        }
+        let generation = deviceListenerGeneration
+        let contractGeneration = contractStatusGeneration
+        let contractRevision = contractStatusRevision
+        let clientLimitRevision = clientLimitReading.revision
+        let work = BackgroundNoticeListenWork(
+            device: device,
+            contractListener: makeContractStatusListener(),
+            clientLimitListener: makeClientLimitStatusListener(),
+            linkListener: makeDeviceLinkListener()
+        )
+        let connectCommandQueue = self.connectCommandQueue
+        connectCommandQueue.async { [weak self] in
+            let listened = work.run()
+            DispatchQueue.main.async {
+                guard let self, self.deviceListenerGeneration == generation else {
+                    connectCommandQueue.async {
+                        listened.close()
+                    }
+                    return
+                }
+                self.contractListenerSub = listened.contractSub
+                self.clientLimitListenerSub = listened.clientLimitSub
+                self.deviceLinkListenerSub = listened.linkSub
+                if self.contractStatusGeneration == contractGeneration,
+                   self.contractStatusRevision == contractRevision {
+                    self.applyContractStatus(listened.contractStatus)
+                }
+                if self.clientLimitReading.noteRead(listened.clientLimitStatus, at: clientLimitRevision) {
+                    self.evaluateClientLimit()
+                }
+            }
+        }
+    }
+
     /// Publishes the device's notice, only on a change.
     private func setDevicePostQuantumUnavailable(_ notice: PostQuantumUnavailableNotice?) {
         if devicePostQuantumUnavailable != notice {
@@ -2076,6 +2127,49 @@ private struct BackgroundListenWork: @unchecked Sendable {
 }
 
 /// What BackgroundListenWork added and read, handed back to the main actor.
+#if os(macOS)
+/// The hidden window's notice listeners added, then the two statuses read, on
+/// the command queue (addBackgroundNoticeListeners). Unchecked, as
+/// BackgroundListenWork.
+private struct BackgroundNoticeListenWork: @unchecked Sendable {
+    let device: SdkDeviceRemote
+    let contractListener: ContractStatusChangeListener
+    let clientLimitListener: ClientLimitStatusChangeListener
+    let linkListener: DeviceLinkListener
+
+    func run() -> BackgroundNoticeListened {
+        // registration first: none of them replays the current value
+        let contractSub = device.add(contractListener)
+        let clientLimitSub = device.add(clientLimitListener)
+        let linkSub = device.add(linkListener)
+        return BackgroundNoticeListened(
+            contractSub: contractSub,
+            clientLimitSub: clientLimitSub,
+            linkSub: linkSub,
+            contractStatus: device.getContractStatus(),
+            // with the link to the extension down the device would answer
+            // with its last readout (ClientLimitStatusReadWork)
+            clientLimitStatus: device.getConnected() ? device.getClientLimitStatus() : nil
+        )
+    }
+}
+
+private struct BackgroundNoticeListened: @unchecked Sendable {
+    let contractSub: SdkSubProtocol?
+    let clientLimitSub: SdkSubProtocol?
+    let linkSub: SdkSubProtocol?
+    let contractStatus: SdkContractStatus?
+    let clientLimitStatus: SdkClientLimitStatus?
+
+    /// Closes the listeners when they were retired before they were set up.
+    func close() {
+        contractSub?.close()
+        clientLimitSub?.close()
+        linkSub?.close()
+    }
+}
+#endif
+
 private struct BackgroundListened: @unchecked Sendable {
     let tunnelSub: SdkSubProtocol?
     let locationSub: SdkSubProtocol?

@@ -5,8 +5,9 @@
 //  What providing does on battery, the user's choice (P077), and the power
 //  state the provider card reads to say why providing is paused. The packet
 //  tunnel extension makes the pause decision itself (ProvidePausePolicy); the
-//  app hands it the mode as a provider message when the choice changes, when
-//  a tunnel connects, and when the app comes to the foreground.
+//  app hands it the mode as a provider message when the choice changes, once
+//  when a tunnel connects, and when the app comes to the foreground. The
+//  tunnels are this app's own profiles (TunnelStatusObserver).
 //
 
 import Foundation
@@ -37,7 +38,7 @@ class ProvidePowerStore: ObservableObject {
 
     private let chargingMonitor = ProvideChargingMonitor()
     private var powerStateObserver: NSObjectProtocol?
-    private var tunnelStatusObserver: NSObjectProtocol?
+    private let tunnelStatusObserver = TunnelStatusObserver()
 
     /// Follows Low Power Mode, external power, and tunnels that connect, which
     /// get the mode at once.
@@ -51,20 +52,15 @@ class ProvidePowerStore: ObservableObject {
                 self?.updatePower()
             }
         }
-        // a tunnel that starts gets the mode at once: it may have started
-        // with the last mode it was sent, or none. The saved mode is the
-        // current one
-        tunnelStatusObserver = NotificationCenter.default.addObserver(
-            forName: .NEVPNStatusDidChange,
-            object: nil,
-            queue: .main
-        ) { notification in
-            guard let session = notification.object as? NETunnelProviderSession,
-                  session.status == .connected else {
-                return
+        // a tunnel that connects gets the mode once: it may have started with
+        // the last mode it was sent, or none. The saved mode is the current
+        // one
+        tunnelStatusObserver.start(
+            onStatus: { _ in },
+            onConnect: { session in
+                Self.send(ProvidePowerModeStore.load(), to: session)
             }
-            Self.send(ProvidePowerModeStore.load(), to: session)
-        }
+        )
         chargingMonitor.start { [weak self] in
             Task { @MainActor [weak self] in
                 self?.updatePower()
@@ -75,9 +71,6 @@ class ProvidePowerStore: ObservableObject {
     deinit {
         if let powerStateObserver {
             NotificationCenter.default.removeObserver(powerStateObserver)
-        }
-        if let tunnelStatusObserver {
-            NotificationCenter.default.removeObserver(tunnelStatusObserver)
         }
         chargingMonitor.stop()
     }
@@ -106,21 +99,16 @@ class ProvidePowerStore: ObservableObject {
         }
     }
 
-    /// Best effort: a tunnel that is not running gets the mode when it
-    /// connects.
+    /// Best effort, to the profiles' sessions as last loaded, without a load:
+    /// a tunnel that is not running gets the mode when it connects.
     private func sendModeToTunnel() {
         let mode = self.mode
-        VPNProfileSystem.loadAllFromPreferences { managers, _ in
-            for manager in managers ?? [] {
-                guard let session = manager.connection as? NETunnelProviderSession else {
-                    continue
-                }
-                switch session.status {
-                case .connected, .connecting, .reasserting:
-                    Self.send(mode, to: session)
-                default:
-                    break
-                }
+        for session in tunnelStatusObserver.sessions {
+            switch session.status {
+            case .connected, .connecting, .reasserting:
+                Self.send(mode, to: session)
+            default:
+                break
             }
         }
     }

@@ -1844,8 +1844,9 @@ struct ConnectTapStateTests {
         let stores = Self.deviceStores(model, on: device)
         await Self.deviceWorkSettled(model)
         // dns 3 (settings, the remote's, the resolver status), transport 4,
-        // split rules 2, peers 1, transport delay 2
-        #expect(device.storeListeners.count == 12)
+        // split rules 2, peers 1, transport delay 2, and the view model's own
+        // for the link (its client limit hold)
+        #expect(device.storeListeners.count == 13)
         #expect(device.controllers.count == 4)
 
         model.connect()
@@ -1857,7 +1858,7 @@ struct ConnectTapStateTests {
         stores.reset()
         model.readConnectionStatus = { nil }
         #expect(device.mainThreadCalls == [])
-        #expect(device.storeListeners.count == 12)
+        #expect(device.storeListeners.count == 13)
         #expect(device.controllers.map { $0.calls.closeCount } == [0, 0, 0, 0])
 
         commands.release()

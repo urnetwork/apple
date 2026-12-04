@@ -193,7 +193,7 @@ func isCantReachUrnetworkError(_ error: Error) -> Bool {
  * failures, and a signed-in connect reports its window's diagnosis; a
  * can't-reach failure or a turn to the platform being unreachable raises the
  * prompt, which opens the connection region picker. It never changes the
- * region by itself.
+ * region by itself. CantReachPromptState decides when it is over.
  */
 @MainActor
 final class CantReachUrnetworkPrompt: ObservableObject {
@@ -202,31 +202,50 @@ final class CantReachUrnetworkPrompt: ObservableObject {
 
     @Published private(set) var visible = false
 
+    private var state = CantReachPromptState() {
+        didSet {
+            if visible != state.visible {
+                visible = state.visible
+            }
+        }
+    }
+
     /// Raises the prompt for a can't-reach failure; returns whether it did.
     @discardableResult
     func report(_ error: Error) -> Bool {
         guard isCantReachUrnetworkError(error) else {
             return false
         }
-        visible = true
+        state.callFailed()
         return true
     }
 
     /// A signed-in connect's window report: raises the prompt when its
     /// diagnosis has just turned to the platform being unreachable, once per
-    /// turn, as Windows does (the sdk's CantReachOnStall). Returns whether it
-    /// did.
+    /// turn, as Windows does (the sdk's CantReachOnStall), and takes away the
+    /// one it raised when its diagnosis turns to anything else. Returns whether
+    /// it raised it.
     @discardableResult
     func reportStall(previousStallReason: String, stallReason: String) -> Bool {
-        guard SdkCantReachOnStall(previousStallReason, stallReason) else {
-            return false
-        }
-        visible = true
-        return true
+        let turned = SdkCantReachOnStall(previousStallReason, stallReason)
+        state.noteDiagnosis(turnedUnreachable: turned, unreachable: Self.isUnreachable(stallReason))
+        return turned
     }
 
+    /// A signed-in connect's connection and its window's diagnosis, as they
+    /// are now.
+    func noteConnection(connected: Bool, stallReason: String) {
+        state.noteConnection(connected: connected, unreachable: Self.isUnreachable(stallReason))
+    }
+
+    /// The user closed it, or a sign-in landed.
     func dismiss() {
-        visible = false
+        state.dismiss()
+    }
+
+    /// Whether a diagnosis is the platform being unreachable: none turned to it.
+    private static func isUnreachable(_ stallReason: String) -> Bool {
+        SdkCantReachOnStall("", stallReason)
     }
 }
 

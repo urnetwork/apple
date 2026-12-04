@@ -341,6 +341,100 @@ struct TransportDelayActivityPolicyTests {
         #expect(other.step(.tick, now: at(125)) == .start(ContentState(reading: Self.slow(1), previousLevel: 0)))
     }
 
+    // MARK: sleep
+
+    // slow for 5 s, ten minutes asleep, then slow again: the sleep is not slow
+    // time, so it needs 30 s of slow time awake
+    @Test func sleepIsNotSlowTime() {
+        var policy = Policy()
+        _ = policy.step(.enabled(true), now: at(0))
+        _ = policy.step(.reading(Self.slow(1)), now: at(0))
+        #expect(policy.step(.slept(600), now: at(605)) == nil)
+        #expect(policy.slowDuration(now: at(605)) == 0)
+        // slow for a second awake, until the next reading
+        _ = policy.step(.reading(.normal), now: at(606))
+        #expect(policy.step(.reading(Self.slow(1)), now: at(611)) == nil)
+        #expect(policy.slowDuration(now: at(611)) == 1)
+        #expect(policy.step(.tick, now: at(639)) == nil)
+        #expect(policy.step(.tick, now: at(640)) == .start(ContentState(reading: Self.slow(1), previousLevel: 0)))
+    }
+
+    // still slow as it wakes, the 30 s count from there
+    @Test func slowTimeCountsFromTheWake() {
+        var policy = Policy()
+        _ = policy.step(.enabled(true), now: at(0))
+        _ = policy.step(.reading(Self.slow(1)), now: at(0))
+        _ = policy.step(.slept(600), now: at(605))
+        #expect(policy.nextDeadline(now: at(605)) == at(635))
+        #expect(policy.step(.tick, now: at(634)) == nil)
+        #expect(policy.step(.tick, now: at(635)) == .start(ContentState(reading: Self.slow(1), previousLevel: 0)))
+    }
+
+    // a short sleep inside the dwell: the slow time on both sides of it adds up
+    @Test func slowTimeOnBothSidesOfAShortSleepAddsUp() {
+        var policy = Policy()
+        _ = policy.step(.enabled(true), now: at(0))
+        _ = policy.step(.reading(Self.slow(1)), now: at(0))
+        _ = policy.step(.slept(15), now: at(35))
+        #expect(policy.slowDuration(now: at(35)) == 20)
+        #expect(policy.step(.tick, now: at(44)) == nil)
+        #expect(policy.step(.tick, now: at(45)) == .start(ContentState(reading: Self.slow(1), previousLevel: 0)))
+    }
+
+    // sleep says neither slow nor fallback
+    @Test func sleepDoesNotSayFallback() {
+        var policy = Policy()
+        _ = policy.step(.enabled(true), now: at(0))
+        _ = policy.step(.reading(Self.slow(1)), now: at(0))
+        _ = policy.step(.reading(Self.slow(1, fallback: true)), now: at(20))
+        // asleep from 22 to 52
+        _ = policy.step(.slept(30), now: at(52))
+        #expect(policy.slowDuration(now: at(52), fallback: false) == 20)
+        #expect(policy.slowDuration(now: at(52), fallback: true) == 2)
+        #expect(!policy.saysFallback(now: at(52)))
+    }
+
+    // asleep while it shows: the same activity and the same episode go on
+    @Test func aSleepWhileItShowsChangesNothing() {
+        var policy = shownPolicy(level: 2)
+        #expect(policy.step(.slept(600), now: at(640)) == .update(ContentState(reading: Self.slow(2), previousLevel: 2)))
+        #expect(policy.phase == .shown(since: at(30)))
+        #expect(policy.episodeOpen)
+        #expect(policy.step(.reading(.normal), now: at(641)) == .update(ContentState(reading: Self.slow(2), previousLevel: 0).recoveredState))
+        #expect(policy.step(.tick, now: at(644)) == .end)
+        #expect(policy.step(.reading(Self.slow(1)), now: at(650)) == nil)
+        #expect(policy.step(.tick, now: at(680)) == .resume(ContentState(reading: Self.slow(1), previousLevel: 0)))
+    }
+
+    // asleep in the quiet time: it counts as normal time
+    @Test func sleepCountsForTheQuietTime() {
+        for (slept, expected) in [(49.0, true), (50.0, false)] {
+            var policy = shownPolicy(level: 2)
+            _ = policy.step(.reading(.normal), now: at(100))
+            _ = policy.step(.tick, now: at(103))
+            // asleep from 110
+            let woke = 110 + slept
+            _ = policy.step(.slept(slept), now: at(woke))
+            _ = policy.step(.reading(Self.slow(1)), now: at(woke))
+            #expect(policy.episodeOpen == expected)
+        }
+    }
+
+    // slow, but not shown, as it falls asleep: a minute asleep is a normal one
+    @Test func aMinuteAsleepEndsAnEpisodeThatDoesNotShow() {
+        for (slept, expected) in [(59.0, true), (60.0, false)] {
+            var policy = shownPolicy(level: 2)
+            _ = policy.step(.reading(.normal), now: at(100))
+            _ = policy.step(.tick, now: at(103))
+            _ = policy.step(.reading(Self.slow(1)), now: at(110))
+            _ = policy.step(.slept(slept), now: at(115 + slept))
+            #expect(policy.episodeOpen == expected)
+            let shown = ContentState(reading: Self.slow(1), previousLevel: 0)
+            let action = policy.step(.tick, now: at(145 + slept))
+            #expect(action == (expected ? .resume(shown) : .start(shown)))
+        }
+    }
+
     // MARK: ending
 
     // the tunnel stopping or a sign out end it at once
@@ -523,22 +617,34 @@ struct TransportDelayEpisodeTests {
     }
 
     /// What the notification does over `script`, whose readings each hold from
-    /// their second until the next one's: "30 post slow" is the banner.
-    private static func timeline(_ script: Script, until end: TimeInterval) -> [String] {
+    /// their second until the next one's: "30 post slow" is the banner. The
+    /// phone sleeps in each range of `asleep`: nothing steps then, and a
+    /// deadline that passes steps as it wakes.
+    private static func timeline(_ script: Script, asleep: [Range<TimeInterval>] = [], until end: TimeInterval) -> [String] {
         var policy = Policy()
         var notice = Notice()
+        var sleep = TransportDelaySleep()
         _ = policy.step(.enabled(true), now: t0)
         var lines: [String] = []
         var elapsed: TimeInterval = 0
         var index = 0
         while elapsed <= end {
             let now = t0.addingTimeInterval(elapsed)
-            var event = Policy.Event.tick
-            if index < script.count, script[index].at <= elapsed {
-                event = .reading(script[index].reading)
-                index += 1
+            var events: [Policy.Event] = []
+            let total = asleep.reduce(0) { $0 + max(0, min(elapsed, $1.upperBound) - $1.lowerBound) }
+            if let slept = sleep.take(total: .seconds(total)) {
+                events.append(.slept(slept))
             }
-            if let action = policy.step(event, now: now) {
+            if index < script.count, script[index].at <= elapsed {
+                events.append(.reading(script[index].reading))
+                index += 1
+            } else {
+                events.append(.tick)
+            }
+            for event in events {
+                guard let action = policy.step(event, now: now) else {
+                    continue
+                }
                 switch notice.step(action, enabled: true) {
                 case .post(let kind):
                     lines.append("\(Int(elapsed)) post \(kind.logName)")
@@ -555,7 +661,7 @@ struct TransportDelayEpisodeTests {
             guard let next = [reading, deadline].compactMap({ $0 }).min() else {
                 break
             }
-            elapsed = next
+            elapsed = asleep.first { $0.contains(next) }?.upperBound ?? next
         }
         return lines
     }
@@ -639,6 +745,115 @@ struct TransportDelayEpisodeTests {
         ])
     }
 
+    // MARK: sleep
+
+    // slow for 5 s, ten minutes asleep, then one slow reading: no banner. The
+    // sleep counted as slow time before, and the reading posted at once
+    @Test func oneSlowReadingAfterASleepPostsNothing() {
+        let lines = Self.timeline([
+            (0, Self.slow()),
+            // what the sdk reads once the phone is awake again
+            (606, .normal),
+            (611, Self.slow(fallback: true)),
+            (613, .normal),
+        ], asleep: [5..<605], until: 900)
+        #expect(lines == [])
+    }
+
+    // awake, a slow spell is announced once, at its 30 s, before a sleep and
+    // after one
+    @Test func anAwakeSlowSpellIsAnnouncedOnce() {
+        let lines = Self.timeline([
+            (0, Self.slow()),
+            (100, .normal),
+            (1000, Self.slow()),
+            (1100, .normal),
+        ], asleep: [200..<800], until: 1500)
+        #expect(lines == [
+            "30 post slow",
+            "100 update recovered",
+            "103 withdraw",
+            "1030 post slow",
+            "1100 update recovered",
+            "1103 withdraw",
+        ])
+    }
+
+    // slow all along, asleep in the middle of it: before the banner, the 30 s
+    // count from the wake; after it, no other banner
+    @Test func aSleepInTheMiddleOfASlowSpell() {
+        let lines = Self.timeline([
+            (0, Self.slow()),
+            (1400, .normal),
+        ], asleep: [10..<610, 700..<1300], until: 1800)
+        #expect(lines == [
+            "640 post slow",
+            "1400 update recovered",
+            "1403 withdraw",
+        ])
+    }
+
+    // naps of the phone, each with a short slow stretch before and after: the
+    // slow time awake never adds up to 30 s of 60 s
+    @Test func shortSlowStretchesBetweenSleepsPostNothing() {
+        var script: Script = []
+        var asleep: [Range<TimeInterval>] = []
+        for start in stride(from: 0.0, to: 3600, by: 300) {
+            script.append((start, Self.slow(fallback: true)))
+            asleep.append((start + 10)..<(start + 290))
+            script.append((start + 291, .normal))
+        }
+        #expect(Self.timeline(script, asleep: asleep, until: 4000) == [])
+    }
+
+    // asleep during the quiet minute: ten minutes of it end the episode, and
+    // the next is announced; 20 s of it do not
+    @Test func aSleepDuringTheQuietMinute() {
+        let long = Self.timeline([
+            (0, Self.slow()),
+            (100, .normal),
+            (715, Self.slow()),
+            (815, .normal),
+        ], asleep: [110..<710], until: 1200)
+        #expect(long == [
+            "30 post slow",
+            "100 update recovered",
+            "103 withdraw",
+            "745 post slow",
+            "815 update recovered",
+            "818 withdraw",
+        ])
+        let short = Self.timeline([
+            (0, Self.slow()),
+            (100, .normal),
+            (140, Self.slow()),
+            (240, .normal),
+        ], asleep: [110..<130], until: 600)
+        #expect(short == [
+            "30 post slow",
+            "100 update recovered",
+            "103 withdraw",
+            "170 update slow",
+            "240 update recovered",
+            "243 withdraw",
+        ])
+    }
+
+    // the sleep not returned yet, once it is a second or more
+    @Test func theSleepIsTakenOnce() {
+        var sleep = TransportDelaySleep()
+        #expect(sleep.take(total: .zero) == nil)
+        #expect(sleep.take(total: .milliseconds(-1)) == nil)
+        #expect(sleep.take(total: .milliseconds(900)) == nil)
+        #expect(sleep.take(total: .milliseconds(1500)) == 1.5)
+        #expect(sleep.take(total: .milliseconds(1500)) == nil)
+        #expect(sleep.take(total: .milliseconds(2400)) == nil)
+        #expect(sleep.take(total: .milliseconds(601_500)) == 600)
+        // the clocks: awake all along
+        var awake = TransportDelaySleep()
+        #expect(awake.take() == nil)
+    }
+
     // MARK: the wiring
 
     // …/apple/app/networkTests/TransportDelayActivityPolicyTests.swift -> …/apple/app
@@ -658,6 +873,26 @@ struct TransportDelayEpisodeTests {
         #expect(text.contains("content.interruptionLevel = alerts ? .active : .passive"))
         #expect(text.components(separatedBy: "UNNotificationRequest(").count - 1 == 1)
         #expect(text.contains("identifier: TransportDelayNotification.identifier"))
+    }
+
+    // the extension's half: each step tells the policy of the sleep before
+    // anything else, and a deadline that passes in sleep steps as the phone
+    // wakes
+    @Test func theExtensionTellsThePolicyOfSleep() throws {
+        let text = try String(
+            contentsOf: Self.appRoot.appendingPathComponent("extension/TransportDelayActivityController.swift"),
+            encoding: .utf8
+        )
+        let step = try #require(text.components(separatedBy: "private func step(").last)
+        let taken = try #require(step.range(of: "let slept = phoneSleep.take()"))
+        let told = try #require(step.range(of: "acted = apply(.slept(slept), notify: notify, now: now)"))
+        let enabled = try #require(step.range(of: "apply(.enabled(tunnelConnected)"))
+        let event = try #require(step.range(of: "acted = apply(event, notify: notify, now: now)"))
+        #expect(taken.lowerBound < told.lowerBound)
+        #expect(told.lowerBound < enabled.lowerBound)
+        #expect(enabled.lowerBound < event.lowerBound)
+        #expect(text.contains("timer.schedule(wallDeadline: .now() + max(0, deadline.timeIntervalSince(now))"))
+        #expect(!text.contains("timer.schedule(deadline:"))
     }
 }
 

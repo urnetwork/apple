@@ -46,6 +46,7 @@ final class TransportDelayActivityController {
     private var tunnelConnected = false
     private var sub: SdkSubProtocol?
     private var policy = TransportDelayActivityPolicy()
+    private var phoneSleep = TransportDelaySleep()
     private var deadlineTimer: DispatchSourceTimer?
     // steps at each change of a scripted episode's reading (spike S1)
     private var simulationTimer: DispatchSourceTimer?
@@ -155,6 +156,7 @@ final class TransportDelayActivityController {
 
     private func step(_ event: TransportDelayActivityPolicy.Event) {
         guard running else { return }
+        let slept = phoneSleep.take()
         let now = Date()
         // the toggle is read on every step: its Darwin notification is not
         // delivered to a process that was suspended when it was posted. It
@@ -162,6 +164,10 @@ final class TransportDelayActivityController {
         // pill with it, run while the tunnel is connected (apple/DELAY.md §3)
         let notify = TransportDelayLiveActivitySetting.isEnabled()
         var acted = false
+        // first the sleep since the last step, which was not slow time
+        if let slept {
+            acted = apply(.slept(slept), notify: notify, now: now)
+        }
         if policy.enabled != tunnelConnected {
             acted = apply(.enabled(tunnelConnected), notify: notify, now: now) || acted
         }
@@ -228,7 +234,9 @@ final class TransportDelayActivityController {
             return
         }
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + max(0, deadline.timeIntervalSince(now)), leeway: .milliseconds(250))
+        // on the wall clock: a deadline that passes while the phone sleeps
+        // then steps as it wakes, and the dwell counts from there
+        timer.schedule(wallDeadline: .now() + max(0, deadline.timeIntervalSince(now)), leeway: .milliseconds(250))
         timer.setEventHandler { [weak self] in
             guard let self, self.running else { return }
             self.step(.reading(self.currentReading()))

@@ -339,6 +339,10 @@ struct ContentView: View {
             self.introductionComplete = !login.newNetwork
         })
         guard request.isCurrent else { return }
+        if case .success = result {
+            // signed in: URnetwork was reached
+            CantReachUrnetworkPrompt.shared.dismiss()
+        }
         if case .failure(let error) = result, !(error is CancellationError) {
             if let clientLimit = error as? NetworkClientLimitError {
                 // the network's client limit refused the sign-in: say what to
@@ -382,6 +386,7 @@ struct ContentView: View {
             case .success:
                 signInManageDevices = nil
                 signInRetryMessage = nil
+                CantReachUrnetworkPrompt.shared.dismiss()
             case .failure(let error):
                 if error is CancellationError {
                     return

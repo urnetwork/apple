@@ -298,6 +298,7 @@ class ConnectViewModel: ObservableObject {
     // than it and is dropped
     private var tunnelRevision = 0
     private var clientLimitRevision = 0
+    private var windowStatusRevision = 0
     private var backgroundLocationRevision = 0
     private var contractStatusGeneration = 0
     private var contractStatusRevision = 0
@@ -419,6 +420,7 @@ class ConnectViewModel: ObservableObject {
         closeListeners()
         closeConnectViewController()
         endSignOut(unlessOn: device)
+        endWindowDiagnosis(unlessOf: device)
 
         self.api = api
         self.device = device
@@ -458,8 +460,10 @@ class ConnectViewModel: ObservableObject {
         self.refreshClientLimitStatus()
 
         // signed in, a window that turns to the platform being unreachable
-        // offers the connection region picker
+        // offers the connection region picker, and one that turned away while
+        // the app was not in front takes the offer away now
         self.windowStatusListenerSub = device.add(makeWindowStatusListener())
+        self.refreshWindowStatus()
     }
 
     /**
@@ -479,6 +483,7 @@ class ConnectViewModel: ObservableObject {
         closeListeners()
         closeConnectViewController()
         endSignOut(unlessOn: device)
+        endWindowDiagnosis(unlessOf: device)
         self.api = api
         self.device = device
         addBackgroundConnectionStateListener()
@@ -487,6 +492,7 @@ class ConnectViewModel: ObservableObject {
     func reset() {
         closeListeners()
         closeConnectViewController()
+        endWindowDiagnosis(unlessOf: nil)
 
         self.api = nil
         self.device = nil
@@ -563,8 +569,15 @@ class ConnectViewModel: ObservableObject {
         devicePostQuantumUnavailableSub = nil
         devicePostQuantumUnavailable = nil
         #endif
-        // the next device's window starts from no diagnosis
-        windowStallReason = ""
+    }
+
+    /// Another device's window starts from no diagnosis, and the prompt this
+    /// one's raised goes with it. The same device's, presented again, goes on
+    /// from its last.
+    private func endWindowDiagnosis(unlessOf device: SdkDeviceRemote?) {
+        if self.device == nil || self.device !== device {
+            applyWindowDiagnosis("")
+        }
     }
 
     /// Closes the device's `subs` on the command queue, after the commands
@@ -1162,9 +1175,18 @@ class ConnectViewModel: ObservableObject {
             return
         }
         connectionStatus = status
+        noteReach()
         if status == .connected {
             requestReview?()
         }
+    }
+
+    /// Connected, URnetwork was reached: the can't-reach prompt is over.
+    private func noteReach() {
+        CantReachUrnetworkPrompt.shared.noteConnection(
+            connected: connectionStatus == .connected,
+            stallReason: windowStallReason
+        )
     }
     
     private func addSelectedLocationListener() {
@@ -1252,13 +1274,39 @@ extension ConnectViewModel {
             let stallReason = windowStatus?.stallReason ?? ""
             DispatchQueue.main.async {
                 guard let self, self.deviceListenerGeneration == generation else { return }
-                CantReachUrnetworkPrompt.shared.reportStall(
-                    previousStallReason: self.windowStallReason,
-                    stallReason: stallReason
-                )
-                self.windowStallReason = stallReason
+                self.windowStatusRevision += 1
+                self.applyWindowDiagnosis(stallReason)
             }
         }
+    }
+
+    /// Reads the device's window status on the command queue, as every device
+    /// read here goes (refreshClientLimitStatus): the listener reports only
+    /// changes. A report applied after the read was made, or a setup, suspend
+    /// or reset, drops it.
+    private func refreshWindowStatus() {
+        guard let device else { return }
+        let generation = deviceListenerGeneration
+        let revision = windowStatusRevision
+        let read = WindowStallReasonReadWork(device: device)
+        connectCommandQueue.async { [weak self] in
+            let stallReason = read.run()
+            DispatchQueue.main.async {
+                guard let self, self.deviceListenerGeneration == generation, self.windowStatusRevision == revision else {
+                    return
+                }
+                self.applyWindowDiagnosis(stallReason)
+            }
+        }
+    }
+
+    private func applyWindowDiagnosis(_ stallReason: String) {
+        CantReachUrnetworkPrompt.shared.reportStall(
+            previousStallReason: windowStallReason,
+            stallReason: stallReason
+        )
+        windowStallReason = stallReason
+        noteReach()
     }
 
     func makeContractStatusListener() -> ContractStatusChangeListener {
@@ -1418,6 +1466,16 @@ extension ConnectViewModel {
         connectCommandQueue.async {
             work.run()
         }
+    }
+}
+
+/// The device's window diagnosis read, handed to the command queue as the
+/// client limit's is.
+private struct WindowStallReasonReadWork: @unchecked Sendable {
+    let device: SdkDeviceRemote
+
+    func run() -> String {
+        device.getWindowStatus()?.stallReason ?? ""
     }
 }
 

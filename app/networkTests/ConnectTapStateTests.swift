@@ -817,7 +817,7 @@ struct ConnectTapStateTests {
         }
 
         // the window's client limit and window status listeners report
-        // nothing here, and the device answers no client limit status
+        // nothing here, and the device answers no status of either
         override func add(_ listener: SdkClientLimitStatusChangeListenerProtocol?) -> SdkSubProtocol? {
             record("addClientLimitStatusChangeListener")
             return FakeSub { [weak self] in
@@ -835,6 +835,11 @@ struct ConnectTapStateTests {
             return FakeSub { [weak self] in
                 self?.record("closeWindowStatusChangeListener")
             }
+        }
+
+        override func getWindowStatus() -> SdkWindowStatus? {
+            record("getWindowStatus")
+            return nil
         }
 
         override func close(_ vc: SdkConnectViewController?) {

@@ -15,7 +15,10 @@ import URnetworkSdk
  * active addresses and M is every usable directory entry; then the gossip
  * network's status dot — green connected, yellow connecting, red disconnected
  * — with its state and the rate of records and revocations applied in the
- * trailing minute. Tapping does nothing: there is no details panel yet.
+ * trailing minute. Tapping those does nothing: there is no details panel yet.
+ * Under them, the always use extenders switch with its help line, and while
+ * no extender is reachable with it on, a line that says so (sdk
+ * EXTENDER-ALWAYS.md).
  *
  * Its own view with its own status subscription, like `IpFamilyStatusRow`, so
  * the once-a-second status publish re-renders this row alone rather than the
@@ -92,6 +95,34 @@ struct ExtenderPanel: View {
 
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            /**
+             * Always use extenders: while it is on the device connects only
+             * through extenders, never directly. Styled like the connect
+             * options' switches, with the help line under the label.
+             */
+            Toggle(isOn: Binding(
+                get: { store.alwaysUseExtenders.on },
+                set: { store.setAlwaysUseExtenders($0) }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Always use extenders")
+                        .font(theme.bodyFont)
+                    Text("Connect only through extenders, never directly.")
+                        .font(theme.secondaryBodyFont)
+                        .foregroundColor(theme.textMutedColor)
+                }
+            }
+            .disabled(!store.hasDevice)
+
+            // while the switch is on and no extender answers, nothing
+            // connects: the line says why, in the color of a disconnected
+            // gossip network
+            if store.alwaysUseExtenders.noExtenderReachableShown(status.noExtenderReachable) {
+                Text("No extender reachable")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(ExtenderGossipDisplayState.disconnected.color)
+            }
 
         }
         .onAppear {

@@ -75,6 +75,12 @@ struct ExtenderStatusModel: Equatable {
     let reserveCount: Int
     let eventCountLastMinute: Int
     let gossipState: ExtenderGossipDisplayState
+    /// the always use extenders setting the device has in force
+    /// (sdk EXTENDER-ALWAYS.md)
+    let alwaysUseExtenders: Bool
+    /// the setting is on and the device's last full attempt reached no
+    /// extender; it clears at the first extender connection
+    let noExtenderReachable: Bool
 
     static let empty = ExtenderStatusModel(
         activeColorHexes: [],
@@ -89,13 +95,17 @@ struct ExtenderStatusModel: Equatable {
         activeCount: Int,
         reserveCount: Int,
         eventCountLastMinute: Int,
-        gossipState: ExtenderGossipDisplayState
+        gossipState: ExtenderGossipDisplayState,
+        alwaysUseExtenders: Bool = false,
+        noExtenderReachable: Bool = false
     ) {
         self.activeColorHexes = activeColorHexes
         self.activeCount = activeCount
         self.reserveCount = reserveCount
         self.eventCountLastMinute = eventCountLastMinute
         self.gossipState = gossipState
+        self.alwaysUseExtenders = alwaysUseExtenders
+        self.noExtenderReachable = noExtenderReachable
     }
 
     init(_ status: SdkExtenderStatus) {
@@ -116,7 +126,9 @@ struct ExtenderStatusModel: Equatable {
             activeCount: status.activeCount,
             reserveCount: status.reserveCount,
             eventCountLastMinute: status.eventCountLastMinute,
-            gossipState: ExtenderGossipDisplayState.of(gossipState: status.gossipState)
+            gossipState: ExtenderGossipDisplayState.of(gossipState: status.gossipState),
+            alwaysUseExtenders: status.alwaysUseExtenders,
+            noExtenderReachable: status.noExtenderReachable
         )
     }
 }
@@ -132,22 +144,41 @@ private class ExtenderStatusChangeListener: NSObject, SdkExtenderStatusChangeLis
 }
 
 /**
- * Publishes the device's extender status. The subscription is the panel's own,
- * held here rather than on the connect view model so the once-a-second status
- * publish invalidates the panel alone and not the drawer's charts.
+ * Publishes the device's extender status, and its always use extenders switch
+ * (sdk EXTENDER-ALWAYS.md). The subscription is the panel's own, held here
+ * rather than on the connect view model so the once-a-second status publish
+ * invalidates the panel alone and not the drawer's charts.
+ *
+ * The switch is seeded from the device when the panel attaches, then follows
+ * each status (AlwaysUseExtendersToggle). A tap goes to the device, which
+ * saves the setting and applies it, or queues it while the tunnel is down.
+ * The write is made off the main actor, as the hotspot proxy's is, on one
+ * serial queue so two quick taps reach the device in order.
  */
 @MainActor
 class ExtenderStatusStore: ObservableObject {
 
     @Published private(set) var status: ExtenderStatusModel = .empty
+    @Published private(set) var alwaysUseExtenders = AlwaysUseExtendersToggle()
 
     private var device: SdkDeviceRemote?
     private var statusSub: SdkSubProtocol?
+    private let writes = DispatchQueue(label: "network.ur.extender-status-writes", qos: .userInitiated)
+
+    /// Whether a device takes the switch's write: with none the switch is off
+    /// and disabled.
+    var hasDevice: Bool {
+        device != nil
+    }
 
     func setup(_ device: SdkDeviceRemote) {
         reset()
 
         self.device = device
+        // the switch's first value is the device's own answer, which holds a
+        // write queued for an extension that is not running yet; statuses
+        // follow (AlwaysUseExtendersToggle)
+        alwaysUseExtenders = alwaysUseExtenders.seeded(device.getAlwaysUseExtenders())
         // `AddExtenderStatusChangeListener` binds as `add(_:)`: the selector
         // names the listener type, which swift strips
         self.statusSub = device.add(
@@ -172,9 +203,27 @@ class ExtenderStatusStore: ObservableObject {
         statusSub = nil
         device = nil
         status = .empty
+        alwaysUseExtenders = AlwaysUseExtendersToggle()
+    }
+
+    /// A tap on the switch: shown at once, and told to the device.
+    func setAlwaysUseExtenders(_ on: Bool) {
+        guard let device else {
+            return
+        }
+        alwaysUseExtenders = alwaysUseExtenders.tapped(on)
+        writes.async {
+            device.setAlwaysUseExtenders(on)
+        }
     }
 
     private func apply(_ model: ExtenderStatusModel) {
+        // every status, even one the panel would not redraw for, can agree
+        // with what the switch holds
+        let toggle = alwaysUseExtenders.withStatus(model.alwaysUseExtenders)
+        if toggle != alwaysUseExtenders {
+            alwaysUseExtenders = toggle
+        }
         guard model != status else {
             return
         }

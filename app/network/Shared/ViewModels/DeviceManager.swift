@@ -1099,10 +1099,14 @@ class DeviceManager: ObservableObject {
      */
     func bringUpDevice(
         clientJwt: String,
+        activeTunnelInstanceId: SdkId? = nil,
         admitted: @escaping @MainActor () -> Bool,
         completion: @escaping @MainActor (DeviceBringUpEnd) -> Void
     ) {
-        guard let (bringUp, follow) = prepareBringUp(clientJwt: clientJwt) else {
+        guard let (bringUp, follow) = prepareBringUp(
+            clientJwt: clientJwt,
+            activeTunnelInstanceId: activeTunnelInstanceId
+        ) else {
             completion(.failed)
             return
         }
@@ -1127,7 +1131,10 @@ class DeviceManager: ObservableObject {
     /// of it, or nil when none can start, as initDevice refuses one: while
     /// logging out, and without a space or its local state, which marks the
     /// manager initialized without a device.
-    private func prepareBringUp(clientJwt: String) -> (DeviceBringUp, DeviceBringUpFollow)? {
+    private func prepareBringUp(
+        clientJwt: String,
+        activeTunnelInstanceId: SdkId? = nil
+    ) -> (DeviceBringUp, DeviceBringUpFollow)? {
         guard !isLoggingOut else {
             return nil
         }
@@ -1152,6 +1159,7 @@ class DeviceManager: ObservableObject {
             networkSpace: networkSpace,
             localState: localState,
             clientJwt: clientJwt,
+            activeTunnelInstanceId: activeTunnelInstanceId,
             allowsVPNProfileSystemAccess: startupMode.allowsVPNProfileSystemAccess,
             queues: follow.queues,
             retirement: follow.retirement,
@@ -1234,7 +1242,7 @@ class DeviceManager: ObservableObject {
             extenderPortMapping: built.extenderProvide.extenderPortMapping
         )
 
-        updateParsedJwt()
+        applyParsedJwt(built.parsedJwt, storedByJwt: built.storedByJwt)
         self.providePaused = built.providePaused
         self.provideEnabled = built.provideEnabled
         self.currentProvideMode = built.provideMode
@@ -1481,20 +1489,24 @@ class DeviceManager: ObservableObject {
             publishPlan(fallback: .loading)
             return
         }
+        applyParsedJwt(try? localState.parseByJwt(), storedByJwt: localState.getByJwt())
+    }
 
-        do {
-            parsedJwt = try localState.parseByJwt()
-            // the claim counts only until a balance loads: the stored jwt a
-            // refresh leaves as it was never moves Pro back (isPro)
-            proTracker?.setJwt(localState.getByJwt())
-            // a claim of free is not known yet: it stays free after a
-            // purchase until the stored jwt renews
-            publishPlan(fallback: parsedJwt?.pro == true ? .pro : .loading)
-        } catch {
-            parsedJwt = nil
+    /// Shows the stored jwt, `parsedJwt` nil when it does not parse. The
+    /// bring-up reads both off the main actor (DeviceBringUp.run).
+    private func applyParsedJwt(_ parsedJwt: SdkByJwt?, storedByJwt: String) {
+        self.parsedJwt = parsedJwt
+        guard let parsedJwt else {
             proTracker?.reset()
             publishPlan(fallback: .loading)
+            return
         }
+        // the claim counts only until a balance loads: the stored jwt a
+        // refresh leaves as it was never moves Pro back (isPro)
+        proTracker?.setJwt(storedByJwt)
+        // a claim of free is not known yet: it stays free after a
+        // purchase until the stored jwt renews
+        publishPlan(fallback: parsedJwt.pro ? .pro : .loading)
     }
     
     func setCanShowRatingDialog(_ value: Bool) {
@@ -1926,6 +1938,9 @@ private struct DeviceBringUp: @unchecked Sendable {
     let networkSpace: SdkNetworkSpace
     let localState: SdkLocalState
     let clientJwt: String
+    // the running tunnel's instance, kept in the local state before the
+    // device is built for it; nil when no tunnel runs
+    let activeTunnelInstanceId: SdkId?
     // the tunnel's shared state, its rpc session and the vpn manager: off for
     // the hardware ui acceptance startup (AppStartupMode)
     let allowsVPNProfileSystemAccess: Bool
@@ -1954,6 +1969,16 @@ private struct DeviceBringUp: @unchecked Sendable {
         let provideMode = provideControlMode == ProvideControlMode.Always ? SdkProvideModePublic : localState.getProvideMode()
         let canRefer = localState.getCanRefer()
         let vpnInterfaceWhileOffline = localState.getVpnInterfaceWhileOffline()
+
+        if let activeTunnelInstanceId {
+            guard Self.restoreActiveTunnelInstanceId(
+                activeTunnelInstanceId,
+                localState: localState,
+                retirement: retirement
+            ) else {
+                return .failed("[DeviceManager] stage=active-instance result=retired")
+            }
+        }
 
         var instanceId: SdkId?
         do {
@@ -2155,12 +2180,19 @@ private struct DeviceBringUp: @unchecked Sendable {
         // the vpn manager's reads, then its listeners (VPNDeviceFollow)
         let vpnStarted = vpnListeners.map { VPNDeviceFollow.start(device, listeners: $0) }
 
+        // the jwt the manager shows, read from the local state's files here
+        // rather than at the publish on the main actor
+        let parsedJwt = try? localState.parseByJwt()
+        let storedByJwt = localState.getByJwt()
+
         return .built(DeviceBringUpResult(
             device: device,
             routeLocal: routeLocal,
             blockerEnabled: blockerEnabled,
             tunnelClientJwt: tunnelClientJwt,
             instanceId: deviceInstanceId,
+            parsedJwt: parsedJwt,
+            storedByJwt: storedByJwt,
             provideControlMode: publishedProvideControlMode,
             provideNetworkMode: publishedProvideNetworkMode,
             performanceProfile: publishedPerformanceProfile,
@@ -2177,6 +2209,33 @@ private struct DeviceBringUp: @unchecked Sendable {
             vpnStarted: vpnStarted,
             queues: queues
         ))
+    }
+}
+
+extension DeviceBringUp {
+    /// Keeps the running tunnel's instance in `localState`, so the device is
+    /// built for it. The write syncs to disk: the bring-up makes it off the
+    /// main actor, and only the tests' seam (initDevice) on it. Returns false
+    /// when `retirement` ended the bring-up first, which then writes nothing.
+    @discardableResult
+    static func restoreActiveTunnelInstanceId(
+        _ instanceId: SdkId,
+        localState: SdkLocalState,
+        retirement: DeviceBringUpRetirement? = nil
+    ) -> Bool {
+        do {
+            if let retirement {
+                guard try retirement.unlessRetired({ try localState.setInstanceId(instanceId) }) else {
+                    return false
+                }
+            } else {
+                try localState.setInstanceId(instanceId)
+            }
+            print("[DeviceManager]restored instance_id from active tunnel")
+        } catch {
+            print("[DeviceManager]failed to persist active tunnel instance_id: \(error.localizedDescription)")
+        }
+        return true
     }
 }
 
@@ -2208,6 +2267,9 @@ private struct DeviceBringUpResult: @unchecked Sendable {
     // the device's own client and instance (DeviceBringUp.run)
     let tunnelClientJwt: String
     let instanceId: String?
+    // the stored jwt, parsed and as stored, read off the main actor
+    let parsedJwt: SdkByJwt?
+    let storedByJwt: String
     // read before the listeners were added (DeviceFollow)
     let provideControlMode: String
     let provideNetworkMode: String
@@ -2583,18 +2645,15 @@ extension DeviceManager {
                   self.networkSpace === networkSpace, !owner.completed else { return }
             owner.completed = true
 
+            // the running tunnel's instance, kept in the local state before
+            // the device is built: a write that syncs to disk, so made with
+            // the bring-up off the main actor (DeviceBringUp.run)
+            var activeTunnelInstanceId: SdkId?
             if let activeInstanceId {
                 var parseError: NSError?
                 let parsedInstanceId = SdkParseId(activeInstanceId, &parseError)
                 if let parsedInstanceId, parseError == nil {
-                    do {
-                        try self.asyncLocalState?.getLocalState()?.setInstanceId(
-                            parsedInstanceId
-                        )
-                        print("[DeviceManager]restored instance_id from active tunnel")
-                    } catch {
-                        print("[DeviceManager]failed to persist active tunnel instance_id: \(error.localizedDescription)")
-                    }
+                    activeTunnelInstanceId = parsedInstanceId
                 } else {
                     print("[DeviceManager]active tunnel has invalid instance_id: \(parseError?.localizedDescription ?? "unknown parse error")")
                 }
@@ -2605,6 +2664,7 @@ extension DeviceManager {
                 // while this startup still owns authentication in this space
                 self.bringUpDevice(
                     clientJwt: clientJwt,
+                    activeTunnelInstanceId: activeTunnelInstanceId,
                     admitted: { [weak self] in
                         guard let self else { return false }
                         return self.storedAuthenticationStartupOwner === owner
@@ -2615,6 +2675,12 @@ extension DeviceManager {
                     self?.finishStoredAuthenticationStartup(owner: owner, initialized: end == .published)
                 }
                 return
+            }
+            // the tests' seam builds its device on the main actor, and keeps
+            // the instance there too
+            if let activeTunnelInstanceId,
+               let localState = self.asyncLocalState?.getLocalState() {
+                DeviceBringUp.restoreActiveTunnelInstanceId(activeTunnelInstanceId, localState: localState)
             }
             let initialized = initializeDevice(clientJwt, deviceSpec)
             self.finishStoredAuthenticationStartup(owner: owner, initialized: initialized)

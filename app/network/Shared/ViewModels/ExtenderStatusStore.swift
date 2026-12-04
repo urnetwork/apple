@@ -152,8 +152,11 @@ private class ExtenderStatusChangeListener: NSObject, SdkExtenderStatusChangeLis
  * The switch is seeded from the device when the panel attaches, then follows
  * each status (AlwaysUseExtendersToggle). A tap goes to the device, which
  * saves the setting and applies it, or queues it while the tunnel is down.
- * The write is made off the main actor, as the hotspot proxy's is, on one
- * serial queue so two quick taps reach the device in order.
+ * It is always available (owner, 2026-12-04): with no device yet, as while a
+ * device is brought up, it reads and writes the account's saved setting
+ * (LocalState), which the next device starts with and the next remote queues
+ * for its device. A write is made off the main actor, as the hotspot proxy's
+ * is, on one serial queue so two quick taps arrive in order.
  */
 @MainActor
 class ExtenderStatusStore: ObservableObject {
@@ -162,13 +165,15 @@ class ExtenderStatusStore: ObservableObject {
     @Published private(set) var alwaysUseExtenders = AlwaysUseExtendersToggle()
 
     private var device: SdkDeviceRemote?
+    /// the account's settings, which the switch reads and writes with no device
+    private var localState: SdkLocalState?
     private var statusSub: SdkSubProtocol?
     private let writes = DispatchQueue(label: "network.ur.extender-status-writes", qos: .userInitiated)
 
-    /// Whether a device takes the switch's write: with none the switch is off
-    /// and disabled.
-    var hasDevice: Bool {
-        device != nil
+    /// Whether the switch can be set: through the device, or with none
+    /// through the account's saved setting. Neither only while signed out.
+    var canSetAlwaysUseExtenders: Bool {
+        device != nil || localState != nil
     }
 
     func setup(_ device: SdkDeviceRemote) {
@@ -198,22 +203,41 @@ class ExtenderStatusStore: ObservableObject {
         }
     }
 
+    /// No device yet: the switch shows the account's saved setting and writes
+    /// it, and there is no status to follow.
+    func setupWithoutDevice(_ localState: SdkLocalState?) {
+        reset()
+
+        self.localState = localState
+        alwaysUseExtenders = alwaysUseExtenders.seeded(localState?.getAlwaysUseExtenders() ?? false)
+    }
+
     func reset() {
         statusSub?.close()
         statusSub = nil
         device = nil
+        localState = nil
         status = .empty
         alwaysUseExtenders = AlwaysUseExtendersToggle()
     }
 
-    /// A tap on the switch: shown at once, and told to the device.
+    /// A tap on the switch: shown at once, and told to the device, or with no
+    /// device saved with the account for the next one.
     func setAlwaysUseExtenders(_ on: Bool) {
-        guard let device else {
-            return
-        }
-        alwaysUseExtenders = alwaysUseExtenders.tapped(on)
-        writes.async {
-            device.setAlwaysUseExtenders(on)
+        if let device {
+            alwaysUseExtenders = alwaysUseExtenders.tapped(on)
+            writes.async {
+                device.setAlwaysUseExtenders(on)
+            }
+        } else if let localState {
+            alwaysUseExtenders = alwaysUseExtenders.tapped(on)
+            writes.async {
+                do {
+                    try localState.setAlwaysUseExtenders(on)
+                } catch {
+                    print("error setting always use extenders: \(error)")
+                }
+            }
         }
     }
 

@@ -113,7 +113,7 @@ struct ExtenderPanel: View {
                         .foregroundColor(theme.textMutedColor)
                 }
             }
-            .disabled(!store.hasDevice)
+            .disabled(!store.canSetAlwaysUseExtenders)
 
             // while the switch is on and no extender answers, nothing
             // connects: the line says why, in the color of a disconnected
@@ -143,7 +143,10 @@ struct ExtenderPanel: View {
         if let device = deviceManager.device {
             store.setup(device)
         } else {
-            store.reset()
+            // the switch is always available: with no device yet it reads and
+            // writes the account's saved setting, which the next device starts
+            // with
+            store.setupWithoutDevice(deviceManager.asyncLocalState?.getLocalState())
         }
     }
 }

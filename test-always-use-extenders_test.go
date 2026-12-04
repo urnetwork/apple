@@ -15,7 +15,9 @@ import (
 // The connect drawer's always use extenders switch (sdk EXTENDER-ALWAYS.md,
 // owner 2026-12-04), shared by iOS and macOS: its rules compiled on their own
 // with swiftc, and the store and the panel read from their sources, since they
-// need the SDK and SwiftUI. No Xcode runs here.
+// need the SDK and SwiftUI. It is always available: with no device it reads
+// and writes the account's saved setting (LocalState), which the next remote
+// queues for its device. No Xcode runs here.
 // Run: GOWORK=off go test -count=1 test-always-use-extenders_test.go
 
 func alwaysUseExtendersRoot(t *testing.T) string {
@@ -117,8 +119,10 @@ print("always use extenders: \(checks) checks passed")
 `
 
 // The store seeds the switch from the device, follows every status before
-// it drops an unchanged one, and tells the device a tap; the model reads both
-// status fields; the panel shows the three strings by their catalog keys.
+// it drops an unchanged one, and tells the device a tap; with no device it
+// seeds and writes the account's saved setting; the model reads both status
+// fields; the panel shows the three strings by their catalog keys and never
+// disables the switch while signed in.
 func TestAlwaysUseExtendersWiring(t *testing.T) {
 	store := alwaysUseExtendersRead(t, "app/network/Shared/ViewModels/ExtenderStatusStore.swift")
 	setup := alwaysUseExtendersBetween(t, "ExtenderStatusStore.setup", store,
@@ -137,12 +141,35 @@ func TestAlwaysUseExtendersWiring(t *testing.T) {
 	}
 	write := alwaysUseExtendersBetween(t, "ExtenderStatusStore.setAlwaysUseExtenders", store,
 		"func setAlwaysUseExtenders(_ on: Bool)", "\n    }\n")
-	// shown at once, and written off the main actor in tap order
-	tap := strings.Index(write, "alwaysUseExtenders.tapped(on)")
-	queued := strings.Index(write, "writes.async {")
-	told := strings.Index(write, "device.setAlwaysUseExtenders(on)")
+	// shown at once, and written off the main actor in tap order: to the
+	// device, else to the account's saved setting
+	withDevice := alwaysUseExtendersBetween(t, "the device's write", write, "if let device {", "} else if let localState {")
+	tap := strings.Index(withDevice, "alwaysUseExtenders.tapped(on)")
+	queued := strings.Index(withDevice, "writes.async {")
+	told := strings.Index(withDevice, "device.setAlwaysUseExtenders(on)")
 	if tap < 0 || queued < 0 || told < 0 || !(tap < queued && queued < told) {
-		t.Fatalf("setAlwaysUseExtenders must show the tap, then write it on the serial queue:\n%s", write)
+		t.Fatalf("setAlwaysUseExtenders must show the tap, then write it to the device on the serial queue:\n%s", write)
+	}
+	elseIf := strings.Index(write, "} else if let localState {")
+	if elseIf < 0 {
+		t.Fatalf("setAlwaysUseExtenders no longer writes the saved setting with no device:\n%s", write)
+	}
+	withoutDevice := write[elseIf:]
+	tap = strings.Index(withoutDevice, "alwaysUseExtenders.tapped(on)")
+	queued = strings.Index(withoutDevice, "writes.async {")
+	told = strings.Index(withoutDevice, "try localState.setAlwaysUseExtenders(on)")
+	if tap < 0 || queued < 0 || told < 0 || !(tap < queued && queued < told) {
+		t.Fatalf("with no device setAlwaysUseExtenders must save it with the account on the serial queue:\n%s", write)
+	}
+	noDevice := alwaysUseExtendersBetween(t, "ExtenderStatusStore.setupWithoutDevice", store,
+		"func setupWithoutDevice(_ localState: SdkLocalState?)", "\n    }\n")
+	for _, want := range []string{
+		"self.localState = localState",
+		"alwaysUseExtenders.seeded(localState?.getAlwaysUseExtenders() ?? false)",
+	} {
+		if !strings.Contains(noDevice, want) {
+			t.Fatalf("setupWithoutDevice no longer has %q:\n%s", want, noDevice)
+		}
 	}
 	reset := alwaysUseExtendersBetween(t, "ExtenderStatusStore.reset", store, "func reset()", "\n    }\n")
 	if !strings.Contains(reset, "alwaysUseExtenders = AlwaysUseExtendersToggle()") {
@@ -164,10 +191,26 @@ func TestAlwaysUseExtendersWiring(t *testing.T) {
 		`Text("No extender reachable")`,
 		"set: { store.setAlwaysUseExtenders($0) }",
 		"store.alwaysUseExtenders.noExtenderReachableShown(status.noExtenderReachable)",
-		".disabled(!store.hasDevice)",
+		".disabled(!store.canSetAlwaysUseExtenders)",
 	} {
 		if !strings.Contains(panel, want) {
 			t.Fatalf("ExtenderPanel.swift no longer has %q", want)
+		}
+	}
+	// with no device the panel hands the store the account's local state,
+	// the one the next remote reads its saved settings from: the device
+	// manager's network space builds that remote
+	attach := alwaysUseExtendersBetween(t, "ExtenderPanel.attach", panel, "private func attach()", "\n    }\n")
+	if !strings.Contains(attach, "store.setupWithoutDevice(deviceManager.asyncLocalState?.getLocalState())") {
+		t.Fatalf("attach must set the store up without a device from the account's local state:\n%s", attach)
+	}
+	manager := alwaysUseExtendersRead(t, "app/network/Shared/ViewModels/DeviceManager.swift")
+	for _, want := range []string{
+		"return networkSpace?.getAsyncLocalState()",
+		"let newDevice = SdkNewDeviceRemoteWithDefaults(\n            networkSpace,",
+	} {
+		if !strings.Contains(manager, want) {
+			t.Fatalf("DeviceManager.swift no longer has %q", want)
 		}
 	}
 

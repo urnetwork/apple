@@ -876,7 +876,11 @@ class VPNManager: ObservableObject {
 
         // Do not read cached SDK tunnel/window values until the RPC transport
         // itself is live. DeviceRemote intentionally retains last-known values
-        // across disconnects for UI continuity.
+        // across disconnects for UI continuity. While it is live the getters
+        // answer at once from the device's last reports, which the remote
+        // follows for the tunnel, the connect location, the contract and
+        // window status and the client limit hold (sdk
+        // device_remote_getter_read.go): no read here waits on the extension.
         let rpcConnected = device.getConnected()
         guard rpcConnected else {
             return TunnelHealthSnapshot(
@@ -904,10 +908,11 @@ class VPNManager: ObservableObject {
                 providerCount: Int(windowStatus.providerStateAdded)
             )
         }
-        // the hold is the extension's, read live through the rpc. Checked
+        // the hold is the extension's last report over the live rpc. Checked
         // again after the read, as the balance read is: with the rpc gone,
         // DeviceRemote answers its last readout, which can be a hold already
-        // over, and only a live read may keep the audit off the tunnel
+        // over, and only one from a live link may keep the audit off the
+        // tunnel
         let clientLimitHeld = requiresProvider
             && device.getClientLimitStatus()?.status == SdkClientLimitStatusExceeded
             && device.getConnected()

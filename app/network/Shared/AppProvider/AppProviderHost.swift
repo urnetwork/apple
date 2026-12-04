@@ -12,7 +12,8 @@
 //  pause the extension decides for itself from the network path and the power
 //  state. It registers the login item once the user provides, keeps the app
 //  awake to the system while it provides, and adopts the identity the tunnel
-//  presents once per tunnel session.
+//  presents once per tunnel session. The VPN status comes from its own
+//  profiles' connections only (TunnelStatusObserver).
 //
 //  Only the main app's DeviceManager owns one (NetworkApp); the intents and
 //  previews that build their own DeviceManager do not provide. Main actor only.
@@ -46,8 +47,7 @@ final class AppProviderHost {
     private var path: Network.NWPath?
     private let chargingMonitor = ProvideChargingMonitor()
     private var observers: [NSObjectProtocol] = []
-    // retained so their connections keep posting NEVPNStatusDidChange
-    private var observedManagers: [NETunnelProviderManager] = []
+    private let tunnelStatusObserver = TunnelStatusObserver()
     private var statusSub: SdkSubProtocol?
     private var status: String = SdkAppProviderStatusOff
     // holds off App Nap and automatic termination while the app provides; the
@@ -110,28 +110,19 @@ final class AppProviderHost {
                 self?.updateProvidePaused()
             }
         })
-        observers.append(NotificationCenter.default.addObserver(
-            forName: .NEVPNStatusDidChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] notification in
-            let session = notification.object as? NETunnelProviderSession
-            Task { @MainActor [weak self] in
-                self?.tunnelStatusChanged(session: session)
-            }
-        })
-        // a profile the app installs or removes changes what runs
-        observers.append(NotificationCenter.default.addObserver(
-            forName: .NEVPNConfigurationChange,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.refreshTunnelStatus()
-            }
-        })
         updateProvidePaused()
-        refreshTunnelStatus()
+        // every profile's status into the provider, and a tunnel that
+        // connected is asked for the identity it presents, once per connect:
+        // an install whose tunnel made its keys before the app kept any keeps
+        // them, and a drifted identity converges
+        tunnelStatusObserver.start(
+            onStatus: { [weak self] status in
+                self?.provider.setTunnelStatus(status)
+            },
+            onConnect: { [weak self] session in
+                self?.fetchTunnelIdentity(session: session, completion: nil)
+            }
+        )
     }
 
     /// The quit: the device closes and the lease is let go (bounded by the
@@ -143,7 +134,7 @@ final class AppProviderHost {
             NotificationCenter.default.removeObserver(observer)
         }
         observers = []
-        observedManagers = []
+        tunnelStatusObserver.stop()
         statusSub?.close()
         statusSub = nil
         endActivity()
@@ -208,52 +199,6 @@ final class AppProviderHost {
 
     // MARK: - The tunnel
 
-    private func tunnelStatusChanged(session: NETunnelProviderSession?) {
-        refreshTunnelStatus()
-        // a tunnel that connected is asked for the identity it presents, once
-        // per connect: an install whose tunnel made its keys before the app
-        // kept any keeps them, and a drifted identity converges
-        if let session, session.status == .connected {
-            fetchTunnelIdentity(session: session, completion: nil)
-        }
-    }
-
-    /// Reads every profile's status into the provider: the most running one
-    /// wins, and no profile at all is invalid.
-    func refreshTunnelStatus() {
-        VPNProfileSystem.loadAllFromPreferences { [weak self] managers, error in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                guard error == nil else {
-                    // unknown: the tunnel may be running
-                    self.provider.setTunnelStatus(SdkAppProviderTunnelStatusUnknown)
-                    return
-                }
-                let ownManagers = (managers ?? []).filter {
-                    ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier
-                        == TunnelProviderIdentity.bundleIdentifier
-                }
-                self.observedManagers = ownManagers
-                self.provider.setTunnelStatus(Self.tunnelStatus(ownManagers.map { $0.connection.status }))
-            }
-        }
-    }
-
-    /// The sdk's status for a set of profile statuses.
-    nonisolated static func tunnelStatus(_ statuses: [NEVPNStatus]) -> String {
-        let order: [(NEVPNStatus, String)] = [
-            (.connected, SdkAppProviderTunnelStatusConnected),
-            (.reasserting, SdkAppProviderTunnelStatusReasserting),
-            (.connecting, SdkAppProviderTunnelStatusConnecting),
-            (.disconnecting, SdkAppProviderTunnelStatusDisconnecting),
-            (.disconnected, SdkAppProviderTunnelStatusDisconnected),
-        ]
-        for (status, name) in order where statuses.contains(status) {
-            return name
-        }
-        return SdkAppProviderTunnelStatusInvalid
-    }
-
     /// Asks the running tunnel for the identity it presents and adopts it.
     /// `completion` runs once, on the main actor, when the answer is in or
     /// after identityBeforeStopTimeout.
@@ -296,8 +241,7 @@ final class AppProviderHost {
     /// the app runs next presents the keys the tunnel made. Once per install
     /// in practice (an update from a build that provided only in the tunnel).
     func beforeTunnelStop(completion: @escaping () -> Void) {
-        let running = observedManagers
-            .compactMap { $0.connection as? NETunnelProviderSession }
+        let running = tunnelStatusObserver.sessions
             .first { $0.status == .connected || $0.status == .reasserting }
         guard clientIdentityJson.isEmpty, let running else {
             completion()

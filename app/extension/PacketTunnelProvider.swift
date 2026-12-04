@@ -1515,6 +1515,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             var handlePathUpdate: ((Network.NWPath) -> Void)!
             handlePathUpdate = { (path: Network.NWPath) in
                 guard self.providerSessions.isCurrent(providerTicket) else { return }
+                // Tell the sdk whether the phone has any network (none in
+                // airplane mode or with no signal). It hides the slow internet
+                // notice while there is none, and retries a failed connect
+                // when the network comes back. The same value again does nothing.
+                device.setOffline(path.status == .unsatisfied)
                 updatePath(path)
                 lastPathConstrained = path.isConstrained
                 updatePerformanceDegraded()

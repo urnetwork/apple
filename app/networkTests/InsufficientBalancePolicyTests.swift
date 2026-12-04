@@ -57,7 +57,7 @@ struct InsufficientBalancePolicyTests {
 
     @Test func contractReactionNeverDisconnects() {
         var disconnects = 0
-        let reaction = InsufficientBalanceContractReaction(disconnect: { disconnects += 1 }, notice: { _ in })
+        let reaction = InsufficientBalanceContractReaction(disconnect: { disconnects += 1 }, notice: { _ in }, quietTime: FakeNoticeQuietTime())
         let statuses: [ConnectionStatus?] = Self.requestedStatuses + [.disconnected, nil]
         for status in statuses {
             for isSupporter in [false, true] {
@@ -78,11 +78,45 @@ struct InsufficientBalancePolicyTests {
 
     private static func noticeActions(_ steps: [(insufficient: Bool, supporter: Bool, polling: Bool)]) -> [InsufficientBalanceNoticeAction] {
         var actions: [InsufficientBalanceNoticeAction] = []
-        let reaction = InsufficientBalanceContractReaction(disconnect: {}, notice: { actions.append($0) })
+        let reaction = InsufficientBalanceContractReaction(disconnect: {}, notice: { actions.append($0) }, quietTime: FakeNoticeQuietTime())
         for step in steps {
             reaction.update(insufficientBalance: step.insufficient, isSupporter: step.supporter, isPolling: step.polling, dataLimit: false, traffic: .held, connectionStatus: .connected)
         }
         return actions
+    }
+
+    /// Near the end of the data, episodes come and go, and each new notice
+    /// alerted. Each new notice now asks the sdk's quiet time, and one it says
+    /// is back too soon goes out as an update: in place, without alerting.
+    @Test func aNoticeBackSoonAfterItWentAwayIsAnUpdate() {
+        var actions: [InsufficientBalanceNoticeAction] = []
+        let quietTime = FakeNoticeQuietTime(answers: [true, false])
+        let reaction = InsufficientBalanceContractReaction(
+            disconnect: {},
+            notice: { actions.append($0) },
+            quietTime: quietTime
+        )
+        for insufficient in [true, false, true] {
+            reaction.update(insufficientBalance: insufficient, isSupporter: false, isPolling: false, dataLimit: false, traffic: .held, connectionStatus: .connected)
+        }
+        #expect(actions == [Self.heldPost, .remove, .update(dataLimit: false, traffic: .held)])
+        #expect(quietTime.events == ["post", "remove", "post"])
+    }
+
+    /// A correction in place never asks the quiet time.
+    @Test func aCorrectionNeverAsksTheQuietTime() {
+        var actions: [InsufficientBalanceNoticeAction] = []
+        let quietTime = FakeNoticeQuietTime()
+        let reaction = InsufficientBalanceContractReaction(
+            disconnect: {},
+            notice: { actions.append($0) },
+            quietTime: quietTime
+        )
+        for traffic in [RefusedTraffic.held, .notProtected] {
+            reaction.update(insufficientBalance: true, isSupporter: false, isPolling: false, dataLimit: false, traffic: traffic, connectionStatus: .connected)
+        }
+        #expect(actions == [Self.heldPost, .update(dataLimit: false, traffic: .notProtected)])
+        #expect(quietTime.events == ["post"])
     }
 
     @Test func noticePostsOnceWhenTheGateIsEntered() {
@@ -154,7 +188,7 @@ struct InsufficientBalancePolicyTests {
         _ steps: [(insufficient: Bool, supporter: Bool, polling: Bool, dataLimit: Bool, traffic: RefusedTraffic)]
     ) -> [InsufficientBalanceNoticeAction] {
         var actions: [InsufficientBalanceNoticeAction] = []
-        let reaction = InsufficientBalanceContractReaction(disconnect: {}, notice: { actions.append($0) })
+        let reaction = InsufficientBalanceContractReaction(disconnect: {}, notice: { actions.append($0) }, quietTime: FakeNoticeQuietTime())
         for step in steps {
             reaction.update(
                 insufficientBalance: step.insufficient,
@@ -240,7 +274,8 @@ struct InsufficientBalancePolicyTests {
         var actions: [InsufficientBalanceNoticeAction] = []
         let reaction = InsufficientBalanceContractReaction(
             disconnect: { disconnects += 1 },
-            notice: { actions.append($0) }
+            notice: { actions.append($0) },
+            quietTime: FakeNoticeQuietTime()
         )
         let steps: [(Bool, Bool, RefusedTraffic)] = [
             (true, true, .held),
@@ -271,7 +306,7 @@ struct InsufficientBalancePolicyTests {
     @Test func aPurchaseDoesNotAnnounceADataLimit() {
         var gate = DataLimitGate()
         var actions: [InsufficientBalanceNoticeAction] = []
-        let reaction = InsufficientBalanceContractReaction(disconnect: {}, notice: { actions.append($0) })
+        let reaction = InsufficientBalanceContractReaction(disconnect: {}, notice: { actions.append($0) }, quietTime: FakeNoticeQuietTime())
         for plan in [Plan.none, .supporter] {
             reaction.update(
                 insufficientBalance: true,
@@ -402,5 +437,25 @@ struct InsufficientBalancePolicyTests {
         #expect(posts.count == 1)
         posts.record()
         #expect(posts.count == 2)
+    }
+}
+
+/// The sdk's quiet time, giving the answers it is handed in turn and then
+/// that the notice alerts.
+final class FakeNoticeQuietTime: NoticeQuietTime {
+    private(set) var events: [String] = []
+    private var answers: [Bool]
+
+    init(answers: [Bool] = []) {
+        self.answers = answers
+    }
+
+    func post() -> Bool {
+        events.append("post")
+        return answers.isEmpty ? true : answers.removeFirst()
+    }
+
+    func remove() {
+        events.append("remove")
     }
 }

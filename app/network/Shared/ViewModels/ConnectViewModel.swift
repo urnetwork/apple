@@ -404,7 +404,8 @@ class ConnectViewModel: ObservableObject {
     }
     private lazy var insufficientBalanceReaction = InsufficientBalanceContractReaction(
         disconnect: { [weak self] in self?.disconnect() },
-        notice: { action in InsufficientBalanceNotice.apply(action) }
+        notice: { action in InsufficientBalanceNotice.apply(action) },
+        quietTime: SdkNoticeQuietTime()
     )
 
     // the device's last client limit status, as read or reported over its link

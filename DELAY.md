@@ -111,7 +111,7 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
 | Deeper (0 → q, or to a higher level) | New squares fade in one at a time from the outside inward: 420 ms each, ease-out, started 110 ms apart, so several overlap mid-fade. A square starts 6% larger, scaled about the vanishing point, and settles to its size as it fades in, so it seems to recede into the tunnel. 0 → 1 builds the full tunnel in 970 ms. |
 | Shallower (to a lower level, or to 0) | Squares fade out from the inside outward: 320 ms each, started 90 ms apart, easing back toward 1.06×. 1 → 0 clears in 770 ms. |
 | Pill, island and card | Appear together with the first square. On a fade to 0 they wait until the last square starts fading ((n − 1) × 90 ms, 450 ms from the full tunnel), then fade. |
-| Apple pill, back to normal | As the squares fade out, a green check (16 pt, square) and "Internet back to normal" fade in at once. That holds 3 s, then the pill fades. A new slow level during the hold ends it and the slow content returns. The reading going away (a reset, the device remote unlinked) or the can't-reach banner is not a recovery: the pill leaves as in the row above. |
+| Apple pill, back to normal | As the squares fade out, a green check (16 pt, square) and "Internet back to normal" fade in at once. That holds 3 s, then the pill fades. A new slow level during the hold ends it and the slow content returns. The reading going away (a reset, the device remote unlinked), the device having no network, or the can't-reach banner is not a recovery: the pill leaves as in the row above. |
 | Numbers only | `.contentTransition(.numericText())`. The tunnel does not animate when only the numbers change. The Apple pill's width eases. |
 
 - **Implementation.** Keep all six squares in the view tree and animate their
@@ -150,7 +150,13 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
   - Time the device sleeps is normal time, not slow time (iPhone 2026-12-03,
     Android, Windows and Linux 2026-12-04). Nothing is measured while it
     sleeps, so the level is 0 then (connect/DELAY.md D4).
-  - Once shown, they stay at least 60 s and end with the 3 s recovered state.
+  - With no network at all (airplane mode, no signal), nothing shows: there
+    is no connection to call slow. Every surface hides at once, with no
+    "Internet back to normal", and slow time from before does not count once
+    the network is back (all apps, 2026-12-04). The sdk reports it as
+    `TransportDelay.NoNetwork`.
+  - Once shown, they stay at least 60 s and end with the 3 s recovered state,
+    unless the network goes away (above).
   - The reason: worst-of-10 already stretches one bad second to about 10 s,
     and without a dwell that would post a notification. The calibration
     research found that every comparable system pairs a fast estimate with a
@@ -373,7 +379,8 @@ log): the extension can do none of these, the table's third row.**
   - posted at the policy's start, as "Slow internet" or "Using a slower
     fallback connection", with "URnetwork is still connected";
   - replaced by "Internet back to normal" at the recovered state;
-  - removed at the end, and at once when the tunnel stops.
+  - removed at the end, and at once when the tunnel stops or the phone has no
+    network.
 
   A change of level or numbers posts nothing. The notification plays no
   sound, and it needs notification permission, which the toggle asks for
@@ -580,8 +587,8 @@ extension constructs DeviceLocal. They are not user settings.
   - **Drawing.** `SlowInternetPill` draws in the system font. When narrow, it
     drops the better direction, then the numbers. It holds "Internet back to
     normal" for 3 s.
-  - **No recovery.** A disconnect or the referral toast is not a recovery. A
-    screen stop forgets the pill, so a return starts fresh.
+  - **No recovery.** A disconnect, the referral toast or no network is not a
+    recovery. A screen stop forgets the pill, so a return starts fresh.
   - **No tap.** The details sheet is deleted.
   - **Refresh.** While the slow content shows on the visible screen,
     `ConnectViewModel` re-reads the numbers at once and then every 10 s. The

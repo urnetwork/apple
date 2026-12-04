@@ -83,11 +83,16 @@ struct MainView: View {
                 planLoaded: subscriptionPlanLoaded,
                 planReadFailed: subscriptionPlanFailed,
                 // the warning is remembered in the signed-in space's local
-                // state, so it shows once per threshold per balance period
+                // state, so it shows once per threshold per balance period,
+                // and is over as soon as new data arrives. The second rule is
+                // asked after the first: a warning this balance returned is
+                // not over
                 lowDataWarning: { result in
-                    SdkLowDataWarningForBalance(
-                        device.getNetworkSpace()?.getAsyncLocalState()?.getLocalState(),
-                        result
+                    let localState = device.getNetworkSpace()?.getAsyncLocalState()?.getLocalState()
+                    let warning = SdkLowDataWarningForBalance(localState, result)
+                    return LowDataWarningReading(
+                        warning: warning,
+                        ended: SdkLowDataWarningEndedForBalance(localState, result)
                     )
                 },
                 purchaseConfirmation: SdkPurchaseConfirmation(api: api),

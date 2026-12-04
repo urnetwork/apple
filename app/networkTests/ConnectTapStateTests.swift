@@ -1864,7 +1864,13 @@ struct ConnectTapStateTests {
         commands.release()
         await Self.deviceWorkSettled(model)
         #expect(device.mainThreadCalls == [])
+        #if os(macOS)
+        // hidden, the Mac keeps the view model's own link listener, for the
+        // out-of-data and too-many-devices notices (addBackgroundNoticeListeners)
+        #expect(device.storeListeners.count == 1)
+        #else
         #expect(device.storeListeners.count == 0)
+        #endif
         #expect(device.controllers.map { $0.calls.closeCount } == [1, 1, 1, 1])
     }
 

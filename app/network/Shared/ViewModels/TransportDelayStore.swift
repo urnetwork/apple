@@ -21,9 +21,9 @@ struct TransportDelayState: Equatable {
     var available = false
 
     /// The level that shows, 0 to 4: the worse direction's, 0 while
-    /// unavailable.
+    /// unavailable or while the phone has no network.
     var level: Int {
-        available ? reading.level : 0
+        available && !reading.noNetwork ? reading.level : 0
     }
 
     var upDelayMillis: Int64 { reading.upDelayMillis }
@@ -372,7 +372,8 @@ extension TransportDelayReading {
             downBitsPerSecond: delay.downBitsPerSecond,
             upDelayMillis: delay.upQueueDelayMillis,
             downDelayMillis: delay.downQueueDelayMillis,
-            fallback: delay.fallback
+            fallback: delay.fallback,
+            noNetwork: delay.noNetwork
         )
     }
 }

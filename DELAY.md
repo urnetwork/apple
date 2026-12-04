@@ -147,9 +147,9 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
     short to notify about.
   - They appear only after the level has been non-zero for at least 30 s of
     the last 60 s.
-  - On iPhone, time the phone sleeps is normal time, not slow time
-    (2026-12-03). Nothing is measured while it sleeps, so the level is 0 then
-    (connect/DELAY.md D4).
+  - Time the device sleeps is normal time, not slow time (iPhone 2026-12-03,
+    Android, Windows and Linux 2026-12-04). Nothing is measured while it
+    sleeps, so the level is 0 then (connect/DELAY.md D4).
   - Once shown, they stay at least 60 s and end with the 3 s recovered state.
   - The reason: worst-of-10 already stretches one bad second to about 10 s,
     and without a dwell that would post a notification. The calibration
@@ -518,8 +518,7 @@ pill" proposal (a local HTML mock rendered to PNG). It applies to the iOS
 - **Values.** The in-app pill's rules (`SlowInternetPillContent`): each
   direction's delay, else its limited rate, else hidden. A tight row drops the
   better direction, then the numbers.
-  - On iPhone the label says what the notice says (§5.5). On Android it
-    follows the last reading.
+  - The label says what the notice says (§5.5).
   - The numbers are as of the widget's last update; the footer's "Updated"
     already says how old.
   - Android's compact (2×1) size has no room for words, so it shows the tunnel
@@ -672,8 +671,8 @@ user.
   3 s.
 - **Notification.** One tray balloon per slow episode, after the dwell (§3),
   with "Notify me when my internet is slow" in Settings > General, on by
-  default. The unpackaged build has no toast activation (only an AUMID), so
-  there are no toasts.
+  default. The episode and the words are iPhone's (§5.5). The unpackaged build
+  has no toast activation (only an AUMID), so there are no toasts.
 - **Connect page.** The pill goes in the top-right pane header for the current
   breakpoint: the unused `PaneAMeta` slot in one-pane mode, the rightmost
   visible pane header otherwise.
@@ -718,7 +717,8 @@ DeviceLocal with defaults, and cannot notify.
   ("Connected · Slow internet", then "Internet back to normal" for 3 s).
 - **Notification.** A `Gio::Notification` with a fixed id, sent through
   `Gio::Application::get_default()`.
-  - Posted after the dwell and replaced on change.
+  - Posted after the dwell and replaced on change. Only an episode's first
+    post alerts; the episode and the words are iPhone's (§5.5).
   - Shows the 3 s recovered state, then is withdrawn.
   - The toggle is "Notify me when my internet is slow".
   - The episode logic follows `balance_notice::Tracker`: pure and tested.
@@ -822,7 +822,8 @@ Accepted 2026-10-28:
 Accepted 2026-12-03:
 
 11. **The iPhone notice:** one banner per slow episode. It says slow or
-    fallback by the whole window, not by the last reading (§5.5).
+    fallback by the whole window, not by the last reading (§5.5). The other apps
+    follow it (2026-12-04, §14).
 
 Still open:
 
@@ -909,9 +910,9 @@ tests below ran on a Mac.
     minutes of readings that change between slow and the fallback every 7 s
     gave 66 banners before, and give one.
   - The pure files and their tests ran on a Mac. Not yet seen on a phone.
-  - iPhone only. Android's notification is silent, Windows posts one balloon
-    per episode and Linux follows its own rule (§9). All three still say slow
-    or fallback by the last reading. The Mac has no notification.
+  - Android, Windows and Linux say slow or fallback the same way since
+    2026-12-04, and Windows and Linux have the same episode. Android's
+    notification is silent, and the Mac has none.
 - **Sleep is not slow time (2026-12-03, §3).** A level that was slow as the
   phone fell asleep counted as slow for the whole sleep. One slow reading
   after waking then showed a banner at once.
@@ -926,7 +927,7 @@ tests below ran on a Mac.
     sleep steps as the phone wakes, and the 30 s count from there.
   - Only the phone's own sleep is seen, not iOS stopping the extension alone
     while the phone is awake.
-  - Android's dwell still counts sleep as slow time.
+  - Android, Windows and Linux do the same since 2026-12-04.
   - The pure files and their tests ran on a Mac that stayed awake. Not yet
     seen on a phone.
 - **Spike S1 instrumentation.**
@@ -1011,7 +1012,23 @@ tests below ran on a Mac.
   their own hosts.
 - **Reads.** The value is read on a coalesced worker through the C ABI, off
   the UI thread and off SdkHost's lock. It publishes "unavailable" while the
-  remote is down.
+  remote is down. `RemoteFeed.h` (2026-12-04) forgets the value as the remote
+  goes, and a read loses to any push since.
+- **Episode, words and sleep (2026-12-04).** The tray's balloon came again each
+  time the slow state had left and came back, it and the tooltip said slow or
+  fallback by the last reading, and the dwell's clock counted the computer's
+  sleep.
+  - `Dwell` has iPhone's rules now: an episode is over once nothing shows and
+    the level has been normal for 60 s, and the words are of the whole window.
+    Through the minimum stay the words and the numbers are the slow reading's.
+  - No balloon for a level that is back to normal and only held.
+  - `SleepMeter` tells the sleep by `GetTickCount64`, which counts it, and
+    `QueryUnbiasedInterruptTime`, which does not.
+  - Windows can freeze an app in modern standby without counting it as sleep.
+    An observation 5 s or more after the one the dwell asked for therefore
+    counts the time since the last one as normal.
+  - The C++ specs and the Go tests pass on a Mac. The WinUI code was not
+    compiled, and no Windows computer was put to sleep.
 
 **Linux.**
 
@@ -1023,6 +1040,14 @@ tests below ran on a Mac.
   - Withdrawn at once when unavailable or switched off, with no recovered
     state.
   - A new episode needs a fresh 30 s.
+  - **Episode, words and sleep (2026-12-04).** GNOME shows a banner again for
+    each notification sent under an id it already shows, so every change of the
+    words and every refresh of the numbers was a new banner. Only an episode's
+    first post has normal priority now; the others are low, which shows none.
+    The episode and the words are iPhone's. `SuspendClock.hpp` tells the sleep
+    by `CLOCK_BOOTTIME`, which counts it, and `CLOCK_MONOTONIC`, which does not.
+    The GLib timer stands still in a sleep, so the 5 s service poll observes the
+    dwell too.
 - **Setting.** Connections > "Notify me when my internet is slow", pref key
   `slow_internet_notify`.
 - **Tray art.** `assets/urnetwork-tray-slow-1..4.png`, 32 × 32, white on

@@ -16,6 +16,7 @@ enum TunnelRouteFixtures {
         "10.0.0.0/8",
         "172.16.0.0/12",
         "192.168.0.0/16",
+        "100.64.0.0/10",
         "169.254.0.0/16",
         "224.0.0.0/4",
         "255.255.255.255/32",
@@ -48,6 +49,7 @@ struct TunnelIpv6RoutesTests {
             TunnelIpv4Route(address: "10.0.0.0", prefixLength: 8),
             TunnelIpv4Route(address: "172.16.0.0", prefixLength: 12),
             TunnelIpv4Route(address: "192.168.0.0", prefixLength: 16),
+            TunnelIpv4Route(address: "100.64.0.0", prefixLength: 10),
             TunnelIpv4Route(address: "169.254.0.0", prefixLength: 16),
             TunnelIpv4Route(address: "224.0.0.0", prefixLength: 4),
             TunnelIpv4Route(address: "255.255.255.255", prefixLength: 32),
@@ -98,6 +100,8 @@ struct TunnelIpv6RoutesTests {
             "10.1.2.3",                     // a private network
             "172.31.255.254",
             "192.168.1.1",                  // a home router
+            "100.64.0.1",                   // the shared address space: a carrier's nat
+            "100.127.255.254",
             "169.254.1.1",                  // a self-assigned link
             "224.0.0.251",                  // mdns
             "239.255.255.250",              // ssdp
@@ -118,15 +122,15 @@ struct TunnelIpv6RoutesTests {
     @Test func routableAddressesGoThroughTheTunnel() {
         for address in [
             "65.49.70.65",                  // the tunnel's own resolver address
-            "1.1.1.1",
-            "100.64.0.1",                   // shared address space: captured
+            "203.0.113.1",                  // a public destination (documentation address)
+            "100.63.255.255",               // just below 100.64.0.0/10
+            "100.128.0.0",                  // just above 100.64.0.0/10
             "169.255.0.1",                  // just above 169.254.0.0/16
             "172.32.0.1",                   // just above 172.16.0.0/12
             "223.255.255.255",              // just below multicast
             "255.255.255.254",              // just below the broadcast address
-            "2606:4700:4700::1111",         // a public resolver
-            "2001:4860:4860::8888",
-            "2a00:1450:4001:80b::200e",     // a web host
+            "2001:db8::1",                  // public destinations (documentation addresses)
+            "2001:db8:ffff::200e",
             "2001:db8::65:49:70:65",        // the tunnel's own IPv6 resolver address
             "fec0::1",                      // deprecated site-local, just above fe80::/10
             "::",                           // unspecified
@@ -154,8 +158,8 @@ struct TunnelIpv6RoutesTests {
 
     @Test func neRoutesMirrorTheExclusions() {
         let routesIpv4 = tunnelIpv4Routes(TunnelRouteFixtures.sdkExcludedRoutesIpv4).map { $0.neRoute }
-        #expect(routesIpv4.map { $0.destinationAddress } == ["10.0.0.0", "172.16.0.0", "192.168.0.0", "169.254.0.0", "224.0.0.0", "255.255.255.255"])
-        #expect(routesIpv4.map { $0.destinationSubnetMask } == ["255.0.0.0", "255.240.0.0", "255.255.0.0", "255.255.0.0", "240.0.0.0", "255.255.255.255"])
+        #expect(routesIpv4.map { $0.destinationAddress } == ["10.0.0.0", "172.16.0.0", "192.168.0.0", "100.64.0.0", "169.254.0.0", "224.0.0.0", "255.255.255.255"])
+        #expect(routesIpv4.map { $0.destinationSubnetMask } == ["255.0.0.0", "255.240.0.0", "255.255.0.0", "255.192.0.0", "255.255.0.0", "240.0.0.0", "255.255.255.255"])
         let routesIpv6 = tunnelIpv6Routes(TunnelRouteFixtures.sdkExcludedRoutesIpv6).map { $0.neRoute }
         #expect(routesIpv6.map { $0.destinationAddress } == ["fe80::", "fc00::", "ff00::"])
         #expect(routesIpv6.map { $0.destinationNetworkPrefixLength.intValue } == [10, 7, 8])

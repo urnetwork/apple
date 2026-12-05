@@ -23,12 +23,14 @@ struct KillSwitchExceptionCopyTests {
     }
 
     @Test func theTunnelCapturesTheIpv6DefaultRoute() throws {
-        let tunnel = try Self.source("extension/PacketTunnelProvider.swift")
+        // the provider's settings come from the builder
+        let tunnel = try Self.source("extension/TunnelNetworkSettingsBuilder.swift")
         #expect(tunnel.contains("ipv6Settings.includedRoutes = [NEIPv6Route.default()]"))
         #expect(tunnel.contains("networkSettings.ipv6Settings = ipv6Settings"))
-        // only local scopes are excluded; public IPv6 goes through the tunnel
-        #expect(!TunnelRouteFixtures.excluded("2606:4700:4700::1111"))
-        #expect(!TunnelRouteFixtures.excluded("2a00:1450:4001:80b::200e"))
+        // only local scopes are excluded; public IPv6 (documentation
+        // addresses here) goes through the tunnel
+        #expect(!TunnelRouteFixtures.excluded("2001:db8::1"))
+        #expect(!TunnelRouteFixtures.excluded("2001:db8:ffff::200e"))
     }
 
     @Test func theDisclosureDoesNotSayIpv6BypassesTheVpn() throws {

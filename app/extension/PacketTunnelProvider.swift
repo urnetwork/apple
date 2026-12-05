@@ -1943,9 +1943,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         startup.start()
     }
 
+    /// The settings plan for the device's current state. Every sdk and device
+    /// read happens here, in this order; tunnelNetworkSettings
+    /// (TunnelNetworkSettingsBuilder.swift) builds the settings from the
+    /// values, so the Go root test builds the same settings for every mode.
     private func makeTunnelNetworkSettingsPlan(device: SdkDeviceLocal) -> TunnelNetworkSettingsPlan {
-        let networkSettings = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
-
         // Whether the tunnel takes the device's own traffic, which the sdk
         // decides (DeviceLocal.TunnelCapturesTraffic). A tunnel up only to
         // provide (connect off, the kill switch off) takes none of it: it
@@ -1956,63 +1958,45 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         let connectIntended = recoverySession.snapshot()?.connectIntended ?? false
         let capture = device.tunnelCapturesTraffic(connectIntended)
 
-        // IPv4 Configuration
+        // The local destinations bypass the tunnel in every mode that
+        // captures: the sdk's one list for every platform (sdk
+        // tunnel_local_routes.go), read only when the plan captures.
         let tunnelLocalAddress = device.tunnelLocalAddress()
-        let ipv4Settings = NEIPv4Settings(addresses: [tunnelLocalAddress], subnetMasks: ["255.255.255.0"])
-        if capture {
-            ipv4Settings.includedRoutes = [NEIPv4Route.default()]
-            // The local and private destinations bypass the tunnel in every
-            // mode that captures: the sdk's one list for every platform (sdk
-            // tunnel_local_routes.go), the private networks, link-local,
-            // multicast and the limited broadcast address, so local devices,
-            // local discovery and self-assigned links use the network
-            // directly. DNS is unaffected: the tunnel's resolver stand-ins
-            // are public addresses, and matchDomains below sends every query
-            // to the tunnel resolver.
-            ipv4Settings.excludedRoutes = sdkExcludedRoutes(SdkGetTunnelExcludedRoutesIpv4(), family: "ipv4", parse: tunnelIpv4Routes).map { $0.neRoute }
-        }
-        networkSettings.ipv4Settings = ipv4Settings
-
-        // IPv6 Configuration: the tunnel is dual-stack (connect/IPV6.md C2).
-        // The device's ULA tunnel address on its /64, the ::/0 default route,
-        // and the sdk's IPv6 exclusions from the same list (link-local,
-        // unique local and multicast; see TunnelIpv6Routes.swift). Capturing
-        // ::/0 also closes the bypass a dual-stack network had while the
-        // tunnel advertised no IPv6 interface: applications preferred the
-        // native IPv6 path around it.
+        let excludedRoutesIpv4 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv4()) : []
         let tunnelLocalAddressIpv6 = device.tunnelLocalAddressIpv6()
-        let ipv6Settings = NEIPv6Settings(
-            addresses: [tunnelLocalAddressIpv6],
-            networkPrefixLengths: [NSNumber(value: SdkGetTunnelLocalPrefixLengthIpv6())]
-        )
-        if capture {
-            ipv6Settings.includedRoutes = [NEIPv6Route.default()]
-            ipv6Settings.excludedRoutes = sdkExcludedRoutes(SdkGetTunnelExcludedRoutesIpv6(), family: "ipv6", parse: tunnelIpv6Routes).map { $0.neRoute }
-        }
-        networkSettings.ipv6Settings = ipv6Settings
+        let tunnelLocalPrefixLengthIpv6 = SdkGetTunnelLocalPrefixLengthIpv6()
+        let excludedRoutesIpv6 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv6()) : []
 
         // DNS from the SDK device: the dns settings' unencrypted local servers
         // when set, otherwise the distinct plain-DNS UpgradeMux mask (see
-        // `tunnelDnsServers`), on both families. Always plain :53, never
-        // OS-level encrypted DNS (DoH/DoT): the UpgradeMux claims :53 and
-        // performs the unencrypted-DNS -> DoH upgrade itself, so enabling
-        // encrypted DNS at the OS level here (e.g.
-        // NEDNSOverHTTPSSettings/NEDNSOverTLSSettings) would bypass the mux
-        // and hide queries from it.
-        // A tunnel that takes no traffic claims no DNS either.
+        // `tunnelDnsServers`), on both families. A tunnel that takes no
+        // traffic claims no DNS either.
         let dnsServers = capture ? self.tunnelDnsServers(device: device) : []
-        if !dnsServers.isEmpty {
-            let dnsSettings = NEDNSSettings(servers: dnsServers)
-            dnsSettings.matchDomains = [""]
-            networkSettings.dnsSettings = dnsSettings
-        }
 
         // The interface MTU (connect.DefaultTunnelMtu): 1280, the IPv6 minimum
         // link MTU, which the OS requires before it assigns an IPv6 address.
         // Packets stay within the smaller packet-size contract, so one full
         // encrypted tunnel packet still fits H3's single-DATAGRAM lane.
         let tunnelMtu = SdkGetDefaultTunnelMtu()
-        networkSettings.mtu = NSNumber(value: tunnelMtu)
+
+        let build = tunnelNetworkSettings(
+            capture: capture,
+            ipv4Address: tunnelLocalAddress,
+            ipv6Address: tunnelLocalAddressIpv6,
+            ipv6PrefixLength: tunnelLocalPrefixLengthIpv6,
+            excludedRoutesIpv4: excludedRoutesIpv4,
+            excludedRoutesIpv6: excludedRoutesIpv6,
+            dnsServers: dnsServers,
+            mtu: tunnelMtu
+        )
+        // the sdk's list is constant and canonical, so a dropped entry means
+        // the parser and the sdk disagree
+        for (family, routeStrings, dropped) in [
+            ("ipv4", excludedRoutesIpv4, build.droppedRoutesIpv4),
+            ("ipv6", excludedRoutesIpv6, build.droppedRoutesIpv6),
+        ] where !dropped.isEmpty {
+            logger.error("[PacketTunnelProvider]installed \(routeStrings.count - dropped.count) of the sdk's \(routeStrings.count) \(family, privacy: .public) excluded routes: \(routeStrings.joined(separator: ","), privacy: .public)")
+        }
 
         let signature = tunnelNetworkSettingsSignature(
             ipv4Address: tunnelLocalAddress,
@@ -2022,7 +2006,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             capture: capture
         )
         return TunnelNetworkSettingsPlan(
-            settings: networkSettings,
+            settings: build.settings,
             signature: signature
         )
     }
@@ -2274,24 +2258,16 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     /// One family of the sdk's excluded routes (SdkGetTunnelExcludedRoutesIpv4
-    /// or SdkGetTunnelExcludedRoutesIpv6), parsed. The parser drops an entry
-    /// it cannot read; that is logged and the rest are installed.
-    private func sdkExcludedRoutes<Route>(
-        _ list: SdkStringList?,
-        family: String,
-        parse: ([String]) -> [Route]
-    ) -> [Route] {
+    /// or SdkGetTunnelExcludedRoutesIpv6) as "address/length" strings, in the
+    /// sdk's order; empty for no list.
+    private func sdkRouteStrings(_ list: SdkStringList?) -> [String] {
         var routeStrings: [String] = []
         if let list {
             for i in 0..<list.len() {
                 routeStrings.append(list.get(i))
             }
         }
-        let routes = parse(routeStrings)
-        if routes.count != routeStrings.count {
-            logger.error("[PacketTunnelProvider]installed \(routes.count) of the sdk's \(routeStrings.count) \(family, privacy: .public) excluded routes: \(routeStrings.joined(separator: ","), privacy: .public)")
-        }
-        return routes
+        return routeStrings
     }
 
     private func reconcileIntendedDestinationIfNeeded(

@@ -278,53 +278,23 @@ struct TransferChart: View {
             return
         }
 
-        // ease the newest bucket's value from the previous bucket's value so a
-        // changed rightmost value transitions smoothly rather than hopping
-        var entries = rawEntries
-        let lastIndex = entries.count - 1
-        if 1 <= entries.count {
-            let lastTime = entries[lastIndex].time
-            let prevSample = 2 <= entries.count ? entries[lastIndex - 1].sample : .zero
-            let progress = min(max((now - lastTime) / transitionDuration, 0), 1)
-            let eased = 1 - pow(1 - progress, 3)
-            entries[lastIndex] = Entry(
-                time: lastTime,
-                sample: lerpSample(prevSample, entries[lastIndex].sample, eased)
-            )
-        }
-        let first = entries[0]
-        let last = entries[lastIndex]
-
-        // pad the series so the baseline spans the full width: a flat run of
-        // zeros back to the window start on the left (the not-yet-filled
-        // region) and a hold of the latest value out to the right edge. the
-        // left zeros are laid at the sample cadence rather than as a single
-        // far-left point, so the points feeding the spline stay evenly spaced
-        // -- a lone real sample sitting after one giant gap back to the window
-        // start is what makes the curve loop on itself.
-        var padded = entries
-        let windowStart = now - window
-        if windowStart < first.time {
-            let step = 2 <= entries.count ? max(0.2, entries[1].time - first.time) : 1.0
-            // walk back from just before the first real sample to the window
-            // start, one bucket at a time, so the ramp-in from zero is uniform
-            var rampTimes: [TimeInterval] = []
-            var t = first.time - step
-            while windowStart < t {
-                rampTimes.append(t)
-                t -= step
-            }
-            // anchor the baseline exactly at the window start so it reaches the
-            // left edge
-            rampTimes.append(windowStart)
-            padded.insert(contentsOf: rampTimes.reversed().map { Entry(time: $0, sample: .zero) }, at: 0)
-        }
-        if last.time < now {
-            padded.append(Entry(time: now, sample: last.sample))
-        }
+        // the newest sample eased in and the window filled out to both edges,
+        // at a clock never behind the newest sample (transferChartPoints): the
+        // timeline pauses while nothing moves, and a window drawn back from a
+        // date behind the samples grew with the gap
+        let chart = transferChartPoints(
+            samples: rawEntries.map { (time: $0.time, sample: $0.sample) },
+            now: now,
+            window: window,
+            transitionDuration: transitionDuration,
+            zero: .zero,
+            lerp: lerpSample
+        )
+        let clock = chart.clock
+        let padded = chart.points
 
         func x(_ time: TimeInterval) -> CGFloat {
-            size.width * CGFloat(1 - (now - time) / window)
+            size.width * CGFloat(1 - (clock - time) / window)
         }
         func offset(_ value: Int64, _ scale: Double) -> CGFloat {
             plotHalf * CGFloat(min(1, Double(value) / max(scale, 1)))
@@ -358,10 +328,10 @@ struct TransferChart: View {
         // sliding peak byte-rate labels, above the peak on top and below on bottom.
         // each carries its direction triangle so egress vs ingress reads at a glance
         if let (value, time) = peakEgress {
-            drawPeakLabel(&context, size: size, value: value, time: time, now: now, y: statsBand + peakBand / 2, pointsUp: true)
+            drawPeakLabel(&context, size: size, value: value, time: time, now: clock, y: statsBand + peakBand / 2, pointsUp: true)
         }
         if let (value, time) = peakIngress {
-            drawPeakLabel(&context, size: size, value: value, time: time, now: now, y: size.height - peakBand / 2, pointsUp: false)
+            drawPeakLabel(&context, size: size, value: value, time: time, now: clock, y: size.height - peakBand / 2, pointsUp: false)
         }
     }
 

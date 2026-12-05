@@ -77,6 +77,8 @@ final class TunnelHotspotProxyJoinNotifier {
             arguments: [notice.deviceName]
         )
         content.threadIdentifier = HotspotProxyJoinNotice.threadIdentifier
+        // the devices screen on the device, which a tap opens
+        content.userInfo = notice.userInfo
         content.sound = .default
         let request = UNNotificationRequest(identifier: notice.identifier, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request) { error in
@@ -109,7 +111,8 @@ private class TunnelHotspotProxyDeviceEventListener: NSObject, SdkHotspotProxyDe
 
 extension HotspotProxyJoinNotice {
     /// The notice for the sdk's event: a join (SdkHotspotProxyDeviceEventJoined)
-    /// whose Notify carries the setting at the moment of the join.
+    /// whose Notify is true, the sdk's answer for this join (the setting, and
+    /// no rejoin), with its tag and its link.
     init?(_ event: SdkHotspotProxyDeviceEvent?) {
         guard let event else {
             return nil
@@ -117,6 +120,8 @@ extension HotspotProxyJoinNotice {
         self.init(
             joined: event.eventType == SdkHotspotProxyDeviceEventJoined,
             notify: event.notify,
+            tag: event.notificationTag,
+            link: event.link,
             deviceId: event.device?.deviceId ?? "",
             displayName: event.device?.displayName ?? ""
         )

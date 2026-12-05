@@ -15,9 +15,11 @@
 //  hotspot screen does (sdk PROXY-DEVICES.md): Connected devices with their
 //  count, a row each that opens the device's sheet (Rename, and Disconnect,
 //  which asks first and blocks the device until Allow), the session's Data
-//  usage, Blocked devices with Allow, and Notify when a device joins. The
-//  sdk's ProxyViewController is the screen's model (HotspotProxyStore); what
-//  shows when is HotspotProxyDevices.swift.
+//  usage, Blocked devices with Allow, and Notify when a device joins, which
+//  says so while the system blocks the app's notifications. A tap on a join
+//  notification opens the screen on its device, shown first and marked until
+//  seen. The sdk's ProxyViewController is the screen's model
+//  (HotspotProxyStore); what shows when is HotspotProxyDevices.swift.
 //
 
 import SwiftUI
@@ -124,6 +126,28 @@ struct HotspotProxyView: View {
         .onChange(of: presentationActive) { active in
             store.setPresentationActive(active)
         }
+        // back from the system's notification settings: the controller hears
+        // the permission again, and answers the notify switch's line
+        .onReceive(NotificationCenter.default.publisher(for: Self.didBecomeActive)) { _ in
+            store.reportSystemNotifications()
+        }
+        // a join notification tapped while the screen shows: its device first
+        .onReceive(HotspotProxyLinks.shared.$pendingLink) { link in
+            if link != nil {
+                store.openPendingLink()
+            }
+        }
+        // the device a link named, marked until seen: some seconds on screen
+        .task(id: "\(store.devices.focusDeviceId) \(presentationActive)") {
+            guard !store.devices.focusDeviceId.isEmpty, presentationActive else {
+                return
+            }
+            try? await Task.sleep(nanoseconds: UInt64(HotspotProxyDevicesScreen.focusSeenSeconds * 1_000_000_000))
+            guard !Task.isCancelled else {
+                return
+            }
+            store.clearFocus()
+        }
         .onDisappear {
             store.reset()
         }
@@ -149,6 +173,13 @@ struct HotspotProxyView: View {
             store.reset()
         }
     }
+
+    /// The app came back to the front.
+    #if os(iOS)
+    private static let didBecomeActive = UIApplication.didBecomeActiveNotification
+    #else
+    private static let didBecomeActive = NSApplication.didBecomeActiveNotification
+    #endif
 
     /// Who can use the proxy: the phone's Personal Hotspot, or the Mac's
     /// hotspot and Internet Sharing.
@@ -232,7 +263,40 @@ struct HotspotProxyView: View {
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
+
+            // on, with the system blocking the app's notifications (the
+            // controller's answer): the join would show nowhere
+            if screen.notificationsBlockedShown(notifyOn: store.notifySwitch.on) {
+                Text("Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins.")
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Button {
+                    openNotificationSettings()
+                } label: {
+                    Text("Open Settings")
+                        .font(themeManager.currentTheme.bodyFont)
+                }
+                .buttonStyle(.bordered)
+            }
         }
+    }
+
+    /// The system's notification settings for the app: on iPhone and iPad the
+    /// app's own page in Settings, on the Mac System Settings > Notifications
+    /// at the app.
+    private func openNotificationSettings() {
+        #if os(iOS)
+        if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
+        #elseif os(macOS)
+        let bundleId = Bundle.main.bundleIdentifier ?? ""
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(bundleId)") {
+            NSWorkspace.shared.open(url)
+        }
+        #endif
     }
 
     private func connectedDevices(_ screen: HotspotProxyDevicesScreen, nowMillis: Int64) -> some View {
@@ -255,8 +319,9 @@ struct HotspotProxyView: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
 
-            ForEach(screen.devices.connected) { device in
-                deviceRow(device, row: HotspotProxyDeviceRow(device, nowMillis: nowMillis), actionsAvailable: screen.actionsAvailable)
+            // the device a link named first, marked
+            ForEach(screen.connectedRows) { device in
+                deviceRow(device, row: HotspotProxyDeviceRow(device, nowMillis: nowMillis), actionsAvailable: screen.actionsAvailable, focused: screen.isFocused(device.id))
             }
         }
     }
@@ -273,7 +338,7 @@ struct HotspotProxyView: View {
     /// The device's name over its address, how long it has been connected and
     /// its data; its rate on the right while it moves data. A tap opens its
     /// sheet while the actions are available.
-    private func deviceRow(_ device: HotspotProxyDeviceModel, row: HotspotProxyDeviceRow, actionsAvailable: Bool) -> some View {
+    private func deviceRow(_ device: HotspotProxyDeviceModel, row: HotspotProxyDeviceRow, actionsAvailable: Bool, focused: Bool) -> some View {
         HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: row.title)
@@ -311,6 +376,7 @@ struct HotspotProxyView: View {
         .padding(12)
         .background(themeManager.currentTheme.tintedBackgroundBase)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(focusMark(focused))
         .contentShape(Rectangle())
         .onTapGesture {
             store.openDevice(device)
@@ -327,7 +393,7 @@ struct HotspotProxyView: View {
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
 
-            ForEach(screen.devices.blocked) { blocked in
+            ForEach(screen.blockedRows) { blocked in
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: blocked.displayName)
@@ -355,12 +421,22 @@ struct HotspotProxyView: View {
                 .padding(12)
                 .background(themeManager.currentTheme.tintedBackgroundBase)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(focusMark(screen.isFocused(blocked.id)))
             }
 
             Text("A blocked device that gets a new address can connect again.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The mark of the row a join notification's link named.
+    @ViewBuilder
+    private func focusMark(_ focused: Bool) -> some View {
+        if focused {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(themeManager.currentTheme.accentColor, lineWidth: 2)
         }
     }
 

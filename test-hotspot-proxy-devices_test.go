@@ -124,7 +124,7 @@ const (
 func TestHotspotProxyDevicesScreen(t *testing.T) {
 	output := hotspotProxyDevicesDrive(t, hotspotProxyDevicesScreenDriver,
 		hotspotProxyDevicesRateFormat, hotspotProxyDevicesPresentation)
-	if output != "hotspot proxy devices: 58 checks passed\n" {
+	if output != "hotspot proxy devices: 72 checks passed\n" {
 		t.Fatalf("unexpected driver result: %q", output)
 	}
 }
@@ -266,21 +266,53 @@ check(toggle.on, "and the answers are followed again")
 toggle.reset()
 check(!toggle.on && toggle.held == nil, "reset")
 
-// turning the notify switch on asks for notification permission, once
-check(HotspotProxySwitch.asksPermission(turnedOn: true, notDetermined: true), "turned on, it asks when not asked yet")
-check(!HotspotProxySwitch.asksPermission(turnedOn: true, notDetermined: false), "not once answered")
-check(!HotspotProxySwitch.asksPermission(turnedOn: false, notDetermined: true), "turned off, it asks nothing")
+// a link's device first, marked: connected or blocked
+var focused = model
+focused.focusDeviceId = b.id
+let focusedScreen = HotspotProxyDevicesScreen(proxy: on, devices: focused)
+check(focusedScreen.connectedRows.map(\.id) == [b.id, a.id], "the device a link named first")
+check(focusedScreen.isFocused(b.id) && !focusedScreen.isFocused(a.id), "and marked, alone")
+check(HotspotProxyDevicesScreen(proxy: on, devices: model).connectedRows.map(\.id) == [a.id, b.id], "with no focus, the order they joined")
+check(!HotspotProxyDevicesScreen(proxy: on, devices: model).isFocused(""), "no focus marks nothing")
+var blockedFocus = model
+blockedFocus.blocked = [HotspotProxyBlockedDeviceModel(id: "192.0.2.30"), HotspotProxyBlockedDeviceModel(id: "192.0.2.31")]
+blockedFocus.focusDeviceId = "192.0.2.31"
+let blockedFocusScreen = HotspotProxyDevicesScreen(proxy: on, devices: blockedFocus)
+check(blockedFocusScreen.blockedRows.map(\.id) == ["192.0.2.31", "192.0.2.30"], "a blocked device a link named first")
+check(blockedFocusScreen.connectedRows.map(\.id) == [a.id, b.id], "and the connected ones in their order")
+var gone = model
+gone.focusDeviceId = "192.0.2.99"
+check(HotspotProxyDevicesScreen(proxy: on, devices: gone).connectedRows.map(\.id) == [a.id, b.id], "a focus that left changes no order")
+check(HotspotProxyDevicesScreen.focusSeenSeconds > 0, "a mark stays a while on screen")
+
+// the line under the notify switch: the controller's answer, while the
+// switch shows on
+var blocked = model
+blocked.notificationsBlocked = true
+check(HotspotProxyDevicesScreen(proxy: on, devices: blocked).notificationsBlockedShown(notifyOn: true), "the line while the controller says notifications are blocked")
+check(!HotspotProxyDevicesScreen(proxy: on, devices: blocked).notificationsBlockedShown(notifyOn: false), "not once the switch shows off")
+check(!HotspotProxyDevicesScreen(proxy: on, devices: model).notificationsBlockedShown(notifyOn: true), "not while they are allowed")
+check(!HotspotProxyDevicesScreen(proxy: off, devices: blocked).notificationsBlockedShown(notifyOn: true), "not while the proxy is off")
+
+// what the app reports of the system's permission: with the switch on and
+// the user not asked, ask first
+check(HotspotProxySystemNotifications(notifyOn: true, authorization: .notDetermined) == .ask, "the switch on, not asked yet: ask")
+check(HotspotProxySystemNotifications(notifyOn: false, authorization: .notDetermined) == .report(allowed: true), "the switch off, not asked yet: nothing blocked, the switch asks")
+check(HotspotProxySystemNotifications(notifyOn: true, authorization: .denied) == .report(allowed: false), "denied")
+check(HotspotProxySystemNotifications(notifyOn: false, authorization: .denied) == .report(allowed: false), "denied with the switch off too")
+check(HotspotProxySystemNotifications(notifyOn: true, authorization: .allowed) == .report(allowed: true), "allowed")
 
 print("hotspot proxy devices: \(checks) checks passed")
 `
 
-// One notification per join with the setting on, tagged with the device's id,
-// none for a leave or with the setting off; and the Mac's follower of the
+// One notification per join whose Notify is true, tagged with the event's tag
+// and carrying its link for the tap; none for a leave or a join the sdk does
+// not notify (the setting off, or a rejoin); and the Mac's follower of the
 // signed-in device, which listens to one device at a time, so a replaced
 // device's listener never posts a join twice.
 func TestHotspotProxyJoinNotices(t *testing.T) {
 	output := hotspotProxyDevicesDrive(t, hotspotProxyJoinNoticesDriver, hotspotProxyDevicesNotice)
-	if output != "hotspot proxy join notices: 25 checks passed\n" {
+	if output != "hotspot proxy join notices: 27 checks passed\n" {
 		t.Fatalf("unexpected driver result: %q", output)
 	}
 }
@@ -291,20 +323,25 @@ func check(_ condition: Bool, _ what: String) {
     checks += 1
 }
 
-// the notice of one event
-let joined = HotspotProxyJoinNotice(joined: true, notify: true, deviceId: "192.0.2.20", displayName: "Laptop")!
-check(joined.identifier == "network.ur.hotspot-proxy-device-joined.192.0.2.20", "tagged with the device's id")
+// the notice of one event: a join whose Notify is true, the sdk's answer
+// (the setting at the join, false for a rejoin)
+let tag = "hotspot-proxy-device:192.0.2.20"
+let link = "urnetwork://hotspot-proxy/devices?device_id=192.0.2.20"
+let joined = HotspotProxyJoinNotice(joined: true, notify: true, tag: tag, link: link, deviceId: "192.0.2.20", displayName: "Laptop")!
+check(joined.identifier == tag, "tagged with the event's tag")
 check(joined.deviceName == "Laptop", "named as the screen names it")
-check(HotspotProxyJoinNotice(joined: false, notify: true, deviceId: "192.0.2.20", displayName: "Laptop") == nil, "a leave posts none")
-check(HotspotProxyJoinNotice(joined: true, notify: false, deviceId: "192.0.2.20", displayName: "Laptop") == nil, "a join with the setting off posts none")
-check(HotspotProxyJoinNotice(joined: true, notify: true, deviceId: "", displayName: "Laptop") == nil, "an event without a device posts none")
-check(HotspotProxyJoinNotice(joined: true, notify: true, deviceId: "192.0.2.21", displayName: "")?.deviceName == "192.0.2.21", "a device without a name is named by its id")
-let again = HotspotProxyJoinNotice(joined: true, notify: true, deviceId: "192.0.2.20", displayName: "Work laptop")!
+check(joined.link == link, "carrying the event's link")
+check(joined.userInfo == ["link": link], "in its userInfo, for the tap")
+check(HotspotProxyJoinNotice.link(userInfo: ["link": link]) == link, "which the tap reads back")
+check(HotspotProxyJoinNotice.link(userInfo: ["kind": "reengage_reminder"]) == nil, "another notification carries none")
+check(HotspotProxyJoinNotice(joined: false, notify: true, tag: tag, link: link, deviceId: "192.0.2.20", displayName: "Laptop") == nil, "a leave posts none")
+check(HotspotProxyJoinNotice(joined: true, notify: false, tag: tag, link: link, deviceId: "192.0.2.20", displayName: "Laptop") == nil, "a join the sdk does not notify posts none: the setting off, or a rejoin")
+check(HotspotProxyJoinNotice(joined: true, notify: true, tag: "", link: link, deviceId: "192.0.2.20", displayName: "Laptop") == nil, "an event without a tag posts none")
+check(HotspotProxyJoinNotice(joined: true, notify: true, tag: "hotspot-proxy-device:192.0.2.21", link: link, deviceId: "192.0.2.21", displayName: "")?.deviceName == "192.0.2.21", "a device without a name is named by its id")
+let again = HotspotProxyJoinNotice(joined: true, notify: true, tag: tag, link: link, deviceId: "192.0.2.20", displayName: "Work laptop")!
 check(again.identifier == joined.identifier, "a device that joins again replaces its notification")
-let other = HotspotProxyJoinNotice(joined: true, notify: true, deviceId: "192.0.2.21", displayName: "Phone")!
+let other = HotspotProxyJoinNotice(joined: true, notify: true, tag: "hotspot-proxy-device:192.0.2.21", link: link, deviceId: "192.0.2.21", displayName: "Phone")!
 check(other.identifier != joined.identifier, "another device's stands beside it")
-check(HotspotProxyJoinNotice.isNotice(identifier: joined.identifier), "a join notification shows in front")
-check(!HotspotProxyJoinNotice.isNotice(identifier: "network.ur.low-data-warning"), "another notification is not one")
 
 // the follower
 final class Device {
@@ -407,7 +444,7 @@ func TestHotspotProxyDevicesStoreWiring(t *testing.T) {
 	adopt := hotspotProxyDevicesBetween(t, "HotspotProxyStore.adopt", store, "private func adopt(", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "HotspotProxyStore.adopt", adopt,
 		"controller.add(ProxyDevicesListener", "self.generation == generation", "self.update()",
-		"updateStarted()", "update()")
+		"updateStarted()", "update()", "reportSystemNotifications()", "openPendingLink()")
 	started := hotspotProxyDevicesBetween(t, "HotspotProxyStore.updateStarted", store,
 		"private func updateStarted()", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "HotspotProxyStore.updateStarted", started,
@@ -417,7 +454,8 @@ func TestHotspotProxyDevicesStoreWiring(t *testing.T) {
 		"init(_ controller: SdkProxyViewController)", "\n    }\n")
 	for _, getter := range []string{"controller.getDevices()", "controller.getBlockedDevices()",
 		"controller.getDeviceCount()", "controller.getMaxDeviceCount()", "controller.getTotalBytesUp()",
-		"controller.getTotalBytesDown()", "controller.getNotifyOnJoin()"} {
+		"controller.getTotalBytesDown()", "controller.getNotifyOnJoin()", "controller.getFocusDeviceId()",
+		"controller.getNotificationsBlocked()"} {
 		if !strings.Contains(reads, getter) {
 			t.Errorf("a read of the controller no longer has %s", getter)
 		}
@@ -434,13 +472,16 @@ func TestHotspotProxyDevicesStoreWiring(t *testing.T) {
 	for signature, order := range map[string][]string{
 		"func setEnabled(_ enabled: Bool)":     {"proxySwitch.tapped(enabled)", "controller.setEnabled(enabled)"},
 		"func regenerateCredentials()":         {"controller?.regenerateCredentials()"},
-		"func setNotifyOnJoin(_ on: Bool)":     {"notifySwitch.tapped(on)", "controller.setNotifyOnJoin(on)", "if on {", "getNotificationSettings", "HotspotProxySwitch.asksPermission(", "settings.authorizationStatus == .notDetermined", "requestAuthorization("},
+		"func setNotifyOnJoin(_ on: Bool)":     {"notifySwitch.tapped(on)", "controller.setNotifyOnJoin(on)", "if on {", "reportSystemNotifications()"},
 		"func openDevice(":                     {"deviceSheet.open(device, actionsAvailable: screen.actionsAvailable)"},
 		"func requestDisconnect()":             {"deviceSheet.requestDisconnect()"},
 		"func confirmDisconnect(":              {"deviceSheet.confirmDisconnect(presented)", "controller?.disconnectDevice(deviceId)"},
 		"func renameDevice(":                   {"deviceSheet.rename(label)", "controller?.setDeviceLabel(rename.deviceId, label: rename.label)"},
 		"func allow(":                          {"guard screen.actionsAvailable", "controller?.allowDevice(blocked.id)"},
-		"func setPresentationActive(_ active:": {"presentationActive = active", "updateStarted()"},
+		"func setPresentationActive(_ active:": {"presentationActive = active", "updateStarted()", "if active {", "reportSystemNotifications()"},
+		"func reportSystemNotifications()":     {"guard controller != nil", "let notifyOn = notifySwitch.on", "self.generation == generation", "self.controller?.setSystemNotificationsAllowed(allowed)", "getNotificationSettings", "case .notDetermined:", "case .denied:", "HotspotProxySystemNotifications(notifyOn: notifyOn, authorization: authorization)", "case .ask:", "requestAuthorization(", "report(granted)", "case .report(let allowed):", "report(allowed)"},
+		"func openPendingLink()":               {"HotspotProxyLinks.shared.consumeLink()", "controller.openLink(link)"},
+		"func clearFocus()":                    {`controller?.setFocusDeviceId("")`},
 	} {
 		body := hotspotProxyDevicesBetween(t, "HotspotProxyStore", store, signature, "\n    }\n")
 		hotspotProxyDevicesInOrder(t, signature, body, order...)
@@ -488,8 +529,8 @@ func TestHotspotProxyDevicesViewWiring(t *testing.T) {
 		"private func connectedDevices(", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "connectedDevices", connected,
 		`Text("Connected devices")`, "deviceCount(screen.count)", "if screen.emptyShown {",
-		`Text("No devices connected")`, "ForEach(screen.devices.connected)",
-		"HotspotProxyDeviceRow(device, nowMillis: nowMillis)")
+		`Text("No devices connected")`, "ForEach(screen.connectedRows)",
+		"HotspotProxyDeviceRow(device, nowMillis: nowMillis)", "focused: screen.isFocused(device.id)")
 	count := hotspotProxyDevicesBetween(t, "HotspotProxyView.deviceCount", view,
 		"private func deviceCount(", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "deviceCount", count,
@@ -498,12 +539,12 @@ func TestHotspotProxyDevicesViewWiring(t *testing.T) {
 	row := hotspotProxyDevicesBetween(t, "HotspotProxyView.deviceRow", view, "private func deviceRow(", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "deviceRow", row,
 		"Text(verbatim: row.title)", "Text(verbatim: row.subtitle)", "Text(verbatim: row.usage)",
-		"if let rate = row.rate {", "store.openDevice(device)")
+		"if let rate = row.rate {", ".overlay(focusMark(focused))", "store.openDevice(device)")
 	blocked := hotspotProxyDevicesBetween(t, "HotspotProxyView.blockedDevices", view,
 		"private func blockedDevices(", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "blockedDevices", blocked,
-		`Text("Blocked devices")`, "ForEach(screen.devices.blocked)", "store.allow(blocked)",
-		`Text("Allow")`, ".disabled(!screen.actionsAvailable)",
+		`Text("Blocked devices")`, "ForEach(screen.blockedRows)", "store.allow(blocked)",
+		`Text("Allow")`, ".disabled(!screen.actionsAvailable)", "focusMark(screen.isFocused(blocked.id))",
 		`Text("A blocked device that gets a new address can connect again.")`)
 
 	// the sheet: Disconnect asks, the confirmation's Disconnect confirms
@@ -552,6 +593,8 @@ func TestHotspotProxyDevicesViewWiring(t *testing.T) {
 		"Get a notification when a device starts using your proxy.",
 		"Device joined your proxy",
 		"%@ is using your hotspot proxy.",
+		"Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins.",
+		"Open Settings",
 		"Cancel",
 		"%llds",
 		"%lldm",
@@ -592,9 +635,11 @@ func TestHotspotProxyJoinNotificationPosters(t *testing.T) {
 		"static func post(_ notice: HotspotProxyJoinNotice)",
 		`localizedUserNotificationString(forKey: "Device joined your proxy"`,
 		`forKey: "%@ is using your hotspot proxy."`, "arguments: [notice.deviceName]",
+		"content.userInfo = notice.userInfo",
 		"UNNotificationRequest(identifier: notice.identifier")
 	hotspotProxyDevicesInOrder(t, "the extension's event", ext,
 		"joined: event.eventType == SdkHotspotProxyDeviceEventJoined", "notify: event.notify",
+		"tag: event.notificationTag", "link: event.link",
 		`deviceId: event.device?.deviceId ?? ""`, `displayName: event.device?.displayName ?? ""`)
 
 	provider := hotspotProxyDevicesRead(t, hotspotProxyDevicesProvider)
@@ -622,9 +667,12 @@ func TestHotspotProxyJoinNotificationPosters(t *testing.T) {
 		".authorized, .provisional",
 		`String(localized: "Device joined your proxy")`,
 		`String(format: String(localized: "%@ is using your hotspot proxy."), notice.deviceName)`,
+		"content.userInfo = notice.userInfo",
 		"UNNotificationRequest(identifier: notice.identifier",
 		"device.add(HotspotProxyDeviceEventListener",
-		"joined: event.eventType == SdkHotspotProxyDeviceEventJoined", "notify: event.notify")
+		"joined: event.eventType == SdkHotspotProxyDeviceEventJoined", "notify: event.notify",
+		"tag: event.notificationTag", "link: event.link",
+		`deviceId: event.device?.deviceId ?? ""`)
 	app := hotspotProxyDevicesRead(t, "app/network/NetworkApp.swift")
 	declaration := hotspotProxyDevicesBetween(t, "NetworkApp", app,
 		"@StateObject private var menuBarTransportDelayStore", "#endif")
@@ -673,7 +721,106 @@ func TestHotspotProxyJoinNotificationPosters(t *testing.T) {
 	present := hotspotProxyDevicesBetween(t, "AppNotificationDelegate", delegate,
 		"willPresent notification: UNNotification,", "\n    }\n")
 	hotspotProxyDevicesInOrder(t, "AppNotificationDelegate.willPresent", present,
-		"HotspotProxyJoinNotice.isNotice(identifier: notification.request.identifier)", "[.banner, .list]")
+		"Self.hotspotProxyLink(notification) != nil", "[.banner, .list]")
+
+	// a post follows the event's Notify alone: no source decides from Rejoin
+	for _, dir := range []string{"app/network", "app/extension"} {
+		for rel, source := range hotspotProxyDevicesSwiftSources(t, dir) {
+			if strings.Contains(source, ".rejoin") {
+				t.Errorf("%s reads the event's Rejoin: the sdk's Notify already answers it", rel)
+			}
+		}
+	}
+}
+
+// A tap on a join notification opens the Hotspot proxy screen on its device,
+// on iPhone and iPad, where the tunnel extension posted it, and on the Mac,
+// where the app did: the notification carries the event's link, the app's
+// delegate takes it when the sdk parses it as the devices screen's, holds it
+// until a tab view opens the screen (a cold launch too) and the screen's
+// controller opens it, which marks the device until it has been seen.
+func TestHotspotProxyJoinNotificationTap(t *testing.T) {
+	delegate := hotspotProxyDevicesRead(t, "app/network/AppDelegate.swift")
+	received := hotspotProxyDevicesBetween(t, "AppNotificationDelegate", delegate,
+		"didReceive response: UNNotificationResponse,", "completionHandler()")
+	hotspotProxyDevicesInOrder(t, "AppNotificationDelegate.didReceive", received,
+		"} else if let link = Self.hotspotProxyLink(response.notification) {",
+		"Task { @MainActor in", "HotspotProxyLinks.shared.open(link)")
+	parse := hotspotProxyDevicesBetween(t, "AppNotificationDelegate", delegate,
+		"private static func hotspotProxyLink(_ notification: UNNotification) -> String? {", "\n    }\n")
+	hotspotProxyDevicesInOrder(t, "AppNotificationDelegate.hotspotProxyLink", parse,
+		"HotspotProxyJoinNotice.link(userInfo: notification.request.content.userInfo)",
+		"SdkParseHotspotProxyDevicesLink(link) != nil", "return nil", "return link")
+
+	store := hotspotProxyDevicesRead(t, hotspotProxyDevicesStore)
+	links := hotspotProxyDevicesBetween(t, "HotspotProxyLinks", store,
+		"final class HotspotProxyLinks: ObservableObject {", "\n}\n")
+	hotspotProxyDevicesInOrder(t, "HotspotProxyLinks", links,
+		"static let shared = HotspotProxyLinks()",
+		"@Published private(set) var pendingScreen = false", "@Published private(set) var pendingLink: String? = nil",
+		"func open(_ link: String)", "pendingLink = link", "pendingScreen = true",
+		"func consumeScreen() -> Bool", "pendingScreen = false",
+		"func consumeLink() -> String?", "pendingLink = nil")
+
+	for _, tabView := range []string{"app/network/iOS/Navigation/MainTabView.swift", "app/network/mac0S/Navigation/MainNavigationSplitView.swift"} {
+		source := hotspotProxyDevicesRead(t, tabView)
+		route := hotspotProxyDevicesBetween(t, tabView, source,
+			".onReceive(HotspotProxyLinks.shared.$pendingScreen) { pending in", "\n        }\n")
+		hotspotProxyDevicesInOrder(t, tabView, route,
+			"guard pending, HotspotProxyLinks.shared.consumeScreen() else { return }", "selectedTab = ",
+			"deepLinkRouter.pushAccount(.hotspotProxy)")
+		// the account tab, as the trial reminder's tap shows it
+		trial := hotspotProxyDevicesBetween(t, tabView, source,
+			".onReceive(TrialReminderTaps.shared.$pending) { pending in", "\n        }\n")
+		tab := hotspotProxyDevicesBetween(t, tabView, route, "selectedTab = ", "\n")
+		if !strings.Contains(trial+"\n", tab+"\n") {
+			t.Errorf("%s: the join tap shows %q, not the account tab the trial reminder's tap shows:\n%s", tabView, tab, trial)
+		}
+	}
+
+	account := hotspotProxyDevicesRead(t, "app/network/Main/Account/AccountNavStackView.swift")
+	hotspotProxyDevicesInOrder(t, "AccountNavStackView", account,
+		".onReceive(deepLinkRouter.$pendingAccountPath) { path in", "deepLinkRouter.consumeAccountPath()",
+		"case .hotspotProxy:", "HotspotProxyView()")
+
+	// the screen opens the link once its controller is open, and a link that
+	// comes while it shows; its device stays marked until seen a while
+	view := hotspotProxyDevicesRead(t, hotspotProxyDevicesView)
+	hotspotProxyDevicesInOrder(t, "HotspotProxyView", view,
+		".onReceive(HotspotProxyLinks.shared.$pendingLink) { link in", "if link != nil {", "store.openPendingLink()",
+		`.task(id: "\(store.devices.focusDeviceId) \(presentationActive)") {`,
+		"guard !store.devices.focusDeviceId.isEmpty, presentationActive else {",
+		"HotspotProxyDevicesScreen.focusSeenSeconds", "guard !Task.isCancelled", "store.clearFocus()")
+}
+
+// While the notify switch is on and the system blocks the app's
+// notifications, as the controller answers (GetNotificationsBlocked) from the
+// permission the app reports, the switch says so and offers the system's
+// notification settings for the app. The app reports the permission as the
+// screen opens, as it comes back to the front, and as the switch turns on
+// (the store's wiring), asking first when the user has not been asked.
+func TestHotspotProxyNotificationsBlockedLine(t *testing.T) {
+	view := hotspotProxyDevicesRead(t, hotspotProxyDevicesView)
+	sections := hotspotProxyDevicesBetween(t, "HotspotProxyView.devicesSections", view,
+		"private func devicesSections(", "\n    }\n")
+	hotspotProxyDevicesInOrder(t, "the notify switch's line", sections,
+		`Text("Notify when a device joins")`, `Text("Get a notification when a device starts using your proxy.")`,
+		"if screen.notificationsBlockedShown(notifyOn: store.notifySwitch.on) {",
+		`Text("Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins.")`,
+		"openNotificationSettings()", `Text("Open Settings")`)
+	settings := hotspotProxyDevicesBetween(t, "HotspotProxyView.openNotificationSettings", view,
+		"private func openNotificationSettings()", "\n    }\n")
+	hotspotProxyDevicesInOrder(t, "openNotificationSettings", settings,
+		"#if os(iOS)", "URL(string: UIApplication.openNotificationSettingsURLString)", "UIApplication.shared.open(url)",
+		"#elseif os(macOS)", "Bundle.main.bundleIdentifier",
+		`"x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=\(bundleId)"`,
+		"NSWorkspace.shared.open(url)", "#endif")
+	hotspotProxyDevicesInOrder(t, "HotspotProxyView", view,
+		".onReceive(NotificationCenter.default.publisher(for: Self.didBecomeActive)) { _ in",
+		"store.reportSystemNotifications()")
+	hotspotProxyDevicesInOrder(t, "HotspotProxyView.didBecomeActive", view,
+		"#if os(iOS)", "private static let didBecomeActive = UIApplication.didBecomeActiveNotification",
+		"#else", "private static let didBecomeActive = NSApplication.didBecomeActiveNotification", "#endif")
 }
 
 // Every Swift file under dir, by its path from the repository root.

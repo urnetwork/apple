@@ -104275,7 +104275,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odpojení"
+            "value" : "Odpojit"
           }
         },
         "de" : {
@@ -104419,7 +104419,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відключитися"
+            "value" : "Відключити"
           }
         },
         "vi" : {
@@ -182259,6 +182259,185 @@
         }
       }
     },
+    "Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins." : {
+      "comment" : "Hotspot proxy screen: a warning line under the Notify when a device joins switch, shown while the switch is on and the system blocks this app's notifications, over the Open Settings button. Settings is the system's settings, where the app's notifications are turned on (Android Settings, iOS Settings, macOS System Settings, Windows Settings, the Linux desktop's settings). URnetwork is the app's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإشعارات متوقفة لـ URnetwork. شغّلها من الإعدادات لتعرف عندما ينضم جهاز."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oznámení pro URnetwork jsou vypnutá. Zapněte je v Nastavení, abyste věděli, kdy se připojí zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtigungen für URnetwork sind aus. Schalte sie in den Einstellungen ein, um zu erfahren, wenn sich ein Gerät verbindet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ειδοποιήσεις για το URnetwork είναι απενεργοποιημένες. Ενεργοποιήστε τες στις Ρυθμίσεις για να ειδοποιείστε όταν συνδέεται μια συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are off for URnetwork. Turn them on in Settings to be told when a device joins."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de URnetwork están desactivadas. Actívalas en Ajustes para saber cuándo se conecta un dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de URnetwork están desactivadas. Actívalas en Configuración para saber cuándo se conecta un dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones de URnetwork están desactivadas. Actívalas en Configuración para saber cuándo se conecta un dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعلان‌های URnetwork خاموش است. آن‌ها را در تنظیمات روشن کنید تا از اتصال دستگاه‌ها باخبر شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications de URnetwork sont désactivées. Activez-les dans les Paramètres pour savoir quand un appareil se connecte."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההתראות של URnetwork כבויות. הפעילו אותן בהגדרות כדי לדעת מתי מכשיר מצטרף."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork की सूचनाएं बंद हैं। कोई डिवाइस जुड़ने पर पता चलने के लिए उन्हें सेटिंग में चालू करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifikasi URnetwork nonaktif. Aktifkan di Pengaturan agar Anda tahu saat perangkat bergabung."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche di URnetwork sono disattivate. Attivale in Impostazioni per sapere quando si connette un dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork の通知がオフになっています。デバイスの接続を知らせるには、設定で通知をオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 알림이 꺼져 있습니다. 기기가 연결될 때 알림을 받으려면 설정에서 알림을 켜세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen voor URnetwork staan uit. Zet ze aan in Instellingen om te zien wanneer een apparaat verbinding maakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadomienia URnetwork są wyłączone. Włącz je w Ustawieniach, aby wiedzieć, kiedy dołącza urządzenie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações da URnetwork estão desativadas. Ative-as nas Definições para saber quando um dispositivo se liga."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações da URnetwork estão desativadas. Ative-as nas Configurações para saber quando um dispositivo se conectar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações da URnetwork estão desativadas. Ative-as nas Definições para saber quando um dispositivo se liga."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления URnetwork отключены. Включите их в настройках, чтобы узнавать о подключении устройств."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviseringar för URnetwork är avstängda. Slå på dem i Inställningar för att få veta när en enhet ansluter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การแจ้งเตือนของ URnetwork ปิดอยู่ เปิดได้ในการตั้งค่าเพื่อให้รู้เมื่อมีอุปกรณ์เชื่อมต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork bildirimleri kapalı. Bir cihaz katıldığında haberdar olmak için bunları Ayarlar'dan açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщення URnetwork вимкнено. Увімкніть їх у налаштуваннях, щоб дізнаватися про підключення пристроїв."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo của URnetwork đang tắt. Hãy bật trong Cài đặt để biết khi có thiết bị kết nối."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 的通知已关闭。请在设置中开启，以便在有设备加入时收到通知。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 的通知已關閉。請在設定中開啟，以便在有裝置加入時收到通知。"
+          }
+        }
+      }
+    },
     "Notify me 2 days before my free trial ends" : {
       "comment" : "The line under the Trial reminder switch in Settings (settings_trial_reminder, on by default): what the switch does. \"Free trial\" is the plan's state, as in offer_timeline_trial_starts.",
       "localizations" : {
@@ -187449,6 +187628,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟快速設定，點按鉛筆圖示，然後將 URnetwork 拖到所需位置。"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Hotspot proxy screen: the button under the line that says notifications are off; it opens the system's notification settings for this app (Android's app notification settings, iOS Settings, macOS System Settings > Notifications, Windows Settings > Notifications, the Linux desktop's notification settings).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح الإعدادات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Nastavení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα Ρυθμίσεων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configuración"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configuración"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن تنظیمات"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les Paramètres"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת ההגדרות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Pengaturan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Ustawienia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Definições"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Configurações"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Definições"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть настройки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Inställningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดการตั้งค่า"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlar'ı aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити налаштування"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Cài đặt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开设置"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開設定"
           }
         }
       }
@@ -289496,7 +289854,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro přechod na vyšší tarif nejprve zvolte „Odpojení“ a vypněte Kill switch, pokud je zapnutý. Do té doby platba neprojde."
+            "value" : "Pro přechod na vyšší tarif nejprve zvolte „Odpojit“ a vypněte Kill switch, pokud je zapnutý. Do té doby platba neprojde."
           }
         },
         "de" : {
@@ -289640,7 +289998,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоб підвищити тариф, спочатку виберіть «Відключитися» і вимкніть Kill switch, якщо його ввімкнено. Доти оплата не пройде."
+            "value" : "Щоб підвищити тариф, спочатку виберіть «Відключити» і вимкніть Kill switch, якщо його ввімкнено. Доти оплата не пройде."
           }
         },
         "vi" : {
@@ -289676,7 +290034,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro přechod na vyšší tarif nejprve zvolte „Odpojení“. Do té doby platba neprojde."
+            "value" : "Pro přechod na vyšší tarif nejprve zvolte „Odpojit“. Do té doby platba neprojde."
           }
         },
         "de" : {
@@ -289820,7 +290178,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоб підвищити тариф, спочатку виберіть «Відключитися». Доти оплата не пройде."
+            "value" : "Щоб підвищити тариф, спочатку виберіть «Відключити». Доти оплата не пройде."
           }
         },
         "vi" : {

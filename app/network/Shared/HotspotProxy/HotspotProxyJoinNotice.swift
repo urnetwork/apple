@@ -3,10 +3,11 @@
 //  URnetwork
 //
 //  The hotspot proxy's join notification (sdk PROXY-DEVICES.md, "The
-//  notification setting"): one per device that starts using the proxy while
-//  the owner's "Notify when a device joins" is on. The sdk decides the
-//  setting and carries it on each join (the event's Notify); one process per
-//  platform posts it:
+//  notification setting" and "Tapping a join notification"): one for each
+//  join event whose Notify is true. The sdk decides it: the owner's "Notify
+//  when a device joins" at the moment of the join, and false for a rejoin
+//  after New password or a restart of the proxy; nothing here decides from the
+//  setting or the event's Rejoin. One process per platform posts it:
 //  - iPhone and iPad: the packet tunnel extension, which runs the device and
 //    the proxy and keeps running while the app is suspended
 //    (TunnelHotspotProxyJoinNotifier). The app posts none.
@@ -15,8 +16,10 @@
 //    removes the VPN profiles), and the direct build's tunnel is a system
 //    extension running as root, outside the user's session, where no user
 //    notification can be posted. The extension posts none.
-//  A notification is tagged with the device's id, so a device that leaves
-//  and joins again replaces its notification rather than adding a second.
+//  Its identifier is the event's NotificationTag, one per device, so a device
+//  that joins again replaces its notification rather than adding a second.
+//  Its userInfo carries the event's Link, the devices screen on the device;
+//  a tap opens it (AppNotificationDelegate, HotspotProxyLinks).
 //
 //  Compiled into the app and into the tunnel extension (URnetworkVPN). Pure
 //  Swift (Foundation), so test-hotspot-proxy-devices_test.go compiles it.
@@ -25,30 +28,40 @@
 import Foundation
 
 struct HotspotProxyJoinNotice: Equatable {
-    /// every join notification's identifier; the rest is the device's id
-    static let identifierPrefix = "network.ur.hotspot-proxy-device-joined."
+    /// the userInfo key of the link a tap opens
+    static let linkKey = "link"
     /// the join notifications group under it in the notification list
     static let threadIdentifier = "network.ur.hotspot-proxy-device-joined"
 
+    /// the event's NotificationTag
     let identifier: String
     /// the body's argument: the device's name as the screen shows it (its
     /// label, else its host name, else its address)
     let deviceName: String
+    /// the event's Link: the devices screen, on the device
+    let link: String
 
-    /// The notice for one device event: a join with the setting on. Nil for a
-    /// leave, a join with the setting off, and an event without a device.
-    init?(joined: Bool, notify: Bool, deviceId: String, displayName: String) {
-        guard joined, notify, !deviceId.isEmpty else {
+    /// The notice for one device event: a join whose Notify is true. Nil for a
+    /// leave, a join the sdk does not notify (the setting off, or a rejoin),
+    /// and an event without a tag.
+    init?(joined: Bool, notify: Bool, tag: String, link: String, deviceId: String, displayName: String) {
+        guard joined, notify, !tag.isEmpty else {
             return nil
         }
-        identifier = Self.identifierPrefix + deviceId
+        identifier = tag
+        self.link = link
         deviceName = displayName.isEmpty ? deviceId : displayName
     }
 
-    /// A join notification, which shows while the app is in front too: it
-    /// fires once, as the device joins.
-    static func isNotice(identifier: String) -> Bool {
-        identifier.hasPrefix(identifierPrefix)
+    /// What the notification carries for its tap.
+    var userInfo: [String: String] {
+        [Self.linkKey: link]
+    }
+
+    /// The link a notification carries; the sdk's ParseHotspotProxyDevicesLink
+    /// says whether it is the devices screen's.
+    static func link(userInfo: [AnyHashable: Any]) -> String? {
+        userInfo[linkKey] as? String
     }
 }
 

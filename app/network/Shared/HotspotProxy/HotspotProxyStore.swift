@@ -136,6 +136,8 @@ extension HotspotProxyDevicesModel {
         totalBytesUp = controller.getTotalBytesUp()
         totalBytesDown = controller.getTotalBytesDown()
         notifyOnJoin = controller.getNotifyOnJoin()
+        focusDeviceId = controller.getFocusDeviceId()
+        notificationsBlocked = controller.getNotificationsBlocked()
     }
 }
 
@@ -223,6 +225,52 @@ final class HotspotProxyStore: ObservableObject {
         }
         presentationActive = active
         updateStarted()
+        if active {
+            // back from the system's settings, say
+            reportSystemNotifications()
+        }
+    }
+
+    /// Tells the controller whether the system lets the app post
+    /// notifications, from which it answers the notify switch's line: as the
+    /// screen opens, as the app comes back to the front, and as the switch
+    /// turns on. With the switch on and the user not asked yet it asks first,
+    /// then reports the answer (HotspotProxySystemNotifications). On iPhone the
+    /// tunnel extension posts under the app's permission.
+    func reportSystemNotifications() {
+        guard controller != nil else {
+            return
+        }
+        let generation = self.generation
+        let notifyOn = notifySwitch.on
+        let report: @Sendable (Bool) -> Void = { [weak self] allowed in
+            DispatchQueue.main.async {
+                guard let self, self.generation == generation else {
+                    return
+                }
+                self.controller?.setSystemNotificationsAllowed(allowed)
+            }
+        }
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let authorization: HotspotProxySystemNotifications.Authorization
+            switch settings.authorizationStatus {
+            case .notDetermined:
+                authorization = .notDetermined
+            case .denied:
+                authorization = .denied
+            default:
+                // authorized, provisional, ephemeral
+                authorization = .allowed
+            }
+            switch HotspotProxySystemNotifications(notifyOn: notifyOn, authorization: authorization) {
+            case .ask:
+                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+                    report(granted)
+                }
+            case .report(let allowed):
+                report(allowed)
+            }
+        }
     }
 
     // MARK: Actions
@@ -240,8 +288,7 @@ final class HotspotProxyStore: ObservableObject {
     }
 
     /// Turned on, asks for notification permission when the user has not been
-    /// asked yet: without it no notification shows (on iPhone the tunnel
-    /// extension posts it, under the app's permission).
+    /// asked yet, and reports the answer (reportSystemNotifications).
     func setNotifyOnJoin(_ on: Bool) {
         guard let controller, notifySwitch.on != on else {
             return
@@ -249,16 +296,23 @@ final class HotspotProxyStore: ObservableObject {
         notifySwitch.tapped(on)
         controller.setNotifyOnJoin(on)
         if on {
-            UNUserNotificationCenter.current().getNotificationSettings { settings in
-                guard HotspotProxySwitch.asksPermission(
-                    turnedOn: on,
-                    notDetermined: settings.authorizationStatus == .notDetermined
-                ) else {
-                    return
-                }
-                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
-            }
+            reportSystemNotifications()
         }
+    }
+
+    /// A join notification's link, tapped: the controller makes its device the
+    /// focus, shown first and marked. A link only names a device to show; it
+    /// never acts on one.
+    func openPendingLink() {
+        guard let controller, let link = HotspotProxyLinks.shared.consumeLink() else {
+            return
+        }
+        _ = controller.openLink(link)
+    }
+
+    /// The marked device has been seen.
+    func clearFocus() {
+        controller?.setFocusDeviceId("")
     }
 
     /// A row was tapped: its sheet, while the actions are available.
@@ -346,6 +400,9 @@ final class HotspotProxyStore: ObservableObject {
         updateStarted()
         // the listener reports changes only
         update()
+        reportSystemNotifications()
+        // a tap that opened the screen
+        openPendingLink()
     }
 
     /// Starts the controller while the app presents the screen, else stops
@@ -471,5 +528,39 @@ private struct ProxyViewControllerCloseWork: @unchecked Sendable {
         } else {
             controller.close()
         }
+    }
+}
+
+/// A tapped join notification's link (urnetwork://hotspot-proxy/devices?...,
+/// which the sdk's ParseHotspotProxyDevicesLink accepts), held twice: until a
+/// tab view opens the Hotspot proxy screen (MainTabView,
+/// MainNavigationSplitView), and until the screen's controller opens the link
+/// (HotspotProxyStore.openPendingLink). A cold launch from the notification
+/// lands there too. On iPhone and iPad the tunnel extension posted it.
+@MainActor
+final class HotspotProxyLinks: ObservableObject {
+
+    static let shared = HotspotProxyLinks()
+
+    /// a tab view opens the screen
+    @Published private(set) var pendingScreen = false
+    /// the screen's controller opens the link
+    @Published private(set) var pendingLink: String? = nil
+
+    func open(_ link: String) {
+        pendingLink = link
+        pendingScreen = true
+    }
+
+    func consumeScreen() -> Bool {
+        guard pendingScreen else { return false }
+        pendingScreen = false
+        return true
+    }
+
+    func consumeLink() -> String? {
+        guard let link = pendingLink else { return nil }
+        pendingLink = nil
+        return link
     }
 }

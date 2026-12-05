@@ -65,6 +65,12 @@ struct HotspotProxyDevicesModel: Equatable {
     var totalBytesDown: Int64 = 0
     /// the owner's notify when a device joins, off by default
     var notifyOnJoin: Bool = false
+    /// the device a join notification's link named, shown first and marked
+    /// until seen; "" for none
+    var focusDeviceId: String = ""
+    /// the notify setting is on and the system blocks the app's notifications
+    /// (the controller's answer)
+    var notificationsBlocked: Bool = false
 }
 
 /// The proxy's state that the device sections follow.
@@ -137,6 +143,42 @@ struct HotspotProxyDevicesScreen: Equatable {
     var dataUsage: String {
         HotspotProxyDeviceRow.upDown(devices.totalBytesUp, devices.totalBytesDown)
     }
+
+    /// The connected devices as their rows show them: the device a link named
+    /// first, then the others in the order they joined.
+    var connectedRows: [HotspotProxyDeviceModel] {
+        focusedFirst(devices.connected)
+    }
+
+    /// The blocked devices the same way: a link can name one of them.
+    var blockedRows: [HotspotProxyBlockedDeviceModel] {
+        focusedFirst(devices.blocked)
+    }
+
+    /// The row a link named is marked until it has been seen.
+    func isFocused(_ id: String) -> Bool {
+        !devices.focusDeviceId.isEmpty && id == devices.focusDeviceId
+    }
+
+    /// The line under the notify switch and its Open Settings: the
+    /// controller's answer (the setting on, and the system blocking the
+    /// app's notifications), while the switch shows on.
+    func notificationsBlockedShown(notifyOn: Bool) -> Bool {
+        sectionsShown && notifyOn && devices.notificationsBlocked
+    }
+
+    private func focusedFirst<Row: Identifiable>(_ rows: [Row]) -> [Row] where Row.ID == String {
+        guard let index = rows.firstIndex(where: { isFocused($0.id) }) else {
+            return rows
+        }
+        var ordered = rows
+        ordered.insert(ordered.remove(at: index), at: 0)
+        return ordered
+    }
+
+    /// How long a marked row stays marked while the screen shows it, in
+    /// seconds: then it has been seen, and the mark goes.
+    static let focusSeenSeconds: Double = 4
 }
 
 /// A connected device's row.
@@ -309,11 +351,37 @@ struct HotspotProxySwitch: Equatable {
         on = false
         held = nil
     }
+}
 
-    /// Turning the notify switch on asks for notification permission when the
-    /// user has not been asked yet: without it no notification shows. The
-    /// setting is turned on either way.
-    static func asksPermission(turnedOn: Bool, notDetermined: Bool) -> Bool {
-        turnedOn && notDetermined
+/// What the app reports to the controller of the system's notification
+/// permission (ProxyViewController.SetSystemNotificationsAllowed), from which
+/// the controller answers whether the line under the notify switch shows: as
+/// the screen opens, as the app comes back to the front, and as the switch
+/// turns on.
+enum HotspotProxySystemNotifications: Equatable {
+    /// ask for the permission first, then report the answer
+    case ask
+    /// report whether the system lets the app post notifications
+    case report(allowed: Bool)
+
+    /// The system's permission, as the app reads it.
+    enum Authorization: Equatable {
+        case notDetermined
+        case denied
+        case allowed
+    }
+
+    /// With the notify switch on and the user not asked yet, ask: the
+    /// notifications need the permission. With it off, a permission not asked
+    /// for blocks nothing yet: the switch asks when it turns on.
+    init(notifyOn: Bool, authorization: Authorization) {
+        switch authorization {
+        case .notDetermined:
+            self = notifyOn ? .ask : .report(allowed: true)
+        case .denied:
+            self = .report(allowed: false)
+        case .allowed:
+            self = .report(allowed: true)
+        }
     }
 }

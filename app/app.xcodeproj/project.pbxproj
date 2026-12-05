@@ -57,6 +57,7 @@
 		B17E01622F0000010000A062 /* network/Shared/ProvidePausePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */; };
 		B17E01642F0000010000A064 /* network/Shared/ProvideChargingMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01632F0000010000A063 /* network/Shared/ProvideChargingMonitor.swift */; };
 		B17E01652F0000010000A065 /* network/Shared/ProvideChargingMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01632F0000010000A063 /* network/Shared/ProvideChargingMonitor.swift */; };
+		B17E01712F0000010000A071 /* network/Shared/HotspotProxy/HotspotProxyJoinNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17E01702F0000010000A070 /* network/Shared/HotspotProxy/HotspotProxyJoinNotice.swift */; };
 		C5A100012F0E000100000001 /* network.ur.splittunnel.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = C5A100212F0E000100000021 /* network.ur.splittunnel.systemextension */; platformFilters = (macos, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C5A100022F0E000100000002 /* com.bringyour.urnetwork.splittunnel.systemextension in Embed System Extensions */ = {isa = PBXBuildFile; fileRef = C5A100222F0E000100000022 /* com.bringyour.urnetwork.splittunnel.systemextension */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		C5A100032F0E000100000003 /* network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5A100312F0E000100000031 /* network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift */; };
@@ -213,6 +214,7 @@
 		B17E01502F0000010000A050 /* network/Shared/ViewModels/InsufficientBalancePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/ViewModels/InsufficientBalancePolicy.swift; sourceTree = SOURCE_ROOT; };
 		B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/ProvidePausePolicy.swift; sourceTree = SOURCE_ROOT; };
 		B17E01632F0000010000A063 /* network/Shared/ProvideChargingMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/ProvideChargingMonitor.swift; sourceTree = SOURCE_ROOT; };
+		B17E01702F0000010000A070 /* network/Shared/HotspotProxy/HotspotProxyJoinNotice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/HotspotProxy/HotspotProxyJoinNotice.swift; sourceTree = SOURCE_ROOT; };
 		C5A100212F0E000100000021 /* network.ur.splittunnel.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = network.ur.splittunnel.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
 		C5A100222F0E000100000022 /* com.bringyour.urnetwork.splittunnel.systemextension */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = com.bringyour.urnetwork.splittunnel.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
 		C5A100312F0E000100000031 /* network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift; sourceTree = SOURCE_ROOT; };
@@ -430,6 +432,7 @@
 				B17E010E2F0000010000A00F /* network/Shared/Widgets/TunnelIntentStore.swift */,
 				B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */,
 				B17E01632F0000010000A063 /* network/Shared/ProvideChargingMonitor.swift */,
+				B17E01702F0000010000A070 /* network/Shared/HotspotProxy/HotspotProxyJoinNotice.swift */,
 				B17E01112F0000010000A012 /* network/Shared/Widgets/WidgetSnapshots.swift */,
 				B17E01142F0000010000A015 /* network/Shared/Widgets/WidgetRefresh.swift */,
 				B17E01302F0000010000A030 /* network/Shared/Widgets/WidgetTheme.swift */,
@@ -1032,6 +1035,7 @@
 				B17E01102F0000010000A011 /* network/Shared/Widgets/TunnelIntentStore.swift in Sources */,
 				B17E01612F0000010000A061 /* network/Shared/ProvidePausePolicy.swift in Sources */,
 				B17E01642F0000010000A064 /* network/Shared/ProvideChargingMonitor.swift in Sources */,
+				B17E01712F0000010000A071 /* network/Shared/HotspotProxy/HotspotProxyJoinNotice.swift in Sources */,
 				B17E01132F0000010000A014 /* network/Shared/Widgets/WidgetSnapshots.swift in Sources */,
 				B17E01162F0000010000A017 /* network/Shared/Widgets/WidgetRefresh.swift in Sources */,
 				D3A7E1212F10000100000021 /* network/Shared/TransportDelay/TransportDelayAttributes.swift in Sources */,

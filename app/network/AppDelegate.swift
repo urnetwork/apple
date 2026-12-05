@@ -41,9 +41,10 @@ final class BittensorKeyReminderTaps: ObservableObject {
 /// The app's local notifications: the payout key's reminder opens the Key
 /// screen when tapped, the trial reminder the Account screen, and a
 /// re-engagement reminder that opens the app is recorded (Reengagement). Only
-/// the trial reminder shows while the app is in front, since it fires once at
-/// its time (TrialReminderNotice); the others don't, as before there was a
-/// delegate.
+/// the trial reminder and the hotspot proxy's join notification show while
+/// the app is in front, since each fires once, at its time
+/// (TrialReminderNotice) or as the device joins (HotspotProxyJoinNotice); the
+/// others don't, as before there was a delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = AppNotificationDelegate()
@@ -77,7 +78,9 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler(TrialReminderNotice.isReminder(notification) ? [.banner, .list] : [])
+        let shown = TrialReminderNotice.isReminder(notification)
+            || HotspotProxyJoinNotice.isNotice(identifier: notification.request.identifier)
+        completionHandler(shown ? [.banner, .list] : [])
     }
 }
 

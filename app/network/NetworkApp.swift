@@ -327,6 +327,10 @@ struct NetworkApp: App {
     // listeners (owner 2026-12-01), one sdk controller per sign-in, read only
     // while the menu is open
     @StateObject private var networkMenuStore = NetworkMenuStore()
+    // the hotspot proxy's join notification, which the Mac's app posts (the
+    // tunnel extension does on iPhone and iPad): following the device for its
+    // life, window shown or not
+    private let hotspotProxyJoinNotifier = HotspotProxyJoinNotifier()
     #endif
     // what providing does on battery, and the power state (P077)
     @StateObject var providePowerStore = ProvidePowerStore()
@@ -834,6 +838,9 @@ struct NetworkApp: App {
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
+                    // each join of a hotspot proxy device is posted from the
+                    // signed-in device's events, none after a sign out
+                    hotspotProxyJoinNotifier.follow(device)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the

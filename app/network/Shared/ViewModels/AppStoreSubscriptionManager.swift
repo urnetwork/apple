@@ -269,8 +269,8 @@ class AppStoreSubscriptionManager: ObservableObject {
      *   the app.
      * - The tunnel (extension `PacketTunnelProvider` + `VPNManager`) does not
      *   set `includeAllNetworks`; it installs a default IPv4 route with only
-     *   the sdk's local destinations excluded (the private networks,
-     *   link-local, multicast and broadcast), and sets
+     *   the sdk's local destinations excluded (the private networks, the
+     *   shared address space, link-local, multicast and broadcast), and sets
      *   `excludeCellularServices`, `excludeAPNs`,
      *   and (17.4+) `excludeDeviceCommunication`. Without `includeAllNetworks`,
      *   iOS routes Apple system-service traffic — including App Store

@@ -1,7 +1,8 @@
 // The sdk surface the provider host and the observers use. The once per
 // connect decision is a line for line copy of sdk tunnel_connect_once.go,
 // whose own Go tests pin it; here it lets the driver count what the app does
-// with it.
+// with it. TestTunnelStatusFixtureConnectOnceAnswersAsTheSdk holds the copy to
+// the sdk's answers.
 import Foundation
 
 public let SdkAppProviderTunnelStatusUnknown = "unknown"

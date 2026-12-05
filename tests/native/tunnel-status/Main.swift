@@ -204,64 +204,87 @@ let powerMessage = "provide-power-mode:"
     await drain()
 }
 
+/// The macOS provider host: its start, the storms, a reconnect and the
+/// reloads, a failed load, and its close.
+@MainActor func providerHostScenario() async {
+    var host: AppProviderHost?
+    await checkOwner("provider host", messagePrefix: identityMessage) {
+        host = AppProviderHost()
+        return host
+    }
+    await checkFailedLoad("provider host")
+    // closed, it neither loads nor messages
+    let profile = TunnelCalls.profiles[0]
+    let loads = TunnelCalls.loadsStarted
+    let messages = TunnelCalls.messages.count
+    host?.close()
+    host = nil
+    await ownStatusRepeats(profile, .connected, Date(timeIntervalSince1970: 1_800_001_200), count: 10)
+    NotificationCenter.default.post(name: .NEVPNConfigurationChange, object: nil)
+    await drain()
+    Checks.expect(TunnelCalls.loadsStarted == loads && TunnelCalls.messages.count == messages,
+                  "a closed provider host loaded or messaged")
+}
+
+/// The provide power store (iOS and macOS): its start, the storms, a
+/// reconnect and the reloads, the foreground, and a failed load.
+@MainActor func providePowerStoreScenario() async {
+    var store: ProvidePowerStore?
+    await checkOwner("provide power store", messagePrefix: powerMessage) {
+        store = ProvidePowerStore()
+        return store
+    }
+    // the foreground hands the running tunnel the mode without a load
+    let foregroundLoads = TunnelCalls.loadsStarted
+    let foregroundMessages = TunnelCalls.messageCount(powerMessage)
+    store?.applicationDidBecomeActive()
+    await drain()
+    Checks.expect(TunnelCalls.loadsStarted == foregroundLoads,
+                  "the foreground started \(TunnelCalls.loadsStarted - foregroundLoads) loads, want none")
+    Checks.expect(TunnelCalls.messageCount(powerMessage) == foregroundMessages + 1,
+                  "the foreground sent \(TunnelCalls.messageCount(powerMessage) - foregroundMessages) mode messages, want one")
+    await checkFailedLoad("provide power store")
+    store = nil
+}
+
+/// Both, as the macOS app runs them: one load each at start, and neither
+/// one's loads make the other load.
+@MainActor func hostAndStoreScenario() async {
+    TunnelCalls.reset()
+    let shared = FakeProfile(
+        providerBundleIdentifier: TunnelProviderIdentity.bundleIdentifier,
+        status: .connected,
+        connectedDate: connectDate
+    )
+    TunnelCalls.profiles = [shared]
+    let bothHost = AppProviderHost()
+    let bothStore = ProvidePowerStore()
+    let bothCompleted = await completeLoads(limit: 50)
+    Checks.expect(bothCompleted == 2,
+                  "the host and the store made \(bothCompleted) loads between them, want one each")
+    Checks.expect(TunnelCalls.messageCount(identityMessage) == 1 && TunnelCalls.messageCount(powerMessage) == 1,
+                  "the host and the store sent \(TunnelCalls.messageCount(identityMessage)) identity and \(TunnelCalls.messageCount(powerMessage)) mode messages at start, want one each")
+    withExtendedLifetime((bothHost, bothStore)) {}
+    bothHost?.close()
+}
+
+/// One scenario per process, named by the only argument, so each starts from
+/// a fresh process and the Go tests report each on its own.
 @main struct TunnelStatusObservers {
     @MainActor static func main() async {
         HardwareNoVPNLaunchContract.current = .production
-
-        var host: AppProviderHost?
-        await checkOwner("provider host", messagePrefix: identityMessage) {
-            host = AppProviderHost()
-            return host
+        let scenario = CommandLine.arguments.count == 2 ? CommandLine.arguments[1] : ""
+        switch scenario {
+        case "provider-host":
+            await providerHostScenario()
+        case "provide-power-store":
+            await providePowerStoreScenario()
+        case "host-and-store":
+            await hostAndStoreScenario()
+        default:
+            fputs("usage: tunnel-status provider-host|provide-power-store|host-and-store\n", stderr)
+            exit(2)
         }
-        await checkFailedLoad("provider host")
-        // closed, it neither loads nor messages
-        let profile = TunnelCalls.profiles[0]
-        let loads = TunnelCalls.loadsStarted
-        let messages = TunnelCalls.messages.count
-        host?.close()
-        host = nil
-        await ownStatusRepeats(profile, .connected, Date(timeIntervalSince1970: 1_800_001_200), count: 10)
-        NotificationCenter.default.post(name: .NEVPNConfigurationChange, object: nil)
-        await drain()
-        Checks.expect(TunnelCalls.loadsStarted == loads && TunnelCalls.messages.count == messages,
-                      "a closed provider host loaded or messaged")
-
-        var store: ProvidePowerStore?
-        await checkOwner("provide power store", messagePrefix: powerMessage) {
-            store = ProvidePowerStore()
-            return store
-        }
-        // the foreground hands the running tunnel the mode without a load
-        let foregroundLoads = TunnelCalls.loadsStarted
-        let foregroundMessages = TunnelCalls.messageCount(powerMessage)
-        store?.applicationDidBecomeActive()
-        await drain()
-        Checks.expect(TunnelCalls.loadsStarted == foregroundLoads,
-                      "the foreground started \(TunnelCalls.loadsStarted - foregroundLoads) loads, want none")
-        Checks.expect(TunnelCalls.messageCount(powerMessage) == foregroundMessages + 1,
-                      "the foreground sent \(TunnelCalls.messageCount(powerMessage) - foregroundMessages) mode messages, want one")
-        await checkFailedLoad("provide power store")
-        store = nil
-
-        // both, as the macOS app runs them: one load each at start, and
-        // neither one's loads make the other load
-        TunnelCalls.reset()
-        let shared = FakeProfile(
-            providerBundleIdentifier: TunnelProviderIdentity.bundleIdentifier,
-            status: .connected,
-            connectedDate: connectDate
-        )
-        TunnelCalls.profiles = [shared]
-        let bothHost = AppProviderHost()
-        let bothStore = ProvidePowerStore()
-        let bothCompleted = await completeLoads(limit: 50)
-        Checks.expect(bothCompleted == 2,
-                      "the host and the store made \(bothCompleted) loads between them, want one each")
-        Checks.expect(TunnelCalls.messageCount(identityMessage) == 1 && TunnelCalls.messageCount(powerMessage) == 1,
-                      "the host and the store sent \(TunnelCalls.messageCount(identityMessage)) identity and \(TunnelCalls.messageCount(powerMessage)) mode messages at start, want one each")
-        withExtendedLifetime((bothHost, bothStore)) {}
-        bothHost?.close()
-
-        Checks.finish("tunnel status observers")
+        Checks.finish("tunnel status observers, \(scenario)")
     }
 }

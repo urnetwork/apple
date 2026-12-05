@@ -1961,24 +1961,25 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         let ipv4Settings = NEIPv4Settings(addresses: [tunnelLocalAddress], subnetMasks: ["255.255.255.0"])
         if capture {
             ipv4Settings.includedRoutes = [NEIPv4Route.default()]
-            // exclude the local network from the tunnel, matching Android (MainService's
-            // excludeRoute set): the RFC1918 private ranges bypass the tunnel so LAN
-            // traffic reaches local devices directly. DNS is unaffected — it still routes
-            // to the tunnel resolver via matchDomains below.
-            ipv4Settings.excludedRoutes = [
-                NEIPv4Route(destinationAddress: "10.0.0.0", subnetMask: "255.0.0.0"),
-                NEIPv4Route(destinationAddress: "172.16.0.0", subnetMask: "255.240.0.0"),
-                NEIPv4Route(destinationAddress: "192.168.0.0", subnetMask: "255.255.0.0"),
-            ]
+            // The local and private destinations bypass the tunnel in every
+            // mode that captures: the sdk's one list for every platform (sdk
+            // tunnel_local_routes.go), the private networks, link-local,
+            // multicast and the limited broadcast address, so local devices,
+            // local discovery and self-assigned links use the network
+            // directly. DNS is unaffected: the tunnel's resolver stand-ins
+            // are public addresses, and matchDomains below sends every query
+            // to the tunnel resolver.
+            ipv4Settings.excludedRoutes = sdkExcludedRoutes(SdkGetTunnelExcludedRoutesIpv4(), family: "ipv4", parse: tunnelIpv4Routes).map { $0.neRoute }
         }
         networkSettings.ipv4Settings = ipv4Settings
 
         // IPv6 Configuration: the tunnel is dual-stack (connect/IPV6.md C2).
         // The device's ULA tunnel address on its /64, the ::/0 default route,
-        // and the same shape of exclusions as IPv4 (link-local, ULA, multicast,
-        // loopback; see TunnelIpv6Routes.swift). Capturing ::/0 also closes the
-        // bypass a dual-stack network had while the tunnel advertised no IPv6
-        // interface: applications preferred the native IPv6 path around it.
+        // and the sdk's IPv6 exclusions from the same list (link-local,
+        // unique local and multicast; see TunnelIpv6Routes.swift). Capturing
+        // ::/0 also closes the bypass a dual-stack network had while the
+        // tunnel advertised no IPv6 interface: applications preferred the
+        // native IPv6 path around it.
         let tunnelLocalAddressIpv6 = device.tunnelLocalAddressIpv6()
         let ipv6Settings = NEIPv6Settings(
             addresses: [tunnelLocalAddressIpv6],
@@ -1986,7 +1987,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         )
         if capture {
             ipv6Settings.includedRoutes = [NEIPv6Route.default()]
-            ipv6Settings.excludedRoutes = tunnelIpv6ExcludedRoutes().map { $0.neRoute }
+            ipv6Settings.excludedRoutes = sdkExcludedRoutes(SdkGetTunnelExcludedRoutesIpv6(), family: "ipv6", parse: tunnelIpv6Routes).map { $0.neRoute }
         }
         networkSettings.ipv6Settings = ipv6Settings
 
@@ -2270,6 +2271,27 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             interceptorPresent: device.getTunnelDnsInterceptorActive(),
             advertised: servers
         )
+    }
+
+    /// One family of the sdk's excluded routes (SdkGetTunnelExcludedRoutesIpv4
+    /// or SdkGetTunnelExcludedRoutesIpv6), parsed. The parser drops an entry
+    /// it cannot read; that is logged and the rest are installed.
+    private func sdkExcludedRoutes<Route>(
+        _ list: SdkStringList?,
+        family: String,
+        parse: ([String]) -> [Route]
+    ) -> [Route] {
+        var routeStrings: [String] = []
+        if let list {
+            for i in 0..<list.len() {
+                routeStrings.append(list.get(i))
+            }
+        }
+        let routes = parse(routeStrings)
+        if routes.count != routeStrings.count {
+            logger.error("[PacketTunnelProvider]installed \(routes.count) of the sdk's \(routeStrings.count) \(family, privacy: .public) excluded routes: \(routeStrings.joined(separator: ","), privacy: .public)")
+        }
+        return routes
     }
 
     private func reconcileIntendedDestinationIfNeeded(

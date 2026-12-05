@@ -83,12 +83,13 @@ struct SplitTunnelAppMatcher: Equatable {
 }
 
 /// Whether a destination is one the packet tunnel captures. Everything else
-/// already leaves the Mac without the tunnel (the private ranges and
-/// link-local are excluded routes, `excludeLocalNetworks` keeps on-link
-/// subnets local, loopback never routes), so the proxy declines it and the
-/// routing table decides, as it would without the proxy. Forcing such a flow
-/// out of the primary interface could only break it: a LAN on another
-/// interface, or 100.64.0.0/10 behind another VPN's more specific route.
+/// already leaves the Mac without the tunnel (the sdk's local destinations,
+/// the private networks, link-local, multicast and broadcast, are excluded
+/// routes, `excludeLocalNetworks` keeps on-link subnets local, loopback never
+/// routes), so the proxy declines it and the routing table decides, as it
+/// would without the proxy. Forcing such a flow out of the primary interface
+/// could only break it: a LAN on another interface, or 100.64.0.0/10 behind
+/// another VPN's more specific route.
 enum SplitTunnelDestination {
 
     /// An address literal (a scoped IPv6 literal included) or a name. A name

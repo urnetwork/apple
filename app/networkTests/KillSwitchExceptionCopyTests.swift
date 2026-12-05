@@ -27,8 +27,8 @@ struct KillSwitchExceptionCopyTests {
         #expect(tunnel.contains("ipv6Settings.includedRoutes = [NEIPv6Route.default()]"))
         #expect(tunnel.contains("networkSettings.ipv6Settings = ipv6Settings"))
         // only local scopes are excluded; public IPv6 goes through the tunnel
-        #expect(!tunnelIpv6Excluded("2606:4700:4700::1111"))
-        #expect(!tunnelIpv6Excluded("2a00:1450:4001:80b::200e"))
+        #expect(!TunnelRouteFixtures.excluded("2606:4700:4700::1111"))
+        #expect(!TunnelRouteFixtures.excluded("2a00:1450:4001:80b::200e"))
     }
 
     @Test func theDisclosureDoesNotSayIpv6BypassesTheVpn() throws {

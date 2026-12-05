@@ -428,6 +428,9 @@ class DeviceManager: ObservableObject {
             retireStoredAuthenticationStartup()
             networkClientAuthenticationOwner = nil
             retireNetworkLoginRequests()
+            // a read of the replaced space's stored jwt still in flight shows
+            // nothing (updateParsedJwt)
+            storedJwtRevision += 1
 //            setApi(networkSpace?.getApi())
             // updateParsedJwt()
             // each space owns its own api: report this app's device type and
@@ -1480,8 +1483,24 @@ class DeviceManager: ObservableObject {
     }
     
     @Published private(set) var parsedJwt: SdkByJwt?
-    
+
+    // advanced as each read of the stored jwt starts, as each jwt is shown
+    // and as the space changes: a read shows what it read only when nothing
+    // newer was read or shown since it started, in this space
+    // (updateParsedJwt)
+    private var storedJwtRevision = 0
+
+    /// Shows the stored jwt again: read from the local state's files on the
+    /// device work queue (StoredJwtRead), shown on the main actor
+    /// (applyParsedJwt). The local state reads it under its auth lock, which
+    /// a write holds through its sync to disk (a jwt refresh, a sign-in, a
+    /// sign-out's wipe): on the main actor the read waited for that sync. A
+    /// read that a newer read, a published device's own read (publishDevice)
+    /// or another space overtook shows nothing, so a sign-out's read of the
+    /// wiped state never loses to one started before it. Without a local
+    /// state there is nothing to read: no jwt, at once.
     private func updateParsedJwt() {
+        storedJwtRevision += 1
         guard let localState = networkSpace?.getAsyncLocalState()?.getLocalState() else {
             parsedJwt = nil
             proTracker?.reset()
@@ -1489,12 +1508,20 @@ class DeviceManager: ObservableObject {
             publishPlan(fallback: .loading)
             return
         }
-        applyParsedJwt(try? localState.parseByJwt(), storedByJwt: localState.getByJwt())
+        let revision = storedJwtRevision
+        let read = DeviceWorkValue(value: localState)
+        readOnDeviceWorkQueue(deviceWorkQueue, { StoredJwtRead.read(read.value) }) { [weak self] stored in
+            guard let self, self.storedJwtRevision == revision else { return }
+            self.applyParsedJwt(stored.parsedJwt, storedByJwt: stored.storedByJwt)
+        }
     }
 
-    /// Shows the stored jwt, `parsedJwt` nil when it does not parse. The
-    /// bring-up reads both off the main actor (DeviceBringUp.run).
+    /// Shows the stored jwt, `parsedJwt` nil when it does not parse, read off
+    /// the main actor by the bring-up (DeviceBringUp.run) or a read of its
+    /// own (updateParsedJwt). The reads still in flight show nothing after
+    /// it.
     private func applyParsedJwt(_ parsedJwt: SdkByJwt?, storedByJwt: String) {
+        storedJwtRevision += 1
         self.parsedJwt = parsedJwt
         guard let parsedJwt else {
             proTracker?.reset()
@@ -2481,6 +2508,16 @@ extension DeviceManager {
 
     /// A checked empty store permits sign-in; unavailable storage preserves the session.
     /// Only bootstrap and construction are replaceable so tests can avoid native profiles/RPC.
+    ///
+    /// The stored authentication is read from the local state's files on the
+    /// device work queue (StoredAuthenticationRead): the local state reads it
+    /// under its auth lock, which a write holds through its sync to disk, and
+    /// on the main actor the read waited for that sync at every launch. The
+    /// startup decides on what it read on the main actor, and only while it
+    /// still owns the sign-in in its space: a logout, an accepted login,
+    /// another space or a newer startup retires it meanwhile, as they retired
+    /// it before the read left the main actor. The startup stays loading
+    /// until then.
     func initializeStoredAuthentication(
         loadActiveInstanceId: ((@escaping (String?) -> Void) -> Void)? = nil,
         initializeDevice: ((String, String) -> Bool)? = nil
@@ -2495,39 +2532,34 @@ extension DeviceManager {
             return
         }
 
-        let clientJwt: String
-        let authEmpty: Bool
-        do {
-            let snapshot = try localState.getAuthStateSnapshot()
-            clientJwt = snapshot.getByClientJwt()
-            authEmpty = snapshot.getEmpty()
-        } catch {
-            failStoredAuthenticationStartup()
-            return
+        let read = DeviceWorkValue(value: localState)
+        readOnDeviceWorkQueue(deviceWorkQueue, { StoredAuthenticationRead.read(read.value) }) { [weak self] stored in
+            guard let self, self.storedAuthenticationStartupOwner === owner,
+                  self.networkSpace === networkSpace, !self.isLoggingOut else { return }
+            switch stored {
+            case .unavailable, .incomplete:
+                // the saved session is kept, and the startup can be retried
+                self.failStoredAuthenticationStartup()
+            case .empty:
+                self.retireStoredAuthenticationStartup()
+                self.markInitializedWithoutDevice()
+            case .client(let clientJwt):
+                self.initDeviceFromStoredAuthentication(
+                    clientJwt: clientJwt,
+                    deviceSpec: self.getDeviceSpecs(),
+                    owner: owner,
+                    networkSpace: networkSpace,
+                    loadActiveInstanceId: loadActiveInstanceId,
+                    initializeDevice: initializeDevice
+                )
+            }
         }
-        if authEmpty {
-            retireStoredAuthenticationStartup()
-            markInitializedWithoutDevice()
-            return
-        }
-        guard !clientJwt.isEmpty else {
-            failStoredAuthenticationStartup()
-            return
-        }
-
-        initDeviceFromStoredAuthentication(
-            clientJwt: clientJwt,
-            deviceSpec: getDeviceSpecs(),
-            owner: owner,
-            networkSpace: networkSpace,
-            loadActiveInstanceId: loadActiveInstanceId,
-            initializeDevice: initializeDevice
-        )
     }
-    
+
     /// Opens the network space manager and prepares the bundled space on the
-    /// device work queue (NetworkSpacePreparation), then binds them and reads
-    /// the stored authentication on the main actor. The manager's
+    /// device work queue (NetworkSpacePreparation), then binds them on the
+    /// main actor and reads the stored authentication on the device work
+    /// queue again (initializeStoredAuthentication). The manager's
     /// construction reads every space from storage and starts its api, and
     /// updating the bundled space closes the space it replaces, which joins
     /// that space's api workers and local state writes: on the main actor

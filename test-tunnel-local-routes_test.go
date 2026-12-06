@@ -1021,9 +1021,9 @@ func TestTunnelLocalRoutesSplitTunnelProxyDeclinesEveryLocalDestination(t *testi
 func TestTunnelLocalRoutesNoTunnelBeforeSignIn(t *testing.T) {
 	_, sourceRoot := tunnelLocalRoutesRoots(t)
 	manager := tunnelLocalRoutesCode(t, filepath.Join(sourceRoot, "app/network/Shared/ViewModels/VPNManager.swift"))
-	jwtGuard := strings.Index(manager, "let byJwt = device.getClientJwt()\n                    guard !byJwt.isEmpty else {")
+	jwtGuard := regexp.MustCompile(`let byJwt = device\.getClientJwt\(\)\s*\n\s*guard !byJwt\.isEmpty else \{`).FindStringIndex(manager)
 	profile := strings.Index(manager, "let tunnelProtocol = NETunnelProviderProtocol()")
-	if jwtGuard < 0 || profile < jwtGuard {
+	if jwtGuard == nil || profile < jwtGuard[0] {
 		t.Error("VPNManager.swift no longer builds the profile only after the device's jwt; update this contract")
 	}
 	logout := regexp.MustCompile(`(?s)func stopVpnTunnelOnLogout\(.*?\n    \}`).FindString(manager)

@@ -319,6 +319,14 @@ struct MainNavigationSplitView: View {
             guard pending, TrialReminderTaps.shared.consume() else { return }
             selectedTab = .account
         }
+        // a hotspot proxy join notification, tapped: the Hotspot proxy screen
+        // of Settings, opened on Account as the other links open theirs, which
+        // shows the notification's device first (HotspotProxyLinks)
+        .onReceive(HotspotProxyLinks.shared.$pendingScreen) { pending in
+            guard pending, HotspotProxyLinks.shared.consumeScreen() else { return }
+            selectedTab = .account
+            deepLinkRouter.pushAccount(.hotspotProxy)
+        }
         // the Earnings Top 200 tile's "See the Protocol leaderboard"
         .onReceive(deepLinkRouter.$pendingProtocolLeaderboard) { pending in
             guard pending, deepLinkRouter.consumeProtocolLeaderboard() else { return }

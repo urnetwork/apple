@@ -39,10 +39,12 @@ final class BittensorKeyReminderTaps: ObservableObject {
 }
 
 /// The app's local notifications: the payout key's reminder opens the Key
-/// screen when tapped, the trial reminder the Account screen, and a
-/// re-engagement reminder that opens the app is recorded (Reengagement). Only
-/// the trial reminder shows while the app is in front, since it fires once at
-/// its time (TrialReminderNotice); the others don't, as before there was a
+/// screen when tapped, the trial reminder the Account screen, a hotspot proxy
+/// join notification Settings > Hotspot proxy, and a re-engagement reminder
+/// that opens the app is recorded (Reengagement). Only the trial reminder and
+/// the hotspot proxy's join notification show while the app is in front,
+/// since each fires once, at its time (TrialReminderNotice) or as the device
+/// joins (HotspotProxyJoinNotice); the others don't, as before there was a
 /// delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
@@ -61,6 +63,12 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
             Task { @MainActor in
                 TrialReminderTaps.shared.tapped()
             }
+        } else if let link = Self.hotspotProxyLink(response.notification) {
+            // posted by the tunnel extension on iPhone and iPad, by the app on
+            // the Mac: the devices screen, on the device
+            Task { @MainActor in
+                HotspotProxyLinks.shared.open(link)
+            }
         }
         if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
            let opened = LocalNotificationScheduler.Opened(userInfo: response.notification.request.content.userInfo),
@@ -77,7 +85,20 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
-        completionHandler(TrialReminderNotice.isReminder(notification) ? [.banner, .list] : [])
+        let shown = TrialReminderNotice.isReminder(notification)
+            || Self.hotspotProxyLink(notification) != nil
+        completionHandler(shown ? [.banner, .list] : [])
+    }
+
+    /// A hotspot proxy join notification's link, the devices screen on its
+    /// device; nil for any other notification. A link only opens the screen
+    /// and names a device; it never acts on one.
+    private static func hotspotProxyLink(_ notification: UNNotification) -> String? {
+        guard let link = HotspotProxyJoinNotice.link(userInfo: notification.request.content.userInfo),
+              SdkParseHotspotProxyDevicesLink(link) != nil else {
+            return nil
+        }
+        return link
     }
 }
 

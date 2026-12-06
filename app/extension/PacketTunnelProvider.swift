@@ -922,11 +922,21 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             completionHandler(error)
             return
         }
+        #if os(iOS)
+        // The hotspot proxy's join notification (TunnelHotspotProxyJoinNotifier):
+        // listening before the proxy starts below, so no join is missed, and
+        // closed with the device, whichever path closes it
+        let hotspotProxyJoinNotifier = TunnelHotspotProxyJoinNotifier(device: device)
+        hotspotProxyJoinNotifier.start()
+        #endif
         // DeviceLocal starts background work during construction. Until the
         // complete session close closure is installed below, any early return
         // must close it and its manager. This owner is later retained by the
         // session close closure, not disarmed before RPC/settings setup.
         let startupCleanup = TunnelStartupCleanup {
+            #if os(iOS)
+            hotspotProxyJoinNotifier.close()
+            #endif
             device.close()
             // The manager joins its API and async-storage workers. This
             // lifecycle path is outside SDK auth callbacks; it must not be

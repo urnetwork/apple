@@ -112,7 +112,7 @@ extension CreateNetworkView {
             let suggestedNetworkName = networkName.trimmingCharacters(in: .whitespacesAndNewlines)
             if !suggestedNetworkName.isEmpty {
                 self.networkName = suggestedNetworkName
-                checkNetworkName()
+                self.checkNetworkName()
             }
         }
         

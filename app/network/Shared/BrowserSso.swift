@@ -23,7 +23,8 @@
 //
 //  Pure (Foundation only, no AppKit, no SDK) so the unit tests cover the url
 //  encoding, the state round trip, the replay rejection, the nonce check and
-//  the attempt timeout anywhere.
+//  the attempt timeout anywhere. The words a failure shows read the sdk's
+//  refusal rule, so they are in SignInRefusal.swift.
 //
 
 import Foundation
@@ -366,19 +367,5 @@ final class BrowserSsoAttemptStore {
 
     private static func randomToken() -> String {
         UUID().uuidString.lowercased()
-    }
-}
-
-extension BrowserSso.Failure {
-    /// What the user sees when the attempt failed (never for a stray return).
-    var userMessage: String {
-        switch self {
-        case .provider(let message):
-            return message
-        case .expired:
-            return String(localized: "Sign-in timed out. Please try again.")
-        case .noAttempt, .unexpectedReturn, .providerMismatch, .noToken, .nonceMismatch:
-            return String(localized: "There was an error logging in")
-        }
     }
 }

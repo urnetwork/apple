@@ -600,7 +600,8 @@ extension UrApiService {
 
     /// A sign-in the server refused: the account's cap of active sessions
     /// (SessionLimitReachedError) and a wallet signature that is not from the
-    /// entered address (WalletSignatureMismatchError) keep their own errors.
+    /// entered address (WalletSignatureMismatchError) keep their own errors;
+    /// any other refusal carries the server's message (SignInRefusedError).
     static func authLoginRefusal(_ resultError: SdkAuthLoginResultError) -> Error {
         if resultError.code == SdkSessionErrorCodeLimitReached {
             return SessionLimitReachedError()
@@ -608,7 +609,7 @@ extension UrApiService {
         if resultError.code == BittensorWallet.signatureMismatchCode {
             return WalletSignatureMismatchError(message: resultError.message)
         }
-        return NSError(domain: "UrApiService", code: -1, userInfo: [NSLocalizedDescriptionKey: "result.error exists \(resultError.message)"])
+        return SignInRefusedError(message: resultError.message)
     }
 
     /// An added sign-in method the server refused, with its message: a wallet
@@ -617,7 +618,7 @@ extension UrApiService {
         if resultError.code == BittensorWallet.signatureMismatchCode {
             return WalletSignatureMismatchError(message: resultError.message)
         }
-        return NSError(domain: "UrApiService", code: -1, userInfo: [NSLocalizedDescriptionKey: resultError.message])
+        return SignInRefusedError(message: resultError.message)
     }
     
 }
@@ -1773,6 +1774,17 @@ struct SessionLimitReachedError: LocalizedError, Equatable {
 /// server's message; a manual wallet has its own words
 /// (BittensorWallet.signatureMismatchText).
 struct WalletSignatureMismatchError: LocalizedError, Equatable {
+    let message: String
+
+    var errorDescription: String? {
+        message
+    }
+}
+
+/// A sign-in or an added sign-in method the server refused without a code of
+/// its own, with the server's message. A screen shows the message's words
+/// when a person can read them, else its own line (SignInRefusal.swift).
+struct SignInRefusedError: LocalizedError, Equatable {
     let message: String
 
     var errorDescription: String? {

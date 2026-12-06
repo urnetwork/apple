@@ -666,7 +666,8 @@ struct LoginInitialView: View {
 
     /// `failureMessage` replaces the generic line for a failure that has its
     /// own words (bittensorSignInFailureText), as the account's cap of active
-    /// sessions does (SessionLimitReachedError).
+    /// sessions does (SessionLimitReachedError) and a refusal the server
+    /// worded (SignInRefusedError).
     private func handleAuthLoginResult(_ authLoginResult: AuthLoginResult, request: NetworkLoginRequest, failureMessage: String? = nil) async {
         guard request.isCurrent else { return }
         
@@ -741,10 +742,9 @@ struct LoginInitialView: View {
         case .failure(let error):
             print("auth login error: \(error.localizedDescription)")
             viewModel.setIsCheckingUserAuth(false)
-            // the account's cap of active sessions says how to free one
-            let message = failureMessage
-                ?? SessionLimitReachedError.message(for: error)
-                ?? String(localized: "There was an error logging in")
+            // the account's cap of active sessions says how to free one, and
+            // a refusal the server worded says why (signInFailureText)
+            let message = signInFailureText(error, failureMessage: failureMessage)
             viewModel.setLoginErrorMessage(message)
             if deviceManager.device != nil {
                 snackbarManager.showSnackbar(message: message)

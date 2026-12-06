@@ -403,7 +403,8 @@ struct AddAuthSheet: View {
                 await signInAdded(provider.ssoProvider.addAuthSheetMethod, userAuth: "", message: apiBrowserSignInAddedText(provider))
             } catch(let error) {
                 isAdding = false
-                addError = error.localizedDescription
+                // a refusal in the server's words (SignInRefusal.swift)
+                addError = addAuthFailureText(error, generic: ApiBrowserSignIn.failedText(provider))
             }
         case .cancelled, .notThisAttempt:
             isAdding = false
@@ -479,7 +480,8 @@ struct AddAuthSheet: View {
                 }
             } catch(let error) {
                 isAdding = false
-                addError = error.localizedDescription
+                // a refusal in the server's words (SignInRefusal.swift)
+                addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
             }
         case .failure(let failure):
             print("browser sign-in: rejected \(ssoReturn.provider.rawValue) return: \(failure)")
@@ -872,7 +874,9 @@ struct AddAuthSheet: View {
             await signInAdded(.apple, userAuth: "", message: String(localized: "Apple sign-in method added"))
         } catch(let error) {
             isAdding = false
-            addError = error.localizedDescription
+            // a refusal in the server's words (SignInRefusal.swift); Apple's
+            // own failure keeps its description
+            addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
         }
     }
     
@@ -914,9 +918,10 @@ struct AddAuthSheet: View {
         } catch(let error) {
             isAdding = false
             let nsError = error as NSError
-            // a refused add (the api) keeps its own message
+            // a refused add (the api) in the server's words
+            // (SignInRefusal.swift), any other failure in its own
             guard nsError.domain == kGIDSignInErrorDomain else {
-                addError = error.localizedDescription
+                addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
                 return
             }
             // the sdk reads the GoogleSignIn error: the code goes to the log the

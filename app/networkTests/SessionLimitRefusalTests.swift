@@ -92,7 +92,8 @@ final class SessionLimitRefusalTests: XCTestCase {
         }
         XCTAssertEqual(SessionLimitReachedError.message(for: error), Self.appMessage)
 
-        // any other refusal keeps the generic line
+        // any other refusal is not the session limit: the sign-in screen
+        // shows the server's words for it (SignInRefusalTests)
         let other = SdkAuthLoginResultError()
         other.message = "Invalid login credentials."
         XCTAssertNil(SessionLimitReachedError.message(for: UrApiService.authLoginRefusal(other)))

@@ -201,7 +201,8 @@ struct BrowserSsoTests {
         var attempt = store.begin(.apple)
         let denied = BrowserSso.parseReturn(Self.returnURL("apple", [("state", attempt.state), ("error", "user_cancelled_authorize")]))!
         #expect(store.take(denied) == .failure(.provider("user_cancelled_authorize")))
-        #expect(BrowserSso.Failure.provider("user_cancelled_authorize").userMessage == "user_cancelled_authorize")
+        // a code is no words for a person: the generic line (SignInRefusal.swift)
+        #expect(BrowserSso.Failure.provider("user_cancelled_authorize").userMessage == String(localized: "There was an error logging in"))
         #expect(store.pending == nil)
 
         attempt = store.begin(.apple)

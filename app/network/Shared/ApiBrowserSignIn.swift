@@ -149,7 +149,11 @@ enum ApiBrowserSignIn {
             return .failed(BrowserSso.Failure.expired.userMessage)
         default:
             print("[\(provider.rawValue)] sign-in failed: \(message)")
-            return .failed(failedText(provider))
+            // a refusal by the server or the provider in its own words (X: an
+            // account without a confirmed email), the app's line without them
+            // (SignInRefusal.swift)
+            let refusal = SdkBrowserSignInRefusalText(message)
+            return .failed(refusal.isEmpty ? failedText(provider) : refusal)
         }
     }
 

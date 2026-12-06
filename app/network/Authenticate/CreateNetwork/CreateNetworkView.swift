@@ -30,9 +30,13 @@ struct CreateNetworkView: View {
 
     @FocusState private var focusedField: Field?
     
+    /// `networkName` is the name the network name field starts with, the
+    /// server's suggestion (a new X account: the X handle); "" starts it
+    /// empty. The field stays editable either way.
     init(
         authLoginArgs: SdkAuthLoginArgs,
         bittensorWalletId: String? = nil,
+        networkName: String = "",
         navigate: @escaping (LoginInitialNavigationPath) -> Void,
         handleSuccess: @escaping NetworkLoginCredentialHandler,
         api: SdkApi,
@@ -53,6 +57,11 @@ struct CreateNetworkView: View {
         if authLoginArgs.authJwtType == SdkAuthJwtTypeMicrosoft {
             authType = AuthType.microsoft
         }
+
+        // and so does the api's identity token for an X account
+        if authLoginArgs.authJwtType == SdkAuthJwtTypeX {
+            authType = AuthType.x
+        }
         
         if authLoginArgs.walletAuth != nil {
             authType = AuthType.solana
@@ -61,7 +70,8 @@ struct CreateNetworkView: View {
         _viewModel = StateObject.init(wrappedValue: ViewModel(
             api: api,
             urApiService: urApiService,
-            authType: authType
+            authType: authType,
+            networkName: networkName
         ))
         
         self.authLoginArgs = authLoginArgs

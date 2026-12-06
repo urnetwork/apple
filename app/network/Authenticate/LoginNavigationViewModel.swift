@@ -12,8 +12,10 @@ enum LoginInitialNavigationPath: Hashable {
     // case initial
     case password(_ userAuth: String)
     // `bittensorWalletId`: the Bittensor wallet that signed the create's wallet
-    // auth, named when the server refuses a signature from another account
-    case createNetwork(_ authLoginArgs: SdkAuthLoginArgs, bittensorWalletId: String? = nil)
+    // auth, named when the server refuses a signature from another account.
+    // `networkName`: the name the sign-up's network name field starts with,
+    // the server's suggestion (a new X account: the X handle), "" for none
+    case createNetwork(_ authLoginArgs: SdkAuthLoginArgs, bittensorWalletId: String? = nil, networkName: String = "")
     // `sendNotice` is whether the server sent the code
     case verify(_ userAuth: String, sendNotice: VerifySendNotice)
     case resetPassword(_ userAuth: String)

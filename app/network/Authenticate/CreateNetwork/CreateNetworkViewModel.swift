@@ -20,6 +20,7 @@ enum AuthType {
     case apple
     case google
     case microsoft
+    case x
     case solana
 }
 
@@ -68,12 +69,15 @@ extension CreateNetworkView {
         
         private var authType: AuthType
         
-        // `checkNetworkName` and `schedule` replace the online check and the
-        // main queue timers in tests
+        // `networkName` is the name the field starts with, checked as a typed
+        // one is: the server's suggestion for the sign-up (a new X account:
+        // the X handle), "" for none. `checkNetworkName` and `schedule`
+        // replace the online check and the main queue timers in tests
         init(
             api: SdkApi,
             urApiService: UrApiServiceProtocol,
             authType: AuthType,
+            networkName: String = "",
             checkNetworkName: NetworkNameCheck.Check? = nil,
             schedule: @escaping NetworkNameCheck.Schedule = ViewModel.scheduleOnMain
         ) {
@@ -103,6 +107,13 @@ extension CreateNetworkView {
             )
             
             setNetworkNameSupportingText(ViewModel.networkNameTooShort)
+
+            // the field stays editable: a later edit checks again
+            let suggestedNetworkName = networkName.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !suggestedNetworkName.isEmpty {
+                self.networkName = suggestedNetworkName
+                checkNetworkName()
+            }
         }
         
         /// Runs `action` on the main queue after `delay`; the returned
@@ -196,7 +207,7 @@ extension CreateNetworkView {
                                 // if auth type is password, check password length
                                 (authType == .password && password.count >= ViewModel.minPasswordLength)
                                 // otherwise, no need to check password length
-                                || (authType == .apple || authType == .google || authType == .microsoft || authType == .solana)
+                                || (authType == .apple || authType == .google || authType == .microsoft || authType == .x || authType == .solana)
                             ) &&
                             termsAgreed
         }

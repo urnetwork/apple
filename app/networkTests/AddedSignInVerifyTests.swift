@@ -5,8 +5,9 @@ import URnetworkSdk
 // The add sign-in method sheet said an email or phone sign-in was added as soon
 // as AddAuth stored it, unverified; the code came only at the first sign-in
 // with it. An email or phone now counts as added only once /auth/verify accepts
-// the code sent to it. Apple and Google (verified by the provider) and wallet
-// (verified by its signature) need no code. The clock is injected; nothing waits.
+// the code sent to it. Apple, Google, Microsoft and X (verified by the
+// provider) and wallet (verified by its signature) need no code. The clock is
+// injected; nothing waits.
 @MainActor
 final class AddedSignInVerifyTests: XCTestCase {
     private let start = Date(timeIntervalSince1970: 1_000_000)
@@ -65,11 +66,12 @@ final class AddedSignInVerifyTests: XCTestCase {
         XCTAssertFalse(addedSignInNeedsVerification(.apple))
         XCTAssertFalse(addedSignInNeedsVerification(.google))
         XCTAssertFalse(addedSignInNeedsVerification(.microsoft))
+        XCTAssertFalse(addedSignInNeedsVerification(.x))
         XCTAssertFalse(addedSignInNeedsVerification(.wallet))
     }
 
     func testProviderAndWalletAdditionsNeedNoCode() async {
-        for method in [AddAuthSheetMethod.apple, .google, .microsoft, .wallet] {
+        for method in [AddAuthSheetMethod.apple, .google, .microsoft, .x, .wallet] {
             let api = FakeApi()
             let model = model(api, Clock(start))
 

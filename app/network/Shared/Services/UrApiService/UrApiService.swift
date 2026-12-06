@@ -375,7 +375,7 @@ extension UrApiService {
                         if acceptedAuthMethods.isEmpty {
                             // no existing auth methods for this user auth —
                             // treat as a brand new network (create flow)
-                            continuation.resume(returning: .create(args))
+                            continuation.resume(returning: .create(args, networkName: result.networkName))
                         } else {
                             let errMessage = String(localized: "Please login with one of: \(acceptedAuthMethods.joined(separator: ", ")).")
                             continuation.resume(returning: .incorrectAuth(errMessage))
@@ -388,9 +388,10 @@ extension UrApiService {
                 }
                                
                 /**
-                 * Create new network
+                 * Create new network, with the name the server suggests for
+                 * it (a new X account: the X handle)
                  */
-                continuation.resume(returning: .create(args))
+                continuation.resume(returning: .create(args, networkName: result.networkName))
                 
             }
             
@@ -1028,6 +1029,40 @@ extension UrApiService {
     
 }
 
+// MARK - sign-in methods
+extension UrApiService {
+
+    /// The single sign-on providers the api completes, in the stack's order
+    /// (sdk Api.GetSignInMethods). The sdk answers an api without the route
+    /// with its default list; any other failure throws, and the caller keeps
+    /// the stack it shows.
+    func getSignInMethods() async throws -> SdkStringList? {
+        let api = try requireApi()
+        return try await withCheckedThrowingContinuation { continuation in
+
+            let callback = GetSignInMethodsCallback { result, err in
+
+                if let err = err {
+                    continuation.resume(throwing: err)
+                    return
+                }
+
+                guard let result = result else {
+                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "No result found in callback"]))
+                    return
+                }
+
+                continuation.resume(returning: result.methods)
+
+            }
+
+            api.getSignInMethods(callback)
+
+        }
+    }
+
+}
+
 // MARK - referral code
 extension UrApiService {
     
@@ -1494,6 +1529,12 @@ private class AuthLoginCallback: OneShotSdkCallback<SdkAuthLoginResult, SdkAuthL
 
 private class AuthWalletChallengeCallback: OneShotSdkCallback<SdkAuthWalletChallengeResult, SdkAuthWalletChallengeCallbackProtocol>, SdkAuthWalletChallengeCallbackProtocol {
     func result(_ result: SdkAuthWalletChallengeResult?, err: Error?) {
+        handleResult(result, err: err)
+    }
+}
+
+private class GetSignInMethodsCallback: OneShotSdkCallback<SdkSignInMethodsResult, SdkGetSignInMethodsCallbackProtocol>, SdkGetSignInMethodsCallbackProtocol {
+    func result(_ result: SdkSignInMethodsResult?, err: Error?) {
         handleResult(result, err: err)
     }
 }

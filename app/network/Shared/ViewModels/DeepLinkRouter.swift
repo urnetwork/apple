@@ -31,11 +31,12 @@ final class DeepLinkRouter: ObservableObject {
     /// from the api's callback, until the login screen or the add sign-in
     /// method sheet checks it against the attempt it started.
     @Published private(set) var pendingBrowserSso: BrowserSso.Return? = nil
-    /// A Microsoft browser sign-in return (urnetwork://oauth/microsoft) from
-    /// the api's callback (direct-download build), until the login screen or
-    /// the add sign-in method sheet finishes the attempt it started with it
-    /// (MicrosoftSignInBrowserAttempts).
-    @Published private(set) var pendingMicrosoftSignIn: URL? = nil
+    /// A Microsoft or X browser sign-in return (urnetwork://oauth/microsoft,
+    /// urnetwork://oauth/x) from the api's callback (direct-download build),
+    /// until the login screen or the add sign-in method sheet finishes the
+    /// attempt it started with it (ApiBrowserSignInAttempts). The attempt
+    /// tells its own provider's return from another's.
+    @Published private(set) var pendingApiBrowserSignIn: URL? = nil
     /// A Top 200 sign link (urnetwork://top200/sign?binding=...) from the
     /// ur.io page, until the tab view opens Account > Sign fleet binding.
     @Published private(set) var pendingTop200Sign: Top200SignDestination? = nil
@@ -71,8 +72,8 @@ final class DeepLinkRouter: ObservableObject {
         pendingBrowserSso = ssoReturn
     }
 
-    func openMicrosoftSignIn(_ returnUrl: URL) {
-        pendingMicrosoftSignIn = returnUrl
+    func openApiBrowserSignIn(_ returnUrl: URL) {
+        pendingApiBrowserSignIn = returnUrl
     }
 
     func open(_ link: Top200SignDestination) {
@@ -122,9 +123,9 @@ final class DeepLinkRouter: ObservableObject {
         return ssoReturn
     }
 
-    func consumeMicrosoftSignIn() -> URL? {
-        guard let returnUrl = pendingMicrosoftSignIn else { return nil }
-        pendingMicrosoftSignIn = nil
+    func consumeApiBrowserSignIn() -> URL? {
+        guard let returnUrl = pendingApiBrowserSignIn else { return nil }
+        pendingApiBrowserSignIn = nil
         return returnUrl
     }
 

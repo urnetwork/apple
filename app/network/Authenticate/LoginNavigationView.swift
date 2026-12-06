@@ -59,10 +59,11 @@ struct LoginNavigationView: View {
                             api: api
                         )
                         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-                    case .createNetwork(let authLoginArgs, let bittensorWalletId):
+                    case .createNetwork(let authLoginArgs, let bittensorWalletId, let networkName):
                         CreateNetworkView(
                             authLoginArgs: authLoginArgs,
                             bittensorWalletId: bittensorWalletId,
+                            networkName: networkName,
                             navigate: viewModel.navigate,
                             handleSuccess: { jwt, request in
                                 await handleSuccess(.created(jwt), request)

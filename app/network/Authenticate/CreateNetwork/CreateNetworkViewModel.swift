@@ -20,15 +20,18 @@ enum AuthType {
     case apple
     case google
     case microsoft
+    case x
     case solana
 }
 
 /// The message shown when creating the network fails: the server's reason
-/// when it refused the create with one, otherwise the generic error. A taken
-/// name submitted while the availability check was failing is caught here. A
-/// wallet signature pasted from `bittensorWalletId` that is not from the
-/// entered address says so in that wallet's words, and the account's cap of
-/// active sessions in the app's (SessionLimitReachedError).
+/// when it refused the create in words a person can read, otherwise the
+/// generic error; a bare code or nothing reads as the generic error
+/// (SignInRefusal.swift). A taken name submitted while the availability check
+/// was failing is caught here. A wallet signature pasted from
+/// `bittensorWalletId` that is not from the entered address says so in that
+/// wallet's words, and the account's cap of active sessions in the app's
+/// (SessionLimitReachedError).
 func createNetworkFailureMessage(_ error: Error, bittensorWalletId: String? = nil) -> String {
     if let message = SessionLimitReachedError.message(for: error) {
         return message
@@ -42,11 +45,8 @@ func createNetworkFailureMessage(_ error: Error, bittensorWalletId: String? = ni
             return reason
         }
     }
-    if case NetworkCreateError.refused(let message) = error {
-        let reason = message.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !reason.isEmpty {
-            return reason
-        }
+    if case NetworkCreateError.refused(let message) = error, let reason = signInRefusalText(message) {
+        return reason
     }
     return "There was an error creating your network. Please try again."
 }
@@ -68,12 +68,15 @@ extension CreateNetworkView {
         
         private var authType: AuthType
         
-        // `checkNetworkName` and `schedule` replace the online check and the
-        // main queue timers in tests
+        // `networkName` is the name the field starts with, checked as a typed
+        // one is: the server's suggestion for the sign-up (a new X account:
+        // the X handle), "" for none. `checkNetworkName` and `schedule`
+        // replace the online check and the main queue timers in tests
         init(
             api: SdkApi,
             urApiService: UrApiServiceProtocol,
             authType: AuthType,
+            networkName: String = "",
             checkNetworkName: NetworkNameCheck.Check? = nil,
             schedule: @escaping NetworkNameCheck.Schedule = ViewModel.scheduleOnMain
         ) {
@@ -103,6 +106,13 @@ extension CreateNetworkView {
             )
             
             setNetworkNameSupportingText(ViewModel.networkNameTooShort)
+
+            // the field stays editable: a later edit checks again
+            let suggestedNetworkName = networkName.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !suggestedNetworkName.isEmpty {
+                self.networkName = suggestedNetworkName
+                self.checkNetworkName()
+            }
         }
         
         /// Runs `action` on the main queue after `delay`; the returned
@@ -196,7 +206,7 @@ extension CreateNetworkView {
                                 // if auth type is password, check password length
                                 (authType == .password && password.count >= ViewModel.minPasswordLength)
                                 // otherwise, no need to check password length
-                                || (authType == .apple || authType == .google || authType == .microsoft || authType == .solana)
+                                || (authType == .apple || authType == .google || authType == .microsoft || authType == .x || authType == .solana)
                             ) &&
                             termsAgreed
         }

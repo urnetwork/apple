@@ -2092,6 +2092,8 @@
 				INFOPLIST_KEY_CFBundleDisplayName = URnetworkVPN;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				/* The packet tunnel loads its principal class through Objective-C metadata and links its SDK statically. */
+				"LD_EXPORT_SYMBOLS[sdk=iphoneos*]" = NO;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

@@ -200,6 +200,7 @@ struct AccountNavStackView: View {
                         || authTypesContains(networkUser.authTypes, "google")
                         || authTypesContains(networkUser.authTypes, "apple")
                         || authTypesContains(networkUser.authTypes, "microsoft")
+                        || authTypesContains(networkUser.authTypes, "x")
                         || authTypesContains(networkUser.authTypes, "solana")
                     return !hasIdentityMethod
                 }()

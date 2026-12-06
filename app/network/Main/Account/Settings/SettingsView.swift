@@ -161,7 +161,8 @@ struct SettingsView: View {
                     .environmentObject(themeManager)
                     .environmentObject(snackbarManager)
                     .environmentObject(connectWalletProviderViewModel)
-                    // the api origin Microsoft's browser sign-in starts on
+                    // the api origin Microsoft's and X's browser sign-ins
+                    // start on
                     .environmentObject(deviceManager)
             }
             .sheetOffTheFold(isPresented: $viewModel.presentEmailChangeSheet) {
@@ -282,8 +283,8 @@ struct SettingsView: View {
                     // the api origin the browser sign-ins start on
                     .environmentObject(deviceManager)
                     #if DIRECT_DOWNLOAD
-                    // the Google, Apple and Microsoft browser returns
-                    // (BrowserSso, MicrosoftSignIn)
+                    // the Google, Apple, Microsoft and X browser returns
+                    // (BrowserSso, ApiBrowserSignIn)
                     .environmentObject(deepLinkRouter)
                     #endif
             }

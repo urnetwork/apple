@@ -12,7 +12,9 @@ import URnetworkSdk
 enum AuthLoginResult {
     case login(_ jwt: String)
     case promptPassword(SdkAuthLoginResult)
-    case create(SdkAuthLoginArgs)
+    /// A new account: the sign-up's args, and the network name the server
+    /// suggests for it (a new X account: the X handle), "" for none.
+    case create(SdkAuthLoginArgs, networkName: String = "")
     case failure(Error)
     case verificationRequired(_ userAuth: String)
     case incorrectAuth(_ authAllowed: String)

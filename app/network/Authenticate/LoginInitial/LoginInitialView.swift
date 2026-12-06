@@ -18,8 +18,8 @@ struct LoginInitialView: View {
     @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     #if os(macOS) && DIRECT_DOWNLOAD
-    // the Google or Apple browser sign-in return (urnetwork://oauth/<provider>)
-    // NetworkApp.onOpenURL routes here
+    // the Google, Apple, Microsoft or X browser sign-in return
+    // (urnetwork://oauth/<provider>) NetworkApp.onOpenURL routes here
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
     #endif
     @Environment(\.isRegularWidth) private var isRegularWidth
@@ -104,11 +104,12 @@ struct LoginInitialView: View {
                         LoginInitialFormView(
                             userAuth: $viewModel.userAuth,
                             handleUserAuth: handleUserAuth,
+                            ssoProviders: viewModel.ssoProviders,
                             beginAppleLogin: beginAppleLogin,
                             handleAppleLoginResult: completeAppleLogin,
                             handleGoogleSignInButton: handleGoogleSignInButton,
                             handleBrowserSignIn: handleBrowserSignIn,
-                            handleMicrosoftSignInButton: handleMicrosoftSignInButton,
+                            handleApiBrowserSignIn: handleApiBrowserSignIn,
                             isValidUserAuth: viewModel.isValidUserAuth,
                             isInvalidPhone: viewModel.isInvalidPhone,
                             activeLoginAction: viewModel.activeLoginAction,
@@ -241,6 +242,11 @@ struct LoginInitialView: View {
         // the page's shape for the layout, measured as if the keyboard were
         // hidden, so typing never changes the layout
         .readsLayoutSize($layoutSize)
+        // the single sign-on providers the api completes, read as the screen
+        // appears and again for another api (Change Network API)
+        .task(id: deviceManager.activeApiUrl) {
+            await viewModel.refreshSsoProviders()
+        }
         .sheetOffTheFold(isPresented: $presentNetworkServerSheet) {
             NetworkServerSheet(
                 initialHostName: deviceManager.activeHostName,
@@ -309,12 +315,12 @@ struct LoginInitialView: View {
             guard ssoReturn != nil, let ssoReturn = deepLinkRouter.consumeBrowserSso() else { return }
             handleBrowserSsoReturn(ssoReturn)
         }
-        // the api's callback handing a Microsoft browser sign-in back, taken
-        // only while this screen's attempt waits for it
-        .onReceive(deepLinkRouter.$pendingMicrosoftSignIn) { returnUrl in
-            guard returnUrl != nil, viewModel.microsoftAttempts.isPending,
-                  let returnUrl = deepLinkRouter.consumeMicrosoftSignIn() else { return }
-            handleMicrosoftSignInReturn(returnUrl)
+        // the api's callback handing a Microsoft or X browser sign-in back,
+        // taken only while this screen's attempt waits for it
+        .onReceive(deepLinkRouter.$pendingApiBrowserSignIn) { returnUrl in
+            guard returnUrl != nil, viewModel.apiBrowserSignInAttempts.isPending,
+                  let returnUrl = deepLinkRouter.consumeApiBrowserSignIn() else { return }
+            handleApiBrowserSignInReturn(returnUrl)
         }
         #endif
         
@@ -580,34 +586,36 @@ struct LoginInitialView: View {
         #endif
     }
 
-    /// Sign in with Microsoft, in the browser on every build (the api holds
-    /// the Microsoft client, MicrosoftSignIn): an authentication session on
-    /// iOS and the macOS App Store build; the default browser on the
-    /// direct-download build, which continues on the urnetwork://oauth/microsoft
-    /// return (handleMicrosoftSignInReturn), or times out.
-    private func handleMicrosoftSignInButton() async {
+    /// Sign in with Microsoft or X, in the browser on every build (the api
+    /// holds the provider's client, ApiBrowserSignIn): an authentication
+    /// session on iOS and the macOS App Store build; the default browser on
+    /// the direct-download build, which continues on the
+    /// urnetwork://oauth/<provider> return (handleApiBrowserSignInReturn), or
+    /// times out.
+    private func handleApiBrowserSignIn(_ provider: ApiBrowserSignInProvider) async {
+        let action = provider.loginAction
         guard !viewModel.isLoginActionInFlight, let request = loginContext?.begin() else { return }
-        guard viewModel.beginLoginAction(.microsoft) else {
+        guard viewModel.beginLoginAction(action) else {
             return
         }
 
         #if os(macOS) && DIRECT_DOWNLOAD
         browserRequest = request
-        let url = viewModel.microsoftAttempts.begin(apiUrl: request.networkSpace.getApiUrl(), onTimeout: {
+        let url = viewModel.apiBrowserSignInAttempts.begin(provider, apiUrl: request.networkSpace.getApiUrl(), onTimeout: {
             guard request.isCurrent else { return }
             viewModel.setLoginErrorMessage(BrowserSso.Failure.expired.userMessage)
-            viewModel.endLoginAction(.microsoft)
+            viewModel.endLoginAction(action)
         })
         guard let url, NSWorkspace.shared.open(url) else {
-            print("microsoft sign-in: could not open the start url")
-            viewModel.microsoftAttempts.cancel()
-            viewModel.setLoginErrorMessage(MicrosoftSignIn.failedText)
-            viewModel.endLoginAction(.microsoft)
+            print("\(provider.rawValue) sign-in: could not open the start url")
+            viewModel.apiBrowserSignInAttempts.cancel()
+            viewModel.setLoginErrorMessage(ApiBrowserSignIn.failedText(provider))
+            viewModel.endLoginAction(action)
             return
         }
         #else
         defer {
-            if request.isCurrent { viewModel.endLoginAction(.microsoft) }
+            if request.isCurrent { viewModel.endLoginAction(action) }
         }
 
         #if os(iOS)
@@ -616,38 +624,38 @@ struct LoginInitialView: View {
         let anchor = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first
         #endif
         guard let anchor else {
-            print("microsoft sign-in: no window to present over")
-            viewModel.setLoginErrorMessage(MicrosoftSignIn.failedText)
+            print("\(provider.rawValue) sign-in: no window to present over")
+            viewModel.setLoginErrorMessage(ApiBrowserSignIn.failedText(provider))
             return
         }
 
-        let outcome = await MicrosoftSignIn.signInInSession(apiUrl: request.networkSpace.getApiUrl(), anchor: anchor)
+        let outcome = await ApiBrowserSignIn.signInInSession(provider, apiUrl: request.networkSpace.getApiUrl(), anchor: anchor)
         guard request.isCurrent else { return }
-        await completeMicrosoftSignIn(outcome, request: request)
+        await completeApiBrowserSignIn(provider, outcome, request: request)
         #endif
     }
 
-    /// The direct-download build's Microsoft return, for the attempt this
-    /// screen started; a return for another attempt leaves it waiting.
-    private func handleMicrosoftSignInReturn(_ returnUrl: URL) {
+    /// The direct-download build's Microsoft or X return, for the attempt
+    /// this screen started; a return for another attempt leaves it waiting.
+    private func handleApiBrowserSignInReturn(_ returnUrl: URL) {
         #if os(macOS) && DIRECT_DOWNLOAD
         guard let request = browserRequest, request.isCurrent,
-              let outcome = viewModel.microsoftAttempts.finish(returnUrl) else { return }
-        NetworkLoginCallback(request: request).receive(outcome) { outcome, request in
+              let finished = viewModel.apiBrowserSignInAttempts.finish(returnUrl) else { return }
+        NetworkLoginCallback(request: request).receive(finished) { finished, request in
             defer {
-                if request.isCurrent { viewModel.endLoginAction(.microsoft) }
+                if request.isCurrent { viewModel.endLoginAction(finished.provider.loginAction) }
             }
-            await completeMicrosoftSignIn(outcome, request: request)
+            await completeApiBrowserSignIn(finished.provider, finished.outcome, request: request)
         }
         #endif
     }
 
     /// Signs in with the identity token as with Google's, the new network
     /// included (handleAuthLoginResult); a cancel shows nothing.
-    private func completeMicrosoftSignIn(_ outcome: MicrosoftSignIn.Outcome, request: NetworkLoginRequest) async {
+    private func completeApiBrowserSignIn(_ provider: ApiBrowserSignInProvider, _ outcome: ApiBrowserSignIn.Outcome, request: NetworkLoginRequest) async {
         switch outcome {
         case .signedIn(let idToken):
-            let result = await viewModel.authLogin(args: viewModel.createMicrosoftAuthLoginArgs(idToken), request: request)
+            let result = await viewModel.authLogin(args: viewModel.createApiBrowserAuthLoginArgs(provider, idToken: idToken), request: request)
             await self.handleAuthLoginResult(result, request: request)
         case .cancelled, .notThisAttempt:
             break
@@ -658,7 +666,8 @@ struct LoginInitialView: View {
 
     /// `failureMessage` replaces the generic line for a failure that has its
     /// own words (bittensorSignInFailureText), as the account's cap of active
-    /// sessions does (SessionLimitReachedError).
+    /// sessions does (SessionLimitReachedError) and a refusal the server
+    /// worded (SignInRefusedError).
     private func handleAuthLoginResult(_ authLoginResult: AuthLoginResult, request: NetworkLoginRequest, failureMessage: String? = nil) async {
         guard request.isCurrent else { return }
         
@@ -673,7 +682,7 @@ struct LoginInitialView: View {
             navigate(.password(loginResult.userAuth))
             break
 
-        case .create(let authLoginArgs):
+        case .create(let authLoginArgs, let networkName):
             viewModel.setIsCheckingUserAuth(false)
 
             if authLoginArgs.walletAuth != nil {
@@ -707,7 +716,9 @@ struct LoginInitialView: View {
                     }
                 }
             } else {
-                navigate(.createNetwork(authLoginArgs))
+                // the sign-up's network name starts with the one the server
+                // suggests: a new X account's handle, "" otherwise
+                navigate(.createNetwork(authLoginArgs, networkName: networkName))
             }
             break
 
@@ -731,10 +742,9 @@ struct LoginInitialView: View {
         case .failure(let error):
             print("auth login error: \(error.localizedDescription)")
             viewModel.setIsCheckingUserAuth(false)
-            // the account's cap of active sessions says how to free one
-            let message = failureMessage
-                ?? SessionLimitReachedError.message(for: error)
-                ?? String(localized: "There was an error logging in")
+            // the account's cap of active sessions says how to free one, and
+            // a refusal the server worded says why (signInFailureText)
+            let message = signInFailureText(error, failureMessage: failureMessage)
             viewModel.setLoginErrorMessage(message)
             if deviceManager.device != nil {
                 snackbarManager.showSnackbar(message: message)
@@ -798,11 +808,13 @@ private struct LoginInitialFormView: View {
     
     @Binding var userAuth: String
     let handleUserAuth: () async -> Void
+    // the single sign-on stack, in order (SsoSignInStack)
+    let ssoProviders: [SsoProvider]
     let beginAppleLogin: () -> NetworkLoginRequest?
     let handleAppleLoginResult: @MainActor (Result<ASAuthorization, Error>, NetworkLoginRequest) async -> Void
     let handleGoogleSignInButton: () async -> Void
     let handleBrowserSignIn: (BrowserSsoProvider) -> Void
-    let handleMicrosoftSignInButton: () async -> Void
+    let handleApiBrowserSignIn: (ApiBrowserSignInProvider) async -> Void
     let isValidUserAuth: Bool
     // a phone number in a format the login does not send: Get started stays
     // enabled, and says how to write it
@@ -820,8 +832,9 @@ private struct LoginInitialFormView: View {
     // "Change Network API": its sheet is the page's, above the layout switch
     let presentNetworkServer: () -> Void
     
-    // The login stack rule shared by every app: up to four full-width
-    // buttons (Apple, Google, Microsoft, Create Instant Account), then the
+    // The login stack rule shared by every app: the full-width single
+    // sign-on buttons (Google, Apple, Microsoft, X: the ones the api
+    // completes and this build runs) and Create Instant Account, then the
     // remaining methods as square icon tiles four per row with each row
     // filled (Secret key, Auth code, Bittensor, Solana), then the "or"
     // divider and the email / phone form.
@@ -830,11 +843,12 @@ private struct LoginInitialFormView: View {
         VStack {
             
             LoginFullButtons(
+                ssoProviders: ssoProviders,
                 beginAppleLogin: beginAppleLogin,
                 handleAppleLoginResult: handleAppleLoginResult,
                 handleGoogleSignInButton: handleGoogleSignInButton,
                 handleBrowserSignIn: handleBrowserSignIn,
-                handleMicrosoftSignInButton: handleMicrosoftSignInButton,
+                handleApiBrowserSignIn: handleApiBrowserSignIn,
                 presentCreateInstant: presentCreateInstant,
                 activeLoginAction: activeLoginAction,
                 isLoginActionInFlight: isLoginActionInFlight
@@ -960,61 +974,19 @@ private struct LoginInitialFormView: View {
     }
 }
 
-// The stack's metrics per platform: iOS keeps its 48pt capsules, macOS its
-// compact 30pt rounded rows; the tiles follow the same pill treatment.
-private enum LoginStackMetrics {
-    #if os(iOS)
-    static let pillHeight: CGFloat = 48
-    static let pillFont: CGFloat = 19
-    static let pillIcon: CGFloat = 16
-    static let gap: CGFloat = 12
-    static let tileHeight: CGFloat = 64
-    static let tileRadius: CGFloat = 14
-    static let tileIcon: CGFloat = 22
-    static let tileCaption: CGFloat = 11
-    #else
-    static let pillHeight: CGFloat = 30
-    static let pillFont: CGFloat = 12
-    static let pillIcon: CGFloat = 12
-    static let gap: CGFloat = 8
-    static let tileHeight: CGFloat = 48
-    static let tileRadius: CGFloat = 8
-    static let tileIcon: CGFloat = 14
-    static let tileCaption: CGFloat = 10
-    #endif
-    static let tileGap: CGFloat = 8
-    static let tilesPerRow = 4
-}
-
-// The pill shape of the full-width buttons: a capsule on iOS, the compact
-// 6pt rounded rectangle on macOS (what the existing rows use).
-private struct LoginPillShape: ViewModifier {
-    func body(content: Content) -> some View {
-        #if os(iOS)
-        content.clipShape(Capsule())
-        #else
-        content.cornerRadius(6)
-        #endif
-    }
-}
-
-private extension View {
-    func loginPill() -> some View {
-        modifier(LoginPillShape())
-    }
-}
-
-// The up-to-four full-width buttons: Apple (the native button), Google,
-// Microsoft and Create Instant Account.
+// The full-width buttons: the single sign-on stack (SsoSignInStack: Google,
+// Apple, Microsoft and X, the ones the api completes and this build runs) in
+// one look (SsoSignInButton), then Create Instant Account.
 private struct LoginFullButtons: View {
     
     @EnvironmentObject var themeManager: ThemeManager
     
+    let ssoProviders: [SsoProvider]
     let beginAppleLogin: () -> NetworkLoginRequest?
     let handleAppleLoginResult: @MainActor (Result<ASAuthorization, Error>, NetworkLoginRequest) async -> Void
     let handleGoogleSignInButton: () async -> Void
     let handleBrowserSignIn: (BrowserSsoProvider) -> Void
-    let handleMicrosoftSignInButton: () async -> Void
+    let handleApiBrowserSignIn: (ApiBrowserSignInProvider) async -> Void
     let presentCreateInstant: () -> Void
     let activeLoginAction: LoginInitialView.LoginAction?
     let isLoginActionInFlight: Bool
@@ -1023,63 +995,9 @@ private struct LoginFullButtons: View {
         
         VStack(spacing: LoginStackMetrics.gap) {
 
-            // hidden in a build without the applesignin entitlement (the
-            // direct-download build: its Developer ID profile lacks it)
-            if Config.isAppleSignInConfigured {
-                NetworkLoginAppleButton(begin: beginAppleLogin, complete: handleAppleLoginResult)
-                .frame(maxWidth: .infinity)
-                .frame(height: LoginStackMetrics.pillHeight)
-                .signInWithAppleButtonStyle(.white)
-                .buttonStyle(.plain)
-                .loginPill()
-                .overlay(alignment: .trailing) {
-                    if activeLoginAction == .apple {
-                        ProgressView()
-                            .tint(.urBlack)
-                            .controlSize(.small)
-                            .padding(.trailing, 16)
-                    }
-                }
-                .opacity(isLoginActionInFlight && activeLoginAction != .apple ? 0.3 : 1)
-                .disabled(isLoginActionInFlight)
-                .allowsHitTesting(!isLoginActionInFlight)
-            } else if Config.isBrowserSignInAvailable {
-                // the direct-download build signs in with Apple through the
-                // browser instead (BrowserSso), like Windows and Linux
-                LoginBrowserAppleButton(
-                    action: { handleBrowserSignIn(.apple) },
-                    activeLoginAction: activeLoginAction,
-                    isLoginActionInFlight: isLoginActionInFlight
-                )
+            ForEach(ssoProviders) { provider in
+                ssoButton(provider)
             }
-
-            // hidden in a build without a Google OAuth client (the
-            // direct-download build until DIRECT_GOOGLE_CLIENT_ID is set)
-            if Config.isGoogleSignInConfigured {
-                UrGoogleSignInButton(
-                    action: handleGoogleSignInButton,
-                    enabled: !isLoginActionInFlight,
-                    isProcessing: activeLoginAction == .google
-                )
-                .buttonStyle(.plain)
-            } else if Config.isBrowserSignInAvailable {
-                // the direct-download build signs in with Google through the
-                // browser instead (BrowserSso), with the ur.io web client
-                UrGoogleSignInButton(
-                    action: { handleBrowserSignIn(.google) },
-                    enabled: !isLoginActionInFlight,
-                    isProcessing: activeLoginAction == .google
-                )
-                .buttonStyle(.plain)
-            }
-
-            // every build: Microsoft signs in through the browser, with the
-            // api's client (MicrosoftSignIn)
-            LoginMicrosoftButton(
-                action: handleMicrosoftSignInButton,
-                activeLoginAction: activeLoginAction,
-                isLoginActionInFlight: isLoginActionInFlight
-            )
             
             // Instant create account button
             Button(action: presentCreateInstant) {
@@ -1109,102 +1027,58 @@ private struct LoginFullButtons: View {
         }
         
     }
-}
 
-// The Apple pill of the browser flow: the native SignInWithAppleButton
-// starts the ASAuthorization flow, which the direct-download build has no
-// entitlement for, so this is a plain button in the same white pill.
-private struct LoginBrowserAppleButton: View {
-
-    @EnvironmentObject var themeManager: ThemeManager
-
-    let action: () -> Void
-    let activeLoginAction: LoginInitialView.LoginAction?
-    let isLoginActionInFlight: Bool
-
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Image(systemName: "apple.logo")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LoginStackMetrics.pillIcon, height: LoginStackMetrics.pillIcon)
-                    .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                Spacer().frame(width: 8)
-                Text("Sign in with Apple")
-                    .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                    .font(
-                        Font.system(size: LoginStackMetrics.pillFont, weight: .medium)
-                    )
+    // A provider's button on this build's flow for it: its spinner while its
+    // sign-in is in flight, dimmed while another one is.
+    @ViewBuilder
+    private func ssoButton(_ provider: SsoProvider) -> some View {
+        let isProcessing = activeLoginAction == provider.loginAction
+        switch provider {
+        case .google:
+            SsoSignInButton(provider: .google, enabled: !isLoginActionInFlight, isProcessing: isProcessing) {
+                if Config.isGoogleSignInConfigured {
+                    Task {
+                        await handleGoogleSignInButton()
+                    }
+                } else {
+                    // the direct-download build, which has no Google OAuth
+                    // client of its own, signs in with Google through the
+                    // browser (BrowserSso), with the ur.io web client
+                    handleBrowserSignIn(.google)
+                }
             }
-            .frame(maxWidth: .infinity)
-        }
-        .frame(height: LoginStackMetrics.pillHeight)
-        .frame(maxWidth: .infinity)
-        .background(.white)
-        .loginPill()
-        .buttonStyle(.plain)
-        .overlay(alignment: .trailing) {
-            if activeLoginAction == .apple {
-                ProgressView()
-                    .tint(.urBlack)
-                    .controlSize(.small)
-                    .padding(.trailing, 16)
+        case .apple:
+            if Config.isAppleSignInConfigured {
+                // the native request, on iOS and the macOS App Store build
+                NetworkLoginAppleButton(
+                    begin: beginAppleLogin,
+                    complete: handleAppleLoginResult,
+                    enabled: !isLoginActionInFlight,
+                    isProcessing: isProcessing
+                )
+            } else {
+                // the direct-download build, whose Developer ID profile has no
+                // applesignin entitlement, signs in with Apple through the
+                // browser (BrowserSso), like Windows and Linux
+                SsoSignInButton(provider: .apple, enabled: !isLoginActionInFlight, isProcessing: isProcessing) {
+                    handleBrowserSignIn(.apple)
+                }
             }
-        }
-        .opacity(isLoginActionInFlight && activeLoginAction != .apple ? 0.3 : 1)
-        .disabled(isLoginActionInFlight)
-        .accessibilityIdentifier("acceptance.login.apple")
-    }
-}
-
-// The Microsoft pill, in the same white pill as the browser Apple button. The
-// app ships no Microsoft logo, so a plain grid symbol stands in for it.
-private struct LoginMicrosoftButton: View {
-
-    @EnvironmentObject var themeManager: ThemeManager
-
-    let action: () async -> Void
-    let activeLoginAction: LoginInitialView.LoginAction?
-    let isLoginActionInFlight: Bool
-
-    var body: some View {
-        Button(action: {
-            Task {
-                await action()
+        case .microsoft:
+            // every build: through the browser, with the api's client
+            // (ApiBrowserSignIn)
+            SsoSignInButton(provider: .microsoft, enabled: !isLoginActionInFlight, isProcessing: isProcessing) {
+                Task {
+                    await handleApiBrowserSignIn(.microsoft)
+                }
             }
-        }) {
-            HStack {
-                Image(systemName: "square.grid.2x2.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: LoginStackMetrics.pillIcon, height: LoginStackMetrics.pillIcon)
-                    .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                Spacer().frame(width: 8)
-                Text("Sign in with Microsoft")
-                    .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                    .font(
-                        Font.system(size: LoginStackMetrics.pillFont, weight: .medium)
-                    )
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .frame(height: LoginStackMetrics.pillHeight)
-        .frame(maxWidth: .infinity)
-        .background(.white)
-        .loginPill()
-        .buttonStyle(.plain)
-        .overlay(alignment: .trailing) {
-            if activeLoginAction == .microsoft {
-                ProgressView()
-                    .tint(.urBlack)
-                    .controlSize(.small)
-                    .padding(.trailing, 16)
+        case .x:
+            SsoSignInButton(provider: .x, enabled: !isLoginActionInFlight, isProcessing: isProcessing) {
+                Task {
+                    await handleApiBrowserSignIn(.x)
+                }
             }
         }
-        .opacity(isLoginActionInFlight && activeLoginAction != .microsoft ? 0.3 : 1)
-        .disabled(isLoginActionInFlight)
-        .accessibilityIdentifier("acceptance.login.microsoft")
     }
 }
 

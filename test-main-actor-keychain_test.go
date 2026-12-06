@@ -361,11 +361,9 @@ func keychainIoDebugOnly(code string, offset int) bool {
 	return false
 }
 
-// The payout key's store (BTEASY.md): wallet code, whose keychain calls the
-// sdk's flow makes on its caller's thread, the main actor's among them. Moving
-// them off it changes the payout key's screens and confirmations, so it waits
-// for the owner's review on its own branch (fix/bittensor-keychain-off-main-1206,
-// REVIEW.md) and is the one keychain layer outside the tunnel's stores here.
+// The payout key's store's keychain calls (BTEASY.md), the one keychain layer
+// besides the tunnel's stores. The app calls the store on its own queue
+// (TestNoPayoutKeyStoreCallOnTheMainActor).
 const keychainIoWalletKeychain = "struct SystemBittensorKeychain: BittensorKeychain {"
 
 // No app code calls the keychain outside the keychain queue: every keychain
@@ -576,5 +574,97 @@ func TestRpcSessionLandsOnlyForItsStart(t *testing.T) {
 	confirmed := strings.Index(applyCode, "guard self.rpcSessions.state != .confirmed else { return }\n                if device.getConnected() {")
 	if timeout < 0 || confirmed < timeout {
 		t.Fatal("the pending timeout gives up a session confirmed after it was armed")
+	}
+}
+
+const keychainIoBittensorSeam = "app/network/Main/Account/Earnings/BittensorKey/BittensorKeyFlowSeam.swift"
+
+// A call into the payout key's store for the app, or the sdk flow that reads
+// it as it is made.
+var keychainIoPayoutStoreCall = regexp.MustCompile(`\bBittensorLocalKeyStore\s*\.\s*shared\s*\.\s*(?:needsBackup|forgetNetwork)\s*\(|\bSdkNewBittensorLocalKeyFlow\s*\(|\bneedsBackup\s*\(\s*networkId\s*\)`)
+
+// The opening of a closure the payout key store's queue runs: one handed to
+// it, or the read readOnDeviceWorkQueue runs there (not its answer's, which
+// opens after `})`), or one the seam hands it (onStoreQueue).
+var keychainIoPayoutQueueClosure = regexp.MustCompile(`(?:BittensorLocalKeyStore\s*\.\s*queue\s*\.\s*async\s*\(?|readOnDeviceWorkQueue\s*\(\s*BittensorLocalKeyStore\s*\.\s*queue\s*,|\bonStoreQueue\s*\(?)\s*$`)
+
+// Whether `offset` runs in a closure the payout key store's queue runs, with
+// no hop to the main actor between that closure's opening and it.
+func keychainIoOnPayoutQueue(code string, offset int) bool {
+	braces := keychainIoOpenBraces(code, offset)
+	for i := len(braces) - 1; 0 <= i; i -= 1 {
+		brace := braces[i]
+		lookback := 160
+		if brace < lookback {
+			lookback = brace
+		}
+		if keychainIoPayoutQueueClosure.MatchString(code[brace-lookback : brace]) {
+			return !keychainIoMainHop.MatchString(code[brace:offset])
+		}
+	}
+	return false
+}
+
+// The sdk flow's calls that read the store on their caller's thread, which
+// the seam makes only on the store's queue, after the calls made before them
+// (a reload, the Key screen's opening, a reveal, a confirmation's start).
+var keychainIoPayoutFlowRead = regexp.MustCompile(`\.(?:reload|openScreen|reveal|confirmKeep|confirmDelete)\(`)
+
+// The app's calls into the payout key's store, a keychain read or write each,
+// run on the store's queue, never on the main actor: needsBackup and
+// forgetNetwork (the sign out's and the account deletion's confirmations, the
+// sessions screen's, the account's deletion), and the sdk flow behind the
+// Earnings card and the Key screen, which reads the store as it is made and
+// for a reload, the screen's opening, a reveal and a confirmation's start
+// (SdkBittensorKeyFlow makes it, and every call that changes it, there).
+func TestNoPayoutKeyStoreCallOnTheMainActor(t *testing.T) {
+	onMainActor := []string{}
+	for _, rel := range keychainIoAppSources(t) {
+		code := keychainIoCode(keychainIoRead(t, rel))
+		exempt := [][2]int{}
+		if rel == keychainIoBittensor {
+			// the store's own functions make the flows they read through
+			exempt = append(exempt, keychainIoBody(t, rel, code, "final class BittensorLocalKeyStore: NSObject, SdkBittensorLocalKeyStoreProtocol {"))
+		}
+		if signOut := strings.Index(code, "init(needsBackup: @escaping (String?) -> Bool = {"); 0 <= signOut {
+			// the stored default, which request runs on the store's queue
+			exempt = append(exempt, [2]int{signOut, signOut + strings.Index(code[signOut:], "\n")})
+		}
+		inExempt := func(offset int) bool {
+			for _, body := range exempt {
+				if keychainIoWithin(body, offset) {
+					return true
+				}
+			}
+			return false
+		}
+		for _, call := range keychainIoPayoutStoreCall.FindAllStringIndex(code, -1) {
+			if !inExempt(call[0]) && !keychainIoOnPayoutQueue(code, call[0]) {
+				onMainActor = append(onMainActor, rel+":"+strconv.Itoa(keychainIoLine(code, call[0]))+
+					" ("+keychainIoEnclosingFunc(code, call[0])+"): "+strings.TrimSpace(code[call[0]:call[1]]))
+			}
+		}
+		if rel == keychainIoBittensorSeam {
+			seam := keychainIoBody(t, rel, code, "final class SdkBittensorKeyFlow: NSObject, BittensorKeyFlowing, SdkBittensorLocalKeyFlowListenerProtocol {")
+			for _, call := range keychainIoPayoutFlowRead.FindAllStringIndex(code, -1) {
+				if keychainIoWithin(seam, call[0]) && !keychainIoOnPayoutQueue(code, call[0]) {
+					onMainActor = append(onMainActor, rel+":"+strconv.Itoa(keychainIoLine(code, call[0]))+
+						" ("+keychainIoEnclosingFunc(code, call[0])+"): "+code[call[0]:call[1]])
+				}
+			}
+			runner, ok := keychainIoFindBody(code, "private func onStoreQueue(_ call: @escaping (SdkBittensorLocalKeyFlow) -> Void) {")
+			if !ok || !strings.Contains(code[runner[0]:runner[1]], "BittensorLocalKeyStore.queue.async {") {
+				onMainActor = append(onMainActor, rel+": the seam has no runner on the store's queue (onStoreQueue)")
+			}
+		}
+	}
+	if 0 < len(onMainActor) {
+		t.Fatalf("the payout key's store is called outside its queue, where its keychain calls wait on securityd on the main actor or out of order:\n%s",
+			strings.Join(onMainActor, "\n"))
+	}
+
+	store := keychainIoCode(keychainIoRead(t, keychainIoBittensor))
+	if !regexp.MustCompile(`static let queue = DispatchQueue\(label: [^,)]*, qos: \.userInitiated\)`).MatchString(store) || strings.Contains(store, ".concurrent") {
+		t.Fatal("the payout key's store has no serial queue of its own")
 	}
 }

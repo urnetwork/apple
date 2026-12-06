@@ -19,18 +19,37 @@ final class BittensorKeySignOut: ObservableObject {
     /// the sign out waiting for the user's answer
     @Published private(set) var pending: (() -> Void)?
 
+    // a request waiting for the store's answer
+    private var requesting = false
+
     private let needsBackup: (String?) -> Bool
 
+    /// `needsBackup` reads the store, so it runs on the store's queue
+    /// (BittensorLocalKeyStore.queue), never on the main actor.
     init(needsBackup: @escaping (String?) -> Bool = { BittensorLocalKeyStore.shared.needsBackup(networkId: $0) }) {
         self.needsBackup = needsBackup
     }
 
-    /// Runs `signOut` now, or after the user confirms it.
+    /// Runs `signOut` once the store says the key is saved, or none is here,
+    /// else after the user confirms it. The store is read on its queue, off
+    /// the main actor; a request while one waits for that answer is the same
+    /// tap again, and changes nothing.
     func request(networkId: String?, signOut: @escaping () -> Void) {
-        if needsBackup(networkId) {
-            pending = signOut
-        } else {
-            signOut()
+        guard !requesting else {
+            return
+        }
+        requesting = true
+        let needsBackup = self.needsBackup
+        readOnDeviceWorkQueue(BittensorLocalKeyStore.queue, { needsBackup(networkId) }) { [weak self] keyNeedsBackup in
+            guard let self else {
+                return
+            }
+            self.requesting = false
+            if keyNeedsBackup {
+                self.pending = signOut
+            } else {
+                signOut()
+            }
         }
     }
 

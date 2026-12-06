@@ -134,30 +134,79 @@ protocol BittensorKeyFlowing: AnyObject {
     func close()
 }
 
-/// The SDK's flow.
+/**
+ * The SDK's flow, behind the payout key store's queue
+ * (BittensorLocalKeyStore.queue). The flow reads the store, the Keychain, on
+ * its caller's thread as it is made, and for a reload, the Key screen's
+ * opening, a reveal and the start of a confirmation; each read is an xpc
+ * round trip to securityd that can block for seconds, and on the main actor
+ * it froze the app (factury crash/ios ROOT-CAUSES I2, the payout key's part).
+ * So the flow is made, and every call that changes it is made, on that queue,
+ * in the order the app makes them: a hide is never overtaken by a reveal made
+ * before it. The flow publishes each change (bittensorLocalKeyFlowChanged),
+ * and the model reads it again then. The reads (the card, the screen, the
+ * words, the copy, the word check, the reminder and the disclaimers) answer
+ * at once from the flow's state, as before; until the flow is made they
+ * answer as no flow does, the card loading. The reminder's notes are
+ * preferences, not the Keychain: they are written at once (noteNow), so the
+ * reminder reads them back in order.
+ */
 final class SdkBittensorKeyFlow: NSObject, BittensorKeyFlowing, SdkBittensorLocalKeyFlowListenerProtocol {
 
-    private let flow: SdkBittensorLocalKeyFlow?
+    private let stateLock = NSLock()
+    // made on the store's queue, with its subscription
+    private var madeFlow: SdkBittensorLocalKeyFlow?
     private var subscription: SdkSubProtocol?
-    private let handlerLock = NSLock()
     private var handler: (() -> Void)?
 
     init(api: SdkApi?, networkId: String?, store: BittensorLocalKeyStore) {
-        flow = SdkNewBittensorLocalKeyFlow(api, networkId ?? "", store)
         super.init()
+        BittensorLocalKeyStore.queue.async {
+            // its construction reads the store
+            let flow = SdkNewBittensorLocalKeyFlow(api, networkId ?? "", store)
+            let subscription = flow?.add(self)
+            self.stateLock.withLock {
+                self.madeFlow = flow
+                self.subscription = subscription
+            }
+            // the model reads the flow it now has
+            self.bittensorLocalKeyFlowChanged()
+        }
+    }
+
+    /// The flow once made, whose reads answer from its state on any thread.
+    private var flow: SdkBittensorLocalKeyFlow? {
+        stateLock.withLock { madeFlow }
+    }
+
+    /// Runs `call` on the flow on the store's queue, after the calls made so
+    /// far, the flow's construction first.
+    private func onStoreQueue(_ call: @escaping (SdkBittensorLocalKeyFlow) -> Void) {
+        BittensorLocalKeyStore.queue.async {
+            if let flow = self.flow {
+                call(flow)
+            }
+        }
+    }
+
+    /// Runs `call` on the flow at once, or on the store's queue once the flow
+    /// is made.
+    private func noteNow(_ call: @escaping (SdkBittensorLocalKeyFlow) -> Void) {
+        if let flow {
+            call(flow)
+        } else {
+            onStoreQueue(call)
+        }
     }
 
     func onChange(_ handler: @escaping () -> Void) {
-        handlerLock.withLock {
+        stateLock.withLock {
             self.handler = handler
-        }
-        if subscription == nil {
-            subscription = flow?.add(self)
         }
     }
 
     func bittensorLocalKeyFlowChanged() {
-        let handler = handlerLock.withLock { self.handler }
+        let handler = stateLock.withLock { self.handler }
         handler?()
     }
 
@@ -230,75 +279,75 @@ final class SdkBittensorKeyFlow: NSObject, BittensorKeyFlowing, SdkBittensorLoca
     }
 
     func reload() {
-        flow?.reload()
+        onStoreQueue { $0.reload() }
     }
 
     func setConsent(active: Bool, coldkeySs58: String, fromEpoch: Int64) {
-        flow?.setConsent(active, coldkeySs58: coldkeySs58, fromEpoch: fromEpoch)
+        onStoreQueue { $0.setConsent(active, coldkeySs58: coldkeySs58, fromEpoch: fromEpoch) }
     }
 
     func setConsentUnavailable() {
-        flow?.setConsentUnavailable()
+        onStoreQueue { $0.setConsentUnavailable() }
     }
 
     func setCurrentEpoch(_ currentEpoch: Int64) {
-        flow?.setCurrentEpoch(currentEpoch)
+        onStoreQueue { $0.setCurrentEpoch(currentEpoch) }
     }
 
     func setGuest(_ guest: Bool) {
-        flow?.setGuest(guest)
+        onStoreQueue { $0.setGuest(guest) }
     }
 
     func setTop200Registered(_ registered: Bool) {
-        flow?.setTop200Registered(registered)
+        onStoreQueue { $0.setTop200Registered(registered) }
     }
 
     func setUpPayouts(replaceConfirmed: Bool) {
-        flow?.setUpPayouts(replaceConfirmed)
+        onStoreQueue { $0.setUpPayouts(replaceConfirmed) }
     }
 
     func finishSetup(replaceConfirmed: Bool) {
-        flow?.finishSetup(replaceConfirmed)
+        onStoreQueue { $0.finishSetup(replaceConfirmed) }
     }
 
     func saveFirst(replaceConfirmed: Bool) {
-        flow?.saveFirst(replaceConfirmed)
+        onStoreQueue { $0.saveFirst(replaceConfirmed) }
     }
 
     func retrySaveNow() {
-        flow?.retrySaveNow()
+        onStoreQueue { $0.retrySaveNow() }
     }
 
     func openScreen() {
-        flow?.openScreen()
+        onStoreQueue { $0.openScreen() }
     }
 
     func closeScreen() {
-        flow?.closeScreen()
+        onStoreQueue { $0.closeScreen() }
     }
 
     func reveal(authenticated: Bool) {
-        flow?.reveal(authenticated)
+        onStoreQueue { $0.reveal(authenticated) }
     }
 
     func hide() {
-        flow?.hide()
+        onStoreQueue { $0.hide() }
     }
 
     func setCaptureActive(_ active: Bool) {
-        flow?.setCaptureActive(active)
+        onStoreQueue { $0.setCaptureActive(active) }
     }
 
     func confirmDelete() {
-        flow?.confirmDelete()
+        onStoreQueue { $0.confirmDelete() }
     }
 
     func confirmKeep() {
-        flow?.confirmKeep()
+        onStoreQueue { $0.confirmKeep() }
     }
 
     func cancelConfirmation() {
-        flow?.cancelConfirmation()
+        onStoreQueue { $0.cancelConfirmation() }
     }
 
     func checkWords(first: String, second: String) -> BittensorKeyWordCheckInfo {
@@ -309,7 +358,7 @@ final class SdkBittensorKeyFlow: NSObject, BittensorKeyFlowing, SdkBittensorLoca
     }
 
     func submitWords(first: String, second: String, authenticated: Bool) {
-        flow?.submitWords(first, secondWord: second, authenticated: authenticated)
+        onStoreQueue { $0.submitWords(first, secondWord: second, authenticated: authenticated) }
     }
 
     func reminder(currentEpoch: Int64, claimOpenMillis: Int64, epochBlocks: Int64, claimable: Bool) -> BittensorKeyReminderInfo {
@@ -320,21 +369,28 @@ final class SdkBittensorKeyFlow: NSObject, BittensorKeyFlowing, SdkBittensorLoca
     }
 
     func reminderScheduled(atMillis: Int64) {
-        flow?.reminderScheduled(atMillis)
+        noteNow { $0.reminderScheduled(atMillis) }
     }
 
     func reminderDelivered() {
-        flow?.reminderDelivered()
+        noteNow { $0.reminderDelivered() }
     }
 
     func fundsDisclaimer(at place: String) -> String {
         flow?.fundsDisclaimer(at: place) ?? SdkBittensorFundsDisclaimerNone
     }
 
+    /// After the calls made so far: the subscription closes, then the flow.
     func close() {
-        subscription?.close()
-        subscription = nil
-        flow?.close()
+        BittensorLocalKeyStore.queue.async {
+            let (flow, subscription) = self.stateLock.withLock { () -> (SdkBittensorLocalKeyFlow?, SdkSubProtocol?) in
+                let closing = (self.madeFlow, self.subscription)
+                self.subscription = nil
+                return closing
+            }
+            subscription?.close()
+            flow?.close()
+        }
     }
 }
 

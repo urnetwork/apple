@@ -19,6 +19,19 @@ import URnetworkSdk
 private let networkId = "01890000-0000-7000-8000-00000000000c"
 private let testGroup = "TESTTEAM.network.ur.bittensor-key"
 
+/// Once the seam's calls made so far ran on the store's queue, the flow's
+/// construction first, and their answers landed on the main actor: the seam
+/// makes the flow and changes it there, off the main actor
+/// (SdkBittensorKeyFlow).
+@MainActor
+private func settled() async {
+    await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+        readOnDeviceWorkQueue(BittensorLocalKeyStore.queue, {}) { _ in
+            continuation.resume()
+        }
+    }
+}
+
 /// Waits for a state a goroutine reports. The bound only ends a failed test.
 @MainActor
 private func waitUntil(_ flow: SdkBittensorKeyFlow, _ done: () -> Bool) async {
@@ -87,6 +100,7 @@ struct BittensorKeyFlowIntegrationTests {
     @discardableResult
     private func runSaveLater(_ run: Run) async -> String {
         run.flow.setConsent(active: false, coldkeySs58: "", fromEpoch: 0)
+        await settled()
         #expect(run.flow.card.state == SdkBittensorLocalKeyStateNone)
         #expect(run.flow.card.offersSetUp)
 
@@ -99,19 +113,23 @@ struct BittensorKeyFlowIntegrationTests {
         #expect(!run.flow.card.failureCode.isEmpty)
 
         run.flow.openScreen()
+        await settled()
         #expect(run.flow.screen.open && run.flow.screen.needsAuthentication && !run.flow.screen.revealed)
         #expect(run.flow.phraseToCopy.isEmpty)
         #expect(run.flow.revealedWords.isEmpty)
 
         run.flow.reveal(authenticated: false)
+        await settled()
         #expect(!run.flow.screen.revealed)
         run.flow.reveal(authenticated: true)
+        await settled()
         #expect(run.flow.screen.revealed)
         let words = run.flow.revealedWords
         #expect(words.count == 12)
         let phrase = run.flow.phraseToCopy
         #expect(phrase == words.joined(separator: " "))
         run.flow.hide()
+        await settled()
         #expect(run.flow.phraseToCopy.isEmpty)
 
         // the item holds the phrase, and it opens the address the card names
@@ -128,6 +146,7 @@ struct BittensorKeyFlowIntegrationTests {
 
     private func runDelete(_ run: Run, phrase: String) async {
         run.flow.confirmDelete()
+        await settled()
         #expect(run.flow.screen.confirming == SdkBittensorLocalKeyConfirmDelete)
         #expect(run.flow.screen.confirmNeedsAuthentication)
         #expect(run.flow.screen.warnsTop200)
@@ -143,6 +162,7 @@ struct BittensorKeyFlowIntegrationTests {
         await waitUntil(run.flow) { run.flow.card.state == SdkBittensorLocalKeyStateNone }
         #expect(run.keychain.items.isEmpty)
         run.flow.closeScreen()
+        await settled()
         #expect(!run.store.needsBackup(networkId: networkId))
     }
 
@@ -160,19 +180,23 @@ struct BittensorKeyFlowIntegrationTests {
 
         let next = SdkBittensorKeyFlow(api: run.api, networkId: networkId, store: run.store)
         next.setConsent(active: false, coldkeySs58: "", fromEpoch: 0)
+        await settled()
         #expect(next.card.state == SdkBittensorLocalKeyStateSaveLaterNotLinked)
         #expect(next.card.storedAddress == run.flow.card.storedAddress)
 
         let other = SdkBittensorKeyFlow(api: run.api, networkId: "01890000-0000-7000-8000-00000000000d", store: run.store)
         other.setConsent(active: false, coldkeySs58: "", fromEpoch: 0)
+        await settled()
         #expect(other.card.state == SdkBittensorLocalKeyStateNone)
         #expect(other.card.storedAddress.isEmpty)
         other.openScreen()
         other.reveal(authenticated: true)
+        await settled()
         #expect(other.phraseToCopy.isEmpty)
 
         next.openScreen()
         next.reveal(authenticated: true)
+        await settled()
         #expect(next.phraseToCopy == phrase)
         next.close()
         other.close()
@@ -183,13 +207,16 @@ struct BittensorKeyFlowIntegrationTests {
         let run = try Run()
         run.flow.setConsent(active: false, coldkeySs58: "", fromEpoch: 0)
         run.flow.saveFirst(replaceConfirmed: false)
+        await settled()
         #expect(run.flow.card.state == SdkBittensorLocalKeyStateSaveNowShowing)
         #expect(run.flow.screen.saveNow && !run.flow.screen.needsAuthentication)
 
         run.flow.reveal(authenticated: false)
+        await settled()
         let phrase = run.flow.phraseToCopy
         #expect(phrase.split(separator: " ").count == 12)
         run.flow.confirmDelete()
+        await settled()
         let (first, second) = run.askedWords(in: phrase)
         run.flow.submitWords(first: first, second: second, authenticated: false)
         await waitUntil(run.flow) { run.flow.screen.offersRetry && !run.flow.screen.busy }
@@ -199,6 +226,7 @@ struct BittensorKeyFlowIntegrationTests {
         #expect(!run.keychain.reads.contains { $0[kSecReturnData as String] != nil })
 
         run.flow.closeScreen()
+        await settled()
         #expect(run.flow.card.state == SdkBittensorLocalKeyStateNone)
         #expect(run.flow.phraseToCopy.isEmpty)
         #expect(run.keychain.adds.isEmpty)
@@ -223,8 +251,10 @@ struct BittensorKeyFlowIntegrationTests {
 
         let phrase = await runSaveLater(run)
         run.flow.openScreen()
+        await settled()
         model.refresh()
         await model.tapToReveal()
+        await settled()
         model.copy()
         #expect(pasteboard.copies == [phrase])
         var surfaces = ["\(model.card)", "\(model.screen)"]
@@ -233,6 +263,7 @@ struct BittensorKeyFlowIntegrationTests {
 
         run.flow.saveFirst(replaceConfirmed: false)
         run.flow.reveal(authenticated: false)
+        await settled()
         let saveNowPhrase = run.flow.phraseToCopy
         #expect(!saveNowPhrase.isEmpty && saveNowPhrase != phrase)
         surfaces.append("\(run.flow.card) \(run.flow.screen)")

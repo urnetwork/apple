@@ -78,6 +78,9 @@ enum SessionLabels {
         case "microsoft":
             // the catalog's Microsoft label (key microsoft)
             return String(localized: "Microsoft")
+        case "x":
+            // the catalog's X label, as for Microsoft
+            return String(localized: "X")
         case "sso":
             return String(localized: "Single sign-on")
         case "wallet":

@@ -306,6 +306,41 @@ struct CreateNetworkNameCheckTests {
         #expect(viewModel.networkNameSupportingText == CreateNetworkView.ViewModel.networkNameUnavailable)
     }
 
+    // A new X account's sign-up starts with the name the server suggests
+    // (the X handle): checked as a typed name is, and still editable.
+    @Test func aSuggestedNameStartsTheFieldAndIsChecked() {
+        let viewModel = CreateNetworkView.ViewModel(
+            api: SdkApi(),
+            urApiService: MockUrApiService(),
+            authType: .x,
+            networkName: "example_handle",
+            checkNetworkName: api.check,
+            schedule: scheduler.schedule
+        )
+        viewModel.termsAgreed = true
+        #expect(viewModel.networkName == "example_handle")
+        #expect(viewModel.networkNameCheckState == .checking)
+
+        scheduler.advance(NetworkNameCheck.debounceDelay)
+        #expect(api.pending.map { $0.networkName } == ["example_handle"])
+        api.answer(true)
+        // an X sign-up needs no password
+        #expect(viewModel.formIsValid)
+
+        viewModel.networkName = "example_network"
+        scheduler.advance(NetworkNameCheck.debounceDelay)
+        #expect(api.pending.map { $0.networkName } == ["example_network"])
+    }
+
+    // every other sign-up starts empty, as before
+    @Test func withoutASuggestionTheFieldStartsEmpty() {
+        let viewModel = viewModel()
+        #expect(viewModel.networkName == "")
+        #expect(viewModel.networkNameCheckState == .empty)
+        scheduler.advance(NetworkNameCheck.debounceDelay)
+        #expect(api.checkCount == 0)
+    }
+
     @Test func anAvailableNameEnablesCreate() {
         let viewModel = viewModel()
         viewModel.networkName = "mynetwork"

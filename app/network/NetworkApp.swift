@@ -806,12 +806,12 @@ struct NetworkApp: App {
                         // login screen or the add sign-in method sheet checks
                         // it against the attempt it started
                         deepLinkRouter.open(ssoReturn)
-                    } else if let microsoftReturn = microsoftSignInReturn(url) {
-                        // the api's callback handing a Microsoft browser
+                    } else if let signInReturn = apiBrowserSignInReturn(url) {
+                        // the api's callback handing a Microsoft or X browser
                         // sign-in back (direct-download build): the login
                         // screen or the add sign-in method sheet finishes the
                         // attempt it started with it
-                        deepLinkRouter.openMicrosoftSignIn(microsoftReturn)
+                        deepLinkRouter.openApiBrowserSignIn(signInReturn)
                     } else {
                         GIDSignIn.sharedInstance.handle(url)
                     }
@@ -1115,13 +1115,13 @@ struct NetworkApp: App {
         #endif
     }
 
-    /// The Microsoft browser sign-in return (urnetwork://oauth/microsoft) the
-    /// direct-download build routes; the App Store build signs in with
-    /// Microsoft in an authentication session, which takes its return itself
-    /// (MicrosoftSignIn).
-    private func microsoftSignInReturn(_ url: URL) -> URL? {
+    /// The Microsoft or X browser sign-in return (urnetwork://oauth/microsoft,
+    /// urnetwork://oauth/x) the direct-download build routes; the App Store
+    /// build signs in with them in an authentication session, which takes its
+    /// return itself (ApiBrowserSignIn).
+    private func apiBrowserSignInReturn(_ url: URL) -> URL? {
         #if DIRECT_DOWNLOAD
-        return SdkIsMicrosoftSignInReturnUrl(url.absoluteString) ? url : nil
+        return ApiBrowserSignIn.isReturnUrl(url) ? url : nil
         #else
         return nil
         #endif

@@ -111,6 +111,7 @@ func methodDisplayName(_ method: String) -> String {
     case "google": return "Google"
     case "apple": return "Apple"
     case "microsoft": return String(localized: "Microsoft")
+    case "x": return String(localized: "X")
     case "solana": return "Solana Wallet"
     case "seedphrase": return "Seedphrase"
     default: return method.capitalized

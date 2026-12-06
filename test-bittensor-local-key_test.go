@@ -638,7 +638,9 @@ func TestBittensorKeyDecisionsStayInTheSdk(t *testing.T) {
 
 // Sign out warns through one guard, the alert is at the root, and account deletion
 // warns then forgets the key before it signs out. A logout itself never mentions the
-// key: the item stays.
+// key: the item stays. Each warning's read of the store, and the deletion's forget,
+// run on the store's queue (test-main-actor-keychain_test.go holds them there); the
+// warnings show what that read found.
 func TestBittensorKeySignOutAndAccountDeletion(t *testing.T) {
 	content := bittensorKeyRead(t, "app/network/ContentView.swift")
 	if !strings.Contains(content, "BittensorKeySignOut.shared.request(networkId: networkId?.idStr)") || !strings.Contains(content, ".modifier(BittensorKeySignOutAlert())") {
@@ -649,7 +651,9 @@ func TestBittensorKeySignOutAndAccountDeletion(t *testing.T) {
 		t.Error("the Account menu's Sign out does not go through the warning")
 	}
 	sessions := bittensorKeyRead(t, "app/network/Main/Account/Sessions/SessionsView.swift")
-	if !strings.Contains(sessions, "confirmation.message(keyNeedsBackup: BittensorLocalKeyStore.shared.needsBackup(") {
+	if !strings.Contains(sessions, "confirmation.message(keyNeedsBackup: keyNeedsBackup)") ||
+		!strings.Contains(sessions, "BittensorLocalKeyStore.shared.needsBackup(networkId: networkId)") ||
+		!strings.Contains(sessions, "keyNeedsBackup = needsBackup") {
 		t.Error("the sessions screen's sign out does not warn")
 	}
 	settings := bittensorKeyRead(t, "app/network/Main/Account/Settings/SettingsView.swift")
@@ -658,8 +662,14 @@ func TestBittensorKeySignOutAndAccountDeletion(t *testing.T) {
 	if forget < 0 || logout < forget {
 		t.Error("account deletion does not forget the key before it signs out")
 	}
-	if got := strings.Count(settings, "BittensorLocalKeyStore.shared.needsBackup("); got != 4 {
+	if got := strings.Count(settings, "if deleteAccountKeyNeedsBackup {"); got != 4 {
 		t.Errorf("%d deletion confirmation parts warn, want 4: a message and Back up first in each", got)
+	}
+	// the confirmation opens once the read says what it shows
+	read := strings.Index(settings, "BittensorLocalKeyStore.shared.needsBackup(networkId: networkId)")
+	opened := strings.Index(settings, "deleteAccountKeyNeedsBackup = keyNeedsBackup\n            viewModel.isPresentedDeleteAccountConfirmation = true")
+	if read < 0 || opened < read || strings.Count(settings, "presentDeleteAccountConfirmation: confirmDeleteAccount,") != 2 {
+		t.Error("the deletion confirmation opens before the store says whether the key is saved")
 	}
 	for _, rel := range []string{
 		"app/network/Shared/ViewModels/DeviceManager.swift",

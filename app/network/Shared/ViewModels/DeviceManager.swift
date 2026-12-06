@@ -353,7 +353,9 @@ struct DeviceLogoutEffects {
 
     static var live: DeviceLogoutEffects {
         DeviceLogoutEffects(
-            clearTunnelCredential: { SharedTunnelJwtStore.clear() },
+            // on the keychain queue, ahead of every keychain call the next
+            // sign-in makes (TunnelKeychain)
+            clearTunnelCredential: { TunnelKeychain.enqueue { SharedTunnelJwtStore.clear() } },
             removeProfiles: { manager, completion in
                 if let manager {
                     manager.stopVpnTunnelOnLogout(completion: completion)
@@ -2068,9 +2070,11 @@ private struct DeviceBringUp: @unchecked Sendable {
 
         // point the rpc transport at the last known good session (if any) so the
         // device can connect to an already-running extension immediately, instead
-        // of the default 127.0.0.1:12025 ws until the vpn is (re)started
+        // of the default 127.0.0.1:12025 ws until the vpn is (re)started. Read on
+        // the keychain queue, after the keychain calls queued before (a
+        // sign-out's clear)
         if allowsVPNProfileSystemAccess,
-           let rpcSession = RpcSessionStore.loadResult().session {
+           let rpcSession = TunnelKeychain.performAndWait({ RpcSessionStore.loadResult() }).session {
             do {
                 try device.setRpcServer(rpcSession.clientPem, serverCertPem: rpcSession.serverCertPem, hostPort: rpcSession.hostPort)
             } catch {
@@ -2737,25 +2741,32 @@ extension DeviceManager {
             return
         }
 
-        let rpcLoadResult = RpcSessionStore.loadResult()
-        guard let rpcSession = rpcLoadResult.session else {
-            switch rpcLoadResult {
-            case .corrupt(let reason):
-                print("[DeviceManager]RPC session is corrupt: \(reason)")
-            case .unavailable(let reason):
-                print("[DeviceManager]RPC session storage unavailable: \(reason)")
-            case .missing, .pending, .confirmed:
-                break
+        // the last rpc session, which a running tunnel would serve: read on
+        // the keychain queue (TunnelKeychain), and looked for only while this
+        // startup still owns the sign-in in its space, as finishInitialization
+        // requires
+        TunnelKeychain.perform({ RpcSessionStore.loadResult() }) { [weak self] rpcLoadResult in
+            guard let self, self.storedAuthenticationStartupOwner === owner,
+                  self.networkSpace === networkSpace, !owner.completed else { return }
+            guard let rpcSession = rpcLoadResult.session else {
+                switch rpcLoadResult {
+                case .corrupt(let reason):
+                    print("[DeviceManager]RPC session is corrupt: \(reason)")
+                case .unavailable(let reason):
+                    print("[DeviceManager]RPC session storage unavailable: \(reason)")
+                case .missing, .pending, .confirmed:
+                    break
+                }
+                finishInitialization(nil)
+                return
             }
-            finishInitialization(nil)
-            return
-        }
 
-        VPNManager.loadActiveTunnelBootstrapInstanceId(
-            networkSpaceJson: networkSpaceJson,
-            rpcSession: rpcSession,
-            completion: finishInitialization
-        )
+            VPNManager.loadActiveTunnelBootstrapInstanceId(
+                networkSpaceJson: networkSpaceJson,
+                rpcSession: rpcSession,
+                completion: finishInitialization
+            )
+        }
     }
     
     /// Builds, follows and publishes the device for `clientJwt` on the main

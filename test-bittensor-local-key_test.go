@@ -302,7 +302,8 @@ func TestBittensorKeyConfirmationsAsDrawn(t *testing.T) {
 		}
 	}
 	button := bittensorKeyDeclaration(t, screen, "", "struct BittensorKeyDestructiveButton: View")
-	if !strings.Contains(button, ".background(filled ? themeManager.currentTheme.dangerColor : Color.clear)") || !strings.Contains(button, "Color.urBlack") {
+	// dark text on the coral, white on the light appearance's deeper coral
+	if !strings.Contains(button, ".background(filled ? themeManager.currentTheme.dangerColor : Color.clear)") || !strings.Contains(button, "themeManager.currentTheme.onAccentTextColor") {
 		t.Error("the destructive button is not coral with dark text")
 	}
 }

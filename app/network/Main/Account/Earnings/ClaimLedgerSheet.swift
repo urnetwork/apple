@@ -174,7 +174,7 @@ struct ClaimLedgerSheet: View {
                             .font(.system(size: 11, weight: .bold))
                     }
                     .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.accentColor)
+                    .foregroundColor(themeManager.currentTheme.accentTextColor)
                 }
                 .buttonStyle(.plain)
             }
@@ -240,11 +240,11 @@ struct LedgerClaimStatusPill: View {
     private var color: Color {
         switch status {
         case .unclaimed:
-            return introProGold
+            return ThemePalette.proGoldTextColor
         case .pending, .sent, .underFloor, .unavailable:
             return themeManager.currentTheme.textMutedColor
         case .claimed:
-            return themeManager.currentTheme.accentColor
+            return themeManager.currentTheme.accentTextColor
         case .failed:
             return themeManager.currentTheme.dangerColor
         }

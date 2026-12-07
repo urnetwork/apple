@@ -62,11 +62,12 @@ func providerGlobeHeight(in size: CGSize) -> CGFloat {
 }
 
 /**
- * The provider globe: a dark sphere with white land, a graticule, and one dot
- * per plottable provider colored by its country. The selected provider gets a
- * ring, and the globe is always centered on it — however the selection moved,
- * whether the user tapped a dot or a row, stepped the wheel, or the provider
- * it was resting on left the window.
+ * The provider globe: a dark sphere with white land (under the light
+ * appearance a light sphere with dark land: the page and text colors), a
+ * graticule, and one dot per plottable provider colored by its country. The
+ * selected provider gets a ring, and the globe is always centered on it —
+ * however the selection moved, whether the user tapped a dot or a row,
+ * stepped the wheel, or the provider it was resting on left the window.
  *
  * Interaction is a **scroll wheel** while there are providers to traverse: a
  * horizontal drag steps the selection through the providers ordered west to

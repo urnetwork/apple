@@ -326,7 +326,7 @@ struct SessionsView: View {
                 Spacer(minLength: 0)
             }
             .font(themeManager.currentTheme.bodyFont)
-            .foregroundColor(themeManager.currentTheme.accentColor)
+            .foregroundColor(themeManager.currentTheme.accentTextColor)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

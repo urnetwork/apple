@@ -144,7 +144,7 @@ struct Top200SignView: View {
                 }) {
                     Text("Paste")
                         .font(themeManager.currentTheme.bodyFont.weight(.semibold))
-                        .foregroundColor(themeManager.currentTheme.accentColor)
+                        .foregroundColor(themeManager.currentTheme.accentTextColor)
                 }
                 .buttonStyle(.plain)
             }

@@ -423,10 +423,12 @@ struct WelcomeAnimation: View {
                             
                             // mask
                             Image("GlobeMask")
+                                .renderingMode(.template)
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: globeSize + 2, height: globeSize + 2)
                                 .offset(x: -1, y: -1)
+                                .foregroundColor(.urBlack)
                             
                             // right overlay
                             Rectangle()
@@ -489,7 +491,7 @@ struct WelcomeAnimation: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(.urLightYellow)
+                    .background(ThemePalette.paleYellowCardColor)
                     .cornerRadius(12)
                     .padding()
                     

@@ -1208,7 +1208,7 @@ private struct LoginTileButton: View {
                 ZStack {
                     if isActive {
                         ProgressView()
-                            .tint(.urBlack)
+                            .tint(ThemePalette.inkColor)
                             .controlSize(.small)
                     } else {
                         icon

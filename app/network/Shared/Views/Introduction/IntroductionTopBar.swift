@@ -55,10 +55,10 @@ struct IntroductionStepBubbles: View {
 
     private func color(_ index: Int) -> Color {
         if index == step {
-            return .white
+            return themeManager.currentTheme.textColor
         }
         if index < step {
-            return Color.white.opacity(0.55)
+            return themeManager.currentTheme.textColor.opacity(0.55)
         }
         return themeManager.currentTheme.textFaintColor
     }

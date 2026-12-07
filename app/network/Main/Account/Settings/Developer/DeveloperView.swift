@@ -335,7 +335,7 @@ struct DeveloperView: View {
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(
                                     selectedLogNames.contains(info.name)
-                                        ? themeManager.currentTheme.accentColor
+                                        ? themeManager.currentTheme.accentTextColor
                                         : themeManager.currentTheme.textMutedColor)
                             Spacer()
                         }
@@ -432,7 +432,7 @@ struct DeveloperView: View {
                         .foregroundColor(
                             verbosityState.level == nil
                                 ? themeManager.currentTheme.textMutedColor
-                                : themeManager.currentTheme.accentColor)
+                                : themeManager.currentTheme.accentTextColor)
                 }
             }
             // inert with no level read back (there is nothing to step from),
@@ -490,7 +490,7 @@ struct DeveloperView: View {
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(
                             isEnabled
-                                ? themeManager.currentTheme.accentColor
+                                ? themeManager.currentTheme.accentTextColor
                                 : themeManager.currentTheme.textMutedColor)
                 }
                 .contentShape(Rectangle())
@@ -1020,7 +1020,7 @@ struct DeveloperView: View {
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(
                         isEnabled
-                            ? themeManager.currentTheme.accentColor
+                            ? themeManager.currentTheme.accentTextColor
                             : themeManager.currentTheme.textMutedColor)
                 Spacer()
             }
@@ -1190,7 +1190,7 @@ private struct DeveloperNumberRow: View {
 
                 Text(display(value))
                     .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.accentColor)
+                    .foregroundColor(themeManager.currentTheme.accentTextColor)
 
                 TextField("0", text: $text)
                     .font(.system(size: 13).monospacedDigit())

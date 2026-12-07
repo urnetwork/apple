@@ -34,6 +34,7 @@ struct AccountMenu: View {
                     Text(networkName ?? "Guest")
                     Spacer()
                     Image("ur.symbols.tab.account")
+                        .renderingMode(.template)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 18, height: 18)

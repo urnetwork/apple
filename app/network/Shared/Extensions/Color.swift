@@ -12,18 +12,22 @@ import SwiftUI
 extension Color {
 
     // a muted coral, used for the blocked packet series (maroon reads as
-    // near-black against the dark background)
-    static let urMutedCoral = Color(hex: "C8604F")
+    // near-black against the dark background); #B9503F under the light
+    // appearance (3.7:1 on the page, a chart's line)
+    static let urMutedCoral = Color(dark: Color(hex: "C8604F"), light: Color(hex: "B9503F"))
 
     // amber, used for runtime constraint warnings (a degraded Auto transport
     // policy); byte-matched to the other platforms' amber and distinct from
-    // the whodis pump brand yellow
-    static let urAmber = Color(hex: "F5C242")
+    // the whodis pump brand yellow. #7D5B00 under the light appearance
+    // (4.7:1 on the page: it is text too)
+    static let urAmber = Color(dark: Color(hex: "F5C242"), light: Color(hex: "7D5B00"))
 
     // Referral gold. The ur.io referral-panel palette (#F5B93C family), used
     // only for the referral king-frog moments. Deliberately a warmer gold than
     // the Pro gold so the Pro avatar ring keeps its meaning while referral
-    // royalty gets its own.
+    // royalty gets its own. Fixed under both appearances: the gold panel and
+    // the celebration stay dark, and gold text on the page takes
+    // ThemePalette.referralGoldTextColor.
     static let urReferralGold = Color(hex: "F5B93C")
     static let urReferralGoldLight = Color(hex: "FFD76A")
     static let urReferralGoldPale = Color(hex: "FFE38A")

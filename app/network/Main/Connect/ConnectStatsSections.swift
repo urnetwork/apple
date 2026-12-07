@@ -221,7 +221,7 @@ struct ConnectStatsSections: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(themeManager.currentTheme.tintedBackgroundBase)
+        .background(ThemePalette.raisedCardColor)
         .cornerRadius(12)
     }
 
@@ -290,7 +290,7 @@ struct ConnectStatsSections: View {
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(themeManager.currentTheme.tintedBackgroundBase)
+        .background(ThemePalette.raisedCardColor)
         .cornerRadius(12)
         .contentShape(Rectangle())
         .onTapGesture {

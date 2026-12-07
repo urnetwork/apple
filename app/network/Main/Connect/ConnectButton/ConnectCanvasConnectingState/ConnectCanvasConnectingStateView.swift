@@ -10,6 +10,7 @@ import URnetworkSdk
 
 struct ConnectCanvasConnectingStateView: View {
     @Environment(\.presentationActive) private var presentationActive
+    @Environment(\.colorScheme) private var colorScheme
     
     var gridPoints: [SdkId: SdkProviderGridPoint]
     var gridWidth: Int32
@@ -31,10 +32,14 @@ struct ConnectCanvasConnectingStateView: View {
 
     var body: some View {
     
+        // the connector's lines are cut in the page color: its own art's
+        // #101010 under the dark appearance, the page under the light one
         Image("GlobeConnector")
+            .renderingMode(colorScheme == .dark ? .original : .template)
             .resizable()
             .aspectRatio(contentMode: .fit)
             .frame(width: 256, height: 256)
+            .foregroundColor(.urBlack)
      
         Canvas { context, size in
             
@@ -52,7 +57,7 @@ struct ConnectCanvasConnectingStateView: View {
                 // keep point centered
                 let rect = centeredRect(center: center, diameter: geometry.dotDiameter)
                 
-                context.fill(Path(ellipseIn: rect), with: .color(viewModel.getStateColor(id)))
+                context.fill(Path(ellipseIn: rect), with: .color(viewModel.getStateColor(id, colorScheme: colorScheme)))
 
                 for ring in geometry.rings {
                     context.stroke(

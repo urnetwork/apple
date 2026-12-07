@@ -43,7 +43,7 @@ struct Top200Tile: View {
                 }
                 if tile.fleet != nil {
                     Image(systemName: "crown.fill")
-                        .foregroundColor(introProGold)
+                        .foregroundColor(ThemePalette.proGoldTextColor)
                         .accessibilityHidden(true)
                 }
             }
@@ -190,10 +190,10 @@ struct Top200Tile: View {
             Button(action: sign) {
                 Text("Sign fleet binding")
                     .font(themeManager.currentTheme.bodyFont.weight(.semibold))
-                    .foregroundColor(introProGoldLight)
+                    .foregroundColor(ThemePalette.proGoldLightTextColor)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .overlay(Capsule().stroke(introProGoldLight, lineWidth: 1))
+                    .overlay(Capsule().stroke(ThemePalette.proGoldLightTextColor, lineWidth: 1))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("earnings.top200.sign")
@@ -682,7 +682,7 @@ struct SnPayoutLineView: View {
                 Button(action: setColdkey) {
                     Text("Set coldkey")
                         .font(themeManager.currentTheme.secondaryBodyFont)
-                        .foregroundColor(themeManager.currentTheme.accentColor)
+                        .foregroundColor(themeManager.currentTheme.accentTextColor)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("acceptance.earnings.setColdkey")

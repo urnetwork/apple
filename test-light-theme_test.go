@@ -1,0 +1,668 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"math"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+// The light theme and the Appearance setting (owner, 2026-12-07: "All the
+// mocks look good. Go ahead and fully implement on all apps").
+//
+// The app drew dark only: the root views forced the dark color scheme, and
+// every asset catalog color had one value for both appearances. Now each app
+// color has its dark value, unchanged, and a light value from the dim column
+// of the dark to light color map (factury design1207 Palette): page #DCDFE4,
+// raised surfaces #E9EBEF, cards on them #DCDFE4, primary text #101010,
+// secondary #4A4D52, button blue #2A60FF, pink link #A417B4, coral #E5351D.
+// Colors the map does not cover are derived to read at 4.5:1 for text and
+// 3:1 for icons on the light page. Only colors change: no layout, shape or
+// size.
+//
+// The Appearance setting, Dark | Light | Auto with Auto the default, lives in
+// the sdk's local state (LocalState.GetAppearance, SetAppearance,
+// AddAppearanceChangeListener, sdk aefae2ed); the app applies it to every
+// window (iOS) or the application (macOS).
+//
+// Swift and the asset catalog cannot be built here, so this reads them.
+// Run: GOWORK=off go test -count=1 test-light-theme_test.go
+
+func lightThemeRoot(t *testing.T) string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	return filepath.Dir(source)
+}
+
+func lightThemeRead(t *testing.T, rel string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(lightThemeRoot(t), rel))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// The code of a Swift source with its comments gone, every run of white space
+// one space: a word in a comment is not code.
+func lightThemeCode(source string) string {
+	var lines []string
+	for _, line := range strings.Split(source, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "*") || strings.HasPrefix(trimmed, "/*") {
+			continue
+		}
+		if i := strings.Index(line, " // "); i >= 0 {
+			line = line[:i]
+		}
+		lines = append(lines, line)
+	}
+	return strings.Join(strings.Fields(strings.Join(lines, "\n")), " ")
+}
+
+// Each part occurs after the one before it.
+func lightThemeInOrder(t *testing.T, where, code string, parts ...string) {
+	t.Helper()
+	from := 0
+	for _, part := range parts {
+		at := strings.Index(code[from:], part)
+		if at < 0 {
+			t.Errorf("%s: missing %q, or out of order", where, part)
+			return
+		}
+		from += at + len(part)
+	}
+}
+
+// The app's own Swift by path from the repo root, comments gone: the app,
+// not the test targets.
+func lightThemeAppSources(t *testing.T) map[string]string {
+	t.Helper()
+	root := lightThemeRoot(t)
+	sources := map[string]string{}
+	err := filepath.WalkDir(filepath.Join(root, "app"), func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			switch entry.Name() {
+			case "networkTests", "networkUITests", "build":
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(path, ".swift") {
+			return nil
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		sources[filepath.ToSlash(rel)] = lightThemeCode(string(data))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sources) < 100 {
+		t.Fatalf("read %d Swift sources under app/, expected the whole app", len(sources))
+	}
+	return sources
+}
+
+// One color of a colorset: its color space and RGB as six hex digits.
+type lightThemeColor struct {
+	space string
+	hex   string
+}
+
+// A colorset's universal (any appearance, which the light appearance draws)
+// and dark entries.
+func lightThemeColorset(t *testing.T, name string) (any lightThemeColor, dark lightThemeColor) {
+	t.Helper()
+	var set struct {
+		Colors []struct {
+			Appearances []struct {
+				Appearance string `json:"appearance"`
+				Value      string `json:"value"`
+			} `json:"appearances"`
+			Color struct {
+				ColorSpace string            `json:"color-space"`
+				Components map[string]string `json:"components"`
+			} `json:"color"`
+		} `json:"colors"`
+	}
+	rel := fmt.Sprintf("app/network/Assets.xcassets/%s.colorset/Contents.json", name)
+	if err := json.Unmarshal([]byte(lightThemeRead(t, rel)), &set); err != nil {
+		t.Fatalf("%s: %v", rel, err)
+	}
+	hexByte := func(component string) string {
+		value := strings.TrimPrefix(strings.ToUpper(component), "0X")
+		if len(value) == 2 {
+			return value
+		}
+		f, err := strconv.ParseFloat(component, 64)
+		if err != nil {
+			t.Fatalf("%s: component %q", rel, component)
+		}
+		return fmt.Sprintf("%02X", int(math.Round(f*255)))
+	}
+	anyCount, darkCount := 0, 0
+	for _, entry := range set.Colors {
+		c := entry.Color
+		if c.Components["alpha"] != "1.000" {
+			t.Errorf("%s: alpha %q, expected opaque", rel, c.Components["alpha"])
+		}
+		color := lightThemeColor{
+			space: c.ColorSpace,
+			hex:   hexByte(c.Components["red"]) + hexByte(c.Components["green"]) + hexByte(c.Components["blue"]),
+		}
+		switch {
+		case len(entry.Appearances) == 0:
+			any = color
+			anyCount++
+		case len(entry.Appearances) == 1 && entry.Appearances[0].Appearance == "luminosity" && entry.Appearances[0].Value == "dark":
+			dark = color
+			darkCount++
+		default:
+			t.Errorf("%s: an entry for appearances %v", rel, entry.Appearances)
+		}
+	}
+	if anyCount != 1 || darkCount != 1 {
+		t.Fatalf("%s: %d any and %d dark entries, expected one of each", rel, anyCount, darkCount)
+	}
+	return any, dark
+}
+
+// WCAG relative luminance of six hex digits.
+func lightThemeLuminance(hex string) float64 {
+	v, err := strconv.ParseUint(hex, 16, 32)
+	if err != nil {
+		panic(hex)
+	}
+	channel := func(c float64) float64 {
+		if c <= 0.04045 {
+			return c / 12.92
+		}
+		return math.Pow((c+0.055)/1.055, 2.4)
+	}
+	r := channel(float64((v>>16)&0xFF) / 255)
+	g := channel(float64((v>>8)&0xFF) / 255)
+	b := channel(float64(v&0xFF) / 255)
+	return 0.2126*r + 0.7152*g + 0.0722*b
+}
+
+func lightThemeContrast(a, b string) float64 {
+	la, lb := lightThemeLuminance(a), lightThemeLuminance(b)
+	if la < lb {
+		la, lb = lb, la
+	}
+	return (la + 0.05) / (lb + 0.05)
+}
+
+// Each brand color keeps its dark value and takes its light one: the map's
+// where it has one, derived otherwise. UrNavyBlue (the snackbar under its
+// white text) and UrMaroon stay one color.
+func TestLightThemeColorsetsKeepDarkAndTakeLight(t *testing.T) {
+	cases := []struct {
+		name  string
+		dark  string
+		light string
+	}{
+		{name: "UrBlack", dark: "101010", light: "DCDFE4"},        // the page
+		{name: "UrWhite", dark: "F8F8F8", light: "101010"},        // primary text
+		{name: "UrElectricBlue", dark: "0039DE", light: "2A60FF"}, // the button blue
+		{name: "UrPink", dark: "ED8FFF", light: "A417B4"},         // the pink link
+		{name: "UrCoral", dark: "FF6C58", light: "E5351D"},        // the coral
+		{name: "UrGreen", dark: "87FB67", light: "2C6E14"},
+		{name: "UrLightBlue", dark: "D6E6F4", light: "285C8C"},
+		{name: "UrLightYellow", dark: "EFF7BB", light: "5B6400"},
+		{name: "UrYellow", dark: "E6EA23", light: "626200"},
+		{name: "UrNavyBlue", dark: "1A1460", light: "1A1460"},
+		{name: "UrMaroon", dark: "421006", light: "421006"},
+	}
+	for _, c := range cases {
+		any, dark := lightThemeColorset(t, c.name)
+		if dark != (lightThemeColor{space: "srgb", hex: c.dark}) {
+			t.Errorf("%s dark is %s %s, expected the dark-only app's srgb %s", c.name, dark.space, dark.hex, c.dark)
+		}
+		if any != (lightThemeColor{space: "srgb", hex: c.light}) {
+			t.Errorf("%s light (any) is %s %s, expected srgb %s", c.name, any.space, any.hex, c.light)
+		}
+	}
+
+	// the system tint: links, the selected tab; its dark value is the
+	// dark-only app's display P3 pink
+	any, dark := lightThemeColorset(t, "AccentColor")
+	if dark != (lightThemeColor{space: "display-p3", hex: "ED8FFF"}) {
+		t.Errorf("AccentColor dark is %s %s, expected display-p3 ED8FFF", dark.space, dark.hex)
+	}
+	if any != (lightThemeColor{space: "srgb", hex: "A417B4"}) {
+		t.Errorf("AccentColor light is %s %s, expected the pink link, srgb A417B4", any.space, any.hex)
+	}
+
+	// every colorset the catalog has is in the table: a new one needs its
+	// light value decided
+	entries, err := os.ReadDir(filepath.Join(lightThemeRoot(t), "app/network/Assets.xcassets"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	known := map[string]bool{"AccentColor": true}
+	for _, c := range cases {
+		known[c.name] = true
+	}
+	for _, entry := range entries {
+		name, ok := strings.CutSuffix(entry.Name(), ".colorset")
+		if ok && !known[name] {
+			t.Errorf("colorset %s has no decided light value here", name)
+		}
+	}
+}
+
+// The theme's colors and the palette: the dark value as the dark-only app had
+// it, the light one from the map or derived.
+func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
+	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+
+	cases := []struct {
+		name  string
+		dark  string
+		light string
+	}{
+		{name: "raisedColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xE9EBEF)"},
+		{name: "raisedCardColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xDCDFE4)"},
+		{name: "drawerMultiplyColor", dark: "Color(white: 0.8)", light: "Color(white: 1)"},
+		{name: "textColor", dark: "Color.white", light: "Color(hex: 0x101010)"},
+		{name: "textMutedColor", dark: "Color(red: 0.6, green: 0.6, blue: 0.6)", light: "Color(hex: 0x4A4D52)"},
+		{name: "textFaintColor", dark: "Color(red: 0.35, green: 0.35, blue: 0.35)", light: "Color(hex: 0x5E6268)"},
+		{name: "accentTextColor", dark: "Color(hex: 0x0039DE)", light: "Color(hex: 0x1F4FE6)"},
+		{name: "dangerColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xB4280F)"},
+		{name: "onAccentTextColor", dark: "Color(hex: 0x101010)", light: "Color.white"},
+		{name: "warningIconColor", dark: "Color(hex: 0xF8523B)", light: "Color(hex: 0xB4280F)"},
+		{name: "noticeBoxColor", dark: "Color.black", light: "Color(hex: 0xE9EBEF)"},
+		{name: "proGoldTextColor", dark: "introProGold", light: "Color(hex: 0x7A5A00)"},
+		{name: "proGoldLightTextColor", dark: "introProGoldLight", light: "Color(hex: 0x7A5A00)"},
+		{name: "referralGoldTextColor", dark: "Color.urReferralGoldLight", light: "Color(hex: 0x7A5A00)"},
+		{name: "referralGoldIconColor", dark: "Color.urReferralGold", light: "Color(hex: 0x7A5A00)"},
+		{name: "borderBaseColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.12)", light: "Color(hex: 0x101010, opacity: 0.12)"},
+		{name: "borderStrongColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.8)", light: "Color(hex: 0x101010, opacity: 0.8)"},
+		{name: "borderEmphasisColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.24)", light: "Color(hex: 0x101010, opacity: 0.24)"},
+	}
+	for _, c := range cases {
+		want := fmt.Sprintf("static let %s = Color( dark: %s, light: %s )", c.name, c.dark, c.light)
+		if !strings.Contains(manager, want) {
+			t.Errorf("ThemePalette.%s is not %s", c.name, want)
+		}
+	}
+	// colors that stay one value: the ink on bright fills, and the fills and
+	// surfaces that keep their dark-only look
+	for _, fixed := range []string{
+		"static let inkColor = Color(hex: 0x101010)",
+		"static let paleYellowCardColor = Color(hex: 0xEFF7BB)",
+		"static let logoTileColor = Color(hex: 0xF8F8F8)",
+		"static let lightBlueOnDarkColor = Color(hex: 0xD6E6F4)",
+		"static let greenOnDarkColor = Color(hex: 0x87FB67)",
+	} {
+		if !strings.Contains(manager, fixed) {
+			t.Errorf("ThemePalette no longer has %s", fixed)
+		}
+	}
+
+	// the theme: the page and the button blue from the catalog, the rest from
+	// the palette, on both platforms
+	themes := strings.Count(manager, "static let standard = Theme(")
+	if themes != 2 {
+		t.Fatalf("%d Theme.standard, expected the iOS and the macOS one", themes)
+	}
+	for i := 0; i < themes; i++ {
+		at := strings.Index(manager, "static let standard = Theme(")
+		theme := manager[at:]
+		manager = theme[len("static let standard = Theme("):]
+		lightThemeInOrder(t, "Theme.standard", theme,
+			`backgroundColor: Color("UrBlack"),`,
+			"tintedBackgroundBase: ThemePalette.raisedColor,",
+			`accentColor: Color("UrElectricBlue"),`,
+			"accentTextColor: ThemePalette.accentTextColor,",
+			"dangerColor: ThemePalette.dangerColor,",
+			"textColor: ThemePalette.textColor,",
+			"inverseTextColor: ThemePalette.inkColor,",
+			"onAccentTextColor: ThemePalette.onAccentTextColor,",
+			"textMutedColor: ThemePalette.textMutedColor,",
+			"textFaintColor: ThemePalette.textFaintColor,",
+			"borderBaseColor: ThemePalette.borderBaseColor,",
+			"borderStrongColor: ThemePalette.borderStrongColor,",
+			"borderEmphasisColor: ThemePalette.borderEmphasisColor,")
+	}
+
+	// the brand's code-made colors that are text and chart lines
+	color := lightThemeCode(lightThemeRead(t, "app/network/Shared/Extensions/Color.swift"))
+	for _, want := range []string{
+		`static let urAmber = Color(dark: Color(hex: "F5C242"), light: Color(hex: "7D5B00"))`,
+		`static let urMutedCoral = Color(dark: Color(hex: "C8604F"), light: Color(hex: "B9503F"))`,
+	} {
+		if !strings.Contains(color, want) {
+			t.Errorf("Color.swift is not %s", want)
+		}
+	}
+
+	// the adaptive color picks by the appearance it is drawn in
+	adaptive := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/AdaptiveColor.swift"))
+	lightThemeInOrder(t, "AdaptiveColor", adaptive,
+		"init(dark: Color, light: Color) {",
+		"self.init(uiColor: UIColor(dark: UIColor(dark), light: UIColor(light)))",
+		"self.init(nsColor: NSColor(dark: NSColor(dark), light: NSColor(light)))",
+		"convenience init(dark: UIColor, light: UIColor) {",
+		"traits.userInterfaceStyle == .dark ? dark : light",
+		"convenience init(dark: NSColor, light: NSColor) {",
+		"appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light")
+}
+
+// The light values read on the light page: text at 4.5:1, icons and chart
+// lines at 3:1, and the button's white text at 4.5:1 on the button blue.
+func TestLightThemeColorsReadOnTheLightPage(t *testing.T) {
+	const page = "DCDFE4"
+	const raised = "E9EBEF"
+	text := []string{
+		"101010", // primary text
+		"4A4D52", // secondary
+		"5E6268", // faint
+		"A417B4", // pink link
+		"1F4FE6", // accent text
+		"B4280F", // danger
+		"2C6E14", // green
+		"285C8C", // light blue
+		"5B6400", // light yellow
+		"626200", // yellow
+		"7D5B00", // amber
+		"7A5A00", // gold text
+	}
+	for _, hex := range text {
+		for _, ground := range []string{page, raised} {
+			if ratio := lightThemeContrast(hex, ground); ratio < 4.5 {
+				t.Errorf("text #%s is %.2f:1 on #%s, under 4.5:1", hex, ratio, ground)
+			}
+		}
+	}
+	icons := []string{
+		"2A60FF", // the button blue, the status dot
+		"E5351D", // the coral, the location globe
+		"B9503F", // muted coral, a chart line
+	}
+	for _, hex := range icons {
+		if ratio := lightThemeContrast(hex, page); ratio < 3 {
+			t.Errorf("icon #%s is %.2f:1 on the page, under 3:1", hex, ratio)
+		}
+	}
+	for _, fill := range []string{"2A60FF", "B4280F", "2C6E14", "A417B4"} {
+		if ratio := lightThemeContrast("FFFFFF", fill); ratio < 4.5 {
+			t.Errorf("white on #%s is %.2f:1, under 4.5:1", fill, ratio)
+		}
+	}
+}
+
+// Nothing forces the dark appearance any more: the window roots follow the
+// setting, the Mac applies it before its first window, and no plist pins a
+// style.
+func TestLightThemeNothingForcesDark(t *testing.T) {
+	sources := lightThemeAppSources(t)
+	var forced []string
+	for rel, code := range sources {
+		for _, forbidden := range []string{
+			".preferredColorScheme(.dark)",
+			".environment(\\.colorScheme, .dark)",
+			"overrideUserInterfaceStyle = .dark",
+			"NSAppearance(named: .darkAqua)!",
+		} {
+			if strings.Contains(code, forbidden) {
+				forced = append(forced, rel+": "+forbidden)
+			}
+		}
+	}
+	sort.Strings(forced)
+	for _, f := range forced {
+		t.Errorf("forces the dark appearance: %s", f)
+	}
+
+	app := sources["app/network/NetworkApp.swift"]
+	if n := strings.Count(app, ".followsAppearance(themeManager)"); n != 2 {
+		t.Errorf("NetworkApp has %d .followsAppearance(themeManager), expected the iOS and the macOS root", n)
+	}
+	if n := strings.Count(app, ".onReceive(deviceManager.$networkSpace) { networkSpace in themeManager.follow(localState: networkSpace?.getAsyncLocalState()?.getLocalState()) }"); n != 2 {
+		t.Errorf("NetworkApp follows the network space's local state %d times, expected both roots", n)
+	}
+
+	delegate := sources["app/network/AppDelegate.swift"]
+	lightThemeInOrder(t, "macOS AppDelegate", delegate,
+		"class AppDelegate: NSObject, NSApplicationDelegate {",
+		"func applicationWillFinishLaunching(_ notification: Notification) {",
+		"ThemeManager.shared.applyAppearance()",
+		"func applicationDidFinishLaunching(")
+
+	for _, rel := range []string{"app/URnetwork-Info.plist", "app/app.xcodeproj/project.pbxproj"} {
+		data := lightThemeRead(t, rel)
+		for _, key := range []string{"UIUserInterfaceStyle", "NSRequiresAquaSystemAppearance"} {
+			if strings.Contains(data, key) {
+				t.Errorf("%s sets %s", rel, key)
+			}
+		}
+	}
+}
+
+// The setting: Dark, Light or Auto, Auto until the local state says
+// otherwise; the sdk's local state keeps it, read and written off the main
+// actor; every window (iOS) or the application (macOS) takes it.
+func TestLightThemeAppearanceSettingLivesInTheSdk(t *testing.T) {
+	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+
+	if !strings.Contains(manager, "@Published private(set) var appearance: AppearanceMode = .auto") {
+		t.Error("ThemeManager.appearance no longer starts on Auto")
+	}
+	lightThemeInOrder(t, "AppearanceMode", manager,
+		"enum AppearanceMode: String, CaseIterable, Identifiable {",
+		"case dark", "case light", "case auto",
+		"switch sdkAppearance ?? SdkAppearanceAuto {",
+		"case SdkAppearanceDark: self = .dark",
+		"case SdkAppearanceLight: self = .light",
+		"default: self = .auto",
+		"case .dark: return SdkAppearanceDark",
+		"case .light: return SdkAppearanceLight",
+		"case .auto: return SdkAppearanceAuto",
+		"case .dark: return .dark",
+		"case .light: return .light",
+		"case .auto: return nil")
+
+	// a pick shows at once and is written on the store queue
+	lightThemeInOrder(t, "ThemeManager.setAppearance", manager,
+		"func setAppearance(_ appearance: AppearanceMode) {",
+		"self.appearance = appearance",
+		"applyAppearance()",
+		"guard let localState else {",
+		"pendingWriteCount += 1",
+		"storeQueue.async {",
+		"try localState.setAppearance(value)",
+		"DispatchQueue.main.async {",
+		"self?.pendingWriteCount -= 1")
+	// the followed local state is read on the store queue, and its listener
+	// followed; what they read lands on the main actor
+	lightThemeInOrder(t, "ThemeManager.follow", manager,
+		"func follow(localState: SdkLocalState?) {",
+		"appearanceSub?.close()",
+		"appearanceSub = localState.add(AppearanceChangeListener {",
+		"DispatchQueue.main.async {",
+		"storeQueue.async {",
+		"AppearanceMode(sdkAppearance: localState.getAppearance())",
+		"DispatchQueue.main.async {",
+		"self?.showStored(value, from: localState, revision: revision)")
+	lightThemeInOrder(t, "ThemeManager.showStored", manager,
+		"private func showStored(",
+		"guard localState === self.localState, pendingWriteCount == 0 else {",
+		"if let revision, revision != appearanceRevision {",
+		"self.appearance = appearance",
+		"applyAppearance()")
+	// no local state call on the main actor: the reads and writes are in the
+	// store queue's closures only
+	for _, call := range []string{"localState.getAppearance()", "localState.setAppearance("} {
+		if n := strings.Count(manager, call); n != 1 {
+			t.Errorf("ThemeManager calls %s %d times, expected once, on the store queue", call, n)
+		}
+	}
+	for rel, code := range lightThemeAppSources(t) {
+		if rel == "app/network/Shared/Theme/ThemeManager.swift" {
+			continue
+		}
+		if strings.Contains(code, "getAppearance()") || strings.Contains(code, "setAppearance(SdkAppearance") || strings.Contains(code, ".setAppearance(appearance.sdkAppearance") {
+			t.Errorf("%s reads or writes the sdk's appearance itself: ThemeManager owns it", rel)
+		}
+	}
+
+	// applied app wide
+	lightThemeInOrder(t, "ThemeManager.applyAppearance", manager,
+		"func applyAppearance() {",
+		"case .dark: style = .dark",
+		"case .light: style = .light",
+		"case .auto: style = .unspecified",
+		"for scene in UIApplication.shared.connectedScenes {",
+		"window.overrideUserInterfaceStyle = style",
+		"case .dark: NSApplication.shared.appearance = NSAppearance(named: .darkAqua)",
+		"case .light: NSApplication.shared.appearance = NSAppearance(named: .aqua)",
+		"case .auto: NSApplication.shared.appearance = nil")
+	lightThemeInOrder(t, "FollowsAppearance", manager,
+		"private struct FollowsAppearance: ViewModifier {",
+		"#if os(iOS)",
+		".preferredColorScheme(themeManager.appearance.colorScheme)",
+		"#endif",
+		".onAppear { themeManager.applyAppearance() }",
+		".onChange(of: themeManager.appearance) { _ in themeManager.applyAppearance() }")
+}
+
+// The setting in Settings on iPhone, iPad and Mac: the app's segmented
+// control with Dark, Light and Auto, and the line saying what Auto does, in
+// the string catalog in every language.
+func TestLightThemeAppearanceRowInSettings(t *testing.T) {
+	row := lightThemeCode(lightThemeRead(t, "app/network/Main/Account/Settings/AppearanceSettingRow.swift"))
+	lightThemeInOrder(t, "AppearanceSettingRow", row,
+		`Text("Appearance")`,
+		`Picker("Appearance", selection: Binding( get: { themeManager.appearance }, set: { themeManager.setAppearance($0) } )) {`,
+		`Text("Dark").tag(AppearanceMode.dark)`,
+		`Text("Light").tag(AppearanceMode.light)`,
+		`Text("Auto").tag(AppearanceMode.auto)`,
+		".pickerStyle(.segmented)",
+		".labelsHidden()",
+		`Text("Auto follows your device's light or dark setting.")`)
+
+	ios := lightThemeCode(lightThemeRead(t, "app/network/Main/Account/Settings/SettingsForm-iOS.swift"))
+	lightThemeInOrder(t, "SettingsForm-iOS", ios, `Section("General") {`, "AppearanceSettingRow()", "versionRow")
+	mac := lightThemeCode(lightThemeRead(t, "app/network/Main/Account/Settings/SettingsForm-macOS.swift"))
+	lightThemeInOrder(t, "SettingsForm-macOS", mac,
+		`UrLabel(text: "System")`, `Text("Launch URnetwork on system startup")`, "AppearanceSettingRow()", `UrLabel(text: "Account")`)
+
+	var catalog struct {
+		Strings map[string]struct {
+			Localizations map[string]json.RawMessage `json:"localizations"`
+		} `json:"strings"`
+	}
+	if err := json.Unmarshal([]byte(lightThemeRead(t, "app/network/Shared/Resources/Localizable.xcstrings")), &catalog); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{"Appearance", "Dark", "Light", "Auto", "Auto follows your device's light or dark setting."} {
+		entry, ok := catalog.Strings[key]
+		if !ok {
+			t.Errorf("%q is not in the string catalog", key)
+			continue
+		}
+		if len(entry.Localizations) < 29 {
+			t.Errorf("%q has %d languages, expected the app's 29", key, len(entry.Localizations))
+		}
+	}
+}
+
+// UrBlack is the page now, light under the light appearance: ink on a bright
+// fill takes the fixed ink, and only the masks drawn in the page color take
+// UrBlack as a foreground.
+func TestLightThemeInkOnBrightFillsStaysDark(t *testing.T) {
+	sources := lightThemeAppSources(t)
+	masks := regexp.MustCompile(`Image\("(GlobeMask|GlobeConnector)"\) \.renderingMode\([^)]*\) .{0,160}?\.foregroundColor\(\.urBlack\)`)
+	for rel, code := range sources {
+		for _, ink := range []string{".foregroundColor(.urBlack)", ".foregroundColor(Color.urBlack)", ".foregroundStyle(.urBlack)", ".tint(.urBlack)", "? .urBlack :", "? Color.urBlack :", "return .urBlack "} {
+			count := strings.Count(code, ink)
+			if ink == ".foregroundColor(.urBlack)" {
+				count -= len(masks.FindAllString(code, -1))
+			}
+			if count > 0 {
+				t.Errorf("%s draws ink in UrBlack (%s), the light page under the light appearance", rel, ink)
+			}
+		}
+	}
+
+	button := lightThemeCode(lightThemeRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
+	lightThemeInOrder(t, "UrButton", button,
+		"case .secondary: return .white",
+		"case .primary: return .white",
+		"case .secondary: return ThemePalette.inkColor",
+		"case .outlinePrimary: return ThemePalette.inkColor",
+		"if style == .outlinePrimary { ThemePalette.inkColor")
+}
+
+// The connect drawer is the raised #E9EBEF under the light appearance with
+// its cards set in at #DCDFE4, as the mock draws it; under the dark one it is
+// the raised color a step darker than its cards, as before.
+func TestLightThemeDrawerAndItsCards(t *testing.T) {
+	for _, rel := range []string{
+		"app/network/Main/Connect/ConnectView-iOS.swift",
+		"app/network/Main/Connect/ConnectActions/ConnectActions.swift",
+	} {
+		code := lightThemeCode(lightThemeRead(t, rel))
+		lightThemeInOrder(t, rel, code,
+			".fill(themeManager.currentTheme.tintedBackgroundBase)",
+			".colorMultiply(ThemePalette.drawerMultiplyColor)")
+		if strings.Contains(code, ".colorMultiply(Color(white: 0.8))") {
+			t.Errorf("%s still darkens the drawer under the light appearance", rel)
+		}
+	}
+	actions := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectActions/ConnectActions.swift"))
+	if n := strings.Count(actions, ".background( ThemePalette.raisedCardColor, )"); n != 3 {
+		t.Errorf("ConnectActions has %d drawer cards in raisedCardColor, expected 3", n)
+	}
+	stats := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectStatsSections.swift"))
+	if n := strings.Count(stats, ".background(ThemePalette.raisedCardColor)"); n != 2 {
+		t.Errorf("ConnectStatsSections has %d drawer cards in raisedCardColor, expected 2", n)
+	}
+
+	// the iOS tab bar: #0F0F0F, light the raised #E9EBEF
+	tabs := lightThemeCode(lightThemeRead(t, "app/network/iOS/Navigation/MainTabView.swift"))
+	lightThemeInOrder(t, "MainTabView.setupTabBar", tabs,
+		"appearance.shadowColor = UIColor( dark: UIColor(white: 1.0, alpha: 0.12),",
+		"appearance.backgroundColor = UIColor( dark: UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1), light: UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1) )")
+}
+
+// The connecting grid blends its dots' colors from their components: they
+// are read for the appearance the canvas draws in, not the screen's.
+func TestLightThemeGridBlendResolvesTheAppearance(t *testing.T) {
+	model := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasConnectingState/ConnectCanvasConnectingStateViewModel.swift"))
+	lightThemeInOrder(t, "ConnectCanvasConnectingStateView.ViewModel", model,
+		"func getStateColor(_ id: String, colorScheme: ColorScheme) -> Color {",
+		"progress: point.stateAnimationProgress, colorScheme: colorScheme)",
+		"func getColorComponents(from color: Color, colorScheme: ColorScheme) -> [CGFloat] {",
+		"UIColor(color).resolvedColor( with: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light) )",
+		"NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)",
+		"appearance?.performAsCurrentDrawingAppearance {")
+	view := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasConnectingState/ConnectCanvasConnectingStateView.swift"))
+	if !strings.Contains(view, "viewModel.getStateColor(id, colorScheme: colorScheme)") {
+		t.Error("the connecting canvas does not blend for its own color scheme")
+	}
+}

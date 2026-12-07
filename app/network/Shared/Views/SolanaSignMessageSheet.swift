@@ -90,7 +90,7 @@ struct SolanaSignMessageSheet: View {
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: 36, height: 36)
                                 .padding()
-                                .background(.urWhite)
+                                .background(ThemePalette.logoTileColor)
                                 .cornerRadius(12)
                             
                             

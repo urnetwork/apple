@@ -921,6 +921,7 @@ private struct AccountNavLink: View {
                     Spacer()
                     
                     Image("ur.symbols.caret.right")
+                        .renderingMode(.template)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     
                 }

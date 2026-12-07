@@ -98,7 +98,7 @@ struct SlowInternetPill: View {
                 // square, like the tunnel
                 Image(systemName: "checkmark")
                     .font(.system(size: 10, weight: .heavy))
-                    .foregroundColor(.urBlack)
+                    .foregroundColor(ThemePalette.onAccentTextColor)
                     .frame(width: 16, height: 16)
                     .background(Color.urGreen)
                     .opacity(content.recovered ? 1 : 0)
@@ -125,7 +125,7 @@ struct SlowInternetPill: View {
         .padding(.trailing, 10)
         .padding(.vertical, 4)
         .frame(minHeight: 30)
-        .background(Color.black)
+        .background(ThemePalette.noticeBoxColor)
         .overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))
         // the copy fading out as the width eases stays inside
         .clipped()
@@ -154,7 +154,7 @@ struct SlowInternetPill: View {
         HStack(alignment: .firstTextBaseline, spacing: 2) {
             Text(verbatim: arrow)
                 .font(.system(size: arrowSize, weight: .bold))
-                .foregroundColor(worse ? Color.urAmber.opacity(0.75) : Color.white.opacity(0.55))
+                .foregroundColor(worse ? Color.urAmber.opacity(0.75) : ThemePalette.textColor.opacity(0.55))
                 .offset(y: -1)
             Text(verbatim: text)
                 .font(.system(size: numberSize, weight: .semibold).monospacedDigit())
@@ -385,7 +385,7 @@ struct KillSwitchNotice: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .frame(minHeight: 30)
-            .background(Color.black)
+            .background(ThemePalette.noticeBoxColor)
             .overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Kill switch is on"))

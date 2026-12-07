@@ -120,7 +120,7 @@ struct ContractDetailsView: View {
                                     Text("\(store.pendingCount) new")
                                         .font(.system(size: 12, weight: .medium).monospacedDigit())
                                 }
-                                .foregroundColor(themeManager.currentTheme.inverseTextColor)
+                                .foregroundColor(themeManager.currentTheme.onAccentTextColor)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 6)
                                 .background(themeManager.currentTheme.accentColor)

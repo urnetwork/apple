@@ -680,7 +680,12 @@ struct NetworkApp: App {
                         GIDSignIn.sharedInstance.handle(url)
                     }
                 }
-                .preferredColorScheme(.dark)
+                // Dark, Light or Auto, as the Appearance setting says: the
+                // local state of the network space in use keeps it
+                .followsAppearance(themeManager)
+                .onReceive(deviceManager.$networkSpace) { networkSpace in
+                    themeManager.follow(localState: networkSpace?.getAsyncLocalState()?.getLocalState())
+                }
                 .background(themeManager.currentTheme.backgroundColor)
                 .onReceive(deviceManager.$device) { device in
                     updateConnectViewModel(device)
@@ -816,7 +821,12 @@ struct NetworkApp: App {
                         GIDSignIn.sharedInstance.handle(url)
                     }
                 }
-                .preferredColorScheme(.dark)
+                // Dark, Light or Auto, as the Appearance setting says: the
+                // local state of the network space in use keeps it
+                .followsAppearance(themeManager)
+                .onReceive(deviceManager.$networkSpace) { networkSpace in
+                    themeManager.follow(localState: networkSpace?.getAsyncLocalState()?.getLocalState())
+                }
                 .background(themeManager.currentTheme.backgroundColor)
                 .onAppear {
                     if keyEventMonitor == nil {

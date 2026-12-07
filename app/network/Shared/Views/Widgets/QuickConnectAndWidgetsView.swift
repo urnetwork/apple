@@ -101,10 +101,10 @@ private struct QuickConnectControlPreview: View {
         VStack(spacing: 8) {
             ZStack {
                 RoundedRectangle(cornerRadius: 22)
-                    .fill(connected ? Color.urPink : Color(red: 0.23, green: 0.23, blue: 0.24))
+                    .fill(connected ? WidgetTheme.urPink : Color(red: 0.23, green: 0.23, blue: 0.24))
                 Image("ur.symbols.connector.fill")
                     .font(.system(size: 30))
-                    .foregroundColor(connected ? .urBlack : Color(red: 0.72, green: 0.72, blue: 0.72))
+                    .foregroundColor(connected ? WidgetTheme.urBlack : Color(red: 0.72, green: 0.72, blue: 0.72))
             }
             .frame(width: 72, height: 72)
 

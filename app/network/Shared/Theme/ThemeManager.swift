@@ -7,70 +7,434 @@
 
 import Foundation
 import SwiftUI
+import URnetworkSdk
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
-
-
+/// The theme, and the Appearance setting that picks between its dark and
+/// light values. One for the process (`shared`), injected into every window.
+///
+/// The sdk keeps the setting in the local state (LocalState.GetAppearance,
+/// SetAppearance), across a sign-out and while signed out, so the app holds
+/// no copy of its own: it shows Auto until the local state of the network
+/// space in use is read (`follow`), then the stored setting. The local state
+/// reads and writes a file, and a write syncs it to disk under the lock the
+/// sign-in shares, so both run on `storeQueue`, in order, never on the main
+/// actor; what they read lands on the main actor.
 final class ThemeManager: ObservableObject {
-    @Published var currentTheme: Theme = Theme.dark
-    
+    @Published var currentTheme: Theme = Theme.standard
+
+    /// The Appearance setting: Dark, Light, or Auto (the system's). Auto
+    /// until the stored setting is read or the user picks another.
+    @Published private(set) var appearance: AppearanceMode = .auto
+
     static let shared = ThemeManager()
-    
+
+    // the local state the setting is read from and written to, and its
+    // change listener; nil before the first network space and without one
+    private var localState: SdkLocalState?
+    private var appearanceSub: SdkSubProtocol?
+    // advanced by each pick and each local state followed: a read shows what
+    // it read only when nothing newer happened since it started
+    private var appearanceRevision = 0
+    // the picks whose writes have not finished: the listener reports this
+    // process's own writes, in order, and an earlier pick's report must not
+    // undo a later pick
+    private var pendingWriteCount = 0
+    private let storeQueue = DispatchQueue(label: "network.ur.appearance")
+
     private init() {}
+
+    /// The user's pick in Settings: applied to the app at once, and kept by
+    /// the sdk.
+    @MainActor
+    func setAppearance(_ appearance: AppearanceMode) {
+        guard self.appearance != appearance else {
+            return
+        }
+        appearanceRevision += 1
+        self.appearance = appearance
+        applyAppearance()
+        guard let localState else {
+            return
+        }
+        pendingWriteCount += 1
+        let value = appearance.sdkAppearance
+        storeQueue.async { [weak self] in
+            do {
+                try localState.setAppearance(value)
+            } catch {
+                print("[theme] appearance not saved: \(error)")
+            }
+            DispatchQueue.main.async {
+                self?.pendingWriteCount -= 1
+            }
+        }
+    }
+
+    /// Follows the local state of the network space in use: reads its
+    /// setting, and every change it reports. A new space (a server switch)
+    /// reads its own; none keeps what shows.
+    @MainActor
+    func follow(localState: SdkLocalState?) {
+        if localState === self.localState {
+            return
+        }
+        appearanceSub?.close()
+        appearanceSub = nil
+        self.localState = localState
+        appearanceRevision += 1
+        guard let localState else {
+            return
+        }
+        appearanceSub = localState.add(AppearanceChangeListener { [weak self] value in
+            DispatchQueue.main.async {
+                self?.showStored(AppearanceMode(sdkAppearance: value), from: localState, revision: nil)
+            }
+        })
+        let revision = appearanceRevision
+        storeQueue.async { [weak self] in
+            let value = AppearanceMode(sdkAppearance: localState.getAppearance())
+            DispatchQueue.main.async {
+                self?.showStored(value, from: localState, revision: revision)
+            }
+        }
+    }
+
+    /// Shows a setting the local state holds: only the followed one's, not
+    /// while a pick's write is on its way, and a read only when nothing
+    /// newer happened since it started.
+    @MainActor
+    private func showStored(_ appearance: AppearanceMode, from localState: SdkLocalState, revision: Int?) {
+        guard localState === self.localState, pendingWriteCount == 0 else {
+            return
+        }
+        if let revision, revision != appearanceRevision {
+            return
+        }
+        guard self.appearance != appearance else {
+            return
+        }
+        self.appearance = appearance
+        applyAppearance()
+    }
+
+    /// Applies the setting to the whole app. On iOS every window of every
+    /// scene takes the style, so sheets, alerts and popovers do too; the
+    /// root view's preferredColorScheme (followsAppearance) covers a window
+    /// before its first frame. On the Mac the application takes the
+    /// appearance, which every window, sheet, alert and menu inherits, the
+    /// menu bar extra's included. Auto leaves both to the system.
+    @MainActor
+    func applyAppearance() {
+        #if os(iOS)
+        let style: UIUserInterfaceStyle
+        switch appearance {
+        case .dark:
+            style = .dark
+        case .light:
+            style = .light
+        case .auto:
+            style = .unspecified
+        }
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windowScene = scene as? UIWindowScene else {
+                continue
+            }
+            for window in windowScene.windows {
+                window.overrideUserInterfaceStyle = style
+            }
+        }
+        #elseif os(macOS)
+        switch appearance {
+        case .dark:
+            NSApplication.shared.appearance = NSAppearance(named: .darkAqua)
+        case .light:
+            NSApplication.shared.appearance = NSAppearance(named: .aqua)
+        case .auto:
+            NSApplication.shared.appearance = nil
+        }
+        #endif
+    }
+}
+
+/// The Appearance setting's choices.
+enum AppearanceMode: String, CaseIterable, Identifiable {
+    case dark
+    case light
+    case auto
+
+    var id: String { rawValue }
+
+    /// The sdk's appearance: Auto for anything that is not Dark or Light, as
+    /// the sdk reads an unknown record.
+    init(sdkAppearance: String?) {
+        switch sdkAppearance ?? SdkAppearanceAuto {
+        case SdkAppearanceDark:
+            self = .dark
+        case SdkAppearanceLight:
+            self = .light
+        default:
+            self = .auto
+        }
+    }
+
+    /// The sdk's form of the choice.
+    var sdkAppearance: String {
+        switch self {
+        case .dark:
+            return SdkAppearanceDark
+        case .light:
+            return SdkAppearanceLight
+        case .auto:
+            return SdkAppearanceAuto
+        }
+    }
+
+    /// The color scheme a window prefers: none for Auto, which follows the
+    /// system.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .dark:
+            return .dark
+        case .light:
+            return .light
+        case .auto:
+            return nil
+        }
+    }
+}
+
+/// The local state's appearance listener: called on the writer's thread with
+/// the new setting, each time this process saves a change.
+private class AppearanceChangeListener: NSObject, SdkAppearanceChangeListenerProtocol {
+
+    private let callback: (String?) -> Void
+
+    init(callback: @escaping (String?) -> Void) {
+        self.callback = callback
+    }
+
+    func appearanceChanged(_ appearance: String?) {
+        callback(appearance)
+    }
+}
+
+extension View {
+
+    /// The root of a window follows the Appearance setting: the color scheme
+    /// SwiftUI gives the window from its first frame (iOS), and the setting
+    /// applied app wide at launch and on every change (ThemeManager).
+    func followsAppearance(_ themeManager: ThemeManager) -> some View {
+        modifier(FollowsAppearance(themeManager: themeManager))
+    }
+}
+
+private struct FollowsAppearance: ViewModifier {
+    @ObservedObject var themeManager: ThemeManager
+
+    func body(content: Content) -> some View {
+        content
+            #if os(iOS)
+            // the Mac takes it from the application's appearance alone: a
+            // window's own appearance would outlive a switch back to Auto
+            .preferredColorScheme(themeManager.appearance.colorScheme)
+            #endif
+            .onAppear {
+                themeManager.applyAppearance()
+            }
+            .onChange(of: themeManager.appearance) { _ in
+                themeManager.applyAppearance()
+            }
+    }
 }
 
 extension Theme {
-    
+
+    /// The app's one theme. Its colors adapt to the appearance: the asset
+    /// catalog's (UrBlack the page, #101010, light #DCDFE4; UrElectricBlue
+    /// the button blue, #0039DE, light #2A60FF) carry both values themselves,
+    /// the rest are ThemePalette's.
     #if os(iOS)
-    static let dark = Theme(
+    static let standard = Theme(
         backgroundColor: Color("UrBlack"),
-        tintedBackgroundBase: Color(red: 0.11, green: 0.11, blue: 0.11),
+        tintedBackgroundBase: ThemePalette.raisedColor,
 
         accentColor: Color("UrElectricBlue"),
-        dangerColor: Color("UrCoral"),
-        
-        textColor: Color.white,
-        inverseTextColor: Color("UrBlack"),
-        textMutedColor: Color(red: 0.6, green: 0.6, blue: 0.6),
-        textFaintColor: Color(red: 0.35, green: 0.35, blue: 0.35),
-        
-        borderBaseColor: .white.opacity(0.12),
-        borderStrongColor: Color(red: 1, green: 1, blue: 1, opacity: 0.8),
-        borderEmphasisColor: Color(red: 1, green: 1, blue: 1, opacity: 0.24),
-        
+        accentTextColor: ThemePalette.accentTextColor,
+        dangerColor: ThemePalette.dangerColor,
+
+        textColor: ThemePalette.textColor,
+        inverseTextColor: ThemePalette.inkColor,
+        onAccentTextColor: ThemePalette.onAccentTextColor,
+        textMutedColor: ThemePalette.textMutedColor,
+        textFaintColor: ThemePalette.textFaintColor,
+
+        borderBaseColor: ThemePalette.borderBaseColor,
+        borderStrongColor: ThemePalette.borderStrongColor,
+        borderEmphasisColor: ThemePalette.borderEmphasisColor,
+
         titleFont: Font.custom("ABCGravity-Extended", size: 32),
         titleCondensedFont: Font.custom("ABCGravity-ExtraCondensed", size: 32),
         secondaryTitleFont: Font.custom("ABCGravity-Extended", size: 24),
-        
+
         bodyFont: Font.custom("PPNeueMontreal-Regular", size: 16),
         bodyFontLarge: Font.custom("PP NeueBit", size: 28).bold(),
         secondaryBodyFont: Font.custom("PPNeueMontreal-Regular", size: 14),
         toolbarTitleFont: Font.custom("PP NeueBit", size: 24)
     )
     #elseif os(macOS)
-    static let dark = Theme(
+    static let standard = Theme(
         backgroundColor: Color("UrBlack"),
-        tintedBackgroundBase: Color(red: 0.11, green: 0.11, blue: 0.11),
+        tintedBackgroundBase: ThemePalette.raisedColor,
 
         accentColor: Color("UrElectricBlue"),
-        dangerColor: Color("UrCoral"),
-        
-        textColor: Color.white,
-        inverseTextColor: Color("UrBlack"),
-        textMutedColor: Color(red: 0.6, green: 0.6, blue: 0.6),
-        textFaintColor: Color(red: 0.35, green: 0.35, blue: 0.35),
-        
-        borderBaseColor: .white.opacity(0.12),
-        borderStrongColor: Color(red: 1, green: 1, blue: 1, opacity: 0.8),
-        borderEmphasisColor: Color(red: 1, green: 1, blue: 1, opacity: 0.24),
-        
+        accentTextColor: ThemePalette.accentTextColor,
+        dangerColor: ThemePalette.dangerColor,
+
+        textColor: ThemePalette.textColor,
+        inverseTextColor: ThemePalette.inkColor,
+        onAccentTextColor: ThemePalette.onAccentTextColor,
+        textMutedColor: ThemePalette.textMutedColor,
+        textFaintColor: ThemePalette.textFaintColor,
+
+        borderBaseColor: ThemePalette.borderBaseColor,
+        borderStrongColor: ThemePalette.borderStrongColor,
+        borderEmphasisColor: ThemePalette.borderEmphasisColor,
+
         titleFont: Font.custom("ABCGravity-Extended", size: 32),
         titleCondensedFont: Font.custom("ABCGravity-ExtraCondensed", size: 32),
         secondaryTitleFont: Font.custom("ABCGravity-Extended", size: 24),
-        
+
         bodyFont: Font.custom("PPNeueMontreal-Regular", size: 14),
         bodyFontLarge: Font.custom("PP NeueBit", size: 28).bold(),
         secondaryBodyFont: Font.custom("PPNeueMontreal-Regular", size: 12),
         toolbarTitleFont: Font.custom("PP NeueBit", size: 24)
     )
     #endif
+}
+
+/// The theme's colors and the app's other adaptive colors, each with its dark
+/// value, the dark-only app's, and its light value from the dim column of the
+/// dark to light color map (owner, 2026-12-07), or, where the map has none,
+/// derived to read at 4.5:1 for text and 3:1 for icons on the light page
+/// (#DCDFE4).
+enum ThemePalette {
+
+    /// Raised surfaces: cards on the page, the connect shape, the drawer.
+    /// #1C1C1C, light #E9EBEF.
+    static let raisedColor = Color(
+        dark: Color(red: 0.11, green: 0.11, blue: 0.11),
+        light: Color(hex: 0xE9EBEF)
+    )
+    /// A card on a raised surface, such as the connect drawer's cards: the
+    /// raised color under the dark appearance, and under the light one the
+    /// page's #DCDFE4, set into the lighter drawer.
+    static let raisedCardColor = Color(
+        dark: Color(red: 0.11, green: 0.11, blue: 0.11),
+        light: Color(hex: 0xDCDFE4)
+    )
+    /// Under the dark appearance the drawer and the panes made from it are
+    /// the raised color multiplied by this, a step darker than their cards;
+    /// under the light appearance they are the raised color itself.
+    static let drawerMultiplyColor = Color(
+        dark: Color(white: 0.8),
+        light: Color(white: 1)
+    )
+    /// White, light #101010 (14.2:1 on the page).
+    static let textColor = Color(
+        dark: Color.white,
+        light: Color(hex: 0x101010)
+    )
+    /// #999999, light #4A4D52 (6.4:1).
+    static let textMutedColor = Color(
+        dark: Color(red: 0.6, green: 0.6, blue: 0.6),
+        light: Color(hex: 0x4A4D52)
+    )
+    /// #595959, light #5E6268 (4.6:1).
+    static let textFaintColor = Color(
+        dark: Color(red: 0.35, green: 0.35, blue: 0.35),
+        light: Color(hex: 0x5E6268)
+    )
+    /// The electric blue, light #1F4FE6 (4.7:1), the button blue darkened
+    /// for text.
+    static let accentTextColor = Color(
+        dark: Color(hex: 0x0039DE),
+        light: Color(hex: 0x1F4FE6)
+    )
+    /// The coral, light #B4280F (4.8:1): the map's coral (#E5351D, 3.2:1)
+    /// is for icons, and danger is mostly text.
+    static let dangerColor = Color(
+        dark: Color(hex: 0xFF6C58),
+        light: Color(hex: 0xB4280F)
+    )
+    /// #101010 under both appearances.
+    static let inkColor = Color(hex: 0x101010)
+    /// #101010, light white (5.0:1 on the button blue).
+    static let onAccentTextColor = Color(
+        dark: Color(hex: 0x101010),
+        light: Color.white
+    )
+    /// The welcome and purchase cards' pale yellow (#EFF7BB, the dark
+    /// UrLightYellow) under both appearances, under their dark ink.
+    static let paleYellowCardColor = Color(hex: 0xEFF7BB)
+    /// A wallet logo's white tile (#F8F8F8, the dark UrWhite) under both
+    /// appearances.
+    static let logoTileColor = Color(hex: 0xF8F8F8)
+    /// The text field's warning mark: its art's #F8523B, light #B4280F
+    /// (4.8:1), the danger color's.
+    static let warningIconColor = Color(
+        dark: Color(hex: 0xF8523B),
+        light: Color(hex: 0xB4280F)
+    )
+    /// The slow internet pill's and the kill switch notice's box: black,
+    /// light the raised #E9EBEF, its amber the light amber (5.2:1).
+    static let noticeBoxColor = Color(
+        dark: Color.black,
+        light: Color(hex: 0xE9EBEF)
+    )
+    /// The brand's light blue and green on a surface that stays dark under
+    /// both appearances (the referral gold panel): the colorsets' dark values.
+    static let lightBlueOnDarkColor = Color(hex: 0xD6E6F4)
+    static let greenOnDarkColor = Color(hex: 0x87FB67)
+    /// Gold text and marks on the page: the Pro gold and its light form, and
+    /// the referral gold's light form, all #7A5A00 under the light
+    /// appearance (4.8:1). The golds themselves stay fixed, for the fills and
+    /// glows.
+    static let proGoldTextColor = Color(
+        dark: introProGold,
+        light: Color(hex: 0x7A5A00)
+    )
+    static let proGoldLightTextColor = Color(
+        dark: introProGoldLight,
+        light: Color(hex: 0x7A5A00)
+    )
+    static let referralGoldTextColor = Color(
+        dark: Color.urReferralGoldLight,
+        light: Color(hex: 0x7A5A00)
+    )
+    /// The referral gold as an icon on the page, such as the payout key's
+    /// crown notice: #F5B93C, light #7A5A00.
+    static let referralGoldIconColor = Color(
+        dark: Color.urReferralGold,
+        light: Color(hex: 0x7A5A00)
+    )
+    /// White at 12%, light #101010 at 12%.
+    static let borderBaseColor = Color(
+        dark: Color(red: 1, green: 1, blue: 1, opacity: 0.12),
+        light: Color(hex: 0x101010, opacity: 0.12)
+    )
+    /// White at 80%, light #101010 at 80%.
+    static let borderStrongColor = Color(
+        dark: Color(red: 1, green: 1, blue: 1, opacity: 0.8),
+        light: Color(hex: 0x101010, opacity: 0.8)
+    )
+    /// White at 24%, light #101010 at 24%.
+    static let borderEmphasisColor = Color(
+        dark: Color(red: 1, green: 1, blue: 1, opacity: 0.24),
+        light: Color(hex: 0x101010, opacity: 0.24)
+    )
 }

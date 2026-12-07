@@ -166,7 +166,7 @@ struct BestValuePill: View {
     var body: some View {
         Text(text)
             .font(Font.custom("PP NeueBit", size: 22).weight(.bold))
-            .foregroundColor(.urBlack)
+            .foregroundColor(ThemePalette.inkColor)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .background(

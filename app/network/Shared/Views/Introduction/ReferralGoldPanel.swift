@@ -79,7 +79,7 @@ struct ReferralGoldPanel: View {
 
             Text("Every verified referral gives each of you \(terms.bonusGiBPerDay) GiB/day for free, for life.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(Color.urLightBlue.opacity(0.85))
+                .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.85))
                 .multilineTextAlignment(.center)
 
             Spacer().frame(height: 18)
@@ -91,7 +91,7 @@ struct ReferralGoldPanel: View {
                     .textCase(.uppercase)
                     .font(.system(size: 11, weight: .semibold))
                     .kerning(1)
-                    .foregroundColor(Color.urLightBlue.opacity(0.6))
+                    .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.6))
 
                 Spacer().frame(height: 8)
 
@@ -112,7 +112,7 @@ struct ReferralGoldPanel: View {
             case .failed:
                 Text("Your referral code could not be loaded.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(Color.urLightBlue.opacity(0.85))
+                    .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.85))
                     .multilineTextAlignment(.center)
 
                 if let onRetry {
@@ -149,7 +149,7 @@ struct ReferralGoldPanel: View {
             } else {
                 Text("No friends yet. Share your code and watch the crown appear. 👑")
                     .font(.system(size: 13))
-                    .foregroundColor(Color.urLightBlue.opacity(0.7))
+                    .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.7))
                     .multilineTextAlignment(.center)
             }
         }
@@ -170,7 +170,7 @@ private struct ReferralGoldPanelBackground: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 20)
         ZStack {
-            shape.fill(Color.urBlack)
+            shape.fill(ThemePalette.inkColor)
             shape.fill(Color.urReferralGold.opacity(0.04))
             shape.fill(
                 RadialGradient(
@@ -241,7 +241,7 @@ struct ReferralGoldCodeCopyPill: View {
                 .background(
                     LinearGradient(
                         colors: copied
-                            ? [Color(red: 0.72, green: 0.97, blue: 0.78), .urGreen]
+                            ? [Color(red: 0.72, green: 0.97, blue: 0.78), ThemePalette.greenOnDarkColor]
                             : [.urReferralGoldPale, .urReferralGold],
                         startPoint: .top,
                         endPoint: .bottom
@@ -325,7 +325,7 @@ struct ReferralProgressBar: View {
                         .foregroundColor(.urReferralGoldLight)
                 } else {
                     Text(verbatim: "\(joined) / \(cap)")
-                        .foregroundColor(Color.urLightBlue.opacity(0.7))
+                        .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.7))
                 }
             }
             .font(.system(size: 12))

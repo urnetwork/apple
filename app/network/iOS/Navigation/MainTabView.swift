@@ -420,14 +420,22 @@ struct MainTabView: View {
         networkReliabilityStore.setActive(active)
     }
     
-    // used for adding a border above the tab bar
+    // used for adding a border above the tab bar. The bar is a raised
+    // surface: #0F0F0F with a white hairline, light #E9EBEF with a #101010
+    // one; its items keep the system's colors, the selected one the accent
     private func setupTabBar() {
         let appearance = UITabBarAppearance()
-        appearance.shadowColor = UIColor(white: 1.0, alpha: 0.12)
+        appearance.shadowColor = UIColor(
+            dark: UIColor(white: 1.0, alpha: 0.12),
+            light: UIColor(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x10 / 255.0, alpha: 0.12)
+        )
         // appearance.shadowImage = UIImage(named: "tab-shadow")?.withRenderingMode(.alwaysTemplate)
         // appearance.backgroundColor = UIColor(hex: "#101010")
         
-        appearance.backgroundColor = UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1)
+        appearance.backgroundColor = UIColor(
+            dark: UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1),
+            light: UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1)
+        )
         
         
         UITabBar.appearance().scrollEdgeAppearance = appearance

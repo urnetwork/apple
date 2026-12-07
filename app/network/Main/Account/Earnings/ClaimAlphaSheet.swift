@@ -249,16 +249,16 @@ struct ClaimStatusPill: View {
             case .queued, .sent:
                 return themeManager.currentTheme.textMutedColor
             case .confirmed:
-                return themeManager.currentTheme.accentColor
+                return themeManager.currentTheme.accentTextColor
             case .failed:
                 return themeManager.currentTheme.dangerColor
             }
         }
         switch status {
         case .claimable:
-            return introProGold
+            return ThemePalette.proGoldTextColor
         case .claimed:
-            return themeManager.currentTheme.accentColor
+            return themeManager.currentTheme.accentTextColor
         case .expired:
             return themeManager.currentTheme.dangerColor
         case .open, .notFinalized:

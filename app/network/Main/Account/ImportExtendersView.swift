@@ -67,7 +67,7 @@ struct ImportExtendersView: View {
                     if let failure {
                         Text(failure)
                             .font(themeManager.currentTheme.secondaryBodyFont)
-                            .foregroundColor(.urCoral)
+                            .foregroundColor(themeManager.currentTheme.dangerColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
@@ -188,13 +188,13 @@ struct ImportExtendersView: View {
         case .invalid:
             Text("This code is not an extender share.")
                 .font(themeManager.currentTheme.bodyFont)
-                .foregroundColor(.urCoral)
+                .foregroundColor(themeManager.currentTheme.dangerColor)
                 .fixedSize(horizontal: false, vertical: true)
 
         case .foreignWithoutSettings(let networkHost):
             Text("This code is for \(networkHost), not this network. Use extender settings to switch networks.")
                 .font(themeManager.currentTheme.bodyFont)
-                .foregroundColor(.urCoral)
+                .foregroundColor(themeManager.currentTheme.dangerColor)
                 .fixedSize(horizontal: false, vertical: true)
 
         case .ready(let count, let hasSettings, let settingsHost, let requiresSettings, _):

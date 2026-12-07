@@ -116,9 +116,9 @@ struct UrButton: View {
         case .primary:
             return .white
         case .secondary:
-            return .urBlack
+            return ThemePalette.inkColor
         case .outlinePrimary:
-            return .urBlack
+            return ThemePalette.inkColor
         case .outlineSecondary:
             return themeManager.currentTheme.textMutedColor
         }
@@ -142,7 +142,7 @@ struct UrButton: View {
     
     private var borderColor: Color {
         if style == .outlinePrimary {
-            .urBlack
+            ThemePalette.inkColor
         } else if style == .outlineSecondary {
             themeManager.currentTheme.borderEmphasisColor
         } else {

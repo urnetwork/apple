@@ -1039,6 +1039,13 @@ class DeviceManager: ObservableObject {
                 withDeviceStateLoad {
                     self.provideControlMode = ProvideControlMode.Never
                     self.allowProvidingCell = false
+                    // the kill switch and the blocker back to their defaults,
+                    // both off: a sign-out wipes the settings, and the
+                    // toggles showed the last account's until the next
+                    // device's bring-up published its own, and for good
+                    // after one that failed
+                    self.routeLocal = true
+                    self.blockerEnabled = false
                 }
                 self.deviceInitialized = false
                 #if os(macOS)

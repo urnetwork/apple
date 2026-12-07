@@ -220,11 +220,16 @@ struct ConnectView_iOS: View {
             // the slow internet pill, 16 pt from the trailing edge and 8 pt
             // below the top safe area (apple/DELAY.md §5.2), at the top right
             // of the connect pane in every arrangement; it observes the
-            // transport delay itself, so a reading re-renders only the pill
+            // transport delay itself, so a reading re-renders only the pill.
+            // The kill switch notice stacks 8 pt under it, and takes its spot
+            // while the pill is not up (owner, 2026-12-07)
             .overlay(alignment: .topTrailing) {
-                SlowInternetPillOverlay()
-                    .padding(.top, 8)
-                    .padding(.trailing, 16)
+                VStack(alignment: .trailing, spacing: 0) {
+                    SlowInternetPillOverlay(spacingBelow: 8)
+                    KillSwitchNoticeOverlay(visible: connectViewModel.killSwitchNoticeVisible)
+                }
+                .padding(.top, 8)
+                .padding(.trailing, 16)
             }
             // the location picker: a sheet at compact width, and at regular
             // width a popover pointing at the location row, in that row's

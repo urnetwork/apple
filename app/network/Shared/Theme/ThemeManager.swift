@@ -376,6 +376,15 @@ enum ThemePalette {
         dark: Color(red: 0.11, green: 0.11, blue: 0.11),
         light: Color(hex: 0xD6E6F4)
     )
+    /// The connecting globe's grid: its providers still being evaluated, the
+    /// dots the connect button's tap lays over the shape. The pale yellow
+    /// #EFF7BB under the dark appearance; under the light one the light gray
+    /// #C9CCD1, a grid that reads on the #E9EBEF shape without weighing on it
+    /// (owner, 2026-12-07: "should be a lighter colour, like a light grey").
+    static let connectGridColor = Color(
+        dark: Color(hex: 0xEFF7BB),
+        light: Color(hex: 0xC9CCD1)
+    )
     /// A card on a raised surface, such as the connect drawer's cards: the
     /// raised color under the dark appearance, and under the light one the
     /// page's #DCDFE4, set into the lighter drawer.

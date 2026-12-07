@@ -553,8 +553,14 @@ func providerIpFamilyAccessibilityLabel(_ label: String) -> String {
 
 /// "City, Region, Country", omitting whichever parts the server does not know.
 func providerPlaceLabel(_ row: ProviderLocationRow) -> String {
-    let parts = [row.city, row.region, row.country].filter { !$0.isEmpty }
-    if !row.hasLocation || parts.isEmpty {
+    providerPlaceLabel(city: row.city, region: row.region, country: row.country, hasLocation: row.hasLocation)
+}
+
+/// The same name from a place's parts, for a provider shown elsewhere (the
+/// Advanced editor's speed check rows), so it reads as it does here.
+func providerPlaceLabel(city: String, region: String, country: String, hasLocation: Bool = true) -> String {
+    let parts = [city, region, country].filter { !$0.isEmpty }
+    if !hasLocation || parts.isEmpty {
         return String(localized: "Location unknown")
     }
     return parts.joined(separator: ", ")

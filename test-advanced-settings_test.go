@@ -367,14 +367,8 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		`section(Text("Speed check")) {`,
 		"Button(action: { advancedSettingsStore.testConnectedProviders() }) {",
 		`if advancedSettingsStore.speedCheckRunning { Text("Testing…") } else { Text("Test connected providers") }`,
-		".disabled(advancedSettingsStore.speedCheckRunning)",
-		`GridRow { Text("Provider") Text("Latency") Text("Speed") }`,
-		"Text(verbatim: speedCheckPlace(row))",
-		`Text("\(latencyMillis) ms")`,
-		`Text("\(speedMbps) Mbps")`,
-		".foregroundColor(row.slow ? .urAmber : themeManager.currentTheme.textColor)",
-		"if !advancedSettingsStore.speedCheckTested {",
-		`Text("Run a test to see each provider here.")`,
+		".disabled(!speedCheckCanTest)",
+		"speedCheckContent",
 		"Button(action: { advancedSettingsStore.removeSlowProviders() }) {",
 		`Text("Remove slow providers")`,
 		".disabled(!advancedSettingsStore.speedCheckHasSlowProviders || advancedSettingsStore.speedCheckRunning)")
@@ -454,8 +448,10 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		"An exit no other device in your network uses.",
 		"Residential exits only is part of Pro.", "No residential exits are available here right now.",
 		"Speed check", "Measure latency and speed through each connected provider, then drop the slow ones.",
-		"Testing…", "Test connected providers", "Provider", "Latency", "Speed", "%lld ms", "%lld Mbps",
-		"Run a test to see each provider here.", "Remove slow providers", "Mobile carrier", "Carrier", "Any",
+		"Testing…", "Test connected providers", "%lld ms", "%lld Mbps", "Remove slow providers",
+		"Waiting", "Testing latency…", "Testing speed…", "No answer", "Remove provider",
+		"Connect to test your providers.", "Finding providers…", "Location unknown",
+		"Mobile carrier", "Carrier", "Any",
 		"Needs carrier data on each provider first.", "Excluded locations", "Excluded exit locations",
 		"The same list as Settings → Excluded exit locations.", "Backup exit", "None",
 		"Used only if the fixed exit goes offline. Works with Fixed IP on.", "Reset to defaults", "Done", "Close",
@@ -507,7 +503,7 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 		"func removeSlowProviders() {", "storeQueue.async { _ = speedCheck.removeSlowProviders() }",
 		"private func reloadSpeedCheck() {", "storeQueue.async {",
 		"let running = speedCheck.getRunning()",
-		"let tested = speedCheck.getTested()",
+		"let connected = speedCheck.getConnected()",
 		"let hasSlowProviders = speedCheck.getHasSlowProviders()",
 		"let rows = Self.speedCheckRows(speedCheck.getResults())")
 	// a row: where the provider is, its latency and its speed in Mbps
@@ -527,6 +523,117 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 	if n := strings.Count(app, "advancedSettingsStore.follow(device: device)"); n != 2 {
 		t.Errorf("NetworkApp follows the device for the advanced settings %d times, expected both roots", n)
 	}
+}
+
+// The speed check lists every connected provider, live (owner, 2026-12-07:
+// "when doing a speed check on providers in the advanced screen, we need to
+// see a list of all the providers, and status updates in real time as the
+// checks are running. there should be a remove icon next to each result to
+// remove that provider, or use our normal swipe to reveal remove icon gesture
+// on each result"). The sdk's rows are every connected provider from the
+// moment the speed check opens, each with its state in the test (sdk
+// 7118bd0a), and it says whether the device is connected (b4eaf673): the
+// editor shows the rows as the sdk keeps them, names each provider as the
+// provider list does, and removes one through the sdk. Not connected, or
+// connected before the first provider, a line says so in place of the rows
+// and the test is off.
+func TestSpeedCheckListIsLive(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+
+	// a row's state is the sdk's
+	advancedInOrder(t, "AdvancedSpeedCheckState", store,
+		"enum AdvancedSpeedCheckState: Equatable {",
+		"case waiting", "case testingLatency", "case testingSpeed", "case done", "case noAnswer",
+		"init(sdkState: String) { switch sdkState {",
+		"case SdkProviderSpeedStateTestingLatency: self = .testingLatency",
+		"case SdkProviderSpeedStateTestingSpeed: self = .testingSpeed",
+		"case SdkProviderSpeedStateDone: self = .done",
+		"case SdkProviderSpeedStateNoAnswer: self = .noAnswer",
+		"default: self = .waiting")
+	advancedInOrder(t, "AdvancedSettingsStore.speedCheckRows", store,
+		"guard let result = list.get(i), let clientId = result.clientId?.idStr else { continue }",
+		"id: clientId,",
+		"state: AdvancedSpeedCheckState(sdkState: result.state),")
+	// every read says whether the device is connected, and leaves out the
+	// rows removed after it was queued
+	advancedInOrder(t, "AdvancedSettingsStore.reloadSpeedCheck", store,
+		"private func reloadSpeedCheck() {",
+		"let revision = speedCheckRevision",
+		"storeQueue.async {",
+		"let connected = speedCheck.getConnected()",
+		"self.speedCheckRemovals = self.speedCheckRemovals.filter { revision < $0.value }",
+		"let shownRows = rows.filter { self.speedCheckRemovals[$0.id] == nil }",
+		"self.speedCheckConnected = connected",
+		"if self.speedCheckRows != shownRows { self.speedCheckRows = shownRows }")
+	// a row's remove is the sdk's, on the store queue, and the row goes at
+	// once, as the sdk drops it
+	advancedInOrder(t, "AdvancedSettingsStore.removeSpeedCheckProvider", store,
+		"func removeSpeedCheckProvider(_ row: AdvancedSpeedCheckRow) {",
+		"speedCheckRevision += 1",
+		"speedCheckRemovals[row.id] = speedCheckRevision",
+		"speedCheckRows.removeAll { $0.id == row.id }",
+		"storeQueue.async { speedCheck.removeProvider(clientId) }")
+	advancedInOrder(t, "AdvancedSettingsStore.closeSpeedCheck", store,
+		"func closeSpeedCheck() {", "speedCheckConnected = nil", "speedCheckRemovals = [:]")
+
+	editor := advancedRead(t, advancedEditor)
+	advancedInOrder(t, "AdvancedSettingsEditor.speedCheckCanTest", editor,
+		"private var speedCheckCanTest: Bool {",
+		"advancedSettingsStore.speedCheckConnected == true && !advancedSettingsStore.speedCheckRows.isEmpty && !advancedSettingsStore.speedCheckRunning")
+	advancedInOrder(t, "AdvancedSettingsEditor.speedCheckContent", editor,
+		"private var speedCheckContent: some View {",
+		"switch advancedSettingsStore.speedCheckConnected {",
+		`case .some(false): note(Text("Connect to test your providers."))`,
+		`case .some(true) where advancedSettingsStore.speedCheckRows.isEmpty: note(Text("Finding providers…"))`,
+		"case .some(true): speedCheckRowList")
+	// iOS: the provider lists' swipe, whose remove has to be tapped; macOS: a
+	// remove button
+	advancedInOrder(t, "AdvancedSettingsEditor.speedCheckRowList", editor,
+		"private var speedCheckRowList: some View {",
+		"#if os(iOS)",
+		"List { ForEach(advancedSettingsStore.speedCheckRows) { row in AdvancedSpeedCheckRowView(row: row)",
+		".swipeActions(edge: .trailing, allowsFullSwipe: false) {",
+		"Button(role: .destructive) { advancedSettingsStore.removeSpeedCheckProvider(row) } label: {",
+		`Label("Remove provider", systemImage: "trash")`,
+		".scrollDisabled(true)",
+		".frame(height: speedCheckRowHeight * CGFloat(advancedSettingsStore.speedCheckRows.count))",
+		"#else",
+		"Button(action: { advancedSettingsStore.removeSpeedCheckProvider(row) }) {",
+		`Image(systemName: "trash")`,
+		`.help(Text("Remove provider"))`,
+		`.accessibilityLabel(Text("Remove provider"))`,
+		"#endif")
+	// a row: named as the provider list names it, what is measured so far
+	// and the state while the test runs, and once done its latency and speed
+	advancedInOrder(t, "AdvancedSpeedCheckRowView", editor,
+		"struct AdvancedSpeedCheckRowView: View {",
+		"Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country))",
+		`parts.append(Text("\(latencyMillis) ms")`,
+		`parts.append(Text("\(speedMbps) Mbps")`,
+		"switch row.state {",
+		`case .waiting: parts.append(Text("Waiting")`,
+		`case .testingLatency: parts.append(Text("Testing latency…")`,
+		`case .testingSpeed: parts.append(Text("Testing speed…")`,
+		`case .noAnswer: parts.append(Text("No answer").foregroundColor(.urAmber))`,
+		"case .done: break")
+	if !strings.Contains(editor, "let measuredColor = row.slow ? Color.urAmber : themeManager.currentTheme.textColor") {
+		t.Error("a slow provider's latency and speed are not in the warning amber")
+	}
+	// the rows are there from the start: nothing waits for a first test
+	for _, gone := range []string{"Run a test to see each provider here.", "speedCheckTested", "getTested()", "GridRow"} {
+		if strings.Contains(editor, gone) || strings.Contains(store, gone) {
+			t.Errorf("the speed check still has %q", gone)
+		}
+	}
+
+	// one name for a provider on both screens
+	locations := advancedRead(t, "app/network/Shared/Views/Connect/ProviderLocationsView.swift")
+	advancedInOrder(t, "providerPlaceLabel", locations,
+		"func providerPlaceLabel(_ row: ProviderLocationRow) -> String { providerPlaceLabel(city: row.city, region: row.region, country: row.country, hasLocation: row.hasLocation) }",
+		"func providerPlaceLabel(city: String, region: String, country: String, hasLocation: Bool = true) -> String {",
+		"let parts = [city, region, country].filter { !$0.isEmpty }",
+		`return String(localized: "Location unknown")`,
+		`return parts.joined(separator: ", ")`)
 }
 
 // Support inbox 10222: a provider removed on the Provider Locations screen came

@@ -9,13 +9,14 @@
 //    bounds; the sdk clamps the two against each other.
 //  - Exit type, Pro: residential exits only and a unique IP. Without Pro a
 //    switch turned on opens the upgrade sheet instead (turning one off always
-//    works). The device's exit filter status, once the sdk reports it, says
-//    when a filter cannot be met.
-//  - Speed check: the connected providers' latency and speed, and Remove slow
-//    providers. The sdk's speed check comes in its milestone 2; until then
-//    the test and the removal are not offered.
-//  - Mobile carrier: the carrier, any by default. The carrier list comes in
-//    the sdk's milestone 2; until then the row only shows the carrier.
+//    works). The device's exit filter status says when the server refused the
+//    filter (with Get Pro) or has no residential exit to give.
+//  - Speed check: the device's speed check, open while the editor is: Test
+//    connected providers, each provider's latency and speed, and Remove slow
+//    providers, which the sdk decides.
+//  - Mobile carrier: the carrier, any by default, picked from the carriers
+//    the server lists where the connection would draw; the status says when
+//    the server could not filter by it.
 //  - Excluded locations: their count, and Settings › Excluded exit locations.
 //  - Fixed IP backup, only with Fixed IP on: the exit or place Fixed IP falls
 //    back to, picked from a search of the location list.
@@ -30,6 +31,7 @@ import URnetworkSdk
 
 /// The editor's pushed screens.
 enum AdvancedEditorDestination: Hashable {
+    case carrier
     case excludedLocations
     case fixedIpBackup
 }
@@ -38,8 +40,11 @@ struct AdvancedSettingsEditor: View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
+    @EnvironmentObject var connectViewModel: ConnectViewModel
 
     let urApiService: UrApiServiceProtocol
+    // the carrier list's
+    let api: SdkApi?
     let isPro: Bool
     // the connect drawer's Fixed IP switch: the backup applies only with it
     let fixedIpOn: Bool
@@ -90,6 +95,9 @@ struct AdvancedSettingsEditor: View {
             }
             .navigationDestination(for: AdvancedEditorDestination.self) { destination in
                 switch destination {
+                case .carrier:
+                    CarrierPicker(api: api, location: connectViewModel.selectedProvider)
+                        .navigationTitle("Carrier")
                 case .excludedLocations:
                     ExcludedExitLocationsView(api: urApiService)
                         .navigationTitle("Excluded exit locations")
@@ -104,6 +112,11 @@ struct AdvancedSettingsEditor: View {
             // the summary counts the excluded locations, which Settings
             // changes without the listener's knowledge in another process
             advancedSettingsStore.reload()
+            // the device's speed check, for as long as the editor is open
+            advancedSettingsStore.openSpeedCheck()
+        }
+        .onDisappear {
+            advancedSettingsStore.closeSpeedCheck()
         }
     }
 
@@ -153,37 +166,39 @@ struct AdvancedSettingsEditor: View {
                     }
                 }
             )
-            if let status = exitFilterStatusText {
-                status
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(.urAmber)
-                    .fixedSize(horizontal: false, vertical: true)
+            switch advancedSettingsStore.exitFilterStatus {
+            case SdkExitFilterStatusUpgradeRequired:
+                // the server refused the filter: the network is not on Pro
+                status(Text("Residential exits only is part of Pro."))
+                Button(action: { openUpgrade(.getPro) }) {
+                    Text("Get Pro")
+                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .foregroundColor(.urPink)
+                }
+                .buttonStyle(.plain)
+            case SdkExitFilterStatusNoResidentialSupply:
+                status(Text("No residential exits are available here right now."))
+            default:
+                EmptyView()
             }
         }
     }
 
-    /// The device's exit filter status, in words: residential exits needing
-    /// Pro, or none to be had. The other statuses say nothing here.
-    private var exitFilterStatusText: Text? {
-        switch advancedSettingsStore.exitFilterStatus {
-        case "upgrade_required":
-            return Text("Residential exits only is part of Pro.")
-        case "no_residential_supply":
-            return Text("No residential exits are available here right now.")
-        default:
-            return nil
-        }
+    /// A line of what the server said about the exit filters.
+    private func status(_ text: Text) -> some View {
+        text
+            .font(themeManager.currentTheme.secondaryBodyFont)
+            .foregroundColor(.urAmber)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var speedCheckSection: some View {
         section(Text("Speed check")) {
             note(Text("Measure latency and speed through each connected provider, then drop the slow ones."))
 
-            // the sdk's speed check comes in its milestone 2: the test is not
-            // offered until it is wired
-            Button(action: {}) {
+            Button(action: { advancedSettingsStore.testConnectedProviders() }) {
                 Group {
-                    if advancedSettingsStore.speedCheckTesting {
+                    if advancedSettingsStore.speedCheckRunning {
                         Text("Testing…")
                     } else {
                         Text("Test connected providers")
@@ -199,8 +214,7 @@ struct AdvancedSettingsEditor: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(true)
-            .opacity(0.5)
+            .disabled(advancedSettingsStore.speedCheckRunning)
 
             Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
                 GridRow {
@@ -213,7 +227,7 @@ struct AdvancedSettingsEditor: View {
 
                 ForEach(advancedSettingsStore.speedCheckRows) { row in
                     GridRow {
-                        Text(verbatim: row.providerName)
+                        Text(verbatim: speedCheckPlace(row))
                             .lineLimit(1)
                         if let latencyMillis = row.latencyMillis {
                             Text("\(latencyMillis) ms")
@@ -227,39 +241,53 @@ struct AdvancedSettingsEditor: View {
                         }
                     }
                     .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textColor)
+                    // a slow provider in the warning amber: Remove slow
+                    // providers removes it
+                    .foregroundColor(row.slow ? .urAmber : themeManager.currentTheme.textColor)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if advancedSettingsStore.speedCheckRows.isEmpty {
+            if !advancedSettingsStore.speedCheckTested {
                 Text("Run a test to see each provider here.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
 
-            // as the test: offered once the sdk's speed check is wired
-            Button(action: {}) {
+            Button(action: { advancedSettingsStore.removeSlowProviders() }) {
                 Text("Remove slow providers")
                     .font(themeManager.currentTheme.bodyFont.weight(.semibold))
                     .foregroundColor(.urPink)
             }
             .buttonStyle(.plain)
-            .disabled(true)
-            .opacity(0.5)
+            .disabled(!advancedSettingsStore.speedCheckHasSlowProviders || advancedSettingsStore.speedCheckRunning)
+            .opacity(advancedSettingsStore.speedCheckHasSlowProviders && !advancedSettingsStore.speedCheckRunning ? 1 : 0.5)
         }
+    }
+
+    /// Where a speed check row's provider is, as the provider list says it:
+    /// its city, else its region, and its country.
+    private func speedCheckPlace(_ row: AdvancedSpeedCheckRow) -> String {
+        let country = locationDisplayName(isCountry: true, countryCode: row.countryCode, serverName: row.country)
+        let place = row.city.isEmpty ? row.region : row.city
+        let name = [place, country].filter { !$0.isEmpty }.joined(separator: ", ")
+        return name.isEmpty ? "–" : name
     }
 
     private func carrierSection(_ state: AdvancedSettingsState) -> some View {
         section(Text("Mobile carrier")) {
-            // the carrier list comes in the sdk's milestone 2: the row shows
-            // the carrier and opens nothing until then
-            valueRow(
-                Text("Carrier"),
-                value: state.carrierId.isEmpty ? Text("Any") : Text(verbatim: state.carrierName),
-                chevron: false
-            )
-            note(Text("Needs carrier data on each provider first."))
+            NavigationLink(value: AdvancedEditorDestination.carrier) {
+                valueRow(
+                    Text("Carrier"),
+                    value: state.carrierId.isEmpty ? Text("Any") : Text(verbatim: state.carrierName),
+                    chevron: true
+                )
+            }
+            .buttonStyle(.plain)
+            if advancedSettingsStore.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {
+                // the server answered without the carrier filter
+                status(Text("Needs carrier data on each provider first."))
+            }
         }
     }
 
@@ -437,6 +465,94 @@ struct AdvancedSettingsEditor: View {
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+    }
+}
+
+/// The carrier: Any, or one of the mobile carriers the server lists where a
+/// connection to the location would draw, with how many providers are on
+/// it, most first (Api.FindProviderCarriers). The pick saves the carrier's id
+/// with its name (LocalState.SetCarrier).
+struct CarrierPicker: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
+    @Environment(\.dismiss) private var dismiss
+
+    let api: SdkApi?
+    let location: SdkConnectLocation?
+
+    var body: some View {
+        List {
+            Section {
+                row(name: Text("Any"), detail: nil, selected: carrierId.isEmpty) {
+                    choose(id: "", name: "")
+                }
+
+                switch advancedSettingsStore.carrierList {
+                case .loading:
+                    ProgressView()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .listRowBackground(themeManager.currentTheme.backgroundColor)
+                case .failed:
+                    SectionLoadFailedView(retry: load)
+                        .listRowBackground(themeManager.currentTheme.backgroundColor)
+                case .loaded(let carriers):
+                    ForEach(carriers) { carrier in
+                        row(
+                            name: Text(verbatim: carrier.name),
+                            detail: Text("\(carrier.providerCount) providers"),
+                            selected: carrier.id == carrierId
+                        ) {
+                            choose(id: carrier.id, name: carrier.name)
+                        }
+                    }
+                }
+            }
+        }
+        .listStyle(.inset)
+        .scrollContentBackground(.hidden)
+        .background(themeManager.currentTheme.backgroundColor)
+        .onAppear(perform: load)
+    }
+
+    private var carrierId: String {
+        advancedSettingsStore.state?.carrierId ?? ""
+    }
+
+    private func load() {
+        advancedSettingsStore.loadCarriers(api: api, location: location)
+    }
+
+    private func choose(id: String, name: String) {
+        advancedSettingsStore.setCarrier(id: id, name: name)
+        dismiss()
+    }
+
+    private func row(name: Text, detail: Text?, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    name
+                        .font(themeManager.currentTheme.bodyFont)
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                    if let detail {
+                        detail
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
+                }
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark")
+                        .foregroundColor(themeManager.currentTheme.accentColor)
+                        .accessibilityHidden(true)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .listRowBackground(themeManager.currentTheme.backgroundColor)
     }
 }
 

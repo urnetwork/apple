@@ -315,6 +315,7 @@ struct ConnectView_iOS: View {
         }) {
             AdvancedSettingsEditor(
                 urApiService: urApiService,
+                api: deviceManager.api,
                 isPro: isPro,
                 fixedIpOn: deviceManager.fixedIpSize,
                 openUpgrade: { entry in

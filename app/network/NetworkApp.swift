@@ -699,6 +699,9 @@ struct NetworkApp: App {
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
+                    // and the device's exit filter status and speed check for
+                    // the Advanced editor
+                    advancedSettingsStore.follow(device: device)
                     #if DEBUG
                     PhysicalPeerTestDriver.runIfRequested(
                         deviceManager: deviceManager,
@@ -862,6 +865,9 @@ struct NetworkApp: App {
                     // each join of a hotspot proxy device is posted from the
                     // signed-in device's events, none after a sign out
                     hotspotProxyJoinNotifier.follow(device)
+                    // and the device's exit filter status and speed check for
+                    // the Advanced editor
+                    advancedSettingsStore.follow(device: device)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the

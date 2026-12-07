@@ -274,6 +274,21 @@ private struct FollowsAppearance: ViewModifier {
     }
 }
 
+extension View {
+
+    /// Text over a dark image or illustration under the light appearance: a
+    /// dark halo, three blurs of its glyphs, so its pink
+    /// (ThemePalette.textOverImageColor) reads at 4.5:1 or more over the
+    /// image's light parts. Nothing under the dark appearance, where the text
+    /// is white as it always was.
+    func textOverImageHalo() -> some View {
+        self
+            .shadow(color: ThemePalette.textOverImageHaloColor, radius: 1)
+            .shadow(color: ThemePalette.textOverImageHaloColor, radius: 2)
+            .shadow(color: ThemePalette.textOverImageHaloColor, radius: 4)
+    }
+}
+
 extension Theme {
 
     /// The app's one theme. Its colors adapt to the appearance: the asset
@@ -443,6 +458,23 @@ enum ThemePalette {
     static let referralGoldIconColor = Color(
         dark: Color.urReferralGold,
         light: Color(hex: 0x7A5A00)
+    )
+    /// Text over a dark image or illustration, such as the sign-in screen's
+    /// carousel: white under the dark appearance, and under the light one
+    /// the pink #ED8FFF, never the theme's dark text (owner, 2026-12-07: "if
+    /// there was white text and it is over a dark image, use pink not
+    /// black"). The image stays dark under both appearances.
+    static let textOverImageColor = Color(
+        dark: Color.white,
+        light: Color(hex: 0xED8FFF)
+    )
+    /// The halo behind that text (textOverImageHalo): none under the dark
+    /// appearance; under the light one black at 90%, which darkens what lies
+    /// under the pink enough for 4.5:1 over the illustrations' light parts
+    /// and over the page where a line runs past the image.
+    static let textOverImageHaloColor = Color(
+        dark: Color.clear,
+        light: Color.black.opacity(0.9)
     )
     /// A chip on a card, such as the Advanced row's: #2B2B2B, light the
     /// raised #E9EBEF, a step lighter than the card under both; its text the

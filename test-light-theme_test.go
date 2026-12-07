@@ -726,3 +726,65 @@ func TestLightThemeGridBlendResolvesTheAppearance(t *testing.T) {
 		t.Error("the connecting canvas does not blend for its own color scheme")
 	}
 }
+
+// Text over a dark image or illustration stays light under the light
+// appearance (owner, 2026-12-07: "first screen, the text over the image needs
+// to be pink not black. if there was white text and it is over a dark image,
+// use pink not black"): white under the dark appearance, pink #ED8FFF under
+// the light one, never the theme's dark text. The sign-in carousel's text is
+// the app's one text over an image (the welcome and purchase screens put
+// theirs on the pale yellow card). Pink alone reads at 2.0 to 4.4:1 over the
+// carousel's illustrations, so under the light appearance it takes a dark
+// halo, black at 90%, which darkens what lies under it: over even a white
+// pixel the halo's core leaves pink at 8.3:1.
+func TestLightThemeTextOverImagesIsPinkWithAHalo(t *testing.T) {
+	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+	for _, want := range []string{
+		"static let textOverImageColor = Color( dark: Color.white, light: Color(hex: 0xED8FFF) )",
+		"static let textOverImageHaloColor = Color( dark: Color.clear, light: Color.black.opacity(0.9) )",
+	} {
+		if !strings.Contains(manager, want) {
+			t.Errorf("ThemePalette is not %s", want)
+		}
+	}
+	lightThemeInOrder(t, "textOverImageHalo", manager,
+		"func textOverImageHalo() -> some View {",
+		".shadow(color: ThemePalette.textOverImageHaloColor, radius: 1)",
+		".shadow(color: ThemePalette.textOverImageHaloColor, radius: 2)",
+		".shadow(color: ThemePalette.textOverImageHaloColor, radius: 4)")
+
+	carousel := lightThemeCode(lightThemeRead(t, "app/network/Authenticate/LoginInitial/LoginCarousel.swift"))
+	lightThemeInOrder(t, "LoginCarousel", carousel,
+		"Text(currentSlideText)",
+		".foregroundColor(ThemePalette.textOverImageColor)",
+		".textOverImageHalo()",
+		"Text(LoginCarousel.slideBottomText)",
+		".foregroundColor(ThemePalette.textOverImageColor)",
+		".textOverImageHalo()")
+	if strings.Contains(carousel, "currentTheme.textColor") {
+		t.Error("the sign-in carousel draws text over its illustration in the theme's text color, black under the light appearance")
+	}
+
+	// the other illustrations carry their text on the pale yellow card
+	for rel, code := range lightThemeAppSources(t) {
+		for _, image := range []string{`Image("OnboardingBackground")`, `Image("UpgradeSuccessBackground")`, `Image("ReferBackground")`} {
+			if strings.Contains(code, image) && !strings.Contains(code, "ThemePalette.paleYellowCardColor") && !strings.Contains(code, "ThemePalette.textOverImageColor") {
+				t.Errorf("%s draws %s with text neither on the pale yellow card nor in the text over image color", rel, image)
+			}
+		}
+	}
+
+	// the halo's core over the brightest pixel: white darkened by black at
+	// 90% in sRGB, as the layer composites
+	srgb := func(v float64) float64 {
+		if v <= 0.04045 {
+			return v / 12.92
+		}
+		return math.Pow((v+0.055)/1.055, 2.4)
+	}
+	underHalo := srgb(1 - 0.9)
+	pink := lightThemeLuminance("ED8FFF")
+	if ratio := (pink + 0.05) / (underHalo + 0.05); ratio < 4.5 {
+		t.Errorf("pink over the halo's core is %.2f:1, under 4.5:1", ratio)
+	}
+}

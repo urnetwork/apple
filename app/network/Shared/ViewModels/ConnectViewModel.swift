@@ -93,6 +93,19 @@ private class PostQuantumUnavailableListener: NSObject, SdkPostQuantumUnavailabl
     }
 }
 
+private class KillSwitchNoticeListener: NSObject, SdkKillSwitchNoticeListenerProtocol {
+
+    private let callback: () -> Void
+
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+
+    func killSwitchNoticeChanged() {
+        callback()
+    }
+}
+
 #if os(macOS)
 /// The device's notice listener (Device.getPostQuantumUnavailable): called
 /// on an sdk thread with the new notice on every change, and by a
@@ -208,6 +221,14 @@ class ConnectViewModel: ObservableObject {
      */
     @Published private(set) var postQuantumUnavailable: PostQuantumUnavailableNotice? = nil
 
+    /**
+     * The kill switch is on and the network is disconnected: the connect
+     * screen shows the kill switch notice (the sdk's rule,
+     * ConnectViewController.getKillSwitchNoticeVisible). False otherwise, and
+     * with no controller.
+     */
+    @Published private(set) var killSwitchNoticeVisible: Bool = false
+
     #if os(macOS)
     /**
      * The device's notice (Device.getPostQuantumUnavailable), held while
@@ -289,6 +310,7 @@ class ConnectViewModel: ObservableObject {
     private var connectionStatusListenerSub: SdkSubProtocol?
     private var selectedLocationListenerSub: SdkSubProtocol?
     private var postQuantumUnavailableListenerSub: SdkSubProtocol?
+    private var killSwitchNoticeListenerSub: SdkSubProtocol?
     private var tunnelListenerSub: SdkSubProtocol?
     private var contractListenerSub: SdkSubProtocol?
     private var clientLimitListenerSub: SdkSubProtocol?
@@ -444,11 +466,13 @@ class ConnectViewModel: ObservableObject {
         self.addConnectionStatusListener()
         self.addSelectedLocationListener()
         self.addPostQuantumUnavailableListener()
+        self.addKillSwitchNoticeListener()
 
         self.updateConnectionStatus()
         // the listener only reports changes: a notice the controller already
         // holds shows now
         self.updatePostQuantumUnavailable()
+        self.updateKillSwitchNotice()
 
         // if a user was connected and quit the app, it will reconnect this location
         self.selectedProvider = device.getConnectLocation()
@@ -563,6 +587,7 @@ class ConnectViewModel: ObservableObject {
         connectionStatusListenerSub?.close()
         selectedLocationListenerSub?.close()
         postQuantumUnavailableListenerSub?.close()
+        killSwitchNoticeListenerSub?.close()
         // the device's take its state lock: closed on the command queue, and
         // their reports until then change nothing (deviceListenerGeneration)
         closeOnCommandQueue([tunnelListenerSub, contractListenerSub, clientLimitListenerSub, deviceLinkListenerSub, connectLocationStateSub, windowStatusListenerSub])
@@ -571,8 +596,10 @@ class ConnectViewModel: ObservableObject {
         connectionStatusListenerSub = nil
         selectedLocationListenerSub = nil
         postQuantumUnavailableListenerSub = nil
-        // the notice is the retired controller's
+        killSwitchNoticeListenerSub = nil
+        // the notices are the retired controller's
         postQuantumUnavailable = nil
+        killSwitchNoticeVisible = false
         tunnelListenerSub = nil
         contractListenerSub = nil
         clientLimitListenerSub = nil
@@ -1750,6 +1777,28 @@ extension ConnectViewModel {
         let notice = PostQuantumUnavailableNotice(connectViewController?.getPostQuantumUnavailable())
         if notice != postQuantumUnavailable {
             postQuantumUnavailable = notice
+        }
+    }
+}
+
+// MARK: kill switch notice
+extension ConnectViewModel {
+
+    private func addKillSwitchNoticeListener() {
+        let listener = KillSwitchNoticeListener { [weak self] in
+            DispatchQueue.main.async {
+                self?.updateKillSwitchNotice()
+            }
+        }
+        killSwitchNoticeListenerSub = connectViewController?.add(listener)
+    }
+
+    /// Reads the sdk's flag. The controller's getter takes only its own state
+    /// lock, never the device's, so it is read on the main actor.
+    func updateKillSwitchNotice() {
+        let visible = connectViewController?.getKillSwitchNoticeVisible() ?? false
+        if visible != killSwitchNoticeVisible {
+            killSwitchNoticeVisible = visible
         }
     }
 }

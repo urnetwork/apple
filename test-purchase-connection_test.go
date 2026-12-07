@@ -232,7 +232,8 @@ func TestTheKillSwitchSettingIsLoadedAsSaved(t *testing.T) {
 	if !strings.Contains(manager, "let routeLocal = localState.getRouteLocal()") || !strings.Contains(manager, "device.setRouteLocal(routeLocal)") {
 		t.Fatal("CONTROL FAILED: the device's load does not read the saved setting")
 	}
-	if !strings.Contains(manager, "withDeviceStateLoad { self.blockerEnabled = blockerEnabled self.routeLocal = routeLocal }") {
+	// the bring-up's values, published with the device (publishDevice)
+	if !strings.Contains(manager, "withDeviceStateLoad { self.blockerEnabled = built.blockerEnabled self.routeLocal = built.routeLocal }") {
 		t.Error("the device's load leaves the kill switch setting at its default")
 	}
 	if !strings.Contains(manager, "@Published var routeLocal: Bool = true { didSet { guard !isLoadingFromDevice else { return } setRouteLocalInternal(routeLocal) } }") {

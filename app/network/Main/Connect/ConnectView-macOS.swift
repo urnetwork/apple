@@ -221,6 +221,15 @@ import URnetworkSdk
 
                     }
                     .frame(maxWidth: .infinity)
+                    // the kill switch notice (owner, 2026-12-07), at the top
+                    // right of the connect column, under the toolbar's slow
+                    // internet pill: a toolbar item has no room to stack two.
+                    // In the column, so an open provider list keeps its header
+                    .overlay(alignment: .topTrailing) {
+                        KillSwitchNoticeHost(visible: connectViewModel.killSwitchNoticeVisible)
+                            .padding(.top, 8)
+                            .padding(.trailing, 16)
+                    }
 
                     Divider()
 

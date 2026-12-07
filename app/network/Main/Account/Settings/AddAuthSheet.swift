@@ -30,8 +30,9 @@ struct AddAuthSheet: View {
     @State private var hostingWindow = HostingWindow()
     #endif
     // the login screen's single sign-on stack (SsoSignInStack): the sdk's
-    // default list until the api answers, kept when its answer can't be read
-    @State private var ssoProviders: [SsoProvider] = SsoSignInStack.providers(apiMethods: nil, buildProviders: SsoSignInStack.buildProviders)
+    // default list of the providers this build runs, with no request to the
+    // api
+    private let ssoProviders: [SsoProvider] = SsoSignInStack.providers(buildProviders: SsoSignInStack.buildProviders)
     
     let api: UrApiServiceProtocol
     let networkUserViewModel: NetworkUserViewModel?
@@ -163,11 +164,6 @@ struct AddAuthSheet: View {
             .onReceive(verifyTimer) { _ in
                 verifyModel.tick()
             }
-            // the single sign-on providers the api completes, read as the
-            // sheet appears and again for another api
-            .task(id: deviceManager.activeApiUrl) {
-                await refreshSsoProviders()
-            }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
@@ -237,21 +233,6 @@ struct AddAuthSheet: View {
         addAuthProviderFlow(nativeConfigured: Config.isGoogleSignInConfigured, browserAvailable: Config.isBrowserSignInAvailable)
     }
 
-    /// Reads the single sign-on providers the api completes into the stack.
-    /// A read that fails keeps the stack; a method the stack no longer
-    /// offers falls back to email.
-    private func refreshSsoProviders() async {
-        do {
-            let apiMethods = try await api.getSignInMethods()
-            ssoProviders = SsoSignInStack.providers(apiMethods: apiMethods, buildProviders: SsoSignInStack.buildProviders)
-            if !addAuthSheetMethods(ssoProviders: ssoProviders).contains(selectedMethod) {
-                selectedMethod = .email
-            }
-        } catch {
-            print("[add sign-in method] the sign-in methods could not be read: \(error.localizedDescription)")
-        }
-    }
-    
     private var formValid: Bool {
         switch selectedMethod {
         case .email:

@@ -4,13 +4,13 @@
 //
 //  The single sign-on stack of the login screen and of the add sign-in
 //  method sheet: Google, Apple, Microsoft and X, in that order, as buttons of
-//  one look (SsoSignInButton). A provider shows only when the api completes
-//  its sign-in (GET /auth/sign-in-methods) and this build can run its flow,
-//  so a provider the server has no configuration for never shows a button
-//  that fails, and a new provider's button can ship before its server part
-//  is live. The order and the filter are the sdk's (SignInStack, sdk
-//  sso_sign_in_methods.go): until the api answers, and when its answer can't
-//  be read, the api's list is the sdk's default, Google and Apple.
+//  one look (SsoSignInButton). The stack is the sdk's (SignInStack, sdk
+//  sso_sign_in_methods.go): its default list, which names Google, Apple,
+//  Microsoft and X once the sdk's default change lands, filtered to the
+//  providers this build can run. The app asks the api nothing when a sign-in
+//  screen opens (owner, 2026-12-07: "assume microsoft and x will be there on
+//  the next app release. we can't ping the api when the app opens"), so the
+//  screens make no request before the user signs in.
 //
 
 import Foundation
@@ -68,12 +68,10 @@ enum SsoSignInStack {
         )
     }
 
-    /// The stack to show, in its order: the providers the api lists that the
-    /// build runs too (sdk SignInStack). `apiMethods` is the api's answer
-    /// (Api.GetSignInMethods); nil, before the answer, is the sdk's default
-    /// list.
-    static func providers(apiMethods: SdkStringList?, buildProviders: [SsoProvider]) -> [SsoProvider] {
-        guard let stack = SdkSignInStack(apiMethods, stringList(buildProviders.map { $0.rawValue })) else {
+    /// The stack to show, in its order: the sdk's default list of the
+    /// providers the build runs (sdk SignInStack with no api list).
+    static func providers(buildProviders: [SsoProvider]) -> [SsoProvider] {
+        guard let stack = SdkSignInStack(nil, stringList(buildProviders.map { $0.rawValue })) else {
             return []
         }
         var providers: [SsoProvider] = []

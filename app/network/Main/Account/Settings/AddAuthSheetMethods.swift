@@ -72,8 +72,8 @@ func addAuthProviderFlow(nativeConfigured: Bool, browserAvailable: Bool) -> AddA
 
 /// The methods the add sheet offers, in picker order: the login screen's
 /// single sign-on stack (SsoSignInStack: Google, Apple, Microsoft and X, the
-/// ones the api completes and this build runs), in its order, then a wallet
-/// and an email.
+/// ones the sdk's default list names and this build runs), in its order, then
+/// a wallet and an email.
 func addAuthSheetMethods(ssoProviders: [SsoProvider]) -> [AddAuthSheetMethod] {
     var methods = ssoProviders.map { $0.addAuthSheetMethod }
     methods.append(contentsOf: [.wallet, .email])

@@ -20,9 +20,9 @@
 //  (ApiBrowserSignInAttempts), and an attempt nobody returns to ends after
 //  BrowserSso.attemptTimeout.
 //
-//  The stack shows these providers only while the api lists them
-//  (SsoSignInStack), so not_configured is a fallback for an api that drops a
-//  provider while its button shows.
+//  The stack shows these providers from the sdk's default list, without
+//  asking the api (SsoSignInStack), so not_configured is the answer of an api
+//  that cannot complete a provider whose button shows.
 //
 //  A return carries an identity token, so return urls are never logged.
 //

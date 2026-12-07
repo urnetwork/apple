@@ -7,10 +7,10 @@ import URnetworkSdk
 // so the option always failed. Every method the Add button sends must name
 // an auth method the server's AddAuth accepts.
 //
-// The sheet offered Microsoft while the api could not complete it
-// (2026-12-06). It offers the login screen's single sign-on stack now
-// (SsoSignInStack: Google, Apple, Microsoft and X, the ones the api lists and
-// the build runs), in its order, then a wallet and an email.
+// The sheet offers the login screen's single sign-on stack (SsoSignInStack:
+// Google, Apple, Microsoft and X, the ones the sdk's default list names and
+// the build runs), in its order, then a wallet and an email; it asks the api
+// nothing when it opens.
 final class AddAuthSheetMethodsTests: XCTestCase {
 
     // stacks SsoSignInStack can make, each in the stack's order
@@ -39,30 +39,14 @@ final class AddAuthSheetMethodsTests: XCTestCase {
         XCTAssertEqual(addAuthSheetMethods(ssoProviders: []), [.wallet, .email])
     }
 
-    // Microsoft and X are offered only once the api lists them
-    func testSheetOffersMicrosoftAndXOnlyWhenTheApiListsThem() {
-        let build = SsoProvider.allCases
-        // before the api answers: the sdk's default list
-        XCTAssertEqual(
-            addAuthSheetMethods(ssoProviders: SsoSignInStack.providers(apiMethods: nil, buildProviders: build)),
-            [.google, .apple, .wallet, .email]
-        )
-        XCTAssertEqual(
-            addAuthSheetMethods(ssoProviders: SsoSignInStack.providers(apiMethods: SsoSignInStack.stringList(["google", "apple"]), buildProviders: build)),
-            [.google, .apple, .wallet, .email]
-        )
-        XCTAssertEqual(
-            addAuthSheetMethods(ssoProviders: SsoSignInStack.providers(apiMethods: SsoSignInStack.stringList(["x", "microsoft", "apple", "google"]), buildProviders: build)),
-            [.google, .apple, .microsoft, .x, .wallet, .email]
-        )
+    // the sdk's default list of the build's providers, then a wallet and an
+    // email
+    func testSheetOffersTheBuildsStack() {
+        let stack = SsoSignInStack.providers(buildProviders: SsoProvider.allCases)
+        XCTAssertEqual(addAuthSheetMethods(ssoProviders: stack), stack.map { $0.addAuthSheetMethod } + [.wallet, .email])
         // a build without a Google flow leaves Google out
-        XCTAssertEqual(
-            addAuthSheetMethods(ssoProviders: SsoSignInStack.providers(
-                apiMethods: SsoSignInStack.stringList(["google", "apple", "x"]),
-                buildProviders: SsoSignInStack.buildProviders(googleAvailable: false, appleAvailable: true)
-            )),
-            [.apple, .x, .wallet, .email]
-        )
+        let noGoogle = SsoSignInStack.providers(buildProviders: SsoSignInStack.buildProviders(googleAvailable: false, appleAvailable: true))
+        XCTAssertFalse(addAuthSheetMethods(ssoProviders: noGoogle).contains(.google))
     }
 
     func testEmailRequestCarriesTheAddressAndPassword() {

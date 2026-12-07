@@ -242,11 +242,6 @@ struct LoginInitialView: View {
         // the page's shape for the layout, measured as if the keyboard were
         // hidden, so typing never changes the layout
         .readsLayoutSize($layoutSize)
-        // the single sign-on providers the api completes, read as the screen
-        // appears and again for another api (Change Network API)
-        .task(id: deviceManager.activeApiUrl) {
-            await viewModel.refreshSsoProviders()
-        }
         .sheetOffTheFold(isPresented: $presentNetworkServerSheet) {
             NetworkServerSheet(
                 initialHostName: deviceManager.activeHostName,
@@ -975,8 +970,8 @@ private struct LoginInitialFormView: View {
 }
 
 // The full-width buttons: the single sign-on stack (SsoSignInStack: Google,
-// Apple, Microsoft and X, the ones the api completes and this build runs) in
-// one look (SsoSignInButton), then Create Instant Account.
+// Apple, Microsoft and X, the ones the sdk's default list names and this
+// build runs) in one look (SsoSignInButton), then Create Instant Account.
 private struct LoginFullButtons: View {
     
     @EnvironmentObject var themeManager: ThemeManager

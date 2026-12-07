@@ -38,14 +38,10 @@ extension LoginInitialView {
         // build); the other builds run it in an authentication session
         let apiBrowserSignInAttempts = ApiBrowserSignInAttempts()
 
-        // the single sign-on providers this build runs
-        private let buildSsoProviders: [SsoProvider]
-
-        /// The single sign-on stack the screen shows, in order: the providers
-        /// the api completes that this build runs (SsoSignInStack). Until the
-        /// api answers, and when its answer can't be read, the sdk's default
-        /// list (Google and Apple).
-        @Published private(set) var ssoProviders: [SsoProvider]
+        /// The single sign-on stack the screen shows, in order: the sdk's
+        /// default list of the providers this build runs (SsoSignInStack),
+        /// with no request to the api.
+        let ssoProviders: [SsoProvider]
         
         @Published var userAuth: String = "" {
             didSet {
@@ -185,8 +181,7 @@ extension LoginInitialView {
         /// in tests.
         init(urApiService: UrApiServiceProtocol, buildSsoProviders: [SsoProvider] = SsoSignInStack.buildProviders) {
             self.urApiService = urApiService
-            self.buildSsoProviders = buildSsoProviders
-            self.ssoProviders = SsoSignInStack.providers(apiMethods: nil, buildProviders: buildSsoProviders)
+            self.ssoProviders = SsoSignInStack.providers(buildProviders: buildSsoProviders)
             self.bittensorConnector = BittensorWalletConnector(
                 fetchChallenge: { args in
                     try await urApiService.authWalletChallenge(args)
@@ -198,17 +193,6 @@ extension LoginInitialView {
             }
         }
         
-        /// Reads the single sign-on providers the api completes into the
-        /// stack. A read that fails keeps what the stack shows.
-        func refreshSsoProviders() async {
-            do {
-                let apiMethods = try await urApiService.getSignInMethods()
-                ssoProviders = SsoSignInStack.providers(apiMethods: apiMethods, buildProviders: buildSsoProviders)
-            } catch {
-                print("[login] the sign-in methods could not be read: \(error.localizedDescription)")
-            }
-        }
-
         func authLogin(args: SdkAuthLoginArgs, request: NetworkLoginRequest? = nil) async -> AuthLoginResult {
                         
             guard request?.isCurrent != false else { return .failure(CancellationError()) }

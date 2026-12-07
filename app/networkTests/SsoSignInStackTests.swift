@@ -3,13 +3,14 @@ import SwiftUI
 import URnetworkSdk
 @testable import URnetwork
 
-// The login screen and the add sign-in method sheet showed Sign in with
-// Microsoft while the api had no Microsoft client, and every attempt ended in
-// not_configured (2026-12-06). The single sign-on stack now shows a provider
-// only when the api lists it (GET /auth/sign-in-methods) and the build runs
-// it, in one order: Google, Apple, Microsoft, X. Sign in with X runs on the
-// sdk's browser sign-in, as Microsoft's does. The sdk is the real one; the
-// api is a fake, and nothing touches the network.
+// The single sign-on stack of the login screen and the add sign-in method
+// sheet is the sdk's default list of the providers the build runs, in one
+// order: Google, Apple, Microsoft, X. The screens ask the api nothing when
+// they open (owner, 2026-12-07: "assume microsoft and x will be there on the
+// next app release. we can't ping the api when the app opens"): the stack is
+// whole before any request. Sign in with X runs on the sdk's browser sign-in,
+// as Microsoft's does. The sdk is the real one; the api is a fake, and
+// nothing touches the network.
 @MainActor
 final class SsoSignInStackTests: XCTestCase {
 
@@ -31,22 +32,6 @@ final class SsoSignInStackTests: XCTestCase {
         return "\(header).\(payload).synthetic-signature"
     }
 
-    // the api's answer for the login screen's view model
-    private final class SignInMethodsApi: MockUrApiService {
-        var answer: Result<[String]?, Error> = .success(nil)
-        private(set) var reads = 0
-
-        override func getSignInMethods() async throws -> SdkStringList? {
-            reads += 1
-            switch answer {
-            case .success(let methods):
-                return methods.flatMap { SsoSignInStack.stringList($0) }
-            case .failure(let error):
-                throw error
-            }
-        }
-    }
-
     // MARK: - the stack
 
     func testProvidersAreTheSdksNamesInTheStacksOrder() {
@@ -57,32 +42,24 @@ final class SsoSignInStackTests: XCTestCase {
         XCTAssertEqual(SsoProvider.allCases, [.google, .apple, .microsoft, .x])
     }
 
-    // until the api answers: the sdk's default list
-    func testBeforeTheApiAnswersTheStackIsGoogleAndApple() {
-        XCTAssertEqual(SsoSignInStack.providers(apiMethods: nil, buildProviders: SsoProvider.allCases), [.google, .apple])
+    // the sdk's default list, in the stack's order
+    private static var defaultProviders: [SsoProvider] {
+        var names = Set<String>()
+        if let list = SdkDefaultSignInMethods() {
+            for i in 0..<list.len() {
+                names.insert(list.get(i))
+            }
+        }
+        return SsoProvider.allCases.filter { names.contains($0.rawValue) }
     }
 
-    // the root cause: a button for a provider the api cannot complete
-    func testMicrosoftAndXAreHiddenWhileTheApiDoesNotListThem() {
-        let stack = SsoSignInStack.providers(apiMethods: Self.list([SdkSignInMethodGoogle, SdkSignInMethodApple]), buildProviders: SsoProvider.allCases)
-        XCTAssertEqual(stack, [.google, .apple])
-        XCTAssertFalse(stack.contains(.microsoft))
-        XCTAssertFalse(stack.contains(.x))
+    // no api list: the sdk's default list of the build's providers
+    func testTheStackIsTheSdksDefaultListOfTheBuildsProviders() {
+        XCTAssertEqual(SsoSignInStack.providers(buildProviders: SsoProvider.allCases), Self.defaultProviders)
     }
 
-    func testXShowsOnceTheApiListsIt() {
-        let stack = SsoSignInStack.providers(apiMethods: Self.list(["google", "apple", "x"]), buildProviders: SsoProvider.allCases)
-        XCTAssertEqual(stack, [.google, .apple, .x])
-    }
-
-    func testTheStackKeepsItsOrderWhateverTheApisOrder() {
-        let stack = SsoSignInStack.providers(apiMethods: Self.list(["x", "microsoft", "apple", "google"]), buildProviders: SsoProvider.allCases)
-        XCTAssertEqual(stack, [.google, .apple, .microsoft, .x])
-    }
-
-    func testAProviderTheAppDoesNotKnowIsLeftOut() {
-        let stack = SsoSignInStack.providers(apiMethods: Self.list(["google", "future_provider", "apple"]), buildProviders: SsoProvider.allCases)
-        XCTAssertEqual(stack, [.google, .apple])
+    func testTheStackKeepsItsOrderWhateverTheBuildsOrder() {
+        XCTAssertEqual(SsoSignInStack.providers(buildProviders: [.x, .microsoft, .apple, .google]), Self.defaultProviders)
     }
 
     // Microsoft and X go through the browser on every build; Google and Apple
@@ -92,48 +69,18 @@ final class SsoSignInStackTests: XCTestCase {
         XCTAssertEqual(SsoSignInStack.buildProviders(googleAvailable: false, appleAvailable: false), [.microsoft, .x])
 
         let build = SsoSignInStack.buildProviders(googleAvailable: false, appleAvailable: true)
-        let stack = SsoSignInStack.providers(apiMethods: Self.list(["google", "apple", "microsoft", "x"]), buildProviders: build)
-        XCTAssertEqual(stack, [.apple, .microsoft, .x])
+        let stack = SsoSignInStack.providers(buildProviders: build)
+        XCTAssertFalse(stack.contains(.google))
+        XCTAssertEqual(stack, Self.defaultProviders.filter { build.contains($0) })
     }
 
-    // MARK: - the login screen reads the api's stack
+    // MARK: - the login screen asks the api nothing
 
-    func testTheLoginScreenShowsTheApisStack() async {
-        let api = SignInMethodsApi()
-        api.answer = .success(["google", "apple", "microsoft", "x"])
-        let model = LoginInitialView.ViewModel(urApiService: api, buildSsoProviders: SsoProvider.allCases)
-        XCTAssertEqual(model.ssoProviders, [.google, .apple])
-
-        await model.refreshSsoProviders()
-
-        XCTAssertEqual(api.reads, 1)
-        XCTAssertEqual(model.ssoProviders, [.google, .apple, .microsoft, .x])
-    }
-
-    func testAFailedReadKeepsWhatTheStackShows() async {
-        let api = SignInMethodsApi()
-        api.answer = .failure(URLError(.notConnectedToInternet))
-        let model = LoginInitialView.ViewModel(urApiService: api, buildSsoProviders: SsoProvider.allCases)
-
-        await model.refreshSsoProviders()
-        XCTAssertEqual(model.ssoProviders, [.google, .apple])
-
-        api.answer = .success(["google", "apple", "x"])
-        await model.refreshSsoProviders()
-        XCTAssertEqual(model.ssoProviders, [.google, .apple, .x])
-
-        api.answer = .failure(URLError(.notConnectedToInternet))
-        await model.refreshSsoProviders()
-        XCTAssertEqual(model.ssoProviders, [.google, .apple, .x])
-    }
-
-    // an api that names no list (nil) is the sdk's default
-    func testAnAnswerWithNoListIsTheDefault() async {
-        let api = SignInMethodsApi()
-        api.answer = .success(nil)
-        let model = LoginInitialView.ViewModel(urApiService: api, buildSsoProviders: SsoProvider.allCases)
-        await model.refreshSsoProviders()
-        XCTAssertEqual(model.ssoProviders, [.google, .apple])
+    // the stack is whole as the view model is made: there is no read to wait
+    // for, and none to make
+    func testTheLoginScreensStackNeedsNoRequest() {
+        let model = LoginInitialView.ViewModel(urApiService: MockUrApiService(), buildSsoProviders: SsoProvider.allCases)
+        XCTAssertEqual(model.ssoProviders, Self.defaultProviders)
     }
 
     func testEveryProviderHoldsItsOwnLoginAction() {

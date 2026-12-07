@@ -1030,40 +1030,6 @@ extension UrApiService {
     
 }
 
-// MARK - sign-in methods
-extension UrApiService {
-
-    /// The single sign-on providers the api completes, in the stack's order
-    /// (sdk Api.GetSignInMethods). The sdk answers an api without the route
-    /// with its default list; any other failure throws, and the caller keeps
-    /// the stack it shows.
-    func getSignInMethods() async throws -> SdkStringList? {
-        let api = try requireApi()
-        return try await withCheckedThrowingContinuation { continuation in
-
-            let callback = GetSignInMethodsCallback { result, err in
-
-                if let err = err {
-                    continuation.resume(throwing: err)
-                    return
-                }
-
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "No result found in callback"]))
-                    return
-                }
-
-                continuation.resume(returning: result.methods)
-
-            }
-
-            api.getSignInMethods(callback)
-
-        }
-    }
-
-}
-
 // MARK - referral code
 extension UrApiService {
     
@@ -1530,12 +1496,6 @@ private class AuthLoginCallback: OneShotSdkCallback<SdkAuthLoginResult, SdkAuthL
 
 private class AuthWalletChallengeCallback: OneShotSdkCallback<SdkAuthWalletChallengeResult, SdkAuthWalletChallengeCallbackProtocol>, SdkAuthWalletChallengeCallbackProtocol {
     func result(_ result: SdkAuthWalletChallengeResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class GetSignInMethodsCallback: OneShotSdkCallback<SdkSignInMethodsResult, SdkGetSignInMethodsCallbackProtocol>, SdkGetSignInMethodsCallbackProtocol {
-    func result(_ result: SdkSignInMethodsResult?, err: Error?) {
         handleResult(result, err: err)
     }
 }

@@ -23,7 +23,8 @@ struct SettingsForm_iOS: View {
     // opens the release notes from the version row; nil when the app has
     // none, and the row is not tappable
     let presentReleaseNotes: (() -> Void)?
-    let isUpdatingAccountPreferences: Bool
+    // the "Send me product updates" row's (ProductUpdatesRow)
+    let accountPreferencesViewModel: AccountPreferencesViewModel
     let copyToPasteboard: (_ value: String) -> Void
     let presentDeleteAccountConfirmation: () -> Void
     let navigate: (AccountNavigationPath) -> Void
@@ -34,12 +35,22 @@ struct SettingsForm_iOS: View {
     let presentRenameDevice: () -> Void
 
     @Binding var canReceiveNotifications: Bool
-    @Binding var canReceiveProductUpdates: Bool
     
     let networkUserViewModel: NetworkUserViewModel?
     let viewModel: SettingsView.ViewModel
     
+    // a tick turned on in this visit counts as turned on from the
+    // product-updates prompt once the prompt's Open Settings lands here
+    @State private var productUpdatesSurface = SdkProductUpdatesSurfaceSettings
+
     var body: some View {
+        ScrollViewReader { proxy in
+            form
+                .productUpdatesPromptLanding(proxy: proxy, surface: $productUpdatesSurface)
+        }
+    }
+
+    private var form: some View {
 
         Form {
 
@@ -451,15 +462,12 @@ struct SettingsForm_iOS: View {
                     
                 }
                 
-                UrSwitchToggle(
-                    isOn: $canReceiveProductUpdates,
-                    isEnabled: !isUpdatingAccountPreferences
-                ) {
-                    Text("Send me product updates")
-                        .font(themeManager.currentTheme.bodyFont)
-                        .foregroundColor(themeManager.currentTheme.textColor)
-
-                }
+                /**
+                 * Product updates; with no email login, the email field
+                 * they go to as well (ProductUpdatesRow)
+                 */
+                ProductUpdatesRow(model: accountPreferencesViewModel, surface: productUpdatesSurface)
+                    .id(ProductUpdatesRow.scrollId)
 
                 /**
                  * The slow internet notification, only here

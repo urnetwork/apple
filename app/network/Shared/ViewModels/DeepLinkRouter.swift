@@ -55,6 +55,10 @@ final class DeepLinkRouter: ObservableObject {
     @Published private(set) var pendingEarningsKey = false
     /// The Earnings screen opens its Key screen once it is on screen.
     @Published private(set) var pendingEarningsKeyScreen = false
+    /// The product-updates prompt's Open Settings: Settings scrolls to its
+    /// product-updates row once it is on screen, and a tick turned on in
+    /// that visit counts as turned on from the prompt.
+    @Published private(set) var pendingProductUpdatesRow = false
 
     func open(_ destination: WidgetDestination) {
         pending = destination
@@ -97,6 +101,14 @@ final class DeepLinkRouter: ObservableObject {
     /// Account › Earnings with the payout key's Key screen open.
     func openEarningsKeyScreen() {
         pendingEarningsKey = true
+    }
+
+    /// Account › Settings at the product-updates row, for the
+    /// product-updates prompt's Open Settings; the caller shows the account
+    /// tab.
+    func openProductUpdatesSettings() {
+        pendingAccountPath = .settings
+        pendingProductUpdatesRow = true
     }
 
     func prefillFeedback(_ prefill: FeedbackPrefill) {
@@ -163,6 +175,13 @@ final class DeepLinkRouter: ObservableObject {
     func consumeEarningsKeyScreen() -> Bool {
         guard pendingEarningsKeyScreen else { return false }
         pendingEarningsKeyScreen = false
+        return true
+    }
+
+    /// Settings takes the product-updates row.
+    func consumeProductUpdatesRow() -> Bool {
+        guard pendingProductUpdatesRow else { return false }
+        pendingProductUpdatesRow = false
         return true
     }
 

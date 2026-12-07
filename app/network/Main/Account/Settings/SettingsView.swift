@@ -20,6 +20,9 @@ struct SettingsView: View {
     @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
     // every build: Delete account's Back up first opens the Key screen through it
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
+    // in front with its window shown: the product updates are read again on
+    // a return, as the address's confirmation lands outside the app
+    @Environment(\.presentationActive) private var presentationActive
     // whether the payout key on this device isn't saved: read off the main
     // actor before the deletion's confirmation opens (confirmDeleteAccount)
     @State private var deleteAccountKeyNeedsBackup = false
@@ -57,7 +60,7 @@ struct SettingsView: View {
                 clientId: clientId,
                 version: viewModel.version,
                 presentReleaseNotes: viewModel.presentReleaseNotes,
-                isUpdatingAccountPreferences: accountPreferencesViewModel.isUpdatingAccountPreferences,
+                accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 navigate: navigate,
@@ -67,13 +70,20 @@ struct SettingsView: View {
                 deviceSpec: viewModel.deviceSpec,
                 presentRenameDevice: viewModel.presentRenameDevice,
                 canReceiveNotifications: $viewModel.canReceiveNotifications,
-                canReceiveProductUpdates: $accountPreferencesViewModel.canReceiveProductUpdates,
                 networkUserViewModel: networkUserViewModel,
                 viewModel: viewModel,
             )
             .background(themeManager.currentTheme.backgroundColor)
             .task {
                 await viewModel.fetchDeviceInfo(clientId)
+            }
+            .onAppear {
+                accountPreferencesViewModel.settingsAppeared()
+            }
+            .onChange(of: presentationActive) { active in
+                if active {
+                    accountPreferencesViewModel.refresh()
+                }
             }
             .releaseNotesSheet(isPresented: $viewModel.isPresentedReleaseNotes, presentation: viewModel.releaseNotes)
             .alert("Device name", isPresented: $viewModel.isPresentedRenameDevice) {
@@ -176,7 +186,7 @@ struct SettingsView: View {
                 clientId: clientId,
                 version: viewModel.version,
                 presentReleaseNotes: viewModel.presentReleaseNotes,
-                isUpdatingAccountPreferences: accountPreferencesViewModel.isUpdatingAccountPreferences,
+                accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 navigate: navigate,
@@ -186,13 +196,20 @@ struct SettingsView: View {
                 deviceSpec: viewModel.deviceSpec,
                 presentRenameDevice: viewModel.presentRenameDevice,
                 canReceiveNotifications: $viewModel.canReceiveNotifications,
-                canReceiveProductUpdates: $accountPreferencesViewModel.canReceiveProductUpdates,
                 launchAtStartupEnabled: $viewModel.launchAtStartupEnabled,
                 networkUserViewModel: networkUserViewModel,
                 viewModel: viewModel
             )
             .task {
                 await viewModel.fetchDeviceInfo(clientId)
+            }
+            .onAppear {
+                accountPreferencesViewModel.settingsAppeared()
+            }
+            .onChange(of: presentationActive) { active in
+                if active {
+                    accountPreferencesViewModel.refresh()
+                }
             }
             .releaseNotesSheet(isPresented: $viewModel.isPresentedReleaseNotes, presentation: viewModel.releaseNotes)
             .alert("Device name", isPresented: $viewModel.isPresentedRenameDevice) {

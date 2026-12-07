@@ -28,7 +28,8 @@ struct SettingsForm_macOS: View {
     // opens the release notes from the version card; nil when the app has
     // none, and the card is not tappable
     let presentReleaseNotes: (() -> Void)?
-    let isUpdatingAccountPreferences: Bool
+    // the "Send me product updates" row's (ProductUpdatesRow)
+    let accountPreferencesViewModel: AccountPreferencesViewModel
     let copyToPasteboard: (_ value: String) -> Void
     let presentDeleteAccountConfirmation: () -> Void
     let navigate: (AccountNavigationPath) -> Void
@@ -39,12 +40,15 @@ struct SettingsForm_macOS: View {
     let presentRenameDevice: () -> Void
 
     @Binding var canReceiveNotifications: Bool
-    @Binding var canReceiveProductUpdates: Bool
     @Binding var launchAtStartupEnabled: Bool
     
     let networkUserViewModel: NetworkUserViewModel?
     let viewModel: SettingsView.ViewModel
     
+    // a tick turned on in this visit counts as turned on from the
+    // product-updates prompt once the prompt's Open Settings lands here
+    @State private var productUpdatesSurface = SdkProductUpdatesSurfaceSettings
+
     var provideIndicatorColor: Color {
         if !provideEnabled {
             return .urCoral
@@ -56,6 +60,13 @@ struct SettingsForm_macOS: View {
     }
     
     var body: some View {
+        ScrollViewReader { proxy in
+            form
+                .productUpdatesPromptLanding(proxy: proxy, surface: $productUpdatesSurface)
+        }
+    }
+
+    private var form: some View {
         
         GeometryReader { geometry in
                     
@@ -681,15 +692,10 @@ struct SettingsForm_macOS: View {
                     
                     VStack(alignment: .leading) {
                      
-                        Toggle(
-                            isOn: $canReceiveProductUpdates,
-                        ) {
-                            Text("Send me product updates")
-                                .font(themeManager.currentTheme.bodyFont)
-                                .foregroundColor(themeManager.currentTheme.textColor)
-                            
-                        }
-                        .disabled(isUpdatingAccountPreferences)
+                        // product updates; with no email login, the email
+                        // field they go to as well (ProductUpdatesRow)
+                        ProductUpdatesRow(model: accountPreferencesViewModel, surface: productUpdatesSurface)
+                            .id(ProductUpdatesRow.scrollId)
                         
                         Spacer().frame(height: 16)
                         Divider()

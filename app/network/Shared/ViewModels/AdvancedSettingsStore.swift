@@ -23,6 +23,14 @@
 //  api's (Api.FindProviderCarriers). Their calls run on `storeQueue` too: a
 //  remote device's reach the tunnel extension.
 //
+//  The speed check's rows are every connected provider, from the moment it
+//  opens, each with its state in the test as it runs (owner, 2026-12-07: "we
+//  need to see a list of all the providers, and status updates in real time
+//  as the checks are running"), and whether the device is connected at all;
+//  the sdk keeps the rows' order and fires its listener on every change.
+//  A row's remove drops the row at once, as the sdk drops it, and keeps it
+//  out of any read queued before the remove (see removeSpeedCheckProvider).
+//
 
 import Foundation
 import SwiftUI
@@ -58,23 +66,53 @@ struct AdvancedSettingsState {
     var chips: [AdvancedSummaryChip]
 }
 
+/// Where a provider is in the speed check's test (ProviderSpeedResult.State).
+enum AdvancedSpeedCheckState: Equatable {
+    // not reached yet, or measured and waiting for its download; every row
+    // before a test
+    case waiting
+    case testingLatency
+    case testingSpeed
+    case done
+    // it answered none of the test's pings
+    case noAnswer
+
+    init(sdkState: String) {
+        switch sdkState {
+        case SdkProviderSpeedStateTestingLatency:
+            self = .testingLatency
+        case SdkProviderSpeedStateTestingSpeed:
+            self = .testingSpeed
+        case SdkProviderSpeedStateDone:
+            self = .done
+        case SdkProviderSpeedStateNoAnswer:
+            self = .noAnswer
+        default:
+            self = .waiting
+        }
+    }
+}
+
 /// One provider's line in the speed check, as the sdk's speed check rows it
-/// (ProviderSpeedResult): where the provider is, never its carrier, address
-/// or network.
+/// (ProviderSpeedResult): where the provider is, as the provider list says
+/// it, never its carrier, address or network.
 struct AdvancedSpeedCheckRow: Identifiable, Equatable {
-    // the provider's client id
+    // the provider's client id: what its remove names
     let id: String
+    // empty when the server does not know
     let country: String
     let countryCode: String
     let region: String
     let city: String
-    // the median round trip of the test's pings, rounded; nil when no ping
-    // answered
+    let state: AdvancedSpeedCheckState
+    // the median round trip of the test's pings, rounded, once measured
     let latencyMillis: Int?
-    // what it carried lately, in megabits per second (bytes per second × 8
-    // / 1e6), rounded; nil when it carried nothing
+    // the test's download, else once done what it carried lately, in
+    // megabits per second (bytes per second × 8 / 1e6), rounded, once
+    // measured
     let speedMbps: Int?
-    // slow compared with the rest: Remove slow providers removes it
+    // slow compared with the rest, once a test is done: Remove slow
+    // providers removes it
     let slow: Bool
 }
 
@@ -106,11 +144,13 @@ final class AdvancedSettingsStore: ObservableObject {
     /// "carrier_unsupported". "" without a device.
     @Published private(set) var exitFilterStatus: String = ""
 
-    /// The speed check's rows, whether a test runs, whether one has
-    /// completed, and whether any row is slow, while the editor has it open.
+    /// The speed check's rows, a row for every connected provider in the
+    /// sdk's order, whether a test runs, whether the device is connected (nil
+    /// until the first read), and whether any row is slow, while the editor
+    /// has it open.
     @Published private(set) var speedCheckRows: [AdvancedSpeedCheckRow] = []
     @Published private(set) var speedCheckRunning = false
-    @Published private(set) var speedCheckTested = false
+    @Published private(set) var speedCheckConnected: Bool?
     @Published private(set) var speedCheckHasSlowProviders = false
 
     /// The carriers the carrier picker offers, from its last load.
@@ -122,6 +162,12 @@ final class AdvancedSettingsStore: ObservableObject {
     private var exitFilterStatusSub: SdkSubProtocol?
     private var speedCheck: SdkProviderSpeedCheckViewController?
     private var speedCheckSub: SdkSubProtocol?
+    // advanced by each row's remove; a read carries the value it was queued
+    // at
+    private var speedCheckRevision = 0
+    // the rows removed, by client id, with the revision of their remove:
+    // kept out of the reads queued before it
+    private var speedCheckRemovals: [String: Int] = [:]
     // advanced by each carrier load: only the latest load's answer shows
     private var carrierLoadRevision = 0
     private let storeQueue = DispatchQueue(label: "network.ur.advanced-settings")
@@ -261,11 +307,13 @@ final class AdvancedSettingsStore: ObservableObject {
         speedCheck = nil
         speedCheckRows = []
         speedCheckRunning = false
-        speedCheckTested = false
+        speedCheckConnected = nil
         speedCheckHasSlowProviders = false
+        speedCheckRemovals = [:]
     }
 
-    /// Test connected providers: a test, unless one runs.
+    /// Test connected providers: a test, unless one runs or the device is not
+    /// connected.
     func testConnectedProviders() {
         guard let speedCheck else {
             return
@@ -286,24 +334,47 @@ final class AdvancedSettingsStore: ObservableObject {
         }
     }
 
+    /// A row's remove: the sdk removes the provider from the connection, as
+    /// the provider list's remove does, and drops its row at once, so the row
+    /// goes here at once too (the list's remove has already drawn it gone).
+    /// A read queued before the remove may still list the provider: until a
+    /// read queued after it lands, the row stays out.
+    func removeSpeedCheckProvider(_ row: AdvancedSpeedCheckRow) {
+        guard let speedCheck else {
+            return
+        }
+        speedCheckRevision += 1
+        speedCheckRemovals[row.id] = speedCheckRevision
+        speedCheckRows.removeAll { $0.id == row.id }
+        let clientId = row.id
+        storeQueue.async {
+            speedCheck.removeProvider(clientId)
+        }
+    }
+
     private func reloadSpeedCheck() {
         guard let speedCheck else {
             return
         }
+        let revision = speedCheckRevision
         storeQueue.async { [weak self] in
             let running = speedCheck.getRunning()
-            let tested = speedCheck.getTested()
+            let connected = speedCheck.getConnected()
             let hasSlowProviders = speedCheck.getHasSlowProviders()
             let rows = Self.speedCheckRows(speedCheck.getResults())
             DispatchQueue.main.async {
                 guard let self, speedCheck === self.speedCheck else {
                     return
                 }
+                // the removes queued before this read are in it; the later
+                // ones are not yet
+                self.speedCheckRemovals = self.speedCheckRemovals.filter { revision < $0.value }
+                let shownRows = rows.filter { self.speedCheckRemovals[$0.id] == nil }
                 self.speedCheckRunning = running
-                self.speedCheckTested = tested
+                self.speedCheckConnected = connected
                 self.speedCheckHasSlowProviders = hasSlowProviders
-                if self.speedCheckRows != rows {
-                    self.speedCheckRows = rows
+                if self.speedCheckRows != shownRows {
+                    self.speedCheckRows = shownRows
                 }
             }
         }
@@ -315,15 +386,17 @@ final class AdvancedSettingsStore: ObservableObject {
         }
         var rows: [AdvancedSpeedCheckRow] = []
         for i in 0..<list.len() {
-            guard let result = list.get(i) else {
+            // a row without a provider could be neither named nor removed
+            guard let result = list.get(i), let clientId = result.clientId?.idStr else {
                 continue
             }
             rows.append(AdvancedSpeedCheckRow(
-                id: result.clientId?.idStr ?? "\(i)",
+                id: clientId,
                 country: result.country,
                 countryCode: result.countryCode,
                 region: result.region,
                 city: result.city,
+                state: AdvancedSpeedCheckState(sdkState: result.state),
                 latencyMillis: result.hasLatency ? Int(result.latencyMillis.rounded()) : nil,
                 speedMbps: result.hasSpeed ? Int((Double(result.speedBytesPerSecond) * 8 / 1_000_000).rounded()) : nil,
                 slow: result.slow
@@ -477,8 +550,8 @@ private class ExitFilterStatusChangeListener: NSObject, SdkExitFilterStatusChang
     }
 }
 
-/// The speed check's listener: a signal, when a test starts, completes or
-/// removes providers.
+/// The speed check's listener: a signal, on every change of the rows, when a
+/// test starts or completes, and when the connection comes or goes.
 private class ProviderSpeedCheckListener: NSObject, SdkProviderSpeedCheckListenerProtocol {
 
     private let callback: @Sendable () -> Void

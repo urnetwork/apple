@@ -14,9 +14,14 @@
 //    limits the unique exit's changes; the sdk puts a unique IP's status
 //    first. A unique IP ignores the carrier and the Fixed IP backup, whose
 //    rows grey out while it is on, each with a note that says so.
-//  - Speed check: the device's speed check, open while the editor is: Test
-//    connected providers, each provider's latency and speed, and Remove slow
-//    providers, which the sdk decides.
+//  - Speed check: the device's speed check, open while the editor is: a row
+//    for every connected provider from the start, named as the provider list
+//    names it, with its state in the test as it runs and, once done, its
+//    latency and speed; Test connected providers; a row's remove (iOS: the
+//    provider lists' swipe; macOS: a remove button); and Remove slow
+//    providers, which the sdk decides. Not connected, or connected before
+//    the first provider, a line says so in place of the rows and the test is
+//    off.
 //  - Mobile carrier: the carrier, any by default, picked from the carriers
 //    the server lists where the connection would draw; the status says when
 //    the server could not filter by it.
@@ -54,6 +59,11 @@ struct AdvancedSettingsEditor: View {
     // closes the editor, then opens the upgrade sheet at the entry
     let openUpgrade: (PaywallEntry) -> Void
     let dismiss: () -> Void
+
+    // a speed check row's height, its two lines and their padding, scaled
+    // with the text: on iOS the rows are a list, for the swipe to remove,
+    // which cannot size itself inside the editor's scroll view
+    @ScaledMetric(relativeTo: .body) private var speedCheckRowHeight = AdvancedSpeedCheckRowView.height
 
     var body: some View {
         NavigationStack {
@@ -221,45 +231,12 @@ struct AdvancedSettingsEditor: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(advancedSettingsStore.speedCheckRunning)
+            .disabled(!speedCheckCanTest)
+            // a running test says so on the button; with nothing to test it
+            // dims
+            .opacity(speedCheckCanTest || advancedSettingsStore.speedCheckRunning ? 1 : 0.5)
 
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
-                GridRow {
-                    Text("Provider")
-                    Text("Latency")
-                    Text("Speed")
-                }
-                .font(.system(size: 12))
-                .foregroundColor(themeManager.currentTheme.textMutedColor)
-
-                ForEach(advancedSettingsStore.speedCheckRows) { row in
-                    GridRow {
-                        Text(verbatim: speedCheckPlace(row))
-                            .lineLimit(1)
-                        if let latencyMillis = row.latencyMillis {
-                            Text("\(latencyMillis) ms")
-                        } else {
-                            Text(verbatim: "–")
-                        }
-                        if let speedMbps = row.speedMbps {
-                            Text("\(speedMbps) Mbps")
-                        } else {
-                            Text(verbatim: "–")
-                        }
-                    }
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    // a slow provider in the warning amber: Remove slow
-                    // providers removes it
-                    .foregroundColor(row.slow ? .urAmber : themeManager.currentTheme.textColor)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if !advancedSettingsStore.speedCheckTested {
-                Text("Run a test to see each provider here.")
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-            }
+            speedCheckContent
 
             Button(action: { advancedSettingsStore.removeSlowProviders() }) {
                 Text("Remove slow providers")
@@ -272,13 +249,80 @@ struct AdvancedSettingsEditor: View {
         }
     }
 
-    /// Where a speed check row's provider is, as the provider list says it:
-    /// its city, else its region, and its country.
-    private func speedCheckPlace(_ row: AdvancedSpeedCheckRow) -> String {
-        let country = locationDisplayName(isCountry: true, countryCode: row.countryCode, serverName: row.country)
-        let place = row.city.isEmpty ? row.region : row.city
-        let name = [place, country].filter { !$0.isEmpty }.joined(separator: ", ")
-        return name.isEmpty ? "–" : name
+    /// A test needs the device connected and a provider to test, and none
+    /// running.
+    private var speedCheckCanTest: Bool {
+        advancedSettingsStore.speedCheckConnected == true
+            && !advancedSettingsStore.speedCheckRows.isEmpty
+            && !advancedSettingsStore.speedCheckRunning
+    }
+
+    /// The rows, or in their place why there are none: not connected, or
+    /// connected before the first provider. Nothing before the first read.
+    @ViewBuilder
+    private var speedCheckContent: some View {
+        switch advancedSettingsStore.speedCheckConnected {
+        case .some(false):
+            note(Text("Connect to test your providers."))
+        case .some(true) where advancedSettingsStore.speedCheckRows.isEmpty:
+            note(Text("Finding providers…"))
+        case .some(true):
+            speedCheckRowList
+        case nil:
+            EmptyView()
+        }
+    }
+
+    /// A row for every connected provider, in the sdk's order, each with its
+    /// remove.
+    @ViewBuilder
+    private var speedCheckRowList: some View {
+        #if os(iOS)
+        // the provider lists' swipe: a list, which does not scroll in the
+        // editor's scroll view, as tall as its rows
+        List {
+            ForEach(advancedSettingsStore.speedCheckRows) { row in
+                AdvancedSpeedCheckRowView(row: row)
+                    .frame(height: speedCheckRowHeight)
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(themeManager.currentTheme.tintedBackgroundBase)
+                    // swipe alone never removes: the remove has to be tapped
+                    // (allowsFullSwipe: false), as in the provider list.
+                    // VoiceOver lists it as the row's action
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            advancedSettingsStore.removeSpeedCheckProvider(row)
+                        } label: {
+                            Label("Remove provider", systemImage: "trash")
+                        }
+                    }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollDisabled(true)
+        .environment(\.defaultMinListRowHeight, speedCheckRowHeight)
+        .frame(height: speedCheckRowHeight * CGFloat(advancedSettingsStore.speedCheckRows.count))
+        #else
+        VStack(spacing: 0) {
+            ForEach(advancedSettingsStore.speedCheckRows) { row in
+                HStack(spacing: 8) {
+                    AdvancedSpeedCheckRowView(row: row)
+                    Button(action: { advancedSettingsStore.removeSpeedCheckProvider(row) }) {
+                        Image(systemName: "trash")
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(Text("Remove provider"))
+                    .accessibilityLabel(Text("Remove provider"))
+                }
+                .frame(height: speedCheckRowHeight)
+            }
+        }
+        #endif
     }
 
     private func carrierSection(_ state: AdvancedSettingsState) -> some View {
@@ -484,6 +528,73 @@ struct AdvancedSettingsEditor: View {
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+    }
+}
+
+/// One provider's row in the speed check, live: where it is, as the provider
+/// list names it, over its state in the test. While the test runs the line
+/// under it says what is measured so far and what the test is doing with
+/// the provider; once done, its latency and speed, in the warning amber when
+/// the sdk judged it slow; a provider that answered no ping says so in the
+/// amber too.
+struct AdvancedSpeedCheckRowView: View {
+
+    #if os(iOS)
+    static let height: CGFloat = 56
+    #else
+    static let height: CGFloat = 44
+    #endif
+
+    @EnvironmentObject var themeManager: ThemeManager
+
+    let row: AdvancedSpeedCheckRow
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country))
+                .font(themeManager.currentTheme.bodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .lineLimit(1)
+            progress
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The measurements so far, then the state while the test is not done
+    /// with the provider; done, the latency and the speed, a dash for one not
+    /// measured.
+    private var progress: Text {
+        let measuredColor = row.slow ? Color.urAmber : themeManager.currentTheme.textColor
+        var parts: [Text] = []
+        if let latencyMillis = row.latencyMillis {
+            parts.append(Text("\(latencyMillis) ms").foregroundColor(measuredColor))
+        } else if row.state == .done {
+            parts.append(Text(verbatim: "–").foregroundColor(measuredColor))
+        }
+        if let speedMbps = row.speedMbps {
+            parts.append(Text("\(speedMbps) Mbps").foregroundColor(measuredColor))
+        } else if row.state == .done {
+            parts.append(Text(verbatim: "–").foregroundColor(measuredColor))
+        }
+        switch row.state {
+        case .waiting:
+            parts.append(Text("Waiting").foregroundColor(themeManager.currentTheme.textMutedColor))
+        case .testingLatency:
+            parts.append(Text("Testing latency…").foregroundColor(themeManager.currentTheme.textColor))
+        case .testingSpeed:
+            parts.append(Text("Testing speed…").foregroundColor(themeManager.currentTheme.textColor))
+        case .noAnswer:
+            parts.append(Text("No answer").foregroundColor(.urAmber))
+        case .done:
+            break
+        }
+        let separator = Text(verbatim: " · ").foregroundColor(themeManager.currentTheme.textMutedColor)
+        return parts.dropFirst().reduce(parts.first ?? Text(verbatim: "")) { line, part in
+            line + separator + part
+        }
     }
 }
 

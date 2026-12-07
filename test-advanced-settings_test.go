@@ -355,7 +355,8 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 			"NavigationLink(value: AdvancedEditorDestination."+destination+") {",
 			".buttonStyle(.plain)",
 			".disabled(state.uniqueIp)",
-			".opacity(state.uniqueIp ? 0.5 : 1)")
+			".opacity(state.uniqueIp ? 0.5 : 1)",
+			`if state.uniqueIp { note(Text("Not used while Unique IP is on.")) }`)
 	}
 	if !strings.Contains(editor, `Text("Pro") .font(.system(size: 11, weight: .semibold)) .foregroundColor(.urReferralGoldInk)`) {
 		t.Error("the Exit type section has no Pro badge")
@@ -460,6 +461,7 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		"Used only if the fixed exit goes offline. Works with Fixed IP on.", "Reset to defaults", "Done", "Close",
 		"Search countries, regions and cities",
 		"No unique exit is available here right now.", "Too many unique exit changes. Try again later.",
+		"Not used while Unique IP is on.",
 	} {
 		entry, ok := catalog.Strings[key]
 		if !ok {

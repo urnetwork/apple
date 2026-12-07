@@ -13,7 +13,7 @@
 //    filter (with Get Pro), has no residential or unique exit to give, or
 //    limits the unique exit's changes; the sdk puts a unique IP's status
 //    first. A unique IP ignores the carrier and the Fixed IP backup, whose
-//    rows grey out while it is on.
+//    rows grey out while it is on, each with a note that says so.
 //  - Speed check: the device's speed check, open while the editor is: Test
 //    connected providers, each provider's latency and speed, and Remove slow
 //    providers, which the sdk decides.
@@ -294,6 +294,9 @@ struct AdvancedSettingsEditor: View {
             // a unique IP ignores the carrier
             .disabled(state.uniqueIp)
             .opacity(state.uniqueIp ? 0.5 : 1)
+            if state.uniqueIp {
+                note(Text("Not used while Unique IP is on."))
+            }
             if advancedSettingsStore.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {
                 // the server answered without the carrier filter
                 status(Text("Needs carrier data on each provider first."))
@@ -328,6 +331,9 @@ struct AdvancedSettingsEditor: View {
             // a unique IP ignores the backup
             .disabled(state.uniqueIp)
             .opacity(state.uniqueIp ? 0.5 : 1)
+            if state.uniqueIp {
+                note(Text("Not used while Unique IP is on."))
+            }
             note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))
         }
     }

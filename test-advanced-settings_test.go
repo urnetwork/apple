@@ -228,15 +228,9 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"carrierName: localState.getCarrierName(),",
 		"fixedIpBackup: localState.getFixedIpBackup(),")
 
-	// the milestone 2 hooks: the exit filter status and the speed check
-	for _, hook := range []string{
-		`@Published var exitFilterStatus: String = ""`,
-		"@Published var speedCheckRows: [AdvancedSpeedCheckRow] = []",
-		"@Published var speedCheckTesting = false",
-	} {
-		if !strings.Contains(store, hook) {
-			t.Errorf("AdvancedSettingsStore has no %s", hook)
-		}
+	// the carrier, by the id and name the list gave it
+	if !strings.Contains(store, "write { try $0.setCarrier(id, carrierName: name) }") {
+		t.Error("AdvancedSettingsStore does not save the carrier with LocalState.SetCarrier")
 	}
 
 	// followed for the network space in use, and in every window's environment
@@ -292,7 +286,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 			".sheetOffTheFold(isPresented: $isPresentedAdvanced, onDismiss: {",
 			"if let entry = upgradeAfterAdvanced {",
 			"upgradeAfterAdvanced = nil",
-			"AdvancedSettingsEditor( urApiService: urApiService, isPro: isPro, fixedIpOn: deviceManager.fixedIpSize, openUpgrade: { entry in upgradeAfterAdvanced = entry isPresentedAdvanced = false },",
+			"AdvancedSettingsEditor( urApiService: urApiService, api: deviceManager.api, isPro: isPro, fixedIpOn: deviceManager.fixedIpSize, openUpgrade: { entry in upgradeAfterAdvanced = entry isPresentedAdvanced = false },",
 			".environmentObject(advancedSettingsStore)",
 			".environmentObject(connectViewModel)")
 	}
@@ -339,11 +333,17 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"if isPro || !on { advancedSettingsStore.setResidentialOnly(on) } else { openUpgrade(.getPro) }",
 		`Text("Unique IP"),`,
 		"if isPro || !on { advancedSettingsStore.setUniqueIp(on) } else { openUpgrade(.featureGate(SdkPaywallFeatureUniqueExit)) }")
-	advancedInOrder(t, "exitFilterStatusText", editor,
+	// what the server said: upgrade required with Get Pro, no residential
+	// supply; carrier unsupported in the carrier section
+	advancedInOrder(t, "exitTypeSection's status", editor,
 		"switch advancedSettingsStore.exitFilterStatus {",
-		`case "upgrade_required": return Text("Residential exits only is part of Pro.")`,
-		`case "no_residential_supply": return Text("No residential exits are available here right now.")`,
-		"default: return nil")
+		"case SdkExitFilterStatusUpgradeRequired:",
+		`status(Text("Residential exits only is part of Pro."))`,
+		"Button(action: { openUpgrade(.getPro) }) {",
+		`Text("Get Pro")`,
+		"case SdkExitFilterStatusNoResidentialSupply:",
+		`status(Text("No residential exits are available here right now."))`,
+		"default: EmptyView()")
 	if !strings.Contains(editor, `Text("Pro") .font(.system(size: 11, weight: .semibold)) .foregroundColor(.urReferralGoldInk)`) {
 		t.Error("the Exit type section has no Pro badge")
 	}
@@ -351,19 +351,47 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 	speed := advancedSection(t, "AdvancedSettingsEditor", editor, "private var speedCheckSection: some View {", "private func carrierSection(")
 	advancedInOrder(t, "speedCheckSection", speed,
 		`section(Text("Speed check")) {`,
-		`if advancedSettingsStore.speedCheckTesting { Text("Testing…") } else { Text("Test connected providers") }`,
-		".disabled(true)",
+		"Button(action: { advancedSettingsStore.testConnectedProviders() }) {",
+		`if advancedSettingsStore.speedCheckRunning { Text("Testing…") } else { Text("Test connected providers") }`,
+		".disabled(advancedSettingsStore.speedCheckRunning)",
 		`GridRow { Text("Provider") Text("Latency") Text("Speed") }`,
+		"Text(verbatim: speedCheckPlace(row))",
 		`Text("\(latencyMillis) ms")`,
 		`Text("\(speedMbps) Mbps")`,
+		".foregroundColor(row.slow ? .urAmber : themeManager.currentTheme.textColor)",
+		"if !advancedSettingsStore.speedCheckTested {",
 		`Text("Run a test to see each provider here.")`,
+		"Button(action: { advancedSettingsStore.removeSlowProviders() }) {",
 		`Text("Remove slow providers")`,
-		".disabled(true)")
+		".disabled(!advancedSettingsStore.speedCheckHasSlowProviders || advancedSettingsStore.speedCheckRunning)")
+	if strings.Contains(editor, ".disabled(true)") {
+		t.Error("the editor still holds an action back for the sdk's milestone 2")
+	}
+	// open for as long as the editor is
+	advancedInOrder(t, "AdvancedSettingsEditor's speed check", editor,
+		".onAppear {", "advancedSettingsStore.openSpeedCheck()", "}",
+		".onDisappear { advancedSettingsStore.closeSpeedCheck() }")
 
 	advancedInOrder(t, "carrierSection", editor,
 		`section(Text("Mobile carrier")) {`,
+		"NavigationLink(value: AdvancedEditorDestination.carrier) {",
 		`value: state.carrierId.isEmpty ? Text("Any") : Text(verbatim: state.carrierName),`,
-		`note(Text("Needs carrier data on each provider first."))`)
+		"if advancedSettingsStore.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {",
+		`status(Text("Needs carrier data on each provider first."))`)
+	advancedInOrder(t, "CarrierPicker", editor,
+		"struct CarrierPicker: View {",
+		`row(name: Text("Any"), detail: nil, selected: carrierId.isEmpty) { choose(id: "", name: "") }`,
+		"switch advancedSettingsStore.carrierList {",
+		"case .failed: SectionLoadFailedView(retry: load)",
+		"case .loaded(let carriers):",
+		`detail: Text("\(carrier.providerCount) providers"),`,
+		"choose(id: carrier.id, name: carrier.name)",
+		".onAppear(perform: load)",
+		"advancedSettingsStore.loadCarriers(api: api, location: location)",
+		"advancedSettingsStore.setCarrier(id: id, name: name)")
+	if !strings.Contains(editor, "case .carrier: CarrierPicker(api: api, location: connectViewModel.selectedProvider)") {
+		t.Error("the carrier picker does not list the carriers where the connection draws")
+	}
 	advancedInOrder(t, "excludedLocationsSection", editor,
 		`section(Text("Excluded locations")) {`,
 		"NavigationLink(value: AdvancedEditorDestination.excludedLocations) {",
@@ -427,5 +455,77 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		if len(entry.Localizations) < 29 {
 			t.Errorf("%q has %d languages, expected the app's 29", key, len(entry.Localizations))
 		}
+	}
+}
+
+// The device's side of the advanced settings (sdk milestone 2, b01066b9):
+// its exit filter status, read off the main actor and on every change it
+// reports, and its speed check, which the editor opens and closes, with every
+// call on the store queue; the carrier list from the api.
+func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+
+	advancedInOrder(t, "AdvancedSettingsStore.follow(device:)", store,
+		"func follow(device: SdkDeviceRemote?) {",
+		"closeSpeedCheck()",
+		"exitFilterStatusSub?.close()",
+		`exitFilterStatus = ""`,
+		"exitFilterStatusSub = device.add(ExitFilterStatusChangeListener {",
+		`DispatchQueue.main.async { self?.showExitFilterStatus(status ?? "", from: device) }`,
+		"storeQueue.async {",
+		"let status = device.getExitFilterStatus()",
+		"DispatchQueue.main.async { self?.showExitFilterStatus(status, from: device) }")
+	advancedInOrder(t, "AdvancedSettingsStore.openSpeedCheck", store,
+		"func openSpeedCheck() {",
+		"let viewController = device.openProviderSpeedCheckViewController()",
+		"speedCheckSub = viewController.add(ProviderSpeedCheckListener {",
+		"DispatchQueue.main.async { self?.reloadSpeedCheck() }",
+		"reloadSpeedCheck()")
+	advancedInOrder(t, "AdvancedSettingsStore.closeSpeedCheck", store,
+		"func closeSpeedCheck() {",
+		"speedCheckSub?.close()",
+		"device.close(speedCheck)",
+		"speedCheck = nil")
+	advancedInOrder(t, "AdvancedSettingsStore's speed check calls", store,
+		"func testConnectedProviders() {", "storeQueue.async { speedCheck.testConnectedProviders() }",
+		"func removeSlowProviders() {", "storeQueue.async { _ = speedCheck.removeSlowProviders() }",
+		"private func reloadSpeedCheck() {", "storeQueue.async {",
+		"let running = speedCheck.getRunning()",
+		"let tested = speedCheck.getTested()",
+		"let hasSlowProviders = speedCheck.getHasSlowProviders()",
+		"let rows = Self.speedCheckRows(speedCheck.getResults())")
+	// a row: where the provider is, its latency and its speed in Mbps
+	advancedInOrder(t, "AdvancedSettingsStore.speedCheckRows", store,
+		"latencyMillis: result.hasLatency ? Int(result.latencyMillis.rounded()) : nil,",
+		"speedMbps: result.hasSpeed ? Int((Double(result.speedBytesPerSecond) * 8 / 1_000_000).rounded()) : nil,",
+		"slow: result.slow")
+	advancedInOrder(t, "AdvancedSettingsStore.loadCarriers", store,
+		"func loadCarriers(api: SdkApi?, location: SdkConnectLocation?) {",
+		"carrierLoadRevision += 1",
+		"carrierList = .loading",
+		"id: carrier.carrierId, name: carrier.name, providerCount: carrier.providerCount",
+		"guard let self, revision == self.carrierLoadRevision else {",
+		"api.findProviderCarriers(SdkFindProviderCarriersArgsForLocation(location), callback: callback)")
+
+	app := advancedRead(t, "app/network/NetworkApp.swift")
+	if n := strings.Count(app, "advancedSettingsStore.follow(device: device)"); n != 2 {
+		t.Errorf("NetworkApp follows the device for the advanced settings %d times, expected both roots", n)
+	}
+}
+
+// Support inbox 10222: a provider removed on the Provider Locations screen came
+// back for a second or two. The sdk now keeps a removed provider out of the
+// connected provider locations until the window reports it gone, and tells
+// the listeners at once (sdk 2c0803b6), so the app's own trim of the list,
+// which raced the sdk's report, is gone: the removal is the view
+// controller's alone.
+func TestProviderRemovalLeavesTheListToTheSdk(t *testing.T) {
+	locations := advancedRead(t, "app/network/Shared/ViewModels/ProviderLocationsStore.swift")
+	remove := advancedSection(t, "ProviderLocationsStore", locations, "func removeProvider(_ row: ProviderLocationRow) {", "}")
+	if remove != "func removeProvider(_ row: ProviderLocationRow) { viewController?.removeProvider(row.id) }" {
+		t.Errorf("ProviderLocationsStore.removeProvider is %q, expected only the view controller's removal", remove)
+	}
+	if strings.Contains(locations, "rows = rows.filter") {
+		t.Error("ProviderLocationsStore still trims its rows itself")
 	}
 }

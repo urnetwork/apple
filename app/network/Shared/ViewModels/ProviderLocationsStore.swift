@@ -251,17 +251,15 @@ class ProviderLocationsStore: ObservableObject {
 
     /**
      * Drops the provider from the connection and stops it being re-discovered
-     * for the rest of this connection. The row disappears when the SDK reports
-     * the window change; the local list is trimmed first so the swipe does not
-     * appear to snap back while that round trip happens.
+     * for the rest of this connection. The row goes when the SDK tells its
+     * listeners, at once: a removed provider stays out of the connected
+     * provider locations until the window reports it gone (support inbox
+     * 10222), so the list is not trimmed here first.
      *
      * The view controller moves the selection to the nearest provider when the
      * removed one was selected, so there is nothing to clear here.
      */
     func removeProvider(_ row: ProviderLocationRow) {
-        withAnimation(.easeInOut(duration: 0.25)) {
-            rows = rows.filter { $0.id != row.id }
-        }
         viewController?.removeProvider(row.id)
     }
 

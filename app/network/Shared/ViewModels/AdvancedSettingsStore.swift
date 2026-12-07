@@ -16,6 +16,13 @@
 //  signal only: each fire reads everything again, and so does each write, so
 //  a value the sdk moved inside its bounds shows as the sdk keeps it.
 //
+//  The device adds what the connection says about the settings (sdk milestone
+//  2): the exit filter status (Device.GetExitFilterStatus and its listener),
+//  and the speed check, a view controller the editor opens and closes
+//  (Device.OpenProviderSpeedCheckViewController). The carrier list is the
+//  api's (Api.FindProviderCarriers). Their calls run on `storeQueue` too: a
+//  remote device's reach the tunnel extension.
+//
 
 import Foundation
 import SwiftUI
@@ -51,13 +58,39 @@ struct AdvancedSettingsState {
     var chips: [AdvancedSummaryChip]
 }
 
-/// One provider's line in the speed check.
-struct AdvancedSpeedCheckRow: Identifiable {
+/// One provider's line in the speed check, as the sdk's speed check rows it
+/// (ProviderSpeedResult): where the provider is, never its carrier, address
+/// or network.
+struct AdvancedSpeedCheckRow: Identifiable, Equatable {
+    // the provider's client id
     let id: String
-    let providerName: String
-    // nil until measured
+    let country: String
+    let countryCode: String
+    let region: String
+    let city: String
+    // the median round trip of the test's pings, rounded; nil when no ping
+    // answered
     let latencyMillis: Int?
+    // what it carried lately, in megabits per second (bytes per second × 8
+    // / 1e6), rounded; nil when it carried nothing
     let speedMbps: Int?
+    // slow compared with the rest: Remove slow providers removes it
+    let slow: Bool
+}
+
+/// One mobile carrier the server lists where the connection would draw.
+struct AdvancedCarrier: Identifiable, Equatable {
+    // opaque: saved as it is
+    let id: String
+    let name: String
+    let providerCount: Int
+}
+
+/// The carrier list, as the api answered it.
+enum AdvancedCarrierList: Equatable {
+    case loading
+    case loaded([AdvancedCarrier])
+    case failed
 }
 
 @MainActor
@@ -67,19 +100,30 @@ final class AdvancedSettingsStore: ObservableObject {
     /// and without one.
     @Published private(set) var state: AdvancedSettingsState?
 
-    /// Why the connection cannot meet the exit filters, as the device reports
-    /// it (Device.GetExitFilterStatus, sdk milestone 2): "" while it can,
-    /// "upgrade_required", "no_residential_supply" or "carrier_unsupported".
-    /// Set from the device's listener once the sdk has it.
-    @Published var exitFilterStatus: String = ""
+    /// What the server said about the exit filters, as the device reports it
+    /// (Device.GetExitFilterStatus): "" (SdkExitFilterStatusNone) while there
+    /// is nothing to say, "upgrade_required", "no_residential_supply" or
+    /// "carrier_unsupported". "" without a device.
+    @Published private(set) var exitFilterStatus: String = ""
 
-    /// The speed check's lines and whether a test runs (sdk milestone 2): set
-    /// by the sdk's speed check once it has one.
-    @Published var speedCheckRows: [AdvancedSpeedCheckRow] = []
-    @Published var speedCheckTesting = false
+    /// The speed check's rows, whether a test runs, whether one has
+    /// completed, and whether any row is slow, while the editor has it open.
+    @Published private(set) var speedCheckRows: [AdvancedSpeedCheckRow] = []
+    @Published private(set) var speedCheckRunning = false
+    @Published private(set) var speedCheckTested = false
+    @Published private(set) var speedCheckHasSlowProviders = false
+
+    /// The carriers the carrier picker offers, from its last load.
+    @Published private(set) var carrierList: AdvancedCarrierList = .loading
 
     private var localState: SdkLocalState?
     private var advancedSub: SdkSubProtocol?
+    private var device: SdkDeviceRemote?
+    private var exitFilterStatusSub: SdkSubProtocol?
+    private var speedCheck: SdkProviderSpeedCheckViewController?
+    private var speedCheckSub: SdkSubProtocol?
+    // advanced by each carrier load: only the latest load's answer shows
+    private var carrierLoadRevision = 0
     private let storeQueue = DispatchQueue(label: "network.ur.advanced-settings")
 
     /// Follows the local state of the network space in use: reads it, and
@@ -142,6 +186,188 @@ final class AdvancedSettingsStore: ObservableObject {
     /// locations are their own list and stay.
     func resetToDefaults() {
         write { try $0.resetAdvancedToDefaults() }
+    }
+
+    /// The carrier, by the id and name the carrier list gave it; "" for any
+    /// carrier.
+    func setCarrier(id: String, name: String) {
+        write { try $0.setCarrier(id, carrierName: name) }
+    }
+
+    // MARK: the device
+
+    /// Follows the device: its exit filter status, read and on every change
+    /// it reports. A new device (a sign-in, a bring-up) closes the speed check
+    /// of the one before; none shows no status.
+    func follow(device: SdkDeviceRemote?) {
+        if device === self.device {
+            return
+        }
+        closeSpeedCheck()
+        exitFilterStatusSub?.close()
+        exitFilterStatusSub = nil
+        self.device = device
+        exitFilterStatus = ""
+        guard let device else {
+            return
+        }
+        exitFilterStatusSub = device.add(ExitFilterStatusChangeListener { [weak self] status in
+            DispatchQueue.main.async {
+                self?.showExitFilterStatus(status ?? "", from: device)
+            }
+        })
+        storeQueue.async { [weak self] in
+            let status = device.getExitFilterStatus()
+            DispatchQueue.main.async {
+                self?.showExitFilterStatus(status, from: device)
+            }
+        }
+    }
+
+    private func showExitFilterStatus(_ status: String, from device: SdkDeviceRemote) {
+        guard device === self.device else {
+            return
+        }
+        exitFilterStatus = status
+    }
+
+    /// Opens the device's speed check for the editor: its rows from the last
+    /// test, and every change it reports. Without a device there is none.
+    func openSpeedCheck() {
+        guard speedCheck == nil, let device, let viewController = device.openProviderSpeedCheckViewController() else {
+            return
+        }
+        speedCheck = viewController
+        speedCheckSub = viewController.add(ProviderSpeedCheckListener { [weak self] in
+            DispatchQueue.main.async {
+                self?.reloadSpeedCheck()
+            }
+        })
+        reloadSpeedCheck()
+    }
+
+    /// Closes the speed check, when the editor closes, through the device
+    /// that opened it.
+    func closeSpeedCheck() {
+        speedCheckSub?.close()
+        speedCheckSub = nil
+        if let speedCheck {
+            if let device {
+                device.close(speedCheck)
+            } else {
+                speedCheck.close()
+            }
+        }
+        speedCheck = nil
+        speedCheckRows = []
+        speedCheckRunning = false
+        speedCheckTested = false
+        speedCheckHasSlowProviders = false
+    }
+
+    /// Test connected providers: a test, unless one runs.
+    func testConnectedProviders() {
+        guard let speedCheck else {
+            return
+        }
+        storeQueue.async {
+            speedCheck.testConnectedProviders()
+        }
+    }
+
+    /// Remove slow providers: the sdk removes the slow ones, the slowest
+    /// first, keeping the connection's fewest, and tells the listener.
+    func removeSlowProviders() {
+        guard let speedCheck else {
+            return
+        }
+        storeQueue.async {
+            _ = speedCheck.removeSlowProviders()
+        }
+    }
+
+    private func reloadSpeedCheck() {
+        guard let speedCheck else {
+            return
+        }
+        storeQueue.async { [weak self] in
+            let running = speedCheck.getRunning()
+            let tested = speedCheck.getTested()
+            let hasSlowProviders = speedCheck.getHasSlowProviders()
+            let rows = Self.speedCheckRows(speedCheck.getResults())
+            DispatchQueue.main.async {
+                guard let self, speedCheck === self.speedCheck else {
+                    return
+                }
+                self.speedCheckRunning = running
+                self.speedCheckTested = tested
+                self.speedCheckHasSlowProviders = hasSlowProviders
+                if self.speedCheckRows != rows {
+                    self.speedCheckRows = rows
+                }
+            }
+        }
+    }
+
+    nonisolated private static func speedCheckRows(_ list: SdkProviderSpeedResultList?) -> [AdvancedSpeedCheckRow] {
+        guard let list else {
+            return []
+        }
+        var rows: [AdvancedSpeedCheckRow] = []
+        for i in 0..<list.len() {
+            guard let result = list.get(i) else {
+                continue
+            }
+            rows.append(AdvancedSpeedCheckRow(
+                id: result.clientId?.idStr ?? "\(i)",
+                country: result.country,
+                countryCode: result.countryCode,
+                region: result.region,
+                city: result.city,
+                latencyMillis: result.hasLatency ? Int(result.latencyMillis.rounded()) : nil,
+                speedMbps: result.hasSpeed ? Int((Double(result.speedBytesPerSecond) * 8 / 1_000_000).rounded()) : nil,
+                slow: result.slow
+            ))
+        }
+        return rows
+    }
+
+    // MARK: the carrier list
+
+    /// Loads the carriers where a connection to the location would draw
+    /// (FindProviderCarriersArgsForLocation: its place or collection, else
+    /// best available). Without an api it fails.
+    func loadCarriers(api: SdkApi?, location: SdkConnectLocation?) {
+        carrierLoadRevision += 1
+        let revision = carrierLoadRevision
+        carrierList = .loading
+        guard let api else {
+            carrierList = .failed
+            return
+        }
+        let callback = FindProviderCarriersCallback { [weak self] result, err in
+            var carriers: [AdvancedCarrier]? = nil
+            if err == nil, let list = result?.carriers {
+                var loaded: [AdvancedCarrier] = []
+                for i in 0..<list.len() {
+                    if let carrier = list.get(i) {
+                        loaded.append(AdvancedCarrier(
+                            id: carrier.carrierId,
+                            name: carrier.name,
+                            providerCount: carrier.providerCount
+                        ))
+                    }
+                }
+                carriers = loaded
+            }
+            DispatchQueue.main.async {
+                guard let self, revision == self.carrierLoadRevision else {
+                    return
+                }
+                self.carrierList = carriers.map { .loaded($0) } ?? .failed
+            }
+        }
+        api.findProviderCarriers(SdkFindProviderCarriersArgsForLocation(location), callback: callback)
     }
 
     /// Writes on the store queue, then reads again: a write that changes
@@ -233,5 +459,42 @@ final class AdvancedProviderSettingsListener: NSObject, SdkAdvancedProviderSetti
 
     func advancedProviderSettingsChanged() {
         callback()
+    }
+}
+
+/// The device's exit filter status listener: the new status, on an sdk
+/// thread.
+private class ExitFilterStatusChangeListener: NSObject, SdkExitFilterStatusChangeListenerProtocol {
+
+    private let callback: @Sendable (String?) -> Void
+
+    init(callback: @escaping @Sendable (String?) -> Void) {
+        self.callback = callback
+    }
+
+    func exitFilterStatusChanged(_ exitFilterStatus: String?) {
+        callback(exitFilterStatus)
+    }
+}
+
+/// The speed check's listener: a signal, when a test starts, completes or
+/// removes providers.
+private class ProviderSpeedCheckListener: NSObject, SdkProviderSpeedCheckListenerProtocol {
+
+    private let callback: @Sendable () -> Void
+
+    init(callback: @escaping @Sendable () -> Void) {
+        self.callback = callback
+    }
+
+    func providerSpeedCheckChanged() {
+        callback()
+    }
+}
+
+/// The carrier list's answer, on an sdk thread.
+private class FindProviderCarriersCallback: SdkCallback<SdkFindProviderCarriersResult, SdkFindProviderCarriersCallbackProtocol>, SdkFindProviderCarriersCallbackProtocol {
+    func result(_ result: SdkFindProviderCarriersResult?, err: Error?) {
+        handleResult(result, err: err)
     }
 }

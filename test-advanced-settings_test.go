@@ -343,7 +343,21 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		`Text("Get Pro")`,
 		"case SdkExitFilterStatusNoResidentialSupply:",
 		`status(Text("No residential exits are available here right now."))`,
+		"case SdkExitFilterStatusNoUniqueSupply:",
+		`status(Text("No unique exit is available here right now."))`,
+		"case SdkExitFilterStatusUniqueRateLimited:",
+		`status(Text("Too many unique exit changes. Try again later."))`,
 		"default: EmptyView()")
+	// a unique IP ignores the carrier and the Fixed IP backup: their rows
+	// grey out while it is on
+	for _, destination := range []string{"carrier", "fixedIpBackup"} {
+		advancedInOrder(t, "the "+destination+" row", editor,
+			"NavigationLink(value: AdvancedEditorDestination."+destination+") {",
+			".buttonStyle(.plain)",
+			".disabled(state.uniqueIp)",
+			".opacity(state.uniqueIp ? 0.5 : 1)",
+			`if state.uniqueIp { note(Text("Not used while Unique IP is on.")) }`)
+	}
 	if !strings.Contains(editor, `Text("Pro") .font(.system(size: 11, weight: .semibold)) .foregroundColor(.urReferralGoldInk)`) {
 		t.Error("the Exit type section has no Pro badge")
 	}
@@ -446,6 +460,8 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		"The same list as Settings → Excluded exit locations.", "Backup exit", "None",
 		"Used only if the fixed exit goes offline. Works with Fixed IP on.", "Reset to defaults", "Done", "Close",
 		"Search countries, regions and cities",
+		"No unique exit is available here right now.", "Too many unique exit changes. Try again later.",
+		"Not used while Unique IP is on.",
 	} {
 		entry, ok := catalog.Strings[key]
 		if !ok {

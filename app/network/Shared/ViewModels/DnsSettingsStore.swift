@@ -240,7 +240,8 @@ func scheduledDnsBlockedCountTimer(_ interval: TimeInterval, _ fire: @escaping (
  * while the dns screen shows it, this connection's blocked-lookups count in
  * an object of its own (DnsBlockedCount) (C5, C6, I3). What the screen shows
  * of them is the sdk's to describe (`DescribeDnsResolverSettings`,
- * `DescribeDnsResolverStatus`).
+ * `DescribeDnsResolverStatus`). The screen's recent lookups follow the
+ * store's device, published by an object of their own too (DnsLookupsStore).
  *
  * A count belongs to one selection on one connection (I3): the device starts
  * it over when the selection changes and at each connect. The store takes a
@@ -263,6 +264,9 @@ class DnsSettingsStore: ObservableObject {
     /// This connection's blocked-lookups count (I3), not published by the
     /// store: only the count's own view observes it.
     let blockedCount = DnsBlockedCount()
+    /// The dns screen's recent lookups, set up and reset with the store.
+    /// Only their own view observes them.
+    let lookups: DnsLookupsStore
 
     private var device: SdkDeviceRemote?
     // the sdk settings `settings` projects, read back from the device or just
@@ -300,6 +304,7 @@ class DnsSettingsStore: ObservableObject {
     ) {
         self.deviceWorkQueue = deviceWorkQueue
         self.makeBlockedCountTimer = makeBlockedCountTimer
+        self.lookups = DnsLookupsStore(deviceWorkQueue: deviceWorkQueue)
     }
 
     func setup(_ device: SdkDeviceRemote, localState: SdkLocalState?) {
@@ -346,6 +351,7 @@ class DnsSettingsStore: ObservableObject {
         update()
         updateStatus()
         updateBlockedCountTimer()
+        lookups.setup(device)
     }
 
     /// Makes no call on the device: its subs take the device's state lock
@@ -371,6 +377,7 @@ class DnsSettingsStore: ObservableObject {
         blockedCountReadQueued = false
         blockedCountTimer?.invalidate()
         blockedCountTimer = nil
+        lookups.reset()
     }
 
     /**

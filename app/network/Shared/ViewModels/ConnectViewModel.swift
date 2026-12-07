@@ -136,6 +136,18 @@ extension PostQuantumUnavailableNotice {
     }
 }
 
+private class DeviceLinkListener: NSObject, SdkRemoteChangeListenerProtocol {
+    private let callback: (_ connected: Bool) -> Void
+
+    init(callback: @escaping (_ connected: Bool) -> Void) {
+        self.callback = callback
+    }
+
+    func remoteChanged(_ remoteConnected: Bool) {
+        callback(remoteConnected)
+    }
+}
+
 private class ConnectLocationStateListener: NSObject, SdkConnectLocationChangeListenerProtocol {
     private let callback: (_ location: SdkConnectLocation?) -> Void
 
@@ -257,6 +269,17 @@ class ConnectViewModel: ObservableObject {
     /// when the free data refreshes (upgradeShowsFreeRefresh). Cleared when the
     /// sheet closes.
     @Published private(set) var upgradeOpenedByStartConnectBlock = false
+
+    /// Where the upgrade sheet was opened from, for its paywall.shown; nil
+    /// when it opens on something other than the plans. Set with the
+    /// presentation (presentUpgradeSheet).
+    @Published private(set) var upgradeSheetEntry: PaywallEntry? = .other
+
+    /// Opens the upgrade sheet from `entry` (nil: no paywall impression).
+    func presentUpgradeSheet(_ entry: PaywallEntry?) {
+        upgradeSheetEntry = entry
+        isPresentedUpgradeSheet = true
+    }
     
     private var api: SdkApi?
     var device: SdkDeviceRemote?
@@ -269,6 +292,7 @@ class ConnectViewModel: ObservableObject {
     private var tunnelListenerSub: SdkSubProtocol?
     private var contractListenerSub: SdkSubProtocol?
     private var clientLimitListenerSub: SdkSubProtocol?
+    private var deviceLinkListenerSub: SdkSubProtocol?
     private var connectLocationStateSub: SdkSubProtocol?
     private var windowStatusListenerSub: SdkSubProtocol?
     #if os(macOS)
@@ -286,7 +310,7 @@ class ConnectViewModel: ObservableObject {
     // reports applied, per value: a read made before one of them is older
     // than it and is dropped
     private var tunnelRevision = 0
-    private var clientLimitRevision = 0
+    private var windowStatusRevision = 0
     private var backgroundLocationRevision = 0
     private var contractStatusGeneration = 0
     private var contractStatusRevision = 0
@@ -380,12 +404,14 @@ class ConnectViewModel: ObservableObject {
     }
     private lazy var insufficientBalanceReaction = InsufficientBalanceContractReaction(
         disconnect: { [weak self] in self?.disconnect() },
-        notice: { action in InsufficientBalanceNotice.apply(action) }
+        notice: { action in InsufficientBalanceNotice.apply(action) },
+        quietTime: SdkNoticeQuietTime()
     )
 
-    // the device's last client limit status, as read or reported, and the
-    // sdk's decision of its notification (ClientLimitNotice)
-    private var clientLimitStatus: SdkClientLimitStatus? = nil
+    // the device's last client limit status, as read or reported over its link
+    // to the extension, and the sdk's decision of its notification
+    // (ClientLimitNotice)
+    private var clientLimitReading = DeviceLinkReading<SdkClientLimitStatus>()
     private let clientLimitNoticeTracker = SdkNewClientLimitNoticeTracker()
 
     // a connect insufficient balance blocked, retried by itself once the
@@ -408,6 +434,7 @@ class ConnectViewModel: ObservableObject {
         closeListeners()
         closeConnectViewController()
         endSignOut(unlessOn: device)
+        endWindowDiagnosis(unlessOf: device)
 
         self.api = api
         self.device = device
@@ -444,11 +471,15 @@ class ConnectViewModel: ObservableObject {
         // and a hold the tunnel started while the app was not in front shows
         // its prompt now
         self.clientLimitListenerSub = device.add(makeClientLimitStatusListener())
+        // it goes with the link to the extension
+        self.deviceLinkListenerSub = device.add(makeDeviceLinkListener())
         self.refreshClientLimitStatus()
 
         // signed in, a window that turns to the platform being unreachable
-        // offers the connection region picker
+        // offers the connection region picker, and one that turned away while
+        // the app was not in front takes the offer away now
         self.windowStatusListenerSub = device.add(makeWindowStatusListener())
+        self.refreshWindowStatus()
     }
 
     /**
@@ -468,6 +499,7 @@ class ConnectViewModel: ObservableObject {
         closeListeners()
         closeConnectViewController()
         endSignOut(unlessOn: device)
+        endWindowDiagnosis(unlessOf: device)
         self.api = api
         self.device = device
         addBackgroundConnectionStateListener()
@@ -476,6 +508,7 @@ class ConnectViewModel: ObservableObject {
     func reset() {
         closeListeners()
         closeConnectViewController()
+        endWindowDiagnosis(unlessOf: nil)
 
         self.api = nil
         self.device = nil
@@ -506,7 +539,7 @@ class ConnectViewModel: ObservableObject {
         // a signed out account's episode is over: withdraw its notice
         self.insufficientBalanceReaction.reset()
         // and its client limit hold, with its notice
-        self.clientLimitStatus = nil
+        self.clientLimitReading.forget()
         self.clientLimitHold = nil
         self.clientLimitHoldOfferedUpgrade = false
         if let action = self.clientLimitNoticeTracker?.reset() {
@@ -532,7 +565,7 @@ class ConnectViewModel: ObservableObject {
         postQuantumUnavailableListenerSub?.close()
         // the device's take its state lock: closed on the command queue, and
         // their reports until then change nothing (deviceListenerGeneration)
-        closeOnCommandQueue([tunnelListenerSub, contractListenerSub, clientLimitListenerSub, connectLocationStateSub, windowStatusListenerSub])
+        closeOnCommandQueue([tunnelListenerSub, contractListenerSub, clientLimitListenerSub, deviceLinkListenerSub, connectLocationStateSub, windowStatusListenerSub])
 
         gridListenerSub = nil
         connectionStatusListenerSub = nil
@@ -543,6 +576,7 @@ class ConnectViewModel: ObservableObject {
         tunnelListenerSub = nil
         contractListenerSub = nil
         clientLimitListenerSub = nil
+        deviceLinkListenerSub = nil
         connectLocationStateSub = nil
         windowStatusListenerSub = nil
         #if os(macOS)
@@ -552,8 +586,15 @@ class ConnectViewModel: ObservableObject {
         devicePostQuantumUnavailableSub = nil
         devicePostQuantumUnavailable = nil
         #endif
-        // the next device's window starts from no diagnosis
-        windowStallReason = ""
+    }
+
+    /// Another device's window starts from no diagnosis, and the prompt this
+    /// one's raised goes with it. The same device's, presented again, goes on
+    /// from its last.
+    private func endWindowDiagnosis(unlessOf device: SdkDeviceRemote?) {
+        if self.device == nil || self.device !== device {
+            applyWindowDiagnosis("")
+        }
     }
 
     /// Closes the device's `subs` on the command queue, after the commands
@@ -641,6 +682,7 @@ class ConnectViewModel: ObservableObject {
         }
         #if os(macOS)
         addDevicePostQuantumUnavailableListener()
+        addBackgroundNoticeListeners()
         #endif
     }
 
@@ -787,7 +829,7 @@ class ConnectViewModel: ObservableObject {
                     self.publishBalanceRecoveryState()
                 }
                 self?.upgradeOpenedByStartConnectBlock = true
-                self?.isPresentedUpgradeSheet = true
+                self?.presentUpgradeSheet(.outOfData)
                 onUpgrade?()
             }
         }
@@ -1151,9 +1193,18 @@ class ConnectViewModel: ObservableObject {
             return
         }
         connectionStatus = status
+        noteReach()
         if status == .connected {
             requestReview?()
         }
+    }
+
+    /// Connected, URnetwork was reached: the can't-reach prompt is over.
+    private func noteReach() {
+        CantReachUrnetworkPrompt.shared.noteConnection(
+            connected: connectionStatus == .connected,
+            stallReason: windowStallReason
+        )
     }
     
     private func addSelectedLocationListener() {
@@ -1241,13 +1292,39 @@ extension ConnectViewModel {
             let stallReason = windowStatus?.stallReason ?? ""
             DispatchQueue.main.async {
                 guard let self, self.deviceListenerGeneration == generation else { return }
-                CantReachUrnetworkPrompt.shared.reportStall(
-                    previousStallReason: self.windowStallReason,
-                    stallReason: stallReason
-                )
-                self.windowStallReason = stallReason
+                self.windowStatusRevision += 1
+                self.applyWindowDiagnosis(stallReason)
             }
         }
+    }
+
+    /// Reads the device's window status on the command queue, as every device
+    /// read here goes (refreshClientLimitStatus): the listener reports only
+    /// changes. A report applied after the read was made, or a setup, suspend
+    /// or reset, drops it.
+    private func refreshWindowStatus() {
+        guard let device else { return }
+        let generation = deviceListenerGeneration
+        let revision = windowStatusRevision
+        let read = WindowStallReasonReadWork(device: device)
+        connectCommandQueue.async { [weak self] in
+            let stallReason = read.run()
+            DispatchQueue.main.async {
+                guard let self, self.deviceListenerGeneration == generation, self.windowStatusRevision == revision else {
+                    return
+                }
+                self.applyWindowDiagnosis(stallReason)
+            }
+        }
+    }
+
+    private func applyWindowDiagnosis(_ stallReason: String) {
+        CantReachUrnetworkPrompt.shared.reportStall(
+            previousStallReason: windowStallReason,
+            stallReason: stallReason
+        )
+        windowStallReason = stallReason
+        noteReach()
     }
 
     func makeContractStatusListener() -> ContractStatusChangeListener {
@@ -1326,20 +1403,21 @@ extension ConnectViewModel {
 extension ConnectViewModel {
     /// Reads the device's client limit status on the command queue, as every
     /// device read here goes: the getter takes the device's state lock, which
-    /// a held command keeps through its rpc. A report applied after the read
-    /// was made, or a setup, suspend or reset, drops it.
+    /// a held command keeps through its rpc. A report or a change of the link
+    /// applied after the read was made, or a setup, suspend or reset, drops it.
     func refreshClientLimitStatus() {
         guard let device else { return }
         let generation = deviceListenerGeneration
-        let revision = clientLimitRevision
+        let revision = clientLimitReading.revision
         let read = ClientLimitStatusReadWork(device: device)
         connectCommandQueue.async { [weak self] in
             let status = read.run()
             DispatchQueue.main.async {
-                guard let self, self.deviceListenerGeneration == generation, self.clientLimitRevision == revision else {
+                guard let self, self.deviceListenerGeneration == generation,
+                      self.clientLimitReading.noteRead(status, at: revision) else {
                     return
                 }
-                self.applyClientLimitStatus(status)
+                self.evaluateClientLimit()
             }
         }
     }
@@ -1349,15 +1427,26 @@ extension ConnectViewModel {
         return ClientLimitStatusChangeListener { [weak self] status in
             DispatchQueue.main.async {
                 guard let self, self.deviceListenerGeneration == generation else { return }
-                self.clientLimitRevision += 1
-                self.applyClientLimitStatus(status)
+                self.clientLimitReading.report(status)
+                self.evaluateClientLimit()
             }
         }
     }
 
-    private func applyClientLimitStatus(_ status: SdkClientLimitStatus?) {
-        clientLimitStatus = status
-        evaluateClientLimit()
+    /// The link to the extension came or went: a hold is the extension's, and
+    /// goes with it. What the extension holds now is read as it comes back.
+    private func makeDeviceLinkListener() -> DeviceLinkListener {
+        let generation = deviceListenerGeneration
+        return DeviceLinkListener { [weak self] connected in
+            DispatchQueue.main.async {
+                guard let self, self.deviceListenerGeneration == generation else { return }
+                if self.clientLimitReading.noteLink(connected: connected) {
+                    self.refreshClientLimitStatus()
+                } else {
+                    self.evaluateClientLimit()
+                }
+            }
+        }
     }
 
     /// The prompt shows, and the sdk decides the notification, while the
@@ -1365,6 +1454,7 @@ extension ConnectViewModel {
     /// The user's traffic is held in the tunnel until they act: nothing here
     /// disconnects, and Disconnect stays offered.
     private func evaluateClientLimit() {
+        let clientLimitStatus = clientLimitReading.value
         let held = clientLimitStatus?.status == SdkClientLimitStatusExceeded
         let hold: ClientLimitHold? = held && connectRequested
             ? ClientLimitHold(prompt: clientLimitStatus?.prompt ?? "")
@@ -1410,6 +1500,16 @@ extension ConnectViewModel {
     }
 }
 
+/// The device's window diagnosis read, handed to the command queue as the
+/// client limit's is.
+private struct WindowStallReasonReadWork: @unchecked Sendable {
+    let device: SdkDeviceRemote
+
+    func run() -> String {
+        device.getWindowStatus()?.stallReason ?? ""
+    }
+}
+
 /// The device's client limit read, handed from the main actor to the command
 /// queue. Unchecked: the device is a gomobile proxy that may be called from
 /// any thread, and nothing here changes after the hand off.
@@ -1417,7 +1517,9 @@ private struct ClientLimitStatusReadWork: @unchecked Sendable {
     let device: SdkDeviceRemote
 
     func run() -> SdkClientLimitStatus? {
-        device.getClientLimitStatus()
+        // with the link to the extension down (swift strips the "Remote" of
+        // GetRemoteConnected), the device would answer with its last readout
+        device.getConnected() ? device.getClientLimitStatus() : nil
     }
 }
 
@@ -1713,6 +1815,55 @@ extension ConnectViewModel {
         }
     }
 
+    /**
+     * Suspended, the out-of-data and too-many-devices notices keep following
+     * the device, so they are posted and taken away with the window closed, as
+     * the Windows and Linux trays do (owner, 2026-12-04): the contract status,
+     * the client limit status and the link to the extension that holds both.
+     * As the hidden tunnel and location are, the listeners are added and both
+     * statuses read on the command queue, after the commands queued so far, so
+     * hiding the window makes no device call on the main actor. A read is
+     * dropped when a report applied after it was made, and all of it when a
+     * setup, suspend or reset retired them first; the listeners then close.
+     */
+    private func addBackgroundNoticeListeners() {
+        guard let device else {
+            return
+        }
+        let generation = deviceListenerGeneration
+        let contractGeneration = contractStatusGeneration
+        let contractRevision = contractStatusRevision
+        let clientLimitRevision = clientLimitReading.revision
+        let work = BackgroundNoticeListenWork(
+            device: device,
+            contractListener: makeContractStatusListener(),
+            clientLimitListener: makeClientLimitStatusListener(),
+            linkListener: makeDeviceLinkListener()
+        )
+        let connectCommandQueue = self.connectCommandQueue
+        connectCommandQueue.async { [weak self] in
+            let listened = work.run()
+            DispatchQueue.main.async {
+                guard let self, self.deviceListenerGeneration == generation else {
+                    connectCommandQueue.async {
+                        listened.close()
+                    }
+                    return
+                }
+                self.contractListenerSub = listened.contractSub
+                self.clientLimitListenerSub = listened.clientLimitSub
+                self.deviceLinkListenerSub = listened.linkSub
+                if self.contractStatusGeneration == contractGeneration,
+                   self.contractStatusRevision == contractRevision {
+                    self.applyContractStatus(listened.contractStatus)
+                }
+                if self.clientLimitReading.noteRead(listened.clientLimitStatus, at: clientLimitRevision) {
+                    self.evaluateClientLimit()
+                }
+            }
+        }
+    }
+
     /// Publishes the device's notice, only on a change.
     private func setDevicePostQuantumUnavailable(_ notice: PostQuantumUnavailableNotice?) {
         if devicePostQuantumUnavailable != notice {
@@ -1974,6 +2125,49 @@ private struct BackgroundListenWork: @unchecked Sendable {
         )
     }
 }
+
+#if os(macOS)
+/// The hidden window's notice listeners added, then the two statuses read, on
+/// the command queue (addBackgroundNoticeListeners). Unchecked, as
+/// BackgroundListenWork.
+private struct BackgroundNoticeListenWork: @unchecked Sendable {
+    let device: SdkDeviceRemote
+    let contractListener: ContractStatusChangeListener
+    let clientLimitListener: ClientLimitStatusChangeListener
+    let linkListener: DeviceLinkListener
+
+    func run() -> BackgroundNoticeListened {
+        // registration first: none of them replays the current value
+        let contractSub = device.add(contractListener)
+        let clientLimitSub = device.add(clientLimitListener)
+        let linkSub = device.add(linkListener)
+        return BackgroundNoticeListened(
+            contractSub: contractSub,
+            clientLimitSub: clientLimitSub,
+            linkSub: linkSub,
+            contractStatus: device.getContractStatus(),
+            // with the link to the extension down the device would answer
+            // with its last readout (ClientLimitStatusReadWork)
+            clientLimitStatus: device.getConnected() ? device.getClientLimitStatus() : nil
+        )
+    }
+}
+
+private struct BackgroundNoticeListened: @unchecked Sendable {
+    let contractSub: SdkSubProtocol?
+    let clientLimitSub: SdkSubProtocol?
+    let linkSub: SdkSubProtocol?
+    let contractStatus: SdkContractStatus?
+    let clientLimitStatus: SdkClientLimitStatus?
+
+    /// Closes the listeners when they were retired before they were set up.
+    func close() {
+        contractSub?.close()
+        clientLimitSub?.close()
+        linkSub?.close()
+    }
+}
+#endif
 
 /// What BackgroundListenWork added and read, handed back to the main actor.
 private struct BackgroundListened: @unchecked Sendable {

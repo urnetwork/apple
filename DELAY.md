@@ -23,7 +23,7 @@ DownQuality)`.
 |---|---|---|
 | Connect screen, top right (iOS) | Nothing. | A "Poor signal" pill with the tunnel indicator and both delays (§5.2). It is a readout: nothing opens from it. |
 | Connect screen, Mac | Nothing. | The same pill as a toolbar item, plus a "Slow internet" row in the menu bar extra. |
-| Notification (iPhone) | None. | The tunnel extension posts "Slow internet" once the level has been above 0 for 30 s of the last 60 s, replaces it with "Internet back to normal" on recovery, and removes it 3 s later (§5.5). |
+| Notification (iPhone) | None. | The tunnel extension posts "Slow internet" once the level has been above 0 for 30 s of the last 60 s, replaces it with "Internet back to normal" on recovery, and removes it 3 s later. Only the first post of a slow episode shows a banner (§5.5). |
 | Live Activity (iPhone) | None. | Off for now. With server pushes, the next step (§5.5): appears with a fade, deepens with q, shows the upload and download delay numbers when expanded, and fades out when q returns to 0. |
 | Dashboard widget (iPhone, Android) | The provider count under the location. | The pill takes the provider count's place under the location, on the notice's dwell (§5.7). |
 | Android | The normal VPN notification. | The VPN notification switches to the slow presentation (§7.2). No Live Update promotion (§7.3). |
@@ -111,7 +111,7 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
 | Deeper (0 → q, or to a higher level) | New squares fade in one at a time from the outside inward: 420 ms each, ease-out, started 110 ms apart, so several overlap mid-fade. A square starts 6% larger, scaled about the vanishing point, and settles to its size as it fades in, so it seems to recede into the tunnel. 0 → 1 builds the full tunnel in 970 ms. |
 | Shallower (to a lower level, or to 0) | Squares fade out from the inside outward: 320 ms each, started 90 ms apart, easing back toward 1.06×. 1 → 0 clears in 770 ms. |
 | Pill, island and card | Appear together with the first square. On a fade to 0 they wait until the last square starts fading ((n − 1) × 90 ms, 450 ms from the full tunnel), then fade. |
-| Apple pill, back to normal | As the squares fade out, a green check (16 pt, square) and "Internet back to normal" fade in at once. That holds 3 s, then the pill fades. A new slow level during the hold ends it and the slow content returns. The reading going away (a reset, the device remote unlinked) or the can't-reach banner is not a recovery: the pill leaves as in the row above. |
+| Apple pill, back to normal | As the squares fade out, a green check (16 pt, square) and "Internet back to normal" fade in at once. That holds 3 s, then the pill fades. A new slow level during the hold ends it and the slow content returns. The reading going away (a reset, the device remote unlinked), the device having no network, or the can't-reach banner is not a recovery: the pill leaves as in the row above. |
 | Numbers only | `.contentTransition(.numericText())`. The tunnel does not animate when only the numbers change. The Apple pill's width eases. |
 
 - **Implementation.** Keep all six squares in the view tree and animate their
@@ -147,7 +147,16 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
     short to notify about.
   - They appear only after the level has been non-zero for at least 30 s of
     the last 60 s.
-  - Once shown, they stay at least 60 s and end with the 3 s recovered state.
+  - Time the device sleeps is normal time, not slow time (iPhone 2026-12-03,
+    Android, Windows and Linux 2026-12-04). Nothing is measured while it
+    sleeps, so the level is 0 then (connect/DELAY.md D4).
+  - With no network at all (airplane mode, no signal), nothing shows: there
+    is no connection to call slow. Every surface hides at once, with no
+    "Internet back to normal", and slow time from before does not count once
+    the network is back (all apps, 2026-12-04). The sdk reports it as
+    `TransportDelay.NoNetwork`.
+  - Once shown, they stay at least 60 s and end with the 3 s recovered state,
+    unless the network goes away (above).
   - The reason: worst-of-10 already stretches one bad second to about 10 s,
     and without a dwell that would post a notification. The calibration
     research found that every comparable system pairs a fast estimate with a
@@ -370,11 +379,32 @@ log): the extension can do none of these, the table's third row.**
   - posted at the policy's start, as "Slow internet" or "Using a slower
     fallback connection", with "URnetwork is still connected";
   - replaced by "Internet back to normal" at the recovered state;
-  - removed at the end, and at once when the tunnel stops.
+  - removed at the end, and at once when the tunnel stops or the phone has no
+    network.
 
-  A change of level or numbers posts nothing, since each post alerts. The
-  notification plays no sound, and it needs notification permission, which
-  the toggle asks for (§6).
+  A change of level or numbers posts nothing. The notification plays no
+  sound, and it needs notification permission, which the toggle asks for
+  (§6).
+- **One banner per slow episode (2026-12-03).** An iPhone kept showing "Using
+  a slower fallback connection" (owner report). iOS alerts again for each post
+  of a notification it already shows, so every change of the words was a new
+  banner, "Internet back to normal" too, and the next episode could start 30 s
+  after the last one ended.
+  - Only an episode's first post shows a banner. Every later post of the
+    episode replaces it quietly: the same identifier, interruption level
+    passive. That covers a change of the words, "Internet back to normal",
+    and the notice coming back after its end.
+  - An episode is over once nothing shows and the level has been normal for
+    60 s, the rule that already ends a dismissal (§14). A connection that
+    comes and goes is one episode, however long it does. Connecting again
+    opens a new one. Time the phone sleeps counts as normal here too.
+  - It says "Slow internet" or "Using a slower fallback connection" by what
+    most of the slow time in the last 60 s was, not by the last reading.
+    Normal time does not count, and with equal times the last reading decides.
+    While the notice shows, this is checked at each reading and at the 30 s
+    refresh. While it waits out its minimum on a normal reading, it keeps what
+    it says.
+  - The dwell's times are as before.
 - **The Live Activity is off.** `TransportDelayActivityAppDriver.showsActivity`
   is false, and the app no longer declares `NSSupportsLiveActivities`. An
   activity the app started would freeze once the app is suspended. The
@@ -495,6 +525,7 @@ pill" proposal (a local HTML mock rendered to PNG). It applies to the iOS
 - **Values.** The in-app pill's rules (`SlowInternetPillContent`): each
   direction's delay, else its limited rate, else hidden. A tight row drops the
   better direction, then the numbers.
+  - The label says what the notice says (§5.5).
   - The numbers are as of the widget's last update; the footer's "Updated"
     already says how old.
   - Android's compact (2×1) size has no room for words, so it shows the tunnel
@@ -556,8 +587,8 @@ extension constructs DeviceLocal. They are not user settings.
   - **Drawing.** `SlowInternetPill` draws in the system font. When narrow, it
     drops the better direction, then the numbers. It holds "Internet back to
     normal" for 3 s.
-  - **No recovery.** A disconnect or the referral toast is not a recovery. A
-    screen stop forgets the pill, so a return starts fresh.
+  - **No recovery.** A disconnect, the referral toast or no network is not a
+    recovery. A screen stop forgets the pill, so a return starts fresh.
   - **No tap.** The details sheet is deleted.
   - **Refresh.** While the slow content shows on the visible screen,
     `ConnectViewModel` re-reads the numbers at once and then every 10 s. The
@@ -647,8 +678,8 @@ user.
   3 s.
 - **Notification.** One tray balloon per slow episode, after the dwell (§3),
   with "Notify me when my internet is slow" in Settings > General, on by
-  default. The unpackaged build has no toast activation (only an AUMID), so
-  there are no toasts.
+  default. The episode and the words are iPhone's (§5.5). The unpackaged build
+  has no toast activation (only an AUMID), so there are no toasts.
 - **Connect page.** The pill goes in the top-right pane header for the current
   breakpoint: the unused `PaneAMeta` slot in one-pane mode, the rightmost
   visible pane header otherwise.
@@ -693,7 +724,8 @@ DeviceLocal with defaults, and cannot notify.
   ("Connected · Slow internet", then "Internet back to normal" for 3 s).
 - **Notification.** A `Gio::Notification` with a fixed id, sent through
   `Gio::Application::get_default()`.
-  - Posted after the dwell and replaced on change.
+  - Posted after the dwell and replaced on change. Only an episode's first
+    post alerts; the episode and the words are iPhone's (§5.5).
   - Shows the 3 s recovered state, then is withdrawn.
   - The toggle is "Notify me when my internet is slow".
   - The episode logic follows `balance_notice::Tracker`: pure and tested.
@@ -755,8 +787,9 @@ indicator has nothing of the user's to measure.
   attributes) { states }` for each level, plus expanded, minimal, Lock Screen and
   recovered.
 - **Lifecycle policy as a pure function.** `(previous level, new level, toggle,
-  tunnel, now) → start, update, end or nothing`, with tests for the 3 s
-  recovered end and the 30 s number refresh.
+  tunnel, now) → start, resume, update, end or nothing`, with tests for the
+  3 s recovered end and the 30 s number refresh. The episode, its words and
+  its one banner are pure too (§5.5).
 - **Android.** `VpnNotificationPolicyTest` gets slow-state, recovered and
   coalescing cases. Update the connect fakes.
 
@@ -792,6 +825,12 @@ Accepted 2026-10-28:
 10. **The pill on the dashboard widget:** variant A on iPhone and Android
     (§5.7). The pill takes the provider count's place under the location, on
     the notice's dwell.
+
+Accepted 2026-12-03:
+
+11. **The iPhone notice:** one banner per slow episode. It says slow or
+    fallback by the whole window, not by the last reading (§5.5). The other apps
+    follow it (2026-12-04, §14).
 
 Still open:
 
@@ -865,6 +904,39 @@ tests below ran on a Mac.
   at each change of the script. The pill therefore runs through levels 2, 4
   and 3, then recovers at 75 s, on a phone with no slow network. It still
   needs the device remote linked.
+- **One banner per slow episode (2026-12-03, §5.5).**
+  - `TransportDelayActivityPolicy` opens an episode at `start`. It returns
+    `resume` when the activity appears again before the level has been normal
+    for `quietTime` (60 s).
+  - `TransportDelayNotice` posts at `start`, which is the banner, and updates
+    after it, which is passive.
+  - The policy remembers which slow spans were on the fallback, and
+    `saysFallback` compares the two. The answer is in its content, so the
+    dashboard widget's pill says the same.
+  - `TransportDelayEpisodeTests` steps both the way the extension does. Ten
+    minutes of readings that change between slow and the fallback every 7 s
+    gave 66 banners before, and give one.
+  - The pure files and their tests ran on a Mac. Not yet seen on a phone.
+  - Android, Windows and Linux say slow or fallback the same way since
+    2026-12-04, and Windows and Linux have the same episode. Android's
+    notification is silent, and the Mac has none.
+- **Sleep is not slow time (2026-12-03, §3).** A level that was slow as the
+  phone fell asleep counted as slow for the whole sleep. One slow reading
+  after waking then showed a banner at once.
+  - `TransportDelaySleep` measures the sleep at each step with two system
+    clocks: one keeps counting while the phone sleeps, the other stops. It
+    waits for no call from iOS, whose sleep and wake calls to the extension
+    can come after the first reading. Setting the phone's time does not change
+    it. connect measures sleep the same way (connect/DELAY.md §5.2).
+  - The policy takes that time as normal (`slept`). From the wake on, the
+    level is what it was before, until the next reading.
+  - The policy's timer runs on the wall clock, so a deadline that passes in
+    sleep steps as the phone wakes, and the 30 s count from there.
+  - Only the phone's own sleep is seen, not iOS stopping the extension alone
+    while the phone is awake.
+  - Android, Windows and Linux do the same since 2026-12-04.
+  - The pure files and their tests ran on a Mac that stayed awake. Not yet
+    seen on a phone.
 - **Spike S1 instrumentation.**
   - Extension log lines tagged `live-activity`: the iOS version, every start
     attempt and outcome, and every ActivityKit error. App-side lines are
@@ -947,7 +1019,23 @@ tests below ran on a Mac.
   their own hosts.
 - **Reads.** The value is read on a coalesced worker through the C ABI, off
   the UI thread and off SdkHost's lock. It publishes "unavailable" while the
-  remote is down.
+  remote is down. `RemoteFeed.h` (2026-12-04) forgets the value as the remote
+  goes, and a read loses to any push since.
+- **Episode, words and sleep (2026-12-04).** The tray's balloon came again each
+  time the slow state had left and came back, it and the tooltip said slow or
+  fallback by the last reading, and the dwell's clock counted the computer's
+  sleep.
+  - `Dwell` has iPhone's rules now: an episode is over once nothing shows and
+    the level has been normal for 60 s, and the words are of the whole window.
+    Through the minimum stay the words and the numbers are the slow reading's.
+  - No balloon for a level that is back to normal and only held.
+  - `SleepMeter` tells the sleep by `GetTickCount64`, which counts it, and
+    `QueryUnbiasedInterruptTime`, which does not.
+  - Windows can freeze an app in modern standby without counting it as sleep.
+    An observation 5 s or more after the one the dwell asked for therefore
+    counts the time since the last one as normal.
+  - The C++ specs and the Go tests pass on a Mac. The WinUI code was not
+    compiled, and no Windows computer was put to sleep.
 
 **Linux.**
 
@@ -959,6 +1047,14 @@ tests below ran on a Mac.
   - Withdrawn at once when unavailable or switched off, with no recovered
     state.
   - A new episode needs a fresh 30 s.
+  - **Episode, words and sleep (2026-12-04).** GNOME shows a banner again for
+    each notification sent under an id it already shows, so every change of the
+    words and every refresh of the numbers was a new banner. Only an episode's
+    first post has normal priority now; the others are low, which shows none.
+    The episode and the words are iPhone's. `SuspendClock.hpp` tells the sleep
+    by `CLOCK_BOOTTIME`, which counts it, and `CLOCK_MONOTONIC`, which does not.
+    The GLib timer stands still in a sleep, so the 5 s service poll observes the
+    dwell too.
 - **Setting.** Connections > "Notify me when my internet is slow", pref key
   `slow_internet_notify`.
 - **Tray art.** `assets/urnetwork-tray-slow-1..4.png`, 32 × 32, white on

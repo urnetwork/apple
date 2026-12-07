@@ -80,6 +80,10 @@ final class AppStoreTransactionMonitor: ObservableObject {
      * server credited. nil when that cannot be told.
      */
     private(set) var lastCreditedNetworkId: UUID?
+    /// The StoreKit id of the transaction the server credited last, nil when
+    /// the credit came from an entitlement scan that names none: an offer
+    /// code's redemption ends its purchase attempt with it.
+    private(set) var lastCreditedTransactionId: UInt64?
 
     /**
      * Transactions whose report could not reach a terminal status yet —
@@ -194,6 +198,7 @@ final class AppStoreTransactionMonitor: ObservableObject {
         )
         if scan.newlyCredited {
             lastCreditedNetworkId = networkId
+            lastCreditedTransactionId = nil
             transactionSequence += 1
         }
         return scan
@@ -237,6 +242,7 @@ final class AppStoreTransactionMonitor: ObservableObject {
                 sessionBefore: sessionBefore,
                 sessionAfter: sessionNetworkIdProvider()
             )
+            lastCreditedTransactionId = transaction.id
             transactionSequence += 1
         case .wrongNetwork:
             unreported.removeValue(forKey: transaction.id)

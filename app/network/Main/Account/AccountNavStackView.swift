@@ -200,6 +200,7 @@ struct AccountNavStackView: View {
                         || authTypesContains(networkUser.authTypes, "google")
                         || authTypesContains(networkUser.authTypes, "apple")
                         || authTypesContains(networkUser.authTypes, "microsoft")
+                        || authTypesContains(networkUser.authTypes, "x")
                         || authTypesContains(networkUser.authTypes, "solana")
                     return !hasIdentityMethod
                 }()
@@ -285,6 +286,12 @@ struct AccountNavStackView: View {
 
             VlessSettingsView()
                 .navigationTitle("VLESS")
+                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+
+        case .hotspotProxy:
+
+            HotspotProxyView()
+                .navigationTitle("Hotspot proxy")
                 .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
         case .manageDevices:

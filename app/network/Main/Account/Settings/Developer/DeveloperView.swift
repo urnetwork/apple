@@ -172,7 +172,7 @@ struct DeveloperView: View {
                 activityLogRow
             }
         } footer: {
-            Text(verbatim: "Connect and play the episode. The connect screen's pill follows it at once: level 2, then 4 at 40 s, 3 at 55 s, and back to normal at 75 s. Leave the app to see the notification instead: the extension posts it at 30 s, it reads back to normal at about 90 s, and it goes away at about 93 s. The notification needs notifications allowed and \"Notify me when my internet is slow\" on. The log shows each post and error.")
+            Text(verbatim: "Connect and play the episode. The connect screen's pill follows it at once: level 2, then 4 at 40 s, 3 at 55 s, and back to normal at 75 s. Leave the app, with the screen on, to see the notification instead: time the phone sleeps does not count. The extension posts it at 30 s, it reads back to normal at about 90 s, and it goes away at about 93 s. Wait a minute before playing it again: until then it is the same slow episode, and the notification comes back without a banner. The notification needs notifications allowed and \"Notify me when my internet is slow\" on. The log shows each post and error.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
         }

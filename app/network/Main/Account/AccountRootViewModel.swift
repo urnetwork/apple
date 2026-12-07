@@ -14,11 +14,21 @@ extension AccountRootView {
         // var api: SdkBringYourApi
         
         @Published var isPresentedUpgradeSheet: Bool = false
+        /// Where the upgrade sheet was opened from, for its paywall.shown; nil
+        /// when it opens on something other than the plans (a paid invoice's
+        /// success, an invoice in progress).
+        @Published var upgradeSheetEntry: PaywallEntry? = .other
         @Published var isPresentedCreateAccount: Bool = false
         @Published var isPresentedRedeemBalanceCodeSheet: Bool = false
         @Published var balanceCodeRedeemed: Bool = false
         @Published var redeemedBalanceCode = RedeemedBalanceCode(addedByteCount: 0)
         
+        /// Opens the upgrade sheet from `entry` (nil: no paywall impression).
+        func presentUpgradeSheet(_ entry: PaywallEntry?) {
+            upgradeSheetEntry = entry
+            isPresentedUpgradeSheet = true
+        }
+
 //        init(api: SdkBringYourApi) {
 //            self.api = api
 //        }

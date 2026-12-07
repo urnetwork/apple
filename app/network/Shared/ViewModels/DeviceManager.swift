@@ -353,7 +353,9 @@ struct DeviceLogoutEffects {
 
     static var live: DeviceLogoutEffects {
         DeviceLogoutEffects(
-            clearTunnelCredential: { SharedTunnelJwtStore.clear() },
+            // on the keychain queue, ahead of every keychain call the next
+            // sign-in makes (TunnelKeychain)
+            clearTunnelCredential: { TunnelKeychain.enqueue { SharedTunnelJwtStore.clear() } },
             removeProfiles: { manager, completion in
                 if let manager {
                     manager.stopVpnTunnelOnLogout(completion: completion)
@@ -428,6 +430,9 @@ class DeviceManager: ObservableObject {
             retireStoredAuthenticationStartup()
             networkClientAuthenticationOwner = nil
             retireNetworkLoginRequests()
+            // a read of the replaced space's stored jwt still in flight shows
+            // nothing (updateParsedJwt)
+            storedJwtRevision += 1
 //            setApi(networkSpace?.getApi())
             // updateParsedJwt()
             // each space owns its own api: report this app's device type and
@@ -445,17 +450,32 @@ class DeviceManager: ObservableObject {
         }
     }
     
-    @Published private(set) var device: SdkDeviceRemote? = nil {
-        didSet {
-            setupDeviceListeners()
-            updateParsedJwt()
-            
-            if let device = self.device {
-                self.providePaused = device.getProvidePaused()
-                self.provideEnabled = device.getProvideEnabled()
-            }
-        }
-    }
+    // set only by setDevice, which follows it on the main actor
+    // (followDevice), and by publishDevice, with what bringUpDevice read and
+    // added off the main actor
+    @Published private(set) var device: SdkDeviceRemote? = nil
+
+    /// The sdk work of the startup and of each device's bring-up, run in the
+    /// order it was queued, never on the main actor (DeviceBringUp). A
+    /// DeviceRemote call takes the device's state lock, which the device's
+    /// sync and every command hold through their rpc to the tunnel extension,
+    /// and once the rpc is up a read, a write or a listener is an rpc of its
+    /// own.
+    let deviceWorkQueue: DispatchQueue
+    // the followed device's own queues (DeviceQueues)
+    private var deviceQueues = DeviceQueues()
+    // the bring-up in flight, and the followed device's: a sign-out retires
+    // both, and nothing of theirs lands in the local state it wipes
+    // (DeviceBringUpRetirement)
+    private var bringUpInFlight: DeviceBringUpRetirement?
+    private var deviceRetirement: DeviceBringUpRetirement?
+    // the reports of the followed device's listeners (DeviceFollow)
+    private var deviceFollow: DeviceFollow?
+    // the followed device's listener subs, closed on its teardown queue
+    private var deviceListenerSubs: [SdkSubProtocol?] = []
+    // the published device's instance id, which its jwt refreshes carry to
+    // the tunnel's shared credential (bringUpDevice)
+    private var deviceAuthInstanceId: String?
     
     @Published private(set) var vpnManager: VPNManager? = nil {
         didSet {
@@ -583,13 +603,11 @@ class DeviceManager: ObservableObject {
     }
 
     private func setRouteLocalInternal(_ value: Bool) {
-        do {
-            try asyncLocalState?.getLocalState()?.setRouteLocal(value)
-        } catch {
-            print("error setting route local: \(error)")
-        }
-
-        device?.setRouteLocal(value)
+        writeSetting(
+            "route local",
+            localState: { try $0.setRouteLocal(value) },
+            device: { $0.setRouteLocal(value) }
+        )
     }
 
     @Published var blockerEnabled: Bool = false {
@@ -603,13 +621,39 @@ class DeviceManager: ObservableObject {
     // it at creation; the app-side local state mirror (shared storage) keeps
     // the toggle seeded when the extension device is not reachable
     private func setBlockerEnabledInternal(_ value: Bool) {
-        do {
-            try asyncLocalState?.getLocalState()?.setBlockerEnabled(value)
-        } catch {
-            print("error setting blocker enabled: \(error)")
-        }
+        writeSetting(
+            "blocker enabled",
+            localState: { try $0.setBlockerEnabled(value) },
+            device: { $0.setBlockerEnabled(value) }
+        )
+    }
 
-        device?.setBlockerEnabled(value)
+    /// A setting's write: to the app's local state mirror in this turn, then
+    /// to the device on its write queue, in the order the writes were made. A
+    /// DeviceRemote write is an rpc under the device's state lock once the
+    /// rpc is up, and a toggle froze the main actor for as long. The mirror's
+    /// write is a small file and stays here: queued behind a slow device
+    /// write, it could land after a sign-out wiped the mirror and the next
+    /// account signed in, and become that account's setting (the sdk drops a
+    /// late write only while no one is signed in).
+    private func writeSetting(
+        _ setting: String,
+        localState writeLocalState: ((SdkLocalState) throws -> Void)? = nil,
+        device writeDevice: (@Sendable (SdkDeviceRemote) -> Void)? = nil
+    ) {
+        if let writeLocalState, let localState = asyncLocalState?.getLocalState() {
+            do {
+                try writeLocalState(localState)
+            } catch {
+                print("error setting \(setting): \(error)")
+            }
+        }
+        if let writeDevice, let device {
+            let work = DeviceWorkValue(value: device)
+            deviceQueues.writes.async {
+                writeDevice(work.value)
+            }
+        }
     }
     
     @Published var allowProvidingCell: Bool = false {
@@ -810,33 +854,40 @@ class DeviceManager: ObservableObject {
             postQuantumEncryption: postQuantumEncryption,
         )
         let plan = PerformanceProfilePropagationPlan(hasLiveDevice: device != nil)
-        
-        // Save to storage
+        let performanceProfile = DeviceWorkValue(value: profile)
+
+        // Save to storage, and update the live device when available
+        // (writeSetting). Persistence is intentionally independent: a user
+        // choice made while the app is recreating its DeviceRemote must not
+        // be discarded just because that short-lived presentation gap has no
+        // device yet.
+        var writeLocalState: ((SdkLocalState) throws -> Void)? = nil
         if plan.persist {
-            do {
-                try asyncLocalState?.getLocalState()?.setPerformanceProfile(profile)
-            } catch {
-                print("error updating performance profile: \(error)")
+            writeLocalState = { localState in
+                try localState.setPerformanceProfile(performanceProfile.value)
             }
         }
-        
-        // Update the live device when available. Persistence is intentionally
-        // independent: a user choice made while the app is recreating its
-        // DeviceRemote must not be discarded just because that short-lived
-        // presentation gap has no device yet.
+        var writeDevice: (@Sendable (SdkDeviceRemote) -> Void)? = nil
         if plan.applyLive {
-            device?.setPerformanceProfile(profile)
+            writeDevice = { device in
+                device.setPerformanceProfile(performanceProfile.value)
+            }
         }
+        writeSetting("performance profile", localState: writeLocalState, device: writeDevice)
     }
     
     /// Loads performance profile from device into UI (called only during init)
     private func loadPerformanceProfileFromDevice(_ device: SdkDeviceRemote) {
+        applyPerformanceProfile(device.getPerformanceProfile())
+    }
+
+    /// Shows a performance profile the device answered, without writing it
+    /// back (publishDevice reads it off the main actor).
+    private func applyPerformanceProfile(_ performanceProfile: SdkPerformanceProfile?) {
         // Set flag to prevent didSet from triggering propagation
         let wasLoadingFromDevice = isLoadingFromDevice
         isLoadingFromDevice = true
         defer { isLoadingFromDevice = wasLoadingFromDevice }
-        
-        let performanceProfile = device.getPerformanceProfile()
 
         // no profile is the sdk's default profile: auto, direct off and
         // post-quantum on (SdkDefaultPerformanceProfile)
@@ -922,45 +973,32 @@ class DeviceManager: ObservableObject {
         publishPlan(fallback: shownPlan == .loading ? .unreachable : shownPlan)
     }
     
-    private var deviceProvideSub: SdkSubProtocol?
-    private var deviceProvidePausedSub: SdkSubProtocol?
     private var closeDeviceJwtRefreshListener: (() -> Void)?
     private var closeDeviceAuthLogoutListener: (() -> Void)?
     private var closeDeviceAccountSignInRequiredListener: (() -> Void)?
-    private var deviceCanShowRatingDialogSub: SdkSubProtocol?
-    private var deviceCanPromptIntroFunnelSub: SdkSubProtocol?
-    private var deviceAllowForegroundSub: SdkSubProtocol?
-    private var deviceCanReferSub: SdkSubProtocol?
-    private var deviceProvideModeSub: SdkSubProtocol?
-    private var deviceProvideNetworkModeSub: SdkSubProtocol?
-    private var deviceVpnInterfaceWhileOfflineSub: SdkSubProtocol?
-    private var deviceDefaultLocationSub: SdkSubProtocol?
-    private var deviceBlockerEnabledSub: SdkSubProtocol?
     private var extenderProvideSource: ExtenderProvideSource?
     private var extenderProvideCallbackOwner: ExtenderProvideCallbackOwner?
     private var closeExtenderProvideStatusListener: (() -> Void)?
+    // where the extender source's writes run: the device's write queue for a
+    // device brought up off the main actor, nil (at once) for a source set up
+    // on it (setupExtenderProvide)
+    private var extenderProvideWriteQueue: DispatchQueue?
 
     private func updateAllowProvidingCell(_ allow: Bool) {
         #if os(iOS)
         let mode = allow ? SdkProvideNetworkModeAll : SdkProvideNetworkModeWiFi
-        
-        do {
-            try asyncLocalState?.getLocalState()?.setProvideNetworkMode(mode)
-        } catch {
-            print("error setting route local: \(error)")
-        }
-        
-        device?.setProvideNetworkMode(mode)
+        writeSetting(
+            "provide network mode",
+            localState: { try $0.setProvideNetworkMode(mode) },
+            device: { $0.setProvideNetworkMode(mode) }
+        )
         #endif
     }
     
-    /// A sign-out's teardown (`device` nil) or a sign-in's new device. The
-    /// device going away closes off the main actor (closeOffMainActor), as
-    /// the quit's does: the sdk's DeviceRemote.Close takes the device's state
-    /// lock, which a connect or disconnect command still in the sdk keeps
-    /// through its rpc to the extension, up to the 60 s rpc timeout, and it
-    /// closes every controller still open on the device, each with an rpc of
-    /// its own.
+    /// A sign-out's teardown (`device` nil), or a device followed on the main
+    /// actor (tests; the startup's and the sign-in's devices are brought up
+    /// off it, bringUpDevice). The device going away closes off the main
+    /// actor (retireFollowedDevice).
     func setDevice(device: SdkDeviceRemote?) {
         guard device == nil || !isLoggingOut else {
             Self.closeOffMainActor(device)
@@ -969,13 +1007,10 @@ class DeviceManager: ObservableObject {
 
         if self.device != device {
 
-            cleanupDeviceListeners()
-            self.vpnManager?.close()
-            self.vpnManager = nil
-
-            Self.closeOffMainActor(self.device)
+            retireFollowedDevice()
             self.device = device
-            
+            followDevice()
+
             if let device = device {
                 print("set device hit: device exists: resetting vpn manager")
 
@@ -1018,38 +1053,292 @@ class DeviceManager: ObservableObject {
         retireDeviceAuthCallbacks()
         setDevice(device: nil)
     }
-    
+
+    /// Stops following the device: its listeners retire and close, its vpn
+    /// manager closes, and the device closes, one after another on the
+    /// device's teardown queue, never on the main actor: the sdk's
+    /// DeviceRemote.Close takes the device's state lock, which a connect or
+    /// disconnect command still in the sdk keeps through its rpc to the
+    /// extension, up to the 60 s rpc timeout, and it closes every controller
+    /// still open on the device, each with an rpc of its own. The next device
+    /// has queues of its own, so a call still waiting here never holds up its
+    /// bring-up, writes or teardown.
+    private func retireFollowedDevice() {
+        let teardownQueue = deviceQueues.teardown
+        cleanupDeviceListeners()
+        self.vpnManager?.close(closingOn: teardownQueue)
+        self.vpnManager = nil
+        Self.closeOffMainActor(self.device, queue: teardownQueue)
+        deviceRetirement?.retire()
+        deviceRetirement = nil
+        deviceQueues = DeviceQueues()
+    }
+
+    /// The device's listeners and the state they report, added and read on
+    /// the main actor: setDevice's. With no device it only reads the jwt the
+    /// manager shows again.
+    private func followDevice() {
+        setupDeviceListeners()
+        updateParsedJwt()
+    }
+
+    /// Why a device's bring-up ended (bringUpDevice).
+    enum DeviceBringUpEnd {
+        // the manager's device now
+        case published
+        // the device could not be built or seeded; the manager is marked
+        // initialized without one, as initDevice does
+        case failed
+        // retired before it was published (a logout, an accepted login,
+        // another space): it closed, and nothing changed here
+        case retired
+    }
+
+    /**
+     * Builds the device for `clientJwt` on the device work queue, adds the
+     * listeners the manager and its vpn manager follow it with and reads the
+     * state they start from (DeviceBringUp), then publishes it on the main
+     * actor while `admitted` still holds (publishDevice). The startup's and
+     * the sign-in's devices come up this way; initDevice builds one on the
+     * main actor (tests). `completion` runs on the main actor.
+     */
+    func bringUpDevice(
+        clientJwt: String,
+        activeTunnelInstanceId: SdkId? = nil,
+        admitted: @escaping @MainActor () -> Bool,
+        completion: @escaping @MainActor (DeviceBringUpEnd) -> Void
+    ) {
+        guard let (bringUp, follow) = prepareBringUp(
+            clientJwt: clientJwt,
+            activeTunnelInstanceId: activeTunnelInstanceId
+        ) else {
+            completion(.failed)
+            return
+        }
+        // a later bring-up replaces one still in flight
+        bringUpInFlight?.retire()
+        bringUpInFlight = follow.retirement
+        readOnDeviceWorkQueue(deviceWorkQueue, bringUp.run) { [weak self] outcome in
+            if let self, self.bringUpInFlight === follow.retirement {
+                self.bringUpInFlight = nil
+            }
+            guard let self, admitted(), !self.isLoggingOut, !follow.retirement.isRetired else {
+                follow.retire()
+                outcome.close()
+                completion(.retired)
+                return
+            }
+            completion(self.finishBringUp(outcome, follow: follow) ? .published : .failed)
+        }
+    }
+
+    /// The bring-up of a device for `clientJwt`, with the main actor's side
+    /// of it, or nil when none can start, as initDevice refuses one: while
+    /// logging out, and without a space or its local state, which marks the
+    /// manager initialized without a device.
+    private func prepareBringUp(
+        clientJwt: String,
+        activeTunnelInstanceId: SdkId? = nil
+    ) -> (DeviceBringUp, DeviceBringUpFollow)? {
+        guard !isLoggingOut else {
+            return nil
+        }
+        guard let networkSpace else {
+            markInitializedWithoutDevice()
+            return nil
+        }
+        guard let localState = asyncLocalState?.getLocalState() else {
+            print("local state is nil")
+            markInitializedWithoutDevice()
+            return nil
+        }
+        let follow = DeviceBringUpFollow(
+            follow: DeviceFollow(),
+            vpnFollow: startupMode.allowsVPNProfileSystemAccess ? VPNDeviceFollow() : nil,
+            authOwner: DeviceAuthCallbackOwner(),
+            extenderOwner: ExtenderProvideCallbackOwner(),
+            queues: DeviceQueues(),
+            retirement: DeviceBringUpRetirement()
+        )
+        let bringUp = DeviceBringUp(
+            networkSpace: networkSpace,
+            localState: localState,
+            clientJwt: clientJwt,
+            activeTunnelInstanceId: activeTunnelInstanceId,
+            allowsVPNProfileSystemAccess: startupMode.allowsVPNProfileSystemAccess,
+            queues: follow.queues,
+            retirement: follow.retirement,
+            listeners: makeDeviceListeners(follow: follow.follow, localState: localState),
+            providerNetworkKeyListener: makeProviderNetworkKeyListener(follow: follow.follow),
+            authListeners: makeDeviceAuthListeners(follow: follow.follow, owner: follow.authOwner),
+            extenderProvideReported: makeExtenderProvideReport(follow: follow.follow, owner: follow.extenderOwner),
+            vpnListeners: follow.vpnFollow?.makeListeners()
+        )
+        return (bringUp, follow)
+    }
+
+    /// Publishes a bring-up's device, or marks the manager initialized
+    /// without one when it failed, as initDevice does. Returns whether it
+    /// published.
+    private func finishBringUp(_ outcome: DeviceBringUpOutcome, follow: DeviceBringUpFollow) -> Bool {
+        switch outcome {
+        case .failed(let reason):
+            print(reason)
+            follow.retire()
+            markInitializedWithoutDevice()
+            return false
+        case .built(let built):
+            publishDevice(built, follow: follow)
+            return true
+        }
+    }
+
+    /// bringUpDevice, awaited (the sign-in's).
+    func bringUpDevice(
+        clientJwt: String,
+        admitted: @escaping @MainActor () -> Bool
+    ) async -> DeviceBringUpEnd {
+        await withCheckedContinuation { continuation in
+            bringUpDevice(clientJwt: clientJwt, admitted: admitted) { end in
+                continuation.resume(returning: end)
+            }
+        }
+    }
+
+    /// Publishes a device bringUpDevice built and followed off the main
+    /// actor, as initDevice and setDevice published one, with no call on the
+    /// device: its listeners were added and the state they report read off
+    /// the main actor. The reports `follow` held meanwhile, newer than those
+    /// reads, apply last, once everything else is published.
+    private func publishDevice(_ built: DeviceBringUpResult, follow: DeviceBringUpFollow) {
+        let device = built.device
+        retireFollowedDevice()
+        deviceQueues = follow.queues
+        deviceRetirement = follow.retirement
+        // the saved settings the device was seeded with, before the device
+        // itself: whatever follows $device reads them
+        withDeviceStateLoad {
+            self.blockerEnabled = built.blockerEnabled
+            // the kill switch toggle showed off after every launch, the saved
+            // setting aside
+            self.routeLocal = built.routeLocal
+        }
+        self.device = device
+
+        // the listeners setupDeviceListeners adds, added by the bring-up
+        deviceFollow = follow.follow
+        deviceListenerSubs = built.listenerSubs
+        providerNetworkKeySub = built.providerNetworkKeySub
+        deviceAuthCallbackOwner = follow.authOwner
+        deviceAuthInstanceId = built.instanceId
+        closeDeviceJwtRefreshListener = built.closeAuthRefreshListener
+        closeDeviceAuthLogoutListener = built.closeAuthLogoutListener
+        closeDeviceAccountSignInRequiredListener = built.closeAccountSignInRequiredListener
+        // the provider extender status and setting (N2, N7): its writes go
+        // to the device on its write queue
+        extenderProvideCallbackOwner = follow.extenderOwner
+        extenderProvideSource = device
+        extenderProvideWriteQueue = follow.queues.writes
+        closeExtenderProvideStatusListener = built.closeExtenderProvideStatusListener
+        applyExtenderProvideStatus(
+            built.extenderProvide.status,
+            provideExtender: built.extenderProvide.provideExtender,
+            measurementsEnabled: built.extenderProvide.measurementsEnabled,
+            extenderPortMapping: built.extenderProvide.extenderPortMapping
+        )
+
+        applyParsedJwt(built.parsedJwt, storedByJwt: built.storedByJwt)
+        self.providePaused = built.providePaused
+        self.provideEnabled = built.provideEnabled
+        self.currentProvideMode = built.provideMode
+        withDeviceStateLoad {
+            if let provideControlMode = ProvideControlMode(rawValue: built.provideControlMode) {
+                self.provideControlMode = provideControlMode
+            }
+            if let provideNetworkMode = ProvideNetworkMode(rawValue: built.provideNetworkMode) {
+                self.allowProvidingCell = provideNetworkMode == .All
+            }
+        }
+        applyPerformanceProfile(built.performanceProfile)
+
+        self.deviceInitialized = true
+        if startupMode.allowsVPNProfileSystemAccess {
+            // Populate the shared restart credential on every authenticated
+            // cold launch, not only when this build observes the next JWT
+            // rotation: for an upgraded installation the bootstrap has already
+            // restored the running profile's exact instance into LocalState, so
+            // this also closes the one-restart migration gap for a token
+            // refreshed by an older build. It is the published device's own
+            // client, never the shared API slot an admin login can own.
+            if !built.tunnelClientJwt.isEmpty, let instanceId = built.instanceId, !instanceId.isEmpty {
+                VPNManager.seedCurrentTunnelJwtIfMissing(built.tunnelClientJwt, instanceId: instanceId)
+            }
+            if let vpnFollow = follow.vpnFollow, let vpnStarted = built.vpnStarted {
+                vpnManagerInitializationInvocationCount += 1
+                self.vpnManager = VPNManager(device: device, follow: vpnFollow, started: vpnStarted)
+            }
+        }
+        #if os(macOS)
+        self.vpnManager?.appProviderHost = appProviderHost
+        appProviderHost?.setClient(device: device, networkSpace: networkSpace)
+        #endif
+
+        // this device's editable network name (what peers see), for the
+        // discoverable line on the connect screen
+        Task { [weak self] in await self?.fetchDeviceName(device) }
+
+        // the reports held since the reads, over them
+        follow.follow.publish()
+    }
+
     @Published private(set) var deviceInitialized: Bool = false
     
     private func handleProvideExtenderUpdate(_ provideExtender: Bool) {
         // the switch exists only while the device reports the role supported,
         // and a setting the device cannot take is never written (N1)
-        guard extenderProvideStatus.supported, let source = extenderProvideSource else {
+        guard extenderProvideStatus.supported, extenderProvideSource != nil else {
             return
         }
         extenderProvideGuess = ExtenderProvideDisplay.guess(
             on: provideExtender,
             providing: provideEnabled
         )
-        source.writeProvideExtender(provideExtender)
+        writeExtenderProvide { $0.writeProvideExtender(provideExtender) }
     }
 
     private func handleMeasurementsEnabledUpdate(_ measurementsEnabled: Bool) {
         // the switch shows beside the Extender row, so only while the device
         // reports the role supported; a setting it cannot take is never written
-        guard extenderProvideStatus.supported, let source = extenderProvideSource else {
+        guard extenderProvideStatus.supported else {
             return
         }
-        source.writeMeasurementsEnabled(measurementsEnabled)
+        writeExtenderProvide { $0.writeMeasurementsEnabled(measurementsEnabled) }
     }
 
     private func handleExtenderPortMappingUpdate(_ portMapping: Bool) {
         // the switch shows beside the Extender row, so only while the device
         // reports the role supported; a setting it cannot take is never written
-        guard extenderProvideStatus.supported, let source = extenderProvideSource else {
+        guard extenderProvideStatus.supported else {
             return
         }
-        source.writeProvideExtenderPortMapping(portMapping)
+        writeExtenderProvide { $0.writeProvideExtenderPortMapping(portMapping) }
+    }
+
+    /// A write to the extender source: on the device's write queue for a
+    /// device brought up off the main actor (a DeviceRemote write is an rpc
+    /// under its state lock), at once for a source set up on the main actor.
+    private func writeExtenderProvide(_ write: @escaping @Sendable (ExtenderProvideSource) -> Void) {
+        guard let source = extenderProvideSource else {
+            return
+        }
+        guard let queue = extenderProvideWriteQueue else {
+            write(source)
+            return
+        }
+        let work = DeviceWorkValue(value: source)
+        queue.async {
+            write(work.value)
+        }
     }
 
     /// One status from the source (N7), with the setting read beside it only
@@ -1100,20 +1389,15 @@ class DeviceManager: ObservableObject {
     }
 
     private func handleProvideControlModeUpdate(_ mode: ProvideControlMode) {
-        device?.setProvideControlMode(mode.rawValue)
-        
-        if let localState = asyncLocalState?.getLocalState() {
-            
-            do {
-                try localState.setProvideControlMode(mode.rawValue)
-            } catch(let error) {
-                print("[\(domain)] Error setting provide control mode: \(error)")
-            }
-            
-        } else {
+        if asyncLocalState?.getLocalState() == nil {
             print("[\(domain)] No local state found when updating provide control mode")
         }
-        
+        let rawValue = mode.rawValue
+        writeSetting(
+            "provide control mode",
+            localState: { try $0.setProvideControlMode(rawValue) },
+            device: { $0.setProvideControlMode(rawValue) }
+        )
     }
     
     
@@ -1157,9 +1441,11 @@ class DeviceManager: ObservableObject {
         extenderProvideCallbackDispatch: @escaping DeviceAuthCallbackDispatch = { work in
             DispatchQueue.main.async { work() }
         },
-        logoutEffects: DeviceLogoutEffects = .live
+        logoutEffects: DeviceLogoutEffects = .live,
+        deviceWorkQueue: DispatchQueue = DispatchQueue(label: "network.ur.device-manager", qos: .userInitiated)
     ) {
         self.startupMode = startupMode
+        self.deviceWorkQueue = deviceWorkQueue
         self.authCallbackDispatch = authCallbackDispatch
         self.authCallbackEffects = authCallbackEffects
         self.extenderProvideCallbackDispatch = extenderProvideCallbackDispatch
@@ -1199,8 +1485,24 @@ class DeviceManager: ObservableObject {
     }
     
     @Published private(set) var parsedJwt: SdkByJwt?
-    
+
+    // advanced as each read of the stored jwt starts, as each jwt is shown
+    // and as the space changes: a read shows what it read only when nothing
+    // newer was read or shown since it started, in this space
+    // (updateParsedJwt)
+    private var storedJwtRevision = 0
+
+    /// Shows the stored jwt again: read from the local state's files on the
+    /// device work queue (StoredJwtRead), shown on the main actor
+    /// (applyParsedJwt). The local state reads it under its auth lock, which
+    /// a write holds through its sync to disk (a jwt refresh, a sign-in, a
+    /// sign-out's wipe): on the main actor the read waited for that sync. A
+    /// read that a newer read, a published device's own read (publishDevice)
+    /// or another space overtook shows nothing, so a sign-out's read of the
+    /// wiped state never loses to one started before it. Without a local
+    /// state there is nothing to read: no jwt, at once.
     private func updateParsedJwt() {
+        storedJwtRevision += 1
         guard let localState = networkSpace?.getAsyncLocalState()?.getLocalState() else {
             parsedJwt = nil
             proTracker?.reset()
@@ -1208,60 +1510,81 @@ class DeviceManager: ObservableObject {
             publishPlan(fallback: .loading)
             return
         }
+        let revision = storedJwtRevision
+        let read = DeviceWorkValue(value: localState)
+        readOnDeviceWorkQueue(deviceWorkQueue, { StoredJwtRead.read(read.value) }) { [weak self] stored in
+            guard let self, self.storedJwtRevision == revision else { return }
+            self.applyParsedJwt(stored.parsedJwt, storedByJwt: stored.storedByJwt)
+        }
+    }
 
-        do {
-            parsedJwt = try localState.parseByJwt()
-            // the claim counts only until a balance loads: the stored jwt a
-            // refresh leaves as it was never moves Pro back (isPro)
-            proTracker?.setJwt(localState.getByJwt())
-            // a claim of free is not known yet: it stays free after a
-            // purchase until the stored jwt renews
-            publishPlan(fallback: parsedJwt?.pro == true ? .pro : .loading)
-        } catch {
-            parsedJwt = nil
+    /// Shows the stored jwt, `parsedJwt` nil when it does not parse, read off
+    /// the main actor by the bring-up (DeviceBringUp.run) or a read of its
+    /// own (updateParsedJwt). The reads still in flight show nothing after
+    /// it.
+    private func applyParsedJwt(_ parsedJwt: SdkByJwt?, storedByJwt: String) {
+        storedJwtRevision += 1
+        self.parsedJwt = parsedJwt
+        guard let parsedJwt else {
             proTracker?.reset()
             publishPlan(fallback: .loading)
+            return
         }
+        // the claim counts only until a balance loads: the stored jwt a
+        // refresh leaves as it was never moves Pro back (isPro)
+        proTracker?.setJwt(storedByJwt)
+        // a claim of free is not known yet: it stays free after a
+        // purchase until the stored jwt renews
+        publishPlan(fallback: parsedJwt.pro ? .pro : .loading)
     }
     
     func setCanShowRatingDialog(_ value: Bool) {
-        do {
-            try asyncLocalState?.getLocalState()?.setCanShowRatingDialog(value)
-        } catch {
-            print("error setting can show rating dialog: \(error)")
-        }
+        writeSetting(
+            "can show rating dialog",
+            localState: { try $0.setCanShowRatingDialog(value) },
+            device: { $0.setCanShowRatingDialog(value) }
+        )
+    }
 
-        device?.setCanShowRatingDialog(value)
-    }
-    
     func setCanRefer(_ value: Bool) {
-        do {
-            try asyncLocalState?.getLocalState()?.setCanRefer(value)
-        } catch {
-            print("error setting can refer: \(error)")
-        }
-        
-        device?.setCanRefer(value)
+        writeSetting(
+            "can refer",
+            localState: { try $0.setCanRefer(value) },
+            device: { $0.setCanRefer(value) }
+        )
     }
-    
+
     func setProvideControlMode(_ value: ProvideControlMode) {
-        do {
-            try asyncLocalState?.getLocalState()?.setProvideControlMode(value.rawValue)
-        } catch {
-            print("error setting provide while disconnected: \(error)")
-        }
-        
-        device?.setProvideControlMode(value.rawValue)
+        let rawValue = value.rawValue
+        writeSetting(
+            "provide while disconnected",
+            localState: { try $0.setProvideControlMode(rawValue) },
+            device: { $0.setProvideControlMode(rawValue) }
+        )
     }
-    
+
     func setVpnInterfaceWhileOffline(_ value: Bool) {
-        do {
-            try asyncLocalState?.getLocalState()?.setVpnInterfaceWhileOffline(value)
-        } catch {
-            print("error setting vpn interface while offline: \(error)")
+        writeSetting(
+            "vpn interface while offline",
+            localState: { try $0.setVpnInterfaceWhileOffline(value) },
+            device: { $0.setVpnInterfaceWhileOffline(value) }
+        )
+    }
+
+    /// Asks the device for a fresh jwt now, off the main actor (the app's
+    /// return to the foreground, NetworkApp.refreshJwtOnForeground).
+    func refreshJwt() {
+        guard let device else {
+            return
         }
-        
-        device?.setVpnInterfaceWhileOffline(value)
+        let work = DeviceWorkValue(value: device)
+        deviceQueues.writes.async {
+            do {
+                try work.value.refreshToken(0)
+            } catch {
+                print("Error refreshing JWT on foreground: \(error)")
+            }
+        }
     }
     
     /// "Send feedback with logs": the extension uploads while the device rpc
@@ -1375,6 +1698,671 @@ private struct DeviceCloseWork: @unchecked Sendable {
     }
 }
 
+// MARK: Off the main actor
+
+/// A value handed to a device queue. Unchecked: sdk objects are gomobile
+/// proxies callable from any thread, and nothing changes the value after the
+/// hand off.
+private struct DeviceWorkValue<Value>: @unchecked Sendable {
+    let value: Value
+}
+
+/// The followed device's own queues. One of its calls can wait in an rpc to
+/// the tunnel extension for up to the sdk's 60 s: with queues of its own it
+/// never holds up the next device's.
+private struct DeviceQueues: Sendable {
+    // its settings writes, jwt refresh and extender reads, in the order made
+    let writes = DispatchQueue(label: "network.ur.device-writes", qos: .userInitiated)
+    // its listeners, then the device, closing one after another
+    let teardown = DispatchQueue(label: "network.ur.device-teardown", qos: .userInitiated)
+}
+
+/// `close`, made to run on `queue` whatever thread calls it: a listener's
+/// close takes the DeviceRemote's state lock (DeviceBringUp).
+private func closingOn(_ queue: DispatchQueue, _ close: @escaping () -> Void) -> () -> Void {
+    let work = DeviceWorkValue(value: close)
+    return {
+        queue.async {
+            work.value()
+        }
+    }
+}
+
+/**
+ * Whether a device's bring-up may still write the local state it was seeded
+ * from: a sign-out wipes that state, and the next sign-in owns it. An
+ * instance id that landed after a wipe would leave the stored sign-in neither
+ * empty nor usable, and the next launch would offer a retry instead of the
+ * sign-in screen; provide keys that did would be the next account's. Set on
+ * the main actor and checked on the device queues: unlessRetired holds the
+ * lock through its short write, so once `retire` returns nothing more lands.
+ * The setters the sdk fences itself, while no one is signed in, are left to
+ * it.
+ */
+private final class DeviceBringUpRetirement: @unchecked Sendable {
+    private let stateLock = NSLock()
+    private var retired = false
+
+    func retire() {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        retired = true
+    }
+
+    var isRetired: Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return retired
+    }
+
+    /// Runs `write` unless retired; returns whether it ran.
+    @discardableResult
+    func unlessRetired(_ write: () throws -> Void) rethrows -> Bool {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        guard !retired else {
+            return false
+        }
+        try write()
+        return true
+    }
+}
+
+/// The network space manager and the space the app binds to, made on the
+/// device work queue (DeviceManager.initializeNetworkSpace). Unchecked: the
+/// sdk objects are gomobile proxies callable from any thread, and no one else
+/// holds them until the main actor binds them.
+private struct NetworkSpacePreparation: @unchecked Sendable {
+    let storagePath: String
+
+    struct Prepared: @unchecked Sendable {
+        let networkSpaceManager: SdkNetworkSpaceManager?
+        let networkSpace: SdkNetworkSpace?
+
+        /// Closes a manager the main actor did not bind, on `queue`.
+        func close(on queue: DispatchQueue) {
+            queue.async {
+                self.networkSpaceManager?.close()
+            }
+        }
+    }
+
+    func run() -> Prepared {
+        // The app process keeps its own extender directory for api dials but
+        // opens the shared `.extenders` store read-only, so only the tunnel
+        // extension ever writes it (EXTENDER.md K5). Set before the manager is
+        // built, since a space opens its store at construction.
+        URnetworkSdk.SdkSetExtenderStoreReadOnly(true)
+        let networkSpaceManager = URnetworkSdk.SdkNewNetworkSpaceManager(storagePath)
+        // Migration of the legacy bundled key, creation of the bundled space and
+        // the choice of which space to bind, in that order (see
+        // `NetworkSpaceStartup`). No space object is held before this returns.
+        let networkSpace = networkSpaceManager.flatMap(NetworkSpaceStartup.prepareBundledNetworkSpace)
+        return Prepared(networkSpaceManager: networkSpaceManager, networkSpace: networkSpace)
+    }
+}
+
+/**
+ * The listener reports of one device the manager follows, delivered on the
+ * main actor. Until the device is published (DeviceManager.publishDevice)
+ * they are held, in order, and apply after the state read with them: the
+ * bring-up reads before it adds the listeners, so every report is newer
+ * than the reads. Once the device is no longer followed (a replacement, a
+ * sign-out, a bring-up retired before its publish) the reports are dropped,
+ * those still on their way to the main actor too.
+ */
+@MainActor
+private final class DeviceFollow {
+    private var published = false
+    private var retired = false
+    private var pendingReports: [() -> Void] = []
+
+    func deliver(_ report: @escaping () -> Void) {
+        guard !retired else {
+            return
+        }
+        if published {
+            report()
+        } else {
+            pendingReports.append(report)
+        }
+    }
+
+    /// The device is published: the held reports apply, then each later one
+    /// as it arrives. A report that retires the follow (a logout) drops the
+    /// rest.
+    func publish() {
+        guard !retired, !published else {
+            return
+        }
+        published = true
+        let reports = pendingReports
+        pendingReports = []
+        for report in reports {
+            guard !retired else {
+                break
+            }
+            report()
+        }
+    }
+
+    func retire() {
+        retired = true
+        pendingReports = []
+    }
+}
+
+/// The main actor's side of a bring-up (DeviceManager.prepareBringUp): the
+/// follows its reports wait in, the owners its auth and extender reports
+/// apply under, the device's own queues, and the fence its local state writes
+/// stop at.
+@MainActor
+private struct DeviceBringUpFollow {
+    let follow: DeviceFollow
+    let vpnFollow: VPNDeviceFollow?
+    let authOwner: DeviceAuthCallbackOwner
+    let extenderOwner: ExtenderProvideCallbackOwner
+    let queues: DeviceQueues
+    let retirement: DeviceBringUpRetirement
+
+    /// A bring-up that did not publish: the reports it held are dropped, and
+    /// nothing of it writes its local state any more.
+    func retire() {
+        retirement.retire()
+        follow.retire()
+        vpnFollow?.close()
+    }
+}
+
+/// The listeners the manager follows a device with (DeviceManager
+/// .makeDeviceListeners), made on the main actor, which their reports return
+/// to, and added wherever the bring-up runs. Unchecked: sdk listener objects,
+/// which the sdk calls from its own threads, unchanged after they are made.
+private struct DeviceListeners: @unchecked Sendable {
+    let providePaused: ProvidePausedChangeListener
+    let provide: ProvideChangeListener
+    let canShowRatingDialog: CanShowRatingDialogChangeListener
+    let canPromptIntroFunnel: CanPromptIntroFunnelChangeListener
+    let allowForeground: AllowForegroundChangeListener
+    let blockerEnabled: BlockerEnabledChangeListener
+    let canRefer: CanReferChangeListener
+    let provideMode: ProvideModeChangeListener
+    let provideNetworkMode: ProvideNetworkModeChangeListener
+    let vpnInterfaceWhileOffline: VpnInterfaceWhileOfflineChangeListener
+    let defaultLocation: DefaultLocationChangeListener
+
+    /// Adds the listeners to `device`; their subs close with
+    /// cleanupDeviceListeners.
+    func add(to device: SdkDeviceRemote) -> [SdkSubProtocol?] {
+        [
+            device.add(providePaused),
+            device.add(provide),
+            device.add(canShowRatingDialog),
+            device.add(canPromptIntroFunnel),
+            device.add(allowForeground),
+            device.add(blockerEnabled),
+            device.add(canRefer),
+            device.add(provideMode),
+            device.add(provideNetworkMode),
+            device.add(vpnInterfaceWhileOffline),
+            device.add(defaultLocation),
+        ]
+    }
+}
+
+/// The auth listeners' callbacks of a device brought up off the main actor
+/// (DeviceManager.makeDeviceAuthListeners), registered through the
+/// DeviceAuthCallbackSource seam as setupDeviceAuthListeners registers them.
+private struct DeviceAuthListeners: Sendable {
+    let refreshed: @Sendable (String?) -> Void
+    let loggedOut: @Sendable (String) -> Void
+    let accountSignInRequired: @Sendable (String) -> Void
+}
+
+/// A provider extender status with the settings read beside it, only while
+/// it reports the role supported (EXTENDER.md N7): a hidden row reads no
+/// setting. Read off the main actor, by the bring-up and by its listener on
+/// the device work queue. Unchecked: plain values once read.
+private struct ExtenderProvideRead: @unchecked Sendable {
+    let status: ExtenderProvideStatusModel
+    let provideExtender: Bool?
+    let measurementsEnabled: Bool?
+    let extenderPortMapping: Bool?
+
+    init(_ status: ExtenderProvideStatusModel, from source: ExtenderProvideSource) {
+        self.status = status
+        provideExtender = status.supported ? source.readProvideExtender() : nil
+        measurementsEnabled = status.supported ? source.readMeasurementsEnabled() : nil
+        extenderPortMapping = status.supported ? source.readProvideExtenderPortMapping() : nil
+    }
+}
+
+/**
+ * A device's bring-up off the main actor (DeviceManager.bringUpDevice), on
+ * the device work queue: the device is built on its space, seeded from the
+ * app's local state, given the listeners the manager and its vpn manager
+ * follow it with, and the state they start from is read, all before the
+ * main actor publishes it (DeviceManager.publishDevice). initDevice runs the
+ * same on the main actor, for the tests.
+ *
+ * Every device call here takes the sdk DeviceRemote's state lock, which the
+ * device's sync and every command hold through their rpc to the tunnel
+ * extension, and once the rpc is up a read, a write or a listener is an rpc
+ * of its own. Made on the main actor at launch, they froze it: App Store
+ * Connect diagnostics (hang 6b9cb54c4e1d, 51 logs, builds 2025.5.29 to
+ * 2026.3.23) show "Extended Launch Runloop Hang"s of 1 s to 7.4 s with the
+ * main thread parked in the Go runtime (runtime.asmcgocall into
+ * pthread_cond_wait), each build's length tracking its DeviceRemote's
+ * reconnect timing.
+ *
+ * The order is the one initDevice and setDevice kept on the main actor: the
+ * local state reads, the construction, the seeding, then the reads the
+ * published state starts from and, after them, the listeners, so every
+ * report is newer than the reads (DeviceFollow). The provider's
+ * Network-mode key listener alone comes before the keys load, to report the
+ * initial ones. Unchecked: gomobile proxies callable from any thread, and
+ * listeners and callbacks that hop to the main actor themselves.
+ */
+private struct DeviceBringUp: @unchecked Sendable {
+    let networkSpace: SdkNetworkSpace
+    let localState: SdkLocalState
+    let clientJwt: String
+    // the running tunnel's instance, kept in the local state before the
+    // device is built for it; nil when no tunnel runs
+    let activeTunnelInstanceId: SdkId?
+    // the tunnel's shared state, its rpc session and the vpn manager: off for
+    // the hardware ui acceptance startup (AppStartupMode)
+    let allowsVPNProfileSystemAccess: Bool
+    let queues: DeviceQueues
+    let retirement: DeviceBringUpRetirement
+    let listeners: DeviceListeners
+    let providerNetworkKeyListener: ProvideSecretKeysListener
+    let authListeners: DeviceAuthListeners
+    let extenderProvideReported: @MainActor @Sendable (ExtenderProvideRead) -> Void
+    let vpnListeners: VPNDeviceFollow.Listeners?
+
+    func run() -> DeviceBringUpOutcome {
+        let routeLocal = localState.getRouteLocal()
+        let blockerEnabled = localState.getBlockerEnabled()
+        let canShowRatingDialog = localState.getCanShowRatingDialog()
+        let canPromptIntroFunnel = localState.getCanPromptIntroFunnel()
+        let allowForeground = localState.getAllowForeground()
+        let performanceProfile = localState.getPerformanceProfile()
+
+        let provideControlModeStr = localState.getProvideControlMode()
+        let provideControlMode = ProvideControlMode(rawValue: provideControlModeStr)
+
+        let provideNetworkModeStr = localState.getProvideNetworkMode()
+        let provideNetworkMode = ProvideNetworkMode(rawValue: provideNetworkModeStr)
+
+        let provideMode = provideControlMode == ProvideControlMode.Always ? SdkProvideModePublic : localState.getProvideMode()
+        let canRefer = localState.getCanRefer()
+        let vpnInterfaceWhileOffline = localState.getVpnInterfaceWhileOffline()
+
+        if let activeTunnelInstanceId {
+            guard Self.restoreActiveTunnelInstanceId(
+                activeTunnelInstanceId,
+                localState: localState,
+                retirement: retirement
+            ) else {
+                return .failed("[DeviceManager] stage=active-instance result=retired")
+            }
+        }
+
+        var instanceId: SdkId?
+        do {
+            let snapshot = try localState.getAuthStateSnapshot()
+            instanceId = snapshot.getInstanceId()
+            if instanceId == nil {
+                let newInstanceId = SdkNewId()
+                instanceId = newInstanceId
+                guard try retirement.unlessRetired({ try localState.setInstanceId(newInstanceId) }) else {
+                    return .failed("[DeviceManager] stage=auth-observation result=retired")
+                }
+            }
+        } catch {
+            return .failed("[DeviceManager] stage=auth-observation result=failed")
+        }
+        // signed out, or replaced, meanwhile: no device on its credential
+        guard !retirement.isRetired else {
+            return .failed("[DeviceManager] stage=construction result=retired")
+        }
+
+        var newDeviceError: NSError?
+
+        let newDevice = SdkNewDeviceRemoteWithDefaults(
+            networkSpace,
+            clientJwt,
+            instanceId,
+            &newDeviceError
+        )
+
+        if let error = newDeviceError {
+            newDevice?.close()
+            return .failed("Error occurred: \(error.localizedDescription)")
+        }
+        guard let device = newDevice else {
+            return .failed("[DeviceManager] stage=construction result=no-device")
+        }
+        print("Device created successfully")
+
+        // Shared intent is admitted only after the SDK has accepted this
+        // device-owned client. Failed checked reads never queue a nil location
+        // into the extension and erase its surviving destination.
+        if allowsVPNProfileSystemAccess {
+            TunnelIntentAdoption.adoptPending(localState: localState, device: device)
+        }
+        let connectLocation: SdkConnectLocation?
+        let defaultLocation: SdkConnectLocation?
+        do {
+            connectLocation = try localState.readConnectLocation().getLocation()
+            defaultLocation = try localState.readDefaultLocation().getLocation()
+        } catch {
+            device.close()
+            return .failed("[DeviceManager] stage=destination-observation result=failed")
+        }
+
+        // the device's own client and instance: publishDevice seeds the
+        // tunnel's shared restart credential with them, and its jwt
+        // refreshes are saved for the instance
+        let tunnelClientJwt = allowsVPNProfileSystemAccess ? device.getClientJwt() : ""
+        let deviceInstanceId = device.getInstanceId()?.string()
+
+        // point the rpc transport at the last known good session (if any) so the
+        // device can connect to an already-running extension immediately, instead
+        // of the default 127.0.0.1:12025 ws until the vpn is (re)started. Read on
+        // the keychain queue, after the keychain calls queued before (a
+        // sign-out's clear)
+        if allowsVPNProfileSystemAccess,
+           let rpcSession = TunnelKeychain.performAndWait({ RpcSessionStore.loadResult() }).session {
+            do {
+                try device.setRpcServer(rpcSession.clientPem, serverCertPem: rpcSession.serverCertPem, hostPort: rpcSession.hostPort)
+            } catch {
+                print("[DeviceManager]setRpcServer failed: \(error.localizedDescription)")
+            }
+        }
+
+        // watch the provider's Network-mode key so the connect screen can show
+        // whether this device is discoverable as a peer. Registered before the
+        // load/init below so it receives the initial keys.
+        let providerNetworkKeySub = device.add(providerNetworkKeyListener)
+
+        if let providerSecretKeys = localState.getProvideSecretKeys() {
+            device.loadProvideSecretKeys(providerSecretKeys)
+        } else {
+            // the keys the device generates are saved once, off the main actor
+            let saveListener = ProvideSecretKeysSaveListener(
+                localState: localState,
+                queue: queues.writes,
+                retirement: retirement
+            )
+            saveListener.sub = device.add(saveListener)
+            device.initProvideSecretKeys()
+        }
+
+        // note the network extension controls listening for connectivity and provide paused
+        // ignore `providePaused`
+        device.setRouteLocal(routeLocal)
+        device.setProvideMode(provideMode)
+        device.setCanShowRatingDialog(canShowRatingDialog)
+        device.setCanPromptIntroFunnel(canPromptIntroFunnel)
+        device.setAllowForeground(allowForeground)
+        device.setProvideControlMode(provideControlMode?.rawValue ?? ProvideControlMode.Never.rawValue)
+        device.setProvideNetworkMode(provideNetworkMode?.rawValue ?? ProvideNetworkMode.WiFi.rawValue)
+        device.setCanRefer(canRefer)
+        device.setVpnInterfaceWhileOffline(vpnInterfaceWhileOffline)
+        device.setBlockerEnabled(blockerEnabled)
+
+        if (performanceProfile != nil) {
+            device.setPerformanceProfile(performanceProfile)
+        }
+
+        // only set the location if the current location is not already equivalent
+        // this avoid resetting the connection
+        if let remoteLocation = device.getConnectLocation() {
+            if !remoteLocation.equals(connectLocation) {
+                device.setConnectLocation(connectLocation)
+            }
+        } else {
+            device.setConnectLocation(connectLocation)
+        }
+
+        // default location is used to persist non-connected location on app restart
+        if (defaultLocation != nil) {
+            device.setDefaultLocation(defaultLocation)
+        }
+
+        // transport settings: the device (in the extension) persists and
+        // restores its own policy, but the app and the extension do not share
+        // storage, so an edit made while the tunnel was down would be lost on
+        // relaunch. The app local state mirrors every edit
+        // (TransportSettingsStore.apply); seed the remote from that mirror so
+        // the edit is queued and applied on the next connect. Nothing stored
+        // means never edited: leave the extension's persisted/default policy.
+        if let transportSettings = localState.getTransportSettings() {
+            device.setTransportSettings(transportSettings)
+        }
+        if let providerTransportSettings = localState.getProviderTransportSettings() {
+            device.setProviderTransportSettings(providerTransportSettings)
+        }
+
+        // split rules ("block action overrides") cross the same way, mirrored
+        // by BlockActionsStore. One consequence beyond the transport settings
+        // above: without the seed the remote rebuilds its "full" list from
+        // nothing, so an edit made while the tunnel was down does not merely
+        // fail to save -- it replaces the extension's saved rules on the next
+        // connect. Nothing stored means never edited, and a store that cannot
+        // be read reports the same way, so both leave the extension's rules
+        // alone; an empty list is a real value -- the last rule was deleted --
+        // and is seeded as one. This must stay before the publish, which is
+        // what drives BlockActionsStore.setup.
+        if let blockActionOverrides = localState.getBlockActionOverrides() {
+            device.setBlockActionOverrides(blockActionOverrides)
+        }
+
+        // the dns resolver settings cross the same way, mirrored by
+        // DnsSettingsStore. The editor opens on whatever the device reports, so
+        // without the seed a tunnel-down launch shows the blank
+        // never-configured form over the resolver the extension has on disk,
+        // and applying an edit from that blank base replaces it on the next
+        // connect. Nothing stored means never mirrored -- leave the
+        // extension's resolver alone; settings with everything turned off are
+        // a real value and are seeded as one. Before the publish for the same
+        // reason as the rules.
+        if let dnsResolverSettings = localState.getDnsResolverSettings() {
+            device.setDnsResolverSettings(dnsResolverSettings)
+        }
+
+        // the state the manager starts from, read before its listeners are
+        // added: every report is newer (DeviceFollow)
+        let publishedProvideControlMode = device.getProvideControlMode()
+        let publishedProvideNetworkMode = device.getProvideNetworkMode()
+        let publishedPerformanceProfile = device.getPerformanceProfile()
+        let provideEnabled = device.getProvideEnabled()
+        let providePaused = device.getProvidePaused()
+        let publishedProvideMode = device.getProvideMode()
+        // the provider extender status and setting (N2, N7)
+        let extenderProvide = ExtenderProvideRead(device.readExtenderProvideStatus(), from: device)
+
+        let listenerSubs = listeners.add(to: device)
+        let closeAuthRefreshListener = closingOn(queues.teardown, device.observeAuthRefresh(authListeners.refreshed))
+        let closeAuthLogoutListener = closingOn(queues.teardown, device.observeAuthLogout(authListeners.loggedOut))
+        let closeAccountSignInRequiredListener = closingOn(
+            queues.teardown,
+            device.observeAccountSignInRequired(authListeners.accountSignInRequired)
+        )
+        // a reported status's settings are read on the device's write queue,
+        // never on the main actor, which the report then goes to
+        let writeQueue = queues.writes
+        let extenderProvideReported = self.extenderProvideReported
+        let source = DeviceWorkValue(value: device)
+        let closeExtenderProvideStatusListener = closingOn(
+            queues.teardown,
+            device.observeExtenderProvideStatus { status in
+                writeQueue.async {
+                    let read = ExtenderProvideRead(status, from: source.value)
+                    DispatchQueue.main.async {
+                        extenderProvideReported(read)
+                    }
+                }
+            }
+        )
+
+        // the vpn manager's reads, then its listeners (VPNDeviceFollow)
+        let vpnStarted = vpnListeners.map { VPNDeviceFollow.start(device, listeners: $0) }
+
+        // the jwt the manager shows, read from the local state's files here
+        // rather than at the publish on the main actor
+        let parsedJwt = try? localState.parseByJwt()
+        let storedByJwt = localState.getByJwt()
+
+        return .built(DeviceBringUpResult(
+            device: device,
+            routeLocal: routeLocal,
+            blockerEnabled: blockerEnabled,
+            tunnelClientJwt: tunnelClientJwt,
+            instanceId: deviceInstanceId,
+            parsedJwt: parsedJwt,
+            storedByJwt: storedByJwt,
+            provideControlMode: publishedProvideControlMode,
+            provideNetworkMode: publishedProvideNetworkMode,
+            performanceProfile: publishedPerformanceProfile,
+            provideEnabled: provideEnabled,
+            providePaused: providePaused,
+            provideMode: publishedProvideMode,
+            extenderProvide: extenderProvide,
+            providerNetworkKeySub: providerNetworkKeySub,
+            listenerSubs: listenerSubs,
+            closeAuthRefreshListener: closeAuthRefreshListener,
+            closeAuthLogoutListener: closeAuthLogoutListener,
+            closeAccountSignInRequiredListener: closeAccountSignInRequiredListener,
+            closeExtenderProvideStatusListener: closeExtenderProvideStatusListener,
+            vpnStarted: vpnStarted,
+            queues: queues
+        ))
+    }
+}
+
+extension DeviceBringUp {
+    /// Keeps the running tunnel's instance in `localState`, so the device is
+    /// built for it. The write syncs to disk: the bring-up makes it off the
+    /// main actor, and only the tests' seam (initDevice) on it. Returns false
+    /// when `retirement` ended the bring-up first, which then writes nothing.
+    @discardableResult
+    static func restoreActiveTunnelInstanceId(
+        _ instanceId: SdkId,
+        localState: SdkLocalState,
+        retirement: DeviceBringUpRetirement? = nil
+    ) -> Bool {
+        do {
+            if let retirement {
+                guard try retirement.unlessRetired({ try localState.setInstanceId(instanceId) }) else {
+                    return false
+                }
+            } else {
+                try localState.setInstanceId(instanceId)
+            }
+            print("[DeviceManager]restored instance_id from active tunnel")
+        } catch {
+            print("[DeviceManager]failed to persist active tunnel instance_id: \(error.localizedDescription)")
+        }
+        return true
+    }
+}
+
+/// How a bring-up ended (DeviceBringUp.run).
+private enum DeviceBringUpOutcome: @unchecked Sendable {
+    // why, printed when the main actor marks the manager without a device;
+    // a device built by then is closed
+    case failed(String)
+    case built(DeviceBringUpResult)
+
+    /// Closes what a bring-up retired before its publish built.
+    func close() {
+        guard case .built(let built) = self else {
+            return
+        }
+        built.close()
+    }
+}
+
+/// A device brought up off the main actor, with the state read from it and
+/// the closes of the listeners added to it, which DeviceManager
+/// .publishDevice publishes. Unchecked: gomobile proxies callable from any
+/// thread, which no one else holds until they are published or closed.
+private struct DeviceBringUpResult: @unchecked Sendable {
+    let device: SdkDeviceRemote
+    // the saved settings the device was seeded with, shown as they are
+    let routeLocal: Bool
+    let blockerEnabled: Bool
+    // the device's own client and instance (DeviceBringUp.run)
+    let tunnelClientJwt: String
+    let instanceId: String?
+    // the stored jwt, parsed and as stored, read off the main actor
+    let parsedJwt: SdkByJwt?
+    let storedByJwt: String
+    // read before the listeners were added (DeviceFollow)
+    let provideControlMode: String
+    let provideNetworkMode: String
+    let performanceProfile: SdkPerformanceProfile?
+    let provideEnabled: Bool
+    let providePaused: Bool
+    let provideMode: Int
+    let extenderProvide: ExtenderProvideRead
+    let providerNetworkKeySub: SdkSubProtocol?
+    let listenerSubs: [SdkSubProtocol?]
+    // each closes its listener on the device's teardown queue, whatever calls
+    // it
+    let closeAuthRefreshListener: () -> Void
+    let closeAuthLogoutListener: () -> Void
+    let closeAccountSignInRequiredListener: () -> Void
+    let closeExtenderProvideStatusListener: () -> Void
+    let vpnStarted: VPNDeviceFollow.Started?
+    let queues: DeviceQueues
+
+    /// Closes the listeners, then the device, on its teardown queue: a
+    /// bring-up retired before its publish.
+    func close() {
+        closeAuthRefreshListener()
+        closeAuthLogoutListener()
+        closeAccountSignInRequiredListener()
+        closeExtenderProvideStatusListener()
+        vpnStarted?.close(on: queues.teardown)
+        closeOnDeviceWorkQueue(queues.teardown, listenerSubs + [providerNetworkKeySub])
+        DeviceManager.closeOffMainActor(device, queue: queues.teardown)
+    }
+}
+
+/// Saves the provider keys a new device generated to its space's local
+/// state, once, then closes, on `queue`: never on the main actor, where the
+/// close waits on the DeviceRemote's state lock. A retired bring-up or device
+/// saves nothing (DeviceBringUpRetirement). Unchecked: `sub` is set once, right
+/// after the listener is added and before the device makes its keys, and read
+/// on `queue` after that.
+private final class ProvideSecretKeysSaveListener: NSObject, SdkProvideSecretKeysListenerProtocol, @unchecked Sendable {
+    private let localState: SdkLocalState
+    private let queue: DispatchQueue
+    private let retirement: DeviceBringUpRetirement
+    var sub: SdkSubProtocol?
+
+    init(localState: SdkLocalState, queue: DispatchQueue, retirement: DeviceBringUpRetirement) {
+        self.localState = localState
+        self.queue = queue
+        self.retirement = retirement
+    }
+
+    func provideSecretKeysChanged(_ provideSecretKeysList: SdkProvideSecretKeyList?) {
+        let keys = DeviceWorkValue(value: provideSecretKeysList)
+        queue.async {
+            _ = try? self.retirement.unlessRetired {
+                try self.localState.setProvideSecretKeys(keys.value)
+            }
+            self.sub?.close()
+            self.sub = nil
+        }
+    }
+}
+
 private class NetworkSpaceUpdateCallback: NSObject, URnetworkSdk.SdkNetworkSpaceUpdateProtocol {
     var c: (URnetworkSdk.SdkNetworkSpaceValues) -> Void
 
@@ -1465,12 +2453,25 @@ extension DeviceManager {
     private func retireStoredAuthenticationStartup() {
         storedAuthenticationStartupOwner = nil
         storedAuthenticationStartupState = .settled
+        // and whatever device was still being brought up for it
+        bringUpInFlight?.retire()
     }
 
     private func failStoredAuthenticationStartup() {
         storedAuthenticationStartupOwner = nil
         storedAuthenticationStartupState = .retryableFailure
         deviceInitialized = false
+    }
+
+    /// The startup `owner` built its device (`initialized`) or failed to,
+    /// unless a logout, a login or another space retired it meanwhile.
+    private func finishStoredAuthenticationStartup(owner: StoredAuthenticationStartupOwner, initialized: Bool) {
+        guard storedAuthenticationStartupOwner === owner else { return }
+        if initialized {
+            retireStoredAuthenticationStartup()
+        } else {
+            failStoredAuthenticationStartup()
+        }
     }
 
     /// Retry the selected store, preparing the space again only if it was unavailable.
@@ -1511,6 +2512,16 @@ extension DeviceManager {
 
     /// A checked empty store permits sign-in; unavailable storage preserves the session.
     /// Only bootstrap and construction are replaceable so tests can avoid native profiles/RPC.
+    ///
+    /// The stored authentication is read from the local state's files on the
+    /// device work queue (StoredAuthenticationRead): the local state reads it
+    /// under its auth lock, which a write holds through its sync to disk, and
+    /// on the main actor the read waited for that sync at every launch. The
+    /// startup decides on what it read on the main actor, and only while it
+    /// still owns the sign-in in its space: a logout, an accepted login,
+    /// another space or a newer startup retires it meanwhile, as they retired
+    /// it before the read left the main actor. The startup stays loading
+    /// until then.
     func initializeStoredAuthentication(
         loadActiveInstanceId: ((@escaping (String?) -> Void) -> Void)? = nil,
         initializeDevice: ((String, String) -> Bool)? = nil
@@ -1525,56 +2536,57 @@ extension DeviceManager {
             return
         }
 
-        let clientJwt: String
-        let authEmpty: Bool
-        do {
-            let snapshot = try localState.getAuthStateSnapshot()
-            clientJwt = snapshot.getByClientJwt()
-            authEmpty = snapshot.getEmpty()
-        } catch {
-            failStoredAuthenticationStartup()
-            return
+        let read = DeviceWorkValue(value: localState)
+        readOnDeviceWorkQueue(deviceWorkQueue, { StoredAuthenticationRead.read(read.value) }) { [weak self] stored in
+            guard let self, self.storedAuthenticationStartupOwner === owner,
+                  self.networkSpace === networkSpace, !self.isLoggingOut else { return }
+            switch stored {
+            case .unavailable, .incomplete:
+                // the saved session is kept, and the startup can be retried
+                self.failStoredAuthenticationStartup()
+            case .empty:
+                self.retireStoredAuthenticationStartup()
+                self.markInitializedWithoutDevice()
+            case .client(let clientJwt):
+                self.initDeviceFromStoredAuthentication(
+                    clientJwt: clientJwt,
+                    deviceSpec: self.getDeviceSpecs(),
+                    owner: owner,
+                    networkSpace: networkSpace,
+                    loadActiveInstanceId: loadActiveInstanceId,
+                    initializeDevice: initializeDevice
+                )
+            }
         }
-        if authEmpty {
-            retireStoredAuthenticationStartup()
-            markInitializedWithoutDevice()
-            return
-        }
-        guard !clientJwt.isEmpty else {
-            failStoredAuthenticationStartup()
-            return
-        }
-
-        initDeviceFromStoredAuthentication(
-            clientJwt: clientJwt,
-            deviceSpec: getDeviceSpecs(),
-            owner: owner,
-            networkSpace: networkSpace,
-            loadActiveInstanceId: loadActiveInstanceId,
-            initializeDevice: initializeDevice
-        )
     }
-    
+
+    /// Opens the network space manager and prepares the bundled space on the
+    /// device work queue (NetworkSpacePreparation), then binds them on the
+    /// main actor and reads the stored authentication on the device work
+    /// queue again (initializeStoredAuthentication). The manager's
+    /// construction reads every space from storage and starts its api, and
+    /// updating the bundled space closes the space it replaces, which joins
+    /// that space's api workers and local state writes: on the main actor
+    /// this was the first wait of every launch. A startup retired meanwhile
+    /// (a quit, a logout, an accepted login or another space) binds nothing,
+    /// as when it was retired before this ran, and the prepared manager
+    /// closes on the queue.
     private func initializeNetworkSpace() {
-        
+        let owner = storedAuthenticationStartupOwner
         let documentsPath = FileManager.default.urls(for: .documentDirectory,
                                                    in: .userDomainMask)[0]
-        let storagePath = documentsPath.path()
-        
-        // The app process keeps its own extender directory for api dials but
-        // opens the shared `.extenders` store read-only, so only the tunnel
-        // extension ever writes it (EXTENDER.md K5). Set before the manager is
-        // built, since a space opens its store at construction.
-        URnetworkSdk.SdkSetExtenderStoreReadOnly(true)
-        let networkSpaceManager = URnetworkSdk.SdkNewNetworkSpaceManager(storagePath)
-        self.networkSpaceManager = networkSpaceManager
-        
-        // Migration of the legacy bundled key, creation of the bundled space and
-        // the choice of which space to bind, in that order (see
-        // `NetworkSpaceStartup`). No space object is held before this returns.
-        setActiveNetworkSpace(networkSpaceManager.flatMap(NetworkSpaceStartup.prepareBundledNetworkSpace))
-        
-        initializeStoredAuthentication()
+        let preparation = NetworkSpacePreparation(storagePath: documentsPath.path())
+        let deviceWorkQueue = self.deviceWorkQueue
+        readOnDeviceWorkQueue(deviceWorkQueue, preparation.run) { [weak self] prepared in
+            guard let self, owner != nil, self.storedAuthenticationStartupOwner === owner,
+                  !self.isLoggingOut else {
+                prepared.close(on: deviceWorkQueue)
+                return
+            }
+            self.networkSpaceManager = prepared.networkSpaceManager
+            self.setActiveNetworkSpace(prepared.networkSpace)
+            self.initializeStoredAuthentication()
+        }
         
     }
     
@@ -1669,31 +2681,45 @@ extension DeviceManager {
                   self.networkSpace === networkSpace, !owner.completed else { return }
             owner.completed = true
 
+            // the running tunnel's instance, kept in the local state before
+            // the device is built: a write that syncs to disk, so made with
+            // the bring-up off the main actor (DeviceBringUp.run)
+            var activeTunnelInstanceId: SdkId?
             if let activeInstanceId {
                 var parseError: NSError?
                 let parsedInstanceId = SdkParseId(activeInstanceId, &parseError)
                 if let parsedInstanceId, parseError == nil {
-                    do {
-                        try self.asyncLocalState?.getLocalState()?.setInstanceId(
-                            parsedInstanceId
-                        )
-                        print("[DeviceManager]restored instance_id from active tunnel")
-                    } catch {
-                        print("[DeviceManager]failed to persist active tunnel instance_id: \(error.localizedDescription)")
-                    }
+                    activeTunnelInstanceId = parsedInstanceId
                 } else {
                     print("[DeviceManager]active tunnel has invalid instance_id: \(parseError?.localizedDescription ?? "unknown parse error")")
                 }
             }
 
-            let initialized = initializeDevice?(clientJwt, deviceSpec)
-                ?? self.initDevice(clientJwt: clientJwt, deviceSpec: deviceSpec)
-            guard self.storedAuthenticationStartupOwner === owner else { return }
-            if initialized {
-                self.retireStoredAuthenticationStartup()
-            } else {
-                self.failStoredAuthenticationStartup()
+            guard let initializeDevice else {
+                // built and followed off the main actor, and published only
+                // while this startup still owns authentication in this space
+                self.bringUpDevice(
+                    clientJwt: clientJwt,
+                    activeTunnelInstanceId: activeTunnelInstanceId,
+                    admitted: { [weak self] in
+                        guard let self else { return false }
+                        return self.storedAuthenticationStartupOwner === owner
+                            && self.networkSpace === networkSpace
+                    }
+                ) { [weak self] end in
+                    guard end != .retired else { return }
+                    self?.finishStoredAuthenticationStartup(owner: owner, initialized: end == .published)
+                }
+                return
             }
+            // the tests' seam builds its device on the main actor, and keeps
+            // the instance there too
+            if let activeTunnelInstanceId,
+               let localState = self.asyncLocalState?.getLocalState() {
+                DeviceBringUp.restoreActiveTunnelInstanceId(activeTunnelInstanceId, localState: localState)
+            }
+            let initialized = initializeDevice(clientJwt, deviceSpec)
+            self.finishStoredAuthenticationStartup(owner: owner, initialized: initialized)
         }
 
         if let loadActiveInstanceId {
@@ -1715,245 +2741,46 @@ extension DeviceManager {
             return
         }
 
-        let rpcLoadResult = RpcSessionStore.loadResult()
-        guard let rpcSession = rpcLoadResult.session else {
-            switch rpcLoadResult {
-            case .corrupt(let reason):
-                print("[DeviceManager]RPC session is corrupt: \(reason)")
-            case .unavailable(let reason):
-                print("[DeviceManager]RPC session storage unavailable: \(reason)")
-            case .missing, .pending, .confirmed:
-                break
+        // the last rpc session, which a running tunnel would serve: read on
+        // the keychain queue (TunnelKeychain), and looked for only while this
+        // startup still owns the sign-in in its space, as finishInitialization
+        // requires
+        TunnelKeychain.perform({ RpcSessionStore.loadResult() }) { [weak self] rpcLoadResult in
+            guard let self, self.storedAuthenticationStartupOwner === owner,
+                  self.networkSpace === networkSpace, !owner.completed else { return }
+            guard let rpcSession = rpcLoadResult.session else {
+                switch rpcLoadResult {
+                case .corrupt(let reason):
+                    print("[DeviceManager]RPC session is corrupt: \(reason)")
+                case .unavailable(let reason):
+                    print("[DeviceManager]RPC session storage unavailable: \(reason)")
+                case .missing, .pending, .confirmed:
+                    break
+                }
+                finishInitialization(nil)
+                return
             }
-            finishInitialization(nil)
-            return
-        }
 
-        VPNManager.loadActiveTunnelBootstrapInstanceId(
-            networkSpaceJson: networkSpaceJson,
-            rpcSession: rpcSession,
-            completion: finishInitialization
-        )
+            VPNManager.loadActiveTunnelBootstrapInstanceId(
+                networkSpaceJson: networkSpaceJson,
+                rpcSession: rpcSession,
+                completion: finishInitialization
+            )
+        }
     }
     
+    /// Builds, follows and publishes the device for `clientJwt` on the main
+    /// actor, as bringUpDevice does off it: the startup's and the sign-in's
+    /// devices come up with bringUpDevice, and this stays for the tests that
+    /// drive a bring-up in one turn. Returns whether it published.
     func initDevice(
         clientJwt: String,
         deviceSpec: String
     ) -> Bool {
-        guard !isLoggingOut else { return false }
-        guard let networkSpace = networkSpace else {
-            markInitializedWithoutDevice()
+        guard let (bringUp, follow) = prepareBringUp(clientJwt: clientJwt) else {
             return false
         }
-
-        guard let localState = asyncLocalState?.getLocalState() else {
-            print("local state is nil")
-            markInitializedWithoutDevice()
-            return false
-        }
-
-        let routeLocal = localState.getRouteLocal()
-        let blockerEnabled = localState.getBlockerEnabled()
-        let canShowRatingDialog = localState.getCanShowRatingDialog()
-        let canPromptIntroFunnel = localState.getCanPromptIntroFunnel()
-        let allowForeground = localState.getAllowForeground()
-        let performanceProfile = localState.getPerformanceProfile()
-
-        let provideControlModeStr = localState.getProvideControlMode()
-        let provideControlMode = ProvideControlMode(rawValue: provideControlModeStr)
-
-        let provideNetworkModeStr = localState.getProvideNetworkMode()
-        let provideNetworkMode = ProvideNetworkMode(rawValue: provideNetworkModeStr)
-
-        let provideMode = provideControlMode == ProvideControlMode.Always ? SdkProvideModePublic : localState.getProvideMode()
-        let canRefer = localState.getCanRefer()
-        let vpnInterfaceWhileOffline = localState.getVpnInterfaceWhileOffline()
-
-        var instanceId: SdkId?
-        do {
-            let snapshot = try localState.getAuthStateSnapshot()
-            instanceId = snapshot.getInstanceId()
-            if instanceId == nil {
-                instanceId = SdkNewId()
-                try localState.setInstanceId(instanceId)
-            }
-        } catch {
-            print("[DeviceManager] stage=auth-observation result=failed")
-            markInitializedWithoutDevice()
-            return false
-        }
-
-        var newDeviceError: NSError?
-
-        let device = SdkNewDeviceRemoteWithDefaults(
-            networkSpace,
-            clientJwt,
-            instanceId,
-            &newDeviceError
-        )
-
-        if let error = newDeviceError {
-            device?.close()
-            print("Error occurred: \(error.localizedDescription)")
-            markInitializedWithoutDevice()
-            return false
-        } else {
-            print("Device created successfully")
-        }
-
-        guard let device = device else {
-            markInitializedWithoutDevice()
-            return false
-        }
-
-        // Shared intent is admitted only after the SDK has accepted this
-        // device-owned client. Failed checked reads never queue a nil location
-        // into the extension and erase its surviving destination.
-        if startupMode.allowsVPNProfileSystemAccess {
-            TunnelIntentAdoption.adoptPending(localState: localState, device: device)
-        }
-        let connectLocation: SdkConnectLocation?
-        let defaultLocation: SdkConnectLocation?
-        do {
-            connectLocation = try localState.readConnectLocation().getLocation()
-            defaultLocation = try localState.readDefaultLocation().getLocation()
-        } catch {
-            device.close()
-            print("[DeviceManager] stage=destination-observation result=failed")
-            markInitializedWithoutDevice()
-            return false
-        }
-
-        // Populate the shared restart credential on every authenticated cold
-        // launch, not only when this build observes the next JWT rotation. For
-        // upgraded installations the bootstrap above has already restored the
-        // running profile's exact instance into LocalState, so this also closes
-        // the one-restart migration gap for a token refreshed by an older build.
-        // Use the successfully published device client, not the preliminary
-        // input or the shared API slot an admin login can own.
-        if startupMode.allowsVPNProfileSystemAccess {
-            VPNManager.seedCurrentTunnelJwtIfMissing(device: device)
-        }
-
-        // point the rpc transport at the last known good session (if any) so the
-        // device can connect to an already-running extension immediately, instead
-        // of the default 127.0.0.1:12025 ws until the vpn is (re)started
-        if startupMode.allowsVPNProfileSystemAccess,
-           let rpcSession = RpcSessionStore.loadResult().session {
-            do {
-                try device.setRpcServer(rpcSession.clientPem, serverCertPem: rpcSession.serverCertPem, hostPort: rpcSession.hostPort)
-            } catch {
-                print("[DeviceManager]setRpcServer failed: \(error.localizedDescription)")
-            }
-        }
-
-        // watch the provider's Network-mode key so the connect screen can show
-        // whether this device is discoverable as a peer. Registered before the
-        // load/init below so it receives the initial keys.
-        providerNetworkKeySub?.close()
-        providerNetworkKeySub = device.add(ProvideSecretKeysListener { provideSecretKeysList in
-            let hasNetworkKey = DeviceManager.provideSecretKeysContainNetwork(provideSecretKeysList)
-            DispatchQueue.main.async { [weak self] in
-                self?.providerHasNetworkKey = hasNetworkKey
-            }
-        })
-
-        if let providerSecretKeys = localState.getProvideSecretKeys() {
-            device.loadProvideSecretKeys(providerSecretKeys)
-        } else {
-            var providerSecretKeysSub: SdkSubProtocol?
-            providerSecretKeysSub = device.add(ProvideSecretKeysListener { provideSecretKeysList in
-                try? localState.setProvideSecretKeys(provideSecretKeysList)
-                providerSecretKeysSub?.close()
-            })
-            device.initProvideSecretKeys()
-        }
-
-        // load this device's editable network name (what peers see) for the
-        // discoverable line on the connect screen
-        Task { [weak self] in await self?.fetchDeviceName(device) }
-
-        // note the network extension controls listening for connectivity and provide paused
-        // ignore `providePaused`
-        device.setRouteLocal(routeLocal)
-        device.setProvideMode(provideMode)
-        device.setCanShowRatingDialog(canShowRatingDialog)
-        device.setCanPromptIntroFunnel(canPromptIntroFunnel)
-        device.setAllowForeground(allowForeground)
-        device.setProvideControlMode(provideControlMode?.rawValue ?? ProvideControlMode.Never.rawValue)
-        device.setProvideNetworkMode(provideNetworkMode?.rawValue ?? ProvideNetworkMode.WiFi.rawValue)
-        device.setCanRefer(canRefer)
-        device.setVpnInterfaceWhileOffline(vpnInterfaceWhileOffline)
-        device.setBlockerEnabled(blockerEnabled)
-        withDeviceStateLoad {
-            self.blockerEnabled = blockerEnabled
-            // the kill switch toggle showed off after every launch, the saved
-            // setting aside
-            self.routeLocal = routeLocal
-        }
-
-        if (performanceProfile != nil) {
-            device.setPerformanceProfile(performanceProfile)
-        }
-
-        // only set the location if the current location is not already equivalent
-        // this avoid resetting the connection
-        if let remoteLocation = device.getConnectLocation() {
-            if !remoteLocation.equals(connectLocation) {
-                device.setConnectLocation(connectLocation)
-            }
-        } else {
-            device.setConnectLocation(connectLocation)
-        }
-
-        // default location is used to persist non-connected location on app restart
-        if (defaultLocation != nil) {
-            device.setDefaultLocation(defaultLocation)
-        }
-
-        // transport settings: the device (in the extension) persists and
-        // restores its own policy, but the app and the extension do not share
-        // storage, so an edit made while the tunnel was down would be lost on
-        // relaunch. The app local state mirrors every edit
-        // (TransportSettingsStore.apply); seed the remote from that mirror so
-        // the edit is queued and applied on the next connect. Nothing stored
-        // means never edited: leave the extension's persisted/default policy.
-        if let transportSettings = localState.getTransportSettings() {
-            device.setTransportSettings(transportSettings)
-        }
-        if let providerTransportSettings = localState.getProviderTransportSettings() {
-            device.setProviderTransportSettings(providerTransportSettings)
-        }
-
-        // split rules ("block action overrides") cross the same way, mirrored
-        // by BlockActionsStore. One consequence beyond the transport settings
-        // above: without the seed the remote rebuilds its "full" list from
-        // nothing, so an edit made while the tunnel was down does not merely
-        // fail to save -- it replaces the extension's saved rules on the next
-        // connect. Nothing stored means never edited, and a store that cannot
-        // be read reports the same way, so both leave the extension's rules
-        // alone; an empty list is a real value -- the last rule was deleted --
-        // and is seeded as one. This must stay above setDevice, which is what
-        // publishes the device and drives BlockActionsStore.setup.
-        if let blockActionOverrides = localState.getBlockActionOverrides() {
-            device.setBlockActionOverrides(blockActionOverrides)
-        }
-
-        // the dns resolver settings cross the same way, mirrored by
-        // DnsSettingsStore. The editor opens on whatever the device reports, so
-        // without the seed a tunnel-down launch shows the blank
-        // never-configured form over the resolver the extension has on disk,
-        // and applying an edit from that blank base replaces it on the next
-        // connect. Nothing stored means never mirrored -- leave the
-        // extension's resolver alone; settings with everything turned off are
-        // a real value and are seeded as one. Above setDevice for the same
-        // reason as the rules.
-        if let dnsResolverSettings = localState.getDnsResolverSettings() {
-            device.setDnsResolverSettings(dnsResolverSettings)
-        }
-
-        self.setDevice(device: device)
-        return true
+        return finishBringUp(bringUp.run(), follow: follow)
     }
     
     
@@ -1966,103 +2793,172 @@ extension DeviceManager {
         return nil
     }
     
+    /// The device's listeners and the state they report, added and read on
+    /// the main actor (followDevice). bringUpDevice adds and reads the same
+    /// off the main actor.
     private func setupDeviceListeners() {
         guard let device = self.device else {
             return
         }
-        
-        
+
         print("setup device listeners")
-        
+
         self.cleanupDeviceListeners()
-        
-        self.deviceProvidePausedSub = device.add(ProvidePausedChangeListener { [weak self] providePaused in
-            guard let self = self else {
-                return
-            }
-            
-            DispatchQueue.main.async {
-                if self.providePaused != providePaused {
-                    self.providePaused = providePaused
-                }
-            }
-        })
-        
-        self.deviceProvideSub = device.add(ProvideChangeListener { [weak self] provideEnabled in
-            guard let self = self else {
-                return
-            }
-            
-            DispatchQueue.main.async {
-                if self.provideEnabled != provideEnabled {
-                    self.provideEnabled = provideEnabled
-                }
-            }
-        })
-        
+
+        let follow = DeviceFollow()
+        deviceFollow = follow
+        deviceListenerSubs = makeDeviceListeners(
+            follow: follow,
+            localState: asyncLocalState?.getLocalState()
+        ).add(to: device)
+        // the reads below run in this turn, before any report reaches the
+        // main actor: the reports apply as they arrive
+        follow.publish()
+
         // the provider extender status and setting (N2, N7), beside the
         // provide listeners: the listener, then the seed
         setupExtenderProvide(source: device)
 
         setupDeviceAuthListeners(source: device)
 
-        self.deviceCanShowRatingDialogSub = device.add(CanShowRatingDialogChangeListener { [weak self] canShowRatingDialog in
-            try? self?.asyncLocalState?.getLocalState()?.setCanShowRatingDialog(canShowRatingDialog)
-        })
-
-        self.deviceCanPromptIntroFunnelSub = device.add(CanPromptIntroFunnelChangeListener { [weak self] canPromptIntroFunnel in
-            try? self?.asyncLocalState?.getLocalState()?.setCanPromptIntroFunnel(canPromptIntroFunnel)
-        })
-
-        self.deviceAllowForegroundSub = device.add(AllowForegroundChangeListener { [weak self] allowForeground in
-            try? self?.asyncLocalState?.getLocalState()?.setAllowForeground(allowForeground)
-        })
-
-        self.deviceBlockerEnabledSub = device.add(BlockerEnabledChangeListener { [weak self] blockerEnabled in
-            guard let self = self else {
-                return
-            }
-
-            DispatchQueue.main.async {
-                if self.blockerEnabled != blockerEnabled {
-                    self.withDeviceStateLoad {
-                        self.blockerEnabled = blockerEnabled
-                    }
-                }
-            }
-        })
-
-        self.deviceCanReferSub = device.add(CanReferChangeListener { [weak self] canRefer in
-            try? self?.asyncLocalState?.getLocalState()?.setCanRefer(canRefer)
-        })
-
-        self.deviceProvideModeSub = device.add(ProvideModeChangeListener { [weak self] provideMode in
-            try? self?.asyncLocalState?.getLocalState()?.setProvideMode(provideMode)
-            DispatchQueue.main.async { [weak self] in
-                if self?.currentProvideMode != provideMode {
-                    self?.currentProvideMode = provideMode
-                }
-            }
-        })
-
-        self.deviceProvideNetworkModeSub = device.add(ProvideNetworkModeChangeListener { [weak self] provideNetworkMode in
-            guard let provideNetworkMode else {
-                return
-            }
-            try? self?.asyncLocalState?.getLocalState()?.setProvideNetworkMode(provideNetworkMode)
-        })
-
-        self.deviceVpnInterfaceWhileOfflineSub = device.add(VpnInterfaceWhileOfflineChangeListener { [weak self] vpnInterfaceWhileOffline in
-            try? self?.asyncLocalState?.getLocalState()?.setVpnInterfaceWhileOffline(vpnInterfaceWhileOffline)
-        })
-
-        self.deviceDefaultLocationSub = device.add(DefaultLocationChangeListener { [weak self] location in
-            try? self?.asyncLocalState?.getLocalState()?.setDefaultLocation(location)
-        })
-        
         self.provideEnabled = device.getProvideEnabled()
         self.providePaused = device.getProvidePaused()
         self.currentProvideMode = device.getProvideMode()
+    }
+
+    /// The listeners the manager follows a device with. Their reports reach
+    /// the main actor through `follow` (DeviceFollow); the settings they
+    /// mirror are written to `localState`, the device's space's, on the sdk's
+    /// thread.
+    private func makeDeviceListeners(follow: DeviceFollow, localState: SdkLocalState?) -> DeviceListeners {
+        DeviceListeners(
+            providePaused: ProvidePausedChangeListener { [weak self] providePaused in
+                DispatchQueue.main.async {
+                    follow.deliver { [weak self] in
+                        guard let self, self.providePaused != providePaused else { return }
+                        self.providePaused = providePaused
+                    }
+                }
+            },
+            provide: ProvideChangeListener { [weak self] provideEnabled in
+                DispatchQueue.main.async {
+                    follow.deliver { [weak self] in
+                        guard let self, self.provideEnabled != provideEnabled else { return }
+                        self.provideEnabled = provideEnabled
+                    }
+                }
+            },
+            canShowRatingDialog: CanShowRatingDialogChangeListener { canShowRatingDialog in
+                try? localState?.setCanShowRatingDialog(canShowRatingDialog)
+            },
+            canPromptIntroFunnel: CanPromptIntroFunnelChangeListener { canPromptIntroFunnel in
+                try? localState?.setCanPromptIntroFunnel(canPromptIntroFunnel)
+            },
+            allowForeground: AllowForegroundChangeListener { allowForeground in
+                try? localState?.setAllowForeground(allowForeground)
+            },
+            blockerEnabled: BlockerEnabledChangeListener { [weak self] blockerEnabled in
+                DispatchQueue.main.async {
+                    follow.deliver { [weak self] in
+                        guard let self, self.blockerEnabled != blockerEnabled else { return }
+                        self.withDeviceStateLoad {
+                            self.blockerEnabled = blockerEnabled
+                        }
+                    }
+                }
+            },
+            canRefer: CanReferChangeListener { canRefer in
+                try? localState?.setCanRefer(canRefer)
+            },
+            provideMode: ProvideModeChangeListener { [weak self] provideMode in
+                try? localState?.setProvideMode(provideMode)
+                DispatchQueue.main.async {
+                    follow.deliver { [weak self] in
+                        guard let self, self.currentProvideMode != provideMode else { return }
+                        self.currentProvideMode = provideMode
+                    }
+                }
+            },
+            provideNetworkMode: ProvideNetworkModeChangeListener { provideNetworkMode in
+                guard let provideNetworkMode else {
+                    return
+                }
+                try? localState?.setProvideNetworkMode(provideNetworkMode)
+            },
+            vpnInterfaceWhileOffline: VpnInterfaceWhileOfflineChangeListener { vpnInterfaceWhileOffline in
+                try? localState?.setVpnInterfaceWhileOffline(vpnInterfaceWhileOffline)
+            },
+            defaultLocation: DefaultLocationChangeListener { location in
+                try? localState?.setDefaultLocation(location)
+            }
+        )
+    }
+
+    /// The provider's Network-mode key listener: whether this device can be
+    /// found as a peer (the connect screen's discoverable line). Added before
+    /// the device loads its keys, so it reports the initial ones too.
+    private func makeProviderNetworkKeyListener(follow: DeviceFollow) -> ProvideSecretKeysListener {
+        // the listener class calls this on the main actor
+        ProvideSecretKeysListener { [weak self] provideSecretKeysList in
+            let hasNetworkKey = DeviceManager.provideSecretKeysContainNetwork(provideSecretKeysList)
+            follow.deliver { [weak self] in
+                self?.providerHasNetworkKey = hasNetworkKey
+            }
+        }
+    }
+
+    /// The auth listeners' callbacks of a device brought up off the main
+    /// actor: setupDeviceAuthListeners's, delivered through `follow`, and
+    /// applied only while `owner` is the manager's.
+    private func makeDeviceAuthListeners(follow: DeviceFollow, owner: DeviceAuthCallbackOwner) -> DeviceAuthListeners {
+        let dispatch = authCallbackDispatch
+        return DeviceAuthListeners(
+            refreshed: { [weak self] jwt in
+                dispatch { [weak self] in
+                    follow.deliver { [weak self] in
+                        guard let self, self.deviceAuthCallbackOwner === owner else { return }
+                        self.deliverAuthRefresh(jwt: jwt, instanceId: self.deviceAuthInstanceId)
+                    }
+                }
+            },
+            loggedOut: { [weak self] cause in
+                dispatch { [weak self] in
+                    follow.deliver { [weak self] in
+                        guard let self, self.deviceAuthCallbackOwner === owner else { return }
+                        self.deliverAuthLogout(cause: cause)
+                    }
+                }
+            },
+            accountSignInRequired: { [weak self] cause in
+                dispatch { [weak self] in
+                    follow.deliver { [weak self] in
+                        guard let self, self.deviceAuthCallbackOwner === owner else { return }
+                        self.deliverAccountSignInRequired(cause: cause)
+                    }
+                }
+            }
+        )
+    }
+
+    /// The provider extender status reports of a device brought up off the
+    /// main actor, with the settings the bring-up's listener read beside them
+    /// on the device work queue: setupExtenderProvide's, delivered through
+    /// `follow`, and applied only while `owner` is the manager's.
+    private func makeExtenderProvideReport(
+        follow: DeviceFollow,
+        owner: ExtenderProvideCallbackOwner
+    ) -> @MainActor @Sendable (ExtenderProvideRead) -> Void {
+        return { [weak self] read in
+            follow.deliver { [weak self] in
+                guard let self, self.extenderProvideCallbackOwner === owner else { return }
+                self.applyExtenderProvideStatus(
+                    read.status,
+                    provideExtender: read.provideExtender,
+                    measurementsEnabled: read.measurementsEnabled,
+                    extenderPortMapping: read.extenderPortMapping
+                )
+            }
+        }
     }
 
     // Registration and delivery are separate boundaries: removing an SDK
@@ -2077,35 +2973,49 @@ extension DeviceManager {
         closeDeviceJwtRefreshListener = source.observeAuthRefresh { [weak self] jwt in
             dispatch { [weak self] in
                 guard let self, self.deviceAuthCallbackOwner === owner else { return }
-                self.updateParsedJwt()
-                #if os(macOS)
-                // the provider's next start picks the newer credential; the
-                // same client keeps running
-                self.appProviderHost?.setClient(device: self.device, networkSpace: self.networkSpace)
-                #endif
-                guard self.startupMode.allowsVPNProfileSystemAccess else { return }
-                guard let jwt, !jwt.isEmpty,
-                      let instanceId, !instanceId.isEmpty else { return }
-                self.authCallbackEffects.persistRefresh(jwt, instanceId)
+                self.deliverAuthRefresh(jwt: jwt, instanceId: instanceId)
             }
         }
         closeDeviceAuthLogoutListener = source.observeAuthLogout { [weak self] cause in
             dispatch { [weak self] in
                 guard let self, self.deviceAuthCallbackOwner === owner else { return }
-                self.retireDeviceAuthCallbacks()
-                // the sign-in screen says why, when the server said so
-                self.signedOutNotice = SignedOutNotice(authLogoutCause: cause)
-                self.authCallbackEffects.logout(self)
+                self.deliverAuthLogout(cause: cause)
             }
         }
         closeDeviceAccountSignInRequiredListener = source.observeAccountSignInRequired { [weak self] cause in
             dispatch { [weak self] in
                 guard let self, self.deviceAuthCallbackOwner === owner else { return }
-                // only the account's credential is gone: the device stays
-                // signed in and connected, and the main screens say so
-                self.accountSignInNotice = AccountSignInNotice(accountSignInRequiredCause: cause)
+                self.deliverAccountSignInRequired(cause: cause)
             }
         }
+    }
+
+    /// The device refreshed its jwt.
+    private func deliverAuthRefresh(jwt: String?, instanceId: String?) {
+        updateParsedJwt()
+        #if os(macOS)
+        // the provider's next start picks the newer credential; the
+        // same client keeps running
+        appProviderHost?.setClient(device: device, networkSpace: networkSpace)
+        #endif
+        guard startupMode.allowsVPNProfileSystemAccess else { return }
+        guard let jwt, !jwt.isEmpty,
+              let instanceId, !instanceId.isEmpty else { return }
+        authCallbackEffects.persistRefresh(jwt, instanceId)
+    }
+
+    /// The device's sign-in ended, for `cause`.
+    private func deliverAuthLogout(cause: String) {
+        retireDeviceAuthCallbacks()
+        // the sign-in screen says why, when the server said so
+        signedOutNotice = SignedOutNotice(authLogoutCause: cause)
+        authCallbackEffects.logout(self)
+    }
+
+    /// Only the account's credential is gone, for `cause`: the device stays
+    /// signed in and connected, and the main screens say so.
+    private func deliverAccountSignInRequired(cause: String) {
+        accountSignInNotice = AccountSignInNotice(accountSignInRequiredCause: cause)
     }
 
     // An accepted explicit login owns auth before its replacement remote is
@@ -2174,6 +3084,7 @@ extension DeviceManager {
         closeExtenderProvideStatusListener?()
         closeExtenderProvideStatusListener = nil
         extenderProvideSource = nil
+        extenderProvideWriteQueue = nil
         applyExtenderProvideStatus(
             .unsupported,
             provideExtender: true,
@@ -2194,40 +3105,15 @@ extension DeviceManager {
 
     private func cleanupDeviceListeners() {
         cleanupDeviceAuthListeners()
-        deviceProvideSub?.close()
-        deviceProvideSub = nil
-        
-        deviceProvidePausedSub?.close()
-        deviceProvidePausedSub = nil
-        
-        deviceCanShowRatingDialogSub?.close()
-        deviceCanShowRatingDialogSub = nil
-
-        deviceCanPromptIntroFunnelSub?.close()
-        deviceCanPromptIntroFunnelSub = nil
-
-        deviceAllowForegroundSub?.close()
-        deviceAllowForegroundSub = nil
-
-        deviceCanReferSub?.close()
-        deviceCanReferSub = nil
-
-        deviceProvideModeSub?.close()
-        deviceProvideModeSub = nil
-
-        deviceProvideNetworkModeSub?.close()
-        deviceProvideNetworkModeSub = nil
-
-        deviceVpnInterfaceWhileOfflineSub?.close()
-        deviceVpnInterfaceWhileOfflineSub = nil
-
-        deviceDefaultLocationSub?.close()
-        deviceDefaultLocationSub = nil
-
-        deviceBlockerEnabledSub?.close()
-        deviceBlockerEnabledSub = nil
-
-        providerNetworkKeySub?.close()
+        // the reports still on their way are the old device's
+        deviceFollow?.retire()
+        deviceFollow = nil
+        deviceAuthInstanceId = nil
+        // a DeviceRemote sub's close takes the device's state lock, which a
+        // command holds through its rpc to the extension: they close on the
+        // device's teardown queue
+        closeOnDeviceWorkQueue(deviceQueues.teardown, deviceListenerSubs + [providerNetworkKeySub])
+        deviceListenerSubs = []
         providerNetworkKeySub = nil
         providerHasNetworkKey = false
         deviceName = ""
@@ -2404,11 +3290,29 @@ extension DeviceManager {
             createdClientId = clientId
 
             guard ownsNetworkClientAuthentication(owner) else { throw CancellationError() }
-            // Commit and construct on this admitted actor turn. An async storage
-            // write would outlive its admission and could overwrite a later login.
+            // Commit on this admitted actor turn. An async storage write would
+            // outlive its admission and could overwrite a later login.
             try owner.localState.setByClientJwt(clientJwt)
-            guard initializeDevice?(clientJwt, deviceSpecs)
-                    ?? initDevice(clientJwt: clientJwt, deviceSpec: deviceSpecs) else {
+            let initialized: Bool
+            if let initializeDevice {
+                initialized = initializeDevice(clientJwt, deviceSpecs)
+            } else {
+                // the device is built off the main actor and published only
+                // while this sign-in still owns authentication: a logout or
+                // another login meanwhile closes it, and the sign-in ends
+                // canceled
+                let end = await bringUpDevice(
+                    clientJwt: clientJwt,
+                    admitted: { [weak self] in
+                        self?.ownsNetworkClientAuthentication(owner) ?? false
+                    }
+                )
+                if end == .retired {
+                    throw CancellationError()
+                }
+                initialized = end == .published
+            }
+            guard initialized else {
                 throw NSError(domain: domain, code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to initialize device"])
             }
             networkClientAuthenticationOwner = nil
@@ -2447,12 +3351,16 @@ extension DeviceManager {
 
     /**
      * Records that the post-signup introduction finished or was skipped. The
-     * flag is written to the local state directly and pushed to the device, so
-     * a rebuilt view or a later launch never prompts again for this network.
+     * flag is written to the local state and pushed to the device
+     * (writeSetting), so a rebuilt view or a later launch never prompts again
+     * for this network.
      */
     func completeIntroFunnel() {
-        try? asyncLocalState?.getLocalState()?.setCanPromptIntroFunnel(false)
-        device?.setCanPromptIntroFunnel(false)
+        writeSetting(
+            "can prompt intro funnel",
+            localState: { try $0.setCanPromptIntroFunnel(false) },
+            device: { $0.setCanPromptIntroFunnel(false) }
+        )
     }
 
     private func rollbackFailedNetworkClientAuthentication(_ owner: NetworkClientAuthenticationOwner) {
@@ -2488,6 +3396,9 @@ extension DeviceManager {
         let owner = DeviceLogoutOwner(manager: self)
         logoutOwner = owner
         isLoggingOut = true
+        // from here nothing of this account's device is saved: the sign-out
+        // wipes the local state (DeviceBringUpRetirement)
+        deviceRetirement?.retire()
         networkClientAuthenticationOwner = nil
         retireNetworkLoginRequests()
         retireStoredAuthenticationStartup()
@@ -2545,7 +3456,7 @@ extension DeviceManager {
             // until the removal's retry answers (completeLogoutLocalState).
             print("[logout] profile cleanup unresolved, retried after the local cleanup: \(error.localizedDescription)")
         }
-        owner.vpnManager?.close()
+        owner.vpnManager?.close(closingOn: deviceQueues.teardown)
         if vpnManager === owner.vpnManager { vpnManager = nil }
         guard let localState = owner.localState else {
             completeLogoutLocalState(owner, success: true)

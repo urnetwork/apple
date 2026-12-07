@@ -10,8 +10,6 @@ import Foundation
 import URnetworkSdk
 import Network
 import Combine
-import Security
-import CryptoKit
 #if os(iOS)
 import BackgroundTasks
 #endif
@@ -145,25 +143,21 @@ class VPNManager: ObservableObject {
     weak var appProviderHost: AppProviderHost? {
         didSet {
             appProviderHost?.setTunnelWanted(desiredState.shouldRun)
-            appProviderHost?.setRpcSession(currentRpcSession)
+            appProviderHost?.setRpcSession(rpcSessions.session)
         }
     }
     #endif
     
 //    var tunnelRequestStatus: TunnelRequestStatus = .none
     
-    private var routeLocalSub: SdkSubProtocol?
-    
-    private var deviceOfflineSub: SdkSubProtocol?
-    
-    private var deviceConnectSub: SdkSubProtocol?
-    
+    // the device's route local, offline, connect, provide and provide paused
+    // listeners, added off the main actor, which close with it
+    private let follow: VPNDeviceFollow
+
 //    var deviceRemoteSub: SdkSubProtocol?
-    
+
     private var tunnelSub: SdkSubProtocol?
-    
-    private var deviceProvideSub: SdkSubProtocol?
-    private var deviceProvidePausedSub: SdkSubProtocol?
+
     // SDK state listeners can arrive in a burst for one logical transition.
     // Keep their payloads locally and reconcile only the final "tunnel should
     // run" bit. A pause-only or connect<->provide handoff while the tunnel is
@@ -200,8 +194,9 @@ class VPNManager: ObservableObject {
     // per-session rpc transport (client/server self-signed material + listen port)
     private var rpcRemoteChangeSub: SdkSubProtocol?
     private var rpcConnectTimeoutWork: DispatchWorkItem?
-    private var currentRpcSession: RpcSession?
-    private var currentRpcSessionState: RpcSessionPersistenceState?
+    // the session in use and how it is saved; its keychain calls run on the
+    // keychain queue (TunnelKeychain)
+    private let rpcSessions: RpcSessionKeeper
     // every delay, timeout and bound; defaults in VPNManagerSettings
     private let settings: VPNManagerSettings
     // when the current unhealthy-but-recovering episode was first seen, and
@@ -218,16 +213,29 @@ class VPNManager: ObservableObject {
     private let queue = DispatchQueue(label: "network.ur.app.pathMonitor")
     
     
-    init(device: SdkDeviceRemote, settings: VPNManagerSettings = VPNManagerSettings()) {
+    /// Follows `device` from what `follow` read and added off the main
+    /// actor (VPNDeviceFollow.start): the manager makes no call on the
+    /// device here. The reports the listeners made since the reads apply
+    /// over them.
+    init(
+        device: SdkDeviceRemote,
+        follow: VPNDeviceFollow,
+        started: VPNDeviceFollow.Started,
+        settings: VPNManagerSettings = VPNManagerSettings()
+    ) {
         print("[VPNManager]init")
         self.device = device
         self.settings = settings
-        self.desiredState = VPNDesiredState(
-            provideEnabled: device.getProvideEnabled(),
-            connectEnabled: device.getConnectEnabled(),
-            routeLocal: device.getRouteLocal(),
-            providePaused: device.getProvidePaused()
-        )
+        self.follow = follow
+        #if os(macOS)
+        // the app's provider serves the device rpc while the tunnel is down,
+        // so the remote dials the session from launch, not from the first
+        // connect: start set it on the device, and the same session goes to
+        // the provider (appProviderHost)
+        self.rpcSessions = RpcSessionKeeper(started.rpcSession)
+        #else
+        self.rpcSessions = RpcSessionKeeper()
+        #endif
         
         // NWPathMonitor immediately emits its current path. Treat that first
         // value as a baseline; only an actual path transition should trigger a
@@ -262,78 +270,30 @@ class VPNManager: ObservableObject {
         }
         self.monitor.start(queue: queue)
 
-        self.routeLocalSub = device.add(RouteLocalChangeListener { [weak self] routeLocal in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.routeLocal = routeLocal
-                self.requestVpnServiceUpdate()
-            }
-        })
-             
-        self.deviceOfflineSub = device.add(OfflineChangeListener { [weak self] _, _ in
-            DispatchQueue.main.async {
-                // Offline changes do not alter whether the packet tunnel is
-                // needed. Reconcile cached state so a concurrent real state
-                // change is folded into the same main-queue turn.
-                self?.requestVpnServiceUpdate()
-            }
-        })
-        
-        self.deviceConnectSub = device.add(ConnectChangeListener { [weak self] connectEnabled in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.connectEnabled = connectEnabled
-                self.requestVpnServiceUpdate()
-            }
-        })
-        
-//        self.tunnelSub = device.add(TunnelChangeListener { [weak self] _ in
-//            DispatchQueue.main.async {
-//                self?.updateTunnel()
-//            }
-//        })
-        
-//        self.contractStatusSub = device.add(ContractStatusChangeListener { [weak self] _ in
-//            DispatchQueue.main.async {
-//                self?.updateContractStatus()
-//            }
-//        })
-        
-        self.deviceProvidePausedSub = device.add(ProvidePausedChangeListener { [weak self] providePaused in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.providePaused = providePaused
-                self.requestVpnServiceUpdate()
-            }
-        })
-        
-        self.deviceProvideSub = device.add(ProvideChangeListener { [weak self] provideEnabled in
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.desiredState.provideEnabled = provideEnabled
-                self.requestVpnServiceUpdate()
-            }
-        })
-        
-//        updateTunnel()
-//        updateContractStatus()
-
-        #if os(macOS)
-        // the app's provider serves the device rpc while the tunnel is down,
-        // so the remote dials the session from launch, not from the first
-        // connect; the same session goes to the provider (appProviderHost)
-        if let session = prepareRpcSession() {
-            do {
-                try device.setRpcServer(session.clientPem, serverCertPem: session.serverCertPem, hostPort: session.hostPort)
-            } catch {
-                print("[VPNManager]setRpcServer failed: \(error.localizedDescription)")
-            }
-        }
-        #endif
+        // the device's state as start read it, with the reports its
+        // listeners made since over it
+        self.desiredState = follow.attach(self, started: started)
 
         // Force one initial application: a newly created manager also installs
         // the per-session RPC material, even if an old tunnel is still up.
         requestVpnServiceUpdate(force: true, coalesceBurst: false)
+    }
+
+    /// Follows `device` from the main actor, reading it and adding the
+    /// listeners in this turn: DeviceManager.setDevice's (tests). A device
+    /// brought up off the main actor is followed with the designated init.
+    convenience init(device: SdkDeviceRemote, settings: VPNManagerSettings = VPNManagerSettings()) {
+        let follow = VPNDeviceFollow()
+        let started = VPNDeviceFollow.start(device, listeners: follow.makeListeners())
+        self.init(device: device, follow: follow, started: started, settings: settings)
+    }
+
+    /// A report of the device's listeners (VPNDeviceFollow): the state the
+    /// tunnel follows changed, or the device went offline or online, which
+    /// changes nothing but reconciles in the same main-queue turn.
+    func deviceReported(_ update: (inout VPNDesiredState) -> Void) {
+        update(&desiredState)
+        requestVpnServiceUpdate()
     }
     
     #if os(iOS)
@@ -427,7 +387,10 @@ class VPNManager: ObservableObject {
 //        self.close()
 //    }
     
-    func close() {
+    /// Ends the manager. Its subs on the device close on `queue`, off the
+    /// main actor: the device's teardown queue, ahead of the device
+    /// (DeviceManager.retireFollowedDevice).
+    func close(closingOn queue: DispatchQueue = .global(qos: .userInitiated)) {
         guard !isClosed else {
             return
         }
@@ -463,31 +426,12 @@ class VPNManager: ObservableObject {
             waiter(cancellationError)
         }
         
-        self.routeLocalSub?.close()
-        self.routeLocalSub = nil
-        
-        self.deviceOfflineSub?.close()
-        self.deviceOfflineSub = nil
-        
-        self.deviceConnectSub?.close()
-        self.deviceConnectSub = nil
-        
-//        self.deviceRemoteSub?.close()
-//        self.deviceRemoteSub = nil
-        
-        self.tunnelSub?.close()
+        // a DeviceRemote sub's close takes the device's state lock, which a
+        // command holds through its rpc to the extension: the device's
+        // listeners close off the main actor (VPNDeviceFollow)
+        follow.close(also: [tunnelSub, contractStatusSub, rpcRemoteChangeSub], on: queue)
         self.tunnelSub = nil
-        
-        self.contractStatusSub?.close()
         self.contractStatusSub = nil
-        
-        self.deviceProvideSub?.close()
-        self.deviceProvideSub = nil
-        
-        self.deviceProvidePausedSub?.close()
-        self.deviceProvidePausedSub = nil
-
-        self.rpcRemoteChangeSub?.close()
         self.rpcRemoteChangeSub = nil
         self.rpcConnectTimeoutWork?.cancel()
         self.rpcConnectTimeoutWork = nil
@@ -930,7 +874,11 @@ class VPNManager: ObservableObject {
 
         // Do not read cached SDK tunnel/window values until the RPC transport
         // itself is live. DeviceRemote intentionally retains last-known values
-        // across disconnects for UI continuity.
+        // across disconnects for UI continuity. While it is live the getters
+        // answer at once from the device's last reports, which the remote
+        // follows for the tunnel, the connect location, the contract and
+        // window status and the client limit hold (sdk
+        // device_remote_getter_read.go): no read here waits on the extension.
         let rpcConnected = device.getConnected()
         guard rpcConnected else {
             return TunnelHealthSnapshot(
@@ -958,10 +906,11 @@ class VPNManager: ObservableObject {
                 providerCount: Int(windowStatus.providerStateAdded)
             )
         }
-        // the hold is the extension's, read live through the rpc. Checked
+        // the hold is the extension's last report over the live rpc. Checked
         // again after the read, as the balance read is: with the rpc gone,
         // DeviceRemote answers its last readout, which can be a hold already
-        // over, and only a live read may keep the audit off the tunnel
+        // over, and only one from a live link may keep the audit off the
+        // tunnel
         let clientLimitHeld = requiresProvider
             && device.getClientLimitStatus()?.status == SdkClientLimitStatusExceeded
             && device.getConnected()
@@ -1809,19 +1758,21 @@ class VPNManager: ObservableObject {
     // Keep the profile snapshot current as a fallback for upgrades from builds
     // without the shared Keychain handoff. Saving preferences does not restart
     // the active packet tunnel; it only changes what a later OS relaunch reads.
+    // The keychain write runs on the keychain queue (TunnelKeychain), and the
+    // profiles follow once it lands.
     static func persistRefreshedTunnelJwt(
         _ byJwt: String,
         instanceId: String
     ) {
-        guard SharedTunnelJwtStore.save(
-            byJwt: byJwt,
-            instanceId: instanceId
-        ) else {
-            print("[VPNManager]failed to persist refreshed shared tunnel JWT")
-            return
+        TunnelKeychain.perform({
+            SharedTunnelJwtStore.save(byJwt: byJwt, instanceId: instanceId)
+        }) { saved in
+            guard saved else {
+                print("[VPNManager]failed to persist refreshed shared tunnel JWT")
+                return
+            }
+            updateTunnelProfileJwt(instanceId: instanceId)
         }
-
-        updateTunnelProfileJwt(instanceId: instanceId)
     }
 
     // Upgrade migration only. If the running extension has already written a
@@ -1848,89 +1799,112 @@ class VPNManager: ObservableObject {
         _ byJwt: String,
         instanceId: String
     ) {
-        guard SharedTunnelJwtStore.seedIfMissing(
-            byJwt: byJwt,
-            instanceId: instanceId
-        ) != nil else {
-            print("[VPNManager]failed to seed shared tunnel JWT")
-            return
+        TunnelKeychain.perform({
+            SharedTunnelJwtStore.seedIfMissing(byJwt: byJwt, instanceId: instanceId) != nil
+        }) { seeded in
+            guard seeded else {
+                print("[VPNManager]failed to seed shared tunnel JWT")
+                return
+            }
+            updateTunnelProfileJwt(instanceId: instanceId)
         }
-        updateTunnelProfileJwt(instanceId: instanceId)
     }
 
+    /// Points the installed profiles of `instanceId` at the freshest shared
+    /// credential. The credential is read on the keychain queue (TunnelKeychain)
+    /// before the profiles load, again before any of them changes, and once
+    /// more after each save, which converges again while a newer rotation
+    /// overtook it.
     private static func updateTunnelProfileJwt(
         instanceId: String,
         attempt: Int = 0,
         settings: VPNManagerSettings = VPNManagerSettings()
     ) {
-        guard let byJwt = SharedTunnelJwtStore.load(
-            expectedInstanceId: instanceId
-        ) else {
-            print("[VPNManager]no exact-instance JWT available for profile refresh")
-            return
-        }
-        performVPNOperation(
-            operation: "jwtRefresh.loadAllFromPreferences",
-            timeout: settings.bootstrapLookupTimeout
-        ) { resolve in
-            VPNProfileSystem.loadAllFromPreferences { managers, error in
-                if let error {
-                    resolve(.failure(error))
-                } else {
-                    resolve(.success(managers ?? []))
-                }
-            }
-        } completion: { (result: Result<[NETunnelProviderManager], Error>) in
-            guard case .success(let managers) = result else {
-                if case .failure(let error) = result {
-                    print("[VPNManager]could not load profiles for JWT refresh: \(error.localizedDescription)")
-                }
+        TunnelKeychain.perform({
+            SharedTunnelJwtStore.load(expectedInstanceId: instanceId)
+        }) { byJwt in
+            guard let byJwt else {
+                print("[VPNManager]no exact-instance JWT available for profile refresh")
                 return
             }
-
-            for manager in managers {
-                guard let tunnelProtocol =
-                        manager.protocolConfiguration as? NETunnelProviderProtocol,
-                      tunnelProtocol.providerBundleIdentifier == TunnelProviderIdentity.bundleIdentifier,
-                      var configuration = tunnelProtocol.providerConfiguration,
-                      configuration["instance_id"] as? String == instanceId,
-                      configuration["by_jwt"] as? String != byJwt,
-                      // Superseded rotations must never overwrite a newer one.
-                      SharedTunnelJwtStore.load(
-                        expectedInstanceId: instanceId
-                      ) == byJwt else {
-                    continue
+            performVPNOperation(
+                operation: "jwtRefresh.loadAllFromPreferences",
+                timeout: settings.bootstrapLookupTimeout
+            ) { resolve in
+                VPNProfileSystem.loadAllFromPreferences { managers, error in
+                    if let error {
+                        resolve(.failure(error))
+                    } else {
+                        resolve(.success(managers ?? []))
+                    }
+                }
+            } completion: { (result: Result<[NETunnelProviderManager], Error>) in
+                guard case .success(let managers) = result else {
+                    if case .failure(let error) = result {
+                        print("[VPNManager]could not load profiles for JWT refresh: \(error.localizedDescription)")
+                    }
+                    return
                 }
 
-                configuration["by_jwt"] = byJwt
-                tunnelProtocol.providerConfiguration = configuration
-                manager.protocolConfiguration = tunnelProtocol
-                performVPNOperation(
-                    operation: "jwtRefresh.saveToPreferences",
-                    timeout: settings.tunnelCheckTimeout
-                ) { resolve in
-                    VPNProfileSystem.saveToPreferences(manager) { error in
-                        if let error {
-                            resolve(.failure(error))
-                        } else {
-                            resolve(.success(()))
+                let staleManagers = managers.filter { manager in
+                    guard let tunnelProtocol =
+                            manager.protocolConfiguration as? NETunnelProviderProtocol,
+                          tunnelProtocol.providerBundleIdentifier == TunnelProviderIdentity.bundleIdentifier,
+                          let configuration = tunnelProtocol.providerConfiguration else {
+                        return false
+                    }
+                    return configuration["instance_id"] as? String == instanceId &&
+                        configuration["by_jwt"] as? String != byJwt
+                }
+                guard !staleManagers.isEmpty else {
+                    return
+                }
+                // Superseded rotations must never overwrite a newer one.
+                TunnelKeychain.perform({
+                    SharedTunnelJwtStore.load(expectedInstanceId: instanceId)
+                }) { freshestByJwt in
+                    guard freshestByJwt == byJwt else {
+                        return
+                    }
+                    for manager in staleManagers {
+                        guard let tunnelProtocol =
+                                manager.protocolConfiguration as? NETunnelProviderProtocol,
+                              var configuration = tunnelProtocol.providerConfiguration else {
+                            continue
                         }
-                    }
-                } completion: { (saveResult: Result<Void, Error>) in
-                    if case .failure(let error) = saveResult {
-                        print("[VPNManager]could not update profile JWT: \(error.localizedDescription)")
-                    }
-                    // A stale save can finish after a newer rotation. Re-read
-                    // the immutable Keychain history after every completion
-                    // and converge the profile again if ordering changed.
-                    if SharedTunnelJwtStore.load(
-                        expectedInstanceId: instanceId
-                    ) != byJwt, attempt < settings.profileJwtConvergeAttempts {
-                        updateTunnelProfileJwt(
-                            instanceId: instanceId,
-                            attempt: attempt + 1,
-                            settings: settings
-                        )
+                        configuration["by_jwt"] = byJwt
+                        tunnelProtocol.providerConfiguration = configuration
+                        manager.protocolConfiguration = tunnelProtocol
+                        performVPNOperation(
+                            operation: "jwtRefresh.saveToPreferences",
+                            timeout: settings.tunnelCheckTimeout
+                        ) { resolve in
+                            VPNProfileSystem.saveToPreferences(manager) { error in
+                                if let error {
+                                    resolve(.failure(error))
+                                } else {
+                                    resolve(.success(()))
+                                }
+                            }
+                        } completion: { (saveResult: Result<Void, Error>) in
+                            if case .failure(let error) = saveResult {
+                                print("[VPNManager]could not update profile JWT: \(error.localizedDescription)")
+                            }
+                            // A stale save can finish after a newer rotation. Re-read
+                            // the immutable Keychain history after every completion
+                            // and converge the profile again if ordering changed.
+                            TunnelKeychain.perform({
+                                SharedTunnelJwtStore.load(expectedInstanceId: instanceId)
+                            }) { freshestByJwt in
+                                if freshestByJwt != byJwt, attempt < settings.profileJwtConvergeAttempts {
+                                    updateTunnelProfileJwt(
+                                        instanceId: instanceId,
+                                        attempt: attempt + 1,
+                                        settings: settings
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -1976,69 +1950,14 @@ class VPNManager: ObservableObject {
         return "rpc=\(rpcMatches) network=\(installed.networkSpaceJson == desired.networkSpaceJson) instance=\(installed.instanceId == desired.instanceId)"
     }
 
-    // prepareRpcSession returns the rpc session to use for this start: the
-    // in-flight session if one is pending (so internal retries are stable), the
-    // last known good session if present, or fresh mTLS material on a random
-    // listen port.
-    private func prepareRpcSession() -> RpcSession? {
-        if let session = self.currentRpcSession {
-            return session
-        }
-
-        switch RpcSessionStore.loadResult() {
-        case .confirmed(let session):
-            self.currentRpcSession = session
-            self.currentRpcSessionState = .confirmed
-            return session
-        case .pending(let session):
-            self.currentRpcSession = session
-            self.currentRpcSessionState = .pending
-            return session
-        case .missing:
-            break
-        case .corrupt(let reason):
-            print("[VPNManager]discarding corrupt RPC session: \(reason)")
-            RpcSessionStore.clear()
-        case .unavailable(let reason):
-            print("[VPNManager]RPC session storage unavailable: \(reason)")
-            return nil
-        }
-
-        var err: NSError?
-        guard let keyMaterial = SdkGenerateDeviceRpcKeyMaterial(&err), err == nil else {
-            return nil
-        }
-        // the getters return non-optional strings (Go string); validate non-empty
-        let clientPem = keyMaterial.getClientPem()
-        let clientCertPem = keyMaterial.getClientCertPem()
-        let serverPem = keyMaterial.getServerPem()
-        let serverCertPem = keyMaterial.getServerCertPem()
-        guard !clientPem.isEmpty, !clientCertPem.isEmpty, !serverPem.isEmpty, !serverCertPem.isEmpty else {
-            return nil
-        }
-        let session = RpcSession(
-            clientPem: clientPem,
-            clientCertPem: clientCertPem,
-            serverPem: serverPem,
-            serverCertPem: serverCertPem,
-            host: "127.0.0.1",
-            port: Int.random(in: 12000...12100)
-        )
-        guard RpcSessionStore.save(session, state: .pending) else {
-            print("[VPNManager]failed to persist pending RPC session")
-            return nil
-        }
-        self.currentRpcSession = session
-        self.currentRpcSessionState = .pending
-        return session
-    }
-
     // applyRpcSession resets the app device's rpc transport to dial the
     // extension's listener with this session, then arms an observer: on a
     // successful rpc connection the session is persisted as last known good.
     // Only fresh (never-connected) material is put on a connect deadline; a
     // session that already connected before is kept and reused, so repeated
     // restarts (e.g. switching locations) never discard known-good material.
+    // The session's keychain writes run on the keychain queue, and its state
+    // here follows them as they land (RpcSessionKeeper).
     private func applyRpcSession(_ session: RpcSession, device: SdkDeviceRemote, tunnelInstance: Int) {
         self.rpcRemoteChangeSub?.close()
         self.rpcConnectTimeoutWork?.cancel()
@@ -2048,16 +1967,40 @@ class VPNManager: ObservableObject {
         appProviderHost?.setRpcSession(session)
         #endif
 
-        let confirmSession = { [weak self] in
+        // `unconfirmed` runs when the confirmed write fails
+        let confirmSession: (_ unconfirmed: (@MainActor () -> Void)?) -> Void = { [weak self] unconfirmed in
             guard let self, tunnelInstance == self.tunnelInstance else { return }
             self.rpcConnectTimeoutWork?.cancel()
             self.rpcConnectTimeoutWork = nil
-            guard self.currentRpcSessionState != .confirmed else { return }
-            guard RpcSessionStore.save(session, state: .confirmed) else {
-                print("[VPNManager]failed to persist confirmed RPC session")
+            self.rpcSessions.confirm(session, unconfirmed: unconfirmed)
+        }
+
+        // Confirmed material remains reusable across transient tunnel restarts.
+        // Pending material gets a bounded chance to authenticate, including
+        // after an app crash between profile save and the connected callback.
+        let armPendingTimeout = { [weak self] in
+            guard let self, tunnelInstance == self.tunnelInstance else { return }
+            guard self.rpcSessions.state != .confirmed else { return }
+            guard self.healthChecksMayRun else {
+                print("[VPNManager][rpc] pending credential timeout deferred while inactive")
                 return
             }
-            self.currentRpcSessionState = .confirmed
+
+            let timeoutWork = DispatchWorkItem { [weak self] in
+                guard let self = self, tunnelInstance == self.tunnelInstance else { return }
+                // confirmed meanwhile by a write still on its way when this
+                // was armed: a confirmed session has no deadline
+                guard self.rpcSessions.state != .confirmed else { return }
+                if device.getConnected() {
+                    confirmSession(nil)
+                    return
+                }
+                self.rpcSessions.discardPending(session)
+                self.requestVpnServiceUpdate(force: true, coalesceBurst: false)
+            }
+            self.rpcConnectTimeoutWork?.cancel()
+            self.rpcConnectTimeoutWork = timeoutWork
+            DispatchQueue.main.asyncAfter(deadline: .now() + self.settings.rpcConnectTimeout, execute: timeoutWork)
         }
 
         // Register before changing the transport: AddRemoteChangeListener is
@@ -2067,7 +2010,7 @@ class VPNManager: ObservableObject {
                 guard let self = self, tunnelInstance == self.tunnelInstance else { return }
                 print("[VPNManager][rpc] connected=\(remoteConnected)")
                 if remoteConnected {
-                    confirmSession()
+                    confirmSession(nil)
                     // RPC is necessary but not sufficient: give the provider
                     // window a moment to become ready, then verify all layers.
                     self.scheduleLiveHealthAudit(
@@ -2094,32 +2037,13 @@ class VPNManager: ObservableObject {
 
         // Close the listener-registration race with a level check. Swift's SDK
         // importer exposes DeviceRemote.GetRemoteConnected as getConnected().
+        // Connected, the session is confirmed, and the pending timeout is armed
+        // only if that write fails, as when the write was made here.
         if device.getConnected() {
-            confirmSession()
+            confirmSession(armPendingTimeout)
+        } else {
+            armPendingTimeout()
         }
-
-        // Confirmed material remains reusable across transient tunnel restarts.
-        // Pending material gets a bounded chance to authenticate, including
-        // after an app crash between profile save and the connected callback.
-        guard self.currentRpcSessionState != .confirmed else { return }
-        guard healthChecksMayRun else {
-            print("[VPNManager][rpc] pending credential timeout deferred while inactive")
-            return
-        }
-
-        let timeoutWork = DispatchWorkItem { [weak self] in
-            guard let self = self, tunnelInstance == self.tunnelInstance else { return }
-            if device.getConnected() {
-                confirmSession()
-                return
-            }
-            RpcSessionStore.clearPending(session)
-            self.currentRpcSession = nil
-            self.currentRpcSessionState = nil
-            self.requestVpnServiceUpdate(force: true, coalesceBurst: false)
-        }
-        self.rpcConnectTimeoutWork = timeoutWork
-        DispatchQueue.main.asyncAfter(deadline: .now() + self.settings.rpcConnectTimeout, execute: timeoutWork)
     }
 
     private func clearVpnError() {
@@ -2270,332 +2194,277 @@ class VPNManager: ObservableObject {
                     return
                 }
 
-                let device = self.device
-
-                let n = managers.count
-                let rpcSession = self.prepareRpcSession()
-                let desiredIdentity = rpcSession.flatMap {
-                    self.desiredTunnelIdentity(device: device, rpcSession: $0)
-                }
-                let adoptionCandidates = managers.map {
-                    (
-                        connectionState: Self.tunnelConnectionState(
-                            $0.connection.status
-                        ),
-                        identity: Self.installedTunnelIdentity($0)
+                // the rpc session this start uses: the current one, else the
+                // last one saved or fresh material, read or made on the keychain
+                // queue and landing while this start is still the manager's
+                // (RpcSessionKeeper.prepare)
+                self.rpcSessions.prepare(isCurrent: { [weak self] in
+                    self?.tunnelInstance == tunnelInstance
+                }) { [weak self] rpcSession in
+                    self?.startVpnTunnel(
+                        managers: managers,
+                        rpcSession: rpcSession,
+                        index: index,
+                        reset: reset,
+                        shouldRun: shouldRun,
+                        tunnelInstance: tunnelInstance,
+                        completion: completion
                     )
                 }
-                if let adoptionIndex = vpnRunningTunnelAdoptionIndex(
-                    reset: reset,
-                    candidates: adoptionCandidates,
-                    desiredIdentity: desiredIdentity
-                ),
-                   let rpcSession {
-                    let adoptedManager = managers[adoptionIndex]
-                    self.ensureAutomaticRecoveryPolicy(
-                        adoptedManager,
-                        operation: "start.adopt.enableAutomaticRecovery"
-                    ) { [weak self] error in
-                        DispatchQueue.main.async {
-                            guard let self,
-                                  tunnelInstance == self.tunnelInstance else {
-                                return
-                            }
-                            if let error {
-                                self.retryStartOrReport(
-                                    error,
-                                    operation: "start.adopt.enableAutomaticRecovery",
-                                    index: adoptionIndex,
-                                    reset: reset,
-                                    shouldRun: shouldRun,
-                                    managerCount: n,
-                                    tunnelInstance: tunnelInstance,
-                                    completion: completion
-                                )
-                                return
-                            }
+            }
+        }
+    }
 
-                            #if DEBUG
-                            print("[VPNManager]adopt running tunnel profile=\(adoptionIndex) count=\(n)")
-                            #endif
-                            self.applyRpcSession(
-                                rpcSession,
-                                device: device,
-                                tunnelInstance: tunnelInstance
-                            )
-                            device.sync()
-                            self.finishAcceptedTunnelTransition(
-                                expectedStarted: true,
-                                operation: "start.adopt.health",
-                                manager: adoptedManager,
-                                device: device,
-                                index: adoptionIndex,
-                                reset: reset,
-                                shouldRun: shouldRun,
-                                managerCount: n,
-                                tunnelInstance: tunnelInstance,
-                                inspectRpcSyncError: true,
-                                completion: completion
-                            )
-                        }
+    /// The start once its profiles are loaded and its rpc session is read or
+    /// made (nil when none could be: the profile's configuration tries once
+    /// more): adopts a running tunnel that already serves the session, else
+    /// configures, saves and starts a profile.
+    private func startVpnTunnel(
+        managers: [NETunnelProviderManager],
+        rpcSession: RpcSession?,
+        index: Int,
+        reset: Bool,
+        shouldRun: Bool,
+        tunnelInstance: Int,
+        completion: ((Error?) -> Void)?
+    ) {
+        let device = self.device
+
+        let n = managers.count
+        let desiredIdentity = rpcSession.flatMap {
+            self.desiredTunnelIdentity(device: device, rpcSession: $0)
+        }
+        let adoptionCandidates = managers.map {
+            (
+                connectionState: Self.tunnelConnectionState(
+                    $0.connection.status
+                ),
+                identity: Self.installedTunnelIdentity($0)
+            )
+        }
+        if let adoptionIndex = vpnRunningTunnelAdoptionIndex(
+            reset: reset,
+            candidates: adoptionCandidates,
+            desiredIdentity: desiredIdentity
+        ),
+           let rpcSession {
+            let adoptedManager = managers[adoptionIndex]
+            self.ensureAutomaticRecoveryPolicy(
+                adoptedManager,
+                operation: "start.adopt.enableAutomaticRecovery"
+            ) { [weak self] error in
+                DispatchQueue.main.async {
+                    guard let self,
+                          tunnelInstance == self.tunnelInstance else {
+                        return
                     }
+                    if let error {
+                        self.retryStartOrReport(
+                            error,
+                            operation: "start.adopt.enableAutomaticRecovery",
+                            index: adoptionIndex,
+                            reset: reset,
+                            shouldRun: shouldRun,
+                            managerCount: n,
+                            tunnelInstance: tunnelInstance,
+                            completion: completion
+                        )
+                        return
+                    }
+
+                    #if DEBUG
+                    print("[VPNManager]adopt running tunnel profile=\(adoptionIndex) count=\(n)")
+                    #endif
+                    self.applyRpcSession(
+                        rpcSession,
+                        device: device,
+                        tunnelInstance: tunnelInstance
+                    )
+                    device.sync()
+                    self.finishAcceptedTunnelTransition(
+                        expectedStarted: true,
+                        operation: "start.adopt.health",
+                        manager: adoptedManager,
+                        device: device,
+                        index: adoptionIndex,
+                        reset: reset,
+                        shouldRun: shouldRun,
+                        managerCount: n,
+                        tunnelInstance: tunnelInstance,
+                        inspectRpcSyncError: true,
+                        completion: completion
+                    )
+                }
+            }
+            return
+        }
+
+        #if DEBUG
+        let candidateSummary = managers.indices.map {
+            let state = adoptionCandidates[$0].connectionState
+            let identitySummary = self.tunnelIdentityMatchSummary(
+                installed: adoptionCandidates[$0].identity,
+                desired: desiredIdentity
+            )
+            return "\($0):\(state):\(identitySummary)"
+        }.joined(separator: ",")
+        print("[VPNManager]no running tunnel adoption reset=\(reset) profiles=\(n) [\(candidateSummary)]")
+        #endif
+
+        let tunnelManager: NETunnelProviderManager
+        if index < n {
+            tunnelManager = managers[index]
+        } else {
+            do {
+                tunnelManager = try VPNProfileSystem.makeManager()
+            } catch {
+                self.failVpnUpdate(
+                    error,
+                    operation: "start.makeManager",
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+        }
+        if index >= n {
+            self.trackVpnManagers(managers + [tunnelManager])
+        }
+
+        let startTunnel = {
+            guard tunnelInstance == self.tunnelInstance else { return }
+
+            guard let networkSpace = device.getNetworkSpace() else {
+                self.failVpnUpdate(
+                    makeVPNManagerError("Missing network space", code: 1),
+                    operation: "start.buildProviderConfiguration",
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+
+            var err: NSError?
+            let networkSpaceJson = networkSpace.toJson(&err)
+            if let err {
+                self.failVpnUpdate(
+                    err,
+                    operation: "start.networkSpaceToJson",
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+            guard !networkSpaceJson.isEmpty else {
+                self.failVpnUpdate(
+                    makeVPNManagerError("Network space JSON is empty", code: 2),
+                    operation: "start.buildProviderConfiguration",
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+            let byJwt = device.getClientJwt()
+            guard !byJwt.isEmpty else {
+                self.failVpnUpdate(
+                    makeVPNManagerError("Missing by_jwt", code: 3),
+                    operation: "start.buildProviderConfiguration",
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+            guard let instanceId = device.getInstanceId()?.string(), !instanceId.isEmpty else {
+                self.failVpnUpdate(
+                    makeVPNManagerError("Missing instance_id", code: 4),
+                    operation: "start.buildProviderConfiguration",
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+
+            // configures, saves and starts the profile with the start's rpc
+            // session: nil when none could be read or made (RpcSessionKeeper)
+            let installProfile = { (rpcSession: RpcSession?) in
+                guard tunnelInstance == self.tunnelInstance else { return }
+
+                let tunnelProtocol = NETunnelProviderProtocol()
+                tunnelProtocol.serverAddress = networkSpace.getHostName()
+                tunnelProtocol.providerBundleIdentifier = TunnelProviderIdentity.bundleIdentifier
+                tunnelProtocol.disconnectOnSleep = false
+                tunnelProtocol.excludeLocalNetworks = true
+                if #available(iOS 16.4, macOS 13.3, *) {
+                    tunnelProtocol.excludeCellularServices = true
+                    tunnelProtocol.excludeAPNs = true
+                }
+                if #available(iOS 17.4, macOS 14.4, *) {
+                    tunnelProtocol.excludeDeviceCommunication = true
+                }
+
+                guard let rpcSession else {
+                    self.failVpnUpdate(
+                        makeVPNManagerError("Failed to generate rpc key material", code: 9),
+                        operation: "start.buildProviderConfiguration",
+                        tunnelInstance: tunnelInstance,
+                        completion: completion
+                    )
                     return
                 }
 
-                #if DEBUG
-                let candidateSummary = managers.indices.map {
-                    let state = adoptionCandidates[$0].connectionState
-                    let identitySummary = self.tunnelIdentityMatchSummary(
-                        installed: adoptionCandidates[$0].identity,
-                        desired: desiredIdentity
-                    )
-                    return "\($0):\(state):\(identitySummary)"
-                }.joined(separator: ",")
-                print("[VPNManager]no running tunnel adoption reset=\(reset) profiles=\(n) [\(candidateSummary)]")
+                tunnelProtocol.providerConfiguration = [
+                    "by_jwt": byJwt,
+                    // self-signed server cert + private key the extension presents
+                    "rpc_server_pem": rpcSession.serverPem,
+                    // client cert (public only) the extension pins for mTLS;
+                    // the client private key stays in the app
+                    "rpc_client_pem": rpcSession.clientCertPem,
+                    // host:port the extension listens on and the app dials
+                    "rpc_listen_hostport": rpcSession.hostPort,
+                    "network_space": networkSpaceJson,
+                    "instance_id": instanceId,
+                ]
+                #if os(macOS)
+                // the identity the app's provider presents while the VPN
+                // is off, so the tunnel's client presents the same keys
+                // (sdk client_identity.go); none yet keeps the tunnel's own
+                if let identityJson = self.appProviderHost?.clientIdentityJson, !identityJson.isEmpty {
+                    tunnelProtocol.providerConfiguration?[AppProviderHost.clientIdentityConfigurationKey] = identityJson
+                }
+                #endif
+                #if DIRECT_DOWNLOAD
+                // the SYSTEM extension runs as root and cannot read the
+                // shared intent in the App Group; the profile carries it
+                // (this path only runs when the app wants the tunnel up)
+                if let configuration = tunnelProtocol.providerConfiguration,
+                   let intent = TunnelIntentStore.providerConfigurationEntry(for: configuration) {
+                    tunnelProtocol.providerConfiguration?[TunnelIntentStore.providerConfigurationKey] = intent
+                }
                 #endif
 
-                let tunnelManager: NETunnelProviderManager
-                if index < n {
-                    tunnelManager = managers[index]
-                } else {
-                    do {
-                        tunnelManager = try VPNProfileSystem.makeManager()
-                    } catch {
-                        self.failVpnUpdate(
-                            error,
-                            operation: "start.makeManager",
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-                }
-                if index >= n {
-                    self.trackVpnManagers(managers + [tunnelManager])
-                }
+                tunnelManager.protocolConfiguration = tunnelProtocol
 
-                let startTunnel = {
-                    guard tunnelInstance == self.tunnelInstance else { return }
+                tunnelManager.localizedDescription = "URnetwork [\(networkSpace.getHostName()) \(networkSpace.getEnvName())]"
+                Self.applyAutomaticRecoveryPolicy(to: tunnelManager)
 
-                    guard let networkSpace = device.getNetworkSpace() else {
-                        self.failVpnUpdate(
-                            makeVPNManagerError("Missing network space", code: 1),
-                            operation: "start.buildProviderConfiguration",
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-
-                    var err: NSError?
-                    let networkSpaceJson = networkSpace.toJson(&err)
-                    if let err {
-                        self.failVpnUpdate(
-                            err,
-                            operation: "start.networkSpaceToJson",
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-                    guard !networkSpaceJson.isEmpty else {
-                        self.failVpnUpdate(
-                            makeVPNManagerError("Network space JSON is empty", code: 2),
-                            operation: "start.buildProviderConfiguration",
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-                    let byJwt = device.getClientJwt()
-                    guard !byJwt.isEmpty else {
-                        self.failVpnUpdate(
-                            makeVPNManagerError("Missing by_jwt", code: 3),
-                            operation: "start.buildProviderConfiguration",
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-                    guard let instanceId = device.getInstanceId()?.string(), !instanceId.isEmpty else {
-                        self.failVpnUpdate(
-                            makeVPNManagerError("Missing instance_id", code: 4),
-                            operation: "start.buildProviderConfiguration",
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-
-                    // Seed the shared restart credential before installing the
-                    // profile. The extension independently validates the
-                    // instance and keeps this value current after its own JWT
-                    // rotations.
-                    if !SharedTunnelJwtStore.save(
-                        byJwt: byJwt,
-                        instanceId: instanceId
-                    ) {
-                        print("[VPNManager]could not seed shared tunnel JWT")
-                    }
-
-                    let tunnelProtocol = NETunnelProviderProtocol()
-                    tunnelProtocol.serverAddress = networkSpace.getHostName()
-                    tunnelProtocol.providerBundleIdentifier = TunnelProviderIdentity.bundleIdentifier
-                    tunnelProtocol.disconnectOnSleep = false
-                    tunnelProtocol.excludeLocalNetworks = true
-                    if #available(iOS 16.4, macOS 13.3, *) {
-                        tunnelProtocol.excludeCellularServices = true
-                        tunnelProtocol.excludeAPNs = true
-                    }
-                    if #available(iOS 17.4, macOS 14.4, *) {
-                        tunnelProtocol.excludeDeviceCommunication = true
-                    }
-
-                    guard let rpcSession = rpcSession ?? self.prepareRpcSession() else {
-                        self.failVpnUpdate(
-                            makeVPNManagerError("Failed to generate rpc key material", code: 9),
-                            operation: "start.buildProviderConfiguration",
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-
-                    tunnelProtocol.providerConfiguration = [
-                        "by_jwt": byJwt,
-                        // self-signed server cert + private key the extension presents
-                        "rpc_server_pem": rpcSession.serverPem,
-                        // client cert (public only) the extension pins for mTLS;
-                        // the client private key stays in the app
-                        "rpc_client_pem": rpcSession.clientCertPem,
-                        // host:port the extension listens on and the app dials
-                        "rpc_listen_hostport": rpcSession.hostPort,
-                        "network_space": networkSpaceJson,
-                        "instance_id": instanceId,
-                    ]
-                    #if os(macOS)
-                    // the identity the app's provider presents while the VPN
-                    // is off, so the tunnel's client presents the same keys
-                    // (sdk client_identity.go); none yet keeps the tunnel's own
-                    if let identityJson = self.appProviderHost?.clientIdentityJson, !identityJson.isEmpty {
-                        tunnelProtocol.providerConfiguration?[AppProviderHost.clientIdentityConfigurationKey] = identityJson
-                    }
-                    #endif
-                    #if DIRECT_DOWNLOAD
-                    // the SYSTEM extension runs as root and cannot read the
-                    // shared intent in the App Group; the profile carries it
-                    // (this path only runs when the app wants the tunnel up)
-                    if let configuration = tunnelProtocol.providerConfiguration,
-                       let intent = TunnelIntentStore.providerConfigurationEntry(for: configuration) {
-                        tunnelProtocol.providerConfiguration?[TunnelIntentStore.providerConfigurationKey] = intent
-                    }
-                    #endif
-
-                    tunnelManager.protocolConfiguration = tunnelProtocol
-
-                    tunnelManager.localizedDescription = "URnetwork [\(networkSpace.getHostName()) \(networkSpace.getEnvName())]"
-                    Self.applyAutomaticRecoveryPolicy(to: tunnelManager)
-
-                    self.saveVpnManager(
-                        tunnelManager,
-                        operation: "start.saveToPreferences",
-                        lateCompletion: { [weak self] error in
-                            DispatchQueue.main.async {
-                                self?.reconcileAfterLatePreferenceWrite(
-                                    operation: "start.saveToPreferences",
-                                    error: error
-                                )
-                            }
-                        }
-                    ) { [weak self] error in
-                        DispatchQueue.main.async {
-                            guard let self = self, tunnelInstance == self.tunnelInstance else { return }
-                            if let error {
-                                self.retryStartOrReport(
-                                    error,
-                                    operation: "start.saveToPreferences",
-                                    index: index,
-                                    reset: reset,
-                                    shouldRun: shouldRun,
-                                    managerCount: n,
-                                    tunnelInstance: tunnelInstance,
-                                    completion: completion
-                                )
-                                return
-                            }
-
-                            self.loadVpnManager(
-                                tunnelManager,
-                                operation: "start.loadFromPreferences"
-                            ) { [weak self] error in
-                                DispatchQueue.main.async {
-                                    guard let self = self, tunnelInstance == self.tunnelInstance else { return }
-                                    if let error {
-                                        self.retryStartOrReport(
-                                            error,
-                                            operation: "start.loadFromPreferences",
-                                            index: index,
-                                            reset: reset,
-                                            shouldRun: shouldRun,
-                                            managerCount: n,
-                                            tunnelInstance: tunnelInstance,
-                                            completion: completion
-                                        )
-                                        return
-                                    }
-
-                                    do {
-                                        try VPNProfileSystem.startVPNTunnel(tunnelManager)
-                                        self.clearVpnError()
-                                        // point the app's rpc transport at the extension's listener
-                                        // (pinning the matching client cert) and watch for a
-                                        // successful connection
-                                        self.applyRpcSession(rpcSession, device: device, tunnelInstance: tunnelInstance)
-                                        device.sync()
-                                        self.finishAcceptedTunnelTransition(
-                                            expectedStarted: true,
-                                            operation: "start.health",
-                                            manager: tunnelManager,
-                                            device: device,
-                                            index: index,
-                                            reset: reset,
-                                            shouldRun: shouldRun,
-                                            managerCount: n,
-                                            tunnelInstance: tunnelInstance,
-                                            completion: completion
-                                        )
-                                    } catch {
-                                        self.retryStartOrReport(
-                                            error,
-                                            operation: "start.startVPNTunnel",
-                                            index: index,
-                                            reset: reset,
-                                            shouldRun: shouldRun,
-                                            managerCount: n,
-                                            tunnelInstance: tunnelInstance,
-                                            completion: completion
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                self.prepareTunnelManagerForConfiguration(
+                self.saveVpnManager(
                     tunnelManager,
-                    profileExists: index < n,
-                    tunnelInstance: tunnelInstance
+                    operation: "start.saveToPreferences",
+                    lateCompletion: { [weak self] error in
+                        DispatchQueue.main.async {
+                            self?.reconcileAfterLatePreferenceWrite(
+                                operation: "start.saveToPreferences",
+                                error: error
+                            )
+                        }
+                    }
                 ) { [weak self] error in
                     DispatchQueue.main.async {
-                        guard let self = self,
-                              tunnelInstance == self.tunnelInstance else {
-                            return
-                        }
+                        guard let self = self, tunnelInstance == self.tunnelInstance else { return }
                         if let error {
                             self.retryStartOrReport(
                                 error,
-                                operation: "start.prepareExistingProfile",
+                                operation: "start.saveToPreferences",
                                 index: index,
                                 reset: reset,
                                 shouldRun: shouldRun,
@@ -2605,9 +2474,115 @@ class VPNManager: ObservableObject {
                             )
                             return
                         }
-                        startTunnel()
+
+                        self.loadVpnManager(
+                            tunnelManager,
+                            operation: "start.loadFromPreferences"
+                        ) { [weak self] error in
+                            DispatchQueue.main.async {
+                                guard let self = self, tunnelInstance == self.tunnelInstance else { return }
+                                if let error {
+                                    self.retryStartOrReport(
+                                        error,
+                                        operation: "start.loadFromPreferences",
+                                        index: index,
+                                        reset: reset,
+                                        shouldRun: shouldRun,
+                                        managerCount: n,
+                                        tunnelInstance: tunnelInstance,
+                                        completion: completion
+                                    )
+                                    return
+                                }
+
+                                do {
+                                    try VPNProfileSystem.startVPNTunnel(tunnelManager)
+                                    self.clearVpnError()
+                                    // point the app's rpc transport at the extension's listener
+                                    // (pinning the matching client cert) and watch for a
+                                    // successful connection
+                                    self.applyRpcSession(rpcSession, device: device, tunnelInstance: tunnelInstance)
+                                    device.sync()
+                                    self.finishAcceptedTunnelTransition(
+                                        expectedStarted: true,
+                                        operation: "start.health",
+                                        manager: tunnelManager,
+                                        device: device,
+                                        index: index,
+                                        reset: reset,
+                                        shouldRun: shouldRun,
+                                        managerCount: n,
+                                        tunnelInstance: tunnelInstance,
+                                        completion: completion
+                                    )
+                                } catch {
+                                    self.retryStartOrReport(
+                                        error,
+                                        operation: "start.startVPNTunnel",
+                                        index: index,
+                                        reset: reset,
+                                        shouldRun: shouldRun,
+                                        managerCount: n,
+                                        tunnelInstance: tunnelInstance,
+                                        completion: completion
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
+            }
+
+            // Seed the shared restart credential before installing the
+            // profile. The extension independently validates the
+            // instance and keeps this value current after its own JWT
+            // rotations. The write runs on the keychain queue
+            // (TunnelKeychain), and the profile is installed once it
+            // lands, with the rpc session read or made there once more
+            // when none could be for this start (RpcSessionKeeper).
+            TunnelKeychain.perform({
+                SharedTunnelJwtStore.save(byJwt: byJwt, instanceId: instanceId)
+            }) { seeded in
+                guard tunnelInstance == self.tunnelInstance else { return }
+                if !seeded {
+                    print("[VPNManager]could not seed shared tunnel JWT")
+                }
+                if let rpcSession {
+                    installProfile(rpcSession)
+                    return
+                }
+                self.rpcSessions.prepare(isCurrent: {
+                    tunnelInstance == self.tunnelInstance
+                }) { preparedRpcSession in
+                    installProfile(preparedRpcSession)
+                }
+            }
+        }
+
+        self.prepareTunnelManagerForConfiguration(
+            tunnelManager,
+            profileExists: index < n,
+            tunnelInstance: tunnelInstance
+        ) { [weak self] error in
+            DispatchQueue.main.async {
+                guard let self = self,
+                      tunnelInstance == self.tunnelInstance else {
+                    return
+                }
+                if let error {
+                    self.retryStartOrReport(
+                        error,
+                        operation: "start.prepareExistingProfile",
+                        index: index,
+                        reset: reset,
+                        shouldRun: shouldRun,
+                        managerCount: n,
+                        tunnelInstance: tunnelInstance,
+                        completion: completion
+                    )
+                    return
+                }
+                startTunnel()
             }
         }
     }
@@ -2765,8 +2740,10 @@ class VPNManager: ObservableObject {
         settings: VPNManagerSettings = VPNManagerSettings(),
         completion: @escaping (Error?) -> Void
     ) {
-        // forget the rpc transport material so the next login regenerates it
-        RpcSessionStore.clear()
+        // forget the rpc transport material so the next login regenerates it:
+        // on the keychain queue, ahead of every keychain call the next
+        // sign-in makes (TunnelKeychain)
+        TunnelKeychain.enqueue { RpcSessionStore.clear() }
         // the widgets must not keep showing the signed-out account's
         // location, providers and balance
         WidgetSnapshotStore.clear()
@@ -2931,6 +2908,172 @@ class VPNManager: ObservableObject {
     }
 }
 
+/**
+ * A vpn manager's following of its device, started off the main actor at
+ * the device's bring-up (DeviceManager.bringUpDevice, on its device work
+ * queue): the state the tunnel follows is read, then the listeners are
+ * added, so every report is newer than the reads. A report that reaches the
+ * main actor before the manager exists is held, and the manager applies it
+ * over the reads (attach). Each of these calls takes the sdk DeviceRemote's
+ * state lock, which a command holds through its rpc to the extension, and
+ * once the rpc is up each is an rpc of its own: made in the manager's init on
+ * the main actor, they froze it at launch. The listeners close off the main
+ * actor too (close).
+ */
+@MainActor
+final class VPNDeviceFollow {
+    /// The listeners, made on the main actor so their reports return to it,
+    /// and added by `start` wherever it runs. Unchecked: sdk listener objects
+    /// the sdk calls from its own threads, unchanged after they are made.
+    struct Listeners: @unchecked Sendable {
+        fileprivate let routeLocal: RouteLocalChangeListener
+        fileprivate let offline: OfflineChangeListener
+        fileprivate let connect: ConnectChangeListener
+        fileprivate let providePaused: ProvidePausedChangeListener
+        fileprivate let provide: ProvideChangeListener
+    }
+
+    /// What `start` read and added. Unchecked: sdk subs, closed once.
+    struct Started: @unchecked Sendable {
+        let desiredState: VPNDesiredState
+        fileprivate let subs: [SdkSubProtocol]
+        #if os(macOS)
+        // the rpc session start set on the device (RpcSessionStore
+        // .loadOrCreate)
+        let rpcSession: RpcSessionStore.Prepared?
+        #endif
+
+        /// Closes the listeners on `queue`: a bring-up retired before its
+        /// device was published.
+        func close(on queue: DispatchQueue) {
+            closeOnDeviceWorkQueue(queue, subs)
+        }
+    }
+
+    private weak var manager: VPNManager?
+    private var pendingUpdates: [(inout VPNDesiredState) -> Void] = []
+    private var subs: [SdkSubProtocol] = []
+    private var closed = false
+
+    func makeListeners() -> Listeners {
+        Listeners(
+            routeLocal: RouteLocalChangeListener { [weak self] routeLocal in
+                DispatchQueue.main.async {
+                    self?.report { $0.routeLocal = routeLocal }
+                }
+            },
+            // offline changes do not alter whether the packet tunnel is
+            // needed; the reconcile folds a concurrent real state change into
+            // the same main-queue turn
+            offline: OfflineChangeListener { [weak self] _, _ in
+                DispatchQueue.main.async {
+                    self?.report { _ in }
+                }
+            },
+            connect: ConnectChangeListener { [weak self] connectEnabled in
+                DispatchQueue.main.async {
+                    self?.report { $0.connectEnabled = connectEnabled }
+                }
+            },
+            providePaused: ProvidePausedChangeListener { [weak self] providePaused in
+                DispatchQueue.main.async {
+                    self?.report { $0.providePaused = providePaused }
+                }
+            },
+            provide: ProvideChangeListener { [weak self] provideEnabled in
+                DispatchQueue.main.async {
+                    self?.report { $0.provideEnabled = provideEnabled }
+                }
+            }
+        )
+    }
+
+    /// Reads the state the tunnel follows from `device`, then adds
+    /// `listeners`; on macOS also sets the device's rpc session, which the
+    /// app's provider serves while the tunnel is down. Runs off the main
+    /// actor (on the main actor for the tests' setDevice only): it waits on
+    /// the device's state lock and, on macOS, on the keychain queue.
+    nonisolated static func start(_ device: SdkDeviceRemote, listeners: Listeners) -> Started {
+        let desiredState = VPNDesiredState(
+            provideEnabled: device.getProvideEnabled(),
+            connectEnabled: device.getConnectEnabled(),
+            routeLocal: device.getRouteLocal(),
+            providePaused: device.getProvidePaused()
+        )
+        let subs = [
+            device.add(listeners.routeLocal),
+            device.add(listeners.offline),
+            device.add(listeners.connect),
+            device.add(listeners.providePaused),
+            device.add(listeners.provide),
+        ].compactMap { $0 }
+        #if os(macOS)
+        // the remote dials the session from launch, not from the first
+        // connect, since the app's provider serves it while the tunnel is
+        // down: read or made on the keychain queue, after the keychain calls
+        // queued before (a sign-out's clear)
+        let rpcSession = TunnelKeychain.performAndWait { RpcSessionStore.loadOrCreate() }
+        if let rpcSession {
+            do {
+                try device.setRpcServer(
+                    rpcSession.session.clientPem,
+                    serverCertPem: rpcSession.session.serverCertPem,
+                    hostPort: rpcSession.session.hostPort
+                )
+            } catch {
+                print("[VPNManager]setRpcServer failed: \(error.localizedDescription)")
+            }
+        }
+        return Started(desiredState: desiredState, subs: subs, rpcSession: rpcSession)
+        #else
+        return Started(desiredState: desiredState, subs: subs)
+        #endif
+    }
+
+    /// `manager` follows the device from now on: the returned state is the
+    /// reads with the reports held since applied over them, in order.
+    func attach(_ manager: VPNManager, started: Started) -> VPNDesiredState {
+        var desiredState = started.desiredState
+        guard !closed else {
+            closeOnDeviceWorkQueue(DispatchQueue.global(qos: .userInitiated), started.subs)
+            return desiredState
+        }
+        self.manager = manager
+        subs = started.subs
+        for update in pendingUpdates {
+            update(&desiredState)
+        }
+        pendingUpdates = []
+        return desiredState
+    }
+
+    private func report(_ update: @escaping (inout VPNDesiredState) -> Void) {
+        guard !closed else {
+            return
+        }
+        if let manager {
+            manager.deviceReported(update)
+        } else {
+            pendingUpdates.append(update)
+        }
+    }
+
+    /// Stops following: the listeners, and `also` (the manager's other device
+    /// subs), close on `queue`, and the reports still on their way are
+    /// dropped.
+    func close(
+        also otherSubs: [SdkSubProtocol?] = [],
+        on queue: DispatchQueue = .global(qos: .userInitiated)
+    ) {
+        closed = true
+        pendingUpdates = []
+        manager = nil
+        let closingSubs: [SdkSubProtocol?] = subs.map { Optional($0) } + otherSubs
+        closeOnDeviceWorkQueue(queue, closingSubs)
+        subs = []
+    }
+}
+
 
 private class RouteLocalChangeListener: NSObject, SdkRouteLocalChangeListenerProtocol {
     
@@ -3007,577 +3150,5 @@ private class ProvidePausedChangeListener: NSObject, SdkProvidePausedChangeListe
     
     func providePausedChanged(_ providePaused: Bool) {
         c(providePaused)
-    }
-}
-
-// RpcSession is the per-vpn-session rpc transport material: the self-signed
-// client cert (pinned by the app), the server cert+key (presented by the
-// extension), and the loopback host/port the extension listens on.
-// The PEM values are opaque strings produced by the SDK; the app stores and
-// forwards them verbatim and never manipulates the material itself.
-struct RpcSession: Codable, Equatable {
-    let clientPem: String       // client cert + private key (app presents; stays in app)
-    let clientCertPem: String   // client cert only (public; sent to the extension to pin)
-    let serverPem: String       // server cert + private key (sent to the extension to present)
-    let serverCertPem: String   // server cert only (public; the app pins)
-    let host: String
-    let port: Int
-
-    var hostPort: String { "\(host):\(port)" }
-
-    var validationError: String? {
-        guard !clientPem.isEmpty else { return "client PEM is empty" }
-        guard !clientCertPem.isEmpty else { return "client certificate PEM is empty" }
-        guard !serverPem.isEmpty else { return "server PEM is empty" }
-        guard !serverCertPem.isEmpty else { return "server certificate PEM is empty" }
-        guard host == "127.0.0.1" else { return "RPC host is not IPv4 loopback" }
-        guard (1...65_535).contains(port) else { return "RPC port is out of range" }
-        return nil
-    }
-}
-
-enum RpcSessionPersistenceState: String, Codable {
-    case pending
-    case confirmed
-}
-
-struct RpcSessionEnvelope: Codable, Equatable {
-    static let currentVersion = 1
-
-    let version: Int
-    let state: RpcSessionPersistenceState
-    let session: RpcSession
-
-    init(
-        state: RpcSessionPersistenceState,
-        session: RpcSession,
-        version: Int = currentVersion
-    ) {
-        self.version = version
-        self.state = state
-        self.session = session
-    }
-}
-
-enum RpcSessionStoreLoadResult: Equatable {
-    case missing
-    case pending(RpcSession)
-    case confirmed(RpcSession)
-    case corrupt(String)
-    case unavailable(String)
-
-    var session: RpcSession? {
-        switch self {
-        case .pending(let session), .confirmed(let session):
-            return session
-        case .missing, .corrupt, .unavailable:
-            return nil
-        }
-    }
-}
-
-// RpcSessionStore keeps private RPC identity material in the data-protection
-// keychain. The versioned envelope distinguishes a transaction written before
-// the tunnel starts (pending) from material that completed an authenticated RPC
-// sync (confirmed). A one-time migration imports the former UserDefaults value
-// as confirmed because that legacy store was written only after connection.
-enum RpcSessionStore {
-    private static let legacyDefaultsKey = "network.ur.rpcSessionLastGood"
-    private static let keychainService = "network.ur.rpc-session"
-    private static let keychainAccount = "device-rpc-session"
-
-    static func decode(_ data: Data) -> RpcSessionStoreLoadResult {
-        do {
-            let envelope = try JSONDecoder().decode(RpcSessionEnvelope.self, from: data)
-            guard envelope.version == RpcSessionEnvelope.currentVersion else {
-                return .corrupt("unsupported version \(envelope.version)")
-            }
-            if let validationError = envelope.session.validationError {
-                return .corrupt("invalid session: \(validationError)")
-            }
-            switch envelope.state {
-            case .pending:
-                return .pending(envelope.session)
-            case .confirmed:
-                return .confirmed(envelope.session)
-            }
-        } catch {
-            return .corrupt("decode failed: \(error.localizedDescription)")
-        }
-    }
-
-    static func encode(
-        _ session: RpcSession,
-        state: RpcSessionPersistenceState
-    ) -> Data? {
-        guard session.validationError == nil else { return nil }
-        return try? JSONEncoder().encode(
-            RpcSessionEnvelope(state: state, session: session)
-        )
-    }
-
-    static func loadResult() -> RpcSessionStoreLoadResult {
-        switch readKeychainData(account: keychainAccount) {
-        case .success(.some(let data)):
-            return decode(data)
-        case .success(.none):
-            return migrateLegacySession()
-        case .failure(let error):
-            return .unavailable(error.localizedDescription)
-        }
-    }
-
-    @discardableResult
-    static func save(
-        _ session: RpcSession,
-        state: RpcSessionPersistenceState
-    ) -> Bool {
-        guard let data = encode(session, state: state) else {
-            return false
-        }
-        switch writeKeychainData(data, account: keychainAccount) {
-        case .success:
-            return true
-        case .failure(let error):
-            print("[RpcSessionStore]keychain write failed: \(error.localizedDescription)")
-            return false
-        }
-    }
-
-    static func clearPending(_ session: RpcSession) {
-        guard case .pending(let storedSession) = loadResult(),
-              storedSession == session else {
-            return
-        }
-        clear()
-    }
-
-    static func clear() {
-        let query = keychainIdentityQuery(account: keychainAccount)
-        let status = SecItemDelete(query as CFDictionary)
-        if status != errSecSuccess && status != errSecItemNotFound {
-            print("[RpcSessionStore]keychain delete failed: \(status)")
-        }
-        UserDefaults.standard.removeObject(forKey: legacyDefaultsKey)
-    }
-
-    private static func migrateLegacySession() -> RpcSessionStoreLoadResult {
-        guard let data = UserDefaults.standard.data(forKey: legacyDefaultsKey) else {
-            return .missing
-        }
-        let session: RpcSession
-        do {
-            session = try JSONDecoder().decode(RpcSession.self, from: data)
-        } catch {
-            return .corrupt("legacy decode failed: \(error.localizedDescription)")
-        }
-        if let validationError = session.validationError {
-            return .corrupt("invalid legacy session: \(validationError)")
-        }
-        guard save(session, state: .confirmed) else {
-            return .unavailable("failed to migrate legacy RPC session")
-        }
-        UserDefaults.standard.removeObject(forKey: legacyDefaultsKey)
-        return .confirmed(session)
-    }
-
-    #if DEBUG
-    static func testingLoadResult(account: String) -> RpcSessionStoreLoadResult {
-        switch readKeychainData(account: account) {
-        case .success(.some(let data)):
-            return decode(data)
-        case .success(.none):
-            return .missing
-        case .failure(let error):
-            return .unavailable(error.localizedDescription)
-        }
-    }
-
-    @discardableResult
-    static func testingSave(
-        _ session: RpcSession,
-        state: RpcSessionPersistenceState,
-        account: String
-    ) -> Bool {
-        guard let data = encode(session, state: state) else { return false }
-        if case .success = writeKeychainData(data, account: account) {
-            return true
-        }
-        return false
-    }
-
-    static func testingClear(account: String) {
-        _ = SecItemDelete(
-            keychainIdentityQuery(account: account) as CFDictionary
-        )
-    }
-    #endif
-
-    private static func keychainIdentityQuery(account: String) -> [String: Any] {
-        [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: account,
-        ]
-    }
-
-    private static func readKeychainData(account: String) -> Result<Data?, Error> {
-        var query = keychainIdentityQuery(account: account)
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        switch status {
-        case errSecSuccess:
-            guard let data = result as? Data else {
-                return .failure(makeKeychainError(errSecDecode))
-            }
-            return .success(data)
-        case errSecItemNotFound:
-            return .success(nil)
-        default:
-            return .failure(makeKeychainError(status))
-        }
-    }
-
-    private static func writeKeychainData(
-        _ data: Data,
-        account: String
-    ) -> Result<Void, Error> {
-        let query = keychainIdentityQuery(account: account)
-        let update: [String: Any] = [
-            kSecValueData as String: data,
-        ]
-        let updateStatus = SecItemUpdate(
-            query as CFDictionary,
-            update as CFDictionary
-        )
-        if updateStatus == errSecSuccess {
-            return .success(())
-        }
-        guard updateStatus == errSecItemNotFound else {
-            return .failure(makeKeychainError(updateStatus))
-        }
-
-        var add = query
-        for (key, value) in update {
-            add[key] = value
-        }
-        add[kSecAttrAccessible as String] =
-            kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        let addStatus = SecItemAdd(add as CFDictionary, nil)
-        guard addStatus == errSecSuccess else {
-            return .failure(makeKeychainError(addStatus))
-        }
-        return .success(())
-    }
-
-    private static func makeKeychainError(_ status: OSStatus) -> NSError {
-        NSError(
-            domain: NSOSStatusErrorDomain,
-            code: Int(status),
-            userInfo: [
-                NSLocalizedDescriptionKey:
-                    SecCopyErrorMessageString(status, nil) as String? ??
-                    "Keychain error \(status)",
-            ]
-        )
-    }
-}
-
-// The Network Extension can be relaunched by the OS without the app. A token
-// captured in providerConfiguration therefore cannot be the sole durable
-// credential: SDK rotation in either process would leave that snapshot stale.
-// This envelope is shared only between network.ur and network.ur.extension via
-// their dedicated Keychain access group, and is accepted only for the exact
-// DeviceLocal instance encoded in the installed tunnel profile.
-struct SharedTunnelJwtEnvelope: Codable, Equatable {
-    static let currentVersion = 2
-
-    let version: Int
-    let instanceId: String
-    let byJwt: String
-    let issuedAt: Int64?
-    let expiresAt: Int64?
-
-    init(
-        instanceId: String,
-        byJwt: String,
-        version: Int = currentVersion,
-        issuedAt: Int64? = nil,
-        expiresAt: Int64? = nil
-    ) {
-        self.version = version
-        self.instanceId = instanceId
-        self.byJwt = byJwt
-        self.issuedAt = issuedAt
-        self.expiresAt = expiresAt
-    }
-}
-
-private struct LegacySharedTunnelJwtEnvelope: Codable {
-    let version: Int
-    let instanceId: String
-    let byJwt: String
-}
-
-struct SharedTunnelJwtCandidate: Equatable {
-    let account: String
-    let instanceId: String
-    let byJwt: String
-    let issuedAt: Int64?
-    let expiresAt: Int64?
-}
-
-enum SharedTunnelJwtStore {
-    private static let service = "network.ur.shared-tunnel-jwt"
-    private static let accountPrefix = "v2-"
-    private static let accessGroupInfoKey = "URSharedKeychainAccessGroup"
-    private static let retainedTokensPerInstance = 3
-
-    static func encode(byJwt: String, instanceId: String) -> Data? {
-        guard !byJwt.isEmpty, !instanceId.isEmpty else { return nil }
-        let claims = jwtDates(byJwt)
-        return try? JSONEncoder().encode(
-            SharedTunnelJwtEnvelope(
-                instanceId: instanceId,
-                byJwt: byJwt,
-                issuedAt: claims.issuedAt,
-                expiresAt: claims.expiresAt
-            )
-        )
-    }
-
-    static func decode(_ data: Data, expectedInstanceId: String) -> String? {
-        candidate(
-            data: data,
-            account: "decode",
-            expectedInstanceId: expectedInstanceId
-        )?.byJwt
-    }
-
-    @discardableResult
-    static func save(byJwt: String, instanceId: String) -> Bool {
-        guard let data = encode(byJwt: byJwt, instanceId: instanceId),
-              let account = account(byJwt: byJwt, instanceId: instanceId),
-              var query = keychainIdentityQuery(account: account) else {
-            return false
-        }
-        query[kSecValueData as String] = data
-        query[kSecAttrAccessible as String] =
-            kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess || status == errSecDuplicateItem else {
-            print("[SharedTunnelJwtStore]keychain add failed: \(status)")
-            return false
-        }
-        prune(expectedInstanceId: instanceId)
-        return true
-    }
-
-    static func load(expectedInstanceId: String) -> String? {
-        freshest(
-            loadCandidates(expectedInstanceId: expectedInstanceId)
-        )?.byJwt
-    }
-
-    // Every token is an immutable item. If app and extension refresh at the
-    // same time, a delayed write can add an older token but cannot overwrite
-    // the newer one; readers deterministically select by JWT iat/exp.
-    static func seedIfMissing(byJwt: String, instanceId: String) -> String? {
-        guard save(byJwt: byJwt, instanceId: instanceId) else { return nil }
-        return load(expectedInstanceId: instanceId)
-    }
-
-    static func clear() {
-        guard let query = keychainIdentityQuery() else { return }
-        let status = SecItemDelete(query as CFDictionary)
-        if status != errSecSuccess && status != errSecItemNotFound {
-            print("[SharedTunnelJwtStore]keychain delete failed: \(status)")
-        }
-    }
-
-    static func remove(expectedInstanceId: String) {
-        for candidate in loadCandidates(expectedInstanceId: expectedInstanceId) {
-            guard let query = keychainIdentityQuery(account: candidate.account) else {
-                continue
-            }
-            _ = SecItemDelete(query as CFDictionary)
-        }
-    }
-
-    static func freshest(
-        _ candidates: [SharedTunnelJwtCandidate],
-        now: Int64 = Int64(Date().timeIntervalSince1970)
-    ) -> SharedTunnelJwtCandidate? {
-        candidates.max { lhs, rhs in
-            isPreferred(rhs, over: lhs, now: now)
-        }
-    }
-
-    private static func isPreferred(
-        _ lhs: SharedTunnelJwtCandidate,
-        over rhs: SharedTunnelJwtCandidate,
-        now: Int64
-    ) -> Bool {
-        let lhsExpired = lhs.expiresAt.map { $0 <= now } ?? false
-        let rhsExpired = rhs.expiresAt.map { $0 <= now } ?? false
-        if lhsExpired != rhsExpired { return !lhsExpired }
-
-        let lhsIssuedAt = lhs.issuedAt ?? Int64.min
-        let rhsIssuedAt = rhs.issuedAt ?? Int64.min
-        if lhsIssuedAt != rhsIssuedAt { return lhsIssuedAt > rhsIssuedAt }
-
-        let lhsExpiresAt = lhs.expiresAt ?? Int64.min
-        let rhsExpiresAt = rhs.expiresAt ?? Int64.min
-        if lhsExpiresAt != rhsExpiresAt { return lhsExpiresAt > rhsExpiresAt }
-
-        // Tokens minted in the same second can have identical time claims.
-        // The digest-backed account gives every process the same tie-breaker.
-        return lhs.account > rhs.account
-    }
-
-    private static func candidate(
-        data: Data,
-        account: String,
-        expectedInstanceId: String
-    ) -> SharedTunnelJwtCandidate? {
-        let decoder = JSONDecoder()
-        if let envelope = try? decoder.decode(
-            SharedTunnelJwtEnvelope.self,
-            from: data
-        ), envelope.version == SharedTunnelJwtEnvelope.currentVersion,
-           envelope.instanceId == expectedInstanceId,
-           !envelope.byJwt.isEmpty {
-            return SharedTunnelJwtCandidate(
-                account: account,
-                instanceId: envelope.instanceId,
-                byJwt: envelope.byJwt,
-                issuedAt: envelope.issuedAt,
-                expiresAt: envelope.expiresAt
-            )
-        }
-
-        // One-time compatibility with the v1 single-slot item. New saves are
-        // always v2 and therefore cannot be overwritten by this legacy slot.
-        if let legacy = try? decoder.decode(
-            LegacySharedTunnelJwtEnvelope.self,
-            from: data
-        ), legacy.version == 1,
-           legacy.instanceId == expectedInstanceId,
-           !legacy.byJwt.isEmpty {
-            let claims = jwtDates(legacy.byJwt)
-            return SharedTunnelJwtCandidate(
-                account: account,
-                instanceId: legacy.instanceId,
-                byJwt: legacy.byJwt,
-                issuedAt: claims.issuedAt,
-                expiresAt: claims.expiresAt
-            )
-        }
-        return nil
-    }
-
-    private static func loadCandidates(
-        expectedInstanceId: String
-    ) -> [SharedTunnelJwtCandidate] {
-        guard var query = keychainIdentityQuery() else { return [] }
-        query[kSecReturnAttributes as String] = true
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitAll
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        guard status == errSecSuccess else { return [] }
-
-        let items: [[String: Any]]
-        if let array = result as? [[String: Any]] {
-            items = array
-        } else if let item = result as? [String: Any] {
-            items = [item]
-        } else {
-            return []
-        }
-        return items.compactMap { item in
-            guard let data = item[kSecValueData as String] as? Data,
-                  let account = item[kSecAttrAccount as String] as? String else {
-                return nil
-            }
-            return candidate(
-                data: data,
-                account: account,
-                expectedInstanceId: expectedInstanceId
-            )
-        }
-    }
-
-    private static func prune(expectedInstanceId: String) {
-        let candidates = loadCandidates(expectedInstanceId: expectedInstanceId)
-        guard candidates.count > retainedTokensPerInstance else { return }
-        let keep = Set(
-            candidates.sorted {
-                isPreferred($0, over: $1, now: Int64(Date().timeIntervalSince1970))
-            }.prefix(retainedTokensPerInstance).map(\.account)
-        )
-        for candidate in candidates where !keep.contains(candidate.account) {
-            guard let query = keychainIdentityQuery(account: candidate.account) else {
-                continue
-            }
-            _ = SecItemDelete(query as CFDictionary)
-        }
-    }
-
-    private static func jwtDates(
-        _ jwt: String
-    ) -> (issuedAt: Int64?, expiresAt: Int64?) {
-        let components = jwt.split(separator: ".", omittingEmptySubsequences: false)
-        guard components.count >= 2 else { return (nil, nil) }
-        var payload = String(components[1])
-            .replacingOccurrences(of: "-", with: "+")
-            .replacingOccurrences(of: "_", with: "/")
-        let remainder = payload.count % 4
-        if remainder != 0 {
-            payload += String(repeating: "=", count: 4 - remainder)
-        }
-        guard let data = Data(base64Encoded: payload),
-              let object = try? JSONSerialization.jsonObject(with: data),
-              let claims = object as? [String: Any] else {
-            return (nil, nil)
-        }
-        func int64(_ value: Any?) -> Int64? {
-            if let number = value as? NSNumber { return number.int64Value }
-            if let string = value as? String { return Int64(string) }
-            return nil
-        }
-        return (int64(claims["iat"]), int64(claims["exp"]))
-    }
-
-    private static func account(byJwt: String, instanceId: String) -> String? {
-        guard !byJwt.isEmpty, !instanceId.isEmpty else { return nil }
-        func digest(_ value: String) -> String {
-            SHA256.hash(data: Data(value.utf8)).map {
-                String(format: "%02x", $0)
-            }.joined()
-        }
-        return accountPrefix + digest(instanceId) + "-" + digest(byJwt)
-    }
-
-    private static func keychainIdentityQuery(
-        account: String? = nil
-    ) -> [String: Any]? {
-        guard let accessGroup = Bundle.main.object(
-            forInfoDictionaryKey: accessGroupInfoKey
-        ) as? String, !accessGroup.isEmpty else {
-            return nil
-        }
-        var query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: service,
-            kSecAttrAccessGroup as String: accessGroup,
-        ]
-        if let account {
-            query[kSecAttrAccount as String] = account
-        }
-        return query
     }
 }

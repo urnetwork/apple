@@ -9,11 +9,19 @@
 //
 //  A notification surface must not flap, so it dwells: it appears only once
 //  the level has been above 0 for 30 s of the last 60 s, then stays at
-//  least 60 s, and a 3 s recovered state precedes its end. The in-app pill
-//  follows the sdk's level directly and does not use this; the dashboard
-//  widget's pill shows its content (§5.7). The notify toggle gates only the
-//  notification (TransportDelayNotice), like the Windows and Linux trays'
-//  balloon (§3).
+//  least 60 s, and a 3 s recovered state precedes its end. It says slow or
+//  fallback by what most of the slow time in those 60 s was, not by the last
+//  reading. The in-app pill follows the sdk's level directly and does not use
+//  this; the dashboard widget's pill shows its content (§5.7). The notify
+//  toggle gates only the notification (TransportDelayNotice), like the
+//  Windows and Linux trays' balloon (§3).
+//
+//  A slow episode is over once the level has been normal for 60 s. An
+//  activity that ends and appears again before that is in the same episode:
+//  it resumes, and the notification does not alert again.
+//
+//  Nothing is measured while the phone sleeps, so that time counts as normal
+//  (connect/DELAY.md D4). The driver says how long it was (TransportDelaySleep).
 //
 //  Compiled into the app, the packet tunnel extension and the widget
 //  extension (for TransportDelaySharedState.swift).
@@ -32,6 +40,9 @@ struct TransportDelayActivityPolicy {
     static let minimumShown: TimeInterval = 60
     /// The recovered state shows this long, then the activity ends at once.
     static let recoveredHold: TimeInterval = 3
+    /// An episode is over once the level has been normal this long: a whole
+    /// window without a slow reading.
+    static let quietTime: TimeInterval = dwellWindow
     /// The numbers refresh at most this often, and at least this often while
     /// the activity is up, which keeps it from going stale.
     static let refreshInterval: TimeInterval = 30
@@ -59,13 +70,18 @@ struct TransportDelayActivityPolicy {
         case enabled(Bool)
         /// Time passed (the driver's deadline, `nextDeadline`).
         case tick
+        /// The phone slept this long since the last step.
+        case slept(TimeInterval)
         /// The activity went away without an end from here: the user
         /// dismissed it, or the system ended it (its eight hours).
         case gone(dismissedByUser: Bool)
     }
 
     enum Action: Equatable {
+        /// Appears, in a new episode.
         case start(ContentState)
+        /// Appears again, in the same episode.
+        case resume(ContentState)
         case update(ContentState)
         /// With the dismissal policy immediate: the recovered state has
         /// already shown.
@@ -77,30 +93,47 @@ struct TransportDelayActivityPolicy {
     private(set) var content: ContentState? = nil
     private(set) var reading: TransportDelayReading = .normal
     private(set) var enabled = false
-    /// The user dismissed the activity: it stays away until the slow spell is
-    /// over, a whole window without a slow reading.
+    /// An episode is open: from a start until nothing shows and the level has
+    /// been normal for the quiet time.
+    private(set) var episodeOpen = false
+    /// The user dismissed the activity: it stays away until the episode is
+    /// over.
     private(set) var suppressed = false
     /// The last start or update.
     private(set) var updatedAt: Date? = nil
 
-    /// The slow spans that ended within the window, oldest first, and the
-    /// start of the one still open.
-    private var slowSpans: [(start: Date, end: Date)] = []
+    /// The slow spans that ended within the window, oldest first. Each was on
+    /// the fallback connection from start to end, or not at all.
+    private var slowSpans: [(start: Date, end: Date, fallback: Bool)] = []
+    /// The start of the slow span still open, which is on the fallback when
+    /// `reading` is.
     private var slowSince: Date? = nil
+    /// When the level returned to normal, nil while it is slow.
+    private var normalSince: Date? = nil
 
     /// Applies `event` at `now`, and returns what to do to the activity.
     mutating func step(_ event: Event, now: Date) -> Action? {
+        // first, with the level as it has been until now
+        endEpisodeIfQuiet(now: now)
         switch event {
         case .reading(let next):
             apply(next, now: now)
         case .enabled(let next):
             if next && !enabled {
-                // connected again: a dismissal from before does not hold
-                suppressed = false
+                // connected again: an episode from before, and a dismissal in
+                // it, do not hold
+                endEpisode()
             }
             enabled = next
         case .tick:
             break
+        case .slept(let duration):
+            // normal while it slept, and from now on as it was before, until
+            // the next reading
+            let held = reading
+            apply(.normal, now: now.addingTimeInterval(-duration))
+            endEpisodeIfQuiet(now: now)
+            apply(held, now: now)
         case .gone(let dismissedByUser):
             if phase != .hidden {
                 hide()
@@ -155,15 +188,21 @@ struct TransportDelayActivityPolicy {
 
     /// The slow time within the window that ends at `now`.
     func slowDuration(now: Date) -> TimeInterval {
+        slowDuration(now: now, fallback: false) + slowDuration(now: now, fallback: true)
+    }
+
+    /// The part of it that was on the fallback connection (`true`), or that
+    /// was not (`false`).
+    func slowDuration(now: Date, fallback: Bool) -> TimeInterval {
         let windowStart = now.addingTimeInterval(-Self.dwellWindow)
         var duration: TimeInterval = 0
-        for span in slowSpans {
+        for span in slowSpans where span.fallback == fallback {
             let start = max(span.start, windowStart)
             if start < span.end {
                 duration += span.end.timeIntervalSince(start)
             }
         }
-        if let slowSince {
+        if let slowSince, reading.fallback == fallback {
             let start = max(slowSince, windowStart)
             if start < now {
                 duration += now.timeIntervalSince(start)
@@ -172,27 +211,69 @@ struct TransportDelayActivityPolicy {
         return duration
     }
 
+    /// Whether to say fallback rather than slow at `now`: most of the slow
+    /// time in the window was on the fallback connection. A few readings of
+    /// the other kind do not change it. With equal times the last reading
+    /// decides.
+    func saysFallback(now: Date) -> Bool {
+        let fallback = slowDuration(now: now, fallback: true)
+        let other = slowDuration(now: now, fallback: false)
+        return fallback == other ? reading.fallback : other < fallback
+    }
+
+    /// What shows for the slow reading at `now`: its level and its numbers,
+    /// and slow or fallback by the whole window.
+    private func slowContent(previousLevel: Int, now: Date) -> ContentState {
+        var next = ContentState(reading: reading, previousLevel: previousLevel)
+        next.fallback = saysFallback(now: now)
+        return next
+    }
+
     private mutating func apply(_ next: TransportDelayReading, now: Date) {
-        let wasSlow = 0 < reading.level
-        let isSlow = 0 < next.level
-        if !wasSlow && isSlow {
-            if slowDuration(now: now) == 0 {
-                // a new slow spell: a dismissal of the last one is over
-                suppressed = false
-            }
-            slowSince = now
-        } else if wasSlow && !isSlow {
-            if let slowSince {
-                slowSpans.append((start: slowSince, end: now))
-            }
+        // with no network there is no connection to call slow: the slow time
+        // before it does not count once the network is back
+        if next.noNetwork {
+            slowSpans = []
             slowSince = nil
+            normalSince = normalSince ?? now
+            reading = next
+            return
+        }
+        let isSlow = 0 < next.level
+        // a slow span ends when the level returns to normal, or when the
+        // reading moves to or from the fallback
+        if let since = slowSince, !isSlow || next.fallback != reading.fallback {
+            slowSpans.append((start: since, end: now, fallback: reading.fallback))
+            slowSince = nil
+        }
+        if isSlow {
+            slowSince = slowSince ?? now
+            normalSince = nil
+        } else {
+            normalSince = normalSince ?? now
         }
         reading = next
     }
 
+    /// The episode ends once nothing shows and the level has been normal for
+    /// the quiet time.
+    private mutating func endEpisodeIfQuiet(now: Date) {
+        guard phase == .hidden, let normalSince, Self.quietTime <= now.timeIntervalSince(normalSince) else {
+            return
+        }
+        endEpisode()
+    }
+
+    private mutating func endEpisode() {
+        episodeOpen = false
+        suppressed = false
+    }
+
     private mutating func evaluate(now: Date) -> Action? {
         prune(now: now)
-        guard enabled else {
+        // no tunnel, or no network: the activity ends at once, with no
+        // recovered state
+        guard enabled, !reading.noNetwork else {
             if phase != .hidden {
                 hide()
                 return .end
@@ -204,22 +285,24 @@ struct TransportDelayActivityPolicy {
             guard !suppressed, 0 < reading.level, Self.dwellRequired <= slowDuration(now: now) else {
                 return nil
             }
-            let next = ContentState(reading: reading, previousLevel: 0)
+            let next = slowContent(previousLevel: 0, now: now)
+            let resumes = episodeOpen
+            episodeOpen = true
             phase = .shown(since: now)
             content = next
             updatedAt = now
-            return .start(next)
+            return resumes ? .resume(next) : .start(next)
 
         case .shown(let since):
-            let shown = content ?? ContentState(reading: reading, previousLevel: 0)
+            let shown = content ?? slowContent(previousLevel: 0, now: now)
             if 0 < reading.level {
-                let changed = reading.level != shown.level || reading.fallback != shown.fallback
+                // a change of level fades the squares that change; a refresh
+                // moves only the numbers
+                let next = slowContent(previousLevel: shown.level, now: now)
+                let changed = next.level != shown.level || next.fallback != shown.fallback
                 guard changed || refreshDue(now: now) else {
                     return nil
                 }
-                // a change of level fades the squares that change; a refresh
-                // moves only the numbers
-                let next = ContentState(reading: reading, previousLevel: shown.level)
                 content = next
                 updatedAt = now
                 return .update(next)
@@ -245,7 +328,7 @@ struct TransportDelayActivityPolicy {
             if 0 < reading.level {
                 // slow again before the end: the same activity carries on, and
                 // stays its minimum again
-                let next = ContentState(reading: reading, previousLevel: 0)
+                let next = slowContent(previousLevel: 0, now: now)
                 phase = .shown(since: now)
                 content = next
                 updatedAt = now
@@ -280,15 +363,49 @@ struct TransportDelayActivityPolicy {
     }
 }
 
-/// The slow internet notification over the policy's episodes, each from its
-/// start to its end (apple/DELAY.md §3, §5.5). "Notify me when my internet is
-/// slow" gates only the notification: the dwell, and the dashboard widget's
-/// pill with it, run whatever it says. An episode's notification moment is
-/// its start, spent whether or not the toggle posts it, as the Windows
-/// balloon's is, so the toggle turned on mid-episode posts nothing until the
-/// next one; turned off, it withdraws what is posted. Each post alerts, so it
-/// posts again only when what it says changes (slow, fallback, recovered),
-/// never for a change of level or a refresh of the numbers.
+/// How long the phone slept between steps. Two system clocks tell it: one
+/// keeps counting while the phone sleeps, the other stops. What the first gains
+/// on the second is sleep. It is right at the first step after the phone wakes,
+/// while iOS's sleep and wake calls to the extension can come after the first
+/// reading. Setting the phone's time does not look like sleep.
+struct TransportDelaySleep {
+
+    /// A shorter sleep waits for the next time: the two clocks are read one
+    /// after the other, a moment apart.
+    static let minimum: Duration = .seconds(1)
+
+    private let counting = ContinuousClock.now
+    private let stopping = SuspendingClock.now
+    /// The sleep returned so far.
+    private var taken: Duration = .zero
+
+    /// The sleep not returned yet, nil for less than the minimum.
+    mutating func take() -> TimeInterval? {
+        take(total: (ContinuousClock.now - counting) - (SuspendingClock.now - stopping))
+    }
+
+    /// The same, with `total` all the sleep so far.
+    mutating func take(total: Duration) -> TimeInterval? {
+        let slept = total - taken
+        guard Self.minimum <= slept else {
+            return nil
+        }
+        taken = total
+        return slept / .seconds(1)
+    }
+}
+
+/// The slow internet notification over the policy's episodes (apple/DELAY.md
+/// §3, §5.5). Only an episode's first post alerts. When it then says something
+/// else (slow, fallback, recovered), or comes back after its end, it updates
+/// without alerting. A change of level or a refresh of the numbers posts
+/// nothing.
+///
+/// "Notify me when my internet is slow" gates only the notification: the
+/// dwell, and the dashboard widget's pill with it, run whatever it says. An
+/// episode's notification moment is its start, spent whether or not the toggle
+/// posts it, as the Windows balloon's is, so the toggle turned on mid-episode
+/// posts nothing until the next one; turned off, it withdraws what is posted.
 struct TransportDelayNotice {
 
     /// What the notification says.
@@ -311,13 +428,19 @@ struct TransportDelayNotice {
     }
 
     enum Change: Equatable {
-        /// Posts the notification, or replaces the posted one in place.
+        /// Posts the notification, which alerts: an episode's first post.
         case post(Kind)
+        /// Posts it without alerting, in place of the one posted if any: every
+        /// later post of the episode.
+        case update(Kind)
         case withdraw
     }
 
     /// What the posted notification says, nil while none is posted.
     private(set) var posted: Kind? = nil
+    /// The episode posts nothing more: the toggle was off at its start, or was
+    /// turned off since.
+    private var silenced = false
 
     /// What the notification does for the policy's `action`, with the toggle
     /// as it reads now.
@@ -325,13 +448,15 @@ struct TransportDelayNotice {
         switch action {
         case .start(let content):
             // the episode's moment: a toggle that is off spends it unposted
-            return enabled ? post(Kind(content)) : nil
-        case .update(let content):
-            // only the notification this episode posted follows its content
+            silenced = !enabled
             guard enabled else {
                 return withdraw()
             }
-            return posted == nil ? nil : post(Kind(content))
+            let kind = Kind(content)
+            posted = kind
+            return .post(kind)
+        case .resume(let content), .update(let content):
+            return enabled ? update(Kind(content)) : setting(enabled: false)
         case .end:
             return withdraw()
         }
@@ -340,15 +465,19 @@ struct TransportDelayNotice {
     /// The toggle read again with no action from the policy: turned off, the
     /// notification goes, and the episode posts nothing more.
     mutating func setting(enabled: Bool) -> Change? {
-        enabled ? nil : withdraw()
+        guard !enabled else {
+            return nil
+        }
+        silenced = true
+        return withdraw()
     }
 
-    private mutating func post(_ kind: Kind) -> Change? {
-        guard kind != posted else {
+    private mutating func update(_ kind: Kind) -> Change? {
+        guard !silenced, kind != posted else {
             return nil
         }
         posted = kind
-        return .post(kind)
+        return .update(kind)
     }
 
     private mutating func withdraw() -> Change? {

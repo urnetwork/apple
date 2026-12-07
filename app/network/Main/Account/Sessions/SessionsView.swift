@@ -26,6 +26,10 @@ struct SessionsView: View {
     @Environment(\.presentationActive) private var presentationActive
 
     @StateObject private var store: SessionsStore
+    // whether the payout key on this device isn't saved, for this app's own
+    // sign out's warning: read on the store's queue, off the main actor, as
+    // the screen shows and again as a confirmation opens (readKeyNeedsBackup)
+    @State private var keyNeedsBackup = false
 
     init(api: SdkApi) {
         _store = StateObject(wrappedValue: SessionsStore(owner: api))
@@ -40,6 +44,7 @@ struct SessionsView: View {
         .onAppear {
             store.setPresentationActive(presentationActive)
             store.setOnScreen(true)
+            readKeyNeedsBackup()
         }
         .onDisappear {
             store.setOnScreen(false)
@@ -96,9 +101,24 @@ struct SessionsView: View {
             #endif
         } message: { confirmation in
             // this app's own sign out warns while the payout key isn't saved
-            Text(verbatim: confirmation.message(keyNeedsBackup: BittensorLocalKeyStore.shared.needsBackup(
-                networkId: deviceManager.parsedJwt?.networkId?.idStr
-            )))
+            Text(verbatim: confirmation.message(keyNeedsBackup: keyNeedsBackup))
+        }
+        .onChange(of: store.confirmation) { confirmation in
+            if confirmation != nil {
+                readKeyNeedsBackup()
+            }
+        }
+    }
+
+    /// Reads whether the payout key on this device isn't saved, on the
+    /// store's queue, off the main actor (a keychain read waits on
+    /// securityd); the answer lands on the main actor.
+    private func readKeyNeedsBackup() {
+        let networkId = deviceManager.parsedJwt?.networkId?.idStr
+        readOnDeviceWorkQueue(BittensorLocalKeyStore.queue, {
+            BittensorLocalKeyStore.shared.needsBackup(networkId: networkId)
+        }) { needsBackup in
+            keyNeedsBackup = needsBackup
         }
     }
 

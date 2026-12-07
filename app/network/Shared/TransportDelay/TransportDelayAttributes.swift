@@ -54,12 +54,33 @@ struct TransportDelayReading: Codable, Equatable {
     var downDelayMillis: Int64 = 0
     /// the worst reading came from a slower DNS-carried fallback transport
     var fallback: Bool = false
+    /// the phone has no network at all (airplane mode, no signal). Every slow
+    /// internet surface hides then, at once and with no "back to normal":
+    /// there is no connection to call slow (owner, 2026-12-04)
+    var noNetwork: Bool = false
 
     static let normal = TransportDelayReading()
 
     /// The worse direction's level, 0 to 4.
     var level: Int {
         TransportDelayLevel.level(quality: max(upQuality, downQuality))
+    }
+}
+
+extension TransportDelayReading {
+    /// A reading saved before `noNetwork` existed (an older extension's
+    /// `transport-delay.json`) has a network. The other fields decode as
+    /// before.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        upQuality = try container.decode(Double.self, forKey: .upQuality)
+        downQuality = try container.decode(Double.self, forKey: .downQuality)
+        upBitsPerSecond = try container.decode(Int64.self, forKey: .upBitsPerSecond)
+        downBitsPerSecond = try container.decode(Int64.self, forKey: .downBitsPerSecond)
+        upDelayMillis = try container.decode(Int64.self, forKey: .upDelayMillis)
+        downDelayMillis = try container.decode(Int64.self, forKey: .downDelayMillis)
+        fallback = try container.decode(Bool.self, forKey: .fallback)
+        noNetwork = try container.decodeIfPresent(Bool.self, forKey: .noNetwork) ?? false
     }
 }
 

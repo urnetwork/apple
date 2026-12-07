@@ -20,11 +20,7 @@ struct MainNavigationSplitView: View {
     
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
-    @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var stripeSubscriptionStore: StripeSubscriptionStore
-    #if DIRECT_DOWNLOAD
-    @EnvironmentObject var cryptoInvoiceStore: CryptoInvoiceStore
-    #endif
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
     @EnvironmentObject var connectViewModel: ConnectViewModel
     @EnvironmentObject var snackbarManager: UrSnackbarManager
@@ -198,7 +194,8 @@ struct MainNavigationSplitView: View {
                     networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
                     fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                     isPro: isPro,
-                    openUpgradeSheet: openUpgradeSheet
+                    // the device list's Get Pro: Pro raises the client limit
+                    openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
                 )
             case .leaderboard:
                 LeaderboardView(api: urApiService)
@@ -219,7 +216,9 @@ struct MainNavigationSplitView: View {
                 }
             }
         }
-        .sheetOffTheFold(
+        // the screens' objects handed to the sheet (signedInSheet), the Pro
+        // celebration's included, which this list had left out
+        .signedInSheet(
             isPresented: $displayIntroduction,
             // a sheet the system dismisses, Escape included, still counts as finished
             onDismiss: {
@@ -249,15 +248,6 @@ struct MainNavigationSplitView: View {
                     Task { await referralLinkViewModel.fetchReferralLink() }
                 }
             )
-            .environmentObject(themeManager)
-            .environmentObject(deviceManager)
-            .environmentObject(subscriptionManager)
-            .environmentObject(stripeSubscriptionStore)
-            #if DIRECT_DOWNLOAD
-            .environmentObject(cryptoInvoiceStore)
-            #endif
-            .environmentObject(subscriptionBalanceViewModel)
-            .environmentObject(connectViewModel)
             .frame(minWidth: 600, minHeight: 700)
         }
         .onAppear {
@@ -297,7 +287,7 @@ struct MainNavigationSplitView: View {
                 if offerOnItsOwn {
                     presentOnboardingOffer = true
                 } else {
-                    openUpgradeSheet()
+                    openUpgradeSheet(.emailLink)
                 }
             case .feedback(let rating, let reason, let token):
                 selectedTab = .support
@@ -323,6 +313,20 @@ struct MainNavigationSplitView: View {
             guard pending, deepLinkRouter.consumeEarningsKey() else { return }
             selectedTab = .account
         }
+        // the trial reminder's notification: Account, whose plan card shows
+        // the trial and Manage subscription
+        .onReceive(TrialReminderTaps.shared.$pending) { pending in
+            guard pending, TrialReminderTaps.shared.consume() else { return }
+            selectedTab = .account
+        }
+        // a hotspot proxy join notification, tapped: the Hotspot proxy screen
+        // of Settings, opened on Account as the other links open theirs, which
+        // shows the notification's device first (HotspotProxyLinks)
+        .onReceive(HotspotProxyLinks.shared.$pendingScreen) { pending in
+            guard pending, HotspotProxyLinks.shared.consumeScreen() else { return }
+            selectedTab = .account
+            deepLinkRouter.pushAccount(.hotspotProxy)
+        }
         // the Earnings Top 200 tile's "See the Protocol leaderboard"
         .onReceive(deepLinkRouter.$pendingProtocolLeaderboard) { pending in
             guard pending, deepLinkRouter.consumeProtocolLeaderboard() else { return }
@@ -338,24 +342,17 @@ struct MainNavigationSplitView: View {
                 subscriptionBalanceViewModel.startPolling()
             }
         }
-        .sheetOffTheFold(isPresented: $presentOnboardingOffer) {
+        // the screens' objects handed to the sheet (signedInSheet), the ones
+        // the guest gate reads included, which this list had left out
+        .signedInSheet(isPresented: $presentOnboardingOffer) {
             // a legacy guest adds a sign-in method to this network first
             GuestPurchaseGate(urApiService: urApiService) {
                 OnboardingOfferSheet(dismiss: { presentOnboardingOffer = false })
             }
-            .environmentObject(themeManager)
-            .environmentObject(deviceManager)
-            .environmentObject(subscriptionManager)
-            .environmentObject(stripeSubscriptionStore)
-            #if DIRECT_DOWNLOAD
-            .environmentObject(cryptoInvoiceStore)
-            #endif
-            .environmentObject(subscriptionBalanceViewModel)
-            .environmentObject(connectViewModel)
             .frame(minWidth: 560, minHeight: 700)
         }
         // little data left (the sdk's LowDataWarningForBalance)
-        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet() }))
+        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet(.outOfData) }))
         .onChange(of: presentationActive) { active in
             setPresentationActive(active)
         }
@@ -416,10 +413,10 @@ struct MainNavigationSplitView: View {
 
     /// The connect screen's upgrade sheet, from another section: the connect
     /// screen, where the sheet presents, with the sheet. An email's offer link
-    /// without an offer, and the Account device list's Get Pro.
-    private func openUpgradeSheet() {
+    /// without an offer, and the Account device list's Get Pro, from `entry`.
+    private func openUpgradeSheet(_ entry: PaywallEntry) {
         selectedTab = .connect
-        connectViewModel.isPresentedUpgradeSheet = true
+        connectViewModel.presentUpgradeSheet(entry)
     }
 
     /// What a click on the Connect sidebar item does: select the tab. The

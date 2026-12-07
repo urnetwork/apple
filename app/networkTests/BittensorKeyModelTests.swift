@@ -380,23 +380,42 @@ struct BittensorKeyModelTests {
 
     // MARK: sign out
 
-    // with an unsaved key a sign out waits for the answer; otherwise it runs
-    @Test func aSignOutWarnsOnlyWhileAKeyIsUnsaved() {
+    /// Once the store's queue ran what was queued on it so far and the
+    /// answers landed on the main actor.
+    private func storeSettled() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            readOnDeviceWorkQueue(BittensorLocalKeyStore.queue, {}) { _ in
+                continuation.resume()
+            }
+        }
+    }
+
+    // with an unsaved key a sign out waits for the answer; otherwise it runs.
+    // The store is read on its queue, never on the main actor: nothing runs
+    // until its answer lands, and a second tap meanwhile is the same one
+    @Test func aSignOutWarnsOnlyWhileAKeyIsUnsaved() async {
         var networkAsked: String?
+        var askedOnMainThread = false
         var needsBackup = false
         let signOut = BittensorKeySignOut(needsBackup: {
             networkAsked = $0
+            askedOnMainThread = askedOnMainThread || Thread.isMainThread
             return needsBackup
         })
 
         var ran = 0
         signOut.request(networkId: "network") { ran += 1 }
+        signOut.request(networkId: "network") { ran += 1 }
+        #expect(ran == 0)
+        await storeSettled()
         #expect(networkAsked == "network")
+        #expect(!askedOnMainThread)
         #expect(ran == 1)
         #expect(signOut.pending == nil)
 
         needsBackup = true
         signOut.request(networkId: "network") { ran += 1 }
+        await storeSettled()
         #expect(ran == 1)
         #expect(signOut.pending != nil)
         signOut.cancel()
@@ -404,6 +423,7 @@ struct BittensorKeyModelTests {
         #expect(signOut.pending == nil)
 
         signOut.request(networkId: "network") { ran += 1 }
+        await storeSettled()
         signOut.confirm()
         #expect(ran == 2)
         #expect(signOut.pending == nil)

@@ -19,6 +19,12 @@
 //  signs, and checks a deletion by reading again. It never logs: a Keychain
 //  status is all a failure says, and nothing here prints even that.
 //
+//  A Keychain call is an xpc round trip to securityd, which can block for
+//  seconds (securityd busy, a read before the first unlock, the macOS login
+//  keychain locked). The app's own calls into the store run on its queue,
+//  never on the main actor (factury crash/ios ROOT-CAUSES I2, the payout key's
+//  part; test-main-actor-keychain_test.go).
+//
 
 import Foundation
 import Security
@@ -50,6 +56,14 @@ struct SystemBittensorKeychain: BittensorKeychain {
 final class BittensorLocalKeyStore: NSObject, SdkBittensorLocalKeyStoreProtocol {
 
     static let shared = BittensorLocalKeyStore()
+
+    /// The serial queue the app's calls into the store run on, off the main
+    /// actor: needsBackup and forgetNetwork, and the payout key flow's
+    /// construction and every call that changes it (SdkBittensorKeyFlow),
+    /// since the flow reads the store on its caller's thread for some of
+    /// them. The sdk's flow makes its other reads and writes on its own
+    /// goroutines.
+    static let queue = DispatchQueue(label: "network.ur.bittensor-local-key", qos: .userInitiated)
 
     static let keychainService = "network.ur.bittensor-local-key"
     /// the Info.plist key of the group (URnetwork-Info.plist), which both Mac

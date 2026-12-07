@@ -13,22 +13,25 @@ struct AddAuthSheet: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
-    // the api origin a browser sign-in starts on (Microsoft on every build,
-    // Google and Apple on the direct-download build)
+    // the api origin a browser sign-in starts on (Microsoft and X on every
+    // build, Google and Apple on the direct-download build)
     @EnvironmentObject var deviceManager: DeviceManager
     #if os(macOS) && DIRECT_DOWNLOAD
-    // the Google or Apple browser flow (BrowserSso) and the Microsoft browser
-    // attempt of the direct-download build: the return
+    // the Google or Apple browser flow (BrowserSso) and the Microsoft or X
+    // browser attempt of the direct-download build: the return
     // NetworkApp.onOpenURL routes here
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
     @State private var browserSsoAttempts = BrowserSsoAttemptStore()
     @State private var browserSsoTimeoutTask: Task<Void, Never>?
-    @State private var microsoftAttempts = MicrosoftSignInBrowserAttempts()
+    @State private var apiBrowserSignInAttempts = ApiBrowserSignInAttempts()
     #endif
     #if os(iOS)
-    // Google and Microsoft sign-in present in this sheet's own window
+    // Google, Microsoft and X sign-in present in this sheet's own window
     @State private var hostingWindow = HostingWindow()
     #endif
+    // the login screen's single sign-on stack (SsoSignInStack): the sdk's
+    // default list until the api answers, kept when its answer can't be read
+    @State private var ssoProviders: [SsoProvider] = SsoSignInStack.providers(apiMethods: nil, buildProviders: SsoSignInStack.buildProviders)
     
     let api: UrApiServiceProtocol
     let networkUserViewModel: NetworkUserViewModel?
@@ -91,19 +94,21 @@ struct AddAuthSheet: View {
                         Spacer().frame(height: 16)
                     
                         Picker("Method", selection: $selectedMethod) {
-                            // the direct-download build offers Apple and Google
-                            // through the browser instead of the native SDKs (BrowserSso)
-                            ForEach(addAuthSheetMethods(
-                                appleAvailable: appleFlow != .unavailable,
-                                googleAvailable: googleFlow != .unavailable
-                            ), id: \.self) { method in
+                            // the login screen's single sign-on stack, in its
+                            // order, then a wallet and an email. The
+                            // direct-download build offers Apple and Google
+                            // through the browser instead of the native SDKs
+                            // (BrowserSso)
+                            ForEach(addAuthSheetMethods(ssoProviders: ssoProviders), id: \.self) { method in
                                 switch method {
-                                case .apple:
-                                    Text("Apple").tag(method)
                                 case .google:
                                     Text("Google").tag(method)
+                                case .apple:
+                                    Text("Apple").tag(method)
                                 case .microsoft:
                                     Text("Microsoft").tag(method)
+                                case .x:
+                                    Text("X").tag(method)
                                 case .wallet:
                                     Text("Wallet").tag(method)
                                 case .email:
@@ -118,7 +123,9 @@ struct AddAuthSheet: View {
                         } else if selectedMethod == .google {
                             googleSignInView
                         } else if selectedMethod == .microsoft {
-                            microsoftSignInView
+                            apiBrowserSignInView(.microsoft)
+                        } else if selectedMethod == .x {
+                            apiBrowserSignInView(.x)
                         } else if selectedMethod == .wallet {
                             walletSignInView
                         } else if selectedMethod == .email {
@@ -155,6 +162,11 @@ struct AddAuthSheet: View {
             #endif
             .onReceive(verifyTimer) { _ in
                 verifyModel.tick()
+            }
+            // the single sign-on providers the api completes, read as the
+            // sheet appears and again for another api
+            .task(id: deviceManager.activeApiUrl) {
+                await refreshSsoProviders()
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -200,14 +212,14 @@ struct AddAuthSheet: View {
                     await completeBrowserSignIn(ssoReturn)
                 }
             }
-            // the api's callback handing a Microsoft browser sign-in back,
-            // taken only while this sheet's attempt waits for it
-            .onReceive(deepLinkRouter.$pendingMicrosoftSignIn) { returnUrl in
-                guard returnUrl != nil, microsoftAttempts.isPending,
-                      let returnUrl = deepLinkRouter.consumeMicrosoftSignIn(),
-                      let outcome = microsoftAttempts.finish(returnUrl) else { return }
+            // the api's callback handing a Microsoft or X browser sign-in
+            // back, taken only while this sheet's attempt waits for it
+            .onReceive(deepLinkRouter.$pendingApiBrowserSignIn) { returnUrl in
+                guard returnUrl != nil, apiBrowserSignInAttempts.isPending,
+                      let returnUrl = deepLinkRouter.consumeApiBrowserSignIn(),
+                      let finished = apiBrowserSignInAttempts.finish(returnUrl) else { return }
                 Task {
-                    await completeMicrosoftSignIn(outcome)
+                    await completeApiBrowserSignIn(finished.provider, finished.outcome)
                 }
             }
             #endif
@@ -223,6 +235,21 @@ struct AddAuthSheet: View {
 
     private var googleFlow: AddAuthProviderFlow {
         addAuthProviderFlow(nativeConfigured: Config.isGoogleSignInConfigured, browserAvailable: Config.isBrowserSignInAvailable)
+    }
+
+    /// Reads the single sign-on providers the api completes into the stack.
+    /// A read that fails keeps the stack; a method the stack no longer
+    /// offers falls back to email.
+    private func refreshSsoProviders() async {
+        do {
+            let apiMethods = try await api.getSignInMethods()
+            ssoProviders = SsoSignInStack.providers(apiMethods: apiMethods, buildProviders: SsoSignInStack.buildProviders)
+            if !addAuthSheetMethods(ssoProviders: ssoProviders).contains(selectedMethod) {
+                selectedMethod = .email
+            }
+        } catch {
+            print("[add sign-in method] the sign-in methods could not be read: \(error.localizedDescription)")
+        }
     }
     
     private var formValid: Bool {
@@ -244,28 +271,25 @@ struct AddAuthSheet: View {
             
             switch appleFlow {
             case .native:
-                // iOS and the macOS App Store build, as at login
-                SignInWithAppleButton(.signIn) { request in
-                    request.requestedScopes = [.email]
-                } onCompletion: { result in
-                    Task {
-                        await handleAppleResult(result)
+                // iOS and the macOS App Store build: the native request, as
+                // at login, in the stack's look
+                SsoAppleSignInButton(
+                    enabled: !isAdding,
+                    isProcessing: isAdding,
+                    request: { request in
+                        request.requestedScopes = [.email]
+                    },
+                    completion: { result in
+                        Task {
+                            await handleAppleResult(result)
+                        }
                     }
-                }
-                .signInWithAppleButtonStyle(.white)
-                .frame(height: 50)
-                .cornerRadius(8)
+                )
             case .browser:
                 // the direct-download build: Apple's own web flow in the browser
-                UrButton(
-                    text: "Sign in with Apple",
-                    action: {
-                        startBrowserSignIn(.apple)
-                    },
-                    enabled: !isAdding,
-                    leadingSystemImage: "apple.logo",
-                    isProcessing: isAdding
-                )
+                SsoSignInButton(provider: .apple, enabled: !isAdding, isProcessing: isAdding) {
+                    startBrowserSignIn(.apple)
+                }
             case .unavailable:
                 EmptyView()
             }
@@ -280,57 +304,66 @@ struct AddAuthSheet: View {
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
             
-            UrGoogleSignInButton(
-                action: {
-                    if googleFlow == .browser {
-                        // the direct-download build: Google's web flow in the browser
-                        startBrowserSignIn(.google)
-                    } else {
+            SsoSignInButton(provider: .google, enabled: !isAdding, isProcessing: isAdding) {
+                if googleFlow == .browser {
+                    // the direct-download build: Google's web flow in the browser
+                    startBrowserSignIn(.google)
+                } else {
+                    Task {
                         await handleGoogleSignIn()
                     }
-                },
-                enabled: !isAdding,
-                isProcessing: isAdding
-            )
+                }
+            }
         }
     }
 
-    // MARK: - Microsoft Sign-In
+    // MARK: - Microsoft and X Sign-In
 
-    private var microsoftSignInView: some View {
+    private func apiBrowserSignInView(_ provider: ApiBrowserSignInProvider) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Sign in with Microsoft to add it as a sign-in method.")
+            Text(apiBrowserSignInHint(provider))
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-            // the browser on every build, with the api's client (MicrosoftSignIn);
-            // no Microsoft logo ships with the app
-            UrButton(
-                text: "Sign in with Microsoft",
-                action: {
-                    startMicrosoftSignIn()
-                },
-                enabled: !isAdding,
-                leadingSystemImage: "square.grid.2x2.fill",
-                isProcessing: isAdding
-            )
+            // the browser on every build, with the api's client (ApiBrowserSignIn)
+            SsoSignInButton(provider: provider.ssoProvider, enabled: !isAdding, isProcessing: isAdding) {
+                startApiBrowserSignIn(provider)
+            }
+        }
+    }
+
+    private func apiBrowserSignInHint(_ provider: ApiBrowserSignInProvider) -> String {
+        switch provider {
+        case .microsoft:
+            return String(localized: "Sign in with Microsoft to add it as a sign-in method.")
+        case .x:
+            return String(localized: "Sign in with X to add it as a sign-in method.")
+        }
+    }
+
+    private func apiBrowserSignInAddedText(_ provider: ApiBrowserSignInProvider) -> String {
+        switch provider {
+        case .microsoft:
+            return String(localized: "Microsoft sign-in method added")
+        case .x:
+            return String(localized: "X sign-in method added")
         }
     }
 
     /// An authentication session on iOS and the macOS App Store build; the
     /// default browser on the direct-download build, which continues on the
-    /// urnetwork://oauth/microsoft return the router hands this sheet, or
+    /// urnetwork://oauth/<provider> return the router hands this sheet, or
     /// times out.
-    private func startMicrosoftSignIn() {
+    private func startApiBrowserSignIn(_ provider: ApiBrowserSignInProvider) {
         isAdding = true
         addError = nil
         #if os(macOS) && DIRECT_DOWNLOAD
-        let url = microsoftAttempts.begin(apiUrl: deviceManager.activeApiUrl, onTimeout: {
+        let url = apiBrowserSignInAttempts.begin(provider, apiUrl: deviceManager.activeApiUrl, onTimeout: {
             addError = BrowserSso.Failure.expired.userMessage
             isAdding = false
         })
         guard let url, NSWorkspace.shared.open(url) else {
-            microsoftAttempts.cancel()
+            apiBrowserSignInAttempts.cancel()
             addError = String(localized: "Could not open the browser. Please try again.")
             isAdding = false
             return
@@ -342,35 +375,36 @@ struct AddAuthSheet: View {
         let anchor = NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first
         #endif
         guard let anchor else {
-            addError = MicrosoftSignIn.failedText
+            addError = ApiBrowserSignIn.failedText(provider)
             isAdding = false
             return
         }
         let apiUrl = deviceManager.activeApiUrl
         Task {
-            let outcome = await MicrosoftSignIn.signInInSession(apiUrl: apiUrl, anchor: anchor)
-            await completeMicrosoftSignIn(outcome)
+            let outcome = await ApiBrowserSignIn.signInInSession(provider, apiUrl: apiUrl, anchor: anchor)
+            await completeApiBrowserSignIn(provider, outcome)
         }
         #endif
     }
 
     /// Adds the identity token the way the Google and Apple tokens are added;
     /// a cancel shows nothing.
-    private func completeMicrosoftSignIn(_ outcome: MicrosoftSignIn.Outcome) async {
+    private func completeApiBrowserSignIn(_ provider: ApiBrowserSignInProvider, _ outcome: ApiBrowserSignIn.Outcome) async {
         switch outcome {
         case .signedIn(let idToken):
             do {
                 let args = SdkAddAuthArgs()
                 args.authJwt = idToken
-                args.authJwtType = SdkAuthJwtTypeMicrosoft
+                args.authJwtType = provider.authJwtType
 
                 let _ = try await api.addAuth(args)
                 isAdding = false
                 _ = await networkUserViewModel?.refreshNetworkUser()
-                await signInAdded(.microsoft, userAuth: "", message: String(localized: "Microsoft sign-in method added"))
+                await signInAdded(provider.ssoProvider.addAuthSheetMethod, userAuth: "", message: apiBrowserSignInAddedText(provider))
             } catch(let error) {
                 isAdding = false
-                addError = error.localizedDescription
+                // a refusal in the server's words (SignInRefusal.swift)
+                addError = addAuthFailureText(error, generic: ApiBrowserSignIn.failedText(provider))
             }
         case .cancelled, .notThisAttempt:
             isAdding = false
@@ -416,7 +450,7 @@ struct AddAuthSheet: View {
         browserSsoTimeoutTask?.cancel()
         browserSsoTimeoutTask = nil
         browserSsoAttempts.cancel()
-        microsoftAttempts.cancel()
+        apiBrowserSignInAttempts.cancel()
         #endif
     }
 
@@ -446,7 +480,8 @@ struct AddAuthSheet: View {
                 }
             } catch(let error) {
                 isAdding = false
-                addError = error.localizedDescription
+                // a refusal in the server's words (SignInRefusal.swift)
+                addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
             }
         case .failure(let failure):
             print("browser sign-in: rejected \(ssoReturn.provider.rawValue) return: \(failure)")
@@ -839,7 +874,9 @@ struct AddAuthSheet: View {
             await signInAdded(.apple, userAuth: "", message: String(localized: "Apple sign-in method added"))
         } catch(let error) {
             isAdding = false
-            addError = error.localizedDescription
+            // a refusal in the server's words (SignInRefusal.swift); Apple's
+            // own failure keeps its description
+            addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
         }
     }
     
@@ -881,9 +918,10 @@ struct AddAuthSheet: View {
         } catch(let error) {
             isAdding = false
             let nsError = error as NSError
-            // a refused add (the api) keeps its own message
+            // a refused add (the api) in the server's words
+            // (SignInRefusal.swift), any other failure in its own
             guard nsError.domain == kGIDSignInErrorDomain else {
-                addError = error.localizedDescription
+                addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
                 return
             }
             // the sdk reads the GoogleSignIn error: the code goes to the log the

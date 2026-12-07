@@ -5,9 +5,9 @@
 
 import URnetworkSdk
 
-/// A sign-in method the add sheet offers. Apple, Google, Microsoft and wallet
-/// complete through their own provider flow; email is sent with the sheet's
-/// Add button.
+/// A sign-in method the add sheet offers. Google, Apple, Microsoft, X and
+/// wallet complete through their own provider flow; email is sent with the
+/// sheet's Add button.
 ///
 /// A seed phrase is not one: the server's AddAuth takes an email or phone with
 /// a password, an SSO token, or a wallet signature, and answers a request with
@@ -18,8 +18,25 @@ enum AddAuthSheetMethod: String, Hashable {
     case apple
     case google
     case microsoft
+    case x
     case wallet
     case email
+}
+
+extension SsoProvider {
+    /// The add sheet's method for the provider.
+    var addAuthSheetMethod: AddAuthSheetMethod {
+        switch self {
+        case .google:
+            return .google
+        case .apple:
+            return .apple
+        case .microsoft:
+            return .microsoft
+        case .x:
+            return .x
+        }
+    }
 }
 
 /// The wallets the Wallet method offers, in order: the same set as ur.io's
@@ -35,7 +52,8 @@ let addAuthWalletChains: [AddAuthWalletChain] = [.solana, .bittensor]
 /// How the sheet runs an Apple or Google sign-in on this build: the way the
 /// login screen does (LoginFullButtons). The native flow wherever the build
 /// is configured for it (iOS and the macOS App Store build), the browser flow
-/// (BrowserSso) in the direct-download build, otherwise not offered.
+/// (BrowserSso) in the direct-download build, otherwise not offered
+/// (SsoSignInStack.buildProviders).
 enum AddAuthProviderFlow: Equatable {
     case native
     case browser
@@ -52,18 +70,13 @@ func addAuthProviderFlow(nativeConfigured: Bool, browserAvailable: Bool) -> AddA
     return .unavailable
 }
 
-/// The methods the add sheet offers, in picker order. Microsoft is on every
-/// build: it signs in through the browser with the api's client
-/// (MicrosoftSignIn).
-func addAuthSheetMethods(appleAvailable: Bool, googleAvailable: Bool) -> [AddAuthSheetMethod] {
-    var methods: [AddAuthSheetMethod] = []
-    if appleAvailable {
-        methods.append(.apple)
-    }
-    if googleAvailable {
-        methods.append(.google)
-    }
-    methods.append(contentsOf: [.microsoft, .wallet, .email])
+/// The methods the add sheet offers, in picker order: the login screen's
+/// single sign-on stack (SsoSignInStack: Google, Apple, Microsoft and X, the
+/// ones the api completes and this build runs), in its order, then a wallet
+/// and an email.
+func addAuthSheetMethods(ssoProviders: [SsoProvider]) -> [AddAuthSheetMethod] {
+    var methods = ssoProviders.map { $0.addAuthSheetMethod }
+    methods.append(contentsOf: [.wallet, .email])
     return methods
 }
 
@@ -76,7 +89,7 @@ func addAuthButtonArgs(_ method: AddAuthSheetMethod, email: String, password: St
         args.userAuth = email
         args.password = password
         return args
-    case .apple, .google, .microsoft, .wallet:
+    case .apple, .google, .microsoft, .x, .wallet:
         return nil
     }
 }
@@ -116,13 +129,13 @@ func addAuthArgsSupplyMethod(_ args: SdkAddAuthArgs) -> Bool {
 /// Whether a sign-in added with `method` must be verified with a code before
 /// it counts as added. AddAuth stores an email or phone unverified, and the
 /// first sign-in with it would stop at a code anyway; the sheet asks for that
-/// code right away. Apple, Google and Microsoft identities are verified by
-/// the provider, and a wallet proves itself with its signature.
+/// code right away. Apple, Google, Microsoft and X identities are verified
+/// by the provider, and a wallet proves itself with its signature.
 func addedSignInNeedsVerification(_ method: AddAuthSheetMethod) -> Bool {
     switch method {
     case .email:
         return true
-    case .apple, .google, .microsoft, .wallet:
+    case .apple, .google, .microsoft, .x, .wallet:
         return false
     }
 }

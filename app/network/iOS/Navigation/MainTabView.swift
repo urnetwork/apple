@@ -149,7 +149,8 @@ struct MainTabView: View {
                 networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
                 fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                 isPro: isPro,
-                openUpgradeSheet: openUpgradeSheet
+                // the device list's Get Pro: Pro raises the client limit
+                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
             )
             .background(themeManager.currentTheme.backgroundColor)
             .tabItem {
@@ -241,20 +242,35 @@ struct MainTabView: View {
             guard pending, deepLinkRouter.consumeEarningsKey() else { return }
             selectedTab = 1
         }
+        // the trial reminder's notification: Account, whose plan card shows
+        // the trial and Manage subscription
+        .onReceive(TrialReminderTaps.shared.$pending) { pending in
+            guard pending, TrialReminderTaps.shared.consume() else { return }
+            selectedTab = 1
+        }
+        // a hotspot proxy join notification, tapped: the Hotspot proxy screen
+        // of Settings, opened on Account as the other links open theirs, which
+        // shows the notification's device first (HotspotProxyLinks)
+        .onReceive(HotspotProxyLinks.shared.$pendingScreen) { pending in
+            guard pending, HotspotProxyLinks.shared.consumeScreen() else { return }
+            selectedTab = 1
+            deepLinkRouter.pushAccount(.hotspotProxy)
+        }
         // the Earnings Top 200 tile's "See the Protocol leaderboard"
         .onReceive(deepLinkRouter.$pendingProtocolLeaderboard) { pending in
             guard pending, deepLinkRouter.consumeProtocolLeaderboard() else { return }
             selectedTab = 2
         }
-        .sheetOffTheFold(isPresented: $presentOnboardingOffer) {
+        // the screens' objects handed to the sheet (signedInSheet): the iOS
+        // app on a Mac presents without them
+        .signedInSheet(isPresented: $presentOnboardingOffer) {
             // a legacy guest adds a sign-in method to this network first
             GuestPurchaseGate(urApiService: urApiService) {
                 OnboardingOfferSheet(dismiss: { presentOnboardingOffer = false })
             }
-            .environmentObject(themeManager)
         }
         // little data left (the sdk's LowDataWarningForBalance)
-        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet() }))
+        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet(.outOfData) }))
         .onAppear {
             setPresentationActive(presentationActive)
             withAnimation(.easeOut(duration: 1.0)) {
@@ -267,7 +283,11 @@ struct MainTabView: View {
         .onDisappear {
             setPresentationActive(false)
         }
-        .fullScreenCover(isPresented: $displayIntroduction) {
+        // the screens' objects handed to the cover (signedInFullScreenCover):
+        // the iOS app on a Mac presented it at launch without them, and
+        // IntroductionView stopped on the first it read (TestFlight crash
+        // feedback, builds 2026.8.19 and 2026.9.4)
+        .signedInFullScreenCover(isPresented: $displayIntroduction) {
 
             ZStack {
 
@@ -369,7 +389,7 @@ struct MainTabView: View {
                 presentOnboardingOffer = true
             } else {
                 // no active offer: the regular upgrade sheet
-                openUpgradeSheet()
+                openUpgradeSheet(.emailLink)
             }
         case .feedback(let rating, let reason, let token):
             selectedTab = 3
@@ -379,10 +399,10 @@ struct MainTabView: View {
 
     /// The connect screen's upgrade sheet, from another tab: the connect tab,
     /// where the sheet presents, with the sheet. An email's offer link without
-    /// an offer, and the Account device list's Get Pro.
-    private func openUpgradeSheet() {
+    /// an offer, and the Account device list's Get Pro, from `entry`.
+    private func openUpgradeSheet(_ entry: PaywallEntry) {
         selectedTab = 0
-        connectViewModel.isPresentedUpgradeSheet = true
+        connectViewModel.presentUpgradeSheet(entry)
     }
 
     /// What a tap on the Connect tab item does: select the tab, and when it

@@ -20,7 +20,7 @@ protocol UrApiServiceProtocol {
     /**
      * Feedback
      */
-    func sendFeedback(feedback: String, starCount: Int) async throws -> SdkFeedbackSendResult
+    func sendFeedback(feedback: String, starCount: Int, emailReason: String) async throws -> SdkFeedbackSendResult
     
     /**
      * Provider list
@@ -39,6 +39,10 @@ protocol UrApiServiceProtocol {
     func createAuthCode() async throws -> SdkAuthCodeCreateResult
     func authCodeLogin(_ args: SdkAuthCodeLoginArgs) async throws -> SdkAuthCodeLoginResult
     func authWalletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult
+    /// The single sign-on providers the api completes (GET
+    /// /auth/sign-in-methods), for SsoSignInStack. An api without the route
+    /// answers the sdk's default list; any other failure throws.
+    func getSignInMethods() async throws -> SdkStringList?
     
     /**
      * Subscription

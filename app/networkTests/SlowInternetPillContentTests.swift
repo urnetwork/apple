@@ -168,6 +168,23 @@ struct SlowInternetPillContentTests {
         #expect(Content.next(after: recovered, state: Self.live(.normal), hidden: true) == nil)
     }
 
+    // airplane mode or no signal: with no network there is no connection to
+    // call slow (owner, 2026-12-04). The pill leaves at once and does not say
+    // the internet is back to normal.
+    @Test func noNetworkTakesThePillAway() {
+        let slow = Content(reading: Self.slow)
+        var noNetwork = Self.slow
+        noNetwork.noNetwork = true
+        #expect(Self.live(noNetwork).level == 0)
+        #expect(Content.next(after: slow, state: Self.live(noNetwork), hidden: false) == nil)
+        var normalNoNetwork = TransportDelayReading.normal
+        normalNoNetwork.noNetwork = true
+        #expect(Content.next(after: slow, state: Self.live(normalNoNetwork), hidden: false) == nil)
+        #expect(Content.next(after: nil, state: Self.live(noNetwork), hidden: false) == nil)
+        // the network is back and still slow: the slow content again
+        #expect(Content.next(after: nil, state: Self.live(Self.slow), hidden: false) == slow)
+    }
+
     // nothing shown, a normal reading shows nothing: no recovered state
     // without a slow spell on screen (the pill appearing, or one that left)
     @Test func normalWithNothingShownShowsNothing() {

@@ -21,7 +21,7 @@ class MockUrApiService: UrApiServiceProtocol {
         return
     }
     
-    func sendFeedback(feedback: String, starCount: Int) async throws -> SdkFeedbackSendResult {
+    func sendFeedback(feedback: String, starCount: Int, emailReason: String) async throws -> SdkFeedbackSendResult {
         return SdkFeedbackSendResult()
     }
     
@@ -43,6 +43,10 @@ class MockUrApiService: UrApiServiceProtocol {
 
     func authWalletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult {
         return SdkAuthWalletChallengeResult()
+    }
+
+    func getSignInMethods() async throws -> SdkStringList? {
+        return SdkDefaultSignInMethods()
     }
     
     func validateReferralCode(_ code: String) async throws -> SdkValidateReferralCodeResult {

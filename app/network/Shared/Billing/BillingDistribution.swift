@@ -49,6 +49,12 @@ enum BillingDistribution: Equatable {
     /// hears of it only after.
     var checkoutRefusesGuests: Bool { self == .direct }
 
+    /// Whether this build sells Pro for crypto: the direct download's coin
+    /// tabs (CryptoInvoiceStore). The App Store builds sell through StoreKit
+    /// alone. The sdk's payment failed notice offers "Pay with crypto" only
+    /// where this is true (SubscriptionStateTracker's cryptoPaySupported).
+    var sellsCrypto: Bool { self == .direct }
+
     /// Whether a purchase drops the connection for the store, after a notice
     /// (ConnectViewModel.purchaseAroundConnection): only the Mac App Store build's,
     /// whose store client honors the tunnel's default route (the A6 note on

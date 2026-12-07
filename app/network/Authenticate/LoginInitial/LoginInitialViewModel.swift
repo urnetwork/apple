@@ -19,6 +19,7 @@ extension LoginInitialView {
         case apple
         case google
         case microsoft
+        case x
         case solana
         case bittensor
     }
@@ -33,9 +34,18 @@ extension LoginInitialView {
         let browserSsoAttempts = BrowserSsoAttemptStore()
         var browserSsoTimeoutTask: Task<Void, Never>?
 
-        // the Microsoft attempt in the default browser (direct-download
+        // the Microsoft or X attempt in the default browser (direct-download
         // build); the other builds run it in an authentication session
-        let microsoftAttempts = MicrosoftSignInBrowserAttempts()
+        let apiBrowserSignInAttempts = ApiBrowserSignInAttempts()
+
+        // the single sign-on providers this build runs
+        private let buildSsoProviders: [SsoProvider]
+
+        /// The single sign-on stack the screen shows, in order: the providers
+        /// the api completes that this build runs (SsoSignInStack). Until the
+        /// api answers, and when its answer can't be read, the sdk's default
+        /// list (Google and Apple).
+        @Published private(set) var ssoProviders: [SsoProvider]
         
         @Published var userAuth: String = "" {
             didSet {
@@ -171,8 +181,12 @@ extension LoginInitialView {
         
         let domain = "LoginInitialViewModel"
         
-        init(urApiService: UrApiServiceProtocol) {
+        /// `buildSsoProviders` replaces this build's single sign-on providers
+        /// in tests.
+        init(urApiService: UrApiServiceProtocol, buildSsoProviders: [SsoProvider] = SsoSignInStack.buildProviders) {
             self.urApiService = urApiService
+            self.buildSsoProviders = buildSsoProviders
+            self.ssoProviders = SsoSignInStack.providers(apiMethods: nil, buildProviders: buildSsoProviders)
             self.bittensorConnector = BittensorWalletConnector(
                 fetchChallenge: { args in
                     try await urApiService.authWalletChallenge(args)
@@ -184,6 +198,17 @@ extension LoginInitialView {
             }
         }
         
+        /// Reads the single sign-on providers the api completes into the
+        /// stack. A read that fails keeps what the stack shows.
+        func refreshSsoProviders() async {
+            do {
+                let apiMethods = try await urApiService.getSignInMethods()
+                ssoProviders = SsoSignInStack.providers(apiMethods: apiMethods, buildProviders: buildSsoProviders)
+            } catch {
+                print("[login] the sign-in methods could not be read: \(error.localizedDescription)")
+            }
+        }
+
         func authLogin(args: SdkAuthLoginArgs, request: NetworkLoginRequest? = nil) async -> AuthLoginResult {
                         
             guard request?.isCurrent != false else { return .failure(CancellationError()) }
@@ -290,16 +315,40 @@ extension LoginInitialView.ViewModel {
     
 }
 
-// MARK: Sign in with Microsoft (MicrosoftSignIn)
+// MARK: Sign in with Microsoft or X (ApiBrowserSignIn)
 extension LoginInitialView.ViewModel {
 
-    /// The login args for a Microsoft identity token, which continue as the
-    /// Google token's do, the new network included.
-    func createMicrosoftAuthLoginArgs(_ idToken: String) -> SdkAuthLoginArgs {
+    /// The login args for a Microsoft or X identity token, which continue as
+    /// the Google token's do, the new network included.
+    func createApiBrowserAuthLoginArgs(_ provider: ApiBrowserSignInProvider, idToken: String) -> SdkAuthLoginArgs {
         let args = SdkAuthLoginArgs()
         args.authJwt = idToken
-        args.authJwtType = SdkAuthJwtTypeMicrosoft
+        args.authJwtType = provider.authJwtType
         return args
+    }
+}
+
+// MARK: the single sign-on stack's login actions
+extension SsoProvider {
+    /// The login action a provider's sign-in holds while it is in flight.
+    var loginAction: LoginInitialView.LoginAction {
+        switch self {
+        case .google:
+            return .google
+        case .apple:
+            return .apple
+        case .microsoft:
+            return .microsoft
+        case .x:
+            return .x
+        }
+    }
+}
+
+extension ApiBrowserSignInProvider {
+    /// The login action an attempt holds while the browser is open.
+    var loginAction: LoginInitialView.LoginAction {
+        ssoProvider.loginAction
     }
 }
 

@@ -53,6 +53,18 @@ struct RedeemBalanceCodeSheet: View {
                     }
                 )
 
+                // a good code the server will not redeem on this account (a
+                // discounted gift pack's year): why, not "invalid", since
+                // nothing was used up
+                if let refusalMessage = viewModel.refusalMessage {
+                    Text(refusalMessage)
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityIdentifier("acceptance.redeem.refusal")
+                }
+
                 /**
                  * Someone opening this sheet with no code needs to know where to get
                  * one. Without this the sheet asks for a code and offers no way to

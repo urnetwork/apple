@@ -22,7 +22,8 @@
 //  Where StripeSubscriptionStore shows one: the hosted session's refusal,
 //  the last stage's; the pay sheet's and the embedded session's fall
 //  through to the next stage, except a refusal of the card itself
-//  (incorrect_cvc, a yearly trial's card that failed its CVC check), which
+//  (incorrect_cvc, a yearly trial's card that failed its CVC check, and
+//  card_declined, a trial's card its bank declined in the card check), which
 //  is final at any stage and offers Try again (isCardRefusal).
 //  guest_sign_in_required never gets here: it opens the add-sign-in sheet
 //  (StripeBillingError.guestSignInRequired). A failure with no answer from
@@ -45,12 +46,17 @@ enum CheckoutRefusal {
     // a yearly trial's card that failed its CVC check: no Pro, and the card
     // was detached, so nothing is charged (the sdk names it)
     private static let incorrectCvc = SdkPurchaseErrorCodeIncorrectCvc
+    // a free trial's card whose bank declined the card check (a temporary
+    // authorization, released at once): the trial did not start, and nothing
+    // is charged (owner 2026-11-30; the sdk names it)
+    private static let cardDeclined = SdkPurchaseErrorCodeCardDeclined
 
-    /// Whether the server refused the card itself (incorrect_cvc). That is
-    /// final for the purchase at whatever stage it comes, and the buyer checks
-    /// the card and tries again, with a new payment sheet or checkout session.
+    /// Whether the server refused the card itself (incorrect_cvc,
+    /// card_declined). That is final for the purchase at whatever stage it
+    /// comes, and the buyer checks the card, or takes another, and tries
+    /// again, with a new payment sheet or checkout session.
     static func isCardRefusal(_ code: String) -> Bool {
-        code == incorrectCvc
+        code == incorrectCvc || code == cardDeclined
     }
 
     /// This app's own line for a refusal's code, nil for a code it has none for.
@@ -65,6 +71,8 @@ enum CheckoutRefusal {
             return String(localized: "Checkout isn't available right now. Please try again later.")
         case incorrectCvc:
             return String(localized: "Your card's security code (CVC) didn't match. Check the card details and try again.")
+        case cardDeclined:
+            return String(localized: "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card.")
         default:
             return nil
         }

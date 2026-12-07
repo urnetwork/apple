@@ -23,6 +23,9 @@ struct SettingsView: View {
     // in front with its window shown: the product updates are read again on
     // a return, as the address's confirmation lands outside the app
     @Environment(\.presentationActive) private var presentationActive
+    // whether the payout key on this device isn't saved: read off the main
+    // actor before the deletion's confirmation opens (confirmDeleteAccount)
+    @State private var deleteAccountKeyNeedsBackup = false
 
     var clientId: SdkId?
     @ObservedObject var accountPreferencesViewModel: AccountPreferencesViewModel
@@ -59,9 +62,7 @@ struct SettingsView: View {
                 presentReleaseNotes: viewModel.presentReleaseNotes,
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
-                presentDeleteAccountConfirmation: {
-                    viewModel.isPresentedDeleteAccountConfirmation = true
-                },
+                presentDeleteAccountConfirmation: confirmDeleteAccount,
                 navigate: navigate,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
@@ -106,7 +107,7 @@ struct SettingsView: View {
                 titleVisibility: .visible
             ) {
                 // the phrase can't be recovered once the key goes with the account
-                if BittensorLocalKeyStore.shared.needsBackup(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+                if deleteAccountKeyNeedsBackup {
                     Button("Back up first") {
                         deepLinkRouter.openEarningsKeyScreen()
                     }
@@ -122,7 +123,7 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("acceptance.account.delete.confirm")
             } message: {
-                if BittensorLocalKeyStore.shared.needsBackup(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+                if deleteAccountKeyNeedsBackup {
                     Text("Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back.")
                 }
             }
@@ -170,7 +171,8 @@ struct SettingsView: View {
                     .environmentObject(themeManager)
                     .environmentObject(snackbarManager)
                     .environmentObject(connectWalletProviderViewModel)
-                    // the api origin Microsoft's browser sign-in starts on
+                    // the api origin Microsoft's and X's browser sign-ins
+                    // start on
                     .environmentObject(deviceManager)
             }
             .sheetOffTheFold(isPresented: $viewModel.presentEmailChangeSheet) {
@@ -186,9 +188,7 @@ struct SettingsView: View {
                 presentReleaseNotes: viewModel.presentReleaseNotes,
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
-                presentDeleteAccountConfirmation: {
-                    viewModel.isPresentedDeleteAccountConfirmation = true
-                },
+                presentDeleteAccountConfirmation: confirmDeleteAccount,
                 navigate: navigate,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
@@ -233,7 +233,7 @@ struct SettingsView: View {
                 titleVisibility: .visible
             ) {
                 // the phrase can't be recovered once the key goes with the account
-                if BittensorLocalKeyStore.shared.needsBackup(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+                if deleteAccountKeyNeedsBackup {
                     Button("Back up first") {
                         deepLinkRouter.openEarningsKeyScreen()
                     }
@@ -249,7 +249,7 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("acceptance.account.delete.confirm")
             } message: {
-                if BittensorLocalKeyStore.shared.needsBackup(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+                if deleteAccountKeyNeedsBackup {
                     Text("Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back.")
                 }
             }
@@ -300,8 +300,8 @@ struct SettingsView: View {
                     // the api origin the browser sign-ins start on
                     .environmentObject(deviceManager)
                     #if DIRECT_DOWNLOAD
-                    // the Google, Apple and Microsoft browser returns
-                    // (BrowserSso, MicrosoftSignIn)
+                    // the Google, Apple, Microsoft and X browser returns
+                    // (BrowserSso, ApiBrowserSignIn)
                     .environmentObject(deepLinkRouter)
                     #endif
             }
@@ -326,12 +326,32 @@ struct SettingsView: View {
         }
     }
 
+    /// Opens the deletion's confirmation once the store says whether the
+    /// payout key on this device isn't saved, read on the store's queue, off
+    /// the main actor (a keychain read waits on securityd).
+    private func confirmDeleteAccount() {
+        let networkId = deviceManager.parsedJwt?.networkId?.idStr
+        readOnDeviceWorkQueue(BittensorLocalKeyStore.queue, {
+            BittensorLocalKeyStore.shared.needsBackup(networkId: networkId)
+        }) { keyNeedsBackup in
+            deleteAccountKeyNeedsBackup = keyNeedsBackup
+            viewModel.isPresentedDeleteAccountConfirmation = true
+        }
+    }
+
     private func handleResult(_ result: Result<Void, Error>) {
         switch result {
         case .success:
-            // the network is gone, and so is its payout key on this device
-            BittensorLocalKeyStore.shared.forgetNetwork(networkId: deviceManager.parsedJwt?.networkId?.idStr)
+            // the network is gone, and so is its payout key on this device:
+            // removed on the store's queue, off the main actor, before the
+            // sign out
+            let networkId = deviceManager.parsedJwt?.networkId?.idStr
+            BittensorLocalKeyStore.queue.async {
+                _ = BittensorLocalKeyStore.shared.forgetNetwork(networkId: networkId)
+            }
             BittensorKeyReminderNotice.withdraw()
+            // and its subscription, which no longer charges at a trial's end
+            TrialReminderNotice.withdraw()
             deviceManager.logout()
             break
         case .failure(let error):

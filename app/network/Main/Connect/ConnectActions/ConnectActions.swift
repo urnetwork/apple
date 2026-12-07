@@ -100,8 +100,9 @@ struct ConnectActions: View {
     let usedByteCount: Int
     // insufficient balance: the participate flow (introduction) for more data
     let promptMoreDataFlow: () -> Void
-    // Get Pro: the same upgrade sheet Account presents from its plan row
-    let openUpgradeSheet: () -> Void
+    // Get Pro: the same upgrade sheet Account presents from its plan row,
+    // from where it was opened (its paywall.shown entry point)
+    let openUpgradeSheet: (PaywallEntry) -> Void
     let meanReliabilityWeight: Double
     // the usage bar's referral row
     let referralLine: ReferralBonusLine
@@ -122,10 +123,12 @@ struct ConnectActions: View {
     // the plan card's plan as DeviceManager publishes it: Pro, Free, or not
     // known yet, never shown as Free or with Get Pro (support inbox 4074)
     let shownPlan: ShownPlan
-    // the renewal the store is retrying, for the plan card's past-due notice
-    // (see PaymentPastDue), and the notice's "Update payment method" link
+    // the payment the store is retrying, for the plan card's notice (see
+    // PaymentPastDue), and the notice's "Update payment method" link
     let paymentPastDue: PaymentPastDue?
     let updatePaymentMethodURL: () async -> URL
+    // the free trial's status line on the plan card, as on the Account screen
+    let trialStatus: TrialStatus?
     @Binding var selectedWindowType: WindowType
     @Binding var fixedIpSize: Bool
     @Binding var allowDirect: Bool
@@ -645,7 +648,7 @@ struct ConnectActions: View {
         if hold.offersUpgrade {
             UrButton(
                 text: "Get Pro",
-                action: openUpgradeSheet,
+                action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) },
                 style: .outlineSecondary,
                 accessibilityIdentifier: "acceptance.clientLimit.upgrade"
             )
@@ -725,7 +728,7 @@ struct ConnectActions: View {
     private var proFeaturesUpgradeButton: some View {
         UrButton(
             text: "Get Pro",
-            action: openUpgradeSheet,
+            action: { openUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol)) },
             style: .outlineSecondary,
             accessibilityIdentifier: "acceptance.proFeatures.upgrade"
         )
@@ -853,7 +856,7 @@ struct ConnectActions: View {
                     // only once the server said Free
                     if shownPlan.offersUpgrade {
                         Button(action: {
-                            openUpgradeSheet()
+                            openUpgradeSheet(.getPro)
                         }) {
                             Text("Get Pro")
                                 .font(themeManager.currentTheme.secondaryBodyFont)
@@ -874,10 +877,20 @@ struct ConnectActions: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
 
-            // a renewal whose payment did not go through, while
-            // the store retries it, as on the account plan card
-            if paymentPastDue != nil {
-                PaymentPastDueNotice(updatePaymentMethodURL: updatePaymentMethodURL)
+            // the free trial's end, and what it turns into then
+            if let trialStatus {
+                TrialStatusLine(trial: trialStatus)
+            }
+
+            // a payment that did not go through, a free trial's first charge
+            // or a renewal, while the store retries it, as on the account
+            // plan card; Pay with crypto opens the upgrade sheet as Get Pro does
+            if let paymentPastDue {
+                PaymentPastDueNotice(
+                    pastDue: paymentPastDue,
+                    updatePaymentMethodURL: updatePaymentMethodURL,
+                    openUpgradeSheet: { openUpgradeSheet(.paymentFailed) }
+                )
             }
 
             UsageBar(

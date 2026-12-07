@@ -25,6 +25,10 @@ struct ConnectView_iOS: View {
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
     // the network's hosted proxies hold SOCKS or WireGuard without Pro
     @EnvironmentObject var proFeaturesNoticeStore: ProFeaturesNoticeStore
+    // handed to the location picker, whose peers section reads it: a
+    // presentation of the iOS app on a Mac gets no environment objects of its
+    // own (signedInSheet)
+    @EnvironmentObject var networkPeersStore: NetworkPeersStore
 
     @ObservedObject var referralLinkViewModel: ReferralLinkViewModel
     
@@ -252,15 +256,15 @@ struct ConnectView_iOS: View {
         }
         // refresh the provider counts while the home screen shows
         .modifier(HomeLocationsRefresh(providerListStore: providerListStore))
-        // referrals: the Account section's screen, unchanged, in a sheet
-        .sheetOffTheFold(isPresented: $isPresentedReferrals) {
+        // referrals: the Account section's screen, unchanged, in a sheet,
+        // with the screens' objects (its gold panel reads the device manager)
+        .signedInSheet(isPresented: $isPresentedReferrals) {
             ReferralsSheet(
                 api: urApiService,
                 sdkApi: api,
                 referralLinkViewModel: referralLinkViewModel,
                 dismiss: { isPresentedReferrals = false }
             )
-            .environmentObject(themeManager)
         }
         // "About your data", from the usage bar and the out-of-balance notice
         .dataInfoSheet(isPresented: $isPresentedDataInfo, isPro: isPro)
@@ -274,7 +278,8 @@ struct ConnectView_iOS: View {
             proFeaturesNoticeStore.refresh()
             if opensUpgradeAfterManageDevices {
                 opensUpgradeAfterManageDevices = false
-                openUpgradeSheet()
+                // the device list's Get Pro: Pro raises the client limit
+                openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit))
             }
         }) {
             if let device = deviceManager.device {
@@ -296,8 +301,11 @@ struct ConnectView_iOS: View {
                 isPresentedManageDevices = false
             }
         }
-            // upgrade subscription
-            .sheetOffTheFold(isPresented: $connectViewModel.isPresentedUpgradeSheet) {
+            // upgrade subscription, with the screens' objects handed to the
+            // sheet (signedInSheet): the iOS app on a Mac presented it at
+            // launch without them, and it stopped on SubscriptionBalanceViewModel
+            // (TestFlight crash feedback, build 2026.10.1)
+            .signedInSheet(isPresented: $connectViewModel.isPresentedUpgradeSheet) {
                 // a legacy guest adds a sign-in method to this network
                 // first: a plan bought on a guest network is stranded
                 GuestPurchaseGate(urApiService: urApiService) {
@@ -353,6 +361,7 @@ struct ConnectView_iOS: View {
                             openedByStartConnectBlock: connectViewModel.upgradeOpenedByStartConnectBlock,
                             isPro: isPro
                         ),
+                        paywallEntry: connectViewModel.upgradeSheetEntry,
                         networkName: deviceManager.parsedJwt?.networkName,
                         dismiss: {
                             connectViewModel.isPresentedUpgradeSheet = false
@@ -363,7 +372,6 @@ struct ConnectView_iOS: View {
                         }
                     )
                 }
-                .environmentObject(themeManager)
             }
             
             .onChange(of: connectViewModel.connectionStatus) { _ in
@@ -481,7 +489,7 @@ struct ConnectView_iOS: View {
                         },
                         contractStatus: connectViewModel.contractStatus,
                         openUpgradeSheet: {
-                            connectViewModel.isPresentedUpgradeSheet = true
+                            connectViewModel.presentUpgradeSheet(.other)
                         },
                         currentPlan: isPro ? .supporter : .none,
                         isPollingSubscriptionBalance: subscriptionBalanceViewModel.isPolling,
@@ -628,6 +636,7 @@ struct ConnectView_iOS: View {
             updatePaymentMethodURL: {
                 await subscriptionBalanceViewModel.updatePaymentMethodURL()
             },
+            trialStatus: subscriptionBalanceViewModel.trialStatus,
             selectedWindowType: $deviceManager.selectedWindowType,
             fixedIpSize: $deviceManager.fixedIpSize,
             allowDirect: $deviceManager.allowDirect,
@@ -652,10 +661,10 @@ struct ConnectView_iOS: View {
     }
 
     /// Get Pro, from the drawer and from the device list it opens: the
-    /// upgrade sheet, over the collapsed drawer.
-    private func openUpgradeSheet() {
+    /// upgrade sheet, over the collapsed drawer, from `entry`.
+    private func openUpgradeSheet(_ entry: PaywallEntry) {
         isSheetExpanded = false
-        connectViewModel.isPresentedUpgradeSheet = true
+        connectViewModel.presentUpgradeSheet(entry)
     }
 
     /**
@@ -817,6 +826,7 @@ struct ConnectView_iOS: View {
                 favoriteLocations: connectViewModel.favoriteLocations
             )
             .environmentObject(themeManager)
+            .environmentObject(networkPeersStore)
             .navigationBarTitleDisplayMode(.inline)
             .searchable(
                 text: $providerListStore.searchQuery,

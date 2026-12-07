@@ -44,14 +44,18 @@ struct SplitRulesAppLimitTests {
     }
 
     /// The help text says local network addresses already bypass the VPN;
-    /// that holds only while the tunnel leaves the private ranges out.
+    /// that holds only while the tunnel leaves the sdk's local destinations
+    /// out (sdk tunnel_local_routes.go).
     @Test func localNetworkAddressesStayOutOfTheTunnel() throws {
         let tunnel = try Self.source("extension/PacketTunnelProvider.swift")
-        #expect(tunnel.contains("NEIPv4Route(destinationAddress: \"10.0.0.0\", subnetMask: \"255.0.0.0\")"))
-        #expect(tunnel.contains("NEIPv4Route(destinationAddress: \"172.16.0.0\", subnetMask: \"255.240.0.0\")"))
-        #expect(tunnel.contains("NEIPv4Route(destinationAddress: \"192.168.0.0\", subnetMask: \"255.255.0.0\")"))
-        #expect(tunnelIpv6Excluded("fe80::1"))
-        #expect(tunnelIpv6Excluded("fd12:3456:789a::1"))
+        #expect(tunnel.contains("let excludedRoutesIpv4 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv4()) : []"))
+        #expect(tunnel.contains("let excludedRoutesIpv6 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv6()) : []"))
+        let builder = try Self.source("extension/TunnelNetworkSettingsBuilder.swift")
+        #expect(builder.contains("ipv4Settings.excludedRoutes = tunnelIpv4Routes(excludedRoutesIpv4).map { $0.neRoute }"))
+        #expect(builder.contains("ipv6Settings.excludedRoutes = tunnelIpv6Routes(excludedRoutesIpv6).map { $0.neRoute }"))
+        for address in ["192.168.1.20", "10.0.0.5", "172.16.4.4", "100.64.0.5", "169.254.10.1", "224.0.0.251", "239.255.255.250", "255.255.255.255", "fe80::1", "fd12:3456:789a::1", "ff02::fb"] {
+            #expect(TunnelRouteFixtures.excluded(address), "\(address) must bypass the tunnel")
+        }
     }
 
     @Test func theNewStringsAreTranslatedInEveryLocale() throws {

@@ -3,46 +3,50 @@
 //  URnetwork
 //
 //  The second, release-level signature check of the direct-download
-//  updater (staged: `requireUpdateSignature` is false until every stable
-//  release carries the files).
+//  updater. A release attaches
+//    SHA256SUMS       lines `<64 hex>  <asset name>`
+//    SHA256SUMS.sig   the Ed25519 signature of SHA256SUMS (older apps read it)
+//    SHA256SUMS.sigs  every signature of SHA256SUMS: Ed25519 and ML-DSA-87
+//  The sdk's CheckReleaseSignatures (connect/releasesig) checks them with the
+//  keys and the policy built into the sdk, the same rule as every other Go
+//  updater: what it demands, and what it only logs, is decided there. This
+//  file only maps its answer to the update's outcome: the downloaded file must
+//  have the hash the signed list gives it.
 //
-//  A release may attach
-//    SHA256SUMS      lines `<64 hex>  <asset name>`
-//    SHA256SUMS.sig  base64 (standard alphabet) ed25519 signature over the
-//                    exact SHA256SUMS bytes, followed by a newline
-//  signed by the release key whose public half is embedded below. When the
-//  .sig is present the signature must verify and the downloaded file's
-//  SHA-256 must match its SHA256SUMS line, or the update is refused. When
-//  it is absent the update is refused only if `requireUpdateSignature`.
 //  This is in addition to the asset digest and the code-signing /
 //  notarization checks, never instead of them.
 //
-//  Pure: the public key is injectable so tests sign with their own key.
+//  Pure: the sdk's check is passed in, so the tests (test-release-signature_test.go)
+//  run this without the sdk.
 //
 
 import Foundation
-import CryptoKit
 
 enum ReleaseSignature {
 
     static let sumsAssetName = "SHA256SUMS"
     static let signatureAssetName = "SHA256SUMS.sig"
+    static let signaturesAssetName = "SHA256SUMS.sigs"
 
-    /// Staged rollout switch. Flip to true once releases always sign.
-    static let requireUpdateSignature = false
-
-    /// The release signing key (raw 32-byte ed25519, base64).
-    static let publicKeyBase64 = "Qm4V/UTZcuIRMFJuAzDhxf2CK6ycwxF0HFOcFhXBIYQ="
-
-    static var publicKey: Curve25519.Signing.PublicKey {
-        // a constant; a malformed literal is a programming error
-        try! Curve25519.Signing.PublicKey(rawRepresentation: Data(base64Encoded: publicKeyBase64)!)
+    /// What the sdk's check found.
+    struct Checked: Equatable {
+        /// The hash (lowercase hex) the signed SHA256SUMS gives for the file,
+        /// or "" for an unsigned release the sdk's policy lets through on the
+        /// digest alone.
+        let sha256: String
+        /// Lines for the log: what was signed, and how it was checked.
+        let log: String
     }
 
+    /// The sdk's check: (release version, file name, SHA256SUMS, .sig,
+    /// .sigs; nil for a file the release does not have). It throws, with the
+    /// reason, when the update must be refused.
+    typealias Check = (String, String, Data?, Data?, Data?) throws -> Checked
+
     enum Outcome: Equatable {
-        /// Signature valid and the file's hash matches its signed line.
+        /// Signed, and the file's hash matches its signed line.
         case verified
-        /// No signature published and none required: continue (log it).
+        /// Not signed, and the sdk's policy lets it through: continue (log it).
         case unsigned
         /// Refuse the update, with the reason.
         case refused(String)
@@ -56,61 +60,37 @@ enum ReleaseSignature {
     }
 
     /// Decide the release-signature check.
-    /// - sums: the SHA256SUMS bytes, nil when the release lacks the asset.
-    /// - signature: the SHA256SUMS.sig bytes, nil when the release lacks it.
+    /// - tag: the release's tag; its version (without the v) is in every file name.
     /// - assetName: the downloaded file's name as it appears in SHA256SUMS.
     /// - actualHex: the downloaded file's SHA-256 (hex, any case).
+    /// Returns the outcome and the sdk's log lines.
     static func verify(
+        tag: String,
         sums: Data?,
         signature: Data?,
+        signatures: Data?,
         assetName: String,
         actualHex: String,
-        publicKey: Curve25519.Signing.PublicKey = ReleaseSignature.publicKey,
-        required: Bool = requireUpdateSignature
-    ) -> Outcome {
-        guard let signature else {
-            return required ? .refused("the release is not signed (\(signatureAssetName) missing)") : .unsigned
+        check: Check
+    ) -> (outcome: Outcome, log: String) {
+        let version = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        let checked: Checked
+        do {
+            checked = try check(version, assetName, sums, signature, signatures)
+        } catch {
+            return (.refused("the release signatures do not check: \(describe(error))"), "")
         }
-        guard let sums else {
-            return .refused("\(signatureAssetName) is present but \(sumsAssetName) is missing")
+        if checked.sha256.isEmpty {
+            return (.unsigned, checked.log)
         }
-        guard let signatureText = String(data: signature, encoding: .utf8) else {
-            return .refused("\(signatureAssetName) is not text")
+        guard checked.sha256 == actualHex.lowercased() else {
+            return (.refused("\(assetName) does not match its signed \(sumsAssetName) line"), checked.log)
         }
-        let trimmed = signatureText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let signatureBytes = Data(base64Encoded: trimmed), signatureBytes.count == 64 else {
-            return .refused("\(signatureAssetName) is not a base64 ed25519 signature")
-        }
-        guard publicKey.isValidSignature(signatureBytes, for: sums) else {
-            return .refused("the release signature does not verify")
-        }
-        guard let expected = expectedHex(sums: sums, assetName: assetName) else {
-            return .refused("\(sumsAssetName) has no single line for \(assetName)")
-        }
-        guard expected == actualHex.lowercased() else {
-            return .refused("\(assetName) does not match its signed \(sumsAssetName) line")
-        }
-        return .verified
+        return (.verified, checked.log)
     }
 
-    /// The lowercase hex on the `<64 hex>  <name>` line for `assetName`, or
-    /// nil when there is none or the matching lines disagree. A `*` binary
-    /// marker before the name is accepted (sha256sum -b).
-    static func expectedHex(sums: Data, assetName: String) -> String? {
-        guard let text = String(data: sums, encoding: .utf8) else { return nil }
-        var found: String?
-        for rawLine in text.components(separatedBy: "\n") {
-            let line = rawLine.hasSuffix("\r") ? String(rawLine.dropLast()) : rawLine
-            guard line.utf8.count > 66 else { continue }
-            let hex = String(line.prefix(64))
-            let rest = line.dropFirst(64)
-            guard hex.utf8.count == 64, hex.allSatisfy({ $0.isASCII && $0.isHexDigit }) else { continue }
-            guard rest.hasPrefix("  ") || rest.hasPrefix(" *") else { continue }
-            guard rest.dropFirst(2) == assetName else { continue }
-            let lower = hex.lowercased()
-            if let found, found != lower { return nil }
-            found = lower
-        }
-        return found
+    private static func describe(_ error: Error) -> String {
+        let nsError = error as NSError
+        return nsError.localizedDescription.isEmpty ? "\(error)" : nsError.localizedDescription
     }
 }

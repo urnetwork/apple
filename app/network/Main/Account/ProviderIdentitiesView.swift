@@ -59,6 +59,9 @@ struct ProviderIdentitiesView: View {
         // sheet the panel opens for this device's own identicon
         .sheetOffTheFold(item: $presentingRow) { row in
             PostQuantumIdentityShareSheet(row: row)
+                // handed on: a presentation of the iOS app on a Mac gets no
+                // environment objects of its own
+                .environmentObject(themeManager)
         }
 
     }

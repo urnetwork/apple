@@ -49,6 +49,8 @@ struct GuestPurchaseRefusalTests {
         ("checkout_unavailable", "Checkout isn't available right now. Please try again later."),
         // the localizations store's checkout_error_incorrect_cvc
         ("incorrect_cvc", "Your card's security code (CVC) didn't match. Check the card details and try again."),
+        // the localizations store's checkout_error_card_declined
+        ("card_declined", "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card."),
     ]
 
     @Test func aCodeWithALineReadsThatLineAlone() {
@@ -60,37 +62,48 @@ struct GuestPurchaseRefusalTests {
             == String(localized: "Checkout isn't available right now. Please try again later."))
         #expect(CheckoutRefusal.message(code: "incorrect_cvc", words: Self.words, screenLine: Self.screenLine)
             == String(localized: "Your card's security code (CVC) didn't match. Check the card details and try again."))
+        #expect(CheckoutRefusal.message(code: "card_declined", words: Self.words, screenLine: Self.screenLine)
+            == String(localized: "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card."))
     }
 
     // MARK: a refused card
 
     /// The server refuses a yearly trial whose card failed its CVC check with
-    /// incorrect_cvc, the sdk's PurchaseErrorCodeIncorrectCvc: the payment
-    /// report's error, and a payment sheet or checkout session refused for
-    /// the card. Only that code is a refusal of the card itself, exactly as
-    /// the server sends it.
-    @Test func incorrectCvcIsTheCardRefusal() {
+    /// incorrect_cvc, the sdk's PurchaseErrorCodeIncorrectCvc, and a free
+    /// trial whose card its bank declined in the card check with
+    /// card_declined, its PurchaseErrorCodeCardDeclined (owner 2026-11-30):
+    /// the payment report's error, and a payment sheet or checkout session
+    /// refused for the card. Only those codes are a refusal of the card
+    /// itself, exactly as the server sends them.
+    @Test func incorrectCvcAndCardDeclinedAreTheCardRefusals() {
         #expect(SdkPurchaseErrorCodeIncorrectCvc == "incorrect_cvc")
+        #expect(SdkPurchaseErrorCodeCardDeclined == "card_declined")
         #expect(CheckoutRefusal.isCardRefusal("incorrect_cvc"))
-        for code in ["", "INCORRECT_CVC", "incorrect_cvc ", "card_declined", "already_subscribed", "start_failed", "guest_sign_in_required"] {
+        #expect(CheckoutRefusal.isCardRefusal("card_declined"))
+        for code in ["", "INCORRECT_CVC", "incorrect_cvc ", "CARD_DECLINED", "card_declined ", "already_subscribed", "start_failed", "guest_sign_in_required"] {
             #expect(!CheckoutRefusal.isCardRefusal(code), "\(code)")
         }
     }
 
     /// Any answer to the payment report that carries an error is a refusal.
-    /// The card refusal reads its own line; any other code, or none, the
+    /// A card refusal reads its own line; any other code, or none, the
     /// screen's own line with the server's words under it, as the Linux app
     /// reads it (a checkout code's line is for a start the server refused,
     /// not for a payment it took).
-    @Test func aRefusedReportReadsTheCvcLineElseTheScreensLineWithTheServersWords() {
+    @Test func aRefusedReportReadsTheCardLineElseTheScreensLineWithTheServersWords() {
         #expect(CheckoutRefusal.reportMessage(code: "incorrect_cvc", words: Self.words, screenLine: Self.screenLine)
             == String(localized: "Your card's security code (CVC) didn't match. Check the card details and try again."))
-        for code in ["card_declined", "", "already_subscribed", "start_failed", "INCORRECT_CVC"] {
+        // the trial's card check: its own line, whatever the server's words
+        #expect(CheckoutRefusal.reportMessage(code: "card_declined", words: Self.words, screenLine: Self.screenLine)
+            == String(localized: "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card."))
+        #expect(CheckoutRefusal.reportMessage(code: "card_declined", words: "", screenLine: Self.screenLine)
+            == String(localized: "Your card was declined when we checked it with your bank, so the free trial didn't start. Try another card."))
+        for code in ["", "already_subscribed", "start_failed", "INCORRECT_CVC", "CARD_DECLINED"] {
             #expect(CheckoutRefusal.reportMessage(code: code, words: Self.words, screenLine: Self.screenLine)
                 == "The screen's own line.\nThe server's own words.", "\(code)")
         }
         // nothing goes under the line when the server said nothing more
-        #expect(CheckoutRefusal.reportMessage(code: "card_declined", words: "", screenLine: Self.screenLine) == Self.screenLine)
+        #expect(CheckoutRefusal.reportMessage(code: "do_not_honor", words: "", screenLine: Self.screenLine) == Self.screenLine)
         #expect(CheckoutRefusal.reportMessage(code: "", words: Self.screenLine, screenLine: Self.screenLine) == Self.screenLine)
     }
 

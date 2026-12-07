@@ -175,6 +175,27 @@ struct CantReachUrnetworkTests {
         #expect(prompt.visible)
     }
 
+    // It stayed up over a working connection (CantReachPromptState has the
+    // rule). The window's goes with its diagnosis, and a failed call's when a
+    // connection reaches URnetwork.
+    @Test func thePromptGoesOnceItIsOver() {
+        let prompt = CantReachUrnetworkPrompt()
+        prompt.reportStall(previousStallReason: "", stallReason: "platform-unreachable")
+        prompt.reportStall(previousStallReason: "platform-unreachable", stallReason: "platform-unreachable")
+        #expect(prompt.visible)
+        prompt.reportStall(previousStallReason: "platform-unreachable", stallReason: "evaluating")
+        #expect(!prompt.visible)
+
+        prompt.report(goError("dial tcp: lookup api.bringyour.com: no such host"))
+        prompt.reportStall(previousStallReason: "evaluating", stallReason: "")
+        prompt.noteConnection(connected: false, stallReason: "")
+        #expect(prompt.visible)
+        prompt.noteConnection(connected: true, stallReason: "platform-unreachable")
+        #expect(prompt.visible)
+        prompt.noteConnection(connected: true, stallReason: "")
+        #expect(!prompt.visible)
+    }
+
     @Test func thePromptShowsOnlyForCantReachAndNeverChangesTheRegion() {
         let source = FakeConnectionRegionSource(codes: ["cn"])
         source.stored = "cn"

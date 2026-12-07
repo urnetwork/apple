@@ -117,5 +117,45 @@ struct ExtenderPanelTests {
         #expect(ExtenderStatusModel.empty.activeCount == 0)
         #expect(ExtenderStatusModel.empty.reserveCount == 0)
         #expect(ExtenderStatusModel.empty.gossipState == .disconnected)
+        #expect(!ExtenderStatusModel.empty.alwaysUseExtenders)
+        #expect(!ExtenderStatusModel.empty.noExtenderReachable)
+    }
+
+    // sdk EXTENDER-ALWAYS.md: the status carries the setting in force and
+    // whether no extender is reachable with it on
+    @Test func theModelReadsTheAlwaysUseExtendersFields() {
+        let on = status()
+        on.alwaysUseExtenders = true
+        on.noExtenderReachable = true
+        let model = ExtenderStatusModel(on)
+        #expect(model.alwaysUseExtenders)
+        #expect(model.noExtenderReachable)
+        #expect(model != ExtenderStatusModel(status()))
+    }
+
+    // the device's answer when the panel attaches holds over a status from
+    // before a queued write reached the extension, until a status agrees
+    @Test func theSeedHoldsUntilAStatusAgrees() {
+        let seeded = AlwaysUseExtendersToggle().seeded(true)
+        #expect(seeded.withStatus(false).on)
+        let agreed = seeded.withStatus(false).withStatus(true)
+        #expect(agreed.on)
+        #expect(agreed.held == nil)
+        #expect(!agreed.withStatus(false).on)
+    }
+
+    // a status computed before a tap does not turn the switch back
+    @Test func aTapHoldsUntilAStatusAgrees() {
+        let tapped = AlwaysUseExtendersToggle().withStatus(false).tapped(true)
+        #expect(tapped.withStatus(false).on)
+        #expect(tapped.withStatus(true).held == nil)
+        let twice = tapped.tapped(false)
+        #expect(!twice.withStatus(true).on)
+    }
+
+    @Test func noExtenderReachableShowsOnlyWithTheSwitchOn() {
+        #expect(AlwaysUseExtendersToggle().seeded(true).noExtenderReachableShown(true))
+        #expect(!AlwaysUseExtendersToggle().seeded(true).noExtenderReachableShown(false))
+        #expect(!AlwaysUseExtendersToggle().seeded(true).tapped(false).noExtenderReachableShown(true))
     }
 }

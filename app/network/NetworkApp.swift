@@ -323,6 +323,14 @@ struct NetworkApp: App {
     // the menu bar's slow internet row: its own store, for the device's life,
     // since the device stores reset when the window hides (apple/DELAY.md §5.3)
     @StateObject private var menuBarTransportDelayStore: TransportDelayStore
+    // the menu bar's network rows: this device, the other devices and the
+    // listeners (owner 2026-12-01), one sdk controller per sign-in, read only
+    // while the menu is open
+    @StateObject private var networkMenuStore = NetworkMenuStore()
+    // the hotspot proxy's join notification, which the Mac's app posts (the
+    // tunnel extension does on iPhone and iPad): following the device for its
+    // life, window shown or not
+    private let hotspotProxyJoinNotifier = HotspotProxyJoinNotifier()
     #endif
     // what providing does on battery, and the power state (P077)
     @StateObject var providePowerStore = ProvidePowerStore()
@@ -412,6 +420,9 @@ struct NetworkApp: App {
             // and clears the re-engagement state the app and the tunnel
             // share, with its reminders
             Reengagement.shared.signedOut()
+            // and drops the trial reminder: both local notification families
+            // go at sign-out
+            TrialReminderNotice.withdraw()
         }
         // a Mac App Store purchase can't go through with the kill switch on
         // (ConnectViewModel.purchaseAroundConnection): it reads the setting
@@ -543,13 +554,10 @@ struct NetworkApp: App {
     // Force one here so anything that could have changed out-of-band (e.g. a
     // network name changed from another device or the web dashboard) shows up
     // when the user comes back to the app, not just after a local rename or a
-    // full logout/login.
+    // full logout/login. The request goes to the device off the main actor
+    // (DeviceManager.refreshJwt).
     private func refreshJwtOnForeground() {
-        do {
-            try deviceManager.device?.refreshToken(0)
-        } catch {
-            print("Error refreshing JWT on foreground: \(error)")
-        }
+        deviceManager.refreshJwt()
     }
 
     private func setPresentationActive(_ active: Bool) {
@@ -798,12 +806,12 @@ struct NetworkApp: App {
                         // login screen or the add sign-in method sheet checks
                         // it against the attempt it started
                         deepLinkRouter.open(ssoReturn)
-                    } else if let microsoftReturn = microsoftSignInReturn(url) {
-                        // the api's callback handing a Microsoft browser
+                    } else if let signInReturn = apiBrowserSignInReturn(url) {
+                        // the api's callback handing a Microsoft or X browser
                         // sign-in back (direct-download build): the login
                         // screen or the add sign-in method sheet finishes the
                         // attempt it started with it
-                        deepLinkRouter.openMicrosoftSignIn(microsoftReturn)
+                        deepLinkRouter.openApiBrowserSignIn(signInReturn)
                     } else {
                         GIDSignIn.sharedInstance.handle(url)
                     }
@@ -824,9 +832,15 @@ struct NetworkApp: App {
                 .onReceive(deviceManager.$device) { device in
                     updateConnectViewModel(device)
                     updateMenuBarTransportDelay(device)
+                    // a sign-in opens the menu bar's network controller on
+                    // the account api, a sign out closes it
+                    networkMenuStore.follow(api: deviceManager.api, device: device)
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
+                    // each join of a hotspot proxy device is posted from the
+                    // signed-in device's events, none after a sign out
+                    hotspotProxyJoinNotifier.follow(device)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the
@@ -990,6 +1004,14 @@ struct NetworkApp: App {
             // only while slow, from the menu bar's own store: cached values,
             // no sdk call while the menu draws
             SlowInternetMenuBarRow(state: menuBarTransportDelayStore.state)
+
+            // this device, the network's devices and its listeners: a click
+            // copies, "Review in app" opens the window (sidecar DESIGN-UI D1)
+            NetworkMenuSection(
+                state: networkMenuStore.state,
+                copy: { networkMenuStore.copy($0) },
+                openApp: { showWindow() }
+            )
             
             Divider()
             
@@ -1093,13 +1115,13 @@ struct NetworkApp: App {
         #endif
     }
 
-    /// The Microsoft browser sign-in return (urnetwork://oauth/microsoft) the
-    /// direct-download build routes; the App Store build signs in with
-    /// Microsoft in an authentication session, which takes its return itself
-    /// (MicrosoftSignIn).
-    private func microsoftSignInReturn(_ url: URL) -> URL? {
+    /// The Microsoft or X browser sign-in return (urnetwork://oauth/microsoft,
+    /// urnetwork://oauth/x) the direct-download build routes; the App Store
+    /// build signs in with them in an authentication session, which takes its
+    /// return itself (ApiBrowserSignIn).
+    private func apiBrowserSignInReturn(_ url: URL) -> URL? {
         #if DIRECT_DOWNLOAD
-        return SdkIsMicrosoftSignInReturnUrl(url.absoluteString) ? url : nil
+        return ApiBrowserSignIn.isReturnUrl(url) ? url : nil
         #else
         return nil
         #endif

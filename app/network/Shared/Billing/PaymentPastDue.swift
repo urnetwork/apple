@@ -2,15 +2,22 @@
 //  PaymentPastDue.swift
 //  URnetwork
 //
-//  A renewal whose payment did not go through and which the store is still
-//  retrying: the balance's payment_past_due (a declined card on a Stripe
-//  renewal). Stripe retries for about two weeks and then cancels the
-//  subscription, and an account with no email learns of it only in the app.
-//  So the plan cards show the past-due notice exactly while the latest balance
-//  carries it, with "Update payment method", which opens ur.io's Manage
-//  Subscription signed in with a one-time auth code. There is no time rule and
-//  no state of its own: a balance without it (no failing renewal, or an older
-//  server) hides the notice.
+//  A payment that did not go through and which the store is still retrying:
+//  the balance's payment_past_due (a declined card on a Stripe renewal, or on
+//  a free trial's first charge). Stripe retries for about two weeks and then
+//  cancels the subscription, and an account with no email learns of it only
+//  in the app. So the plan cards show the notice exactly while the sdk's
+//  subscription state carries it (SubscriptionStateTracker, see
+//  SubscriptionState), in the words of its key and with its actions:
+//  - "Retry payment" opens the failing invoice's Stripe-hosted page in the
+//    browser, where the same or another card pays it at once: only when the
+//    server named one, and then it is the first action;
+//  - "Update payment method" opens ur.io's Manage Subscription signed in with
+//    a one-time auth code, the first action when there is no invoice page;
+//  - "Pay with crypto" opens the upgrade sheet on a coin, where the sdk
+//    offers it: only the direct-download build sells crypto.
+//  There is no time rule and no state of its own: a balance without it (no
+//  failing payment, or an older server) hides the notice.
 //
 //  Every build shows it. The App Store builds already send a Pro plan billed
 //  outside the App Store to ur.io's Manage Subscription (support inbox 561),
@@ -18,28 +25,45 @@
 //
 //  The wire's update_payment_url is not kept: the link is always
 //  manageSubscriptionOnWebBaseURL, so a sign-in code is never attached to a
-//  server-supplied URL.
+//  server-supplied URL. The invoice page is opened as it is, with no code.
 //
 
 import Foundation
 import URnetworkSdk
 
-/// The balance's payment_past_due, without its update_payment_url.
+/// The payment failed notice (the sdk's PaymentFailedNotice), without its
+/// update payment url.
 struct PaymentPastDue: Equatable {
-    /// The store retrying the renewal: "stripe".
+    /// The store retrying the payment: "stripe".
     var store: String
-    /// When the renewal first failed, RFC 3339.
-    var failTime: String
+    /// When the payment first failed, unix milliseconds; 0 when not known.
+    var failTimeMillis: Int64
+    /// A free trial's first charge failed, not a renewal.
+    var firstCharge: Bool
+    /// The message's key (SdkPaymentFailedMessage*).
+    var messageKey: String
+    /// "Retry payment": the failing invoice's Stripe-hosted page; nil when
+    /// none is on file.
+    var retryUrl: URL?
+    /// "Pay with crypto": this build sells crypto, and the balance lists a coin.
+    var cryptoOffered: Bool
 }
 
 extension PaymentPastDue {
 
-    /// The SDK's value; nil when the balance has none.
-    init?(_ pastDue: SdkPaymentPastDue?) {
-        guard let pastDue else {
+    /// The sdk's notice; nil when the state has none.
+    init?(_ notice: SdkPaymentFailedNotice?) {
+        guard let notice else {
             return nil
         }
-        self.init(store: pastDue.store, failTime: pastDue.failTime)
+        self.init(
+            store: notice.store,
+            failTimeMillis: notice.failTimeMillis,
+            firstCharge: notice.firstCharge,
+            messageKey: notice.messageKey,
+            retryUrl: notice.retryUrl.isEmpty ? nil : URL(string: notice.retryUrl),
+            cryptoOffered: notice.cryptoOffered
+        )
     }
 
     /// "Update payment method"'s link: ur.io's Manage Subscription signed in

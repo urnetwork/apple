@@ -557,6 +557,32 @@ struct SettingsForm_macOS: View {
                         Spacer().frame(height: 16)
                         Divider()
                         Spacer().frame(height: 16)
+
+                        /**
+                         * Hotspot proxy: the devices on this Mac's hotspot or
+                         * Internet Sharing use URnetwork through a proxy in
+                         * the tunnel extension (HotspotProxyView)
+                         */
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Hotspot proxy")
+                                Text("Share URnetwork with the devices on your hotspot.")
+                                    .font(themeManager.currentTheme.secondaryBodyFont)
+                                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            navigate(.hotspotProxy)
+                        }
+                        .accessibilityAddTraits(.isButton)
+
+                        Spacer().frame(height: 16)
+                        Divider()
+                        Spacer().frame(height: 16)
                         
                         // cloud proxies: the app has no protocol switch, so
                         // WireGuard, SOCKS and HTTPS proxies are created on ur.io
@@ -638,6 +664,18 @@ struct SettingsForm_macOS: View {
 
                             Spacer()
                         }
+                    }
+                    .padding()
+                    .background(themeManager.currentTheme.tintedBackgroundBase)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                    Spacer().frame(height: 16)
+
+                    // the free trial's reminder, on by default
+                    HStack {
+                        TrialReminderToggle()
+
+                        Spacer()
                     }
                     .padding()
                     .background(themeManager.currentTheme.tintedBackgroundBase)

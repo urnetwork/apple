@@ -199,18 +199,38 @@ struct InsufficientBalanceNoticeTracker {
     }
 }
 
+/// The sdk's quiet time for the notice (InsufficientBalanceNoticeQuietTime,
+/// owner 2026-12-04): a notice back within 10 minutes of the last one going
+/// away shows without alerting, and each day's new run out still alerts.
+protocol NoticeQuietTime: AnyObject {
+    /// A notice goes up where none shows: true when it alerts.
+    func post() -> Bool
+    /// The notice that showed went away.
+    func remove()
+}
+
 /// The view model's reaction to a contract status or guard change, kept
 /// apart from SwiftUI so it can be driven deterministically. It is handed
 /// the disconnect path only so a test can prove it is never taken: out of
 /// balance holds traffic in the tunnel until the user disconnects.
+///
+/// Near the end of the data, episodes come and go. Each new notice asks the
+/// quiet time, and one it says is back too soon goes out as an update: in
+/// place, without alerting.
 final class InsufficientBalanceContractReaction {
     private var tracker = InsufficientBalanceNoticeTracker()
     private let disconnect: () -> Void
     private let notice: (InsufficientBalanceNoticeAction) -> Void
+    private let quietTime: NoticeQuietTime
 
-    init(disconnect: @escaping () -> Void, notice: @escaping (InsufficientBalanceNoticeAction) -> Void) {
+    init(
+        disconnect: @escaping () -> Void,
+        notice: @escaping (InsufficientBalanceNoticeAction) -> Void,
+        quietTime: NoticeQuietTime
+    ) {
         self.disconnect = disconnect
         self.notice = notice
+        self.quietTime = quietTime
     }
 
     func update(
@@ -221,13 +241,23 @@ final class InsufficientBalanceContractReaction {
         traffic: RefusedTraffic,
         connectionStatus: ConnectionStatus?
     ) {
-        let action = tracker.update(
+        var action = tracker.update(
             insufficientBalance: insufficientBalance,
             isSupporter: isSupporter,
             isPolling: isPolling,
             dataLimit: dataLimit,
             traffic: traffic
         )
+        switch action {
+        case let .post(dataLimit, traffic):
+            if !quietTime.post() {
+                action = .update(dataLimit: dataLimit, traffic: traffic)
+            }
+        case .remove:
+            quietTime.remove()
+        case .none, .update:
+            break
+        }
         if action != .none {
             notice(action)
         }

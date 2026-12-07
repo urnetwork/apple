@@ -37,7 +37,6 @@ struct AccountRootView: View {
     @State private var isPresentedManageSubscriptions: Bool = false
     @State private var isPresentedDataInfo: Bool = false
     @EnvironmentObject var connectViewModel: ConnectViewModel
-    @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
     /// A Pro network's plan label replays the Pro celebration.
     @EnvironmentObject var proCelebration: ProCelebrationState
     
@@ -177,7 +176,7 @@ struct AccountRootView: View {
                             if (shownPlan.offersUpgrade && !isGuest) {
 
                                 Button(action: {
-                                    viewModel.isPresentedUpgradeSheet = true
+                                    viewModel.presentUpgradeSheet(.getPro)
                                 }) {
                                     Text("Get Pro")
                                         .font(themeManager.currentTheme.secondaryBodyFont)
@@ -273,15 +272,27 @@ struct AccountRootView: View {
                             }
                         }
 
+                        // the free trial's end, and what it turns into then
+                        if let trial = subscriptionBalanceViewModel.trialStatus {
+                            TrialStatusLine(trial: trial)
+                        }
+
                         /**
-                         * A renewal whose payment did not go through, while the
-                         * store retries it: every build, whatever store bills
-                         * the plan (see PaymentPastDue)
+                         * A payment that did not go through, a free trial's
+                         * first charge or a renewal, while the store retries
+                         * it: every build, whatever store bills the plan (see
+                         * PaymentPastDue)
                          */
-                        if subscriptionBalanceViewModel.paymentPastDue != nil {
-                            PaymentPastDueNotice(updatePaymentMethodURL: {
-                                await subscriptionBalanceViewModel.updatePaymentMethodURL()
-                            })
+                        if let pastDue = subscriptionBalanceViewModel.paymentPastDue {
+                            PaymentPastDueNotice(
+                                pastDue: pastDue,
+                                updatePaymentMethodURL: {
+                                    await subscriptionBalanceViewModel.updatePaymentMethodURL()
+                                },
+                                openUpgradeSheet: {
+                                    viewModel.presentUpgradeSheet(.paymentFailed)
+                                }
+                            )
                         }
 
                         #if DIRECT_DOWNLOAD
@@ -628,6 +639,8 @@ struct AccountRootView: View {
 //        .frame(maxWidth: 600)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
+            // the plan shows: the trial's details are read again too
+            subscriptionBalanceViewModel.refreshSubscriptionState()
             Task {
                 await subscriptionBalanceViewModel.fetchSubscriptionBalance()
             }
@@ -641,7 +654,8 @@ struct AccountRootView: View {
             // paid while only the row showed it: the upgrade sheet shows the
             // success a card purchase shows
             if cryptoInvoiceStore.paidWhere == .accountRow && !viewModel.isPresentedUpgradeSheet {
-                viewModel.isPresentedUpgradeSheet = true
+                // the success, not the plans: no paywall impression
+                viewModel.presentUpgradeSheet(nil)
             }
         }
         #endif
@@ -698,7 +712,11 @@ struct AccountRootView: View {
             }
         }
         #endif
-        .sheetOffTheFold(isPresented: $viewModel.isPresentedUpgradeSheet) {
+        // the screens' objects handed to the sheet (signedInSheet): the iOS
+        // app on a Mac presented the upgrade sheet without them, and it
+        // stopped on SubscriptionBalanceViewModel (TestFlight crash feedback,
+        // build 2026.10.1)
+        .signedInSheet(isPresented: $viewModel.isPresentedUpgradeSheet) {
             // a legacy guest adds a sign-in method to this network first: a
             // plan bought on a guest network is stranded. The gate covers
             // every way in (Get Pro; on the direct download the crypto renew,
@@ -757,6 +775,7 @@ struct AccountRootView: View {
                     restoreMessage: subscriptionStore.restoreResultMessage,
                     purchaseConfirmingTitle: subscriptionStore.purchaseConfirmingTitle,
                     purchaseConfirmingMessage: subscriptionStore.purchaseConfirmingMessage,
+                    paywallEntry: viewModel.upgradeSheetEntry,
                     networkName: networkName,
                     dismiss: {
                         viewModel.isPresentedUpgradeSheet = false
@@ -767,12 +786,11 @@ struct AccountRootView: View {
                     }
                 )
             }
-            .environmentObject(themeManager)
         }
         #if os(iOS)
         // a legacy guest converts in place (see GuestAccount): a sign-in
         // method is added to THIS network, so its plan and balance stay
-        .sheetOffTheFold(isPresented: $viewModel.isPresentedCreateAccount) {
+        .signedInSheet(isPresented: $viewModel.isPresentedCreateAccount) {
             createAccountSheet
         }
         .toolbar {
@@ -791,7 +809,7 @@ struct AccountRootView: View {
         #if os(macOS)
         // a legacy guest converts in place (see GuestAccount): a sign-in
         // method is added to THIS network, so its plan and balance stay
-        .sheetOffTheFold(isPresented: $viewModel.isPresentedCreateAccount) {
+        .signedInSheet(isPresented: $viewModel.isPresentedCreateAccount) {
             createAccountSheet
                 .frame(minWidth: 520, minHeight: 620)
         }
@@ -839,14 +857,15 @@ struct AccountRootView: View {
 
         if let term = subscriptionBalanceViewModel.cryptoTerm {
             CryptoTermNotice(term: term, renew: {
-                viewModel.isPresentedUpgradeSheet = true
+                viewModel.presentUpgradeSheet(.getPro)
             })
         }
 
         if cryptoInvoiceStore.hasInvoiceInProgress {
             CryptoPaymentInProgressRow(store: cryptoInvoiceStore, open: {
                 cryptoInvoiceStore.presentInvoice()
-                viewModel.isPresentedUpgradeSheet = true
+                // the invoice in progress, not the plans: no paywall impression
+                viewModel.presentUpgradeSheet(nil)
             })
         }
     }
@@ -856,15 +875,12 @@ struct AccountRootView: View {
      * "Create an account" for a legacy guest: add a sign-in method to the
      * current network, then re-sign the jwt so guest mode clears. This used to
      * run the login flow and sign in to a NEW network, stranding a guest's
-     * paid plan and balance on the old one.
+     * paid plan and balance on the old one. Presented with signedInSheet,
+     * which hands it every object it reads, the direct download's deep link
+     * router (the add sign-in sheet's browser sign-in) included.
      */
     private var createAccountSheet: some View {
         GuestConversionSheet(urApiService: urApiService)
-            .environmentObject(themeManager)
-            .environmentObject(deviceManager)
-            .environmentObject(snackbarManager)
-            .environmentObject(subscriptionBalanceViewModel)
-            .environmentObject(connectWalletProviderViewModel)
     }
 
 }

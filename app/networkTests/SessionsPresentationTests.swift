@@ -136,6 +136,7 @@ struct SessionsPresentationTests {
             ("apple", "Apple"),
             ("google", "Google"),
             ("microsoft", "Microsoft"),
+            ("x", "X"),
             ("sso", "Single sign-on"),
             ("wallet", "Wallet"),
             ("seedphrase", "Recovery phrase"),

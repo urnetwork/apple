@@ -201,9 +201,12 @@ extension UrApiService {
 // MARK - feedback
 extension UrApiService {
     
+    /// `emailReason` is the why= of the email link that opened the form, ""
+    /// when none did; the sdk sends only the emails' reason ids, never free text.
     func sendFeedback(
         feedback: String,
-        starCount: Int
+        starCount: Int,
+        emailReason: String
     ) async throws -> SdkFeedbackSendResult {
         let api = try requireApi()
         return try await withCheckedThrowingContinuation { continuation in
@@ -229,6 +232,7 @@ extension UrApiService {
             needs.other = feedback
             args.needs = needs
             args.starCount = starCount
+            args.emailReason = emailReason
             
             api.sendFeedback(args, callback: callback)
             
@@ -371,7 +375,7 @@ extension UrApiService {
                         if acceptedAuthMethods.isEmpty {
                             // no existing auth methods for this user auth —
                             // treat as a brand new network (create flow)
-                            continuation.resume(returning: .create(args))
+                            continuation.resume(returning: .create(args, networkName: result.networkName))
                         } else {
                             let errMessage = String(localized: "Please login with one of: \(acceptedAuthMethods.joined(separator: ", ")).")
                             continuation.resume(returning: .incorrectAuth(errMessage))
@@ -384,9 +388,10 @@ extension UrApiService {
                 }
                                
                 /**
-                 * Create new network
+                 * Create new network, with the name the server suggests for
+                 * it (a new X account: the X handle)
                  */
-                continuation.resume(returning: .create(args))
+                continuation.resume(returning: .create(args, networkName: result.networkName))
                 
             }
             
@@ -595,7 +600,8 @@ extension UrApiService {
 
     /// A sign-in the server refused: the account's cap of active sessions
     /// (SessionLimitReachedError) and a wallet signature that is not from the
-    /// entered address (WalletSignatureMismatchError) keep their own errors.
+    /// entered address (WalletSignatureMismatchError) keep their own errors;
+    /// any other refusal carries the server's message (SignInRefusedError).
     static func authLoginRefusal(_ resultError: SdkAuthLoginResultError) -> Error {
         if resultError.code == SdkSessionErrorCodeLimitReached {
             return SessionLimitReachedError()
@@ -603,7 +609,7 @@ extension UrApiService {
         if resultError.code == BittensorWallet.signatureMismatchCode {
             return WalletSignatureMismatchError(message: resultError.message)
         }
-        return NSError(domain: "UrApiService", code: -1, userInfo: [NSLocalizedDescriptionKey: "result.error exists \(resultError.message)"])
+        return SignInRefusedError(message: resultError.message)
     }
 
     /// An added sign-in method the server refused, with its message: a wallet
@@ -612,7 +618,7 @@ extension UrApiService {
         if resultError.code == BittensorWallet.signatureMismatchCode {
             return WalletSignatureMismatchError(message: resultError.message)
         }
-        return NSError(domain: "UrApiService", code: -1, userInfo: [NSLocalizedDescriptionKey: resultError.message])
+        return SignInRefusedError(message: resultError.message)
     }
     
 }
@@ -1022,6 +1028,40 @@ extension UrApiService {
         }
     }
     
+}
+
+// MARK - sign-in methods
+extension UrApiService {
+
+    /// The single sign-on providers the api completes, in the stack's order
+    /// (sdk Api.GetSignInMethods). The sdk answers an api without the route
+    /// with its default list; any other failure throws, and the caller keeps
+    /// the stack it shows.
+    func getSignInMethods() async throws -> SdkStringList? {
+        let api = try requireApi()
+        return try await withCheckedThrowingContinuation { continuation in
+
+            let callback = GetSignInMethodsCallback { result, err in
+
+                if let err = err {
+                    continuation.resume(throwing: err)
+                    return
+                }
+
+                guard let result = result else {
+                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "No result found in callback"]))
+                    return
+                }
+
+                continuation.resume(returning: result.methods)
+
+            }
+
+            api.getSignInMethods(callback)
+
+        }
+    }
+
 }
 
 // MARK - referral code
@@ -1494,6 +1534,12 @@ private class AuthWalletChallengeCallback: OneShotSdkCallback<SdkAuthWalletChall
     }
 }
 
+private class GetSignInMethodsCallback: OneShotSdkCallback<SdkSignInMethodsResult, SdkGetSignInMethodsCallbackProtocol>, SdkGetSignInMethodsCallbackProtocol {
+    func result(_ result: SdkSignInMethodsResult?, err: Error?) {
+        handleResult(result, err: err)
+    }
+}
+
 private class ValidateReferralCallback: SdkCallback<SdkValidateReferralCodeResult, SdkValidateReferralCodeCallbackProtocol>, SdkValidateReferralCodeCallbackProtocol {
     func result(_ result: SdkValidateReferralCodeResult?, err: Error?) {
         handleResult(result, err: err)
@@ -1728,6 +1774,17 @@ struct SessionLimitReachedError: LocalizedError, Equatable {
 /// server's message; a manual wallet has its own words
 /// (BittensorWallet.signatureMismatchText).
 struct WalletSignatureMismatchError: LocalizedError, Equatable {
+    let message: String
+
+    var errorDescription: String? {
+        message
+    }
+}
+
+/// A sign-in or an added sign-in method the server refused without a code of
+/// its own, with the server's message. A screen shows the message's words
+/// when a person can read them, else its own line (SignInRefusal.swift).
+struct SignInRefusedError: LocalizedError, Equatable {
     let message: String
 
     var errorDescription: String? {

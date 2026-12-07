@@ -2,112 +2,72 @@
 //  ReleaseSignatureTests.swift
 //  networkTests
 //
-//  The updater's release-signature check (ReleaseSignature): an ed25519
-//  signature over SHA256SUMS, then the downloaded file's line. Signed here
-//  with a key generated per test, injected in place of the release key.
+//  The updater's release-signature decision (ReleaseSignature) maps the
+//  sdk's check (connect/releasesig, SdkCheckReleaseSignatures) to the
+//  update's outcome. The sdk's own rules are tested in Go; here a stand-in
+//  check answers. test-release-signature_test.go runs the same cases with
+//  swiftc, without Xcode.
 //
 
 import XCTest
 import Foundation
-import CryptoKit
 @testable import URnetwork
 
 final class ReleaseSignatureTests: XCTestCase {
 
-    let assetName = "URnetwork-2026.11.25-macos.zip"
+    let assetName = "URnetwork-2026.12.4-1112000000-macos.zip"
     let fileHex = String(repeating: "ab", count: 32)
-    let otherHex = String(repeating: "cd", count: 32)
 
-    func sums(_ hex: String? = nil) -> Data {
-        Data("\(otherHex)  URnetwork-2026.11.25-windows.zip\n\(hex ?? fileHex)  \(assetName)\n".utf8)
+    struct Refused: LocalizedError {
+        var errorDescription: String? { "both signatures are demanded: ed25519 good, ml-dsa-87 missing" }
     }
 
-    func sign(_ data: Data, _ key: Curve25519.Signing.PrivateKey) throws -> Data {
-        Data((try key.signature(for: data).base64EncodedString() + "\n").utf8)
+    func stand(_ result: Result<ReleaseSignature.Checked, Error>) -> ReleaseSignature.Check {
+        return { _, _, _, _, _ in try result.get() }
     }
 
-    func testValidSignatureAndMatchingLineVerifies() throws {
-        let key = Curve25519.Signing.PrivateKey()
-        let body = sums()
-        let outcome = ReleaseSignature.verify(
-            sums: body, signature: try sign(body, key), assetName: assetName,
-            actualHex: fileHex.uppercased(), publicKey: key.publicKey, required: true)
-        XCTAssertEqual(outcome, .verified)
+    func testTheSdkVouchesForTheFile() {
+        let checked = ReleaseSignature.verify(
+            tag: "v2026.12.4-1112000000", sums: Data(), signature: Data(), signatures: Data(), assetName: assetName,
+            actualHex: fileHex.uppercased(), check: stand(.success(.init(sha256: fileHex, log: "ed25519 good"))))
+        XCTAssertEqual(checked.outcome, .verified)
+        XCTAssertEqual(checked.log, "ed25519 good")
     }
 
-    func testSignatureByAnotherKeyIsRefused() throws {
-        let body = sums()
-        let outcome = ReleaseSignature.verify(
-            sums: body, signature: try sign(body, Curve25519.Signing.PrivateKey()), assetName: assetName,
-            actualHex: fileHex, publicKey: Curve25519.Signing.PrivateKey().publicKey)
-        XCTAssertFalse(outcome.allowsInstall)
-    }
-
-    func testTamperedSumsAreRefused() throws {
-        let key = Curve25519.Signing.PrivateKey()
-        let signature = try sign(sums(), key)
-        // the attacker swaps in the hash of their own file
-        let outcome = ReleaseSignature.verify(
-            sums: sums(otherHex), signature: signature, assetName: assetName,
-            actualHex: otherHex, publicKey: key.publicKey)
-        XCTAssertFalse(outcome.allowsInstall)
-    }
-
-    func testValidSignatureButMismatchedFileIsRefused() throws {
-        let key = Curve25519.Signing.PrivateKey()
-        let body = sums()
-        let outcome = ReleaseSignature.verify(
-            sums: body, signature: try sign(body, key), assetName: assetName,
-            actualHex: otherHex, publicKey: key.publicKey)
-        XCTAssertFalse(outcome.allowsInstall)
-    }
-
-    func testValidSignatureWithoutALineForTheFileIsRefused() throws {
-        let key = Curve25519.Signing.PrivateKey()
-        let body = sums()
-        let outcome = ReleaseSignature.verify(
-            sums: body, signature: try sign(body, key), assetName: "URnetwork-other-macos.zip",
-            actualHex: fileHex, publicKey: key.publicKey)
-        XCTAssertFalse(outcome.allowsInstall)
-    }
-
-    func testMalformedSignatureIsRefused() {
-        let key = Curve25519.Signing.PrivateKey()
-        for bad in ["", "not base64!!", Data(count: 10).base64EncodedString()] {
-            let outcome = ReleaseSignature.verify(
-                sums: sums(), signature: Data(bad.utf8), assetName: assetName,
-                actualHex: fileHex, publicKey: key.publicKey)
-            XCTAssertFalse(outcome.allowsInstall, bad)
+    func testTheSdkGetsTheVersionAndAllThreeFiles() {
+        var seen: [String?] = []
+        let check: ReleaseSignature.Check = { version, fileName, sums, sig, sigs in
+            seen = [version, fileName, sums.map { String(decoding: $0, as: UTF8.self) },
+                    sig.map { String(decoding: $0, as: UTF8.self) }, sigs.map { String(decoding: $0, as: UTF8.self) }]
+            return .init(sha256: self.fileHex, log: "")
         }
+        _ = ReleaseSignature.verify(
+            tag: "v2026.12.4-1112000000", sums: Data("s".utf8), signature: Data("g".utf8), signatures: nil,
+            assetName: assetName, actualHex: fileHex, check: check)
+        XCTAssertEqual(seen, ["2026.12.4-1112000000", assetName, "s", "g", nil])
     }
 
-    func testSignatureWithoutSumsIsRefused() throws {
-        let key = Curve25519.Signing.PrivateKey()
-        let outcome = ReleaseSignature.verify(
-            sums: nil, signature: try sign(sums(), key), assetName: assetName,
-            actualHex: fileHex, publicKey: key.publicKey)
-        XCTAssertFalse(outcome.allowsInstall)
+    func testUnsignedContinuesWhenTheSdkAllowsIt() {
+        let checked = ReleaseSignature.verify(
+            tag: "v2026.12.4-1112000000", sums: nil, signature: nil, signatures: nil, assetName: assetName,
+            actualHex: fileHex, check: stand(.success(.init(sha256: "", log: ""))))
+        XCTAssertEqual(checked.outcome, .unsigned)
     }
 
-    func testMissingSignatureContinuesUnlessRequired() {
-        let key = Curve25519.Signing.PrivateKey()
-        XCTAssertEqual(ReleaseSignature.verify(
-            sums: sums(), signature: nil, assetName: assetName, actualHex: fileHex,
-            publicKey: key.publicKey, required: false), .unsigned)
-        XCTAssertFalse(ReleaseSignature.verify(
-            sums: sums(), signature: nil, assetName: assetName, actualHex: fileHex,
-            publicKey: key.publicKey, required: true).allowsInstall)
+    func testARefusalByTheSdkRefusesWithItsReason() {
+        let checked = ReleaseSignature.verify(
+            tag: "v2026.12.4-1112000000", sums: Data(), signature: Data(), signatures: nil, assetName: assetName,
+            actualHex: fileHex, check: stand(.failure(Refused())))
+        guard case .refused(let reason) = checked.outcome else {
+            return XCTFail("not refused: \(checked.outcome)")
+        }
+        XCTAssertTrue(reason.contains("ml-dsa-87 missing"), reason)
     }
 
-    func testStagedDefaultsAndEmbeddedKey() {
-        XCTAssertFalse(ReleaseSignature.requireUpdateSignature)
-        XCTAssertEqual(ReleaseSignature.publicKey.rawRepresentation.base64EncodedString(),
-                       "Qm4V/UTZcuIRMFJuAzDhxf2CK6ycwxF0HFOcFhXBIYQ=")
-    }
-
-    func testConflictingLinesForTheFileYieldNoHash() {
-        let body = Data("\(fileHex)  \(assetName)\n\(otherHex)  \(assetName)\n".utf8)
-        XCTAssertNil(ReleaseSignature.expectedHex(sums: body, assetName: assetName))
-        XCTAssertEqual(ReleaseSignature.expectedHex(sums: Data("\(fileHex) *\(assetName)\r\n".utf8), assetName: assetName), fileHex)
+    func testAFileTheListDoesNotVouchForIsRefused() {
+        let checked = ReleaseSignature.verify(
+            tag: "v2026.12.4-1112000000", sums: Data(), signature: Data(), signatures: Data(), assetName: assetName,
+            actualHex: String(repeating: "cd", count: 32), check: stand(.success(.init(sha256: fileHex, log: ""))))
+        XCTAssertFalse(checked.outcome.allowsInstall)
     }
 }

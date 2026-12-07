@@ -434,20 +434,44 @@ extension CryptoInvoiceStore {
         )
     }
 
-    /// The purchase events with the method's store (CONTRACT §6.1), in USD.
+    /// The purchase attempt of the invoice this process started: an invoice's
+    /// purchase events are one attempt's, with its purchase id.
+    private static var invoiceAttempt: SdkPurchaseAttempt?
+
+    /// The purchase events with the method's store (CONTRACT §6.1), in USD,
+    /// as one purchase attempt (ClientEvents.startPurchase). A coin's purchase
+    /// names no store record: its link to the account is kept 30 days only.
     static func recordWithClientEvents(_ event: CryptoPurchaseEvent) {
         let events = ClientEvents.shared
         let store = event.method.eventStore
         let product = event.method.eventProduct
+        let start = {
+            invoiceAttempt = events.startPurchase(store: store, product: product, plan: event.plan, trial: false, price: event.priceUsd, currency: "USD")
+        }
+        let end = { (build: (SdkPurchaseAttempt) -> SdkClientEvent?) in
+            let attempt = invoiceAttempt
+            invoiceAttempt = nil
+            events.endPurchase(attempt, build)
+        }
         switch event.kind {
         case .started:
-            events.purchaseStarted(store: store, product: product, plan: event.plan, trial: false, price: event.priceUsd, currency: "USD")
+            start()
         case .completed:
-            events.purchaseCompleted(store: store, product: product, plan: event.plan, trial: false, price: event.priceUsd, currency: "USD")
+            if invoiceAttempt != nil {
+                end { $0.complete("") }
+            } else {
+                // an invoice an earlier session started: no attempt to end
+                events.purchaseCompleted(store: store, product: product, plan: event.plan, trial: false, price: event.priceUsd, currency: "USD")
+            }
         case .cancelled:
-            events.purchaseCancelled(store: store, product: product, plan: event.plan, trial: false, price: event.priceUsd, currency: "USD")
+            end { $0.cancel() }
         case .failed(let errorClass):
-            events.purchaseFailed(store: store, product: product, plan: event.plan, trial: false, price: event.priceUsd, currency: "USD", errorClass: errorClass)
+            // a start the server refused: the invoice never opened, so its
+            // attempt starts and fails here
+            if invoiceAttempt == nil {
+                start()
+            }
+            end { $0.fail(errorClass, storeId: "") }
         }
     }
 }

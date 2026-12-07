@@ -79,20 +79,60 @@ private final class StoredStartupFixture {
         }
     }
 
+    /// The startup reads the stored authentication on the manager's device
+    /// work queue and decides on the main actor
+    /// (DeviceManager.initializeStoredAuthentication): returns once the reads
+    /// queued there so far have landed and been decided on.
+    func settleStartupRead() async {
+        await withCheckedContinuation { continuation in
+            manager.deviceWorkQueue.async {
+                DispatchQueue.main.async { continuation.resume() }
+            }
+        }
+    }
+
+    /// Holds the manager's device work queue until the returned release:
+    /// a startup's read queued meanwhile lands after whatever the test does
+    /// before it releases.
+    func holdDeviceWorkQueue() -> () -> Void {
+        let gate = DispatchSemaphore(value: 0)
+        manager.deviceWorkQueue.async { gate.wait() }
+        return { gate.signal() }
+    }
+
     /// A directory at the envelope path forces the SDK's checked filesystem read to fail.
     func withUnavailableAuth(_ work: () throws -> Void) throws {
+        let bytes = try makeAuthUnavailable()
+        var workError: Error?
+        do { try work() } catch { workError = error }
+        try restoreAuth(bytes)
+        if let workError { throw workError }
+    }
+
+    /// withUnavailableAuth for work that waits, as for the startup's read on
+    /// the manager's device work queue (settleStartupRead).
+    func whileAuthUnavailable(_ work: () async throws -> Void) async throws {
+        let bytes = try makeAuthUnavailable()
+        var workError: Error?
+        do { try await work() } catch { workError = error }
+        try restoreAuth(bytes)
+        if let workError { throw workError }
+    }
+
+    private func makeAuthUnavailable() throws -> Data {
         let bytes = try Data(contentsOf: authFile)
         try FileManager.default.removeItem(at: authFile)
         try FileManager.default.createDirectory(at: authFile, withIntermediateDirectories: false)
         XCTAssertThrowsError(try localState.getAuthStateSnapshot())
-        var workError: Error?
-        do { try work() } catch { workError = error }
+        return bytes
+    }
+
+    private func restoreAuth(_ bytes: Data) throws {
         try FileManager.default.removeItem(at: authFile)
         try bytes.write(to: authFile)
         // Prove storage recovered before returning the failure to startup cleanup.
         XCTAssertEqual(try Data(contentsOf: authFile), bytes)
         XCTAssertEqual(try localState.getAuthStateSnapshot().getByClientJwt(), Self.client)
-        if let workError { throw workError }
     }
 
     func assertSessionRetained(instanceId: String?, file: StaticString = #filePath, line: UInt = #line) throws {
@@ -130,6 +170,7 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             } catch { XCTFail("failed to install the storage fault: \(error)") }
             return initialized
         })
+        await fixture.settleStartupRead()
         // Valid bytes have recovered before the failed result reaches the startup owner.
         await fixture.drainWrites()
         XCTAssertEqual(failedConstructions, 1)
@@ -140,16 +181,19 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: fixture.authFile), savedAuth)
     }
 
-    func testUnavailableFirstSnapshotRetriesWithoutPresentingSignIn() throws {
+    func testUnavailableFirstSnapshotRetriesWithoutPresentingSignIn() async throws {
         let fixture = try StoredStartupFixture()
         defer { fixture.close() }
         let instanceId = fixture.localState.getInstanceId()?.string()
         var constructions = 0
-        try fixture.withUnavailableAuth {
+        try await fixture.whileAuthUnavailable {
             fixture.manager.initializeStoredAuthentication(initializeDevice: { _, _ in
                 constructions += 1
                 return true
             })
+            // the startup stays loading until its read lands
+            XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .loading)
+            await fixture.settleStartupRead()
         }
         XCTAssertEqual(constructions, 0)
         XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .retryableFailure)
@@ -163,12 +207,13 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             constructions += 1
             return true
         })
+        await fixture.settleStartupRead()
         XCTAssertEqual(constructions, 1)
         XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .settled)
         try fixture.assertSessionRetained(instanceId: instanceId)
     }
 
-    func testHealthyStartupPassesClientCredentialAndPreservesAdmin() throws {
+    func testHealthyStartupPassesClientCredentialAndPreservesAdmin() async throws {
         let fixture = try StoredStartupFixture()
         defer { fixture.close() }
         let instanceId = fixture.localState.getInstanceId()?.string()
@@ -178,18 +223,20 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             constructions += 1
             return true
         })
+        await fixture.settleStartupRead()
         XCTAssertEqual(constructions, 1)
         XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .settled)
         try fixture.assertSessionRetained(instanceId: instanceId)
     }
 
-    func testCheckedEmptyStateEntersSignInWithoutDeletingSettings() throws {
+    func testCheckedEmptyStateEntersSignInWithoutDeletingSettings() async throws {
         let fixture = try StoredStartupFixture(savedSession: false)
         defer { fixture.close() }
         fixture.manager.initializeStoredAuthentication(initializeDevice: { _, _ in
             XCTFail("empty auth cannot construct a device")
             return false
         })
+        await fixture.settleStartupRead()
         XCTAssertTrue(fixture.manager.deviceInitialized)
         XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .settled)
         XCTAssertTrue(FileManager.default.fileExists(atPath: fixture.settingFile.path))
@@ -198,7 +245,7 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
         XCTAssertEqual(viewModel.contentViewPath, .authenticate)
     }
 
-    func testIncompleteSavedAuthIsRetryableAndPreserved() throws {
+    func testIncompleteSavedAuthIsRetryableAndPreserved() async throws {
         let fixture = try StoredStartupFixture(savedSession: false)
         defer { fixture.close() }
         try fixture.localState.setByJwt(StoredStartupFixture.admin)
@@ -206,6 +253,7 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             XCTFail("incomplete auth cannot construct a device")
             return false
         })
+        await fixture.settleStartupRead()
         XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .retryableFailure)
         XCTAssertFalse(fixture.manager.deviceInitialized)
         XCTAssertEqual(fixture.localState.getByJwt(), StoredStartupFixture.admin)
@@ -298,11 +346,35 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             XCTFail("retired startup cannot reconstruct the signed-out device")
             return true
         })
+        await fixture.settleStartupRead()
+        XCTAssertNotNil(completion, "the startup's read did not reach the bootstrap")
         fixture.manager.logout()
         completion?(SdkNewId()?.string())
         await fixture.drainWrites()
         XCTAssertTrue(try fixture.localState.getAuthStateSnapshot().getEmpty())
         XCTAssertEqual(fixture.manager.api?.getByJwt(), "")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.settingFile.path))
+    }
+
+    /// The startup reads the stored authentication off the main actor: a
+    /// logout made before that read lands retires the startup, so what it read
+    /// (the signed-out session) never reaches the bootstrap or a device.
+    func testLogoutBeforeTheStartupReadLandsRetiresIt() async throws {
+        let fixture = try StoredStartupFixture()
+        defer { fixture.close() }
+        let release = fixture.holdDeviceWorkQueue()
+        var bootstraps = 0
+        fixture.manager.initializeStoredAuthentication(loadActiveInstanceId: { _ in bootstraps += 1 }, initializeDevice: { _, _ in
+            XCTFail("a startup retired before its read landed constructed the signed-out device")
+            return true
+        })
+        fixture.manager.logout()
+        release()
+        await fixture.settleStartupRead()
+        XCTAssertEqual(bootstraps, 0, "a startup retired before its read landed reached the bootstrap")
+        XCTAssertEqual(fixture.manager.storedAuthenticationStartupState, .settled)
+        await fixture.drainWrites()
+        XCTAssertTrue(try fixture.localState.getAuthStateSnapshot().getEmpty())
         XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.settingFile.path))
     }
 
@@ -323,7 +395,7 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
         XCTAssertEqual(fixture.manager.signedOutNotice, .signedOutRemotely)
     }
 
-    func testAcceptedReplacementLoginRetiresStartupEvenWithEqualCredential() throws {
+    func testAcceptedReplacementLoginRetiresStartupEvenWithEqualCredential() async throws {
         let fixture = try StoredStartupFixture()
         defer { fixture.close() }
         let instanceId = fixture.localState.getInstanceId()?.string()
@@ -332,12 +404,14 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             XCTFail("retired startup cannot publish after an accepted login")
             return true
         })
+        await fixture.settleStartupRead()
+        XCTAssertNotNil(completion, "the startup's read did not reach the bootstrap")
         try fixture.manager.acceptNetworkLogin { try fixture.localState.setByJwt(StoredStartupFixture.admin) }
         completion?(SdkNewId()?.string())
         try fixture.assertSessionRetained(instanceId: instanceId)
     }
 
-    func testSpaceReplacementRetiresStartupEvenWithEqualSpace() throws {
+    func testSpaceReplacementRetiresStartupEvenWithEqualSpace() async throws {
         let fixture = try StoredStartupFixture()
         defer { fixture.close() }
         let instanceId = fixture.localState.getInstanceId()?.string()
@@ -346,12 +420,14 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             XCTFail("retired startup cannot publish into a replacement space")
             return true
         })
+        await fixture.settleStartupRead()
+        XCTAssertNotNil(completion, "the startup's read did not reach the bootstrap")
         fixture.manager.setActiveNetworkSpace(fixture.space)
         completion?(SdkNewId()?.string())
         try fixture.assertSessionRetained(instanceId: instanceId)
     }
 
-    func testSupersededAndDuplicateBootstrapCallbacksCannotConstructOrChangeInstance() throws {
+    func testSupersededAndDuplicateBootstrapCallbacksCannotConstructOrChangeInstance() async throws {
         let fixture = try StoredStartupFixture()
         defer { fixture.close() }
         let instanceId = fixture.localState.getInstanceId()?.string()
@@ -361,8 +437,14 @@ final class DeviceStoredAuthenticationStartupTests: XCTestCase {
             constructions += 1
             return true
         }
+        // each startup's read lands before the next starts, so both reach the
+        // bootstrap
         fixture.manager.initializeStoredAuthentication(loadActiveInstanceId: { completions.append($0) }, initializeDevice: initialize)
+        await fixture.settleStartupRead()
         fixture.manager.initializeStoredAuthentication(loadActiveInstanceId: { completions.append($0) }, initializeDevice: initialize)
+        await fixture.settleStartupRead()
+        XCTAssertEqual(completions.count, 2)
+        guard completions.count == 2 else { return }
         completions[0](SdkNewId()?.string())
         XCTAssertEqual(constructions, 0)
         completions[1](nil)

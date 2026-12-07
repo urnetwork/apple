@@ -44,6 +44,7 @@ import Foundation
 import AppKit
 import CryptoKit
 import Security
+import URnetworkSdk
 
 @MainActor
 final class DirectUpdater: ObservableObject {
@@ -300,23 +301,32 @@ final class DirectUpdater: ObservableObject {
             return
         }
 
-        // (b2) the release signature over SHA256SUMS (staged: an unsigned
-        // release continues unless ReleaseSignature.requireUpdateSignature)
-        let signatureData: Data?
+        // (b2) the release's signed SHA256SUMS, checked by the sdk
+        // (CheckReleaseSignatures): Ed25519 and ML-DSA-87, under the policy
+        // built into the sdk
         let sumsData: Data?
+        let signatureData: Data?
+        let signaturesData: Data?
         do {
+            sumsData = try await fetchSmallAsset(offer.sumsURL)
             signatureData = try await fetchSmallAsset(offer.signatureURL)
-            sumsData = signatureData == nil ? nil : try await fetchSmallAsset(offer.sumsURL)
+            signaturesData = try await fetchSmallAsset(offer.signaturesURL)
         } catch {
             try? fileManager.removeItem(at: plan.workDirectory)
             phase = .failed(offer, .download(describe(error)))
             return
         }
-        switch ReleaseSignature.verify(sums: sumsData, signature: signatureData, assetName: offer.assetName, actualHex: actualHex) {
+        let signatureCheck = ReleaseSignature.verify(
+            tag: offer.tag, sums: sumsData, signature: signatureData, signatures: signaturesData,
+            assetName: offer.assetName, actualHex: actualHex, check: Self.sdkReleaseSignatureCheck)
+        if !signatureCheck.log.isEmpty {
+            NSLog("[updater] %@", signatureCheck.log)
+        }
+        switch signatureCheck.outcome {
         case .verified:
             break
         case .unsigned:
-            NSLog("[updater] release %@ has no %@; continuing on the digest and code signature", offer.tag, ReleaseSignature.signatureAssetName)
+            NSLog("[updater] release %@ is not signed; continuing on the digest and code signature", offer.tag)
         case .refused(let reason):
             try? fileManager.removeItem(at: plan.workDirectory)
             phase = .failed(offer, .signature(reason))
@@ -376,8 +386,22 @@ final class DirectUpdater: ObservableObject {
 
     // MARK: pieces
 
-    /// A small release asset (SHA256SUMS, its .sig), or nil when the release
-    /// does not attach it.
+    /// The sdk's release-signature check (connect/releasesig), for
+    /// ReleaseSignature.verify. Its error carries the reason to refuse.
+    nonisolated static func sdkReleaseSignatureCheck(
+        version: String, fileName: String, sums: Data?, signature: Data?, signatures: Data?
+    ) throws -> ReleaseSignature.Checked {
+        var error: NSError?
+        guard let checked = SdkCheckReleaseSignatures(version, fileName, sums, signature, signatures, &error), error == nil else {
+            throw error ?? NSError(domain: "URnetworkUpdater", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "the sdk returned no answer for the release signatures",
+            ])
+        }
+        return ReleaseSignature.Checked(sha256: checked.sha256, log: checked.log)
+    }
+
+    /// A small release asset (SHA256SUMS, its .sig or .sigs), or nil when the
+    /// release does not attach it.
     private func fetchSmallAsset(_ url: URL?) async throws -> Data? {
         guard let url else { return nil }
         let (data, response) = try await session.data(from: url)

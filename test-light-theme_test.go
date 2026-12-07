@@ -286,7 +286,8 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 	}{
 		{name: "raisedColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xE9EBEF)"},
 		{name: "raisedCardColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xDCDFE4)"},
-		{name: "connectShapeColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xD6E6F4)"},
+		{name: "connectShapeColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xEFF7BB)"},
+		{name: "connectGridColor", dark: "Color(hex: 0xEFF7BB)", light: "Color(hex: 0xC9CCD1)"},
 		{name: "drawerMultiplyColor", dark: "Color(white: 0.8)", light: "Color(white: 1)"},
 		{name: "textColor", dark: "Color.white", light: "Color(hex: 0x101010)"},
 		{name: "textMutedColor", dark: "Color(red: 0.6, green: 0.6, blue: 0.6)", light: "Color(hex: 0x4A4D52)"},
@@ -711,28 +712,76 @@ func TestLightThemeDrawerAndItsCards(t *testing.T) {
 		"appearance.backgroundColor = UIColor( dark: UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1), light: UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1) )")
 }
 
-// The connect shape is the brand's light blue under the light appearance
-// (owner, 2026-12-07: "it's so white"), and the button's ring gap is drawn in
-// it; under the dark appearance both are the raised color, as before.
-func TestLightThemeConnectShapeIsTheLightBlue(t *testing.T) {
+// The light connect screen as the owner approved it (2026-12-07): the
+// connect shape is the brand's light yellow #EFF7BB under the light
+// appearance, on the #DCDFE4 page beside the #E9EBEF drawer, with the
+// button's ring gap in it; everything the shape draws takes the brand's own
+// colors, the dark appearance's values ("use the real non dim brand colors
+// for the connect shape"), the disconnected button's electric blue (7.1:1 on
+// the yellow, where #638BFC would read at 2.8:1); and the connecting grid is a
+// light gray ("use light gray grid not dark"). Under the dark appearance all
+// of it is as before.
+func TestLightThemeConnectShapeAsApproved(t *testing.T) {
+	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+	for _, want := range []string{
+		"static let connectShapeBlue = Color(hex: 0x0039DE)",
+		"static let connectShapeCoral = Color(hex: 0xFF6C58)",
+		"static let connectShapeGreen = Color(hex: 0x87FB67)",
+		"static let connectShapeLightBlue = Color(hex: 0xD6E6F4)",
+		"static let connectShapeLightYellow = Color(hex: 0xEFF7BB)",
+		"static let connectShapePink = Color(.displayP3, red: 0xED / 255.0, green: 0x8F / 255.0, blue: 1)",
+	} {
+		if !strings.Contains(manager, want) {
+			t.Errorf("ThemePalette is not %s", want)
+		}
+	}
+
 	button := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectButtonView.swift"))
 	lightThemeInOrder(t, "ConnectButtonView", button,
 		".background(ThemePalette.connectShapeColor)",
 		`.mask { Image("ur.symbols.globe")`)
+
+	// the disconnected button: its pulse, ring and circle in the electric
+	// blue, its ring gap in the shape's color
 	disconnected := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasDisconnectedState/ConnectCanvasDisconnectedStateView.swift"))
-	if !strings.Contains(disconnected, "Circle() .stroke(ThemePalette.connectShapeColor, lineWidth: 2)") {
-		t.Error("the connect button's ring gap is not drawn in the shape's color")
+	lightThemeInOrder(t, "ConnectCanvasDisconnectedStateView", disconnected,
+		"Circle() .fill(ThemePalette.connectShapeBlue) .frame(width: 56, height: 56)",
+		"Circle() .stroke(ThemePalette.connectShapeBlue, lineWidth: 4) .frame(width: 52, height: 52)",
+		"Circle() .stroke(ThemePalette.connectShapeColor, lineWidth: 2) .frame(width: 50, height: 50)",
+		"Circle() .fill(ThemePalette.connectShapeBlue) .frame(width: 48, height: 48)")
+
+	// the connecting grid's accents and the connected globe's circles
+	model := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasConnectingState/ConnectCanvasConnectingStateViewModel.swift"))
+	lightThemeInOrder(t, "colorForState", model,
+		"case .inEvaluation: return ThemePalette.connectGridColor",
+		"case .evaluationFailed: return ThemePalette.connectShapeCoral",
+		"case .notAdded: return ThemePalette.connectShapeCoral",
+		"case .added: return ThemePalette.connectShapeGreen")
+	connected := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasConnectedState/ConnectCanvasConnectedStateView.swift"))
+	if !strings.Contains(connected, "@State private var colors: [Color] = [ ThemePalette.connectShapeCoral, ThemePalette.connectShapeGreen, ThemePalette.connectShapeLightBlue, ThemePalette.connectShapeLightYellow, ThemePalette.connectShapePink, ]") {
+		t.Error("the connected globe's circles are not the brand's own colors")
 	}
-	for _, code := range []string{button, disconnected} {
-		if strings.Contains(code, "tintedBackgroundBase") {
-			t.Error("the connect shape still draws in the raised color under the light appearance")
+	for rel, code := range map[string]string{"ConnectButtonView": button, "ConnectCanvasDisconnectedStateView": disconnected, "ConnectCanvasConnectingStateViewModel": model, "ConnectCanvasConnectedStateView": connected} {
+		for _, dim := range []string{".urElectricBlue", ".urCoral", ".urGreen", ".urLightBlue", ".urLightYellow", ".accent]", "tintedBackgroundBase"} {
+			if strings.Contains(code, dim) {
+				t.Errorf("%s draws %s inside the connect shape, the light value under the light appearance", rel, dim)
+			}
 		}
 	}
-	if ratio := lightThemeContrast("101010", "D6E6F4"); ratio < 4.5 {
-		t.Errorf("text on the light blue shape is %.2f:1", ratio)
+
+	if ratio := lightThemeContrast("101010", "EFF7BB"); ratio < 4.5 {
+		t.Errorf("text on the shape is %.2f:1", ratio)
 	}
-	if ratio := lightThemeContrast("2A60FF", "D6E6F4"); ratio < 3 {
-		t.Errorf("the connect button on the light blue shape is %.2f:1", ratio)
+	if ratio := lightThemeContrast("0039DE", "EFF7BB"); ratio < 4.5 {
+		t.Errorf("the connect button on the shape is %.2f:1", ratio)
+	}
+	// the grid: a light gray, lighter than the drawer handle's, that still
+	// reads as dots on the yellow
+	if lightThemeLuminance("C9CCD1") < lightThemeLuminance("A9AEB6") {
+		t.Error("the grid's light gray is darker than the drawer handle's")
+	}
+	if ratio := lightThemeContrast("C9CCD1", "EFF7BB"); ratio < 1.2 {
+		t.Errorf("the grid on the shape is %.2f:1, too faint to read as a grid", ratio)
 	}
 }
 

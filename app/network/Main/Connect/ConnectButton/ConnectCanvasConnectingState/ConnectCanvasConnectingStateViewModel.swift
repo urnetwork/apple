@@ -296,10 +296,12 @@ extension ConnectCanvasConnectingStateView {
         
         private func colorForState(_ state: GridPointState) -> Color {
             switch state {
-            case .inEvaluation: return .urLightYellow
-            case .evaluationFailed: return .urCoral
-            case .notAdded: return .urCoral
-            case .added: return .urGreen
+            // the grid: a light gray under the light appearance; its accents
+            // the brand's own colors under both
+            case .inEvaluation: return ThemePalette.connectGridColor
+            case .evaluationFailed: return ThemePalette.connectShapeCoral
+            case .notAdded: return ThemePalette.connectShapeCoral
+            case .added: return ThemePalette.connectShapeGreen
             case .removed: return .urBlack.opacity(0)
             }
         }

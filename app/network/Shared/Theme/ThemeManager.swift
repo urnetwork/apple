@@ -369,12 +369,35 @@ enum ThemePalette {
     )
     /// The connect screen's shape, behind the connect button: the raised
     /// color under the dark appearance, and under the light one the brand's
-    /// light blue #D6E6F4 (owner, 2026-12-07: "can we use something more like
-    /// our light blue for connect shape? it's so white"): #101010 text on it
-    /// reads at 14.9:1, the #2A60FF button at 3.9:1.
+    /// light yellow #EFF7BB (owner, 2026-12-07, approving the light connect
+    /// screen), on the #DCDFE4 page beside the #E9EBEF drawer. #101010 text on
+    /// it reads at 16.9:1, the #0039DE button at 7.1:1. The button's ring gap
+    /// is drawn in it.
     static let connectShapeColor = Color(
         dark: Color(red: 0.11, green: 0.11, blue: 0.11),
-        light: Color(hex: 0xD6E6F4)
+        light: Color(hex: 0xEFF7BB)
+    )
+    /// What the connect shape draws, the disconnected button and its ring,
+    /// the connecting globe's accents and the connected globe's circles: the
+    /// brand's own colors, the dark appearance's values, under both
+    /// appearances (owner, 2026-12-07: "use the real non dim brand colors for
+    /// the connect shape"). Outside the shape the light values stay, the
+    /// buttons' #2A60FF among them.
+    static let connectShapeBlue = Color(hex: 0x0039DE)
+    static let connectShapeCoral = Color(hex: 0xFF6C58)
+    static let connectShapeGreen = Color(hex: 0x87FB67)
+    static let connectShapeLightBlue = Color(hex: 0xD6E6F4)
+    static let connectShapeLightYellow = Color(hex: 0xEFF7BB)
+    // the accent pink, in the display P3 of the AccentColor's dark value
+    static let connectShapePink = Color(.displayP3, red: 0xED / 255.0, green: 0x8F / 255.0, blue: 1)
+    /// The connecting globe's grid: its providers still being evaluated, the
+    /// dots the connect button's tap lays over the shape. The pale yellow
+    /// #EFF7BB under the dark appearance; under the light one the light gray
+    /// #C9CCD1, a grid that reads on the #E9EBEF shape without weighing on it
+    /// (owner, 2026-12-07: "should be a lighter colour, like a light grey").
+    static let connectGridColor = Color(
+        dark: Color(hex: 0xEFF7BB),
+        light: Color(hex: 0xC9CCD1)
     )
     /// A card on a raised surface, such as the connect drawer's cards: the
     /// raised color under the dark appearance, and under the light one the

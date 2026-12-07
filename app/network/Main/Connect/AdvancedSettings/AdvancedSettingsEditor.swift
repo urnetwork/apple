@@ -1,0 +1,557 @@
+//
+//  AdvancedSettingsEditor.swift
+//  URnetwork
+//
+//  The Advanced editor (owner, 2026-12-07; design1207 AdvancedEditor): the
+//  advanced provider settings the sdk keeps, in sections.
+//
+//  - Providers: the fewest and the most providers, stepped within the sdk's
+//    bounds; the sdk clamps the two against each other.
+//  - Exit type, Pro: residential exits only and a unique IP. Without Pro a
+//    switch turned on opens the upgrade sheet instead (turning one off always
+//    works). The device's exit filter status, once the sdk reports it, says
+//    when a filter cannot be met.
+//  - Speed check: the connected providers' latency and speed, and Remove slow
+//    providers. The sdk's speed check comes in its milestone 2; until then
+//    the test and the removal are not offered.
+//  - Mobile carrier: the carrier, any by default. The carrier list comes in
+//    the sdk's milestone 2; until then the row only shows the carrier.
+//  - Excluded locations: their count, and Settings › Excluded exit locations.
+//  - Fixed IP backup, only with Fixed IP on: the exit or place Fixed IP falls
+//    back to, picked from a search of the location list.
+//  - Reset to defaults, and Done.
+//
+//  No rule lives here: every value, bound and change is the sdk's, through
+//  AdvancedSettingsStore.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+/// The editor's pushed screens.
+enum AdvancedEditorDestination: Hashable {
+    case excludedLocations
+    case fixedIpBackup
+}
+
+struct AdvancedSettingsEditor: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
+
+    let urApiService: UrApiServiceProtocol
+    let isPro: Bool
+    // the connect drawer's Fixed IP switch: the backup applies only with it
+    let fixedIpOn: Bool
+    // closes the editor, then opens the upgrade sheet at the entry
+    let openUpgrade: (PaywallEntry) -> Void
+    let dismiss: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 12) {
+                    if let state = advancedSettingsStore.state {
+                        providersSection(state)
+                        exitTypeSection(state)
+                        speedCheckSection
+                        carrierSection(state)
+                        excludedLocationsSection(state)
+                        if fixedIpOn {
+                            fixedIpBackupSection(state)
+                        }
+                    } else {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 32)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 16)
+                .frame(maxWidth: TabletLayout.contentWidth)
+                .frame(maxWidth: .infinity)
+            }
+            .safeAreaInset(edge: .bottom) {
+                bottomBar
+            }
+            .background(themeManager.currentTheme.backgroundColor)
+            .navigationTitle("Advanced")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(action: dismiss) {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel(Text("Close"))
+                }
+            }
+            .navigationDestination(for: AdvancedEditorDestination.self) { destination in
+                switch destination {
+                case .excludedLocations:
+                    ExcludedExitLocationsView(api: urApiService)
+                        .navigationTitle("Excluded exit locations")
+                case .fixedIpBackup:
+                    FixedIpBackupPicker(api: urApiService)
+                        .navigationTitle("Backup exit")
+                }
+            }
+        }
+        .presentationBackgroundIfAvailable(themeManager.currentTheme.backgroundColor)
+        .onAppear {
+            // the summary counts the excluded locations, which Settings
+            // changes without the listener's knowledge in another process
+            advancedSettingsStore.reload()
+        }
+    }
+
+    // MARK: sections
+
+    private func providersSection(_ state: AdvancedSettingsState) -> some View {
+        section(Text("Providers")) {
+            stepperRow(
+                Text("Fewest providers"),
+                value: state.minProviders,
+                bounds: state.minProvidersBounds,
+                set: { advancedSettingsStore.setMinProviders($0) }
+            )
+            stepperRow(
+                Text("Most providers"),
+                value: state.maxProviders,
+                bounds: state.maxProvidersBounds,
+                set: { advancedSettingsStore.setMaxProviders($0) }
+            )
+            note(Text("Web and Streaming use both. Auto uses only the most."))
+        }
+    }
+
+    private func exitTypeSection(_ state: AdvancedSettingsState) -> some View {
+        section(Text("Exit type"), proBadge: true) {
+            switchRow(
+                Text("Residential exits only"),
+                note: Text("Home internet connections, checked in the last day. Same rule as hosted proxies."),
+                isOn: state.residentialOnly,
+                set: { on in
+                    if isPro || !on {
+                        advancedSettingsStore.setResidentialOnly(on)
+                    } else {
+                        openUpgrade(.getPro)
+                    }
+                }
+            )
+            switchRow(
+                Text("Unique IP"),
+                note: Text("An exit no other device in your network uses."),
+                isOn: state.uniqueIp,
+                set: { on in
+                    if isPro || !on {
+                        advancedSettingsStore.setUniqueIp(on)
+                    } else {
+                        openUpgrade(.featureGate(SdkPaywallFeatureUniqueExit))
+                    }
+                }
+            )
+            if let status = exitFilterStatusText {
+                status
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(.urAmber)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// The device's exit filter status, in words: residential exits needing
+    /// Pro, or none to be had. The other statuses say nothing here.
+    private var exitFilterStatusText: Text? {
+        switch advancedSettingsStore.exitFilterStatus {
+        case "upgrade_required":
+            return Text("Residential exits only is part of Pro.")
+        case "no_residential_supply":
+            return Text("No residential exits are available here right now.")
+        default:
+            return nil
+        }
+    }
+
+    private var speedCheckSection: some View {
+        section(Text("Speed check")) {
+            note(Text("Measure latency and speed through each connected provider, then drop the slow ones."))
+
+            // the sdk's speed check comes in its milestone 2: the test is not
+            // offered until it is wired
+            Button(action: {}) {
+                Group {
+                    if advancedSettingsStore.speedCheckTesting {
+                        Text("Testing…")
+                    } else {
+                        Text("Test connected providers")
+                    }
+                }
+                .font(themeManager.currentTheme.bodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(themeManager.currentTheme.accentColor, lineWidth: 1)
+                )
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(true)
+            .opacity(0.5)
+
+            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 6) {
+                GridRow {
+                    Text("Provider")
+                    Text("Latency")
+                    Text("Speed")
+                }
+                .font(.system(size: 12))
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+
+                ForEach(advancedSettingsStore.speedCheckRows) { row in
+                    GridRow {
+                        Text(verbatim: row.providerName)
+                            .lineLimit(1)
+                        if let latencyMillis = row.latencyMillis {
+                            Text("\(latencyMillis) ms")
+                        } else {
+                            Text(verbatim: "–")
+                        }
+                        if let speedMbps = row.speedMbps {
+                            Text("\(speedMbps) Mbps")
+                        } else {
+                            Text(verbatim: "–")
+                        }
+                    }
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if advancedSettingsStore.speedCheckRows.isEmpty {
+                Text("Run a test to see each provider here.")
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+            }
+
+            // as the test: offered once the sdk's speed check is wired
+            Button(action: {}) {
+                Text("Remove slow providers")
+                    .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                    .foregroundColor(.urPink)
+            }
+            .buttonStyle(.plain)
+            .disabled(true)
+            .opacity(0.5)
+        }
+    }
+
+    private func carrierSection(_ state: AdvancedSettingsState) -> some View {
+        section(Text("Mobile carrier")) {
+            // the carrier list comes in the sdk's milestone 2: the row shows
+            // the carrier and opens nothing until then
+            valueRow(
+                Text("Carrier"),
+                value: state.carrierId.isEmpty ? Text("Any") : Text(verbatim: state.carrierName),
+                chevron: false
+            )
+            note(Text("Needs carrier data on each provider first."))
+        }
+    }
+
+    private func excludedLocationsSection(_ state: AdvancedSettingsState) -> some View {
+        section(Text("Excluded locations")) {
+            NavigationLink(value: AdvancedEditorDestination.excludedLocations) {
+                valueRow(
+                    Text("Excluded exit locations"),
+                    value: Text(state.excludedLocationCount, format: .number),
+                    chevron: true
+                )
+            }
+            .buttonStyle(.plain)
+            note(Text("The same list as Settings → Excluded exit locations."))
+        }
+    }
+
+    private func fixedIpBackupSection(_ state: AdvancedSettingsState) -> some View {
+        section(Text("Fixed IP backup")) {
+            NavigationLink(value: AdvancedEditorDestination.fixedIpBackup) {
+                valueRow(
+                    Text("Backup exit"),
+                    value: state.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),
+                    chevron: true
+                )
+            }
+            .buttonStyle(.plain)
+            note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))
+        }
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 12) {
+                Button(action: { advancedSettingsStore.resetToDefaults() }) {
+                    Text("Reset to defaults")
+                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .foregroundColor(.urPink)
+                }
+                .buttonStyle(.plain)
+                .disabled(advancedSettingsStore.state == nil)
+
+                Spacer()
+
+                UrButton(text: "Done", action: dismiss, isFullWidth: false)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+        }
+        .background(themeManager.currentTheme.backgroundColor)
+    }
+
+    // MARK: parts
+
+    /// A card: its title, the Pro badge when the section needs Pro, then its
+    /// rows.
+    private func section<Content: View>(
+        _ title: Text,
+        proBadge: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                title
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                if proBadge {
+                    Text("Pro")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(.urReferralGoldInk)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(introProGold)
+                        .cornerRadius(8)
+                }
+            }
+            content()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(themeManager.currentTheme.tintedBackgroundBase)
+        .cornerRadius(12)
+    }
+
+    private func note(_ text: Text) -> some View {
+        text
+            .font(themeManager.currentTheme.secondaryBodyFont)
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// A label, and the count in a pill between Fewer and More, each off at
+    /// its bound.
+    private func stepperRow(
+        _ label: Text,
+        value: Int,
+        bounds: ClosedRange<Int>,
+        set: @escaping (Int) -> Void
+    ) -> some View {
+        HStack(spacing: 12) {
+            label
+                .font(themeManager.currentTheme.bodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            HStack(spacing: 0) {
+                Button(action: { set(value - 1) }) {
+                    Image(systemName: "minus")
+                        .frame(width: 40, height: 36)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(value <= bounds.lowerBound)
+                .accessibilityLabel(Text("Fewer"))
+
+                Text(value, format: .number)
+                    .font(themeManager.currentTheme.bodyFont)
+                    .frame(minWidth: 28)
+
+                Button(action: { set(value + 1) }) {
+                    Image(systemName: "plus")
+                        .frame(width: 40, height: 36)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(bounds.upperBound <= value)
+                .accessibilityLabel(Text("More"))
+            }
+            .foregroundColor(themeManager.currentTheme.textColor)
+            .overlay(
+                Capsule()
+                    .stroke(themeManager.currentTheme.borderEmphasisColor, lineWidth: 1)
+            )
+        }
+    }
+
+    /// A label over its note, and a switch.
+    private func switchRow(
+        _ label: Text,
+        note: Text,
+        isOn: Bool,
+        set: @escaping (Bool) -> Void
+    ) -> some View {
+        Toggle(isOn: Binding(get: { isOn }, set: set)) {
+            VStack(alignment: .leading, spacing: 3) {
+                label
+                    .font(themeManager.currentTheme.bodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                note
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .toggleStyle(.switch)
+    }
+
+    /// A label, its value, and a chevron when the row opens something.
+    private func valueRow(_ label: Text, value: Text, chevron: Bool) -> some View {
+        HStack(spacing: 12) {
+            label
+                .font(themeManager.currentTheme.bodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            value
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                .lineLimit(1)
+            if chevron {
+                Image(systemName: "chevron.right")
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Fixed IP's backup: None, or an exit or place found by searching the
+/// location list, as Excluded exit locations searches it. Best available
+/// cannot be a backup (SdkCanBeFixedIpBackup).
+struct FixedIpBackupPicker: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
+    @Environment(\.dismiss) private var dismiss
+
+    // the location list's search, with a query of its own
+    @StateObject private var searchStore: ProviderListStore
+
+    init(api: UrApiServiceProtocol) {
+        _searchStore = StateObject(wrappedValue: ProviderListStore(urApiService: api))
+    }
+
+    var body: some View {
+        List {
+            Section {
+                row(name: Text("None"), selected: backup == nil) {
+                    choose(nil)
+                }
+                if let backup {
+                    row(name: Text(verbatim: locationDisplayName(backup)), selected: true) {
+                        dismiss()
+                    }
+                }
+            }
+
+            Section {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    TextField("Search countries, regions and cities", text: $searchStore.searchQuery)
+                        .textFieldStyle(.plain)
+                        .autocorrectionDisabled()
+                }
+                .padding(8)
+                .background(themeManager.currentTheme.tintedBackgroundBase)
+                .cornerRadius(8)
+                .listRowBackground(themeManager.currentTheme.backgroundColor)
+
+                if searchStore.providersLoading && searchResults.isEmpty && !searchQuery.isEmpty {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .listRowBackground(themeManager.currentTheme.backgroundColor)
+                }
+
+                ForEach(searchResults, id: \.connectLocationId) { location in
+                    row(name: Text(verbatim: locationDisplayName(location)), selected: isBackup(location)) {
+                        choose(location)
+                    }
+                }
+            }
+        }
+        .listStyle(.inset)
+        .scrollContentBackground(.hidden)
+        .background(themeManager.currentTheme.backgroundColor)
+    }
+
+    private var backup: SdkConnectLocation? {
+        advancedSettingsStore.state?.fixedIpBackup
+    }
+
+    private var searchQuery: String {
+        searchStore.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// What the search found that can be a backup: its best matches first,
+    /// then the rest, as the location list orders them. None before a query.
+    private var searchResults: [SdkConnectLocation] {
+        if searchQuery.isEmpty {
+            return []
+        }
+        return [
+            searchStore.providerBestSearchMatches,
+            searchStore.providerCountries,
+            searchStore.providerRegions,
+            searchStore.providerCities,
+            searchStore.providerDevices,
+        ].joined().filter { SdkCanBeFixedIpBackup($0) }
+    }
+
+    private func isBackup(_ location: SdkConnectLocation) -> Bool {
+        guard let backup, let id = location.connectLocationId else {
+            return false
+        }
+        return backup.connectLocationId?.cmp(id) == 0
+    }
+
+    private func choose(_ location: SdkConnectLocation?) {
+        advancedSettingsStore.setFixedIpBackup(location)
+        dismiss()
+    }
+
+    private func row(name: Text, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack {
+                name
+                    .font(themeManager.currentTheme.bodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark")
+                        .foregroundColor(themeManager.currentTheme.accentColor)
+                        .accessibilityHidden(true)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .listRowBackground(themeManager.currentTheme.backgroundColor)
+    }
+}

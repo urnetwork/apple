@@ -145,6 +145,8 @@ struct ConnectActions: View {
     // the device list, where removing a device frees a slot for this one,
     // and which lists the network's hosted proxies
     var openManageDevices: () -> Void = {}
+    // the Advanced editor, which the connect view presents
+    var openAdvanced: () -> Void = {}
     // the network's hosted proxies hold SOCKS or WireGuard, which are part of
     // Pro, and it has no Pro (ProFeaturesNoticeStore): the notice, with the
     // client limit notice's Get Pro and Manage devices, and its close
@@ -823,6 +825,18 @@ struct ConnectActions: View {
             Text("Post Quantum Encryption")
                 .font(themeManager.currentTheme.bodyFont)
         }
+
+        Spacer().frame(height: 12)
+
+        Divider()
+
+        Spacer().frame(height: 4)
+
+        /**
+         * Advanced: the advanced provider settings that differ from their
+         * defaults, as chips, and their editor
+         */
+        AdvancedSettingsRow(open: openAdvanced)
     }
 
     private var planCard: some View {

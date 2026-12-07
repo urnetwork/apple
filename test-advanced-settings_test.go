@@ -1,0 +1,431 @@
+package main
+
+import (
+	"encoding/json"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+// The connect drawer's Advanced row and its editor on iOS and macOS (owner,
+// 2026-12-07: "All the mocks look good. Go ahead and fully implement on all
+// apps"; design1207 Drawer and AdvancedEditor).
+//
+// The advanced provider settings live in the sdk's local state
+// (advanced_provider_settings.go, sdk aefae2ed), with every rule there: the
+// steppers' bounds and clamping, the summary the chips show, what can be a
+// Fixed IP backup, and the performance profile, which replaces the 2 to 4
+// providers (1 with Fixed IP) the app hard-coded. The app only reads, writes
+// and draws them.
+//
+// Swift cannot be built here, so this reads the sources.
+// Run: GOWORK=off go test -count=1 test-advanced-settings_test.go
+
+func advancedRead(t *testing.T, rel string) string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(source), rel))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return advancedCode(string(data))
+}
+
+// The code of a Swift source with its comments gone, every run of white space
+// one space.
+func advancedCode(source string) string {
+	var lines []string
+	for _, line := range strings.Split(source, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "*") || strings.HasPrefix(trimmed, "/*") {
+			continue
+		}
+		if i := strings.Index(line, " // "); i >= 0 {
+			line = line[:i]
+		}
+		lines = append(lines, line)
+	}
+	return strings.Join(strings.Fields(strings.Join(lines, "\n")), " ")
+}
+
+func advancedInOrder(t *testing.T, where, code string, parts ...string) {
+	t.Helper()
+	from := 0
+	for _, part := range parts {
+		at := strings.Index(code[from:], part)
+		if at < 0 {
+			t.Errorf("%s: missing %q, or out of order", where, part)
+			return
+		}
+		from += at + len(part)
+	}
+}
+
+// The text from `from` to the first `to` after it.
+func advancedSection(t *testing.T, where, code, from, to string) string {
+	t.Helper()
+	start := strings.Index(code, from)
+	if start < 0 {
+		t.Fatalf("%s no longer has %q", where, from)
+	}
+	end := strings.Index(code[start+len(from):], to)
+	if end < 0 {
+		t.Fatalf("%s: no %q after %q", where, to, from)
+	}
+	return code[start : start+len(from)+end+len(to)]
+}
+
+const (
+	advancedDeviceManager = "app/network/Shared/ViewModels/DeviceManager.swift"
+	advancedStore         = "app/network/Shared/ViewModels/AdvancedSettingsStore.swift"
+	advancedRow           = "app/network/Main/Connect/AdvancedSettings/AdvancedSettingsRow.swift"
+	advancedEditor        = "app/network/Main/Connect/AdvancedSettings/AdvancedSettingsEditor.swift"
+)
+
+// The performance profile is the sdk's: built from the drawer's options and
+// the advanced settings, read back as Fixed IP by the sdk, and built again on
+// each change of the advanced settings. No window size is made in the app.
+func TestAdvancedPerformanceProfileIsTheSdks(t *testing.T) {
+	manager := advancedRead(t, advancedDeviceManager)
+
+	create := advancedSection(t, "DeviceManager", manager, "private func createPerformanceProfile(", "private func propagatePerformanceProfileToDevice() {")
+	advancedInOrder(t, "createPerformanceProfile", create,
+		"localState: SdkLocalState,",
+		"case .auto: sdkWindowType = SdkWindowTypeAuto",
+		"case .quality: sdkWindowType = SdkWindowTypeQuality",
+		"case .speed: sdkWindowType = SdkWindowTypeSpeed",
+		"return localState.buildPerformanceProfile( sdkWindowType, fixedIp: isFixedSize, allowDirect: allowDirect, postQuantumEncryption: postQuantumEncryption )")
+	advancedInOrder(t, "propagatePerformanceProfileToDevice", manager,
+		"private func propagatePerformanceProfileToDevice() {",
+		"guard let localState = asyncLocalState?.getLocalState(), let profile = createPerformanceProfile( localState: localState,",
+		"try localState.setPerformanceProfile(performanceProfile.value)",
+		"device.setPerformanceProfile(performanceProfile.value)")
+	if !strings.Contains(manager, "self.fixedIpSize = SdkIsFixedIpPerformanceProfile(performanceProfile)") {
+		t.Error("the Fixed IP switch is not read back with SdkIsFixedIpPerformanceProfile")
+	}
+
+	// the advanced settings rebuild it, for each network space
+	advancedInOrder(t, "DeviceManager.networkSpace", manager,
+		"@Published private(set) var networkSpace: SdkNetworkSpace? {",
+		"didSet {",
+		"followAdvancedProviderSettings()")
+	advancedInOrder(t, "followAdvancedProviderSettings", manager,
+		"private func followAdvancedProviderSettings() {",
+		"advancedProviderSettingsSub?.close()",
+		"guard let localState = networkSpace?.getAsyncLocalState()?.getLocalState() else {",
+		"advancedProviderSettingsSub = localState.add(AdvancedProviderSettingsListener {",
+		"DispatchQueue.main.async { self?.advancedProviderSettingsChanged() }",
+		"private func advancedProviderSettingsChanged() {",
+		"guard !isLoadingFromDevice else { return }",
+		"propagatePerformanceProfileToDevice()")
+
+	// nothing in the app sizes a window or reads one as Fixed IP itself
+	root := filepath.Dir(advancedRootFile(t))
+	err := filepath.WalkDir(filepath.Join(root, "app/network"), func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || !strings.HasSuffix(path, ".swift") {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		code := advancedCode(string(data))
+		for _, made := range []string{"SdkWindowSizeSettings()", "windowSizeMin = ", "windowSizeMax = ", "windowSizeMin == 1"} {
+			if strings.Contains(code, made) {
+				t.Errorf("%s makes or reads a window size itself (%s): the sdk builds the profile", path, made)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func advancedRootFile(t *testing.T) string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	return source
+}
+
+// The store reads and writes the local state on its own queue, never on the
+// main actor, reads everything again on each listener fire and each write,
+// and shows only the followed local state's values.
+func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+
+	advancedInOrder(t, "AdvancedSettingsStore.follow", store,
+		"func follow(localState: SdkLocalState?) {",
+		"advancedSub?.close()",
+		"state = nil",
+		"advancedSub = localState.add(AdvancedProviderSettingsListener {",
+		"DispatchQueue.main.async { self?.reload() }",
+		"reload()")
+	advancedInOrder(t, "AdvancedSettingsStore.reload", store,
+		"func reload() {",
+		"storeQueue.async {",
+		"let state = Self.read(localState)",
+		"DispatchQueue.main.async { self?.show(state, from: localState) }")
+	advancedInOrder(t, "AdvancedSettingsStore.write", store,
+		"private func write(_ change: @escaping @Sendable (SdkLocalState) throws -> Void) {",
+		"storeQueue.async {",
+		"try change(localState)",
+		"let state = Self.read(localState)",
+		"DispatchQueue.main.async { self?.show(state, from: localState) }")
+	advancedInOrder(t, "AdvancedSettingsStore.show", store,
+		"private func show(_ state: AdvancedSettingsState, from localState: SdkLocalState) {",
+		"guard localState === self.localState else {",
+		"self.state = state")
+
+	// every change is a local state call through write
+	for _, call := range []string{
+		"write { try $0.setMinProviders(minProviders) }",
+		"write { try $0.setMaxProviders(maxProviders) }",
+		"write { try $0.setResidentialOnly(residentialOnly) }",
+		"write { try $0.setUniqueIp(uniqueIp) }",
+		"write { try $0.setFixedIpBackup(location) }",
+		"write { try $0.resetAdvancedToDefaults() }",
+	} {
+		if !strings.Contains(store, call) {
+			t.Errorf("AdvancedSettingsStore lost %s", call)
+		}
+	}
+
+	// the read: the sdk's values, bounds and summary, nonisolated for the
+	// store queue
+	read := advancedSection(t, "AdvancedSettingsStore", store, "nonisolated private static func read(", "chips: chips )")
+	advancedInOrder(t, "AdvancedSettingsStore.read", read,
+		"localState.getMinProvidersLowerBound()",
+		"localState.getMaxProvidersLowerBound()",
+		"if let summary = localState.getAdvancedSummary() {",
+		"for i in 0..<summary.len() {",
+		"case SdkAdvancedSummaryKindProviders: chips.append(.providers(min: item.minProviders, max: item.maxProviders))",
+		"case SdkAdvancedSummaryKindResidentialOnly: chips.append(.residentialOnly)",
+		"case SdkAdvancedSummaryKindUniqueIp: chips.append(.uniqueIp)",
+		"case SdkAdvancedSummaryKindCarrier: chips.append(.carrier(name: item.carrierName))",
+		"case SdkAdvancedSummaryKindExcludedLocations: excludedLocationCount = item.count chips.append(.excludedLocations(count: item.count))",
+		"case SdkAdvancedSummaryKindFixedIpBackup: chips.append(.fixedIpBackup)",
+		"default: break",
+		"minProviders: localState.getMinProviders(),",
+		"maxProviders: localState.getMaxProviders(),",
+		"minProvidersBounds: minLower...max(minLower, localState.getMinProvidersUpperBound()),",
+		"maxProvidersBounds: maxLower...max(maxLower, localState.getMaxProvidersUpperBound()),",
+		"residentialOnly: localState.getResidentialOnly(),",
+		"uniqueIp: localState.getUniqueIp(),",
+		"carrierId: localState.getCarrierId(),",
+		"carrierName: localState.getCarrierName(),",
+		"fixedIpBackup: localState.getFixedIpBackup(),")
+
+	// the milestone 2 hooks: the exit filter status and the speed check
+	for _, hook := range []string{
+		`@Published var exitFilterStatus: String = ""`,
+		"@Published var speedCheckRows: [AdvancedSpeedCheckRow] = []",
+		"@Published var speedCheckTesting = false",
+	} {
+		if !strings.Contains(store, hook) {
+			t.Errorf("AdvancedSettingsStore has no %s", hook)
+		}
+	}
+
+	// followed for the network space in use, and in every window's environment
+	app := advancedRead(t, "app/network/NetworkApp.swift")
+	if n := strings.Count(app, "advancedSettingsStore.follow(localState: localState)"); n != 2 {
+		t.Errorf("NetworkApp follows the local state for the advanced settings %d times, expected both roots", n)
+	}
+	if n := strings.Count(app, ".environmentObject(advancedSettingsStore)"); n != 2 {
+		t.Errorf("NetworkApp gives %d roots the advanced settings store, expected both", n)
+	}
+}
+
+// The row sits under the drawer's provider options, with a chip for each
+// setting off its default, in the strings every platform uses.
+func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
+	actions := advancedRead(t, "app/network/Main/Connect/ConnectActions/ConnectActions.swift")
+	advancedInOrder(t, "ConnectActions.connectDetails", actions,
+		`Picker( "Connection Mode",`,
+		`Text("Fixed IP")`,
+		`Text("Strong Anonymization")`,
+		`Text("Post Quantum Encryption")`,
+		"Divider()",
+		"AdvancedSettingsRow(open: openAdvanced)")
+
+	row := advancedRead(t, advancedRow)
+	advancedInOrder(t, "AdvancedSettingsRow", row,
+		`Text("Advanced")`,
+		"let chips = advancedSettingsStore.state?.chips ?? []",
+		"AdvancedChipFlow(spacing: 6) {",
+		"AdvancedSummaryChipView(chip: chip)",
+		`Image(systemName: "chevron.right")`)
+	advancedInOrder(t, "AdvancedSummaryChipView", row,
+		"case .providers(let min, let max):",
+		`if min == max { return Text("\(min) providers") }`,
+		`return Text("\(min)–\(max) providers")`,
+		`case .residentialOnly: return Text("Residential only")`,
+		`case .uniqueIp: return Text("Unique IP")`,
+		`case .carrier(let name): return Text("Carrier: \(name)")`,
+		`case .excludedLocations(let count): return Text("\(count) regions excluded")`,
+		`case .fixedIpBackup: return Text("Fixed IP backup")`)
+
+	// both connect views present the editor, and open the upgrade once it
+	// has closed
+	for _, rel := range []string{
+		"app/network/Main/Connect/ConnectView-iOS.swift",
+		"app/network/Main/Connect/ConnectView-macOS.swift",
+	} {
+		view := advancedRead(t, rel)
+		if !strings.Contains(view, "openAdvanced: { isPresentedAdvanced = true },") {
+			t.Errorf("%s does not open the editor from the Advanced row", rel)
+		}
+		advancedInOrder(t, rel, view,
+			".sheetOffTheFold(isPresented: $isPresentedAdvanced, onDismiss: {",
+			"if let entry = upgradeAfterAdvanced {",
+			"upgradeAfterAdvanced = nil",
+			"AdvancedSettingsEditor( urApiService: urApiService, isPro: isPro, fixedIpOn: deviceManager.fixedIpSize, openUpgrade: { entry in upgradeAfterAdvanced = entry isPresentedAdvanced = false },",
+			".environmentObject(advancedSettingsStore)",
+			".environmentObject(connectViewModel)")
+	}
+}
+
+// The editor: its sections in the mock's order, each change the sdk's, the
+// Pro switches opening the upgrade without Pro, the backup only with Fixed IP
+// on, and the milestone 2 actions not offered until they are wired.
+func TestAdvancedEditorAsDrawn(t *testing.T) {
+	editor := advancedRead(t, advancedEditor)
+
+	advancedInOrder(t, "AdvancedSettingsEditor.body", editor,
+		"if let state = advancedSettingsStore.state {",
+		"providersSection(state)",
+		"exitTypeSection(state)",
+		"speedCheckSection",
+		"carrierSection(state)",
+		"excludedLocationsSection(state)",
+		"if fixedIpOn { fixedIpBackupSection(state) }",
+		`.navigationTitle("Advanced")`,
+		"ToolbarItem(placement: .cancellationAction) {",
+		`.accessibilityLabel(Text("Close"))`,
+		"case .excludedLocations: ExcludedExitLocationsView(api: urApiService)",
+		"case .fixedIpBackup: FixedIpBackupPicker(api: urApiService)")
+
+	advancedInOrder(t, "providersSection", editor,
+		`section(Text("Providers")) {`,
+		`Text("Fewest providers"), value: state.minProviders, bounds: state.minProvidersBounds, set: { advancedSettingsStore.setMinProviders($0) }`,
+		`Text("Most providers"), value: state.maxProviders, bounds: state.maxProvidersBounds, set: { advancedSettingsStore.setMaxProviders($0) }`,
+		`note(Text("Web and Streaming use both. Auto uses only the most."))`)
+	// the steppers ask the sdk for one more or one fewer, off at its bounds
+	advancedInOrder(t, "stepperRow", editor,
+		"Button(action: { set(value - 1) }) {",
+		".disabled(value <= bounds.lowerBound)",
+		`.accessibilityLabel(Text("Fewer"))`,
+		"Text(value, format: .number)",
+		"Button(action: { set(value + 1) }) {",
+		".disabled(bounds.upperBound <= value)",
+		`.accessibilityLabel(Text("More"))`)
+
+	advancedInOrder(t, "exitTypeSection", editor,
+		`section(Text("Exit type"), proBadge: true) {`,
+		`Text("Residential exits only"),`,
+		"if isPro || !on { advancedSettingsStore.setResidentialOnly(on) } else { openUpgrade(.getPro) }",
+		`Text("Unique IP"),`,
+		"if isPro || !on { advancedSettingsStore.setUniqueIp(on) } else { openUpgrade(.featureGate(SdkPaywallFeatureUniqueExit)) }")
+	advancedInOrder(t, "exitFilterStatusText", editor,
+		"switch advancedSettingsStore.exitFilterStatus {",
+		`case "upgrade_required": return Text("Residential exits only is part of Pro.")`,
+		`case "no_residential_supply": return Text("No residential exits are available here right now.")`,
+		"default: return nil")
+	if !strings.Contains(editor, `Text("Pro") .font(.system(size: 11, weight: .semibold)) .foregroundColor(.urReferralGoldInk)`) {
+		t.Error("the Exit type section has no Pro badge")
+	}
+
+	speed := advancedSection(t, "AdvancedSettingsEditor", editor, "private var speedCheckSection: some View {", "private func carrierSection(")
+	advancedInOrder(t, "speedCheckSection", speed,
+		`section(Text("Speed check")) {`,
+		`if advancedSettingsStore.speedCheckTesting { Text("Testing…") } else { Text("Test connected providers") }`,
+		".disabled(true)",
+		`GridRow { Text("Provider") Text("Latency") Text("Speed") }`,
+		`Text("\(latencyMillis) ms")`,
+		`Text("\(speedMbps) Mbps")`,
+		`Text("Run a test to see each provider here.")`,
+		`Text("Remove slow providers")`,
+		".disabled(true)")
+
+	advancedInOrder(t, "carrierSection", editor,
+		`section(Text("Mobile carrier")) {`,
+		`value: state.carrierId.isEmpty ? Text("Any") : Text(verbatim: state.carrierName),`,
+		`note(Text("Needs carrier data on each provider first."))`)
+	advancedInOrder(t, "excludedLocationsSection", editor,
+		`section(Text("Excluded locations")) {`,
+		"NavigationLink(value: AdvancedEditorDestination.excludedLocations) {",
+		`Text("Excluded exit locations"), value: Text(state.excludedLocationCount, format: .number),`,
+		`note(Text("The same list as Settings → Excluded exit locations."))`)
+	advancedInOrder(t, "fixedIpBackupSection", editor,
+		`section(Text("Fixed IP backup")) {`,
+		"NavigationLink(value: AdvancedEditorDestination.fixedIpBackup) {",
+		`Text("Backup exit"), value: state.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
+		`note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
+	advancedInOrder(t, "bottomBar", editor,
+		"Button(action: { advancedSettingsStore.resetToDefaults() }) {",
+		`Text("Reset to defaults")`,
+		`UrButton(text: "Done", action: dismiss, isFullWidth: false)`)
+
+	// the backup picker: None, or a place or exit the sdk allows
+	advancedInOrder(t, "FixedIpBackupPicker", editor,
+		`row(name: Text("None"), selected: backup == nil) { choose(nil) }`,
+		`TextField("Search countries, regions and cities", text: $searchStore.searchQuery)`,
+		"].joined().filter { SdkCanBeFixedIpBackup($0) }",
+		"advancedSettingsStore.setFixedIpBackup(location)")
+}
+
+// Every string the row and the editor show is in the string catalog, in
+// every language the app carries.
+func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
+	var catalog struct {
+		Strings map[string]struct {
+			Localizations map[string]json.RawMessage `json:"localizations"`
+		} `json:"strings"`
+	}
+	_, source, _, _ := runtime.Caller(0)
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(source), "app/network/Shared/Resources/Localizable.xcstrings"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &catalog); err != nil {
+		t.Fatal(err)
+	}
+	for _, key := range []string{
+		"Advanced", "%lld providers", "%lld–%lld providers", "Residential only", "Unique IP",
+		"Carrier: %@", "%lld regions excluded", "Fixed IP backup", "Providers", "Fewest providers",
+		"Most providers", "Fewer", "More", "Web and Streaming use both. Auto uses only the most.",
+		"Exit type", "Pro", "Residential exits only",
+		"Home internet connections, checked in the last day. Same rule as hosted proxies.",
+		"An exit no other device in your network uses.",
+		"Residential exits only is part of Pro.", "No residential exits are available here right now.",
+		"Speed check", "Measure latency and speed through each connected provider, then drop the slow ones.",
+		"Testing…", "Test connected providers", "Provider", "Latency", "Speed", "%lld ms", "%lld Mbps",
+		"Run a test to see each provider here.", "Remove slow providers", "Mobile carrier", "Carrier", "Any",
+		"Needs carrier data on each provider first.", "Excluded locations", "Excluded exit locations",
+		"The same list as Settings → Excluded exit locations.", "Backup exit", "None",
+		"Used only if the fixed exit goes offline. Works with Fixed IP on.", "Reset to defaults", "Done", "Close",
+		"Search countries, regions and cities",
+	} {
+		entry, ok := catalog.Strings[key]
+		if !ok {
+			t.Errorf("%q is not in the string catalog", key)
+			continue
+		}
+		if len(entry.Localizations) < 29 {
+			t.Errorf("%q has %d languages, expected the app's 29", key, len(entry.Localizations))
+		}
+	}
+}

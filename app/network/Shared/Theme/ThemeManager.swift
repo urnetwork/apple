@@ -234,9 +234,9 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 /// the new setting, each time this process saves a change.
 private class AppearanceChangeListener: NSObject, SdkAppearanceChangeListenerProtocol {
 
-    private let callback: (String?) -> Void
+    private let callback: @Sendable (String?) -> Void
 
-    init(callback: @escaping (String?) -> Void) {
+    init(callback: @escaping @Sendable (String?) -> Void) {
         self.callback = callback
     }
 
@@ -443,6 +443,13 @@ enum ThemePalette {
     static let referralGoldIconColor = Color(
         dark: Color.urReferralGold,
         light: Color(hex: 0x7A5A00)
+    )
+    /// A chip on a card, such as the Advanced row's: #2B2B2B, light the
+    /// raised #E9EBEF, a step lighter than the card under both; its text the
+    /// light blue (5.9:1).
+    static let chipColor = Color(
+        dark: Color(hex: 0x2B2B2B),
+        light: Color(hex: 0xE9EBEF)
     )
     /// White at 12%, light #101010 at 12%.
     static let borderBaseColor = Color(

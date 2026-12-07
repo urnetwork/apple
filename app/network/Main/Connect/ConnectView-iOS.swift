@@ -25,6 +25,7 @@ struct ConnectView_iOS: View {
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
     // the network's hosted proxies hold SOCKS or WireGuard without Pro
     @EnvironmentObject var proFeaturesNoticeStore: ProFeaturesNoticeStore
+    @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
     // handed to the location picker, whose peers section reads it: a
     // presentation of the iOS app on a Mac gets no environment objects of its
     // own (signedInSheet)
@@ -56,6 +57,10 @@ struct ConnectView_iOS: View {
     // features notice, and whether its Get Pro asked for the upgrade sheet
     @State private var isPresentedManageDevices = false
     @State private var opensUpgradeAfterManageDevices = false
+    // the Advanced editor, and the upgrade its Pro switches open once it
+    // has closed
+    @State private var isPresentedAdvanced = false
+    @State private var upgradeAfterAdvanced: PaywallEntry? = nil
     @State private var sheetDragTranslation: CGFloat = 0
     @State private var presentedStatsSheet: ConnectStatsSheet? = nil
     
@@ -298,6 +303,29 @@ struct ConnectView_iOS: View {
                 )
                 .environmentObject(themeManager)
             }
+        }
+        // the Advanced editor, from the drawer's Advanced row. Its Pro
+        // switches close it and open the upgrade sheet once it has closed: a
+        // presentation made while another one dismisses can be dropped
+        .sheetOffTheFold(isPresented: $isPresentedAdvanced, onDismiss: {
+            if let entry = upgradeAfterAdvanced {
+                upgradeAfterAdvanced = nil
+                openUpgradeSheet(entry)
+            }
+        }) {
+            AdvancedSettingsEditor(
+                urApiService: urApiService,
+                isPro: isPro,
+                fixedIpOn: deviceManager.fixedIpSize,
+                openUpgrade: { entry in
+                    upgradeAfterAdvanced = entry
+                    isPresentedAdvanced = false
+                },
+                dismiss: { isPresentedAdvanced = false }
+            )
+            .environmentObject(themeManager)
+            .environmentObject(advancedSettingsStore)
+            .environmentObject(connectViewModel)
         }
         // the hold ended (a removal or Get Pro admitted the device, or the
         // connection request ended): back to the connect screen
@@ -655,6 +683,9 @@ struct ConnectView_iOS: View {
             retryClientLimit: connectViewModel.retryClientLimit,
             openManageDevices: {
                 isPresentedManageDevices = true
+            },
+            openAdvanced: {
+                isPresentedAdvanced = true
             },
             proFeaturesPrompt: proFeaturesNoticeStore.mainPrompt,
             dismissProFeatures: proFeaturesNoticeStore.dismissMainNotice,

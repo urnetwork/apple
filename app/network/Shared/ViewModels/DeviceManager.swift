@@ -439,6 +439,9 @@ class DeviceManager: ObservableObject {
             // version with its calls (Account > Sessions shows them), before
             // a device is built on the space
             AppClientInfo.apply(to: networkSpace?.getApi())
+            // the performance profile follows the space's advanced provider
+            // settings
+            followAdvancedProviderSettings()
         }
     }
 
@@ -768,6 +771,9 @@ class DeviceManager: ObservableObject {
     }
 
     private var providerNetworkKeySub: SdkSubProtocol?
+    // the space's advanced provider settings, which the performance profile
+    // is built with (followAdvancedProviderSettings)
+    private var advancedProviderSettingsSub: SdkSubProtocol?
 
     private var isLoadingFromDevice = false
 
@@ -815,44 +821,51 @@ class DeviceManager: ObservableObject {
         }
     }
 
+    /// The profile of the drawer's options, as the sdk builds it with the
+    /// advanced provider settings (LocalState.BuildPerformanceProfile): always
+    /// a profile, even for window type auto, so the orthogonal settings (allow
+    /// direct, post quantum encryption) persist and apply in every mode; Web
+    /// and Streaming keep the fewest to the most providers, or one exit with
+    /// Fixed IP. With no advanced setting chosen it is the profile the app
+    /// built itself before (2 to 4, 1 with Fixed IP).
     private func createPerformanceProfile(
+        localState: SdkLocalState,
         windowType: WindowType,
         isFixedSize: Bool,
         allowDirect: Bool,
         postQuantumEncryption: Bool
-    ) -> SdkPerformanceProfile {
-        // always a profile, even for window type auto, so the orthogonal
-        // settings (allow direct, post quantum encryption) persist and apply
-        // in every mode
-        let performanceProfile = SdkPerformanceProfile()
-        performanceProfile.allowDirect = allowDirect
-        performanceProfile.postQuantumEncryption = postQuantumEncryption
-
+    ) -> SdkPerformanceProfile? {
+        let sdkWindowType: String
         switch windowType {
         case .auto:
-            // no fixed window type or size
-            performanceProfile.windowType = SdkWindowTypeAuto
-        case .quality, .speed:
-            performanceProfile.windowType = windowType == .quality ? SdkWindowTypeQuality : SdkWindowTypeSpeed
-
-            let windowSizeSettings = SdkWindowSizeSettings()
-            windowSizeSettings.windowSizeMin = isFixedSize ? 1 : 2
-            windowSizeSettings.windowSizeMax = isFixedSize ? 1 : 4
-
-            performanceProfile.windowSize = windowSizeSettings
+            sdkWindowType = SdkWindowTypeAuto
+        case .quality:
+            sdkWindowType = SdkWindowTypeQuality
+        case .speed:
+            sdkWindowType = SdkWindowTypeSpeed
         }
-
-        return performanceProfile
+        return localState.buildPerformanceProfile(
+            sdkWindowType,
+            fixedIp: isFixedSize,
+            allowDirect: allowDirect,
+            postQuantumEncryption: postQuantumEncryption
+        )
     }
     
-    /// Propagates UI state to device and storage (one direction only)
+    /// Propagates UI state to device and storage (one direction only). The
+    /// sdk builds the profile from the space's local state; without one there
+    /// is no profile to save and no device to apply it to.
     private func propagatePerformanceProfileToDevice() {
-        let profile = createPerformanceProfile(
-            windowType: selectedWindowType,
-            isFixedSize: fixedIpSize,
-            allowDirect: allowDirect,
-            postQuantumEncryption: postQuantumEncryption,
-        )
+        guard let localState = asyncLocalState?.getLocalState(),
+              let profile = createPerformanceProfile(
+                localState: localState,
+                windowType: selectedWindowType,
+                isFixedSize: fixedIpSize,
+                allowDirect: allowDirect,
+                postQuantumEncryption: postQuantumEncryption
+              ) else {
+            return
+        }
         let plan = PerformanceProfilePropagationPlan(hasLiveDevice: device != nil)
         let performanceProfile = DeviceWorkValue(value: profile)
 
@@ -876,6 +889,30 @@ class DeviceManager: ObservableObject {
         writeSetting("performance profile", localState: writeLocalState, device: writeDevice)
     }
     
+    /// Follows the advanced provider settings of the space's local state: the
+    /// Advanced editor changes them, and the profile is built again with
+    /// them and set (the sdk applies a profile equal to the device's as no
+    /// change). Its listener is a signal only, on the writer's thread.
+    private func followAdvancedProviderSettings() {
+        advancedProviderSettingsSub?.close()
+        advancedProviderSettingsSub = nil
+        guard let localState = networkSpace?.getAsyncLocalState()?.getLocalState() else {
+            return
+        }
+        advancedProviderSettingsSub = localState.add(AdvancedProviderSettingsListener { [weak self] in
+            DispatchQueue.main.async {
+                self?.advancedProviderSettingsChanged()
+            }
+        })
+    }
+
+    private func advancedProviderSettingsChanged() {
+        guard !isLoadingFromDevice else {
+            return
+        }
+        propagatePerformanceProfileToDevice()
+    }
+
     /// Loads performance profile from device into UI (called only during init)
     private func loadPerformanceProfileFromDevice(_ device: SdkDeviceRemote) {
         applyPerformanceProfile(device.getPerformanceProfile())
@@ -902,11 +939,8 @@ class DeviceManager: ObservableObject {
         self.allowDirect = performanceProfile?.allowDirect ?? false
         self.postQuantumEncryption = performanceProfile?.postQuantumEncryption ?? SdkDefaultPostQuantumEncryption.boolValue
 
-        if performanceProfile?.windowSize?.windowSizeMin == 1 && performanceProfile?.windowSize?.windowSizeMax == 1 {
-            self.fixedIpSize = true
-        } else {
-            self.fixedIpSize = false
-        }
+        // the drawer's Fixed IP, as the sdk reads a profile
+        self.fixedIpSize = SdkIsFixedIpPerformanceProfile(performanceProfile)
     }
     
     /**

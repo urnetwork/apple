@@ -442,7 +442,7 @@ func TestLightThemeNothingForcesDark(t *testing.T) {
 	if n := strings.Count(app, ".followsAppearance(themeManager)"); n != 2 {
 		t.Errorf("NetworkApp has %d .followsAppearance(themeManager), expected the iOS and the macOS root", n)
 	}
-	if n := strings.Count(app, ".onReceive(deviceManager.$networkSpace) { networkSpace in themeManager.follow(localState: networkSpace?.getAsyncLocalState()?.getLocalState()) }"); n != 2 {
+	if n := strings.Count(app, ".onReceive(deviceManager.$networkSpace) { networkSpace in let localState = networkSpace?.getAsyncLocalState()?.getLocalState() themeManager.follow(localState: localState)"); n != 2 {
 		t.Errorf("NetworkApp follows the network space's local state %d times, expected both roots", n)
 	}
 

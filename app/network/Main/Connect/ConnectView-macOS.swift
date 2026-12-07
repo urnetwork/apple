@@ -34,6 +34,7 @@ import URnetworkSdk
         @EnvironmentObject var deepLinkRouter: DeepLinkRouter
         // the network's hosted proxies hold SOCKS or WireGuard without Pro
         @EnvironmentObject var proFeaturesNoticeStore: ProFeaturesNoticeStore
+        @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
 
         @State var isLoading: Bool = false
 
@@ -72,6 +73,10 @@ import URnetworkSdk
         // features notice, and whether its Get Pro asked for the upgrade sheet
         @State private var isPresentedManageDevices = false
         @State private var opensUpgradeAfterManageDevices = false
+        // the Advanced editor, and the upgrade its Pro switches open once it
+        // has closed
+        @State private var isPresentedAdvanced = false
+        @State private var upgradeAfterAdvanced: PaywallEntry? = nil
 
         init(
             api: SdkApi,
@@ -204,6 +209,9 @@ import URnetworkSdk
                                 retryClientLimit: connectViewModel.retryClientLimit,
                                 openManageDevices: {
                                     isPresentedManageDevices = true
+                                },
+                                openAdvanced: {
+                                    isPresentedAdvanced = true
                                 },
                                 proFeaturesPrompt: proFeaturesNoticeStore.mainPrompt,
                                 dismissProFeatures: proFeaturesNoticeStore.dismissMainNotice,
@@ -391,6 +399,30 @@ import URnetworkSdk
                     )
                     .environmentObject(themeManager)
                 }
+            }
+            // the Advanced editor, from the Advanced row. Its Pro switches
+            // close it and open the upgrade sheet once it has closed: a
+            // presentation made while another one dismisses can be dropped
+            .sheetOffTheFold(isPresented: $isPresentedAdvanced, onDismiss: {
+                if let entry = upgradeAfterAdvanced {
+                    upgradeAfterAdvanced = nil
+                    connectViewModel.presentUpgradeSheet(entry)
+                }
+            }) {
+                AdvancedSettingsEditor(
+                    urApiService: urApiService,
+                    isPro: isPro,
+                    fixedIpOn: deviceManager.fixedIpSize,
+                    openUpgrade: { entry in
+                        upgradeAfterAdvanced = entry
+                        isPresentedAdvanced = false
+                    },
+                    dismiss: { isPresentedAdvanced = false }
+                )
+                .frame(minWidth: 480, minHeight: 640)
+                .environmentObject(themeManager)
+                .environmentObject(advancedSettingsStore)
+                .environmentObject(connectViewModel)
             }
             // the hold ended (a removal or Get Pro admitted the device, or the
             // connection request ended): back to the connect screen

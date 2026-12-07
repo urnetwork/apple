@@ -344,6 +344,9 @@ struct NetworkApp: App {
     // one session for every window (EarningsSessions), following the device
     // whatever window is up
     @StateObject var earningsSessions: EarningsSessions
+    // the connect drawer's advanced provider settings, from the local state
+    // of the network space in use (AdvancedSettingsStore)
+    @StateObject var advancedSettingsStore = AdvancedSettingsStore()
 
     init() {
         // the app process writes its own logs too: glog writes NOTHING until a
@@ -652,6 +655,7 @@ struct NetworkApp: App {
                 .environmentObject(deepLinkRouter)
                 .environmentObject(proFeaturesNoticeStore)
                 .environmentObject(earningsSessions)
+                .environmentObject(advancedSettingsStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in
@@ -684,7 +688,10 @@ struct NetworkApp: App {
                 // local state of the network space in use keeps it
                 .followsAppearance(themeManager)
                 .onReceive(deviceManager.$networkSpace) { networkSpace in
-                    themeManager.follow(localState: networkSpace?.getAsyncLocalState()?.getLocalState())
+                    let localState = networkSpace?.getAsyncLocalState()?.getLocalState()
+                    themeManager.follow(localState: localState)
+                    // and the connect drawer's advanced provider settings
+                    advancedSettingsStore.follow(localState: localState)
                 }
                 .background(themeManager.currentTheme.backgroundColor)
                 .onReceive(deviceManager.$device) { device in
@@ -771,6 +778,7 @@ struct NetworkApp: App {
                 .environmentObject(splitTunnelProxyController)
                 .environmentObject(proFeaturesNoticeStore)
                 .environmentObject(earningsSessions)
+                .environmentObject(advancedSettingsStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in
@@ -825,7 +833,10 @@ struct NetworkApp: App {
                 // local state of the network space in use keeps it
                 .followsAppearance(themeManager)
                 .onReceive(deviceManager.$networkSpace) { networkSpace in
-                    themeManager.follow(localState: networkSpace?.getAsyncLocalState()?.getLocalState())
+                    let localState = networkSpace?.getAsyncLocalState()?.getLocalState()
+                    themeManager.follow(localState: localState)
+                    // and the connect drawer's advanced provider settings
+                    advancedSettingsStore.follow(localState: localState)
                 }
                 .background(themeManager.currentTheme.backgroundColor)
                 .onAppear {

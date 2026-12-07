@@ -160,7 +160,7 @@ struct ConnectButtonView: View {
                     }
                 
             }
-            .background(themeManager.currentTheme.tintedBackgroundBase)
+            .background(ThemePalette.connectShapeColor)
             .mask {
                 Image("ur.symbols.globe")
                     .resizable()

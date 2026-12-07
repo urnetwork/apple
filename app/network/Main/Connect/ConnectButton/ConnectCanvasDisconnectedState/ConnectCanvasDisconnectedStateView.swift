@@ -50,8 +50,9 @@ struct ConnectCanvasDisconnectedStateView: View {
                 .stroke(Color.urElectricBlue, lineWidth: 4)
                 .frame(width: 52, height: 52)
             
+            // the gap between the ring and the button, in the shape's color
             Circle()
-                .stroke(themeManager.currentTheme.tintedBackgroundBase, lineWidth: 2)
+                .stroke(ThemePalette.connectShapeColor, lineWidth: 2)
                 .frame(width: 50, height: 50)
             
             Circle()

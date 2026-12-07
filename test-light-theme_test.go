@@ -286,6 +286,7 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 	}{
 		{name: "raisedColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xE9EBEF)"},
 		{name: "raisedCardColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xDCDFE4)"},
+		{name: "connectShapeColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xD6E6F4)"},
 		{name: "drawerMultiplyColor", dark: "Color(white: 0.8)", light: "Color(white: 1)"},
 		{name: "textColor", dark: "Color.white", light: "Color(hex: 0x101010)"},
 		{name: "textMutedColor", dark: "Color(red: 0.6, green: 0.6, blue: 0.6)", light: "Color(hex: 0x4A4D52)"},
@@ -708,6 +709,31 @@ func TestLightThemeDrawerAndItsCards(t *testing.T) {
 	lightThemeInOrder(t, "MainTabView.setupTabBar", tabs,
 		"appearance.shadowColor = UIColor( dark: UIColor(white: 1.0, alpha: 0.12),",
 		"appearance.backgroundColor = UIColor( dark: UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1), light: UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1) )")
+}
+
+// The connect shape is the brand's light blue under the light appearance
+// (owner, 2026-12-07: "it's so white"), and the button's ring gap is drawn in
+// it; under the dark appearance both are the raised color, as before.
+func TestLightThemeConnectShapeIsTheLightBlue(t *testing.T) {
+	button := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectButtonView.swift"))
+	lightThemeInOrder(t, "ConnectButtonView", button,
+		".background(ThemePalette.connectShapeColor)",
+		`.mask { Image("ur.symbols.globe")`)
+	disconnected := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasDisconnectedState/ConnectCanvasDisconnectedStateView.swift"))
+	if !strings.Contains(disconnected, "Circle() .stroke(ThemePalette.connectShapeColor, lineWidth: 2)") {
+		t.Error("the connect button's ring gap is not drawn in the shape's color")
+	}
+	for _, code := range []string{button, disconnected} {
+		if strings.Contains(code, "tintedBackgroundBase") {
+			t.Error("the connect shape still draws in the raised color under the light appearance")
+		}
+	}
+	if ratio := lightThemeContrast("101010", "D6E6F4"); ratio < 4.5 {
+		t.Errorf("text on the light blue shape is %.2f:1", ratio)
+	}
+	if ratio := lightThemeContrast("2A60FF", "D6E6F4"); ratio < 3 {
+		t.Errorf("the connect button on the light blue shape is %.2f:1", ratio)
+	}
 }
 
 // The connecting grid blends its dots' colors from their components: they

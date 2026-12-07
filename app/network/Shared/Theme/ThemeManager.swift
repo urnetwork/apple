@@ -367,6 +367,15 @@ enum ThemePalette {
         dark: Color(red: 0.11, green: 0.11, blue: 0.11),
         light: Color(hex: 0xE9EBEF)
     )
+    /// The connect screen's shape, behind the connect button: the raised
+    /// color under the dark appearance, and under the light one the brand's
+    /// light blue #D6E6F4 (owner, 2026-12-07: "can we use something more like
+    /// our light blue for connect shape? it's so white"): #101010 text on it
+    /// reads at 14.9:1, the #2A60FF button at 3.9:1.
+    static let connectShapeColor = Color(
+        dark: Color(red: 0.11, green: 0.11, blue: 0.11),
+        light: Color(hex: 0xD6E6F4)
+    )
     /// A card on a raised surface, such as the connect drawer's cards: the
     /// raised color under the dark appearance, and under the light one the
     /// page's #DCDFE4, set into the lighter drawer.

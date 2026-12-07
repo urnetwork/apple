@@ -45,7 +45,7 @@ struct SectionLoadFailedView: View {
             Button("Retry", action: retry)
                 .buttonStyle(.plain)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(themeManager.currentTheme.accentColor)
+                .foregroundColor(themeManager.currentTheme.accentTextColor)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

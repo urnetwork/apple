@@ -165,7 +165,7 @@ struct IntroductionOfferView: View {
                     if let offer = presentation.offer {
                         Text("Welcome offer")
                             .font(themeManager.currentTheme.secondaryBodyFont)
-                            .foregroundColor(introProGoldLight)
+                            .foregroundColor(ThemePalette.proGoldLightTextColor)
                             .textCase(.uppercase)
                             .tracking(1.2)
 

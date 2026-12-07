@@ -357,7 +357,7 @@ struct CryptoInvoiceView: View {
             }
         }
         .buttonStyle(.plain)
-        .foregroundColor(themeManager.currentTheme.accentColor)
+        .foregroundColor(themeManager.currentTheme.accentTextColor)
     }
 
     @ViewBuilder
@@ -439,7 +439,7 @@ struct CryptoInvoiceView: View {
             }
         }
         .buttonStyle(.plain)
-        .foregroundColor(themeManager.currentTheme.accentColor)
+        .foregroundColor(themeManager.currentTheme.accentTextColor)
         .disabled(inFlight)
     }
 

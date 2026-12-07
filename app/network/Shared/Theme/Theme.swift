@@ -7,18 +7,32 @@
 
 import SwiftUI
 
+/// The app's colors and fonts. Every color has a dark value and a light one
+/// and resolves to the appearance it is drawn in (AdaptiveColor.swift); the
+/// Appearance setting picks the appearance (ThemeManager).
 struct Theme {
+    /// The page: every screen's and sheet's background.
     let backgroundColor: Color
+    /// A raised surface on the page: cards, the connect drawer.
     let tintedBackgroundBase: Color
 
+    /// The button blue: filled buttons, toggles, strokes and icons.
     let accentColor: Color
+    /// Text in the accent blue: under the light appearance a darker blue than
+    /// the buttons', which reads at 4.5:1 on the page.
+    let accentTextColor: Color
     let dangerColor: Color
 
     let textColor: Color
+    /// Ink on a fixed bright fill, such as a white sign-in button or the pale
+    /// yellow welcome card: dark under both appearances.
     let inverseTextColor: Color
+    /// Ink on a fill in the accent or a brand color, which darkens under the
+    /// light appearance: dark under the dark appearance, white under the light.
+    let onAccentTextColor: Color
     let textMutedColor: Color
     let textFaintColor: Color
-    
+
     let borderBaseColor: Color
     let borderStrongColor: Color
     let borderEmphasisColor: Color

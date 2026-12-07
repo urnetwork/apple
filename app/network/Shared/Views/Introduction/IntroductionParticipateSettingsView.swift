@@ -101,6 +101,7 @@ struct IntroductionParticipateSettingsView: View {
                     Button(action: continueAction) {
                         Text("Next")
                             .font(themeManager.currentTheme.toolbarTitleFont.bold())
+                            .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(.urElectricBlue)

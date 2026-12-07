@@ -257,7 +257,7 @@ struct ProtocolLeaderboardTab: View {
             }
             .buttonStyle(.plain)
             .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(themeManager.currentTheme.accentColor)
+            .foregroundStyle(themeManager.currentTheme.accentTextColor)
         }
         .padding(.horizontal)
         .padding(.vertical, 10)

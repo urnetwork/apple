@@ -532,6 +532,12 @@ struct SettingsForm_iOS: View {
             
             Section("General") {
                 /**
+                 * Appearance: Dark, Light or Auto
+                 */
+                AppearanceSettingRow()
+                    .padding(.vertical, 4)
+
+                /**
                  * Version, which opens the release notes
                  */
                 if let presentReleaseNotes {

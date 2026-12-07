@@ -289,7 +289,7 @@ struct SnClaimRelayClaimed: View {
                             .font(.system(size: 11, weight: .bold))
                     }
                     .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.accentColor)
+                    .foregroundColor(themeManager.currentTheme.accentTextColor)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("earnings.claimRelay.transaction")
@@ -369,7 +369,7 @@ struct SnClaimRelayRows: View {
                                     .font(.system(size: 11, weight: .bold))
                             }
                             .font(themeManager.currentTheme.secondaryBodyFont)
-                            .foregroundColor(themeManager.currentTheme.accentColor)
+                            .foregroundColor(themeManager.currentTheme.accentTextColor)
                         }
                         .buttonStyle(.plain)
                     }

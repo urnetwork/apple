@@ -216,7 +216,9 @@ extension ConnectCanvasConnectingStateView {
             }
         }
         
-        func getStateColor(_ id: String) -> Color {
+        /// The dot's color, blended between its states for the appearance
+        /// it is drawn in.
+        func getStateColor(_ id: String, colorScheme: ColorScheme) -> Color {
             guard let point = animatedPoints[id] else {
                 return .gray
             }
@@ -231,12 +233,13 @@ extension ConnectCanvasConnectingStateView {
             let previousColor = colorForState(previousState)
             return blend(from: previousColor,
                         to: currentColor,
-                        progress: point.stateAnimationProgress)
+                        progress: point.stateAnimationProgress,
+                        colorScheme: colorScheme)
         }
 
-        private func blend(from: Color, to: Color, progress: Double) -> Color {
-            let fromComponents = getColorComponents(from: from)
-            let toComponents = getColorComponents(from: to)
+        private func blend(from: Color, to: Color, progress: Double, colorScheme: ColorScheme) -> Color {
+            let fromComponents = getColorComponents(from: from, colorScheme: colorScheme)
+            let toComponents = getColorComponents(from: to, colorScheme: colorScheme)
                   
             let r = fromComponents[0] + (toComponents[0] - fromComponents[0]) * progress
             let g = fromComponents[1] + (toComponents[1] - fromComponents[1]) * progress
@@ -255,16 +258,25 @@ extension ConnectCanvasConnectingStateView {
             #endif
         }
         
-        func getColorComponents(from color: Color) -> [CGFloat] {
+        /// The color's components under the appearance. The state colors have
+        /// a value for each appearance, and a color read outside a view would
+        /// resolve with the screen's style rather than the app's setting.
+        func getColorComponents(from color: Color, colorScheme: ColorScheme) -> [CGFloat] {
             #if canImport(UIKit)
-            let uiColor = UIColor(color)
+            let uiColor = UIColor(color).resolvedColor(
+                with: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light)
+            )
             let converted = uiColor.cgColor.converted(to: CGColorSpaceCreateDeviceRGB(), intent: .defaultIntent, options: nil)
             let components = converted?.components ?? [0, 0, 0, 0]
             return components + Array(repeating: 0, count: max(0, 4 - components.count))
             #elseif canImport(AppKit)
-            let nsColor = NSColor(color)
-            let convertedColor = nsColor.usingColorSpace(.deviceRGB) ?? NSColor.black
-            let components = convertedColor.cgColor.components ?? [0, 0, 0, 1]
+            var components: [CGFloat] = [0, 0, 0, 1]
+            let appearance = NSAppearance(named: colorScheme == .dark ? .darkAqua : .aqua)
+            appearance?.performAsCurrentDrawingAppearance {
+                let nsColor = NSColor(color)
+                let convertedColor = nsColor.usingColorSpace(.deviceRGB) ?? NSColor.black
+                components = convertedColor.cgColor.components ?? [0, 0, 0, 1]
+            }
             return components + Array(repeating: 0, count: max(0, 4 - components.count))
             #endif
         }

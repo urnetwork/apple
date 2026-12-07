@@ -287,7 +287,7 @@ struct ConnectActions: View {
                 }
                 .padding()
                 .background(
-                    themeManager.currentTheme.tintedBackgroundBase,
+                    ThemePalette.raisedCardColor,
                 )
                 .cornerRadius(12)
 
@@ -313,7 +313,7 @@ struct ConnectActions: View {
                     }
                     .padding()
                     .background(
-                        themeManager.currentTheme.tintedBackgroundBase,
+                        ThemePalette.raisedCardColor,
                     )
                     .cornerRadius(12)
                 }
@@ -341,7 +341,7 @@ struct ConnectActions: View {
         .background(
             Rectangle()
                 .fill(themeManager.currentTheme.tintedBackgroundBase)
-                .colorMultiply(Color(white: 0.8))
+                .colorMultiply(ThemePalette.drawerMultiplyColor)
         )
     }
 
@@ -907,7 +907,7 @@ struct ConnectActions: View {
         }
         .padding()
         .background(
-            themeManager.currentTheme.tintedBackgroundBase,
+            ThemePalette.raisedCardColor,
         )
         .cornerRadius(12)
     }
@@ -941,7 +941,7 @@ struct ConnectPeersLine: View {
         HStack(spacing: 8) {
             Circle()
                 .fill(peersAvailable
-                    ? (peerCount > 0 ? Color.urGreen : Color(hex: "F5C242"))
+                    ? (peerCount > 0 ? Color.urGreen : Color.urAmber)
                     : themeManager.currentTheme.textMutedColor)
                 .frame(width: 8, height: 8)
             if peersAvailable {

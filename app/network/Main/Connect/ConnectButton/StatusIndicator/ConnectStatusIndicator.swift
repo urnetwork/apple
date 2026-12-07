@@ -112,9 +112,11 @@ struct ConnectStatusIndicator: View {
                 // ConnectButtonView (Android parity), not on this icon
                 ZStack {
                     Image("GlobeMask")
+                        .renderingMode(.template)
                         .resizable()
                         .aspectRatio(contentMode: .fit)
                         .frame(width: 16, height: 16)
+                        .foregroundColor(.urBlack)
                 }
                 .background(statusMsgIconColor)
             }

@@ -244,7 +244,8 @@ struct UrTextField: View {
                     
                     if validationState == .invalid {
                         Image("ur.symbols.warning")
-                            .foregroundColor(themeManager.currentTheme.dangerColor)
+                            .renderingMode(.template)
+                            .foregroundColor(ThemePalette.warningIconColor)
                     }
                     
                     if validationState == .validating {

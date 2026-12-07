@@ -32,7 +32,7 @@ struct ProductOptionCard: View {
     var isEnabled: Bool = true
 
     private var accent: Color {
-        bestValue ? introProGold : .accent
+        bestValue ? ThemePalette.proGoldTextColor : .accent
     }
 
     private var priceFont: Font {
@@ -42,7 +42,7 @@ struct ProductOptionCard: View {
     private func line(_ text: String) -> some View {
         Text(text)
             .font(themeManager.currentTheme.secondaryBodyFont)
-            .foregroundColor(bestValue ? introProGoldLight : themeManager.currentTheme.textMutedColor)
+            .foregroundColor(bestValue ? ThemePalette.proGoldLightTextColor : themeManager.currentTheme.textMutedColor)
     }
 
     private var content: some View {

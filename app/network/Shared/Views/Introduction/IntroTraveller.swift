@@ -61,7 +61,7 @@ struct IntroTraveller: View {
                         .frame(width: introductionRouteConnectorSize, height: introductionRouteConnectorSize)
                         .introConnectorHero()
                         Spacer()
-                        routeStop("Internet", color: .white, leading: false)
+                        routeStop("Internet", color: ThemePalette.textColor, leading: false)
                     }
 
                     // the traveller, above the stops

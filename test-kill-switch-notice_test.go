@@ -331,9 +331,10 @@ func TestKillSwitchNoticeStacksUnderTheSlowInternetPill(t *testing.T) {
 }
 
 // The notice is the pill's container: a black rectangle with square corners
-// in the 35% amber outline, at least 30 pt tall, "Kill switch is on" in amber
-// on one line. It is a readout like the pill, not a button, one element, and
-// it fades over the pill's durations.
+// in the 35% amber outline (under the light appearance the raised #E9EBEF,
+// its amber the light amber: ThemePalette.noticeBoxColor), at least 30 pt
+// tall, "Kill switch is on" in amber on one line. It is a readout like the
+// pill, not a button, one element, and it fades over the pill's durations.
 func TestKillSwitchNoticeIsASquareReadout(t *testing.T) {
 	indicator := killSwitchNoticeRead(t, "app/network/Shared/Views/Connect/SlowInternetIndicator.swift")
 	notice := killSwitchNoticeSection(t, "SlowInternetIndicator", indicator,
@@ -344,7 +345,7 @@ func TestKillSwitchNoticeIsASquareReadout(t *testing.T) {
 		".foregroundColor(.urAmber)",
 		".lineLimit(1)",
 		".frame(minHeight: 30)",
-		".background(Color.black)",
+		".background(ThemePalette.noticeBoxColor)",
 		".overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))",
 		".accessibilityElement(children: .ignore)",
 		`.accessibilityLabel(Text("Kill switch is on"))`)

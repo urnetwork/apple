@@ -150,6 +150,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         SdkSetMemoryLimit(64 * 1024 * 1024)
     }
 
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // the Appearance setting, before the first window draws
+        ThemeManager.shared.applyAppearance()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared
     }

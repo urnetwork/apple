@@ -231,15 +231,25 @@ struct SettingsForm_macOS: View {
                         Spacer()
                     }
                     
-                    HStack {
-                        
-                        Toggle(isOn: $launchAtStartupEnabled) {
-                            Text("Launch URnetwork on system startup")
-                                .font(themeManager.currentTheme.bodyFont)
-                                .foregroundColor(themeManager.currentTheme.textColor)
+                    VStack(alignment: .leading) {
+
+                        HStack {
+
+                            Toggle(isOn: $launchAtStartupEnabled) {
+                                Text("Launch URnetwork on system startup")
+                                    .font(themeManager.currentTheme.bodyFont)
+                                    .foregroundColor(themeManager.currentTheme.textColor)
+                            }
+
+                            Spacer()
                         }
-                        
-                        Spacer()
+
+                        Divider()
+
+                        /**
+                         * Appearance: Dark, Light or Auto
+                         */
+                        AppearanceSettingRow()
                     }
                     .padding()
                     .background(themeManager.currentTheme.tintedBackgroundBase)

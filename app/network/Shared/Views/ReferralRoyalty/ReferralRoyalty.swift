@@ -199,7 +199,7 @@ struct RoyalWelcomeContent: View {
 
             Text("A royal welcome!")
                 .font(themeManager.currentTheme.titleCondensedFont)
-                .foregroundColor(.urReferralGoldLight)
+                .foregroundColor(ThemePalette.referralGoldTextColor)
                 .multilineTextAlignment(.center)
 
             Spacer().frame(height: 8)
@@ -229,7 +229,7 @@ struct ReferralAppliedChip: View {
 
             Text("Referral Bonus applied")
                 .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(.urReferralGoldLight)
+                .foregroundColor(ThemePalette.referralGoldTextColor)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
@@ -258,7 +258,7 @@ struct ReferralCelebrationOverlay: View {
     var body: some View {
         ZStack {
 
-            Color.urBlack
+            ThemePalette.inkColor
                 .ignoresSafeArea()
                 // absorb touches so taps cannot fall through to the screen
                 // behind the overlay
@@ -290,7 +290,7 @@ struct ReferralCelebrationOverlay: View {
                         )
                     )
                     .font(themeManager.currentTheme.bodyFont)
-                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .foregroundColor(.white)
                     .multilineTextAlignment(.center)
 
                     Spacer().frame(height: 32)

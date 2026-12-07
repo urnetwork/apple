@@ -180,7 +180,7 @@ struct PurchaseSuccessView: View {
 
                 }
                 .padding(24)
-                .background(.urLightYellow)
+                .background(ThemePalette.paleYellowCardColor)
                 .cornerRadius(12)
                 .padding()
                 .frame(maxWidth: .infinity)

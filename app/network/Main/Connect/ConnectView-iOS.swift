@@ -591,7 +591,7 @@ struct ConnectView_iOS: View {
     private var drawerBackground: some View {
         Rectangle()
             .fill(themeManager.currentTheme.tintedBackgroundBase)
-            .colorMultiply(Color(white: 0.8))
+            .colorMultiply(ThemePalette.drawerMultiplyColor)
     }
 
     /// The drawer's content, or the part of it the split connect screen puts

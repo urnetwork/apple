@@ -223,7 +223,7 @@ struct SplitRulesView: View {
                         Text("\(pending) new")
                             .font(.system(size: 12, weight: .medium).monospacedDigit())
                     }
-                    .foregroundColor(themeManager.currentTheme.inverseTextColor)
+                    .foregroundColor(themeManager.currentTheme.onAccentTextColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(themeManager.currentTheme.accentColor)
@@ -606,7 +606,7 @@ struct BlockActionRowView: View {
             VStack(alignment: .trailing, spacing: 4) {
                 StateChip(
                     text: action.block ? "Blocked" : "Allowed",
-                    color: action.block ? .urCoral : themeManager.currentTheme.textMutedColor,
+                    color: action.block ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.textMutedColor,
                     highlighted: action.hasBlockOverride
                 )
 
@@ -824,7 +824,7 @@ struct StateChip: View {
     var body: some View {
         Text(text)
             .font(.system(size: 10, weight: .medium))
-            .foregroundColor(highlighted ? themeManager.currentTheme.inverseTextColor : color)
+            .foregroundColor(highlighted ? themeManager.currentTheme.onAccentTextColor : color)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background(highlighted ? color : color.opacity(0.14))

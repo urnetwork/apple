@@ -383,7 +383,7 @@ struct BittensorKeyDeleteExplanation: View {
         }
 
         if model.screen.warnsTop200 {
-            BittensorKeyNotice(systemImage: "crown.fill", tint: .urReferralGold) {
+            BittensorKeyNotice(systemImage: "crown.fill", tint: ThemePalette.referralGoldIconColor) {
                 Text("Deleting this key also gives up claiming a Top 200 spot with one tap. You could still claim from a Bittensor wallet holding this recovery phrase.")
             }
         }
@@ -763,7 +763,7 @@ struct BittensorKeyDestructiveButton: View {
                 }
             }
             .font(themeManager.currentTheme.bodyFont.weight(.semibold))
-            .foregroundColor(filled ? Color.urBlack : themeManager.currentTheme.dangerColor)
+            .foregroundColor(filled ? themeManager.currentTheme.onAccentTextColor : themeManager.currentTheme.dangerColor)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, 12)
             .background(filled ? themeManager.currentTheme.dangerColor : Color.clear)

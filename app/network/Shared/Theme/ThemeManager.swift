@@ -18,18 +18,27 @@ import AppKit
 /// light values. One for the process (`shared`), injected into every window.
 ///
 /// The sdk keeps the setting in the local state (LocalState.GetAppearance,
-/// SetAppearance), across a sign-out and while signed out, so the app holds
-/// no copy of its own: it shows Auto until the local state of the network
-/// space in use is read (`follow`), then the stored setting. The local state
+/// SetAppearance), across a sign-out and while signed out. The local state
 /// reads and writes a file, and a write syncs it to disk under the lock the
 /// sign-in shares, so both run on `storeQueue`, in order, never on the main
-/// actor; what they read lands on the main actor.
+/// actor; what they read lands on the main actor. The local state is ready
+/// only once the network space is up (`follow`), after the first frame, so
+/// the last setting the sdk held is mirrored in the app's defaults
+/// (`appearanceMirrorKey`) and read synchronously at start: the first frame
+/// draws with it, on iOS through the window's preferredColorScheme and on the
+/// Mac through the application's appearance (AppDelegate). The sdk stays the
+/// source of truth: its read reconciles what shows and fixes the mirror, and
+/// every pick writes both.
 final class ThemeManager: ObservableObject {
     @Published var currentTheme: Theme = Theme.standard
 
-    /// The Appearance setting: Dark, Light, or Auto (the system's). Auto
-    /// until the stored setting is read or the user picks another.
-    @Published private(set) var appearance: AppearanceMode = .auto
+    /// The Appearance setting: Dark, Light, or Auto (the system's). The
+    /// mirror's until the local state is read, Auto without one.
+    @Published private(set) var appearance: AppearanceMode
+
+    /// The defaults key of the setting's mirror: the sdk's form of the last
+    /// setting the sdk held (AppearanceMode.sdkAppearance).
+    static let appearanceMirrorKey = "appearanceMirror"
 
     static let shared = ThemeManager()
 
@@ -46,7 +55,17 @@ final class ThemeManager: ObservableObject {
     private var pendingWriteCount = 0
     private let storeQueue = DispatchQueue(label: "network.ur.appearance")
 
-    private init() {}
+    private init() {
+        appearance = AppearanceMode(
+            sdkAppearance: UserDefaults.standard.string(forKey: Self.appearanceMirrorKey)
+        )
+    }
+
+    /// Mirrors a setting the sdk holds, or is about to, for the next start's
+    /// first frame.
+    private func mirror(_ appearance: AppearanceMode) {
+        UserDefaults.standard.set(appearance.sdkAppearance, forKey: Self.appearanceMirrorKey)
+    }
 
     /// The user's pick in Settings: applied to the app at once, and kept by
     /// the sdk.
@@ -58,6 +77,7 @@ final class ThemeManager: ObservableObject {
         appearanceRevision += 1
         self.appearance = appearance
         applyAppearance()
+        mirror(appearance)
         guard let localState else {
             return
         }
@@ -106,7 +126,8 @@ final class ThemeManager: ObservableObject {
 
     /// Shows a setting the local state holds: only the followed one's, not
     /// while a pick's write is on its way, and a read only when nothing
-    /// newer happened since it started.
+    /// newer happened since it started. The mirror takes it either way, so
+    /// a mirror that differs from the sdk is fixed.
     @MainActor
     private func showStored(_ appearance: AppearanceMode, from localState: SdkLocalState, revision: Int?) {
         guard localState === self.localState, pendingWriteCount == 0 else {
@@ -115,6 +136,7 @@ final class ThemeManager: ObservableObject {
         if let revision, revision != appearanceRevision {
             return
         }
+        mirror(appearance)
         guard self.appearance != appearance else {
             return
         }

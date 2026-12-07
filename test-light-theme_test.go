@@ -469,8 +469,8 @@ func TestLightThemeNothingForcesDark(t *testing.T) {
 func TestLightThemeAppearanceSettingLivesInTheSdk(t *testing.T) {
 	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
 
-	if !strings.Contains(manager, "@Published private(set) var appearance: AppearanceMode = .auto") {
-		t.Error("ThemeManager.appearance no longer starts on Auto")
+	if !strings.Contains(manager, "@Published private(set) var appearance: AppearanceMode ") || strings.Contains(manager, "var appearance: AppearanceMode = .dark") || strings.Contains(manager, "var appearance: AppearanceMode = .light") {
+		t.Error("ThemeManager.appearance no longer starts from the mirror, Auto without one")
 	}
 	lightThemeInOrder(t, "AppearanceMode", manager,
 		"enum AppearanceMode: String, CaseIterable, Identifiable {",
@@ -548,6 +548,66 @@ func TestLightThemeAppearanceSettingLivesInTheSdk(t *testing.T) {
 		"#endif",
 		".onAppear { themeManager.applyAppearance() }",
 		".onChange(of: themeManager.appearance) { _ in themeManager.applyAppearance() }")
+}
+
+// The local state is ready only once the network space is up, after the
+// first frame, so the setting the sdk last held is mirrored in the app's
+// defaults and read synchronously at start: the first frame draws with it
+// (iOS: the window's preferredColorScheme; macOS: the application's
+// appearance before the first window), with no flash of the system's
+// appearance. The sdk stays the source of truth: each pick writes the mirror
+// with the sdk, and each read of the sdk fixes a mirror that differs.
+func TestLightThemeAppearanceMirrorsTheSdkForTheFirstFrame(t *testing.T) {
+	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+
+	if !strings.Contains(manager, `static let appearanceMirrorKey = "appearanceMirror"`) {
+		t.Error("ThemeManager has no appearance mirror key")
+	}
+	// read at start, synchronously, in the sdk's form; none reads Auto
+	lightThemeInOrder(t, "ThemeManager.init", manager,
+		"private init() {",
+		"appearance = AppearanceMode( sdkAppearance: UserDefaults.standard.string(forKey: Self.appearanceMirrorKey) )",
+		"}")
+	lightThemeInOrder(t, "ThemeManager.mirror", manager,
+		"private func mirror(_ appearance: AppearanceMode) {",
+		"UserDefaults.standard.set(appearance.sdkAppearance, forKey: Self.appearanceMirrorKey)")
+	// a pick writes the mirror with the sdk
+	lightThemeInOrder(t, "ThemeManager.setAppearance", manager,
+		"func setAppearance(_ appearance: AppearanceMode) {",
+		"self.appearance = appearance",
+		"mirror(appearance)",
+		"try localState.setAppearance(value)")
+	// a read of the sdk reconciles: the mirror takes the sdk's value even
+	// when what shows already matches, and what shows follows it
+	lightThemeInOrder(t, "ThemeManager.showStored", manager,
+		"private func showStored(",
+		"guard localState === self.localState, pendingWriteCount == 0 else {",
+		"if let revision, revision != appearanceRevision {",
+		"mirror(appearance)",
+		"guard self.appearance != appearance else { return }",
+		"self.appearance = appearance",
+		"applyAppearance()")
+	// the mirror is read nowhere else, and nothing else writes it
+	for rel, code := range lightThemeAppSources(t) {
+		if rel == "app/network/Shared/Theme/ThemeManager.swift" {
+			continue
+		}
+		if strings.Contains(code, "appearanceMirrorKey") || strings.Contains(code, `"appearanceMirror"`) {
+			t.Errorf("%s touches the appearance mirror: ThemeManager owns it", rel)
+		}
+	}
+	if n := strings.Count(manager, "forKey: Self.appearanceMirrorKey"); n != 2 {
+		t.Errorf("ThemeManager uses the mirror key %d times, expected the start's read and mirror's write", n)
+	}
+
+	// the first frame: iOS's window from the setting the mirror gave, the
+	// Mac's application before its first window
+	lightThemeInOrder(t, "FollowsAppearance", manager,
+		".preferredColorScheme(themeManager.appearance.colorScheme)")
+	delegate := lightThemeCode(lightThemeRead(t, "app/network/AppDelegate.swift"))
+	lightThemeInOrder(t, "macOS AppDelegate", delegate,
+		"func applicationWillFinishLaunching(_ notification: Notification) {",
+		"ThemeManager.shared.applyAppearance()")
 }
 
 // The setting in Settings on iPhone, iPad and Mac: the app's segmented

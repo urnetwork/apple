@@ -208,7 +208,9 @@ extension CreateNetworkVerifyView {
                                 // wrong code
                                 continuation.resume(throwing: SessionLimitReachedError())
                             } else {
-                                continuation.resume(throwing: NSError(domain: "CreateNetworkVerifyViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: resultError.message]))
+                                // the server's words, shown when a person
+                                // can read them (signInFailureText)
+                                continuation.resume(throwing: SignInRefusedError(message: resultError.message))
                             }
 
                             return

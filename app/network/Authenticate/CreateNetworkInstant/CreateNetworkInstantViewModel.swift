@@ -82,9 +82,10 @@ extension CreateNetworkInstantView {
                 return result
             } catch {
                 guard request?.isCurrent != false else { return nil }
-                // the account's cap of active sessions says how to free one
-                errorMessage = SessionLimitReachedError.message(for: error)
-                    ?? "There was an error creating your account. Please try again."
+                // the account's cap of active sessions says how to free one,
+                // and a refusal says why in the server's words
+                // (signInFailureText, the sdk's SignInErrorText)
+                errorMessage = signInFailureText(error, generic: "There was an error creating your account. Please try again.")
                 return nil
             }
 

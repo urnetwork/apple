@@ -101,6 +101,11 @@ struct LoginAuthCodeView: View {
         if viewModel.sessionLimitReached {
             return "Too many active sessions. On a device that's signed in to this account, go to Account > Sessions and sign out sessions you no longer use, then try again."
         }
+        // a refused code says why in the server's words (the sdk's
+        // SignInErrorText), else this screen's line
+        if viewModel.loginFailed, let words = viewModel.refusalWords {
+            return LocalizedStringKey(words)
+        }
         return viewModel.loginFailed ? "There was an error validating your auth code. Please try again or generate a new one" : ""
     }
 

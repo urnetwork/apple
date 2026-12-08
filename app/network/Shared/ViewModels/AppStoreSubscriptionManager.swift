@@ -25,6 +25,41 @@ enum RestorePurchasesOutcome {
     case failed
 }
 
+/**
+ * How a tap on the welcome offer's yearly plan buys on the App Store.
+ *
+ * Apple's offer-code redeem sheet applies the code but takes no
+ * appAccountToken: no StoreKit redemption API carries one (iOS 27's
+ * `presentOfferCodeRedeemSheet(from:options:)` takes a `RedeemOption` set
+ * with no token option), and whatever the customer buys in the sheet names
+ * no network. When the code could not be used there, customers bought the
+ * plain yearly trial in the sheet, and the server could not tell whose it
+ * was. So the sheet is used only for a code it can redeem, where the in-app
+ * sheet can be shown; everything else buys the yearly plan through the app's
+ * own purchase call, which carries the network's token. A sheet that cannot
+ * be shown falls back to that purchase too, never to the App Store's own
+ * redemption page. A purchase made in the sheet anyway is still reported for
+ * the signed-in network by the transaction monitor, which the server binds it
+ * to (server apple_offer_code_binding_controller.go, owner 2026-12-08).
+ */
+enum WelcomeOfferStorePurchase: Equatable {
+    /// The redeem sheet, for this code.
+    case redeemSheet(code: String)
+    /// The yearly plan's purchase with the network's appAccountToken.
+    case tokenPurchase
+
+    /// A blank code redeems nothing, and without the in-app sheet (macOS
+    /// before 15, no window to show it in, or a sheet that failed to
+    /// present) the only redemption left is outside the app.
+    static func forOffer(code: String, redeemSheetAvailable: Bool) -> WelcomeOfferStorePurchase {
+        let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedCode.isEmpty, redeemSheetAvailable else {
+            return .tokenPurchase
+        }
+        return .redeemSheet(code: trimmedCode)
+    }
+}
+
 // The direct-download build bills through Stripe and does not link StoreKit:
 // it compiles the inert stand-in in Billing/DirectDownloadStoreKitStubs.swift
 // instead (same observable surface, nothing to sell).
@@ -307,17 +342,17 @@ class AppStoreSubscriptionManager: ObservableObject {
      * redeemed through the system sheet (the user pastes the code, which is on
      * the pasteboard), and the transaction it produces arrives on
      * `Transaction.updates` like any other, where the monitor reports it and
-     * the server stamps the offer. With no code (the store side still pending)
-     * this is a plain yearly purchase with the trial.
+     * the server stamps the offer. The sheet carries no appAccountToken, so it
+     * is used only where `WelcomeOfferStorePurchase` says it can redeem the
+     * code. With no code (the store side still pending), without the in-app
+     * sheet, or when the sheet fails to present, this is the plain yearly
+     * purchase with the trial, which carries the network's token.
      */
     func redeemOffer(code: String, yearly: Product?, onSuccess: @escaping (() -> Void)) async {
         guard !isPurchasing else { return }
-        guard !code.isEmpty else {
-            if let yearly {
-                try? await purchase(product: yearly, onSuccess: onSuccess)
-            } else {
-                reportProductsUnavailable()
-            }
+        let route = WelcomeOfferStorePurchase.forOffer(code: code, redeemSheetAvailable: Self.redeemSheetAvailable())
+        guard case .redeemSheet(let redeemCode) = route else {
+            await purchaseYearlyWithToken(yearly, onSuccess: onSuccess)
             return
         }
 
@@ -345,34 +380,84 @@ class AppStoreSubscriptionManager: ObservableObject {
         }
 
         #if os(iOS)
-        UIPasteboard.general.string = code
+        UIPasteboard.general.string = redeemCode
         #elseif os(macOS)
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(code, forType: .string)
+        NSPasteboard.general.setString(redeemCode, forType: .string)
         #endif
 
+        var redeemSheetPresented = false
         do {
-            #if os(iOS)
-            if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
-                ?? UIApplication.shared.connectedScenes.first as? UIWindowScene {
-                try await AppStore.presentOfferCodeRedeemSheet(in: scene)
-            } else {
-                SKPaymentQueue.default().presentCodeRedemptionSheet()
-            }
-            #elseif os(macOS)
-            if #available(macOS 15.0, *), let controller = NSApplication.shared.keyWindow?.contentViewController {
-                try await AppStore.presentOfferCodeRedeemSheet(from: controller)
-            } else if let url = URL(string: "https://apps.apple.com/redeem?ctx=offercodes&id=6741000606&code=\(code)") {
-                NSWorkspace.shared.open(url)
-            }
-            #endif
+            redeemSheetPresented = try await Self.presentRedeemSheet()
         } catch {
             print("offer code redeem sheet failed: \(error)")
-            ClientEvents.shared.endPurchase(attempt) { $0.fail("redeem_sheet", storeId: "") }
-            self.purchaseError = String(localized: "The purchase could not be completed. Please try again.")
         }
 
         await setIsPurchasing(false)
+
+        if !redeemSheetPresented {
+            /**
+             * The sheet could not be shown. The App Store's own redemption
+             * page (the redeem link) would leave the customer buying outside
+             * the app, with no token, so buy the yearly plan here instead:
+             * `WelcomeOfferStorePurchase.forOffer` without the sheet.
+             */
+            ClientEvents.shared.endPurchase(attempt) { $0.fail("redeem_sheet", storeId: "") }
+            await purchaseYearlyWithToken(yearly, onSuccess: onSuccess)
+        }
+    }
+
+    /// The yearly plan, with its trial, through `purchase(product:)`, which
+    /// carries the network's appAccountToken.
+    private func purchaseYearlyWithToken(_ yearly: Product?, onSuccess: @escaping (() -> Void)) async {
+        guard let yearly else {
+            reportProductsUnavailable()
+            return
+        }
+        try? await purchase(product: yearly, onSuccess: onSuccess)
+    }
+
+    /// Whether the in-app offer-code redeem sheet can be shown now: a window
+    /// scene on iOS, a key window on macOS 15 and later (offer codes for
+    /// subscriptions, and the in-app sheet, start at macOS 15).
+    private static func redeemSheetAvailable() -> Bool {
+        #if os(iOS)
+        return redeemSheetScene() != nil
+        #elseif os(macOS)
+        if #available(macOS 15.0, *) {
+            return NSApplication.shared.keyWindow?.contentViewController != nil
+        }
+        return false
+        #else
+        return false
+        #endif
+    }
+
+    #if os(iOS)
+    private static func redeemSheetScene() -> UIWindowScene? {
+        UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene
+            ?? UIApplication.shared.connectedScenes.first as? UIWindowScene
+    }
+    #endif
+
+    /// Shows the redeem sheet and returns when it closes; false when there is
+    /// nothing to show it in.
+    private static func presentRedeemSheet() async throws -> Bool {
+        #if os(iOS)
+        guard let scene = redeemSheetScene() else {
+            return false
+        }
+        try await AppStore.presentOfferCodeRedeemSheet(in: scene)
+        return true
+        #elseif os(macOS)
+        if #available(macOS 15.0, *), let controller = NSApplication.shared.keyWindow?.contentViewController {
+            try await AppStore.presentOfferCodeRedeemSheet(from: controller)
+            return true
+        }
+        return false
+        #else
+        return false
+        #endif
     }
 
     func purchase(product: Product, onSuccess: @escaping (() -> Void)) async throws {

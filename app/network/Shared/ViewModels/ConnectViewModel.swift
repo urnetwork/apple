@@ -2073,23 +2073,18 @@ extension ConnectViewModel {
     /// Reads the sdk's status (the listener's hop to the main actor). The
     /// view shows it unless a tap is still pending (publishConnectionStatus).
     func updateConnectionStatus() {
-        // the display state is read with the status: it changes with no status
-        // change, with the active providers and when the sdk's hold runs out
-        let displayStateChanged = readReportedDisplayState()
+        // the display state changes alone too (the end of the sdk's hold)
+        if readReportedDisplayState() {
+            publishConnectionStatus()
+        }
         guard let statusString = readConnectionStatus() else {
             print("no status present")
-            if displayStateChanged {
-                publishConnectionStatus()
-            }
             return
         }
         // the controller's report replaces one from the location alone, even
         // when it is the same status
         guard let status = ConnectionStatus(rawValue: statusString),
               status != reportedConnectionStatus || reportedConnectionStatusFromLocation else {
-            if displayStateChanged {
-                publishConnectionStatus()
-            }
             return
         }
         reportedConnectionStatus = status

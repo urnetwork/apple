@@ -843,8 +843,11 @@ func TestLightThemeConnectShapeAsApproved(t *testing.T) {
 		"case .evaluationFailed: return ThemePalette.connectFailedColor",
 		"case .notAdded: return ThemePalette.connectNotAddedColor",
 		"case .added: return ThemePalette.connectAddedColor")
+	// (the sdk's connected tone, owner 2026-12-08; a lost tunnel keeps the
+	// failure colour over it)
 	status := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift"))
-	if !strings.Contains(status, "case .connected: return displayReconnectTunnel ? ThemePalette.connectFailedColor : ThemePalette.connectAddedColor") {
+	if !strings.Contains(status, "case SdkConnectDotToneConnected: return ThemePalette.connectAddedColor") ||
+		!strings.Contains(status, "} else if displayState == .connected && displayReconnectTunnel { return ThemePalette.connectFailedColor") {
 		t.Error(`the status icon beside "Connected to N providers" is not the added dots' green`)
 	}
 	connected := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasConnectedState/ConnectCanvasConnectedStateView.swift"))

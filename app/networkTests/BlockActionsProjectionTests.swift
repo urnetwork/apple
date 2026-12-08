@@ -102,7 +102,7 @@ struct BlockActionsProjectionTests {
     private func safetyRow(
         reason: String = "security-encrypted",
         safetyRule: Bool = true,
-        routeLocalOverridable: Bool = true,
+        offersRouteLocal: Bool = true,
         block: Bool = true,
         local: Bool = false,
         overrideId: String? = nil,
@@ -115,7 +115,7 @@ struct BlockActionsProjectionTests {
             hostBaseNames: [], block: block, local: local,
             overrideId: overrideId, hasBlockOverride: false, hasRouteOverride: overrideId != nil,
             packetCount: 1, byteCount: 10, exitShortIds: [],
-            reason: reason, safetyRule: safetyRule, routeLocalOverridable: routeLocalOverridable
+            reason: reason, safetyRule: safetyRule, offersRouteLocal: offersRouteLocal
         )
     }
 
@@ -125,23 +125,18 @@ struct BlockActionsProjectionTests {
         let next = projection.refreshRows([safetyRow()], exitsByIp: [:]) { $0 }[0]
         #expect(next.reason == "security-encrypted")
         #expect(next.safetyRule)
-        #expect(next.routeLocalOverridable)
-        #expect(projection.refreshExits(["198.51.100.7": ["exit"]])[0].safetyRule)
+        #expect(next.offersRouteLocal)
+        #expect(projection.refreshExits(["198.51.100.7": ["exit"]])[0].offersRouteLocal)
     }
 
-    @Test func routeLocalIsOfferedOnlyForAnOverridableSafetyDropWithNoOverride() {
+    // The offer is the sdk row's (BlockActionViewController's offersRouteLocal,
+    // sdk block_action_row_test.go): the row shows what it was handed and
+    // decides nothing from its own fields.
+    @Test func routeLocalIsTheSdkRowsOffer() {
         #expect(safetyRow().offersRouteLocal)
-        #expect(safetyRow(reason: "security-port").offersRouteLocal)
-        // bittorrent and non-public destinations are never overridable
-        #expect(!safetyRow(reason: "security-bittorrent", routeLocalOverridable: false).offersRouteLocal)
-        #expect(!safetyRow(reason: "security-ip", routeLocalOverridable: false).offersRouteLocal)
-        // the blocker is not a safety rule
-        #expect(!safetyRow(reason: "blocker", safetyRule: false, routeLocalOverridable: false).offersRouteLocal)
-        // kill switch off: already routed locally
-        #expect(!safetyRow(block: false, local: true).offersRouteLocal)
-        // an override already applies
-        #expect(!safetyRow(overrideId: "rule").offersRouteLocal)
-        #expect(!safetyRow(matchedHosts: ["exact.test"]).offersRouteLocal)
+        #expect(!safetyRow(offersRouteLocal: false).offersRouteLocal)
+        // an offer the app would once have withheld is still the sdk's to make
+        #expect(safetyRow(block: false, local: true).offersRouteLocal)
         // ordinary traffic carries no reason
         #expect(row().reason.isEmpty)
         #expect(!row().safetyRule)

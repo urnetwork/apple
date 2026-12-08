@@ -108,9 +108,9 @@ func TestSignInErrorWordsAreTheSdks(t *testing.T) {
 // A refusal reaches the screens as SignInRefusedError, carrying the server's
 // message, on the password, verify and auth code paths.
 func TestSignInRefusalsCarryTheServersMessage(t *testing.T) {
+	// the verify step words the sdk's kind instead (test-verify-refusal-kind_test.go)
 	for _, rel := range []string{
 		"app/network/Authenticate/LoginPassword/LoginPasswordViewModel.swift",
-		"app/network/Authenticate/CreateNetworkVerify/CreateNetworkVerifyViewModel.swift",
 	} {
 		code := signInWordsRead(t, rel)
 		if !strings.Contains(code, "continuation.resume(throwing: SignInRefusedError(message: resultError.message))") {
@@ -144,10 +144,6 @@ func TestSignInScreensShowTheSdksWords(t *testing.T) {
 		{
 			rel:  "app/network/Authenticate/LoginPassword/LoginPasswordView.swift",
 			want: "viewModel.setErrorMessage(signInFailureText(error, generic: snackbarErrorMessage))",
-		},
-		{
-			rel:  "app/network/Authenticate/CreateNetworkVerify/CreateNetworkVerifyView.swift",
-			want: `viewModel.setOtpErrorMessage(signInFailureText(error, generic: ""))`,
 		},
 		{
 			rel:  "app/network/Authenticate/LoginSeedphrase/LoginSeedphraseView.swift",

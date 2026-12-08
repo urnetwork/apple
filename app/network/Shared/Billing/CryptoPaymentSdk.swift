@@ -6,7 +6,7 @@
 //  the gomobile CryptoInvoiceViewController behind CryptoInvoiceControlling,
 //  and the SDK's pure helpers behind CryptoPaymentCatalog. Its listener fires
 //  on a Go thread; changes are hopped to the main actor in order, like
-//  SdkPurchaseConfirmation's.
+//  SdkSubscriptionBalance's.
 //
 //  No strings and no views. Only the direct-download build creates a
 //  controller (MainView); the helpers are pure and tested in both builds.

@@ -189,10 +189,10 @@ struct PointsLeaderboardTab: View {
         }
         #endif
         .onAppear {
-            store.open(.pointsTab, device: deviceManager.device, api: deviceManager.api)
+            store.open(.pointsTab, device: deviceManager.device)
         }
         .onReceive(deviceManager.$device) { device in
-            store.deviceChanged(device: device, api: deviceManager.api)
+            store.deviceChanged(device: device)
         }
         .onDisappear {
             store.close(.pointsTab)

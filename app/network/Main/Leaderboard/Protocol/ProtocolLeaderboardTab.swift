@@ -169,13 +169,13 @@ struct ProtocolLeaderboardTab: View {
         #endif
         .onReceive(deviceManager.$device) { device in
             store.setClient(SnTopSdk.client(deviceManager.api), session: device)
-            pointsStore.deviceChanged(device: device, api: deviceManager.api)
+            pointsStore.deviceChanged(device: device)
         }
         .onReceive(deviceManager.$parsedJwt) { jwt in
             store.setSignedIn(jwt != nil)
         }
         .onAppear {
-            pointsStore.open(.protocolCard, device: deviceManager.device, api: deviceManager.api)
+            pointsStore.open(.protocolCard, device: deviceManager.device)
             store.setPresentationActive(presentationActive)
             store.setOnScreen(true)
         }

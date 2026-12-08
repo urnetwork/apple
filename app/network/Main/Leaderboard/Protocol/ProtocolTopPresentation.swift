@@ -321,33 +321,20 @@ enum ProtocolClaimPrompt: Equatable {
     /// binding is closed: the note that claiming opens soon, no button
     case soon(close: Bool)
 
-    /// within this fraction of the line a network is close to it (M, Q13)
-    static let closeMargin = 0.20
-
     /**
      * The server decides who is prompted (the contract's claim_prompt: a
      * measurable network projected inside the top 200 with no active
      * claimed fleet); the app never works it out itself. `close` adds the
-     * "close to the line" warning: the label says borderline, or, while
-     * every row reads "estimate" (Q17), the margin is within 20% of the line.
+     * "close to the line" warning, and the sdk's one rule decides it too
+     * (SnTopRowInfo.closeToLine, SnTopCloseToLine; owner, 2026-12-08: "Fix
+     * now, through the SDK").
      */
     static func of(row: SnTopRowInfo?, bindingOpen: Bool) -> ProtocolClaimPrompt {
         guard let row, row.claimPrompt else {
             return .hidden
         }
-        let close = isClose(row)
+        let close = row.closeToLine
         return bindingOpen ? .claim(close: close) : .soon(close: close)
-    }
-
-    static func isClose(_ row: SnTopRowInfo) -> Bool {
-        switch row.label {
-        case .borderline:
-            return true
-        case .estimate, nil:
-            return abs(row.margin) < closeMargin
-        case .likely, .unlikely, .notMeasurable:
-            return false
-        }
     }
 }
 

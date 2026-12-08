@@ -9,16 +9,18 @@ import Testing
 
 /**
  * The Earnings Top 200 tile reads GET /sn/top/me (apple/LEADERTOP.md §8):
- * which networks get it, what it offers while binding is closed and once it
- * opens, and a claimed network's fleet. The claimed detail sheet's facts are
- * here too, since the tile shows them as the sheet does.
+ * which tile, what it offers and whether the network is close to the line
+ * are the sdk's (SnTopTile, with its rules tested in the sdk; owner,
+ * 2026-12-08: "Fix now, through the SDK"), and the tile draws them with the
+ * row's position, margin, label and fleet. The claimed detail sheet's facts
+ * are here too, since the tile shows them as the sheet does.
  */
 struct Top200TilePresentationTests {
 
     private static let enUS = Locale(identifier: "en_US")
 
     /// `claimPrompt` defaults to the server's rule: measurable, inside the
-    /// top 200 and no active claimed fleet.
+    /// top 200 and no active claimed fleet. `tile` is the sdk's answer.
     private static func top(
         position: Int,
         margin: Double = 0.12,
@@ -26,7 +28,8 @@ struct Top200TilePresentationTests {
         measurable: Bool = true,
         claimPrompt: Bool? = nil,
         bindingOpen: Bool = false,
-        fleets: [SnTopFleetInfo] = []
+        fleets: [SnTopFleetInfo] = [],
+        tile: SnTopTileInfo = SnTopTileInfo()
     ) -> SnTopMeResultInfo {
         SnTopMeResultInfo(
             snapshot: SnTopSnapshotInfo(id: "s", bindingOpen: bindingOpen),
@@ -38,7 +41,8 @@ struct Top200TilePresentationTests {
                 claimPrompt: claimPrompt ?? (measurable && 1 <= position && position <= 200 && fleets.isEmpty),
                 isMe: true,
                 fleets: fleets
-            ))
+            )),
+            tile: tile
         )
     }
 
@@ -56,48 +60,56 @@ struct Top200TilePresentationTests {
     )
 
     @Test func whileBindingIsClosedTheTileSaysClaimingOpensSoon() {
-        let tile = Top200TilePresentation.of(Self.top(position: 173, bindingOpen: false))
+        let tile = Top200TilePresentation.of(Self.top(position: 173, bindingOpen: false, tile: SnTopTileInfo(kind: .claim, action: .claimingSoon)))
         #expect(tile?.action == .claimingSoon)
         #expect(tile?.position == 173)
         #expect(tile?.label == .estimate)
         #expect(tile?.margin == 0.12)
         #expect(tile?.fleet == nil)
+        #expect(tile?.closeToLine == false)
     }
 
     @Test func whenBindingOpensTheExistingClaimFlowShows() {
-        let tile = Top200TilePresentation.of(Self.top(position: 173, bindingOpen: true))
+        let tile = Top200TilePresentation.of(Self.top(position: 173, bindingOpen: true, tile: SnTopTileInfo(kind: .claim, action: .claim)))
         #expect(tile?.action == .claim)
     }
 
     @Test func aNetworkWhoseFleetsLapsedIsPromptedAgain() {
-        // the server prompts it: the claim flow, not the claimed fleet
-        let tile = Top200TilePresentation.of(Self.top(position: 40, claimPrompt: true, bindingOpen: true, fleets: [Self.fleet]))
+        // the sdk puts a row the server prompts on the claim flow, not its fleet
+        let tile = Top200TilePresentation.of(Self.top(position: 40, claimPrompt: true, bindingOpen: true, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claim, action: .claim)))
         #expect(tile?.action == .claim)
         #expect(tile?.fleet == nil)
     }
 
-    @Test func onlyAProjectedTop200NetworkGetsTheTile() {
+    @Test func onlyATileTheSdkGivesShows() {
         #expect(Top200TilePresentation.of(nil) == nil)
-        // just outside the line
+        // the sdk gives none: just outside the line, or not measurable
         #expect(Top200TilePresentation.of(Self.top(position: 201, margin: -0.01)) == nil)
-        // inside but the validator cannot measure it
         #expect(Top200TilePresentation.of(Self.top(position: 150, label: .notMeasurable, measurable: false)) == nil)
-        // not ranked
-        #expect(Top200TilePresentation.of(Self.top(position: 0)) == nil)
+        // not ranked, whatever the tile says
+        #expect(Top200TilePresentation.of(Self.top(position: 0, tile: SnTopTileInfo(kind: .claim, action: .claim))) == nil)
         let unranked = SnTopMeResultInfo(snapshot: SnTopSnapshotInfo(id: "s"), me: SnTopMeInfo(row: nil))
         #expect(Top200TilePresentation.of(unranked) == nil)
     }
 
     @Test func aClaimedNetworkSeesItsFleetAndSignsOnlyWhileBindingIsOpen() {
-        let open = Top200TilePresentation.of(Self.top(position: 1, bindingOpen: true, fleets: [Self.fleet]))
+        let open = Top200TilePresentation.of(Self.top(position: 1, bindingOpen: true, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .sign)))
         #expect(open?.action == .claimed(signs: true))
         #expect(open?.fleet == Self.fleet)
         #expect(open?.validatorRank == "#1 of 142 claimed")
-        let closed = Top200TilePresentation.of(Self.top(position: 1, bindingOpen: false, fleets: [Self.fleet]))
+        let closed = Top200TilePresentation.of(Self.top(position: 1, bindingOpen: false, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .none)))
         #expect(closed?.action == .claimed(signs: false))
         // a claimed network keeps its tile outside the line, where it earns nothing
-        let below = Top200TilePresentation.of(Self.top(position: 260, margin: -0.3, label: .unlikely, bindingOpen: true, fleets: [Self.fleet]))
+        let below = Top200TilePresentation.of(Self.top(position: 260, margin: -0.3, label: .unlikely, bindingOpen: true, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .sign)))
         #expect(below?.action == .claimed(signs: true))
+    }
+
+    @Test func closeToTheLineIsTheSdks() {
+        // the claim flow's "close to the line" line, and the claimed tile's warning
+        let claim = Top200TilePresentation.of(Self.top(position: 196, bindingOpen: true, tile: SnTopTileInfo(kind: .claim, action: .claim, closeToLine: true)))
+        #expect(claim?.closeToLine == true)
+        let claimed = Top200TilePresentation.of(Self.top(position: 205, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .none, closeToLine: true)))
+        #expect(claimed?.closeToLine == true)
     }
 
     /// GET /sn/top/me answers 404 until the server's routes deploy: the
@@ -114,7 +126,7 @@ struct Top200TilePresentationTests {
         #expect(viewModel.epochs.count == 1)
 
         // once it reads, the tile shows; a later failed read keeps it
-        client.topInfo = Self.top(position: 173, bindingOpen: false)
+        client.topInfo = Self.top(position: 173, bindingOpen: false, tile: SnTopTileInfo(kind: .claim, action: .claimingSoon))
         await viewModel.refresh()
         #expect(viewModel.top200Tile?.action == .claimingSoon)
         client.topInfo = nil
@@ -124,7 +136,7 @@ struct Top200TilePresentationTests {
 
     @Test func aFleetTheValidatorHasNotRankedHasNoRankLine() {
         let unranked = SnTopFleetInfo(uid: 77)
-        let tile = Top200TilePresentation.of(Self.top(position: 202, bindingOpen: true, fleets: [unranked]))
+        let tile = Top200TilePresentation.of(Self.top(position: 202, bindingOpen: true, fleets: [unranked], tile: SnTopTileInfo(kind: .claimed, action: .sign)))
         #expect(tile?.validatorRank == nil)
     }
 

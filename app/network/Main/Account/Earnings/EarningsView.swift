@@ -698,7 +698,7 @@ enum EarningsWalletLink: Equatable {
     let board = SnTopPreviewClient()
     let client = EarningsPreviewClient(
         wallet: nil,
-        top: SnTopMeResultInfo(snapshot: board.snapshot, me: board.me),
+        top: SnTopMeResultInfo(snapshot: board.snapshot, me: board.me, tile: board.tile),
         epochs: [
             AccountEpochInfo(epoch: 42, startMillis: 1_756_000_000_000, endMillis: 1_756_600_000_000, points: 1234.5, shareBps: 71),
             AccountEpochInfo(epoch: 41, startMillis: 1_755_400_000_000, endMillis: 1_756_000_000_000, points: 980, shareBps: 65),

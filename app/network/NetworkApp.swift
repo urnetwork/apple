@@ -690,8 +690,6 @@ struct NetworkApp: App {
                 .onReceive(deviceManager.$networkSpace) { networkSpace in
                     let localState = networkSpace?.getAsyncLocalState()?.getLocalState()
                     themeManager.follow(localState: localState)
-                    // and the connect drawer's advanced provider settings
-                    advancedSettingsStore.follow(localState: localState)
                 }
                 .background(themeManager.currentTheme.backgroundColor)
                 .onReceive(deviceManager.$device) { device in
@@ -699,8 +697,8 @@ struct NetworkApp: App {
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
-                    // and the device's exit filter status and speed check for
-                    // the Advanced editor
+                    // and the device's Advanced panel, for the drawer's
+                    // Advanced row and its editor
                     advancedSettingsStore.follow(device: device)
                     #if DEBUG
                     PhysicalPeerTestDriver.runIfRequested(
@@ -838,8 +836,6 @@ struct NetworkApp: App {
                 .onReceive(deviceManager.$networkSpace) { networkSpace in
                     let localState = networkSpace?.getAsyncLocalState()?.getLocalState()
                     themeManager.follow(localState: localState)
-                    // and the connect drawer's advanced provider settings
-                    advancedSettingsStore.follow(localState: localState)
                 }
                 .background(themeManager.currentTheme.backgroundColor)
                 .onAppear {
@@ -865,8 +861,8 @@ struct NetworkApp: App {
                     // each join of a hotspot proxy device is posted from the
                     // signed-in device's events, none after a sign out
                     hotspotProxyJoinNotifier.follow(device)
-                    // and the device's exit filter status and speed check for
-                    // the Advanced editor
+                    // and the device's Advanced panel, for the drawer's
+                    // Advanced row and its editor
                     advancedSettingsStore.follow(device: device)
                 }
                 .onChange(of: deviceManager.isPro) { _ in

@@ -77,6 +77,13 @@ struct Top200Tile: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
+                // close to the line, the sdk's rule: the spot is at risk
+                if tile.closeToLine {
+                    Text("Your score is close to the eviction floor. Add routable IPs to keep the spot.")
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(.urAmber)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if signs {
                     UrButton(
                         text: "Sign fleet binding",
@@ -197,6 +204,13 @@ struct Top200Tile: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("earnings.top200.sign")
+            // close to the line, the sdk's rule, as the Protocol card's prompt says
+            if tile.closeToLine {
+                Text(verbatim: ProtocolText.claimBorderline)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(.urAmber)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(verbatim: ProtocolText.claimWarning)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -344,6 +358,9 @@ struct UnclaimedAlphaTile: View {
     /// the claim card's disclaimer (sdk BittensorFundsDisclaimer*): Earnings
     /// shows it once, here only while the payout card has none
     var fundsDisclaimer: String = SdkBittensorFundsDisclaimerNone
+    /// the newest claims read failed: the figure is the last read's, and
+    /// this says why
+    var readFailure: SnClaimsReadFailure? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -360,6 +377,12 @@ struct UnclaimedAlphaTile: View {
             Text(SnClaimText.claimableEpochs(claimableEpochs))
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
+            if let readFailure {
+                readFailure.text
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.dangerColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer().frame(height: 8)
             UrButton(text: "Claim", action: claim, enabled: claimEnabled)
             BittensorFundsDisclaimerText(disclaimer: fundsDisclaimer)
@@ -369,6 +392,21 @@ struct UnclaimedAlphaTile: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
         .cornerRadius(12)
+    }
+}
+
+extension SnClaimsReadFailure {
+    /// The line for its kind, in the store's words, or the error's own words
+    /// for the other kind.
+    var text: Text {
+        switch kind {
+        case SdkSnClaimsReadErrorKindUnreachable:
+            return Text("The chain RPC is unreachable. Try again.")
+        case SdkSnClaimsReadErrorKindConnectWallet:
+            return Text("Connect a Bittensor wallet first.")
+        default:
+            return Text(verbatim: detail)
+        }
     }
 }
 

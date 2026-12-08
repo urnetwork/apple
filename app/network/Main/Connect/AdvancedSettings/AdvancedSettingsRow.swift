@@ -26,7 +26,7 @@ struct AdvancedSettingsRow: View {
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
 
-                    let chips = advancedSettingsStore.rowChips
+                    let chips = advancedSettingsStore.panel?.chips ?? []
                     if !chips.isEmpty {
                         AdvancedChipFlow(spacing: 6) {
                             ForEach(chips, id: \.self) { chip in

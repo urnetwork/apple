@@ -13,7 +13,6 @@ protocol UrApiServiceProtocol {
     /**
      * Leaderboard
      */
-    func getLeaderboard() async throws -> [LeaderboardEntry]
     func setNetworkRankingPublic(_ isPublic: Bool) async throws -> Void
     func getLeaderboardRanking() async throws -> SdkGetNetworkRankingResult
     
@@ -29,13 +28,18 @@ protocol UrApiServiceProtocol {
     func openLocationsViewController() -> SdkLocationsViewController?
     
     /**
+     * The sign-up form's referral code field: the sdk's ReferralCodeEntry on
+     * the api, which checks codes through it. The caller owns it and closes it.
+     */
+    func newReferralCodeEntry() -> SdkReferralCodeEntry?
+    
+    /**
      * Authentication. A sign-in, code sign-in or verification the account's
      * cap of active sessions refuses throws SessionLimitReachedError, a
      * network create NetworkCreateError.sessionLimitReached.
      */
     func authLogin(_ args: SdkAuthLoginArgs) async throws -> AuthLoginResult
     func createNetwork(_ args: SdkNetworkCreateArgs) async throws -> LoginNetworkResult
-    func validateReferralCode(_ code: String) async throws -> SdkValidateReferralCodeResult
     func createAuthCode() async throws -> SdkAuthCodeCreateResult
     func authCodeLogin(_ args: SdkAuthCodeLoginArgs) async throws -> SdkAuthCodeLoginResult
     func authWalletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult
@@ -50,15 +54,18 @@ protocol UrApiServiceProtocol {
     func issueOnboardingOffer(surface: String, storefrontCountry: String?) async throws -> SdkOnboardingOffer
     /// The rating and reason an email feedback link carries.
     func onboardingFeedbackToken(_ token: String, rating: Int, reason: String) async throws -> SdkOnboardingFeedbackTokenResult
-    func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult
+    /// Redeems a balance code, sent as typed, and answers what the redeem did
+    /// (the sdk's RedeemBalanceCodeAndClassify: it reads the network's
+    /// redeemed-code list itself when the redeem did not credit). A lost
+    /// answer is its `unknown` outcome; this throws only without an api.
+    func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification
     func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult
     
     /**
-     * Network Block locations
+     * Network block locations: the sdk's blocked locations screen, opened on
+     * the api. The caller owns it and closes it.
      */
-    func blockLocation(_ locationId: SdkId) async throws -> SdkNetworkBlockLocationResult
-    func unblockLocation(_ locationId: SdkId) async throws -> SdkNetworkUnblockLocationResult
-    func getBlockedLocations() async throws -> SdkGetNetworkBlockedLocationsResult
+    func openBlockedLocationsViewController() -> SdkBlockedLocationsViewController?
     
     /**
      * Network reliability
@@ -71,9 +78,6 @@ protocol UrApiServiceProtocol {
     func loginWithSeedphrase(seedphrase: String) async throws -> AuthLoginResult
     func createInstantAccount(referralCode: String?, productUpdatesOptOut: Bool) async throws -> (jwt: String, seedphrase: String)
     func deleteAccount() async throws -> SdkNetworkDeleteResult
-    func getReferralNetwork() async throws -> SdkGetReferralNetworkResult
-    func setNetworkReferral(_ referralCode: String) async throws -> SdkSetNetworkReferralResult
-    func unlinkReferralNetwork() async throws -> SdkUnlinkReferralNetworkResult
 
     /**
      * Account Management — Seedphrase

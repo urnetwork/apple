@@ -61,66 +61,6 @@ class UrApiService: UrApiServiceProtocol {
 extension UrApiService {
     
     /**
-     * Fetches leaderboard
-     */
-    func getLeaderboard() async throws -> [LeaderboardEntry] {
-        let args = SdkGetLeaderboardArgs()
-        
-        let api = try requireApi()
-        
-        let result: SdkLeaderboardResult = try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = GetLeaderboardCallback { result, err in
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-                
-                if let err = result?.error {
-                    continuation.resume(
-                        throwing: LeaderboardError.resultError(message: err.message))
-                    return
-                }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: LeaderboardError.resultEmpty)
-                    return
-                }
-                
-                continuation.resume(returning: result)
-            }
-            
-            api.getLeaderboard(args, callback: callback)
-        }
-        
-        var earners: [LeaderboardEntry] = []
-        
-        let n = result.earners?.len()
-        
-        guard let n = n else {
-            throw LeaderboardError.earnersEmpty
-        }
-        
-        for i in 0..<n {
-            let earner = result.earners?.get(i)
-            
-            if let earner = earner {
-                earners.append(
-                    LeaderboardEntry(
-                        networkId: earner.networkId,
-                        networkName: earner.networkName,
-                        netProvided: formatMiB(mib: earner.netMiBCount),
-                        rank: i,
-                        isPublic: earner.isPublic,
-                        containsProfanity: earner.containsProfanity
-                    ))
-            }
-        }
-        
-        return earners
-    }
-    
-    /**
      * Set network ranking public
      * Networks are by default private in the leaderboard
      */
@@ -985,33 +925,13 @@ extension UrApiService {
 // MARK - referral code
 extension UrApiService {
     
-    func validateReferralCode(_ code: String) async throws -> SdkValidateReferralCodeResult {
-        let api = try requireApi()
-        return try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = ValidateReferralCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: UrApiError.resultEmpty)
-                    return
-                }
-                
-                continuation.resume(returning: result)
-                
-            }
-            
-            let args = SdkValidateReferralCodeArgs()
-            
-            args.referralCode = code
-            
-            api.validateReferralCode(args, callback: callback)
-            
-        }
+    /**
+     * The sdk's referral code field on the current api: it normalizes, checks
+     * and judges the sign-up form's code, and decides the code network create
+     * carries. Without an api its checks fail and the code still goes along.
+     */
+    func newReferralCodeEntry() -> SdkReferralCodeEntry? {
+        SdkNewReferralCodeEntry(api)
     }
     
 }
@@ -1099,34 +1019,27 @@ extension UrApiService {
         }
     }
     
-    func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult {
-        
+    func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification {
+
         let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = RedeemBalanceCodeCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
+
+        return await withCheckedContinuation { continuation in
+
+            // the sdk answers once, always with a classification: a lost
+            // answer is its unknown outcome, never an error
+            let callback = RedeemBalanceCodeAndClassifyCallback { result, _ in
+                guard let result else {
+                    let unknown = SdkBalanceCodeRedeemClassification()
+                    unknown.outcome = SdkBalanceCodeRedeemOutcomeUnknown
+                    continuation.resume(returning: unknown)
                     return
                 }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "RedeemBalanceCodeCallback result is nil"]))
-                    return
-                }
-                
                 continuation.resume(returning: result)
-                
             }
-            
-            let args = SdkRedeemBalanceCodeArgs()
-            args.secret = code
-            
-            api.redeemBalanceCode(args, callback: callback)
+
+            api.redeemBalanceCodeAndClassify(code, callback: callback)
         }
-        
+
     }
     
     func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult {
@@ -1163,91 +1076,12 @@ extension UrApiService {
 // MARK - blocking locations
 extension UrApiService {
     
-    func blockLocation(_ locationId: SdkId) async throws -> SdkNetworkBlockLocationResult {
-        
-        let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = BlockLocationCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "BlockLocationCallback result is nil"]))
-                    return
-                }
-                
-                continuation.resume(returning: result)
-                
-            }
-            
-            let args = SdkNetworkBlockLocationArgs()
-            args.locationId = locationId
-            
-            api.networkBlockLocation(args, callback: callback)
-        }
-        
-    }
-    
-    func unblockLocation(_ locationId: SdkId) async throws -> SdkNetworkUnblockLocationResult {
-        
-        let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = UnblockLocationCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "UnblockLocationCallback result is nil"]))
-                    return
-                }
-                
-                continuation.resume(returning: result)
-                
-            }
-            
-            let args = SdkNetworkUnblockLocationArgs()
-            args.locationId = locationId
-            
-            api.networkUnblockLocation(args, callback: callback)
-        }
-        
-    }
-    
-    func getBlockedLocations() async throws -> SdkGetNetworkBlockedLocationsResult {
-        
-        let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = GetNetworkBlockedLocationsCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "UnblockLocationCallback result is nil"]))
-                    return
-                }
-                
-                continuation.resume(returning: result)
-                
-            }
-            
-            api.getNetworkBlockedLocations(callback)
-        }
-        
+    /**
+     * The sdk's blocked locations screen on the current api: its lists, its
+     * candidates and its blocks and unblocks. Nil without an api.
+     */
+    func openBlockedLocationsViewController() -> SdkBlockedLocationsViewController? {
+        api?.openBlockedLocationsViewController()
     }
     
 }
@@ -1281,86 +1115,6 @@ extension UrApiService {
             
         }
         
-    }
-    
-    func getReferralNetwork() async throws -> SdkGetReferralNetworkResult {
-        
-        let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-
-            let callback = GetNetworkReferralCallback { result, err in
-
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: 0, userInfo: [NSLocalizedDescriptionKey: "getReferralNetwork result is nil"]))
-                    return
-                }
-
-                continuation.resume(returning: result)
-            }
-
-            api.getReferralNetwork(callback)
-
-        }
-    }
-    
-    func setNetworkReferral(_ referralCode: String) async throws -> SdkSetNetworkReferralResult {
-        
-        let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-
-            let callback = UpdateReferralNetworkCallback { result, err in
-
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: 0, userInfo: [NSLocalizedDescriptionKey: "SdkSetNetworkReferralResult result is nil"]))
-                    return
-                }
-
-                continuation.resume(returning: result)
-            }
-            
-            let args = SdkSetNetworkReferralArgs()
-            args.referralCode = referralCode
-
-            api.setNetworkReferral(args, callback: callback)
-
-        }
-        
-    }
-    
-    func unlinkReferralNetwork() async throws -> SdkUnlinkReferralNetworkResult {
-        let api = try requireApi()
-        return try await withCheckedThrowingContinuation { continuation in
-
-            let callback = UnlinkReferralNetworkCallback { result, err in
-
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UpdateReferralNetworkViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "SdkUnlinkReferralNetworkResult result is nil"]))
-                    return
-                }
-
-                continuation.resume(returning: result)
-            }
-            
-            api.unlinkReferralNetwork(callback)
-
-        }
     }
     
 }
@@ -1401,15 +1155,6 @@ extension UrApiService {
 /**
  * Callback classes
  */
-private class GetLeaderboardCallback: SdkCallback<
-    SdkLeaderboardResult, SdkGetLeaderboardCallbackProtocol
->, SdkGetLeaderboardCallbackProtocol
-{
-    func result(_ result: SdkLeaderboardResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
 private class SetLeaderboardVisibilityCallback: SdkCallback<
     SdkSetNetworkRankingPublicResult, SdkSetNetworkLeaderboardPublicCallbackProtocol
 >, SdkSetNetworkLeaderboardPublicCallbackProtocol
@@ -1452,12 +1197,6 @@ private class AuthWalletChallengeCallback: OneShotSdkCallback<SdkAuthWalletChall
     }
 }
 
-private class ValidateReferralCallback: SdkCallback<SdkValidateReferralCodeResult, SdkValidateReferralCodeCallbackProtocol>, SdkValidateReferralCodeCallbackProtocol {
-    func result(_ result: SdkValidateReferralCodeResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
 private class OnboardingOfferIssueCallback: SdkCallback<SdkOnboardingOfferIssueResult, SdkOnboardingOfferIssueCallbackProtocol>, SdkOnboardingOfferIssueCallbackProtocol {
     func result(_ result: SdkOnboardingOfferIssueResult?, err: Error?) {
         handleResult(result, err: err)
@@ -1473,27 +1212,6 @@ private class OnboardingFeedbackTokenCallback: SdkCallback<SdkOnboardingFeedback
 private class GetSubscriptionBalanceCallback: SdkCallback<SdkSubscriptionBalanceResult, SdkSubscriptionBalanceCallbackProtocol>, SdkSubscriptionBalanceCallbackProtocol {
     
     func result(_ result: SdkSubscriptionBalanceResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class BlockLocationCallback: SdkCallback<SdkNetworkBlockLocationResult, SdkNetworkBlockLocationCallbackProtocol>, SdkNetworkBlockLocationCallbackProtocol {
-    
-    func result(_ result: SdkNetworkBlockLocationResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class UnblockLocationCallback: SdkCallback<SdkNetworkUnblockLocationResult, SdkNetworkUnblockLocationCallbackProtocol>, SdkNetworkUnblockLocationCallbackProtocol {
-    
-    func result(_ result: SdkNetworkUnblockLocationResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class GetNetworkBlockedLocationsCallback: SdkCallback<SdkGetNetworkBlockedLocationsResult, SdkGetNetworkBlockedLocationsCallbackProtocol>, SdkGetNetworkBlockedLocationsCallbackProtocol {
-    
-    func result(_ result: SdkGetNetworkBlockedLocationsResult?, err: Error?) {
         handleResult(result, err: err)
     }
 }
@@ -1518,26 +1236,8 @@ private class NetworkDeleteCallback: SdkCallback<SdkNetworkDeleteResult, SdkNetw
     }
 }
 
-private class GetNetworkReferralCallback: SdkCallback<SdkGetReferralNetworkResult, SdkGetReferralNetworkCallbackProtocol>, SdkGetReferralNetworkCallbackProtocol {
-    func result(_ result: SdkGetReferralNetworkResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class UpdateReferralNetworkCallback: SdkCallback<SdkSetNetworkReferralResult, SdkSetNetworkReferralCallbackProtocol>, SdkSetNetworkReferralCallbackProtocol {
-    func result(_ result: SdkSetNetworkReferralResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class UnlinkReferralNetworkCallback: SdkCallback<SdkUnlinkReferralNetworkResult, SdkUnlinkReferralNetworkCallbackProtocol>, SdkUnlinkReferralNetworkCallbackProtocol {
-    func result(_ result: SdkUnlinkReferralNetworkResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class RedeemBalanceCodeCallback: SdkCallback<SdkRedeemBalanceCodeResult, SdkRedeemBalanceCodeCallbackProtocol>, SdkRedeemBalanceCodeCallbackProtocol {
-    func result(_ result: SdkRedeemBalanceCodeResult?, err: Error?) {
+private class RedeemBalanceCodeAndClassifyCallback: SdkCallback<SdkBalanceCodeRedeemClassification, SdkRedeemBalanceCodeAndClassifyCallbackProtocol>, SdkRedeemBalanceCodeAndClassifyCallbackProtocol {
+    func result(_ result: SdkBalanceCodeRedeemClassification?, err: Error?) {
         handleResult(result, err: err)
     }
 }
@@ -1705,12 +1405,6 @@ enum NetworkDeleteError: Error {
     case resultInvalid
     /// the server answered but did not delete the account
     case refused(message: String)
-}
-
-enum UpdateReferralNetworkError: Error {
-    case inProgress
-    case resultInvalid
-    case unknown
 }
 
 // MARK: device

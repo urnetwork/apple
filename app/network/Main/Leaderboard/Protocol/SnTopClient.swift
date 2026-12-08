@@ -160,9 +160,23 @@ final class SnTopPreviewClient: SnTopClient {
         }
     }
 
+    /// The Earnings tile the sdk decides for the sample standing (SnTopTile),
+    /// as sample data: the claim flow for a prompted row, its fleets for a
+    /// claimed one.
+    var tile: SnTopTileInfo {
+        let mine = row(myPosition)
+        if mine.claimPrompt {
+            return SnTopTileInfo(kind: .claim, action: bindingOpen ? .claim : .claimingSoon)
+        }
+        if !mine.fleets.isEmpty {
+            return SnTopTileInfo(kind: .claimed, action: bindingOpen ? .sign : .none)
+        }
+        return SnTopTileInfo()
+    }
+
     func fetchTopMe(_ done: @escaping (Result<SnTopMeResultInfo, SnTopRequestFailed>) -> Void) {
         let failing = self.failing
-        let result = SnTopMeResultInfo(snapshot: snapshot, me: me)
+        let result = SnTopMeResultInfo(snapshot: snapshot, me: me, tile: tile)
         DispatchQueue.main.async {
             done(failing ? .failure(SnTopRequestFailed()) : .success(result))
         }

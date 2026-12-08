@@ -9,10 +9,6 @@ import Foundation
 import URnetworkSdk
 
 class MockUrApiService: UrApiServiceProtocol {
-    func getLeaderboard() async throws -> [LeaderboardEntry] {
-        return []
-    }
-    
     func getLeaderboardRanking() async throws -> SdkGetNetworkRankingResult {
         return SdkGetNetworkRankingResult()
     }
@@ -29,6 +25,10 @@ class MockUrApiService: UrApiServiceProtocol {
         return nil
     }
     
+    func newReferralCodeEntry() -> SdkReferralCodeEntry? {
+        return nil
+    }
+    
     func authLogin(_ args: SdkAuthLoginArgs) async throws -> AuthLoginResult {
         return AuthLoginResult.failure(LoginError.appleLoginFailed)
     }
@@ -41,10 +41,6 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkAuthWalletChallengeResult()
     }
 
-    
-    func validateReferralCode(_ code: String) async throws -> SdkValidateReferralCodeResult {
-        SdkValidateReferralCodeResult()
-    }
     
     func issueOnboardingOffer(surface: String, storefrontCountry: String?) async throws -> SdkOnboardingOffer {
         let offer = SdkOnboardingOffer()
@@ -69,16 +65,8 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkSubscriptionBalanceResult()
     }
     
-    func blockLocation(_ locationId: SdkId) async throws -> SdkNetworkBlockLocationResult {
-        return SdkNetworkBlockLocationResult()
-    }
-    
-    func unblockLocation(_ locationId: SdkId) async throws -> SdkNetworkUnblockLocationResult {
-        return SdkNetworkUnblockLocationResult()
-    }
-    
-    func getBlockedLocations() async throws -> SdkGetNetworkBlockedLocationsResult {
-        return SdkGetNetworkBlockedLocationsResult()
+    func openBlockedLocationsViewController() -> SdkBlockedLocationsViewController? {
+        return nil
     }
     
     func createAuthCode() async throws -> SdkAuthCodeCreateResult {
@@ -91,18 +79,6 @@ class MockUrApiService: UrApiServiceProtocol {
     
     func deleteAccount() async throws -> SdkNetworkDeleteResult {
         return SdkNetworkDeleteResult()
-    }
-    
-    func getReferralNetwork() async throws -> SdkGetReferralNetworkResult {
-        return SdkGetReferralNetworkResult()
-    }
-    
-    func setNetworkReferral(_ referralCode: String) async throws -> SdkSetNetworkReferralResult {
-        SdkSetNetworkReferralResult()
-    }
-    
-    func unlinkReferralNetwork() async throws -> SdkUnlinkReferralNetworkResult {
-        return SdkUnlinkReferralNetworkResult()
     }
     
     func loginWithSeedphrase(seedphrase: String) async throws -> AuthLoginResult {
@@ -161,8 +137,8 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkClaimNetworkNameResult()
     }
     
-    func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult {
-        return SdkRedeemBalanceCodeResult()
+    func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification {
+        return SdkBalanceCodeRedeemClassification()
     }
     
     func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult {

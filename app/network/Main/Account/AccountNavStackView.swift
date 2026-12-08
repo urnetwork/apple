@@ -32,7 +32,6 @@ struct AccountNavStackView: View {
     let urApiService: UrApiServiceProtocol
     let device: SdkDeviceRemote
     let logout: () -> Void
-    let providerCountries: [SdkConnectLocation]
     let networkReliabilityWindow: SdkReliabilityWindow?
     let fetchNetworkReliability: () async -> Void
     let isPro: Bool
@@ -53,7 +52,6 @@ struct AccountNavStackView: View {
         logout: @escaping () -> Void,
         networkUserViewModel: NetworkUserViewModel,
         referralLinkViewModel: ReferralLinkViewModel,
-        providerCountries: [SdkConnectLocation],
         networkReliabilityWindow: SdkReliabilityWindow?,
         fetchNetworkReliability: @escaping () async -> Void,
         isPro: Bool,
@@ -73,7 +71,6 @@ struct AccountNavStackView: View {
         self.logout = logout
         self.referralLinkViewModel = referralLinkViewModel
         self.urApiService = urApiService
-        self.providerCountries = providerCountries
         self.networkReliabilityWindow = networkReliabilityWindow
         self.fetchNetworkReliability = fetchNetworkReliability
         self.isPro = isPro
@@ -229,7 +226,6 @@ struct AccountNavStackView: View {
                 clientId: device.getClientId(),
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 navigate: viewModel.navigate,
-                providerCountries: providerCountries,
                 networkUserViewModel: networkUserViewModel
             )
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
@@ -264,7 +260,6 @@ struct AccountNavStackView: View {
 
         case .referrals:
             ReferralsView(
-                api: urApiService,
                 referralLinkViewModel: referralLinkViewModel,
                 accountPointsStore: accountPointsStore
             )
@@ -311,8 +306,7 @@ struct AccountNavStackView: View {
         case .blockedLocations:
 
             BlockedLocationsView(
-                api: urApiService,
-                countries: providerCountries
+                api: urApiService
             )
             .navigationTitle("Blocked Locations")
             .background(themeManager.currentTheme.backgroundColor)

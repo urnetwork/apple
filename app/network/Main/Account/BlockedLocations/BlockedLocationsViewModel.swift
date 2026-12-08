@@ -11,29 +11,36 @@ import URnetworkSdk
 
 extension BlockedLocationsView {
 
+    /**
+     * The blocked locations screen, drawn from the sdk's
+     * BlockedLocationsViewController: the network's blocked locations, the
+     * countries a block can add (every provider country not blocked yet,
+     * matched by the sheet's search, whatever the location list's search or
+     * post-quantum filter), and the blocks and unblocks with their errors.
+     * This only publishes the controller's snapshot and says its errors.
+     */
     @MainActor
     class ViewModel: ObservableObject {
 
-        let api: UrApiServiceProtocol
-
-        @Published var isInitializing: Bool = true
-        @Published var isLoading: Bool = false
-        @Published var isProcessingLocation: Bool = false
+        @Published private(set) var isInitializing: Bool = true
+        @Published private(set) var isLoading: Bool = false
+        @Published private(set) var isProcessingLocation: Bool = false
         @Published var processingErrorMsg: LocalizedStringKey? = nil
         /// the list could not be fetched, so an empty list is unknown, not "no blocked locations"
         @Published private(set) var loadFailed: Bool = false
-        @Published var blockedLocations: [SdkBlockedLocation] = []
-        @Published private(set) var displayLocationSearch: Bool = false
+        @Published private(set) var blockedLocations: [SdkBlockedLocation] = []
         
         @Published var displayProviderSheet: Bool = false
         @Published var searchCountry: String = "" {
             didSet {
-                filterCountries(searchCountry)
+                controller?.setCandidateQuery(searchCountry)
             }
         }
         
-        private let allCountries: [SdkConnectLocation]
-        @Published var availableCountries: [SdkConnectLocation]
+        /// the countries a block can add, and what their list says over them
+        /// (SdkLocationsFeedNotice*)
+        @Published private(set) var availableCountries: [SdkConnectLocation] = []
+        @Published private(set) var candidatesNotice: String = SdkLocationsFeedNoticeLoading
 
         let blockLocationErrorMsg: LocalizedStringKey =
             "Blocked location could not be added. Please try again later."
@@ -42,168 +49,82 @@ extension BlockedLocationsView {
 
         /// how long a processing error stays up
         private let processingErrorSeconds: TimeInterval
-        /// the first fetch, started at init
-        private(set) var initialFetch: Task<Void, Never>?
+        private var controller: SdkBlockedLocationsViewController?
+        private var controllerSub: SdkSubProtocol?
 
         init(
             api: UrApiServiceProtocol,
-            countries: [SdkConnectLocation],
             processingErrorSeconds: TimeInterval = 5
         ) {
-            self.api = api
             self.processingErrorSeconds = processingErrorSeconds
-            
-            self.allCountries = countries.sorted{ $0.name < $1.name }
-            self.availableCountries = allCountries
-            
+            guard let controller = api.openBlockedLocationsViewController() else {
+                // no api: nothing can load
+                isInitializing = false
+                loadFailed = true
+                candidatesNotice = SdkLocationsFeedNoticeFailed
+                return
+            }
+            self.controller = controller
+            controllerSub = controller.add(BlockedLocationsChangeListener { [weak self] in
+                DispatchQueue.main.async {
+                    self?.publish()
+                }
+            })
+            controller.start()
+        }
 
-            initialFetch = Task {
-                await fetchBlockedLocations()
+        deinit {
+            controllerSub?.close()
+            controller?.close()
+        }
+
+        private func publish() {
+            guard let snapshot = controller?.getSnapshot() else {
+                return
+            }
+            blockedLocations = Self.flatten(snapshot.blockedLocations)
+            isLoading = snapshot.blockedState == SdkBlockedLocationsStateLoading
+            loadFailed = snapshot.blockedState == SdkBlockedLocationsStateFailed
+            if !isLoading {
                 isInitializing = false
             }
-
+            isProcessingLocation = snapshot.processing
+            availableCountries = Self.flatten(snapshot.candidates)
+            candidatesNotice = snapshot.candidatesNotice
+            // the errors the screen says itself; the list's own failure
+            // shows in place of the list
+            switch snapshot.error {
+            case SdkBlockedLocationsErrorBlockFailed:
+                setProcessingError(blockLocationErrorMsg)
+                controller?.clearError()
+            case SdkBlockedLocationsErrorUnblockFailed:
+                setProcessingError(unblockLocationErrorMsg)
+                controller?.clearError()
+            default:
+                break
+            }
         }
 
-        func fetchBlockedLocations() async {
+        private static func flatten(_ list: SdkBlockedLocationsList?) -> [SdkBlockedLocation] {
+            guard let list else { return [] }
+            return (0..<list.len()).compactMap { list.get($0) }
+        }
 
-            if isLoading {
-                return
-            }
+        private static func flatten(_ list: SdkConnectLocationList?) -> [SdkConnectLocation] {
+            guard let list else { return [] }
+            return (0..<list.len()).compactMap { list.get($0) }
+        }
 
-            isLoading = true
-
-            do {
-
-                let result = try await api.getBlockedLocations()
-
-                // loop locations
-                let len = result.blockedLocations?.len() ?? 0
-                var blockedLocations: [SdkBlockedLocation] = []
-
-                // ensure not an empty list
-                if len > 0 {
-
-                    // loop
-                    for i in 0..<len {
-
-                        // unwrap connect location
-                        if let location = result.blockedLocations?.get(i) {
-
-                            // append to the connect location array
-                            blockedLocations.append(location)
-                        }
-                    }
-                }
-                
-                // sort by name
-                self.blockedLocations = blockedLocations.sorted { $0.locationName < $1.locationName }
-
-                loadFailed = false
-                isLoading = false
-            } catch (let error) {
-                print("error fetching blocked locations: \(error)")
-                loadFailed = true
-                isLoading = false
-            }
-
+        func fetchBlockedLocations() {
+            controller?.refresh()
         }
         
-        func isBlocked(locationId: SdkId) -> Bool {
-            blockedLocations.contains(where: { (($0.locationId?.cmp(locationId)) == 0) == true })
-        }
-        
-        func blockLocation(
-            locationId: SdkId?,
-            locationName: String,
-            countryCode: String
-        ) {
-            
-            if isProcessingLocation {
-                return
-            }
-            
-            guard let locationId else {
-                return
-            }
-            
-            if (self.isBlocked(locationId: locationId)) {
-                return
-            }
-            
-            let newBlockedLocation = SdkBlockedLocation()
-            newBlockedLocation.locationName = locationName
-            newBlockedLocation.locationId = locationId
-            newBlockedLocation.locationType = SdkLocationTypeCountry
-            newBlockedLocation.countryCode = countryCode
-            
-            
-            var blockedLocations = self.blockedLocations
-            blockedLocations.append(newBlockedLocation)
-            
-            self.blockedLocations = blockedLocations.sorted { $0.locationName < $1.locationName }
-            
-            Task {
-                await blockLocation(locationId: locationId, locationName: locationName)
-            }
-            
+        func blockLocation(_ location: SdkConnectLocation) {
+            controller?.block(location)
         }
 
-        private func blockLocation(locationId: SdkId, locationName: String) async {
-
-            isProcessingLocation = true
-
-            do {
-                let result = try await api.blockLocation(locationId)
-
-                if result.error != nil {
-                    print(
-                        "block location result error: \(String(describing: result.error?.message))")
-                    self.blockedLocations.removeAll(where: { locationId.cmp($0.locationId) == 0 })
-                    self.setProcessingError(blockLocationErrorMsg)
-                    isProcessingLocation = false
-                    return
-                }
-
-                isProcessingLocation = false
-            } catch (let error) {
-                print("error blocking location: \(error)")
-                self.blockedLocations.removeAll(where: { locationId.cmp($0.locationId) == 0 })
-                self.setProcessingError(blockLocationErrorMsg)
-                isProcessingLocation = false
-            }
-
-        }
-
-        @discardableResult
-        func removeFromList(_ locationId: SdkId) -> Task<Void, Never> {
-
-            self.blockedLocations.removeAll(where: { locationId.cmp($0.locationId) == 0 })
-
-            return Task {
-                await self.unblockLocation(locationId)
-            }
-        }
-
-        private func unblockLocation(_ locationId: SdkId) async {
-
-            do {
-
-                let result = try await api.unblockLocation(locationId)
-
-                if result.error != nil {
-                    print(
-                        "unblock location result error: \(String(describing: result.error?.message))"
-                    )
-                    self.setProcessingError(unblockLocationErrorMsg)
-
-                    await self.fetchBlockedLocations()
-                }
-
-            } catch (let error) {
-                print("error unblocking location: \(error)")
-                await self.fetchBlockedLocations()
-                self.setProcessingError(unblockLocationErrorMsg)
-            }
+        func removeFromList(_ location: SdkBlockedLocation) {
+            controller?.unblock(location)
         }
 
         private func setProcessingError(_ msg: LocalizedStringKey?) {
@@ -215,21 +136,19 @@ extension BlockedLocationsView {
 
         }
 
-        func setDisplayLocationSearch(_ display: Bool) {
-            displayLocationSearch = display
-        }
-        
-        func filterCountries(_ text: String) {
-            
-            if text.isEmpty {
-                self.availableCountries = self.allCountries
-            } else {
-                self.availableCountries = self.allCountries.filter {
-                    $0.name.lowercased().contains(text.lowercased())
-                }
-            }
-            
-        }
+    }
+}
 
+// Says the blocked locations screen changed; the view model reads the
+// controller's snapshot.
+private final class BlockedLocationsChangeListener: NSObject, SdkBlockedLocationsListenerProtocol {
+    private let callback: () -> Void
+
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+
+    func blockedLocationsChanged() {
+        callback()
     }
 }

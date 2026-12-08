@@ -367,7 +367,6 @@ import URnetworkSdk
             // manager)
             .signedInSheet(isPresented: $isPresentedReferrals) {
                 ReferralsSheet(
-                    api: urApiService,
                     sdkApi: api,
                     referralLinkViewModel: referralLinkViewModel,
                     dismiss: { isPresentedReferrals = false }
@@ -414,7 +413,6 @@ import URnetworkSdk
                 AdvancedSettingsEditor(
                     urApiService: urApiService,
                     isPro: isPro,
-                    fixedIpOn: deviceManager.fixedIpSize,
                     openUpgrade: { entry in
                         upgradeAfterAdvanced = entry
                         isPresentedAdvanced = false

@@ -270,7 +270,6 @@ struct ConnectView_iOS: View {
         // with the screens' objects (its gold panel reads the device manager)
         .signedInSheet(isPresented: $isPresentedReferrals) {
             ReferralsSheet(
-                api: urApiService,
                 sdkApi: api,
                 referralLinkViewModel: referralLinkViewModel,
                 dismiss: { isPresentedReferrals = false }
@@ -316,7 +315,6 @@ struct ConnectView_iOS: View {
             AdvancedSettingsEditor(
                 urApiService: urApiService,
                 isPro: isPro,
-                fixedIpOn: deviceManager.fixedIpSize,
                 openUpgrade: { entry in
                     upgradeAfterAdvanced = entry
                     isPresentedAdvanced = false

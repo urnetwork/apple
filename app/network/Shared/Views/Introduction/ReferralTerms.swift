@@ -2,12 +2,13 @@
 //  ReferralTerms.swift
 //  URnetwork
 //
-//  The referral program's numbers. The server's pro.yml is the single source
+//  The referral program's numbers, from the sdk's referral snapshot
+//  (ReferralCodeViewController). The server's pro.yml is the single source
 //  of truth and GET /account/referral-code carries them (max_referrals,
-//  bonus_per_referral_bytes, referred_bonus_bytes, bonus_period_seconds), so
-//  every app and the site print the same cap and bonus. The compile-time
-//  defaults only cover the moment before the first fetch and a server that
-//  reports no terms (no pro.yml).
+//  bonus_per_referral_bytes, referred_bonus_bytes, bonus_period_seconds); the
+//  sdk turns them into GiB/day and carries its display defaults while the
+//  server reports none (no pro.yml), so every app and the site print the
+//  same cap and bonus.
 //
 
 import Foundation
@@ -18,45 +19,22 @@ struct ReferralTerms: Equatable {
     let maxReferrals: Int
     let bonusGiBPerDay: Int
     let referredBonusGiBPerDay: Int
+}
 
-    static let `default` = ReferralTerms(
-        maxReferrals: referralMaxReferrals,
-        bonusGiBPerDay: referralBonusGiBPerDay,
-        referredBonusGiBPerDay: referralBonusGiBPerDay
-    )
+extension ReferralTerms {
 
-    /// How many of the network's referrals it is paid for.
-    func paidReferrals(_ totalReferrals: Int) -> Int {
-        if totalReferrals <= 0 {
-            return 0
-        }
-        if maxReferrals > 0 && maxReferrals < totalReferrals {
-            return maxReferrals
-        }
-        return totalReferrals
-    }
-
-    /// The GiB/day the network earns from its referrals.
-    func earnedGiBPerDay(_ totalReferrals: Int) -> Int {
-        paidReferrals(totalReferrals) * bonusGiBPerDay
-    }
-
-    /// The server's terms, keeping a default for any value the server left at zero.
-    static func from(_ result: SdkGetNetworkReferralCodeResult) -> ReferralTerms {
-        ReferralTerms(
-            maxReferrals: positiveOr(Int64(result.maxReferrals), `default`.maxReferrals),
-            bonusGiBPerDay: positiveOr(result.bonusGibPerDay(), `default`.bonusGiBPerDay),
-            referredBonusGiBPerDay: positiveOr(result.referredBonusGibPerDay(), `default`.referredBonusGiBPerDay)
+    /// The terms of the sdk's snapshot.
+    init(_ snapshot: SdkReferralSnapshot) {
+        self.init(
+            maxReferrals: Int(snapshot.maxReferrals),
+            bonusGiBPerDay: Int(snapshot.bonusGibPerDay),
+            referredBonusGiBPerDay: Int(snapshot.referredBonusGibPerDay)
         )
-    }
-
-    private static func positiveOr(_ value: Int64, _ fallback: Int) -> Int {
-        value > 0 ? Int(value) : fallback
     }
 }
 
 /// The usage bar's referral row: "Total referrals: N" and "+N GiB/Day". Both
-/// figures come from the referral code read (GET /account/referral-code).
+/// figures come from the sdk's referral snapshot.
 enum ReferralBonusLine: Equatable {
     /// The read has not answered yet.
     case loading
@@ -65,14 +43,17 @@ enum ReferralBonusLine: Equatable {
     /// The count the server returned and the GiB/day it earns.
     case earned(totalReferrals: Int, gibPerDay: Int)
 
-    /// `counted`: a read has landed for this network (a failed later poll
-    /// keeps its count). The count is 0 until the read lands and stays 0 when
-    /// it fails, so the raw count alone read as "+0 GiB/Day" for every new
-    /// user; the figures wait for the read, with the server's terms.
-    static func of(counted: Bool, loadFailed: Bool, totalReferrals: Int, terms: ReferralTerms) -> ReferralBonusLine {
-        if counted {
-            return .earned(totalReferrals: totalReferrals, gibPerDay: terms.earnedGiBPerDay(totalReferrals))
+    /// The row for the sdk's load state of the count: its figures once read
+    /// (a failed later poll keeps them; the sdk decides), never "+0 GiB/Day"
+    /// for a count that was not read.
+    static func of(load: SectionLoad, totalReferrals: Int, earnedGiBPerDay: Int) -> ReferralBonusLine {
+        switch load {
+        case .loaded:
+            return .earned(totalReferrals: totalReferrals, gibPerDay: earnedGiBPerDay)
+        case .loading:
+            return .loading
+        case .failed:
+            return .unavailable
         }
-        return loadFailed ? .unavailable : .loading
     }
 }

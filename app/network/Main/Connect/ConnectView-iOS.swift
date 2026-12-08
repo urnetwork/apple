@@ -864,7 +864,13 @@ struct ConnectView_iOS: View {
                 providerRegions: providerListStore.providerRegions,
                 providerCities: providerListStore.providerCities,
                 providerBestSearchMatches: providerListStore.providerBestSearchMatches,
-                favoriteLocations: connectViewModel.favoriteLocations
+                favoriteLocations: connectViewModel.favoriteLocations,
+                feedNotice: providerListStore.feedNotice,
+                retry: {
+                    Task {
+                        let _ = await providerListStore.filterLocations(providerListStore.searchQuery)
+                    }
+                }
             )
             .environmentObject(themeManager)
             .environmentObject(networkPeersStore)

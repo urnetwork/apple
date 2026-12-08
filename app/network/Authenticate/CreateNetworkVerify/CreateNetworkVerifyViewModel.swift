@@ -208,9 +208,11 @@ extension CreateNetworkVerifyView {
                                 // wrong code
                                 continuation.resume(throwing: SessionLimitReachedError())
                             } else {
-                                // the server's words, shown when a person
-                                // can read them (signInFailureText)
-                                continuation.resume(throwing: SignInRefusedError(message: resultError.message))
+                                // the sdk's kind for the refusal, which the
+                                // screen words itself (verifyFailureText)
+                                continuation.resume(throwing: VerifyRefusedError(
+                                    kind: SdkVerifyRefusalKindFor("", true, resultError.code, resultError.message)
+                                ))
                             }
 
                             return
@@ -257,4 +259,26 @@ extension CreateNetworkVerifyView {
             }
         }
     }
+}
+
+/// A refused verify code, as the sdk's kind (SdkVerifyRefusalKindFor).
+struct VerifyRefusedError: Error {
+    let kind: String
+}
+
+/// The verify step's line for a failed verify, by the sdk's kind
+/// (SdkVerifyRefusalKindFor, owner 2026-12-08): the account's cap of active
+/// sessions, a refused code's translated line, else this screen's line. Never
+/// the server's English, which every other sign-in step shows when it has
+/// words.
+func verifyFailureText(_ error: Error) -> String {
+    if let message = SessionLimitReachedError.message(for: error) {
+        return message
+    }
+    let kind = (error as? VerifyRefusedError)?.kind
+        ?? SdkVerifyRefusalKindFor(error.localizedDescription, false, "", "")
+    if kind == SdkVerifyRefusalKindCode {
+        return String(localized: "There was a problem authenticating your verification code.")
+    }
+    return "There was an error authenticating, please try again later."
 }

@@ -144,10 +144,10 @@ class ProviderLocationsStore: ObservableObject {
     // the disabled-discovery treatment instead while this is false.
     @Published private(set) var providersAvailable: Bool = false
 
-    // Whether "Stay on this exit" can pin the row's extender too (EXTENDER.md
-    // K10): the extension's device keeps the pin, which an older build would
-    // drop. Read again on every reconnect, since the extension can be a
-    // different build by then.
+    // Whether the extension's device keeps a stay's extender pin (EXTENDER.md
+    // K10), which an older build would drop. The sdk reads it for the stay
+    // decision; this follows it, read again on every reconnect since the
+    // extension can be a different build by then, so the rows draw again.
     @Published private(set) var supportsExtenderPin: Bool = false
 
     private var device: SdkDeviceRemote?
@@ -218,6 +218,25 @@ class ProviderLocationsStore: ObservableObject {
 
     func select(_ clientId: String?) {
         viewController?.setSelectedClientId(clientId ?? "")
+    }
+
+    /// What the provider's row shows for "Stay on this exit", the sdk's: the
+    /// selected row offers it, through the row's extender when the device
+    /// keeps a pin, and the provider the connection stays on says so.
+    func stayOnExit(_ clientId: String) -> SdkStayOnExit? {
+        viewController?.getStayOnExit(clientId)
+    }
+
+    /// The location "Stay on this exit" connects to for the provider's row,
+    /// the sdk's: the provider alone, by client id, as a public exit, through
+    /// the extender the stay pins. Nil when the connection already stays on it.
+    func stayOnExitLocation(_ clientId: String) -> SdkConnectLocation? {
+        viewController?.getStayOnExitLocation(clientId)
+    }
+
+    /// The extender the current location's stay pins, "" for none.
+    var stayingExtenderIp: String {
+        viewController?.getStayingExtenderIp() ?? ""
     }
 
     /**

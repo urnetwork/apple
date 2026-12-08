@@ -85,18 +85,6 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkNetworkDeleteResult()
     }
     
-    func getReferralNetwork() async throws -> SdkGetReferralNetworkResult {
-        return SdkGetReferralNetworkResult()
-    }
-    
-    func setNetworkReferral(_ referralCode: String) async throws -> SdkSetNetworkReferralResult {
-        SdkSetNetworkReferralResult()
-    }
-    
-    func unlinkReferralNetwork() async throws -> SdkUnlinkReferralNetworkResult {
-        return SdkUnlinkReferralNetworkResult()
-    }
-    
     func loginWithSeedphrase(seedphrase: String) async throws -> AuthLoginResult {
         return AuthLoginResult.failure(LoginError.inProgress)
     }

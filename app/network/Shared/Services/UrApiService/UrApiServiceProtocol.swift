@@ -79,9 +79,6 @@ protocol UrApiServiceProtocol {
     func loginWithSeedphrase(seedphrase: String) async throws -> AuthLoginResult
     func createInstantAccount(referralCode: String?, productUpdatesOptOut: Bool) async throws -> (jwt: String, seedphrase: String)
     func deleteAccount() async throws -> SdkNetworkDeleteResult
-    func getReferralNetwork() async throws -> SdkGetReferralNetworkResult
-    func setNetworkReferral(_ referralCode: String) async throws -> SdkSetNetworkReferralResult
-    func unlinkReferralNetwork() async throws -> SdkUnlinkReferralNetworkResult
 
     /**
      * Account Management — Seedphrase

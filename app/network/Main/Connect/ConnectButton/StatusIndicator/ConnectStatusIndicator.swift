@@ -66,14 +66,14 @@ struct ConnectStatusIndicator: View {
             return ThemePalette.connectFailedColor
         } else {
             switch connectionStatus {
-                case .disconnected: return .urElectricBlue
+                case .disconnected: return ThemePalette.accentDotColor
                 case .connecting: return ThemePalette.connectingStatusColor
                 case .destinationSet: return ThemePalette.connectingStatusColor
                 // the green of a provider added on the connecting grid
                 case .connected: return displayReconnectTunnel ? ThemePalette.connectFailedColor : ThemePalette.connectAddedColor
                 // no provider could be reached; the drawer offers Retry
                 case .connectFailed: return ThemePalette.connectFailedColor
-                case .none: return .urElectricBlue
+                case .none: return ThemePalette.accentDotColor
             }
         }
     }

@@ -34,7 +34,7 @@ struct DataInfoSheet: View {
                     // the same names and colors as the usage bar
                     row(
                         label: String(localized: "Used"),
-                        color: Color.urElectricBlue,
+                        color: ThemePalette.accentDotColor,
                         amount: info.used,
                         explanation: Text("Data you've used so far.")
                     )
@@ -48,7 +48,7 @@ struct DataInfoSheet: View {
 
                     row(
                         label: String(localized: "Available"),
-                        color: themeManager.currentTheme.textFaintColor,
+                        color: ThemePalette.faintDecorationColor,
                         amount: info.available,
                         explanation: Text("Data you can still use.")
                     )

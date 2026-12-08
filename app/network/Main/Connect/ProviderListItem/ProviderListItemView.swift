@@ -104,7 +104,7 @@ struct ProviderListItemView: View {
                 Spacer().frame(width: 16)
                 
                 Image(systemName: "checkmark")
-                    .foregroundColor(isSelected ? .urElectricBlue : .clear)
+                    .foregroundColor(isSelected ? ThemePalette.accentMarkColor : .clear)
                     .font(.system(size: 20))
             
                 

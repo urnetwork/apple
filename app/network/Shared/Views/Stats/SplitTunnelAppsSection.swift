@@ -126,14 +126,14 @@ struct SplitTunnelAppsSection: View {
                     .foregroundColor(
                         blockActionsStore.canCreateRule
                             ? .urGreen
-                            : themeManager.currentTheme.textFaintColor
+                            : ThemePalette.faintDecorationColor
                     )
                 Text("Add an app")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(
                         blockActionsStore.canCreateRule
                             ? themeManager.currentTheme.textColor
-                            : themeManager.currentTheme.textFaintColor
+                            : ThemePalette.faintDecorationColor
                     )
                 Spacer()
             }

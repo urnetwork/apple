@@ -24,13 +24,14 @@ func getProviderColor(locationType: String, countryCode: String, id: String?) ->
 // MARK: - data colors
 //
 // A data color, a location's from the sdk (SdkGetColorHex), as the theme draws
-// it as text, an icon or a mark on its page, sheets and cards (owner,
-// 2026-12-07, the light theme review: 50 of the sdk's 67 country colors read
-// under 3:1 on the light page, United States' #BAC5B3 at 1.34:1). The dark
-// appearance draws the color as it is. The light one lowers its lightness
-// (HSL), 2% at a time, until it reads at 3:1, an icon's and a mark's, on both
-// the page #DCDFE4 and the raised #E9EBEF: Android's rule (DataColors.kt), so
-// the apps darken a color alike. Deterministic, and each color's result is
+// it as text, an icon or a mark on its page, sheets and cards. The light
+// appearance lowers its lightness (HSL), 2% at a time, until it reads at 3:1,
+// an icon's and a mark's, on both the page #DCDFE4 and the raised #E9EBEF (the
+// light theme review: 50 of the sdk's 67 country colors read under 3:1 there,
+// United States' #BAC5B3 at 1.34:1). The dark appearance raises it the same
+// way until it reads at 3:1 on both cards, #1C1C1C and #242424 (the dark theme
+// review: Germany's #663F46 read at 1.92:1). Android's rule (DataColors.kt),
+// so the apps adjust a color alike. Deterministic, and each color's result is
 // kept.
 
 /// The least contrast a data color has on the light surfaces.
@@ -39,22 +40,25 @@ let dataColorMinimumContrast = 3.0
 let dataColorLightnessStep = 0.02
 /// The light surfaces a data color is drawn on: the page and raised.
 let dataColorLightSurfaces = [0xDCDFE4, 0xE9EBEF]
+/// The dark cards a data color is drawn on, at rest and hovered.
+let dataColorDarkSurfaces = [0x1C1C1C, 0x242424]
 
-/// `hex`, the sdk's color, under the dark appearance, and darkened for the
-/// light surfaces under the light one.
+/// `hex`, the sdk's color, lightened for the dark cards under the dark
+/// appearance and darkened for the light surfaces under the light one.
 func themedDataColor(hex: String) -> Color {
     let rgb = dataColorRGB(hex)
     let light = DataColorCache.shared.darkenedForLight(rgb)
-    return Color(
-        dark: Color(hex: hex),
-        light: Color(
+    let dark = DataColorCache.shared.lightenedForDark(rgb)
+    func color(_ value: Int) -> Color {
+        Color(
             .sRGB,
-            red: Double(light >> 16 & 0xFF) / 255,
-            green: Double(light >> 8 & 0xFF) / 255,
-            blue: Double(light & 0xFF) / 255,
+            red: Double(value >> 16 & 0xFF) / 255,
+            green: Double(value >> 8 & 0xFF) / 255,
+            blue: Double(value & 0xFF) / 255,
             opacity: 1
         )
-    )
+    }
+    return Color(dark: color(dark), light: color(light))
 }
 
 /// The 0xRRGGBB of a hex color as Color(hex:) reads it: RGB, RRGGBB or
@@ -93,6 +97,26 @@ func dataColorDarkenedForLight(_ rgb: Int) -> Int {
     var candidate = rgb
     while !passes(candidate) && 0 < l {
         l = max(0, l - dataColorLightnessStep)
+        candidate = dataColorRGB(h: h, s: s, l: l)
+    }
+    return candidate
+}
+
+/// `rgb` (0xRRGGBB) with its lightness raised until it reads at 3:1 on both
+/// dark cards; white, the last step, passes on both. Pure.
+func dataColorLightenedForDark(_ rgb: Int) -> Int {
+    func passes(_ candidate: Int) -> Bool {
+        dataColorDarkSurfaces.allSatisfy { surface in
+            dataColorMinimumContrast <= dataColorContrast(candidate, surface)
+        }
+    }
+    if passes(rgb) {
+        return rgb
+    }
+    var (h, s, l) = dataColorHSL(rgb)
+    var candidate = rgb
+    while !passes(candidate) && l < 1 {
+        l = min(1, l + dataColorLightnessStep)
         candidate = dataColorRGB(h: h, s: s, l: l)
     }
     return candidate
@@ -171,6 +195,7 @@ private final class DataColorCache {
 
     private let lock = NSLock()
     private var darkened: [Int: Int] = [:]
+    private var lightened: [Int: Int] = [:]
 
     func darkenedForLight(_ rgb: Int) -> Int {
         lock.lock()
@@ -180,6 +205,17 @@ private final class DataColorCache {
         }
         let result = dataColorDarkenedForLight(rgb)
         darkened[rgb] = result
+        return result
+    }
+
+    func lightenedForDark(_ rgb: Int) -> Int {
+        lock.lock()
+        defer { lock.unlock() }
+        if let kept = lightened[rgb] {
+            return kept
+        }
+        let result = dataColorLightenedForDark(rgb)
+        lightened[rgb] = result
         return result
     }
 }

@@ -616,11 +616,11 @@ struct ConnectView_iOS: View {
         return min(SplitLayout.locationPopoverMaxWidth, paneWidth - 32)
     }
 
-    /// The tint of the drawer and the panes made from it.
+    /// The tint of the drawer and the panes made from it: #151515 under the
+    /// dark appearance, the raised #E9EBEF under the light one.
     private var drawerBackground: some View {
         Rectangle()
-            .fill(themeManager.currentTheme.tintedBackgroundBase)
-            .colorMultiply(ThemePalette.drawerMultiplyColor)
+            .fill(ThemePalette.drawerColor)
     }
 
     /// The drawer's content, or the part of it the split connect screen puts
@@ -729,7 +729,10 @@ struct ConnectView_iOS: View {
                 }
                 .frame(maxWidth: .infinity)
 
-                Divider()
+                // the hairline, where the system's Divider drew its own gray
+                Rectangle()
+                    .fill(themeManager.currentTheme.borderBaseColor)
+                    .frame(height: 1)
             }
             .background(
                 GeometryReader { headerGeometry in

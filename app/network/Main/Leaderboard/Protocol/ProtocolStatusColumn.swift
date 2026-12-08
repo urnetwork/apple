@@ -86,7 +86,7 @@ struct ProtocolBannerView: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10)
-                .stroke(themeManager.currentTheme.accentColor.opacity(0.45), lineWidth: 1)
+                .stroke(ThemePalette.accentMarkColor.opacity(0.45), lineWidth: 1)
         )
         .accessibilityElement(children: .combine)
     }

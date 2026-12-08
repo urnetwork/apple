@@ -108,7 +108,7 @@ struct Top200Tile: View {
         .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(themeManager.currentTheme.accentColor.opacity(0.6), lineWidth: 1)
+                .stroke(ThemePalette.accentMarkColor.opacity(0.6), lineWidth: 1)
         )
         .accessibilityIdentifier("earnings.top200")
     }
@@ -241,7 +241,7 @@ struct BittensorWalletCard: View {
             if let wallet {
                 HStack(spacing: 8) {
                     Image(systemName: "checkmark.seal.fill")
-                        .foregroundColor(themeManager.currentTheme.accentColor)
+                        .foregroundColor(ThemePalette.accentMarkColor)
                     Text(verbatim: shortAddress(wallet.coldkeySs58))
                         .font(.system(.body, design: .monospaced))
                         .foregroundColor(themeManager.currentTheme.textColor)
@@ -276,7 +276,7 @@ struct BittensorWalletCard: View {
             } else if let localKey {
                 HStack(spacing: 8) {
                     Image(systemName: localKey.linked ? "checkmark.seal.fill" : "key.fill")
-                        .foregroundColor(localKey.linked ? themeManager.currentTheme.accentColor : themeManager.currentTheme.textMutedColor)
+                        .foregroundColor(localKey.linked ? ThemePalette.accentMarkColor : themeManager.currentTheme.textMutedColor)
                         .accessibilityHidden(true)
                     Text(verbatim: shortAddress(localKey.address))
                         .font(.system(.body, design: .monospaced))
@@ -548,7 +548,7 @@ struct SnCtfWinLine: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "flag.fill")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundColor(themeManager.currentTheme.accentColor)
+                .foregroundColor(ThemePalette.accentMarkColor)
                 .accessibilityHidden(true)
             Text(verbatim: win.text())
                 .font(themeManager.currentTheme.secondaryBodyFont)

@@ -527,7 +527,7 @@ import URnetworkSdk
                     }
                     .background(
                         isProviderTableVisible
-                            ? themeManager.currentTheme.textFaintColor : Color.clear
+                            ? ThemePalette.faintDecorationColor : Color.clear
                     )
                     .cornerRadius(4)
                 }

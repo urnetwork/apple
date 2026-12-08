@@ -469,7 +469,7 @@ struct CryptoInvoiceView: View {
         switch progress {
         case .done:
             Image(systemName: "checkmark.circle.fill")
-                .foregroundColor(themeManager.currentTheme.accentColor)
+                .foregroundColor(ThemePalette.accentMarkColor)
         case .current:
             ProgressView()
                 .controlSize(.small)

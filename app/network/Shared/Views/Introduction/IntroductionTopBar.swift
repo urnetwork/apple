@@ -60,7 +60,8 @@ struct IntroductionStepBubbles: View {
         if index < step {
             return themeManager.currentTheme.textColor.opacity(0.55)
         }
-        return themeManager.currentTheme.textFaintColor
+        // a step not reached: a track
+        return ThemePalette.faintDecorationColor
     }
 }
 

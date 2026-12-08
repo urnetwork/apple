@@ -149,9 +149,9 @@ struct UsageBar: View {
                 .chartXAxis(.hidden)
                 .chartLegend(.hidden)
                 .chartForegroundStyleScale([
-                    String(localized: "Used"): Color.urElectricBlue,
+                    String(localized: "Used"): ThemePalette.accentDotColor,
                     String(localized: "Pending"): Color.urCoral,
-                    String(localized: "Available"): themeManager.currentTheme.textFaintColor,
+                    String(localized: "Available"): ThemePalette.faintDecorationColor,
                 ])
 
                 legend
@@ -218,14 +218,14 @@ struct UsageBar: View {
      */
     private var legend: some View {
         HStack(spacing: 12) {
-            legendItem(String(localized: "Used"), color: Color.urElectricBlue)
+            legendItem(String(localized: "Used"), color: ThemePalette.accentDotColor)
 
             HStack(spacing: 4) {
                 legendItem(String(localized: "Pending"), color: Color.urCoral)
                 HelpButton(topic: .pending)
             }
 
-            legendItem(String(localized: "Available"), color: themeManager.currentTheme.textFaintColor)
+            legendItem(String(localized: "Available"), color: ThemePalette.faintDecorationColor)
         }
         .fixedSize(horizontal: false, vertical: true)
     }

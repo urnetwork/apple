@@ -1099,7 +1099,7 @@ struct AddAuthSheet: View {
 
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .stroke(
-                    isFocused ? themeManager.currentTheme.accentColor : themeManager.currentTheme.textFaintColor,
+                    isFocused ? ThemePalette.accentMarkColor : themeManager.currentTheme.borderEmphasisColor,
                     lineWidth: isFocused ? 1 : 0.5
                 )
                 .animation(.easeInOut(duration: 0.2), value: isFocused)

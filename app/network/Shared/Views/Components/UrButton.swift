@@ -17,7 +17,6 @@ enum UrButtonStyle {
 struct UrButton: View {
     
     @EnvironmentObject var themeManager: ThemeManager
-    @Environment(\.colorScheme) private var colorScheme
     
     var text: LocalizedStringKey
     var action: () -> Void
@@ -62,14 +61,13 @@ struct UrButton: View {
             .padding(.horizontal, 32)
             .contentShape(Rectangle())
         }
-        // the fill darkens under the pointer and while pressed, a filled
-        // button's under the light appearance (#2152E6, #1A47CC), and the one
-        // focus ring
+        // a filled button's fill darkens under the pointer and while pressed,
+        // under both appearances, and the one focus ring
         .buttonStyle(UrButtonFillStyle(
             fill: backgroundColor,
             hoverFill: ThemePalette.primaryHoverColor,
             pressedFill: ThemePalette.primaryPressedColor,
-            darkens: style == .primary && colorScheme != .dark
+            darkens: style == .primary
         ))
         .overlay(
             RoundedRectangle(cornerRadius: 8)
@@ -142,13 +140,12 @@ struct UrButton: View {
         }
     }
     
-    /// Disabled: 38% under the light appearance, 30% under the dark one, as
-    /// before.
+    /// Disabled: 38% under both appearances.
     private var opacity: Double {
         if enabled || isProcessing {
             1
         } else {
-            colorScheme == .dark ? 0.3 : 0.38
+            0.38
         }
     }
     
@@ -175,8 +172,7 @@ private struct UrButtonFillStyle: ButtonStyle {
     let fill: Color
     let hoverFill: Color
     let pressedFill: Color
-    // a filled button under the light appearance: its fill darkens under the
-    // pointer and while pressed
+    // a filled button: its fill darkens under the pointer and while pressed
     let darkens: Bool
 
     func makeBody(configuration: Configuration) -> some View {

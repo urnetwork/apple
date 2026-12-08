@@ -502,11 +502,12 @@ enum ThemePalette {
         light: Color(hex: 0xA9AEB6)
     )
     /// A provider the connection did not add: its dot on the connecting
-    /// grid. The coral #FF6C58 under the dark appearance; under the light one
-    /// the gray #A9AEB6 (owner, 2026-12-07: ""not added" provider dots are
-    /// grey #A9AEB6").
+    /// grid. A provider not added did not fail, so it is gray under both
+    /// appearances: #6B7280 under the dark one (3.5:1 on the shape; it was
+    /// the failed coral), #A9AEB6 under the light one (owner, 2026-12-07:
+    /// ""not added" provider dots are grey #A9AEB6").
     static let connectNotAddedColor = Color(
-        dark: Color(hex: 0xFF6C58),
+        dark: Color(hex: 0x6B7280),
         light: Color(hex: 0xA9AEB6)
     )
     /// The connecting globe's lines, the connector art behind the grid: its
@@ -534,10 +535,10 @@ enum ThemePalette {
         dark: Color.clear,
         light: Color(hex: 0x101010, opacity: 0.16)
     )
-    /// The connect shape under the pointer: unchanged under the dark
-    /// appearance; under the light one a step up the ladder, #F1F3F7.
+    /// The connect shape under the pointer: a step up the ladder, #242424
+    /// under the dark appearance and #F1F3F7 under the light one.
     static let connectShapeHoverColor = Color(
-        dark: Color(red: 0.11, green: 0.11, blue: 0.11),
+        dark: Color(hex: 0x242424),
         light: Color(hex: 0xF1F3F7)
     )
     /// The status icon while connecting: the catalog's yellow under the dark
@@ -546,42 +547,31 @@ enum ThemePalette {
         dark: Color(hex: 0xE6EA23),
         light: Color(hex: 0x9C7000)
     )
-    /// The iOS drawer's handle: the system's secondary at 60% under the dark
-    /// appearance, as it was; under the light one #A9AEB6, the drawer
-    /// handle's gray.
+    /// The iOS drawer's handle: #C8C8C8 under the dark appearance (it was the
+    /// system's secondary at 60%), #A9AEB6 under the light one.
     static let drawerHandleColor = Color(
-        dark: Color(red: 235 / 255.0, green: 235 / 255.0, blue: 245 / 255.0, opacity: 0.36),
+        dark: Color(hex: 0xC8C8C8),
         light: Color(hex: 0xA9AEB6)
     )
     /// A sheet's page and its cards (ThemeManager.sheet), the drawer's order:
-    /// under the dark appearance the page and the raised color, as before;
-    /// under the light one the raised #E9EBEF with #DCDFE4 cards (owner,
-    /// 2026-12-07, the light theme review: "Make sheets #E9EBEF with #DCDFE4
-    /// cards").
+    /// under the dark appearance #151515 with #1C1C1C cards (the dark theme
+    /// review: sheets were the page #101010); under the light one the raised
+    /// #E9EBEF with #DCDFE4 cards (the light theme review).
     static let sheetColor = Color(
-        dark: Color(hex: 0x101010),
+        dark: Color(hex: 0x151515),
         light: Color(hex: 0xE9EBEF)
     )
     static let sheetCardColor = Color(
         dark: Color(red: 0.11, green: 0.11, blue: 0.11),
         light: Color(hex: 0xDCDFE4)
     )
-    /// A sheet's presentation background, behind its content: the system's
-    /// own sheet background under the dark appearance, as before; under the
-    /// light one the sheet's page #E9EBEF, where the system's was white.
-    #if canImport(UIKit)
-    static let sheetPresentationColor = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor.systemBackground.resolvedColor(with: traits)
-            : UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1)
-    })
-    #elseif canImport(AppKit)
-    static let sheetPresentationColor = Color(nsColor: NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor.windowBackgroundColor
-            : NSColor(srgbRed: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1)
-    })
-    #endif
+    /// A sheet's presentation background, behind its content: the sheet's
+    /// page under both appearances, #151515 and #E9EBEF, where the system's
+    /// own showed (white under the light appearance).
+    static let sheetPresentationColor = Color(
+        dark: Color(hex: 0x151515),
+        light: Color(hex: 0xE9EBEF)
+    )
     /// The app's own secondary button, white no more under the light
     /// appearance: #F1F3F7, the ladder's top step, with the hairline. White
     /// under the dark appearance, as before. (Sign-in buttons and wallet logo
@@ -596,15 +586,17 @@ enum ThemePalette {
         dark: Color.clear,
         light: Color(hex: 0x101010, opacity: 0.16)
     )
-    /// A filled button under the pointer and pressed: darker, #2152E6 and
-    /// #1A47CC under the light appearance (white text on them 6.2:1 and
-    /// 7.5:1); the fill unchanged under the dark one.
+    /// A filled button under the pointer and pressed: darker under both
+    /// appearances, never lighter under its white label. The dark button blue
+    /// under #101010 at 8% and 12%, #0136CE and #0234C5 (white text 8.7:1 and
+    /// 9.1:1); #2152E6 and #1A47CC under the light appearance (6.2:1 and
+    /// 7.5:1).
     static let primaryHoverColor = Color(
-        dark: Color(hex: 0x0039DE),
+        dark: Color(hex: 0x0136CE),
         light: Color(hex: 0x2152E6)
     )
     static let primaryPressedColor = Color(
-        dark: Color(hex: 0x0039DE),
+        dark: Color(hex: 0x0234C5),
         light: Color(hex: 0x1A47CC)
     )
     /// The one focus ring, 2 pt with a 2 pt gap: #0039DE under the light
@@ -613,10 +605,11 @@ enum ThemePalette {
         dark: Color(hex: 0xD6E6F4),
         light: Color(hex: 0x0039DE)
     )
-    /// The snackbar: the navy with white text under the dark appearance, as
-    /// before; under the light one #101010 with #E9EBEF text (15.9:1).
+    /// The one snackbar: #1C1C1C with white text under the dark appearance
+    /// (17.0:1; it was the navy #1A1460), #101010 with #E9EBEF text under the
+    /// light one (15.9:1); both with the hairline.
     static let snackbarColor = Color(
-        dark: Color(hex: 0x1A1460),
+        dark: Color(hex: 0x1C1C1C),
         light: Color(hex: 0x101010)
     )
     static let snackbarTextColor = Color(
@@ -634,32 +627,75 @@ enum ThemePalette {
         dark: Color(red: 0.11, green: 0.11, blue: 0.11),
         light: Color(hex: 0xDCDFE4)
     )
-    /// Under the dark appearance the drawer and the panes made from it are
-    /// the raised color multiplied by this, a step darker than their cards;
-    /// under the light appearance they are the raised color itself.
-    static let drawerMultiplyColor = Color(
-        dark: Color(white: 0.8),
-        light: Color(white: 1)
+    /// The drawer and the panes made from it, the sheets' color: #151515 under
+    /// the dark appearance (the dark theme review: it was the raised color
+    /// multiplied to #161616), a step below their #1C1C1C cards; the raised
+    /// #E9EBEF under the light one, with #DCDFE4 cards.
+    static let drawerColor = Color(
+        dark: Color(hex: 0x151515),
+        light: Color(hex: 0xE9EBEF)
     )
     /// White, light #101010 (14.2:1 on the page).
     static let textColor = Color(
         dark: Color.white,
         light: Color(hex: 0x101010)
     )
-    /// #999999, light #4A4D52 (6.4:1).
+    /// Secondary text and inactive icons: #989898 (6.6:1 on the page, 5.4:1
+    /// on #242424), light #4A4D52 (6.4:1).
     static let textMutedColor = Color(
-        dark: Color(red: 0.6, green: 0.6, blue: 0.6),
+        dark: Color(hex: 0x989898),
         light: Color(hex: 0x4A4D52)
     )
-    /// #595959, light #5E6268 (4.6:1).
+    /// Faint text, placeholders and the icons that carry meaning: the
+    /// secondary #989898 under the dark appearance (the dark theme review:
+    /// #595959 read at 2.5:1 on a card), light #5C6066 (4.7:1).
     static let textFaintColor = Color(
-        dark: Color(red: 0.35, green: 0.35, blue: 0.35),
+        dark: Color(hex: 0x989898),
         light: Color(hex: 0x5C6066)
     )
-    /// The electric blue, light #0039DE (6.0:1), blue text and links.
+    /// Decoration in the faint gray, where #595959 stays under the dark
+    /// appearance: disabled content, tracks and dividers, the skeleton's
+    /// shimmer, inactive page dots; light #5C6066 as before.
+    static let faintDecorationColor = Color(
+        dark: Color(hex: 0x595959),
+        light: Color(hex: 0x5C6066)
+    )
+    /// Blue text and links: #638BFC under the dark appearance (6.0:1 on the
+    /// page, 5.4:1 on a card), where #0039DE is a fill only; light #0039DE
+    /// (6.0:1).
     static let accentTextColor = Color(
-        dark: Color(hex: 0x0039DE),
+        dark: Color(hex: 0x638BFC),
         light: Color(hex: 0x0039DE)
+    )
+    /// The action blue as a mark: strokes, icons, ticks, the switch's ring and
+    /// thumb, focus edges, progress rings. #638BFC under the dark appearance
+    /// (5.4:1 on a card), the button blue #2A60FF under the light one.
+    static let accentMarkColor = Color(
+        dark: Color(hex: 0x638BFC),
+        light: Color(hex: 0x2A60FF)
+    )
+    /// The action blue as a dot or a chart series: the idle status dot, the
+    /// used-data and P2P series. #2A60FF under both appearances (3.8:1 on
+    /// the page, 3.1:1 on #242424).
+    static let accentDotColor = Color(
+        dark: Color(hex: 0x2A60FF),
+        light: Color(hex: 0x2A60FF)
+    )
+    /// Text on a blue tint: the info blue #D6E6F4 under the dark appearance
+    /// (blue text read at 4.4:1 on its tint on a card), the blue text #0039DE
+    /// under the light one.
+    static let blueTintTextColor = Color(
+        dark: Color(hex: 0xD6E6F4),
+        light: Color(hex: 0x0039DE)
+    )
+    /// A label on a fill of the action blue (#0039DE dark, #2A60FF light):
+    /// white under both appearances (8.0:1 and 5.0:1).
+    static let onBlueFillTextColor = Color.white
+    /// The text a person types in a field: #D3D3D3 under the dark appearance,
+    /// a step under the labels' white; the text color under the light one.
+    static let typedTextColor = Color(
+        dark: Color(hex: 0xD3D3D3),
+        light: Color(hex: 0x101010)
     )
     /// The coral, light #A0221A (5.7:1): the map's coral (#E5351D, 3.2:1)
     /// is for icons, and danger is mostly text.
@@ -680,10 +716,10 @@ enum ThemePalette {
     /// A wallet logo's white tile (#F8F8F8, the dark UrWhite) under both
     /// appearances.
     static let logoTileColor = Color(hex: 0xF8F8F8)
-    /// The text field's warning mark: its art's #F8523B, light #B4280F
-    /// (4.8:1), the danger color's.
+    /// The text field's warning mark: the one danger color #FF6C58 under the
+    /// dark appearance (it was its art's #F8523B), light #B4280F (4.8:1).
     static let warningIconColor = Color(
-        dark: Color(hex: 0xF8523B),
+        dark: Color(hex: 0xFF6C58),
         light: Color(hex: 0xB4280F)
     )
     /// The slow internet pill's and the kill switch notice's box: black,
@@ -759,10 +795,10 @@ enum ThemePalette {
         dark: Color(red: 1, green: 1, blue: 1, opacity: 0.8),
         light: Color(hex: 0x101010, opacity: 0.8)
     )
-    /// A control's outline: white at 24%, light #101010 at 35% (2.2:1 on the
-    /// page), the light theme review's control outline.
+    /// A control's outline, and a field's resting edge: white at 35% (3.2:1 on
+    /// the page), light #101010 at 35% (2.2:1).
     static let borderEmphasisColor = Color(
-        dark: Color(red: 1, green: 1, blue: 1, opacity: 0.24),
+        dark: Color(red: 1, green: 1, blue: 1, opacity: 0.35),
         light: Color(hex: 0x101010, opacity: 0.35)
     )
 }

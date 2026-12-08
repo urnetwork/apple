@@ -420,14 +420,15 @@ struct MainTabView: View {
         networkReliabilityStore.setActive(active)
     }
     
-    // used for adding a border above the tab bar. The bar is a raised
-    // surface: #0F0F0F with a white hairline, light #E9EBEF with the #101010
-    // one. The selected item is the accent, the pink #A417B4 under the light
+    // used for adding a border above the tab bar. The bar is the page
+    // #101010 with a white hairline, light #E9EBEF with the #101010 one. The
+    // selected item is the accent, the pink #A417B4 under the light
     // appearance where the other apps' active tab is #C320D9: the system
     // tints the label with the icon, and the label must read at 4.5:1 (5.2:1
-    // on the bar). The other items are the system's gray under the dark
-    // appearance and the muted #4A4D52 under the light one (7.1:1 on the
-    // bar), where the system's gray read at about 2.5:1.
+    // on the bar). The other items are the secondary #989898 under the dark
+    // appearance (6.6:1 on the bar; it was the system's gray) and the muted
+    // #4A4D52 under the light one (7.1:1), where the system's gray read at
+    // about 2.5:1.
     private func setupTabBar() {
         let appearance = UITabBarAppearance()
         appearance.shadowColor = UIColor(
@@ -435,7 +436,7 @@ struct MainTabView: View {
             light: UIColor(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x10 / 255.0, alpha: 0.16)
         )
         let unselected = UIColor(
-            dark: UIColor.systemGray,
+            dark: UIColor(red: 0x98 / 255.0, green: 0x98 / 255.0, blue: 0x98 / 255.0, alpha: 1),
             light: UIColor(red: 0x4A / 255.0, green: 0x4D / 255.0, blue: 0x52 / 255.0, alpha: 1)
         )
         for itemAppearance in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
@@ -446,7 +447,7 @@ struct MainTabView: View {
         // appearance.backgroundColor = UIColor(hex: "#101010")
         
         appearance.backgroundColor = UIColor(
-            dark: UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1),
+            dark: UIColor(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x10 / 255.0, alpha: 1),
             light: UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1)
         )
         

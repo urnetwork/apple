@@ -436,7 +436,7 @@ struct HotspotProxyView: View {
     private func focusMark(_ focused: Bool) -> some View {
         if focused {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(themeManager.currentTheme.accentColor, lineWidth: 2)
+                .stroke(ThemePalette.accentMarkColor, lineWidth: 2)
         }
     }
 

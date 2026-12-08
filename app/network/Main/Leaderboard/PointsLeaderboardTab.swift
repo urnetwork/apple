@@ -448,7 +448,7 @@ struct PointsPositionIndicator: View {
 
                 // the thumb: the loaded window, in a hand-sized hit target
                 RoundedRectangle(cornerRadius: barWidth / 2)
-                    .fill(themeManager.currentTheme.accentColor)
+                    .fill(ThemePalette.accentMarkColor)
                     .frame(width: barWidth, height: thumbLength)
                     .frame(width: PointsLeaderboardIndicator.thumbWidth)
                     .contentShape(Rectangle())

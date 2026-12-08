@@ -726,13 +726,13 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 		"struct AdvancedSpeedCheckRing: View {",
 		".stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)",
 		".trim(from: 0, to: min(1, max(0, progress)))",
-		".stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
+		".stroke(ThemePalette.accentMarkColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
 		".rotationEffect(.degrees(-90))")
 	advancedInOrder(t, "AdvancedSpeedCheckSpinner", editor,
 		"struct AdvancedSpeedCheckSpinner: View {",
 		"@Environment(\\.accessibilityReduceMotion) private var reduceMotion",
 		".trim(from: 0, to: 0.25)",
-		".stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
+		".stroke(ThemePalette.accentMarkColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
 		"reduceMotion ? nil : .linear(duration: 1).repeatForever(autoreverses: false)")
 
 	// remove: iOS's swipe with nothing after the indicator; the Mac's trash
@@ -771,7 +771,7 @@ func TestSpeedCheckStopsTesting(t *testing.T) {
 		".frame(maxWidth: .infinity, minHeight: 44)",
 		// the secondary style while it stops: its fill and its edge
 		".fill(advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonColor : Color.clear)",
-		"advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : themeManager.currentTheme.accentColor,",
+		"advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,",
 		// off only with nothing to test
 		".disabled(!speedCheckCanTest && !advancedSettingsStore.speedCheckRunning)",
 		".opacity(speedCheckCanTest || advancedSettingsStore.speedCheckRunning ? 1 : 0.5)")

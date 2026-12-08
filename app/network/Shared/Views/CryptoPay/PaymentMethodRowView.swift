@@ -265,9 +265,9 @@ private struct MethodTabButton<Label: View>: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(minHeight: 28)
-            .background(isSelected ? themeManager.currentTheme.accentColor.opacity(0.2) : Color.clear, in: shape)
+            .background(isSelected ? ThemePalette.accentMarkColor.opacity(0.2) : Color.clear, in: shape)
             .overlay {
-                shape.stroke(isSelected ? themeManager.currentTheme.accentColor : themeManager.currentTheme.borderEmphasisColor, lineWidth: 1)
+                shape.stroke(isSelected ? ThemePalette.accentMarkColor : themeManager.currentTheme.borderEmphasisColor, lineWidth: 1)
             }
             .contentShape(shape)
         if isAvailable {
@@ -296,7 +296,7 @@ private struct MethodTabName: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: name)
                 .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(isAvailable ? themeManager.currentTheme.textColor : themeManager.currentTheme.textFaintColor)
+                .foregroundColor(isAvailable ? themeManager.currentTheme.textColor : ThemePalette.faintDecorationColor)
                 .lineLimit(1)
 
             if !isAvailable {
@@ -346,7 +346,7 @@ private struct CoinChoiceRow: View {
     private var content: some View {
         HStack(spacing: 10) {
             Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                .foregroundColor(isSelected ? themeManager.currentTheme.accentColor : themeManager.currentTheme.textFaintColor)
+                .foregroundColor(isSelected ? ThemePalette.accentMarkColor : themeManager.currentTheme.textFaintColor)
                 .accessibilityHidden(true)
 
             if let mark = CryptoPaymentSdk.markImageName(coin.iconKey) {
@@ -356,7 +356,7 @@ private struct CoinChoiceRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: CryptoPayCopy.label(key: coin.labelKey, english: coin.label))
                     .font(themeManager.currentTheme.bodyFont)
-                    .foregroundColor(coin.available ? themeManager.currentTheme.textColor : themeManager.currentTheme.textFaintColor)
+                    .foregroundColor(coin.available ? themeManager.currentTheme.textColor : ThemePalette.faintDecorationColor)
 
                 Text(verbatim: network)
                     .font(themeManager.currentTheme.secondaryBodyFont)

@@ -241,7 +241,7 @@ struct AdvancedSettingsEditor: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(
-                            advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : themeManager.currentTheme.accentColor,
+                            advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,
                             lineWidth: 1
                         )
                 )
@@ -741,7 +741,7 @@ struct AdvancedSpeedCheckRing: View {
                 .stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)
             Circle()
                 .trim(from: 0, to: min(1, max(0, progress)))
-                .stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .stroke(ThemePalette.accentMarkColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.linear(duration: 0.25), value: progress)
         }
@@ -764,7 +764,7 @@ struct AdvancedSpeedCheckSpinner: View {
                 .stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)
             Circle()
                 .trim(from: 0, to: 0.25)
-                .stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .stroke(ThemePalette.accentMarkColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(turning ? 360 : 0))
                 .animation(
                     reduceMotion ? nil : .linear(duration: 1).repeatForever(autoreverses: false),
@@ -854,7 +854,7 @@ struct CarrierPicker: View {
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark")
-                        .foregroundColor(themeManager.currentTheme.accentColor)
+                        .foregroundColor(ThemePalette.accentMarkColor)
                         .accessibilityHidden(true)
                 }
             }
@@ -970,7 +970,7 @@ struct FixedIpBackupPicker: View {
                 Spacer()
                 if selected {
                     Image(systemName: "checkmark")
-                        .foregroundColor(themeManager.currentTheme.accentColor)
+                        .foregroundColor(ThemePalette.accentMarkColor)
                         .accessibilityHidden(true)
                 }
             }

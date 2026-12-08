@@ -223,7 +223,7 @@ struct SplitRulesView: View {
                         Text("\(pending) new")
                             .font(.system(size: 12, weight: .medium).monospacedDigit())
                     }
-                    .foregroundColor(themeManager.currentTheme.onAccentTextColor)
+                    .foregroundColor(ThemePalette.onBlueFillTextColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
                     .background(themeManager.currentTheme.accentColor)
@@ -386,14 +386,14 @@ struct SplitRulesView: View {
                         .foregroundColor(
                             blockActionsStore.canCreateRule
                                 ? .urGreen
-                                : themeManager.currentTheme.textFaintColor
+                                : ThemePalette.faintDecorationColor
                         )
                     Text("Add a rule")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(
                             blockActionsStore.canCreateRule
                                 ? themeManager.currentTheme.textColor
-                                : themeManager.currentTheme.textFaintColor
+                                : ThemePalette.faintDecorationColor
                         )
                     Spacer()
                 }
@@ -449,14 +449,14 @@ struct SplitRulesView: View {
                     .foregroundColor(
                         blockActionsStore.canCreateRule
                             ? .urGreen
-                            : themeManager.currentTheme.textFaintColor
+                            : ThemePalette.faintDecorationColor
                     )
                 Text("Start from a preset")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(
                         blockActionsStore.canCreateRule
                             ? themeManager.currentTheme.textColor
-                            : themeManager.currentTheme.textFaintColor
+                            : ThemePalette.faintDecorationColor
                     )
                 Spacer()
             }
@@ -530,9 +530,9 @@ struct SplitRuleRowView: View {
             case .excluded:
                 StateChip(text: "Local", color: .urGreen, highlighted: true)
             case .pinned:
-                StateChip(text: "Pinned", color: .urElectricBlue, highlighted: true)
+                StateChip(text: "Pinned", color: .urElectricBlue, highlighted: true, fillLabelColor: ThemePalette.onBlueFillTextColor)
             case .included:
-                StateChip(text: "Included", color: .urElectricBlue, highlighted: true)
+                StateChip(text: "Included", color: .urElectricBlue, highlighted: true, fillLabelColor: ThemePalette.onBlueFillTextColor)
             }
 
         }
@@ -754,15 +754,17 @@ struct ExitChip: View {
     let split: Bool
 
     var body: some View {
-        // text colors, which read at 4.5:1 on their own 14% tint under the
-        // light appearance: the danger coral and the blue text
-        let color = split ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
+        // text colors that read at 4.5:1 on their 14% tint: the danger coral
+        // on its own; on the blue tint the blue text under the light
+        // appearance and the info blue under the dark one
+        let text = split ? themeManager.currentTheme.dangerColor : ThemePalette.blueTintTextColor
+        let tint = split ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
         Text("via \(exitShortId)")
             .font(.system(size: 10, weight: .medium).monospaced())
-            .foregroundColor(color)
+            .foregroundColor(text)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(color.opacity(0.14))
+            .background(tint.opacity(0.14))
             .clipShape(Capsule())
     }
 }
@@ -822,11 +824,14 @@ struct StateChip: View {
     let text: LocalizedStringKey
     let color: Color
     let highlighted: Bool
+    // the label on the highlighted fill, when the fill wants another than the
+    // on-accent ink: white on the action blue
+    var fillLabelColor: Color? = nil
 
     var body: some View {
         Text(text)
             .font(.system(size: 10, weight: .medium))
-            .foregroundColor(highlighted ? themeManager.currentTheme.onAccentTextColor : color)
+            .foregroundColor(highlighted ? (fillLabelColor ?? themeManager.currentTheme.onAccentTextColor) : color)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .background(highlighted ? color : color.opacity(0.14))
@@ -1027,7 +1032,7 @@ struct SplitRuleEditorView: View {
                         .foregroundColor(
                             validation.isAccepted
                                 ? .urGreen
-                                : themeManager.currentTheme.textFaintColor
+                                : ThemePalette.faintDecorationColor
                         )
                 }
                 .buttonStyle(.plain)

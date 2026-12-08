@@ -9,10 +9,6 @@ import Foundation
 import URnetworkSdk
 
 class MockUrApiService: UrApiServiceProtocol {
-    func getLeaderboard() async throws -> [LeaderboardEntry] {
-        return []
-    }
-    
     func getLeaderboardRanking() async throws -> SdkGetNetworkRankingResult {
         return SdkGetNetworkRankingResult()
     }

@@ -198,7 +198,7 @@ struct MainNavigationSplitView: View {
                     openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
                 )
             case .leaderboard:
-                LeaderboardView(api: urApiService)
+                LeaderboardView(api: urApiService, device: device)
             case .support:
                 FeedbackView(
                     urApiService: urApiService

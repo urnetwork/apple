@@ -153,7 +153,12 @@ enum PointsLeaderboardActionError: Error {
  * The Points tab of the leaderboard. Every row, rank and page comes from the
  * sdk's PointsLeaderboardViewController (android/POINTSLEADERBOARD.md); this
  * only mirrors its state into SwiftUI and forwards the sort, load-more and
- * refresh intents. Opting in and the emoji tag go through the sdk api.
+ * refresh intents. Opting in and the emoji tag go through the controller too
+ * (setPublic, setEmojiTag; owner 2026-12-08: "Fix now, through the SDK"): it
+ * shows the changed value in its `me` from the tap until a page asked after
+ * the change lands, puts the server's value back on failure, and reads the
+ * rows again itself. Its `me` is the one source of the "Show my network name"
+ * switch on every tab, the Protocol card's included.
  */
 @MainActor
 class PointsLeaderboardStore: ObservableObject {
@@ -174,10 +179,11 @@ class PointsLeaderboardStore: ObservableObject {
     @Published private(set) var hasMoreBefore: Bool = false
     @Published private(set) var hasMoreAfter: Bool = false
     @Published private(set) var me: PointsLeaderboardMeItem? = nil
-    /// the network's opt-in, from `me` and updated locally on toggle
+    /// the network's opt-in, the controller's `me`
     @Published private(set) var isPointsPublic: Bool = false
-    /// the network's emoji tag, from `me` and updated locally on save
+    /// the network's emoji tag, the controller's `me`
     @Published private(set) var emojiTag: String = ""
+    /// a change of the opt-in or of the tag is out, the controller's
     @Published private(set) var isSettingPublic: Bool = false
     @Published private(set) var isSavingEmojiTag: Bool = false
     /// a one-shot error from the opt-in toggle or the emoji save, for an alert
@@ -187,24 +193,16 @@ class PointsLeaderboardStore: ObservableObject {
     // owner is tracked across device changes (same discipline as the peers
     // and provider locations stores)
     private var device: SdkDeviceRemote?
-    private var api: SdkApi?
     private var viewController: SdkPointsLeaderboardViewController?
     private var sub: SdkSubProtocol?
     // the views holding the controller open (open, close)
     private var holders: Set<Holder> = []
 
-    // after a local toggle or save, `me` from an older in-flight page could
-    // briefly disagree with what the user just did; the local values win
-    // until a response newer than the edit lands
-    private var ownFlagsEditedAt: UInt64 = 0
-    private var ownFlagsAppliedAt: UInt64 = 0
-
     /**
      * Opens the controller on `device`. The same device keeps its controller;
      * a different one (or none) closes it and opens a new one.
      */
-    func attach(device: SdkDeviceRemote?, api: SdkApi?) {
-        self.api = api
+    func attach(device: SdkDeviceRemote?) {
         if let device, device === self.device, viewController != nil {
             return
         }
@@ -241,9 +239,9 @@ class PointsLeaderboardStore: ObservableObject {
      * left. Two views share it (the Points tab, the network's own standing),
      * so either may appear or go first, and a repeated call changes nothing.
      */
-    func open(_ holder: Holder, device: SdkDeviceRemote?, api: SdkApi?) {
+    func open(_ holder: Holder, device: SdkDeviceRemote?) {
         holders.insert(holder)
-        attach(device: device, api: api)
+        attach(device: device)
     }
 
     func close(_ holder: Holder) {
@@ -254,9 +252,9 @@ class PointsLeaderboardStore: ObservableObject {
     }
 
     /// The device changed: the controller moves to it while a view holds it.
-    func deviceChanged(device: SdkDeviceRemote?, api: SdkApi?) {
+    func deviceChanged(device: SdkDeviceRemote?) {
         if !holders.isEmpty {
-            attach(device: device, api: api)
+            attach(device: device)
         }
     }
 
@@ -343,7 +341,7 @@ class PointsLeaderboardStore: ObservableObject {
         if meItem != me {
             me = meItem
         }
-        if let meItem, ownFlagsAppliedAt >= ownFlagsEditedAt {
+        if let meItem {
             if meItem.isPublic != isPointsPublic {
                 isPointsPublic = meItem.isPublic
             }
@@ -351,6 +349,14 @@ class PointsLeaderboardStore: ObservableObject {
             if tag != emojiTag {
                 emojiTag = tag
             }
+        }
+        let settingPublic = vc.isSettingPublic()
+        if settingPublic != isSettingPublic {
+            isSettingPublic = settingPublic
+        }
+        let savingEmojiTag = vc.isSavingEmojiTag()
+        if savingEmojiTag != isSavingEmojiTag {
+            isSavingEmojiTag = savingEmojiTag
         }
         if !loading && (!next.isEmpty || end || !error.isEmpty) && !hasLoaded {
             hasLoaded = true
@@ -398,8 +404,6 @@ class PointsLeaderboardStore: ObservableObject {
     }
 
     func refresh() {
-        // the next `me` that lands is newer than any local edit
-        ownFlagsAppliedAt = DispatchTime.now().uptimeNanoseconds
         viewController?.refresh()
     }
 
@@ -412,69 +416,45 @@ class PointsLeaderboardStore: ObservableObject {
         }
     }
 
-    /// `onChanged` runs once the server took the new setting, so another
-    /// board showing the name (the Protocol tab) can reload.
+    /// Flips the opt-in through the controller, which refuses a second change
+    /// while one is out. `onChanged` runs once the server took the new
+    /// setting, so another board showing the name (the Protocol tab) can
+    /// reload; a failure is the alert's (`actionError`).
     func togglePointsPublic(onChanged: (() -> Void)? = nil) {
-        if isSettingPublic {
-            return
-        }
-        guard let api else {
+        guard let viewController else {
             actionError = "Device or API is null"
             return
         }
-        let target = !isPointsPublic
-        isSettingPublic = true
-        let args = SdkSetPointsLeaderboardPublicArgs()
-        args.`public` = target
-        api.setPointsLeaderboardPublic(args, callback: SetPointsPublicCallback { [weak self] error in
+        viewController.setPublic(!isPointsPublic, callback: SetPointsPublicCallback { [weak self] error in
             DispatchQueue.main.async {
-                guard let self else {
-                    return
-                }
                 if let error {
-                    self.actionError = error
+                    self?.actionError = error
                 } else {
-                    self.ownFlagsEditedAt = DispatchTime.now().uptimeNanoseconds
-                    self.isPointsPublic = target
-                    // the list shows or hides the own row; `me` is re-read too
-                    self.refresh()
                     onChanged?()
                 }
-                self.isSettingPublic = false
             }
         })
     }
 
     /**
      * Stores the tag (already normalized by `SdkValidateEmojiTag`), or an
-     * empty string to clear it. `onDone` gets the server's message on failure.
+     * empty string to clear it, through the controller, which refuses a second
+     * save while one is out. `onDone` gets nil once stored, or the server's
+     * message on failure.
      */
     func saveEmojiTag(_ tag: String, onDone: @escaping (String?) -> Void) {
-        if isSavingEmojiTag {
-            return
-        }
-        guard let api else {
+        guard let viewController else {
             onDone("Device or API is null")
             return
         }
-        isSavingEmojiTag = true
-        let args = SdkSetEmojiTagArgs()
-        args.emojiTag = tag
-        api.setEmojiTag(args, callback: SetEmojiTagCallback { [weak self] result in
+        viewController.setEmojiTag(tag, callback: SetEmojiTagCallback { result in
             DispatchQueue.main.async {
-                guard let self else {
-                    return
-                }
                 switch result {
-                case .success(let stored):
-                    self.ownFlagsEditedAt = DispatchTime.now().uptimeNanoseconds
-                    self.emojiTag = stored
-                    self.refresh()
+                case .success:
                     onDone(nil)
                 case .failure(let error):
                     onDone(error.text)
                 }
-                self.isSavingEmojiTag = false
             }
         })
     }

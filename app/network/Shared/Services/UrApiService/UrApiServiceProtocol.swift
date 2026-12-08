@@ -13,7 +13,6 @@ protocol UrApiServiceProtocol {
     /**
      * Leaderboard
      */
-    func getLeaderboard() async throws -> [LeaderboardEntry]
     func setNetworkRankingPublic(_ isPublic: Bool) async throws -> Void
     func getLeaderboardRanking() async throws -> SdkGetNetworkRankingResult
     

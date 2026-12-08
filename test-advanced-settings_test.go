@@ -161,28 +161,14 @@ func advancedRootFile(t *testing.T) string {
 	return source
 }
 
-// The store draws the sdk's Advanced panel and keeps no rule of it: each
-// snapshot hops to the main actor, each action is the controller's and
-// returns at once, and the drawer row's chips are the local state's own
-// summary, read off the main actor.
+// The store draws the sdk's Advanced panel and keeps no rule of it: one
+// controller per device, kept open for the drawer's row and the editor alike;
+// each snapshot hops to the main actor, and each action is the controller's
+// and returns at once. It reads the local state for nothing.
 func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 	store := advancedRead(t, advancedStore)
 
-	advancedInOrder(t, "AdvancedSettingsStore.follow(localState:)", store,
-		"func follow(localState: SdkLocalState?) {",
-		"advancedSub?.close()",
-		"rowChips = []",
-		"advancedSub = localState.add(AdvancedProviderSettingsListener {",
-		"DispatchQueue.main.async { self?.reloadRow() }",
-		"reloadRow()")
-	advancedInOrder(t, "AdvancedSettingsStore.reloadRow", store,
-		"private func reloadRow() {",
-		"storeQueue.async {",
-		"let chips = Self.chips(localState.getAdvancedSummary())",
-		"DispatchQueue.main.async {",
-		"guard let self, localState === self.localState else { return }",
-		"self.rowChips = chips")
-	// the summary's kinds as chips, for the row and the panel alike
+	// the summary's kinds as chips, from the snapshot
 	advancedInOrder(t, "AdvancedSettingsStore.chips", store,
 		"nonisolated private static func chips(_ summary: SdkAdvancedSummaryItemList?) -> [AdvancedSummaryChip] {",
 		"for i in 0..<summary.len() {",
@@ -193,6 +179,9 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"case SdkAdvancedSummaryKindExcludedLocations: chips.append(.excludedLocations(count: item.count))",
 		"case SdkAdvancedSummaryKindFixedIpBackup: chips.append(.fixedIpBackup)",
 		"default: break")
+	if !strings.Contains(store, "chips: chips(snapshot.chips),") {
+		t.Error("the panel's chips are not the snapshot's")
+	}
 
 	// every action is the controller's
 	for _, call := range []string{
@@ -201,6 +190,7 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		"func setResidentialOnly(_ residentialOnly: Bool) { controller?.setResidentialOnly(residentialOnly) }",
 		"func setUniqueIp(_ uniqueIp: Bool) { controller?.setUniqueIp(uniqueIp) }",
 		"func setCarrier(id: String, name: String) { controller?.setCarrier(id, carrierName: name) }",
+		"func setCarriersWanted(_ wanted: Bool) { carriersWanted = wanted controller?.setCarriersWanted(wanted) }",
 		"func reloadCarriers() { controller?.reloadCarriers() }",
 		"func setFixedIpBackup(_ location: SdkConnectLocation?) { controller?.setFixedIpBackup(location) }",
 		"func resetToDefaults() { controller?.resetToDefaults() }",
@@ -213,13 +203,14 @@ func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 		}
 	}
 
-	// followed for the network space in use, and in every window's environment
+	// in every window's environment, following the device; the local state
+	// is the panel's to read
 	app := advancedRead(t, "app/network/NetworkApp.swift")
-	if n := strings.Count(app, "advancedSettingsStore.follow(localState: localState)"); n != 2 {
-		t.Errorf("NetworkApp follows the local state for the advanced row %d times, expected both roots", n)
-	}
 	if n := strings.Count(app, ".environmentObject(advancedSettingsStore)"); n != 2 {
 		t.Errorf("NetworkApp gives %d roots the advanced settings store, expected both", n)
+	}
+	if strings.Contains(app, "advancedSettingsStore.follow(localState:") {
+		t.Error("NetworkApp still follows the local state for the advanced row")
 	}
 }
 
@@ -238,7 +229,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 	row := advancedRead(t, advancedRow)
 	advancedInOrder(t, "AdvancedSettingsRow", row,
 		`Text("Advanced")`,
-		"let chips = advancedSettingsStore.rowChips",
+		"let chips = advancedSettingsStore.panel?.chips ?? []",
 		"AdvancedChipFlow(spacing: 6) {",
 		"AdvancedSummaryChipView(chip: chip)",
 		`Image(systemName: "chevron.right")`)
@@ -266,7 +257,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 			".sheetOffTheFold(isPresented: $isPresentedAdvanced, onDismiss: {",
 			"if let entry = upgradeAfterAdvanced {",
 			"upgradeAfterAdvanced = nil",
-			"AdvancedSettingsEditor( urApiService: urApiService, isPro: isPro, fixedIpOn: deviceManager.fixedIpSize, openUpgrade: { entry in upgradeAfterAdvanced = entry isPresentedAdvanced = false },",
+			"AdvancedSettingsEditor( urApiService: urApiService, isPro: isPro, openUpgrade: { entry in upgradeAfterAdvanced = entry isPresentedAdvanced = false },",
 			".environmentObject(advancedSettingsStore)",
 			".environmentObject(connectViewModel)")
 	}
@@ -329,23 +320,19 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"case SdkExitFilterStatusUniqueRateLimited:",
 		`status(Text("Too many unique exit changes. Try again later."))`,
 		"default: EmptyView()")
-	// a unique IP ignores the carrier: its row greys out while it is on
+	// the carrier row picks as the sdk says, its reason under it
 	advancedInOrder(t, "the carrier row", editor,
 		"NavigationLink(value: AdvancedEditorDestination.carrier) {",
 		".buttonStyle(.plain)",
-		".disabled(panel.uniqueIp)",
-		".opacity(panel.uniqueIp ? 0.5 : 1)",
-		`if panel.uniqueIp { note(Text("Not used while Unique IP is on.")) }`)
+		".disabled(!panel.carrierEnabled)",
+		".opacity(panel.carrierEnabled ? 1 : 0.5)",
+		"if let reason = reasonText(panel.carrierReason) { note(reason) }")
 	if !strings.Contains(editor, `Text("Pro") .font(.system(size: 11, weight: .semibold)) .foregroundColor(.urReferralGoldInk)`) {
 		t.Error("the Exit type section has no Pro badge")
 	}
 	if strings.Contains(editor, ".disabled(true)") {
 		t.Error("the editor still holds an action back for the sdk's milestone 2")
 	}
-	// the sdk's panel, open for as long as the editor is
-	advancedInOrder(t, "AdvancedSettingsEditor's panel", editor,
-		".onAppear { advancedSettingsStore.openPanel() }",
-		".onDisappear { advancedSettingsStore.closePanel() }")
 
 	advancedInOrder(t, "carrierSection", editor,
 		`section(Text("Mobile carrier")) {`,
@@ -375,7 +362,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		`section(Text("Fixed IP backup")) {`,
 		"NavigationLink(value: AdvancedEditorDestination.fixedIpBackup) {",
 		`Text("Backup exit"), value: panel.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
-		`note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
+		`note(reasonText(panel.fixedIpBackupReason) ?? Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
 	advancedInOrder(t, "bottomBar", editor,
 		"Button(action: { advancedSettingsStore.resetToDefaults() }) {",
 		`Text("Reset to defaults")`,
@@ -427,7 +414,7 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		"Used only if the fixed exit goes offline. Works with Fixed IP on.", "Reset to defaults", "Done", "Close",
 		"Search countries, regions and cities",
 		"No unique exit is available here right now.", "Too many unique exit changes. Try again later.",
-		"Not used while Unique IP is on.",
+		"Not used while Unique IP is on.", "Works with Fixed IP on.",
 	} {
 		entry, ok := catalog.Strings[key]
 		if !ok {
@@ -440,30 +427,53 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 	}
 }
 
-// The panel follows the device: the editor opens the sdk's controller on it
-// (Device.OpenAdvancedSettingsViewController), hears each snapshot, and
-// closes it through the device when it goes away; a new device closes the
-// panel of the one before.
+// The panel follows the device: the store opens the sdk's controller on it
+// (Device.OpenAdvancedSettingsViewController) as it is followed, hears each
+// snapshot, and closes it through the device; a new device closes the panel
+// of the one before. The open and the close run on the device work queue,
+// never on the main actor: the open reads the local state, the close takes
+// the device's state lock.
 func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 	store := advancedRead(t, advancedStore)
 
 	advancedInOrder(t, "AdvancedSettingsStore.follow(device:)", store,
 		"func follow(device: SdkDeviceRemote?) {",
 		"closePanel()",
-		"self.device = device")
+		"self.device = device",
+		"openPanel()")
 	advancedInOrder(t, "AdvancedSettingsStore.openPanel", store,
-		"func openPanel() {",
-		"let controller = device.openAdvancedSettingsViewController()",
+		"private func openPanel() {",
+		"let work = AdvancedSettingsOpenWork(device: device)",
+		"readOnDeviceWorkQueue(deviceWorkQueue, work.run) { [weak self] controller in",
+		"guard let self, self.device === device, self.controller == nil else {",
+		"closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)",
+		"self.adopt(controller)")
+	advancedInOrder(t, "AdvancedSettingsOpenWork", store,
+		"private struct AdvancedSettingsOpenWork: @unchecked Sendable {",
+		"func run() -> SdkAdvancedSettingsViewController? { device.openAdvancedSettingsViewController() }")
+	if n := strings.Count(store, "openAdvancedSettingsViewController()"); n != 1 {
+		t.Errorf("the store opens the controller %d times, expected only on the device work queue", n)
+	}
+	advancedInOrder(t, "AdvancedSettingsStore.adopt", store,
+		"private func adopt(_ controller: SdkAdvancedSettingsViewController) {",
+		"self.controller = controller",
 		"controllerSub = controller.add(AdvancedSettingsChangeListener { [weak self] snapshot in",
 		"let panel = snapshot.flatMap { Self.panel(of: $0) }",
 		"DispatchQueue.main.async { self?.show(panel, from: controller) }",
+		"if carriersWanted { controller.setCarriersWanted(true) }",
 		"show(controller.getSnapshot().flatMap { Self.panel(of: $0) }, from: controller)")
 	advancedInOrder(t, "AdvancedSettingsStore.closePanel", store,
-		"func closePanel() {",
+		"private func closePanel() {",
 		"controllerSub?.close()",
-		"device.close(controller)",
+		"closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)",
 		"controller = nil",
 		"panel = nil")
+	advancedInOrder(t, "closeAdvancedSettingsViewController", store,
+		"private func closeAdvancedSettingsViewController(",
+		"closeOnDeviceWorkQueue(queue, []) { if let device { device.close(controller) } else { controller.close() } }")
+	if n := strings.Count(store, "device.close(controller)"); n != 1 {
+		t.Errorf("the store closes the controller %d times, expected only on the device work queue", n)
+	}
 	// the snapshot's fields as they are, nothing derived
 	advancedInOrder(t, "AdvancedSettingsStore.panel(of:)", store,
 		"nonisolated private static func panel(of snapshot: SdkAdvancedSettingsSnapshot) -> AdvancedPanel? {",
@@ -484,8 +494,11 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 		"maxProvidersUpperBound: snapshot.maxProvidersUpperBound,",
 		"carriersLoading: snapshot.carriersLoading,",
 		"carriersFailed: snapshot.carriersFailed,",
+		"carrierEnabled: snapshot.carrierEnabled,",
+		"carrierReason: snapshot.carrierReason,",
 		"fixedIpBackup: snapshot.fixedIpBackup,",
-		"fixedIpBackupAvailable: snapshot.fixedIpBackupAvailable,",
+		"fixedIpBackupEnabled: snapshot.fixedIpBackupEnabled,",
+		"fixedIpBackupReason: snapshot.fixedIpBackupReason,",
 		"exitFilterStatus: snapshot.exitFilterStatus,",
 		"speedConnected: snapshot.speedConnected,",
 		"speedHasSlowProviders: snapshot.speedHasSlowProviders,",
@@ -526,7 +539,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		"shown.speedRows = shown.speedRows.filter { !removing.contains($0.id) }",
 		"self.panel = shown")
 	advancedInOrder(t, "AdvancedSettingsStore.closePanel", store,
-		"func closePanel() {", "panel = nil", "removing = []")
+		"private func closePanel() {", "panel = nil", "removing = []")
 
 	editor := advancedRead(t, advancedEditor)
 	// not connected, or connected before the first provider: a line in place
@@ -728,10 +741,9 @@ func TestFixedIpBackupAlwaysShown(t *testing.T) {
 		"private func fixedIpBackupSection(_ panel: AdvancedPanel) -> some View {",
 		`section(Text("Fixed IP backup")) {`,
 		`Text("Backup exit"), value: panel.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
-		".disabled(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable)",
-		".opacity(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable ? 0.5 : 1)",
-		`if panel.uniqueIp { note(Text("Not used while Unique IP is on.")) }`,
-		`note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
+		".disabled(!panel.fixedIpBackupEnabled)",
+		".opacity(panel.fixedIpBackupEnabled ? 1 : 0.5)",
+		`note(reasonText(panel.fixedIpBackupReason) ?? Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
 }
 
 // Fixed IP applies in Auto too (owner, 2026-12-08: "Allow it in Auto"): the
@@ -810,8 +822,8 @@ func TestAdvancedEditorReadsOnlyTheController(t *testing.T) {
 	// the editor reads the store's panel, and acts through the store
 	for _, use := range regexp.MustCompile(`advancedSettingsStore\.([a-zA-Z]+)`).FindAllStringSubmatch(editor, -1) {
 		switch use[1] {
-		case "panel", "openPanel", "closePanel", "stepMinProviders", "stepMaxProviders", "setResidentialOnly",
-			"setUniqueIp", "setCarrier", "reloadCarriers", "setFixedIpBackup", "resetToDefaults",
+		case "panel", "stepMinProviders", "stepMaxProviders", "setResidentialOnly",
+			"setUniqueIp", "setCarrier", "setCarriersWanted", "reloadCarriers", "setFixedIpBackup", "resetToDefaults",
 			"testConnectedProviders", "stopTest", "removeProvider", "removeSlowProviders":
 		default:
 			t.Errorf("the editor reads advancedSettingsStore.%s, not the panel", use[1])
@@ -821,10 +833,59 @@ func TestAdvancedEditorReadsOnlyTheController(t *testing.T) {
 	if n := strings.Count(store, "Self.panel(of: $0)"); n != 2 {
 		t.Errorf("the store reads the panel from the controller %d times, expected its listener and its first snapshot", n)
 	}
-	if strings.Contains(store, "localState.get") && !strings.Contains(store, "localState.getAdvancedSummary()") {
-		t.Error("the store reads the local state for more than the row's summary")
+	if strings.Contains(store, "localState") {
+		t.Error("the store still reads the local state: the panel's chips are the row's")
 	}
-	if n := strings.Count(store, "localState.get"); n != 1 {
-		t.Errorf("the store reads the local state %d times, expected only the row's summary", n)
+}
+
+// Which of the Advanced rows pick, and why one is greyed, are the sdk's
+// (sdk 654649d9: CarrierEnabled and CarrierReason, FixedIpBackupEnabled and
+// FixedIpBackupReason, AdvancedRowReason*): the editor greys each row as the
+// snapshot says and shows its reason's words, Unique IP's under either row,
+// and keeps no rule of its own, nor the drawer's Fixed IP switch. The carrier
+// picker wants the carriers only while it shows (SetCarriersWanted), so the
+// panel stays open for the drawer's Advanced row, whose chips are the
+// snapshot's, with no api call.
+func TestAdvancedRowsFromTheSdksReasons(t *testing.T) {
+	editor := advancedRead(t, advancedEditor)
+	// each reason's words (Unique IP's wins in the sdk); the backup row shows
+	// its reason in place of its own note, as Android does
+	advancedInOrder(t, "reasonText", editor,
+		"private func reasonText(_ reason: String) -> Text? { switch reason {",
+		`case SdkAdvancedRowReasonUniqueIp: return Text("Not used while Unique IP is on.")`,
+		`case SdkAdvancedRowReasonFixedIpOff: return Text("Works with Fixed IP on.")`,
+		"default: return nil")
+	for _, want := range []string{
+		".disabled(!panel.carrierEnabled) .opacity(panel.carrierEnabled ? 1 : 0.5) if let reason = reasonText(panel.carrierReason) { note(reason) }",
+		".disabled(!panel.fixedIpBackupEnabled) .opacity(panel.fixedIpBackupEnabled ? 1 : 0.5) note(reasonText(panel.fixedIpBackupReason) ?? Text(\"Used only if the fixed exit goes offline. Works with Fixed IP on.\"))",
+	} {
+		if !strings.Contains(editor, want) {
+			t.Errorf("the editor is not %s", want)
+		}
+	}
+	for _, gone := range []string{"fixedIpOn", "panel.uniqueIp ?", "panel.uniqueIp ||", "if panel.uniqueIp {", "fixedIpBackupAvailable"} {
+		if strings.Contains(editor, gone) {
+			t.Errorf("the editor still decides a row itself: %q", gone)
+		}
+	}
+	for _, rel := range []string{"app/network/Main/Connect/ConnectView-iOS.swift", "app/network/Main/Connect/ConnectView-macOS.swift"} {
+		if strings.Contains(advancedRead(t, rel), "fixedIpOn:") {
+			t.Errorf("%s still hands the editor the drawer's Fixed IP switch", rel)
+		}
+	}
+	advancedInOrder(t, "CarrierPicker", editor,
+		"struct CarrierPicker: View {",
+		".onAppear { advancedSettingsStore.setCarriersWanted(true) }",
+		".onDisappear { advancedSettingsStore.setCarriersWanted(false) }")
+
+	row := advancedRead(t, advancedRow)
+	if !strings.Contains(row, "let chips = advancedSettingsStore.panel?.chips ?? []") {
+		t.Error("the Advanced row's chips are not the panel's")
+	}
+	store := advancedRead(t, advancedStore)
+	for _, gone := range []string{"follow(localState:", "getAdvancedSummary()", "rowChips", "storeQueue", "fixedIpBackupAvailable"} {
+		if strings.Contains(store, gone) {
+			t.Errorf("AdvancedSettingsStore still has %q", gone)
+		}
 	}
 }

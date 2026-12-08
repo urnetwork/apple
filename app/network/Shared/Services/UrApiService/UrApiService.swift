@@ -1197,86 +1197,6 @@ extension UrApiService {
         
     }
     
-    func getReferralNetwork() async throws -> SdkGetReferralNetworkResult {
-        
-        let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-
-            let callback = GetNetworkReferralCallback { result, err in
-
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: 0, userInfo: [NSLocalizedDescriptionKey: "getReferralNetwork result is nil"]))
-                    return
-                }
-
-                continuation.resume(returning: result)
-            }
-
-            api.getReferralNetwork(callback)
-
-        }
-    }
-    
-    func setNetworkReferral(_ referralCode: String) async throws -> SdkSetNetworkReferralResult {
-        
-        let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-
-            let callback = UpdateReferralNetworkCallback { result, err in
-
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: 0, userInfo: [NSLocalizedDescriptionKey: "SdkSetNetworkReferralResult result is nil"]))
-                    return
-                }
-
-                continuation.resume(returning: result)
-            }
-            
-            let args = SdkSetNetworkReferralArgs()
-            args.referralCode = referralCode
-
-            api.setNetworkReferral(args, callback: callback)
-
-        }
-        
-    }
-    
-    func unlinkReferralNetwork() async throws -> SdkUnlinkReferralNetworkResult {
-        let api = try requireApi()
-        return try await withCheckedThrowingContinuation { continuation in
-
-            let callback = UnlinkReferralNetworkCallback { result, err in
-
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UpdateReferralNetworkViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "SdkUnlinkReferralNetworkResult result is nil"]))
-                    return
-                }
-
-                continuation.resume(returning: result)
-            }
-            
-            api.unlinkReferralNetwork(callback)
-
-        }
-    }
-    
 }
 
 // MARK: network reliability
@@ -1407,24 +1327,6 @@ private class GetNetworkReliabilityCallback: SdkCallback<SdkGetNetworkReliabilit
 
 private class NetworkDeleteCallback: SdkCallback<SdkNetworkDeleteResult, SdkNetworkDeleteCallbackProtocol>, SdkNetworkDeleteCallbackProtocol {
     func result(_ result: SdkNetworkDeleteResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class GetNetworkReferralCallback: SdkCallback<SdkGetReferralNetworkResult, SdkGetReferralNetworkCallbackProtocol>, SdkGetReferralNetworkCallbackProtocol {
-    func result(_ result: SdkGetReferralNetworkResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class UpdateReferralNetworkCallback: SdkCallback<SdkSetNetworkReferralResult, SdkSetNetworkReferralCallbackProtocol>, SdkSetNetworkReferralCallbackProtocol {
-    func result(_ result: SdkSetNetworkReferralResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class UnlinkReferralNetworkCallback: SdkCallback<SdkUnlinkReferralNetworkResult, SdkUnlinkReferralNetworkCallbackProtocol>, SdkUnlinkReferralNetworkCallbackProtocol {
-    func result(_ result: SdkUnlinkReferralNetworkResult?, err: Error?) {
         handleResult(result, err: err)
     }
 }
@@ -1598,12 +1500,6 @@ enum NetworkDeleteError: Error {
     case resultInvalid
     /// the server answered but did not delete the account
     case refused(message: String)
-}
-
-enum UpdateReferralNetworkError: Error {
-    case inProgress
-    case resultInvalid
-    case unknown
 }
 
 // MARK: device

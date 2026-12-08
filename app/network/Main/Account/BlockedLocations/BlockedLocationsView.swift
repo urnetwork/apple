@@ -14,13 +14,11 @@ struct BlockedLocationsView: View {
     @EnvironmentObject var themeManager: ThemeManager
     
     init(
-        api: UrApiServiceProtocol,
-        countries: [SdkConnectLocation]
+        api: UrApiServiceProtocol
     ) {
         _viewModel = .init(
             wrappedValue: .init(
-                api: api,
-                countries: countries
+                api: api
             )
         )
     }
@@ -49,7 +47,7 @@ struct BlockedLocationsView: View {
                             .foregroundStyle(themeManager.currentTheme.textMutedColor)
 
                         Button("Retry") {
-                            Task { await viewModel.fetchBlockedLocations() }
+                            viewModel.fetchBlockedLocations()
                         }
                         .disabled(viewModel.isLoading)
                     }
@@ -85,11 +83,7 @@ struct BlockedLocationsView: View {
                             .swipeActions(edge: .trailing) {
                                 
                                 Button(role: .destructive) {
-                                    if let locationId = location.locationId {
-                                        viewModel.removeFromList(locationId)
-                                    } else {
-                                        print("location id not found!")
-                                    }
+                                    viewModel.removeFromList(location)
                                 } label: {
                                     Label("Delete", systemImage: "trash")
                                 }
@@ -134,7 +128,7 @@ struct BlockedLocationsView: View {
             }
         }
         .refreshable {
-            await viewModel.fetchBlockedLocations()
+            viewModel.fetchBlockedLocations()
         }
         .sheetOffTheFold(isPresented: $viewModel.displayProviderSheet) {
             
@@ -173,14 +167,11 @@ struct BlockedLocationsView: View {
 
             AddBlockedLocationSheet(
                 providerCountries: viewModel.availableCountries,
+                candidatesNotice: viewModel.candidatesNotice,
+                retry: { viewModel.fetchBlockedLocations() },
                 onSelect: { provider in
-                    print("\(provider.name) selected")
                     viewModel.displayProviderSheet = false
-                    viewModel.blockLocation(
-                        locationId: provider.connectLocationId?.locationId,
-                        locationName: provider.name,
-                        countryCode: provider.countryCode
-                    )
+                    viewModel.blockLocation(provider)
                     viewModel.searchCountry = ""
                 }
             )
@@ -193,14 +184,11 @@ struct BlockedLocationsView: View {
                 
                 AddBlockedLocationSheet(
                     providerCountries: viewModel.availableCountries,
+                    candidatesNotice: viewModel.candidatesNotice,
+                    retry: { viewModel.fetchBlockedLocations() },
                     onSelect: { provider in
-                        print("\(provider.name) selected")
                         viewModel.displayProviderSheet = false
-                        viewModel.blockLocation(
-                            locationId: provider.connectLocationId?.locationId,
-                            locationName: provider.name,
-                            countryCode: provider.countryCode
-                        )
+                        viewModel.blockLocation(provider)
                         viewModel.searchCountry = ""
                     }
                 )

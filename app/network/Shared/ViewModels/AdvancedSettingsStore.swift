@@ -14,13 +14,19 @@
 //  one snapshot on every change, and runs every action on its own goroutine,
 //  in order, so an action returns at once.
 //
-//  The store keeps the device's controller open while the device is followed,
-//  for the drawer's Advanced row and its editor alike: it asks the api for
+//  The store has the device's controller open while the window shows (macOS)
+//  or the app is in front (iOS), for the drawer's Advanced row and its editor
+//  alike, as the device stores have theirs (DeviceStores): NetworkApp sets it
+//  up with them, and suspends it when they reset, so the controller, which
+//  follows the connected providers and the device's other sources, does no
+//  work while nobody looks. The panel stays drawn through a suspend, so a
+//  show draws the row as it was until the new controller's first snapshot
+//  replaces it; a sign-out resets it. The controller asks the api for
 //  nothing until the carrier picker wants the carriers (SetCarriersWanted),
 //  and its first snapshot, read as it opens, already carries the settings,
-//  their bounds and the row's chips. It hops each snapshot to the main actor
-//  as an AdvancedPanel and forwards the actions. It derives nothing: which
-//  rows pick, and why one is greyed, are the snapshot's too.
+//  their bounds and the row's chips. The store hops each snapshot to the
+//  main actor as an AdvancedPanel and forwards the actions. It derives
+//  nothing: which rows pick, and why one is greyed, are the snapshot's too.
 //
 //  The controller opens and closes on the store's device work queue, never on
 //  the main actor: the open reads the local state, whose lock a sign-in's
@@ -122,17 +128,19 @@ struct AdvancedPanel {
 @MainActor
 final class AdvancedSettingsStore: ObservableObject {
 
-    /// The panel of the followed device, the row's and the editor's; nil
-    /// without one.
+    /// The device's panel, the row's and the editor's: from the setup's
+    /// first snapshot, through a suspend, until a reset; nil without one.
     @Published private(set) var panel: AdvancedPanel?
 
-    // the device the panel opens on
+    // the device the panel is drawn for, set up or suspended
     private var device: SdkDeviceRemote?
-    // the panel's controller while a device is followed, and its listener
+    // the panel's controller while set up, and its listener
     private var controller: SdkAdvancedSettingsViewController?
     private var controllerSub: SdkSubProtocol?
+    // each setup, suspend and reset retires the opens and reports before it
+    private var generation = 0
     // whether the carrier picker shows: a controller opened since asks for
-    // the carriers too
+    // the carriers too, across a suspend
     private var carriersWanted = false
     private let deviceWorkQueue: DispatchQueue
     // the last snapshot, and the rows a remove has asked the sdk to drop,
@@ -147,36 +155,54 @@ final class AdvancedSettingsStore: ObservableObject {
 
     // MARK: the panel
 
-    /// Follows the device: its panel, open for as long as it is followed. A
-    /// new device (a sign-in, a bring-up) closes the panel of the one before.
-    func follow(device: SdkDeviceRemote?) {
-        if device === self.device {
-            return
+    /// Opens the device's panel, as the device stores set up (the window
+    /// shown, the app in front): its controller opens on the device work
+    /// queue. The panel drawn for the device through a suspend stays until the
+    /// first snapshot replaces it; another device's goes at once.
+    func setup(_ device: SdkDeviceRemote) {
+        suspend()
+        if device !== self.device {
+            reset()
         }
-        closePanel()
         self.device = device
-        openPanel()
-    }
-
-    /// Opens the device's panel on the device work queue. Without a device
-    /// there is none.
-    private func openPanel() {
-        guard let device else {
-            return
-        }
+        let generation = self.generation
         let deviceWorkQueue = self.deviceWorkQueue
         let work = AdvancedSettingsOpenWork(device: device)
         readOnDeviceWorkQueue(deviceWorkQueue, work.run) { [weak self] controller in
             guard let controller else {
                 return
             }
-            guard let self, self.device === device, self.controller == nil else {
-                // the device changed while it opened
+            guard let self, self.generation == generation else {
+                // suspended, reset or set up again while it opened
                 closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)
                 return
             }
             self.adopt(controller)
         }
+    }
+
+    /// Closes the panel's controller, as the device stores reset (the window
+    /// hidden, the app in the background, another device): it follows nothing
+    /// while nobody looks. The panel stays drawn for the next setup on the
+    /// device. The controller closes through the device that opened it, on
+    /// the device work queue; its own listener closes at once.
+    func suspend() {
+        generation += 1
+        controllerSub?.close()
+        controllerSub = nil
+        if let controller {
+            closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)
+        }
+        controller = nil
+    }
+
+    /// Closes the panel and forgets it: signed out, or another device.
+    func reset() {
+        suspend()
+        device = nil
+        lastPanel = nil
+        panel = nil
+        removing = []
     }
 
     /// Listens to the opened controller and shows its snapshot: the first,
@@ -195,20 +221,6 @@ final class AdvancedSettingsStore: ObservableObject {
             controller.setCarriersWanted(true)
         }
         show(controller.getSnapshot().flatMap { Self.panel(of: $0) }, from: controller)
-    }
-
-    /// Closes the panel through the device that opened it, on the device work
-    /// queue. The controller's own listener closes at once.
-    private func closePanel() {
-        controllerSub?.close()
-        controllerSub = nil
-        if let controller {
-            closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)
-        }
-        controller = nil
-        lastPanel = nil
-        panel = nil
-        removing = []
     }
 
     private func show(_ panel: AdvancedPanel?, from controller: SdkAdvancedSettingsViewController) {

@@ -91,7 +91,8 @@ func connectionRegionOptions(_ codes: [String], locale: Locale = .current) -> [C
         sdkCodes?.add(code)
         sdkNames?.add(connectionRegionName(code.lowercased(), locale: locale))
     }
-    let language = locale.identifier.replacingOccurrences(of: "_", with: "-")
+    // the names' language, as a BCP 47 tag ("pt-BR")
+    let language = locale.identifier(.bcp47)
     guard let order = SdkConnectionRegionOrder(sdkCodes, sdkNames, language) else {
         return [ConnectionRegionOption(code: "", name: connectionRegionName("", locale: locale))]
     }

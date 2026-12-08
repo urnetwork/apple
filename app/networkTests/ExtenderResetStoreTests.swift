@@ -6,8 +6,9 @@
 //  the store's side: the button only asks, the reset runs on the
 //  confirmation's action alone and one at a time, and the form then shows
 //  what the reset left over any unsaved edit. The private extender is read
-//  back from a real network space in a private directory, which the sdk's own
-//  reset clears (no Keychain, network or NetworkExtension access).
+//  back through the controller from a real network space in a private
+//  directory, which the sdk's own reset clears (no Keychain, network or
+//  NetworkExtension access).
 //
 //  What a reset clears is the sdk's (extender_reset_test.go there); what is
 //  pinned here is the app's side of it.
@@ -128,6 +129,16 @@ private final class ExtenderResetTestingController: ExtenderSettingsController, 
 
     func releaseReset() {
         release.signal()
+    }
+
+    // the sdk controller reads and saves the private extender on the
+    // device's space, this one on the space the test gave it
+    func getPrivateExtender() -> SdkNetExtender? {
+        networkSpace.getPrivateExtender()
+    }
+
+    func setPrivateExtender(_ ip: String?, secret: String?) -> Bool {
+        networkSpace.setPrivateExtender(ip, secret: secret)
     }
 
     // not what these tests drive

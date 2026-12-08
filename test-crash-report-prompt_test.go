@@ -156,8 +156,9 @@ func crashReportPromptAppSources(t *testing.T) map[string]string {
 // with the same gate as the subscriber; the prompt and the subscriber share
 // it, so a report the subscriber keeps reaches the prompt's controller. Its
 // directory is the app's own Application Support/crash-reports, not the app
-// group container, and its platform is the app's: macos on the Mac app, ios
-// on iPhone and iPad (and the iOS app on a Mac).
+// group container, left out of the device's backups (the reports stay on the
+// device until the user answers Send), and its platform is the app's: macos on
+// the Mac app, ios on iPhone and iPad (and the iOS app on a Mac).
 func TestCrashReportStoreOpensAtLaunchBeforeTheSubscriber(t *testing.T) {
 	app := crashReportPromptRead(t, crashReportPromptAppPath)
 	if !strings.Contains(app, "@StateObject private var crashReportPrompt: CrashReportPrompt") {
@@ -166,7 +167,7 @@ func TestCrashReportStoreOpensAtLaunchBeforeTheSubscriber(t *testing.T) {
 	crashReportPromptInOrder(t, "NetworkApp.init", app,
 		"DiagnosticsLogLocation.configure(processName: DiagnosticsLogLocation.appProcessName)",
 		`let hostsUnitTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil`,
-		"let crashReportStore = startupMode.allowsStartupInitialization && !hostsUnitTests ? CrashReportPrompt.openStore() : nil",
+		"let crashReportStore = startupMode.allowsStartupInitialization && !hostsUnitTests && !CrashReportPrompt.launchedByUITest(ProcessInfo.processInfo.arguments) ? CrashReportPrompt.openStore() : nil",
 		"_crashReportPrompt = StateObject(wrappedValue: CrashReportPrompt(store: crashReportStore))",
 		"#if canImport(MetricKit)",
 		"if startupMode.allowsStartupInitialization && !hostsUnitTests { AppExitDiagnostics.shared.start(crashReportStore: crashReportStore) }",
@@ -189,7 +190,10 @@ func TestCrashReportStoreOpensAtLaunchBeforeTheSubscriber(t *testing.T) {
 	crashReportPromptInOrder(t, "openStore", prompt,
 		"static func openStore() -> SdkCrashReportStore? {",
 		"guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }",
-		`let directory = base.appendingPathComponent("crash-reports", isDirectory: true)`,
+		`var directory = base.appendingPathComponent("crash-reports", isDirectory: true)`,
+		// kept on the device only: never in an iCloud or computer backup
+		"try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)",
+		"var backup = URLResourceValues() backup.isExcludedFromBackup = true try? directory.setResourceValues(backup)",
 		"#if os(macOS) let platform = SdkEventPlatformMacos #else let platform = SdkEventPlatformIos #endif",
 		"return SdkNewCrashReportStore(directory.path(percentEncoded: false), platform) }")
 	for _, shared := range []string{"containerURL(", "SecurityApplicationGroup", "appGroup", "AppGroup"} {
@@ -510,5 +514,41 @@ func TestCrashReportPromptStringsAreInTheCatalog(t *testing.T) {
 		if value := catalog.Strings[key].Localizations["de"].StringUnit.Value; value != want {
 			t.Errorf("de %q: %q, want %q", key, value, want)
 		}
+	}
+}
+
+// A UI test's app keeps no crash reports and never shows the dialog, which
+// would cover what the test drives: every UI test launch of the app passes
+// CrashReportPrompt.uiTestLaunchArgument (the hardware startup lane passes
+// its own argument, which counts too), and the store opens only without one.
+func TestCrashReportPromptIsSkippedUnderUITests(t *testing.T) {
+	prompt := crashReportPromptRead(t, crashReportPromptSourcePath)
+	crashReportPromptInOrder(t, "CrashReportPrompt", prompt,
+		`static let uiTestLaunchArgument = "--urnetwork-ui-test"`,
+		"static func launchedByUITest(_ arguments: [String]) -> Bool { arguments.contains(uiTestLaunchArgument) || arguments.contains(HardwareNoVPNLaunchContract.launchArgument) }")
+
+	// every launch of the app under test in the UI test targets passes one
+	entries, err := os.ReadDir(filepath.Join(crashReportPromptRoot(t), "app", "networkUITests"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	launches := 0
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), ".swift") {
+			continue
+		}
+		rel := filepath.Join("app", "networkUITests", entry.Name())
+		code := crashReportPromptRead(t, rel)
+		for _, part := range strings.Split(code, "XCUIApplication()")[1:] {
+			launches += 1
+			// the statements right after the app is made, up to its launch
+			before, _, _ := strings.Cut(part, ".launch()")
+			if !strings.Contains(before, `.launchArguments.append("--urnetwork-ui-test")`) && !strings.Contains(before, ".launchArguments = [launchArgument]") {
+				t.Errorf("%s launches the app without the UI test argument: %.160s", rel, part)
+			}
+		}
+	}
+	if launches < 3 {
+		t.Errorf("found %d UI test launches of the app, expected networkUITests, its cold relaunch and the launch test", launches)
 	}
 }

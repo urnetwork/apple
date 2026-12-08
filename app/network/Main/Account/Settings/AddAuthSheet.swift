@@ -236,7 +236,7 @@ struct AddAuthSheet: View {
     private var formValid: Bool {
         switch selectedMethod {
         case .email:
-            return !email.isEmpty && password.count >= 12
+            return !email.isEmpty && SdkPasswordLongEnough(password)
         default:
             return true
         }

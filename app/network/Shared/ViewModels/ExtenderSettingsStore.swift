@@ -198,6 +198,8 @@ enum ExtenderImportOutcome: Equatable {
 protocol ExtenderSettingsController: AnyObject {
     func getSettings() -> SdkExtenderSettings?
     func setSettings(_ dnsName: String?, gossipUrl: String?, hosts: SdkStringList?) -> SdkExtenderSettings?
+    func getPrivateExtender() -> SdkNetExtender?
+    func setPrivateExtender(_ ip: String?, secret: String?) -> Bool
     func resetExtenders() -> SdkExtenderSettings?
     func buildShare(_ includeSettings: Bool) -> SdkExtenderShareResult?
     func decodeShare(_ text: String?) -> SdkExtenderShareDecodeResult?
@@ -207,20 +209,6 @@ protocol ExtenderSettingsController: AnyObject {
 extension SdkExtenderViewController: ExtenderSettingsController {}
 
 // MARK: - store
-
-private class ExtenderNetworkSpaceUpdateCallback: NSObject, SdkNetworkSpaceUpdateProtocol {
-    private let c: (SdkNetworkSpaceValues) -> Void
-
-    init(c: @escaping (SdkNetworkSpaceValues) -> Void) {
-        self.c = c
-    }
-
-    func update(_ values: SdkNetworkSpaceValues?) {
-        if let values {
-            c(values)
-        }
-    }
-}
 
 @MainActor
 class ExtenderSettingsStore: ObservableObject {
@@ -241,7 +229,6 @@ class ExtenderSettingsStore: ObservableObject {
     /// between would write the values from before the reset back over it.
     @Published private(set) var resettingExtenders: Bool = false
 
-    private weak var deviceManager: DeviceManager?
     private var viewController: ExtenderSettingsController?
     /// stops and closes `viewController`
     private var closeViewController: (() -> Void)?
@@ -249,7 +236,6 @@ class ExtenderSettingsStore: ObservableObject {
     func setup(_ deviceManager: DeviceManager) {
         reset()
 
-        self.deviceManager = deviceManager
         guard let device = deviceManager.device,
               let viewController = device.openExtenderViewController() else {
             return
@@ -274,7 +260,6 @@ class ExtenderSettingsStore: ObservableObject {
         closeViewController?()
         closeViewController = nil
         viewController = nil
-        deviceManager = nil
         fields = ExtenderSettingsFields()
         placeholders = .empty
         privateExtender = PrivateExtenderFields()
@@ -316,8 +301,10 @@ class ExtenderSettingsStore: ObservableObject {
         )
     }
 
+    /// The legacy private extender in force, through the controller, which
+    /// reads the device's space (empty fields for none).
     private func loadPrivateExtender() {
-        guard let netExtender = deviceManager?.networkSpace?.getNetExtender() else {
+        guard let netExtender = viewController?.getPrivateExtender() else {
             privateExtender = PrivateExtenderFields()
             return
         }
@@ -340,45 +327,15 @@ class ExtenderSettingsStore: ObservableObject {
             gossipUrl: fields.gossipUrl,
             hosts: hosts
         )
-        savePrivateExtender()
+        // the legacy private extender, through the controller: the sdk's one
+        // save trims it, clears it for a blank address, and writes nothing
+        // when it is unchanged, in place, so the device and this controller
+        // stay valid
+        _ = viewController.setPrivateExtender(privateExtender.ip, secret: privateExtender.secret)
         if let settings {
             apply(settings)
         }
         loadPrivateExtender()
-    }
-
-    /// The legacy private extender is a network space value, not one of the
-    /// controller's three. An extender-only value change is applied in place by
-    /// the space manager, so the running device and this controller stay valid.
-    private func savePrivateExtender() {
-        guard let deviceManager,
-              let networkSpaceManager = deviceManager.networkSpaceManager,
-              let key = deviceManager.networkSpace?.getKey() else {
-            return
-        }
-        let ip = privateExtender.ip.trimmingCharacters(in: .whitespacesAndNewlines)
-        let secret = privateExtender.secret.trimmingCharacters(in: .whitespacesAndNewlines)
-        let stored = deviceManager.networkSpace?.getNetExtender()
-        // an unchanged private extender is not written at all: every write is a
-        // new space generation
-        if (stored?.ip ?? "") == ip && (stored?.secret ?? "") == secret {
-            return
-        }
-        let updated = networkSpaceManager.updateNetworkSpace(key, callback: ExtenderNetworkSpaceUpdateCallback(
-            c: { values in
-                if ip.isEmpty {
-                    values.netExtender = nil
-                } else {
-                    let netExtender = SdkNetExtender()
-                    netExtender.ip = ip
-                    netExtender.secret = secret
-                    values.netExtender = netExtender
-                }
-            }
-        ))
-        if let updated {
-            deviceManager.setActiveNetworkSpace(updated)
-        }
     }
 
     // MARK: reset

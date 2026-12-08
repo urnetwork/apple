@@ -112,12 +112,12 @@ func TestReferralCelebrationsPrintTheServersBonus(t *testing.T) {
 	const royalty = "app/network/Shared/Views/ReferralRoyalty/ReferralRoyalty.swift"
 	bonusTermsRequire(t, bonusTermsRead(t, royalty), royalty,
 		"let referredBonusGiBPerDay: Int",
-		`Text("Referral confirmed — you and your friend each get +\(referredBonusGiBPerDay) GiB/day of free data, for life.")`,
+		`Text("Referral confirmed — you get +\(referredBonusGiBPerDay) GiB/day and your friend gets +\(bonusGiBPerDay) GiB/day of free data, for life.")`,
 		"joinedCount, referralLinkViewModel.terms.bonusGiBPerDay )",
 	)
 	const sheet = "app/network/Main/Account/Referrals/UpdateReferralNetworkSheet/UpdateReferralNetworkSheet.swift"
 	bonusTermsRequire(t, bonusTermsRead(t, sheet), sheet,
-		"RoyalWelcomeContent(referredBonusGiBPerDay: referralLinkViewModel.terms.referredBonusGiBPerDay)",
+		"RoyalWelcomeContent( referredBonusGiBPerDay: referralLinkViewModel.terms.referredBonusGiBPerDay, bonusGiBPerDay: referralLinkViewModel.terms.bonusGiBPerDay )",
 	)
 }
 

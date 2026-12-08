@@ -71,7 +71,6 @@ extension CreateNetworkView {
         static let networkNameUnavailable: LocalizedStringKey = "This network name is already taken"
         static let networkNameCheckFailed: LocalizedStringKey = "Couldn't check availability. You can still continue."
         static let networkNameAvailable: LocalizedStringKey = "Nice! This network name is available"
-        private static let minPasswordLength = 12
         private let domain = "CreateNetworkView.ViewModel"
         
         private var authType: AuthType
@@ -184,7 +183,7 @@ extension CreateNetworkView {
             formIsValid = networkNameAllowsCreate &&
                             (
                                 // if auth type is password, check password length
-                                (authType == .password && password.count >= ViewModel.minPasswordLength)
+                                (authType == .password && SdkPasswordLongEnough(password))
                                 // otherwise, no need to check password length
                                 || (authType == .apple || authType == .google || authType == .microsoft || authType == .x || authType == .solana)
                             ) &&

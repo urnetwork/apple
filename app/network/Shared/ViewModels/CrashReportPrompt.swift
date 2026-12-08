@@ -69,15 +69,36 @@ final class CrashReportPrompt: ObservableObject {
         self.store = store
     }
 
+    /// The launch argument every UI test passes (networkUITests,
+    /// networkUITestsLaunchTests): a UI test's app keeps no crash reports and
+    /// never shows the crash report dialog, which would cover what the test
+    /// drives. The hardware startup lane passes its own argument
+    /// (HardwareNoVPNLaunchContract.launchArgument), which counts too.
+    static let uiTestLaunchArgument = "--urnetwork-ui-test"
+
+    /// Whether the app was launched by a UI test.
+    static func launchedByUITest(_ arguments: [String]) -> Bool {
+        arguments.contains(uiTestLaunchArgument) || arguments.contains(HardwareNoVPNLaunchContract.launchArgument)
+    }
+
     /// The store of the app's crash and hang reports: Application
     /// Support/crash-reports, a directory of the app's own that it keeps
-    /// across launches (the sdk makes it), not the app group container, since
-    /// only the app process uses it. Nil without one.
+    /// across launches, not the app group container, since only the app
+    /// process uses it. Nil without one.
+    ///
+    /// The reports stay on the device until the user answers Send (the
+    /// privacy policy: "the app keeps the most recent reports on your device
+    /// only"), so the directory is left out of the device's backups: iOS backs
+    /// Application Support up to iCloud and to a computer otherwise.
     static func openStore() -> SdkCrashReportStore? {
         guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
             return nil
         }
-        let directory = base.appendingPathComponent("crash-reports", isDirectory: true)
+        var directory = base.appendingPathComponent("crash-reports", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var backup = URLResourceValues()
+        backup.isExcludedFromBackup = true
+        try? directory.setResourceValues(backup)
         #if os(macOS)
         let platform = SdkEventPlatformMacos
         #else

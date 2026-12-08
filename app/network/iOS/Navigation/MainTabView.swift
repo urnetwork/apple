@@ -69,7 +69,8 @@ struct MainTabView: View {
         self.isPro = isPro
         _networkUserViewModel = StateObject(wrappedValue: NetworkUserViewModel(api: api))
         
-        _referralLinkViewModel = StateObject(wrappedValue: ReferralLinkViewModel(api: api))
+        // the sdk's referral controller, on this signed-in device
+        _referralLinkViewModel = StateObject(wrappedValue: ReferralLinkViewModel(device: device))
         
         _networkReliabilityStore = StateObject(wrappedValue: NetworkReliabilityStore(api: urApiService))
 
@@ -305,9 +306,10 @@ struct MainTabView: View {
                     meanReliabilityWeight: networkReliabilityStore.reliabilityWindow?.meanReliabilityWeight ?? 0,
                     api: urApiService,
                     referralTerms: referralLinkViewModel.terms,
-                    referralCodeLoadFailed: referralLinkViewModel.loadFailed,
+                    referralLoad: referralLinkViewModel.load,
+                    referralEarnedGiBPerDay: referralLinkViewModel.earnedGiBPerDay,
                     retryReferralCode: {
-                        Task { await referralLinkViewModel.fetchReferralLink() }
+                        referralLinkViewModel.retry()
                     }
                 )
 

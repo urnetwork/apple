@@ -175,7 +175,10 @@ struct IntroductionView: View {
     let meanReliabilityWeight: Double
     let api: UrApiServiceProtocol
     let referralTerms: ReferralTerms
-    let referralCodeLoadFailed: Bool
+    // the sdk's load state of the code and its counts, and the GiB/day the
+    // referrals earn
+    let referralLoad: SectionLoad
+    let referralEarnedGiBPerDay: Int
     let retryReferralCode: (() -> Void)?
     
     init(
@@ -185,7 +188,8 @@ struct IntroductionView: View {
         meanReliabilityWeight: Double,
         api: UrApiServiceProtocol,
         referralTerms: ReferralTerms = .default,
-        referralCodeLoadFailed: Bool = false,
+        referralLoad: SectionLoad,
+        referralEarnedGiBPerDay: Int,
         retryReferralCode: (() -> Void)? = nil
     ) {
         self.close = close
@@ -194,7 +198,8 @@ struct IntroductionView: View {
         self.meanReliabilityWeight = meanReliabilityWeight
         self.api = api
         self.referralTerms = referralTerms
-        self.referralCodeLoadFailed = referralCodeLoadFailed
+        self.referralLoad = referralLoad
+        self.referralEarnedGiBPerDay = referralEarnedGiBPerDay
         self.retryReferralCode = retryReferralCode
     }
     
@@ -491,7 +496,8 @@ struct IntroductionView: View {
                                 totalReferrals: totalReferrals,
                                 referralCode: referralCode,
                                 terms: referralTerms,
-                                referralCodeLoadFailed: referralCodeLoadFailed,
+                                referralLoad: referralLoad,
+                                referralEarnedGiBPerDay: referralEarnedGiBPerDay,
                                 retryReferralCode: retryReferralCode,
                                 continueAction: {
                                     routeState.advance(to: .quickConnect)
@@ -866,5 +872,7 @@ struct IntroductionView: View {
         referralCode: "ABC123",
         meanReliabilityWeight: 2.0,
         api: MockUrApiService(),
+        referralLoad: .loaded,
+        referralEarnedGiBPerDay: 12,
     )
 }

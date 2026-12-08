@@ -20,27 +20,19 @@ import UIKit
 import AppKit
 #endif
 
-/// What the code slot shows: the code, a spinner while it loads, or an error
-/// with a retry once a fetch failed (a spinner there would never end).
-enum ReferralCodeSlot: Equatable {
-    case code(String)
-    case loading
-    case failed
-
-    static func of(referralCode: String, loadFailed: Bool) -> ReferralCodeSlot {
-        if !referralCode.isEmpty {
-            return .code(referralCode)
-        }
-        return loadFailed ? .failed : .loading
-    }
-}
-
+/// The code slot, the progress bar and the friends line draw the sdk's load
+/// state of the code and its counts (`load`): the code and the figures once
+/// read, a spinner while the read is out, an error with a retry once it
+/// failed (a spinner there would never end). A count that was not read is
+/// never drawn as 0.
 struct ReferralGoldPanel: View {
 
     let referralCode: String
     let totalReferrals: Int
+    /// the GiB/day the referrals earn, the sdk's
+    let earnedGiBPerDay: Int
     var terms: ReferralTerms = .default
-    var loadFailed: Bool = false
+    let load: SectionLoad
     var onRetry: (() -> Void)? = nil
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -84,8 +76,8 @@ struct ReferralGoldPanel: View {
 
             Spacer().frame(height: 18)
 
-            switch ReferralCodeSlot.of(referralCode: referralCode, loadFailed: loadFailed) {
-            case .code(let referralCode):
+            switch load {
+            case .loaded:
 
                 Text("Your referral code")
                     .textCase(.uppercase)
@@ -125,32 +117,34 @@ struct ReferralGoldPanel: View {
                 }
             }
 
-            Spacer().frame(height: 16)
+            if load == .loaded {
+                Spacer().frame(height: 16)
 
-            ReferralProgressBar(count: totalReferrals, maxReferrals: terms.maxReferrals)
+                ReferralProgressBar(count: totalReferrals, maxReferrals: terms.maxReferrals)
 
-            Spacer().frame(height: 12)
+                Spacer().frame(height: 12)
 
-            if crowned {
-                HStack(spacing: 8) {
-                    Text("👑")
-                        .font(.system(size: 18))
-                    Text(
-                        String.localizedStringWithFormat(
-                            String(localized: "%1$lld friends have joined — you're earning +%2$lld GiB/day, for life."),
-                            totalReferrals,
-                            terms.earnedGiBPerDay(totalReferrals)
+                if crowned {
+                    HStack(spacing: 8) {
+                        Text("👑")
+                            .font(.system(size: 18))
+                        Text(
+                            String.localizedStringWithFormat(
+                                String(localized: "%1$lld friends have joined — you're earning +%2$lld GiB/day, for life."),
+                                totalReferrals,
+                                earnedGiBPerDay
+                            )
                         )
-                    )
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.urReferralGoldLight)
-                }
-                .multilineTextAlignment(.center)
-            } else {
-                Text("No friends yet. Share your code and watch the crown appear. 👑")
-                    .font(.system(size: 13))
-                    .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.7))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.urReferralGoldLight)
+                    }
                     .multilineTextAlignment(.center)
+                } else {
+                    Text("No friends yet. Share your code and watch the crown appear. 👑")
+                        .font(.system(size: 13))
+                        .foregroundColor(ThemePalette.lightBlueOnDarkColor.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                }
             }
         }
         .padding(.horizontal, 22)
@@ -338,8 +332,8 @@ struct ReferralProgressBar: View {
 #Preview {
     ScrollView {
         VStack(spacing: 24) {
-            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 0)
-            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 4)
+            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 0, earnedGiBPerDay: 0, load: .loaded)
+            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 4, earnedGiBPerDay: 12, load: .loaded)
         }
         .padding()
     }

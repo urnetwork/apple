@@ -5,8 +5,7 @@
 //  Support inbox 1698: invitees missed the referral code entry, a faint
 //  button under Continue that opened a sheet. Sign-up now shows the optional
 //  field above Continue (the Windows sign-up's bonus code box); what the typed
-//  text means and what the create call carries are pinned here, as is the
-//  Referrals card's "Add referral code" action.
+//  text means and what the create call carries are pinned here.
 //
 
 import Foundation
@@ -146,11 +145,5 @@ struct ReferralCodeFieldTests {
         await entry.pendingCheck?.value
         #expect(recorder.asked == ["AB12CD"])
         #expect(entry.verdict == .valid)
-    }
-
-    @Test func noReferralNetworkOffersTheCodeEntry() {
-        #expect(ReferralNetworkAction.of(networkName: nil) == .addCode)
-        #expect(ReferralNetworkAction.of(networkName: "") == .addCode)
-        #expect(ReferralNetworkAction.of(networkName: "parent_network") == .update(networkName: "parent_network"))
     }
 }

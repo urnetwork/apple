@@ -10,49 +10,21 @@ import SwiftUI
 import URnetworkSdk
 
 /**
- * The canonical identity key hash display rule, shared by every platform:
- * split the 52-char hash into 4-char groups and show the first 4 groups, an
- * ellipsis, then the last 2 groups. Copy always uses the full un-grouped
- * hash, never this display form.
- */
-func formatIdentityKeyHashForDisplay(_ hash: String) -> String {
-    var groups: [String] = []
-    var i = hash.startIndex
-    while i < hash.endIndex {
-        let end = hash.index(i, offsetBy: 4, limitedBy: hash.endIndex) ?? hash.endIndex
-        groups.append(String(hash[i..<end]))
-        i = end
-    }
-    guard 6 < groups.count else {
-        return groups.joined(separator: " ")
-    }
-    return (groups.prefix(4) + ["…"] + groups.suffix(2)).joined(separator: " ")
-}
-
-/**
- * The full grouped hash for the share view: every 4-char group, nothing
- * truncated — the share dialog exists for reading, screenshots, and
- * side-channel verification.
- */
-func formatIdentityKeyHashForShare(_ hash: String) -> String {
-    var groups: [String] = []
-    var i = hash.startIndex
-    while i < hash.endIndex {
-        let end = hash.index(i, offsetBy: 4, limitedBy: hash.endIndex) ?? hash.endIndex
-        groups.append(String(hash[i..<end]))
-        i = end
-    }
-    return groups.joined(separator: " ")
-}
-
-/**
  * One identity row: a provider with an established, identity-verified e2e
  * session (the provider identities list and the panel deck), and also the
  * device's own identity on the panel's top row — same shape, same layout.
+ * The hash and its grouped forms are the sdk row's
+ * (PostQuantumIdentityViewController's PostQuantumIdentityRow), the same on
+ * every platform; nothing here groups a hash.
  */
 struct ProviderIdentityRow: Identifiable, Equatable {
     let clientId: String
+    // the canonical hash: what a copy puts on the clipboard
     let publicKeyHash: String
+    // the hash as a row shows it: the first 4 groups, an ellipsis, the last 2
+    let displayHash: String
+    // every group of the hash, for the share view
+    let groupedHash: String
     // the raw public identity key, for share-time rendering of the
     // canonical identicon png
     let publicKey: Data
@@ -167,14 +139,15 @@ class PostQuantumIdentityStore: ObservableObject {
             return
         }
 
-        let hash = vc.getPublicIdentityKeyHash()
         var ownRow: ProviderIdentityRow? = nil
-        if let key = vc.getPublicIdentityKey(), !hash.isEmpty {
+        if let own = vc.getOwnIdentity(), let key = own.publicKey, !own.publicKeyHash.isEmpty {
             ownRow = ProviderIdentityRow(
-                clientId: device?.getClientId()?.idStr ?? "",
-                publicKeyHash: hash,
+                clientId: own.clientId?.idStr ?? "",
+                publicKeyHash: own.publicKeyHash,
+                displayHash: own.displayHash,
+                groupedHash: own.groupedHash,
                 publicKey: key,
-                identicon: identicon(key: key, hash: hash, size: Self.panelIdenticonSize),
+                identicon: identicon(key: key, hash: own.publicKeyHash, size: Self.panelIdenticonSize),
                 identiconSmall: nil,
                 identiconBadge: nil
             )
@@ -183,19 +156,22 @@ class PostQuantumIdentityStore: ObservableObject {
             ownIdentityRow = ownRow
         }
 
+        // the sdk's rows leave out a provider with no client id or key
         var rows: [ProviderIdentityRow] = []
-        if let list = vc.getProviderIdentities() {
+        if let list = vc.getProviderIdentityRows() {
             for i in 0..<list.len() {
                 guard let identity = list.get(i),
                       let clientId = identity.clientId,
                       let key = identity.publicKey else {
                     continue
                 }
-                let keyHash = identity.getPublicKeyHash()
+                let keyHash = identity.publicKeyHash
                 rows.append(
                     ProviderIdentityRow(
                         clientId: clientId.idStr,
                         publicKeyHash: keyHash,
+                        displayHash: identity.displayHash,
+                        groupedHash: identity.groupedHash,
                         publicKey: key,
                         identicon: identicon(key: key, hash: keyHash, size: Self.rowIdenticonSize),
                         identiconSmall: identicon(key: key, hash: keyHash, size: Self.deckIdenticonSize),

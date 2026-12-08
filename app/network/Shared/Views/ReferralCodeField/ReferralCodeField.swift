@@ -88,7 +88,9 @@ final class ReferralCodeEntry: ObservableObject {
     var supportingText: LocalizedStringKey {
         switch verdict {
         case SdkReferralCodeVerdictCheckFailed:
-            return "Something went wrong. Please try again later."
+            // no verdict: the code still goes with create, where the server
+            // checks it, so the line is a neutral note and not an error
+            return "Couldn't check this code. It will be checked when you create your network."
         case SdkReferralCodeVerdictCapped:
             return "This code has been used up"
         case SdkReferralCodeVerdictInvalid:
@@ -104,7 +106,7 @@ final class ReferralCodeEntry: ObservableObject {
             return .validating
         case SdkReferralCodeVerdictValid:
             return .valid
-        case SdkReferralCodeVerdictInvalid, SdkReferralCodeVerdictCapped, SdkReferralCodeVerdictCheckFailed:
+        case SdkReferralCodeVerdictInvalid, SdkReferralCodeVerdictCapped:
             return .invalid
         default:
             return .notChecked

@@ -374,31 +374,28 @@ struct ProviderStatusPresentationTests {
     }
 
     // MARK: the states
+    //
+    // Which state the area is in is the sdk's (ProviderStatusViewController's
+    // GetDemandView, sdk provider_demand_view_test.go); these pin that this
+    // app draws the sdk's answer as given.
 
-    @Test func beforeTheFirstPollTheChartIsLoading() {
-        let presentation = providerStatusPresentation(isLoaded: false, lastFetchError: "", hasStatus: false, appearancesPerMinute: nil)
+    @Test func theSdksLoadingIsTheLoadingLine() {
+        let presentation = providerStatusPresentation(demandArea: SdkProviderDemandAreaLoading, showsWhy: false, appearancesPerMinute: nil)
         #expect(presentation == ProviderStatusPresentation(area: .loading, showsWhy: false))
     }
 
-    // for example 404 before the server route is deployed
-    @Test func aFailedFirstPollIsUnavailable() {
-        let presentation = providerStatusPresentation(isLoaded: false, lastFetchError: "404 Not Found", hasStatus: false, appearancesPerMinute: nil)
-        #expect(presentation == ProviderStatusPresentation(area: .unavailable, showsWhy: false))
+    // a failed first poll, a poll with no status for this device, or a status
+    // with no histogram: unavailable, never hidden
+    @Test func theSdksUnavailableIsUnavailable() {
+        let noStatus = providerStatusPresentation(demandArea: SdkProviderDemandAreaUnavailable, showsWhy: false, appearancesPerMinute: nil)
+        #expect(noStatus == ProviderStatusPresentation(area: .unavailable, showsWhy: false))
+        let noHistogram = providerStatusPresentation(demandArea: SdkProviderDemandAreaUnavailable, showsWhy: true, appearancesPerMinute: nil)
+        #expect(noHistogram == ProviderStatusPresentation(area: .unavailable, showsWhy: true))
     }
 
-    @Test func withoutThisDeviceTheAreaIsHidden() {
-        let presentation = providerStatusPresentation(isLoaded: true, lastFetchError: "", hasStatus: false, appearancesPerMinute: nil)
-        #expect(presentation == ProviderStatusPresentation(area: .hidden, showsWhy: false))
-    }
-
-    @Test func aStatusWithoutAHistogramIsUnavailableWithWhy() {
-        let presentation = providerStatusPresentation(isLoaded: true, lastFetchError: "", hasStatus: true, appearancesPerMinute: nil)
-        #expect(presentation == ProviderStatusPresentation(area: .unavailable, showsWhy: true))
-    }
-
-    @Test func anAllZeroHistogramIsTheEmptyState() {
+    @Test func theSdksEmptyIsTheEmptyChart() {
         let zeros = [Int64](repeating: 0, count: 60)
-        let presentation = providerStatusPresentation(isLoaded: true, lastFetchError: "", hasStatus: true, appearancesPerMinute: zeros)
+        let presentation = providerStatusPresentation(demandArea: SdkProviderDemandAreaEmpty, showsWhy: true, appearancesPerMinute: zeros)
         #expect(presentation == ProviderStatusPresentation(area: .histogram(ProviderDemandHistogram(counts: zeros)), showsWhy: true))
         guard case .histogram(let histogram) = presentation.area else {
             Issue.record("no histogram")
@@ -407,10 +404,10 @@ struct ProviderStatusPresentationTests {
         #expect(histogram.isEmpty)
     }
 
-    @Test func aLoadedHistogramShowsTheBarsAndWhy() {
+    @Test func theSdksBarsDrawTheHistogram() {
         var counts = [Int64](repeating: 0, count: 60)
         counts[59] = 3
-        let presentation = providerStatusPresentation(isLoaded: true, lastFetchError: "", hasStatus: true, appearancesPerMinute: counts)
+        let presentation = providerStatusPresentation(demandArea: SdkProviderDemandAreaBars, showsWhy: true, appearancesPerMinute: counts)
         #expect(presentation.showsWhy)
         guard case .histogram(let histogram) = presentation.area else {
             Issue.record("no histogram")
@@ -420,13 +417,10 @@ struct ProviderStatusPresentationTests {
         #expect(histogram.total == 3)
     }
 
-    // a later failed poll keeps the last snapshot (the controller stays loaded)
-    @Test func aLaterFailedPollKeepsTheLastAnswer() {
-        let presentation = providerStatusPresentation(isLoaded: true, lastFetchError: "timeout", hasStatus: true, appearancesPerMinute: [1])
-        #expect(presentation.showsWhy)
-        guard case .histogram = presentation.area else {
-            Issue.record("no histogram")
-            return
-        }
+    // an area this build does not know shows unavailable rather than a
+    // loading line that never ends
+    @Test func anUnknownAreaIsUnavailable() {
+        let presentation = providerStatusPresentation(demandArea: "later", showsWhy: false, appearancesPerMinute: [1])
+        #expect(presentation == ProviderStatusPresentation(area: .unavailable, showsWhy: false))
     }
 }

@@ -143,12 +143,12 @@ struct ProviderStatsSection: View {
 
                 // how often clients were offered this device, after the
                 // other provider plots and under their gate (owner,
-                // 2026-10-04). Loading and unavailable keep the chart's height
-                if providerStatusStore.snapshot.presentation.area != .hidden {
-                    Spacer().frame(height: 12)
+                // 2026-10-04). Loading and unavailable keep the chart's
+                // height, and a poll with no status for this device is
+                // unavailable, never hidden (the sdk's demand view)
+                Spacer().frame(height: 12)
 
-                    ProviderDemandSection(snapshot: providerStatusStore.snapshot)
-                }
+                ProviderDemandSection(snapshot: providerStatusStore.snapshot)
 
                 // the data SN25 counted in the newest settled epoch, beside
                 // this device's status: its own, and the network's that SN25

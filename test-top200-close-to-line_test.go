@@ -15,7 +15,11 @@ import (
 // decodes GET /sn/top and /sn/top/me, with their tests in the sdk. Apple kept
 // the margin rule itself (ProtocolClaimPrompt.closeMargin) and decided the
 // tile from the row, and its tile said nothing of the line: the claim flow had
-// no "close to the line" line, and a claimed fleet near the line no warning.
+// no "close to the line" line, and a claimed fleet near the line no warning. A
+// claimed tile's warning that its spot is at risk is the sdk's too
+// (SnTopTile.DemotionWarning: close to the line, or 20% or more below it;
+// owner, 2026-12-08: "Show the warning"), where Apple warned only close to the
+// line.
 //
 // The Swift cannot be compiled here, so these read it, comments dropped.
 // Run: GOWORK=off go test -count=1 test-top200-close-to-line_test.go
@@ -74,7 +78,7 @@ func TestTop200CloseToLineIsTheSdks(t *testing.T) {
 		"case SdkSnTopTileActionClaim: action = .claim",
 		"case SdkSnTopTileActionClaimingSoon: action = .claimingSoon",
 		"case SdkSnTopTileActionSign: action = .sign",
-		"return SnTopTileInfo(kind: kind, action: action, closeToLine: tile.closeToLine)",
+		"return SnTopTileInfo(kind: kind, action: action, closeToLine: tile.closeToLine, demotionWarning: tile.demotionWarning)",
 	} {
 		if !strings.Contains(client, want) {
 			t.Errorf("SnTopSdkClient.swift does not carry the sdk's answer: %s", want)
@@ -96,8 +100,8 @@ func TestTop200TileIsTheSdks(t *testing.T) {
 	of := top200Section(t, "Top200TilePresentation.swift", presentation, "static func of(_ top: SnTopMeResultInfo?) -> Top200TilePresentation? {", "case .none: return nil }")
 	for _, want := range []string{
 		"let tile = top.tile switch tile.kind {",
-		"action: tile.action == .claim ? .claim : .claimingSoon, closeToLine: tile.closeToLine",
-		"action: .claimed(signs: tile.action == .sign), closeToLine: tile.closeToLine",
+		"action: tile.action == .claim ? .claim : .claimingSoon, closeToLine: tile.closeToLine,",
+		"action: .claimed(signs: tile.action == .sign), closeToLine: tile.closeToLine,",
 	} {
 		if !strings.Contains(of, want) {
 			t.Errorf("the tile does not draw the sdk's: %s", want)
@@ -110,11 +114,32 @@ func TestTop200TileIsTheSdks(t *testing.T) {
 	}
 	tiles := top200Read(t, "Account/Earnings/EarningsTiles.swift")
 	for _, want := range []string{
-		`if tile.closeToLine { Text("Your score is close to the eviction floor. Add routable IPs to keep the spot.")`,
 		"if tile.closeToLine { Text(verbatim: ProtocolText.claimBorderline)",
 	} {
 		if !strings.Contains(tiles, want) {
 			t.Errorf("the tile does not say the network is close to the line: %s", want)
 		}
+	}
+}
+
+// A claimed tile warns that its spot is at risk when the sdk says so
+// (SnTopTile.DemotionWarning), never on closeness alone: far below the line it
+// warns too.
+func TestTop200ClaimedWarningIsTheSdks(t *testing.T) {
+	presentation := top200Read(t, "Account/Earnings/Top200TilePresentation.swift")
+	of := top200Section(t, "Top200TilePresentation.swift", presentation, "static func of(_ top: SnTopMeResultInfo?) -> Top200TilePresentation? {", "case .none: return nil }")
+	if !strings.Contains(of, "action: .claimed(signs: tile.action == .sign), closeToLine: tile.closeToLine, demotionWarning: tile.demotionWarning") {
+		t.Error("the claimed tile's warning is not the sdk's demotion warning")
+	}
+	tiles := top200Read(t, "Account/Earnings/EarningsTiles.swift")
+	if !strings.Contains(tiles, `if tile.demotionWarning { Text("Your score is close to the eviction floor. Add routable IPs to keep the spot.")`) {
+		t.Error("the claimed tile does not draw the sdk's demotion warning")
+	}
+	if strings.Contains(tiles, `if tile.closeToLine { Text("Your score is close to the eviction floor.`) {
+		t.Error("the claimed tile warns on closeness alone")
+	}
+	client := top200Read(t, "Leaderboard/Protocol/SnTopSdkClient.swift")
+	if !strings.Contains(client, "demotionWarning: tile.demotionWarning)") {
+		t.Error("SnTopSdkClient.swift does not carry the sdk's demotion warning")
 	}
 }

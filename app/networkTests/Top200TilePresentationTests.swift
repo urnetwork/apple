@@ -105,11 +105,22 @@ struct Top200TilePresentationTests {
     }
 
     @Test func closeToTheLineIsTheSdks() {
-        // the claim flow's "close to the line" line, and the claimed tile's warning
+        // the claim flow's "close to the line" line
         let claim = Top200TilePresentation.of(Self.top(position: 196, bindingOpen: true, tile: SnTopTileInfo(kind: .claim, action: .claim, closeToLine: true)))
         #expect(claim?.closeToLine == true)
-        let claimed = Top200TilePresentation.of(Self.top(position: 205, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .none, closeToLine: true)))
-        #expect(claimed?.closeToLine == true)
+        #expect(claim?.demotionWarning == false)
+    }
+
+    /// A claimed tile warns its spot is at risk when the sdk says so
+    /// (SnTopTile.demotionWarning: close to the line, or 20% or more below it;
+    /// owner, 2026-12-08: "Show the warning"), never on closeness alone.
+    @Test func theClaimedWarningIsTheSdks() {
+        let near = Top200TilePresentation.of(Self.top(position: 205, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .none, closeToLine: true, demotionWarning: true)))
+        #expect(near?.demotionWarning == true)
+        let below = Top200TilePresentation.of(Self.top(position: 320, margin: -0.6, label: .unlikely, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .none, demotionWarning: true)))
+        #expect(below?.demotionWarning == true)
+        let unwarned = Top200TilePresentation.of(Self.top(position: 205, fleets: [Self.fleet], tile: SnTopTileInfo(kind: .claimed, action: .none, closeToLine: true)))
+        #expect(unwarned?.demotionWarning == false)
     }
 
     /// GET /sn/top/me answers 404 until the server's routes deploy: the

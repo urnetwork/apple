@@ -282,14 +282,19 @@ class SubscriptionBalanceViewModel: ObservableObject {
             lookup = Task { await lookupStorefrontCountry() }
             storefrontLookup = lookup
         }
-        guard let country = await taskValue(lookup, within: storefrontLookupTimeout) else {
+        // two levels: the outer nil is no answer within the bound (a later
+        // read waits on the lookup again), the inner one StoreKit's answer of
+        // no storefront
+        guard let answer = await taskValue(lookup, within: storefrontLookupTimeout) else {
             print("\(domain) no App Store storefront within \(storefrontLookupTimeout)s; reading the balance without it")
             return
         }
-        storefrontCountry = country
+        storefrontCountry = answer
         storefrontResolved = true
-        // sent with every read from now on; a change reads again
-        balanceController.setStorefrontCountry(country)
+        // sent with every read from now on; a change reads again. No
+        // storefront is the sdk's "" (its default, as on the desktop and the
+        // web): the server resolves the tier from the request
+        balanceController.setStorefrontCountry(answer ?? "")
         #endif
     }
 

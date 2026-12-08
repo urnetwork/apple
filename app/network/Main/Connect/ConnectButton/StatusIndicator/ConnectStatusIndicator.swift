@@ -54,40 +54,57 @@ struct ConnectStatusIndicator: View {
             && (displayState == .connected || displayState == .connecting
                 || displayState == .findingProviders || displayState == .degraded)
             && !displayReconnectTunnel
-            && !isPollingSubscriptionBalance
+            && statusNotice != SdkConnectStatusNoticeProcessing
             && !(contractStatus?.insufficientBalance == true && currentPlan == .none)
             && !dataLimitReached
             && !showsPostQuantumUnavailable
     }
 
-    /// The status icon's color. A failure is the failed provider dots' role
-    /// and connected the added ones', so the line and the grid cannot drift;
-    /// connecting is its own (light #9C7000).
+    /// The status row's notice, the sdk's (owner, 2026-12-08): the
+    /// processing line every app shows while a purchase is confirmed.
+    var statusNotice: String {
+        SdkConnectStatusNoticeFor(isPollingSubscriptionBalance)
+    }
+
+    /// The dot's tone, the sdk's, for the state the line shows: degraded and
+    /// failed in the failure colour on every app.
+    var dotTone: String {
+        SdkConnectDotToneFor(displayState?.rawValue ?? "", statusNotice)
+    }
+
+    /// The status icon's color: the sdk's tone (a failure is the failed
+    /// provider dots' role and connected the added ones', so the line and the
+    /// grid cannot drift; connecting is its own, light #9C7000), under this
+    /// app's own notices.
     var statusMsgIconColor: Color {
         
-        if (contractStatus?.insufficientBalance == true && currentPlan == .none) || dataLimitReached {
+        // the processing line, in its tone, over everything
+        if statusNotice == SdkConnectStatusNoticeProcessing {
+            return toneColor
+        } else if (contractStatus?.insufficientBalance == true && currentPlan == .none) || dataLimitReached {
             return ThemePalette.connectFailedColor
         } else if showsPostQuantumUnavailable {
             return ThemePalette.connectFailedColor
+        } else if displayState == .connected && displayReconnectTunnel {
+            return ThemePalette.connectFailedColor
         } else {
-            switch displayState {
-                case .disconnected: return ThemePalette.accentDotColor
-                case .connecting: return ThemePalette.connectingStatusColor
-                case .findingProviders: return ThemePalette.connectingStatusColor
-                // the green of a provider added on the connecting grid
-                case .connected: return displayReconnectTunnel ? ThemePalette.connectFailedColor : ThemePalette.connectAddedColor
-                // the desktop apps' coral for a connection that was working and stopped
-                case .degraded: return ThemePalette.connectFailedColor
-                // no provider could be reached; the drawer offers Retry
-                case .failed: return ThemePalette.connectFailedColor
-                case .none: return ThemePalette.accentDotColor
-            }
+            return toneColor
+        }
+    }
+
+    /// This app's colour for each of the sdk's dot tones.
+    private var toneColor: Color {
+        switch dotTone {
+        case SdkConnectDotToneConnected: return ThemePalette.connectAddedColor
+        case SdkConnectDotToneConnecting: return ThemePalette.connectingStatusColor
+        case SdkConnectDotToneFailure: return ThemePalette.connectFailedColor
+        default: return ThemePalette.accentDotColor
         }
     }
     
     var statusMsg: String {
         
-        if (isPollingSubscriptionBalance) {
+        if statusNotice == SdkConnectStatusNoticeProcessing {
             return String(localized: "Processing subscription balance...")
         } else if (contractStatus?.insufficientBalance == true && currentPlan == .none) {
             return String(localized: "Insufficient balance")

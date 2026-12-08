@@ -81,7 +81,7 @@ enum SnTopAnswers {
         default:
             action = .none
         }
-        return SnTopTileInfo(kind: kind, action: action, closeToLine: tile.closeToLine)
+        return SnTopTileInfo(kind: kind, action: action, closeToLine: tile.closeToLine, demotionWarning: tile.demotionWarning)
     }
 
     static func snapshot(_ snapshot: SdkSnTopSnapshot) -> SnTopSnapshotInfo {

@@ -44,7 +44,10 @@ struct UpdateReferralNetworkSheet: View {
             VStack {
                 Spacer().frame(height: 24)
 
-                RoyalWelcomeContent(referredBonusGiBPerDay: referralLinkViewModel.terms.referredBonusGiBPerDay)
+                RoyalWelcomeContent(
+                    referredBonusGiBPerDay: referralLinkViewModel.terms.referredBonusGiBPerDay,
+                    bonusGiBPerDay: referralLinkViewModel.terms.bonusGiBPerDay
+                )
 
                 Spacer()
             }

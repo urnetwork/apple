@@ -312,7 +312,7 @@ func TestDarkReviewBlueIsAFillOnly(t *testing.T) {
 		}
 	}
 	dots := map[string]string{
-		"app/network/Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift": "case .disconnected: return ThemePalette.accentDotColor",
+		"app/network/Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift": "default: return ThemePalette.accentDotColor",
 		"app/network/Shared/Views/UsageBar.swift":                                             `String(localized: "Used"): ThemePalette.accentDotColor,`,
 		"app/network/Shared/ViewModels/TransportSettingsStore.swift":                          "case .p2p: return ThemePalette.accentDotColor",
 		"app/network/Shared/Views/DataInfoSheet.swift":                                        "color: ThemePalette.accentDotColor,",

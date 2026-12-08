@@ -87,10 +87,11 @@ extension RedeemBalanceCodeSheet {
      *   - redeemed: the confirmation (a gift found on the list confirms as
      *     its year of Pro);
      *   - invalid: "Invalid balance code" under the field;
-     *   - already redeemed, no answer, and a discounted gift pack's year on
-     *     this account: why, in this app's words, never "invalid", since the
-     *     data may be on the balance already, or the code is good for someone
-     *     else.
+     *   - already redeemed, redeemed by another account, no answer, and a
+     *     discounted gift pack's year on this account: why, in this app's
+     *     words, never "invalid", since the data may be on the balance
+     *     already, another account used the code, or the code is good for
+     *     someone else.
      */
     @MainActor
     class ViewModel: ObservableObject {
@@ -100,10 +101,10 @@ extension RedeemBalanceCodeSheet {
         /// Why the code was not redeemed now when it is not invalid: a year
         /// from a discounted gift pack on the account that bought the pack or
         /// on one that got the welcome offer (owner 2026-11-30, "No
-        /// self-redeem of discounted gifts"), a code already redeemed (by this
-        /// network, whose data is then on the balance, or by another), or a
-        /// redeem that got no answer and may have committed. Cleared by the
-        /// next redeem.
+        /// self-redeem of discounted gifts"), a code this network already
+        /// redeemed (whose data is then on the balance), a code another
+        /// network redeemed (a gift someone else used), or a redeem that got no
+        /// answer and may have committed. Cleared by the next redeem.
         @Published private(set) var notRedeemedMessage: String?
         
         let domain = "[RedeemBalanceCodeSheetViewModel]"
@@ -173,6 +174,9 @@ extension RedeemBalanceCodeSheet {
                 return String(localized: "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else.")
             case SdkBalanceCodeRedeemOutcomeAlreadyRedeemed:
                 return String(localized: "This balance code has already been redeemed. If you redeemed it earlier, the data is already on your balance.")
+            case SdkBalanceCodeRedeemOutcomeRedeemedElsewhere:
+                // another network redeemed it: never the data line above
+                return String(localized: "This code has already been redeemed by another account.")
             default:
                 // no answer: the redeem may have committed
                 return String(localized: "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again.")

@@ -27,6 +27,8 @@ struct SplitRulesView: View {
         let selected: Set<String>
         let ruleId: String?
         let mode: SplitRuleMode
+        /// a new rule from the "Route locally" offer: its rule is the sdk's
+        var routeLocally: Bool = false
     }
 
     @State private var editorTarget: EditorTarget? = nil
@@ -272,7 +274,8 @@ struct SplitRulesView: View {
                 candidates: target.candidates,
                 initialSelection: target.selected,
                 ruleId: target.ruleId,
-                initialMode: target.mode
+                initialMode: target.mode,
+                routeLocally: target.routeLocally
             )
             .environmentObject(ThemeManager.sheet)
             .environmentObject(blockActionsStore)
@@ -341,7 +344,8 @@ struct SplitRulesView: View {
             candidates: action.hostValues,
             selected: Set(action.hostValues),
             ruleId: nil,
-            mode: .excluded
+            mode: .excluded,
+            routeLocally: true
         )
     }
 
@@ -852,6 +856,8 @@ struct SplitRuleEditorView: View {
 
     let candidates: [String]
     let ruleId: String?
+    /// opened from the "Route locally" offer: Create makes the sdk's rule
+    let routeLocally: Bool
 
     @State private var selection: Set<String>
     @State private var mode: SplitRuleMode
@@ -861,9 +867,10 @@ struct SplitRuleEditorView: View {
     @State private var addedHosts: [String] = []
     @State private var newHost: String = ""
 
-    init(candidates: [String], initialSelection: Set<String>, ruleId: String?, initialMode: SplitRuleMode) {
+    init(candidates: [String], initialSelection: Set<String>, ruleId: String?, initialMode: SplitRuleMode, routeLocally: Bool = false) {
         self.candidates = candidates
         self.ruleId = ruleId
+        self.routeLocally = routeLocally
         _selection = State(initialValue: initialSelection)
         _mode = State(initialValue: initialMode)
     }
@@ -975,7 +982,7 @@ struct SplitRuleEditorView: View {
                         if let ruleId = ruleId {
                             blockActionsStore.updateRule(id: ruleId, hosts: hosts, mode: mode)
                         } else {
-                            blockActionsStore.createRule(hosts: hosts, mode: mode)
+                            blockActionsStore.createRule(hosts: hosts, mode: mode, routeLocally: routeLocally)
                         }
                         dismiss()
                     },

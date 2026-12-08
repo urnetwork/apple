@@ -557,6 +557,10 @@ final class EarningsViewModel: ObservableObject {
         ledgerChain = client.ledgerChain()
         async let balanceTask: Double? = try? client.gasBalanceTao()
         let claimsClient = client
+        // the read out keeps the last known total, the sdk's rule
+        if claimsShown.wouldShow(read) {
+            claimsTotal = claimsTotal.readStarted()
+        }
         async let claimsTask = earningsResult { try await claimsClient.claims() }
         async let ledgerTask: SnLedgerAccountsInfo? = try? client.ledgerAccounts()
         let (balance, claimsResult, ledgerResult) = await (balanceTask, claimsTask, ledgerTask)

@@ -58,10 +58,16 @@ final class StoreKitSubscriptionStore: SubscriptionStore {
     }
 
     /// The welcome offer as the onboarding plan step always redeemed it: the
-    /// App Store offer code through the redeem sheet, or with no code yet the
-    /// plain yearly purchase with the trial.
+    /// App Store offer code through the redeem sheet while the offer is still
+    /// unexpired at the tap, or with no code yet (or past its expiry) the plain
+    /// yearly purchase with the trial.
     func redeemOffer(_ offer: PlanOffer, onSuccess: @escaping () -> Void) async {
-        await manager.redeemOffer(code: offer.appleOfferCode, yearly: product(for: .yearly), onSuccess: onSuccess)
+        await manager.redeemOffer(
+            code: offer.appleOfferCode,
+            expiresAt: offer.expiresAt,
+            yearly: product(for: .yearly),
+            onSuccess: onSuccess
+        )
     }
 
     var isPurchasing: Bool { manager.isPurchasing }

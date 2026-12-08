@@ -71,9 +71,11 @@ func TestWelcomeOfferRedeemSheetOnlyWithACodeItCanRedeem(t *testing.T) {
 		}
 	}
 
-	redeemOffer := welcomeOfferTokenSection(t, code, "func redeemOffer(code: String, yearly: Product?", "func purchase(product: Product")
+	// the tap's route also asks the sdk whether the offer is still unexpired
+	// (test-store-purchase-gaps_test.go)
+	redeemOffer := welcomeOfferTokenSection(t, code, "func redeemOffer(code: String, expiresAt: Date, yearly: Product?", "func purchase(product: Product")
 	for _, snippet := range []string{
-		"let route = WelcomeOfferStorePurchase.forOffer(code: code, redeemSheetAvailable: Self.redeemSheetAvailable())",
+		"let route = WelcomeOfferStorePurchase.forOffer(\n            code: code,\n            expiresAt: expiresAt,\n            now: Date(),\n            redeemSheetAvailable: Self.redeemSheetAvailable()\n        )",
 		"guard case .redeemSheet(let redeemCode) = route else {\n            await purchaseYearlyWithToken(yearly, onSuccess: onSuccess)\n            return\n        }",
 		"redeemSheetPresented = try await Self.presentRedeemSheet()",
 		"if !redeemSheetPresented {",

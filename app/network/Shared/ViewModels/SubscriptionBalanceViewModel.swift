@@ -105,6 +105,8 @@ class SubscriptionBalanceViewModel: ObservableObject {
      */
     @Published private(set) var priceTier: PlanTier?
     @Published private(set) var onboardingOffer: PlanOffer?
+    /// Takes the published offer off when it expires (applyOffer).
+    private var offerExpiry: Task<Void, Never>?
     @Published private(set) var experimentVariants: [String: String] = [:]
     @Published private(set) var experimentIds: [String: String] = [:]
     /// The App Store storefront's country, read once from StoreKit and sent
@@ -392,9 +394,21 @@ class SubscriptionBalanceViewModel: ObservableObject {
         if storeClass != currentSubscriptionStoreClass { currentSubscriptionStoreClass = storeClass }
     }
 
+    /**
+     * Publishes the welcome offer while the sdk says it can be redeemed
+     * (`isRedeemable`: the server answered it active and not redeemed, and its
+     * expiry is still ahead on this clock), and takes it off every surface
+     * when it expires. The server's state alone kept an offer read before its
+     * expiry on screen after it, and a tap then opened Apple's offer-code sheet
+     * for a code the welcome offer's rules no longer covered (owner
+     * 2026-12-08, "Yes, credit every paid one": the app stops showing the
+     * welcome offer once it has expired).
+     */
     private func applyOffer(_ offer: SdkOnboardingOffer?) {
+        offerExpiry?.cancel()
+        offerExpiry = nil
         var next: PlanOffer? = nil
-        if let offer, offer.isActive() {
+        if let offer, offer.isRedeemable() {
             let expiresAt = Date(timeIntervalSince1970: TimeInterval(offer.expiresAtUnixMillis()) / 1000)
             let issued = PlanOffer(
                 percentOff: offer.percentOff,
@@ -406,6 +420,14 @@ class SubscriptionBalanceViewModel: ObservableObject {
             // build without an offer code) is not shown on any surface
             if WelcomeOfferSurface.redeemable(issued, distribution: .current) {
                 next = issued
+                // read the same offer again when it expires: the sdk then
+                // says it is not redeemable, and it goes
+                let seconds = offer.secondsUntilExpiry() + 1
+                offerExpiry = Task { [weak self] in
+                    try? await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000)
+                    guard !Task.isCancelled else { return }
+                    self?.applyOffer(offer)
+                }
             }
         }
         if next != onboardingOffer { onboardingOffer = next }

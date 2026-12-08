@@ -136,8 +136,24 @@ final class PurchaseReporter {
      * reached a terminal answer, so the launch scan reports each entitlement
      * once rather than on every launch (the verify endpoint is rate limited
      * per account). A restore pass reports regardless.
+     *
+     * The record is kept per generation of the server's crediting rules
+     * (`SdkPurchaseReportGeneration`). When the sdk's generation moves, the
+     * server credits proofs it answered invalid before, so the next scan
+     * reports every current entitlement once more under the new record.
+     * Generation 2 (owner 2026-12-08): a family member's shared copy of a
+     * subscription ("Give family members Pro") and an offer-code purchase
+     * Apple charged outside the welcome offer's rules ("Yes, credit every paid
+     * one"), which builds before it recorded as reported on `invalid`.
      */
-    private static let reportedEntitlementsKey = "ur.reportedEntitlementTransactionIds"
+    static let reportedEntitlementsKey = PurchaseReporter.reportedEntitlementsRecordKey(generation: SdkPurchaseReportGeneration)
+
+    /// The record of a generation. Generation 1 is the record kept before
+    /// generations, under the bare key.
+    nonisolated static func reportedEntitlementsRecordKey(generation: Int32) -> String {
+        let key = "ur.reportedEntitlementTransactionIds"
+        return generation <= 1 ? key : "\(key).generation\(generation)"
+    }
 
     /// Bounds the reported-entitlement record (one id per renewal period).
     private static let maxReportedEntitlements = 64
@@ -188,6 +204,11 @@ final class PurchaseReporter {
         pending = Self.loadPersisted(defaults: defaults)
         reportedEntitlements = defaults.array(forKey: Self.reportedEntitlementsKey)?
             .compactMap { ($0 as? NSNumber)?.uint64Value } ?? []
+        // an earlier generation's record answers for rules the server no
+        // longer applies
+        for generation in Int32(1)..<SdkPurchaseReportGeneration {
+            defaults.removeObject(forKey: Self.reportedEntitlementsRecordKey(generation: generation))
+        }
     }
 
     func configure(apiProvider: @escaping @MainActor () -> SdkApi?) {
@@ -295,12 +316,14 @@ final class PurchaseReporter {
      * Store: an offer code redeemed through the redeem sheet or link, a
      * subscription bought there (or a renewal of one), or a family member's
      * shared copy. Only the server can tell whose it is: it binds the
-     * subscription to the session network (an offer code only through the
-     * welcome offer that network was issued; owner 2026-12-08), answers
-     * wrong_network when the subscription is bound to another network, and
-     * invalid for a family member's copy. Builds before the binding finished
-     * such a purchase on `invalid`, so this scan is its only remaining proof.
-     * It counts as this network's only when the server credits it here.
+     * subscription to the session network and credits it (an offer code Apple
+     * charged whatever the welcome offer's rules say, "Yes, credit every paid
+     * one"), grants Pro for a family member's copy as a family grant, not a
+     * sale ("Give family members Pro"; owner 2026-12-08), and answers
+     * wrong_network when the subscription or the family copy is bound to
+     * another network. Builds before the binding finished such a purchase on
+     * `invalid`, so this scan is its only remaining proof. It counts as this
+     * network's only when the server credits it here.
      *
      * An entitlement under another network is reported only by a
      * user-triggered restore (`force`). When that network's account was
@@ -312,8 +335,9 @@ final class PurchaseReporter {
      * sign-in scan does not report it: it would only ask the same question
      * again.
      *
-     * Each entitlement is reported once (see `reportedEntitlementsKey`) unless
-     * `force` is set, which a user-triggered restore uses.
+     * Each entitlement is reported once per generation of the server's
+     * crediting rules (see `reportedEntitlementsKey`) unless `force` is set,
+     * which a user-triggered restore uses.
      */
     func reportEntitlements(
         _ entitlements: [EntitlementProof],

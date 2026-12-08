@@ -3419,7 +3419,7 @@
       }
     },
     "%@ for your first year, then %@/year. Cancel anytime." : {
-      "comment" : "Plan picker terms line for the yearly plan with a first-year offer and no free trial. {first_year_price} and {yearly_price} are formatted prices, for example $39.99.",
+      "comment" : "Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -91221,6 +91221,185 @@
         }
       }
     },
+    "Couldn't check this code. It will be checked when you create your network." : {
+      "comment" : "Sign-up: the neutral note under the optional referral code field when its check could not reach the server (the sdk's ReferralCodeVerdictCheckFailed). Not an error and not a verdict on the code: the code still goes with network create, and the server checks it there.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التحقق من هذا الرمز. سيتم التحقق منه عند إنشاء شبكتك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kód se nepodařilo ověřit. Ověří se při vytvoření vaší sítě."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Code konnte nicht geprüft werden. Er wird geprüft, wenn du dein Netzwerk erstellst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατός ο έλεγχος αυτού του κωδικού. Θα ελεγχθεί όταν δημιουργήσετε το δίκτυό σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't check this code. It will be checked when you create your network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar este código. Se comprobará cuando crees tu red."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar este código. Se comprobará cuando crees tu red."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar este código. Se comprobará cuando crees tu red."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بررسی این کد ممکن نشد. هنگام ساختن شبکه‌تان بررسی می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier ce code. Il sera vérifié lors de la création de votre réseau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לבדוק את הקוד הזה. הוא ייבדק כשתיצור את הרשת שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कोड की जाँच नहीं हो सकी। आपका नेटवर्क बनाते समय इसकी जाँच की जाएगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kode ini tidak dapat diperiksa. Kode akan diperiksa saat Anda membuat jaringan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile verificare questo codice. Verrà verificato quando crei la tua rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコードを確認できませんでした。ネットワークの作成時に確認されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 코드를 확인할 수 없습니다. 네트워크를 만들 때 확인됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze code kon niet worden gecontroleerd. Hij wordt gecontroleerd wanneer je je netwerk aanmaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się sprawdzić tego kodu. Zostanie sprawdzony podczas tworzenia sieci."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar este código. Será verificado quando criar a sua rede."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar este código. Ele será verificado quando você criar sua rede."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar este código. Será verificado quando criar a sua rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить этот код. Он будет проверен при создании вашей сети."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koden kunde inte kontrolleras. Den kontrolleras när du skapar ditt nätverk."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจสอบรหัสนี้ไม่ได้ ระบบจะตรวจสอบเมื่อคุณสร้างเครือข่าย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kod kontrol edilemedi. Ağınızı oluşturduğunuzda kontrol edilecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перевірити цей код. Його буде перевірено під час створення вашої мережі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kiểm tra mã này. Mã sẽ được kiểm tra khi bạn tạo mạng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查此代码。创建网络时会再次检查。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法檢查此代碼。建立網絡時會再次檢查。"
+          }
+        }
+      }
+    },
     "Couldn't connect" : {
       "comment" : "Connect screen status when the connect attempt failed: no provider could be reached (the sdk's CONNECT_FAILED). The connection keeps trying, and the app offers Retry.",
       "localizations" : {
@@ -112353,6 +112532,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "看不到嗎？"
+          }
+        }
+      }
+    },
+    "Don't send" : {
+      "comment" : "Button of the crash report dialog (crash_report_prompt), beside Send (send): the crash reports are not sent, and are deleted from the device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدم الإرسال"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neodesílat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht senden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μη αποστολή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't send"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enviar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enviar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No enviar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ارسال نشود"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas envoyer"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא לשלוח"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "न भेजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jangan kirim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non inviare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信しない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내지 않기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet versturen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wysyłaj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não enviar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не отправлять"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka inte"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ส่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не надсилати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không gửi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不发送"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不發送"
           }
         }
       }
@@ -182648,6 +183006,185 @@
         }
       }
     },
+    "No locations found" : {
+      "comment" : "Call to action",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يتم العثور على مواقع"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nebyly nalezeny žádné lokality"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Standorte gefunden"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν βρέθηκαν τοποθεσίες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No locations found"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron ubicaciones"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron ubicaciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontraron ubicaciones"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هیچ مکانی یافت نشد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun emplacement trouvé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נמצאו מיקומים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई स्थान नहीं मिला"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada lokasi yang ditemukan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna posizione trovata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所が見つかりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위치를 찾을 수 없습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen locaties gevonden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono lokalizacji"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum local encontrado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum local encontrado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum local encontrado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локации не найдены"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga platser hittades"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่พบที่อยู่ดังกล่าว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konum bulunamadı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локацій не знайдено"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không tìm thấy vị trí nào"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到任何位置"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到任何位置"
+          }
+        }
+      }
+    },
     "No log file found" : {
       "comment" : "Shown when there is no log file: after Save logs on windows and linux, and after Export Logs and in View Logs on android and apple.",
       "localizations" : {
@@ -227479,7 +228016,8 @@
       }
     },
     "Referral confirmed — you and your friend each get +%lld GiB/day of free data, for life." : {
-      "comment" : "Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).",
+      "comment" : "Retired (2026-12-08): the copy said both sides get the same bonus; referral_royal_welcome_bonuses names each side's. Detail line under the royal-welcome headline when a referral code is accepted. {data} is the daily bonus in GiB each side earns (pro.yml referral, currently 3).",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -227653,6 +228191,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推薦已確認——你和好友每人每日獲得 +%lld GiB 免費流量，終身有效。"
+          }
+        }
+      }
+    },
+    "Referral confirmed — you get +%lld GiB/day and your friend gets +%lld GiB/day of free data, for life." : {
+      "comment" : "Detail line under the royal-welcome headline when a referral code is accepted. {you} is the daily bonus in GiB the network that entered the code earns (pro.yml referred_bonus); {friend} is the daily bonus its referrer earns for the referral (pro.yml referral_bonus). Both come from the referral terms the server reports, currently 3 each.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تأكيد الإحالة — تحصل على +%1$lld GiB يوميًا ويحصل صديقك على +%2$lld GiB يوميًا من البيانات المجانية، مدى الحياة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doporučení potvrzeno — získáte +%1$lld GiB/den a váš přítel získá +%2$lld GiB/den dat zdarma, na celý život."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empfehlung bestätigt – du erhältst +%1$lld GiB/Tag und dein Freund +%2$lld GiB/Tag an kostenlosen Daten, ein Leben lang."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η παραπομπή επιβεβαιώθηκε — παίρνεις +%1$lld GiB/ημέρα και ο φίλος σου +%2$lld GiB/ημέρα δωρεάν δεδομένα, για πάντα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referral confirmed — you get +%1$lld GiB/day and your friend gets +%2$lld GiB/day of free data, for life."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referido confirmado: tú obtienes +%1$lld GiB/día y tu amigo obtiene +%2$lld GiB/día de datos gratis, de por vida."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referido confirmado: tú obtienes +%1$lld GiB/día y tu amigo obtiene +%2$lld GiB/día de datos gratis, de por vida."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referido confirmado: tú obtienes +%1$lld GiB/día y tu amigo obtiene +%2$lld GiB/día de datos gratis, de por vida."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دعوت تأیید شد — شما روزانه +%1$lld GiB و دوستتان روزانه +%2$lld GiB دادهٔ رایگان دریافت می‌کنید، برای همیشه."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parrainage confirmé — vous recevez +%1$lld GiB/jour et votre ami +%2$lld GiB/jour de données gratuites, à vie."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההפניה אושרה — אתה מקבל +%1$lld GiB ליום וחברך מקבל +%2$lld GiB ליום של נתונים חינם, לכל החיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रेफ़रल की पुष्टि हो गई — आपको जीवनभर +%1$lld GiB/दिन और आपके दोस्त को +%2$lld GiB/दिन मुफ़्त डेटा मिलेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referensi dikonfirmasi — Anda mendapat +%1$lld GiB/hari dan teman Anda mendapat +%2$lld GiB/hari data gratis, seumur hidup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invito confermato: tu ricevi +%1$lld GiB/giorno e il tuo amico +%2$lld GiB/giorno di dati gratuiti, a vita."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紹介が確定しました。あなたには毎日+%1$lld GiB、友達には毎日+%2$lld GiBの無料データを一生プレゼント。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추천이 확인되었습니다. 나는 평생 매일 +%1$lld GiB, 친구는 매일 +%2$lld GiB의 무료 데이터를 받습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijzing bevestigd — jij krijgt +%1$lld GiB/dag en je vriend krijgt +%2$lld GiB/dag aan gratis data, levenslang."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polecenie potwierdzone — otrzymujesz +%1$lld GiB dziennie, a twój znajomy +%2$lld GiB dziennie darmowych danych, na całe życie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referência confirmada — você recebe +%1$lld GiB/dia e o seu amigo recebe +%2$lld GiB/dia de dados grátis, para toda a vida."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicação confirmada — você ganha +%1$lld GiB/dia e seu amigo ganha +%2$lld GiB/dia de dados grátis, para sempre."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Referência confirmada — você recebe +%1$lld GiB/dia e o seu amigo recebe +%2$lld GiB/dia de dados grátis, para toda a vida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Реферал подтверждён — вы получаете +%1$lld GiB бесплатных данных в день, а ваш друг — +%2$lld GiB в день, навсегда."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rekommendationen bekräftad – du får +%1$lld GiB/dag och din vän får +%2$lld GiB/dag i gratis data, livet ut."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยืนยันการแนะนำแล้ว — คุณจะได้รับข้อมูลฟรี +%1$lld GiB/วัน และเพื่อนของคุณจะได้รับ +%2$lld GiB/วัน ตลอดชีวิต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Davet onaylandı — siz ömür boyu günde +%1$lld GiB, arkadaşınız günde +%2$lld GiB ücretsiz veri kazanıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Реферал підтверджено — ви отримуєте +%1$lld GiB безкоштовних даних на день, а ваш друг — +%2$lld GiB на день, довічно."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xác nhận giới thiệu — bạn nhận +%1$lld GiB/ngày và bạn bè của bạn nhận +%2$lld GiB/ngày dữ liệu miễn phí, trọn đời."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推荐已确认——你每天获得 +%1$lld GiB，好友每天获得 +%2$lld GiB 免费流量，终身有效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "推薦已確認——你每日獲得 +%1$lld GiB，好友每日獲得 +%2$lld GiB 免費流量，終身有效。"
           }
         }
       }
@@ -278545,6 +279262,185 @@
         }
       }
     },
+    "The app closed unexpectedly. Send the crash report to help us fix it?" : {
+      "comment" : "The dialog the app shows when it starts after it closed unexpectedly (it crashed) and crash reports are stored on the device: asks whether to send them so the problem can be fixed. It is the dialog's only text, over two buttons: Send and Don't send (dont_send). Nothing is sent unless the user taps Send.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُغلق التطبيق بشكل غير متوقع. هل تريد إرسال تقرير التعطل لمساعدتنا في إصلاحه؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace se nečekaně zavřela. Odeslat hlášení o pádu, abychom mohli chybu opravit?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App wurde unerwartet beendet. Absturzbericht senden, damit wir den Fehler beheben können?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εφαρμογή έκλεισε απροσδόκητα. Αποστολή της αναφοράς κατάρρευσης για να μας βοηθήσετε να διορθώσουμε το πρόβλημα;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app closed unexpectedly. Send the crash report to help us fix it?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app se cerró inesperadamente. ¿Enviar el informe de fallos para ayudarnos a solucionarlo?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app se cerró inesperadamente. ¿Enviar el informe de errores para ayudarnos a solucionarlo?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app se cerró inesperadamente. ¿Enviar el informe de errores para ayudarnos a solucionarlo?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برنامه به‌طور غیرمنتظره بسته شد. گزارش خرابی ارسال شود تا به ما در رفع مشکل کمک کند؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app s’est fermée de façon inattendue. Envoyer le rapport de plantage pour nous aider à corriger le problème ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האפליקציה נסגרה באופן בלתי צפוי. לשלוח את דוח הקריסה כדי לעזור לנו לתקן את הבעיה?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप अचानक बंद हो गया। समस्या ठीक करने में हमारी मदद के लिए क्रैश रिपोर्ट भेजें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi tertutup secara tak terduga. Kirim laporan kerusakan untuk membantu kami memperbaikinya?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app si è chiusa inaspettatamente. Inviare la segnalazione dell’arresto anomalo per aiutarci a risolvere il problema?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリが予期せず終了しました。問題の修正に役立てるため、クラッシュレポートを送信しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱이 예기치 않게 종료되었습니다. 문제 해결에 도움이 되도록 충돌 보고서를 보낼까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app is onverwacht gesloten. Crashrapport versturen om ons te helpen het probleem op te lossen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja nieoczekiwanie się zamknęła. Wysłać raport o awarii, aby pomóc nam naprawić problem?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app fechou-se inesperadamente. Enviar o relatório de falha para nos ajudar a corrigir o problema?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app fechou inesperadamente. Enviar o relatório de falha para nos ajudar a corrigir o problema?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A app fechou-se inesperadamente. Enviar o relatório de falha para nos ajudar a corrigir o problema?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение неожиданно закрылось. Отправить отчёт о сбое, чтобы помочь нам исправить проблему?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen stängdes oväntat. Skicka kraschrapporten för att hjälpa oss att åtgärda felet?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แอปปิดลงโดยไม่คาดคิด ส่งรายงานข้อขัดข้องเพื่อช่วยให้เราแก้ไขปัญหาหรือไม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama beklenmedik şekilde kapandı. Sorunu düzeltmemize yardımcı olmak için çökme raporu gönderilsin mi?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Застосунок несподівано закрився. Надіслати звіт про збій, щоб допомогти нам виправити проблему?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng đã đóng bất ngờ. Gửi báo cáo sự cố để giúp chúng tôi khắc phục lỗi?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "应用意外关闭。要发送崩溃报告，帮助我们修复问题吗？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "應用程式意外關閉。要發送當機報告，協助我們修正問題嗎？"
+          }
+        }
+      }
+    },
     "The binding could not be signed: %@" : {
       "comment" : "Top 200 sign screen: SignSnFleetBinding returned an error; {detail} is the SDK's error text.",
       "localizations" : {
@@ -286284,6 +287180,185 @@
         }
       }
     },
+    "There was a problem authenticating your verification code." : {
+      "comment" : "Error message shown when the verification code input is invalid.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حدثت مشكلة في التحقق من رمز التحقق الخاص بك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyskytl se problém s ověřením vašeho ověřovacího kódu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gab ein Problem bei der Authentifizierung deines Bestätigungscodes."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Υπήρξε πρόβλημα με την επαλήθευση του κωδικού σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There was a problem authenticating your verification code."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubo un problema al autenticar tu código de verificación."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubo un problema al autenticar tu código de verificación."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubo un problema al autenticar tu código de verificación."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنگام بررسی کد تأیید شما مشکلی پیش آمد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un problème est survenu lors de l'authentification de votre code de vérification."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הייתה בעיה באימות קוד האימות שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके सत्यापन कोड को प्रमाणित करने में समस्या हुई।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terjadi masalah saat mengautentikasi kode verifikasi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si è verificato un problema durante l'autenticazione del tuo codice di verifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "認証コードの認証に問題が発生しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인증 코드 인증에 문제가 발생했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er was een probleem met het verifiëren van je verificatiecode."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wystąpił problem z uwierzytelnieniem twojego kodu weryfikacyjnego."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houve um problema ao autenticar seu código de verificação."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houve um problema ao autenticar seu código de verificação."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocorreu um problema ao autenticar o seu código de verificação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возникла проблема с подтверждением вашего кода."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det uppstod ett problem vid autentiseringen av din verifieringskod."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เกิดปัญหาในการตรวจสอบรหัสยืนยันของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrulama kodunuz kontrol edilirken bir sorun oluştu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виникла проблема з автентифікацією вашого коду підтвердження."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã xảy ra sự cố khi xác thực mã xác minh của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "验证您的验证码时出现问题。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "驗證您的驗證碼時出現問題。"
+          }
+        }
+      }
+    },
     "There was an error checking the network name" : {
       "comment" : "Used in Authenticate/CreateNetwork/CreateNetworkViewModel.swift.",
       "extractionState" : "stale",
@@ -289506,6 +290581,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此代碼亦會設定引導 DNS-over-HTTPS 伺服器。它們將能看到 URnetwork 對其伺服器的查詢：%@"
+          }
+        }
+      }
+    },
+    "This code has already been redeemed by another account." : {
+      "comment" : "Redeem balance code: the server answered that this code was already redeemed, and it is not on this account's list of redeemed codes, so another account redeemed it. In practice a gift code (a year of Pro), which someone else already used. Nothing changed on this account. Distinct from balance_code_already_redeemed_message, which is for a code this account redeemed. In the redeem flow of the apps and ur.io.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم استرداد هذا الرمز بالفعل بواسطة حساب آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kód už uplatnil jiný účet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Code wurde bereits mit einem anderen Konto eingelöst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο κωδικός έχει ήδη εξαργυρωθεί από άλλον λογαριασμό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This code has already been redeemed by another account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código ya se canjeó con otra cuenta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código ya se canjeó con otra cuenta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código ya se canjeó con otra cuenta."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این کد قبلاً با حساب دیگری فعال شده است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code a déjà été utilisé par un autre compte."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקוד הזה כבר מומש בחשבון אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कोड पहले ही किसी दूसरे खाते से रिडीम हो चुका है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kode ini sudah ditukarkan oleh akun lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo codice è già stato riscattato da un altro account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコードはすでに別のアカウントで引き換えられています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 코드는 이미 다른 계정에서 사용되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze code is al ingewisseld door een ander account."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten kod został już wykorzystany na innym koncie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código já foi resgatado por outra conta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código já foi resgatado por outra conta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código já foi resgatado por outra conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот код уже активирован в другом аккаунте."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här koden har redan lösts in av ett annat konto."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รหัสนี้ถูกแลกโดยบัญชีอื่นไปแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kod başka bir hesapta zaten kullanılmış."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей код уже активовано в іншому обліковому записі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã này đã được đổi bởi một tài khoản khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此兑换码已被其他账户兑换。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此兌換碼已被其他帳戶兌換。"
           }
         }
       }

@@ -367,7 +367,6 @@ import URnetworkSdk
             // manager)
             .signedInSheet(isPresented: $isPresentedReferrals) {
                 ReferralsSheet(
-                    api: urApiService,
                     sdkApi: api,
                     referralLinkViewModel: referralLinkViewModel,
                     dismiss: { isPresentedReferrals = false }

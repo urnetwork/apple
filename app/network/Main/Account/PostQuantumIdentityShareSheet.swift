@@ -46,7 +46,7 @@ struct PostQuantumIdentityShareSheet: View {
 
             // the full grouped hash: the share view is for reading and
             // screenshots, so nothing is truncated
-            Text(formatIdentityKeyHashForShare(row.publicKeyHash))
+            Text(row.groupedHash)
                 .font(.system(size: 15, weight: .medium).monospaced())
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .multilineTextAlignment(.center)

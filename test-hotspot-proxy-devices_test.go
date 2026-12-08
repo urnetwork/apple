@@ -124,7 +124,7 @@ const (
 func TestHotspotProxyDevicesScreen(t *testing.T) {
 	output := hotspotProxyDevicesDrive(t, hotspotProxyDevicesScreenDriver,
 		hotspotProxyDevicesRateFormat, hotspotProxyDevicesPresentation)
-	if output != "hotspot proxy devices: 72 checks passed\n" {
+	if output != "hotspot proxy devices: 71 checks passed\n" {
 		t.Fatalf("unexpected driver result: %q", output)
 	}
 }
@@ -283,7 +283,6 @@ check(blockedFocusScreen.connectedRows.map(\.id) == [a.id, b.id], "and the conne
 var gone = model
 gone.focusDeviceId = "192.0.2.99"
 check(HotspotProxyDevicesScreen(proxy: on, devices: gone).connectedRows.map(\.id) == [a.id, b.id], "a focus that left changes no order")
-check(HotspotProxyDevicesScreen.focusSeenSeconds > 0, "a mark stays a while on screen")
 
 // the line under the notify switch: the controller's answer, while the
 // switch shows on
@@ -481,7 +480,6 @@ func TestHotspotProxyDevicesStoreWiring(t *testing.T) {
 		"func setPresentationActive(_ active:": {"presentationActive = active", "updateStarted()", "if active {", "reportSystemNotifications()"},
 		"func reportSystemNotifications()":     {"guard controller != nil", "let notifyOn = notifySwitch.on", "self.generation == generation", "self.controller?.setSystemNotificationsAllowed(allowed)", "getNotificationSettings", "case .notDetermined:", "case .denied:", "HotspotProxySystemNotifications(notifyOn: notifyOn, authorization: authorization)", "case .ask:", "requestAuthorization(", "report(granted)", "case .report(let allowed):", "report(allowed)"},
 		"func openPendingLink()":               {"HotspotProxyLinks.shared.consumeLink()", "controller.openLink(link)"},
-		"func clearFocus()":                    {`controller?.setFocusDeviceId("")`},
 	} {
 		body := hotspotProxyDevicesBetween(t, "HotspotProxyStore", store, signature, "\n    }\n")
 		hotspotProxyDevicesInOrder(t, signature, body, order...)
@@ -738,7 +736,7 @@ func TestHotspotProxyJoinNotificationPosters(t *testing.T) {
 // where the app did: the notification carries the event's link, the app's
 // delegate takes it when the sdk parses it as the devices screen's, holds it
 // until a tab view opens the screen (a cold launch too) and the screen's
-// controller opens it, which marks the device until it has been seen.
+// controller opens it, which marks the device for the showing that shows it.
 func TestHotspotProxyJoinNotificationTap(t *testing.T) {
 	delegate := hotspotProxyDevicesRead(t, "app/network/AppDelegate.swift")
 	received := hotspotProxyDevicesBetween(t, "AppNotificationDelegate", delegate,
@@ -784,13 +782,17 @@ func TestHotspotProxyJoinNotificationTap(t *testing.T) {
 		"case .hotspotProxy:", "HotspotProxyView()")
 
 	// the screen opens the link once its controller is open, and a link that
-	// comes while it shows; its device stays marked until seen a while
+	// comes while it shows; its device stays marked for the showing, which the
+	// sdk controller ends (sdk proxy_focus_seen_test.go): the view keeps no
+	// clock of its own and never clears it
 	view := hotspotProxyDevicesRead(t, hotspotProxyDevicesView)
 	hotspotProxyDevicesInOrder(t, "HotspotProxyView", view,
-		".onReceive(HotspotProxyLinks.shared.$pendingLink) { link in", "if link != nil {", "store.openPendingLink()",
-		`.task(id: "\(store.devices.focusDeviceId) \(presentationActive)") {`,
-		"guard !store.devices.focusDeviceId.isEmpty, presentationActive else {",
-		"HotspotProxyDevicesScreen.focusSeenSeconds", "guard !Task.isCancelled", "store.clearFocus()")
+		".onReceive(HotspotProxyLinks.shared.$pendingLink) { link in", "if link != nil {", "store.openPendingLink()")
+	for _, own := range []string{"focusSeenSeconds", "clearFocus", "setFocusDeviceId", "Task.sleep"} {
+		if strings.Contains(view, own) || strings.Contains(store, own) {
+			t.Errorf("the screen clears the link's mark itself (%s)", own)
+		}
+	}
 }
 
 // While the notify switch is on and the system blocks the app's

@@ -41,9 +41,7 @@ extension CreateNetworkInstantView {
 
         init(urApiService: UrApiServiceProtocol) {
             self.urApiService = urApiService
-            self.referralEntry = ReferralCodeEntry(validate: { code in
-                try await urApiService.validateReferralCode(code)
-            })
+            self.referralEntry = ReferralCodeEntry(entry: urApiService.newReferralCodeEntry())
         }
 
         func setErrorMessage(_ message: String?) {

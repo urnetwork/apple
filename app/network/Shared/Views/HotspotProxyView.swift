@@ -131,22 +131,14 @@ struct HotspotProxyView: View {
         .onReceive(NotificationCenter.default.publisher(for: Self.didBecomeActive)) { _ in
             store.reportSystemNotifications()
         }
-        // a join notification tapped while the screen shows: its device first
+        // a join notification tapped while the screen shows: its device first.
+        // It stays marked for the showing in which the screen showed it: the
+        // sdk controller clears it as the screen stops (the presentation
+        // going inactive) or closes (the screen going away), not this view
         .onReceive(HotspotProxyLinks.shared.$pendingLink) { link in
             if link != nil {
                 store.openPendingLink()
             }
-        }
-        // the device a link named, marked until seen: some seconds on screen
-        .task(id: "\(store.devices.focusDeviceId) \(presentationActive)") {
-            guard !store.devices.focusDeviceId.isEmpty, presentationActive else {
-                return
-            }
-            try? await Task.sleep(nanoseconds: UInt64(HotspotProxyDevicesScreen.focusSeenSeconds * 1_000_000_000))
-            guard !Task.isCancelled else {
-                return
-            }
-            store.clearFocus()
         }
         .onDisappear {
             store.reset()

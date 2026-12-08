@@ -66,7 +66,8 @@ struct HotspotProxyDevicesModel: Equatable {
     /// the owner's notify when a device joins, off by default
     var notifyOnJoin: Bool = false
     /// the device a join notification's link named, shown first and marked
-    /// until seen; "" for none
+    /// for the showing that shows it (the sdk controller clears it); "" for
+    /// none
     var focusDeviceId: String = ""
     /// the notify setting is on and the system blocks the app's notifications
     /// (the controller's answer)
@@ -155,7 +156,7 @@ struct HotspotProxyDevicesScreen: Equatable {
         focusedFirst(devices.blocked)
     }
 
-    /// The row a link named is marked until it has been seen.
+    /// The row a link named is marked while the controller names it.
     func isFocused(_ id: String) -> Bool {
         !devices.focusDeviceId.isEmpty && id == devices.focusDeviceId
     }
@@ -175,10 +176,6 @@ struct HotspotProxyDevicesScreen: Equatable {
         ordered.insert(ordered.remove(at: index), at: 0)
         return ordered
     }
-
-    /// How long a marked row stays marked while the screen shows it, in
-    /// seconds: then it has been seen, and the mark goes.
-    static let focusSeenSeconds: Double = 4
 }
 
 /// A connected device's row.

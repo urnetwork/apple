@@ -254,6 +254,9 @@ final class networkUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        // the app keeps no crash reports and shows no crash report dialog
+        // (CrashReportPrompt.uiTestLaunchArgument)
+        app.launchArguments.append("--urnetwork-ui-test")
     }
 
     func testPostAuthDestinationRecognizesWelcomeGate() {
@@ -612,6 +615,7 @@ final class networkUITests: XCTestCase {
         XCTAssertTrue(app.wait(for: .notRunning, timeout: 30))
 
         app = XCUIApplication()
+        app.launchArguments.append("--urnetwork-ui-test")
         app.launchEnvironment["UR_COLD_RELAUNCH_MODE"] = "verify"
         app.launchEnvironment["UR_COLD_RELAUNCH_RUN_ID"] = runId
         app.launch()

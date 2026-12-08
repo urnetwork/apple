@@ -662,9 +662,9 @@ func TestDarkIsTheDefaultAppearance(t *testing.T) {
 // easy light mode/dark mode/auto toggle under the profile in the account
 // screen. it should be a simple toggle under profile image pull out menu"):
 // the account screen's profile image opens its menu on iPhone, iPad and Mac,
-// and right under the profile the menu holds Light, Dark and Auto, the
-// setting Settings' Appearance shows, written through ThemeManager and
-// applied at once. A menu holds no segmented control of the app's own: from
+// and right under the profile the menu holds Dark, Light and Auto, in
+// Settings' order, the setting Settings' Appearance shows, written through
+// ThemeManager and applied at once. A menu holds no segmented control of the app's own: from
 // iOS 17 and macOS 14 the menu's palette, before them the choices inline.
 func TestAppearanceToggleUnderTheProfile(t *testing.T) {
 	menu := lightThemeCode(lightThemeRead(t, "app/network/Shared/Views/AccountMenu.swift"))
@@ -686,8 +686,8 @@ func TestAppearanceToggleUnderTheProfile(t *testing.T) {
 		`Picker("Appearance", selection: selection) { appearanceChoices } .pickerStyle(.inline)`)
 	lightThemeInOrder(t, "AccountMenu.appearanceChoices", menu,
 		"private var appearanceChoices: some View {",
-		`Label("Light", systemImage: "sun.max").tag(AppearanceMode.light)`,
 		`Label("Dark", systemImage: "moon").tag(AppearanceMode.dark)`,
+		`Label("Light", systemImage: "sun.max").tag(AppearanceMode.light)`,
 		`Label("Auto", systemImage: "circle.lefthalf.filled").tag(AppearanceMode.auto)`)
 
 	// the account screen shows the menu on both platforms

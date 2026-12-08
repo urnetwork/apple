@@ -132,12 +132,12 @@ struct AccountMenu: View {
         }
     }
 
-    /// Light, Dark and Auto, each named for VoiceOver where the palette shows
-    /// only its symbol.
+    /// Dark, Light and Auto, in Settings' order (and the other apps'), each
+    /// named for VoiceOver where the palette shows only its symbol.
     @ViewBuilder
     private var appearanceChoices: some View {
-        Label("Light", systemImage: "sun.max").tag(AppearanceMode.light)
         Label("Dark", systemImage: "moon").tag(AppearanceMode.dark)
+        Label("Light", systemImage: "sun.max").tag(AppearanceMode.light)
         Label("Auto", systemImage: "circle.lefthalf.filled").tag(AppearanceMode.auto)
     }
 }

@@ -20,6 +20,7 @@
 
 import Combine
 import Foundation
+import URnetworkSdk
 
 @MainActor
 final class EarningsViewModel: ObservableObject {
@@ -168,19 +169,6 @@ final class EarningsViewModel: ObservableObject {
         EarningsSession.ctfWinsReadsAfterClaim
     }
 
-    /// the per-claim gas reserve in TAO, which the top-up asks for and Claim
-    /// waits for: the SDK sends a v1 claim only when the gas key holds its
-    /// gas limit (the estimate plus a quarter, and at least 2,700,000, below
-    /// which the vault defers the payment) times 1.1 × the gas price, about
-    /// 0.0149 TAO at 5 gwei
-    static let gasTaoPerClaim = 0.02
-
-    /// the same for a v2 claim: the SDK sends it only when the gas key holds
-    /// its gas limit (the estimate plus a quarter, about 3.14M on runtime
-    /// 475 for about 236k used) times 1.1 × the gas price, about 0.0173 TAO
-    /// at 5 gwei
-    static let ledgerGasTaoPerClaim = 0.02
-
     /// The Account screens' view model on the signed-in session's claims and
     /// won lines, and its client: each window's own, on the one session.
     init(session: EarningsSession) {
@@ -231,12 +219,31 @@ final class EarningsViewModel: ObservableObject {
         Dictionary(uniqueKeysWithValues: claims.map { ($0.epoch, $0) })
     }
 
+    /// what the v1 top-up asks for, the sdk's (SdkSnClaimGasTopUpTao; owner,
+    /// 2026-12-08: "Hold only if one claim can't be paid"): one claim's gas
+    /// for each claimable epoch, each its own claim
     var gasNeededTao: Double {
-        Self.gasTaoPerClaim * Double(max(1, claimableClaims.count))
+        SdkSnClaimGasTopUpTao(Int64(claimableClaims.count))
     }
 
+    /// a v1 claim of the sheet's came back needs_gas: the gas key could not
+    /// pay for it, and the sdk sent nothing for it
+    private var claimNeededGas: Bool {
+        claimProgress.values.contains { state in
+            if case .failed(let message) = state {
+                return SnLedgerClaimFailure.code(of: message) == SnLedgerClaimFailure.needsGasCode
+            }
+            return false
+        }
+    }
+
+    /// the v1 gas card shows the top-up and Claim waits, the sdk's rule
+    /// (SdkSnClaimNeedsGas): a claim came back needs_gas, or a known balance
+    /// pays for no claim. A balance that could not be read holds nothing: the
+    /// sdk's preflight refuses each claim it cannot pay for, so the epochs go
+    /// out one at a time until the gas runs out.
     var needsGas: Bool {
-        (gasTao ?? 0) < gasNeededTao
+        SdkSnClaimNeedsGas(claimNeededGas, gasTao != nil, gasTao ?? 0)
     }
 
     /// what the history section shows (SectionLoad)
@@ -377,20 +384,19 @@ final class EarningsViewModel: ObservableObject {
         }
     }
 
-    /// One claim's reserve, however many accounts the claim pays: with two or
-    /// more the SDK sends one STClaimBatcher transaction, whose limit adds
-    /// about 150,000 gas a claim to one claim's 2.6M, and with a gas key that
-    /// cannot pay for the batch it claims them one at a time, each within the
-    /// reserve, as the sdk's SelfClaimNeedsGas counts one claim. A claim the
-    /// gas key cannot pay fails needs_gas, which shows the top-up.
+    /// what the v2 top-up asks for, the sdk's (SdkSnClaimGasTopUpTao): one
+    /// claim's gas for each account the claim moves, as a gas key that cannot
+    /// pay for their batch claims them one at a time, the largest first
     var ledgerGasNeededTao: Double {
-        Self.ledgerGasTaoPerClaim
+        SdkSnClaimGasTopUpTao(Int64(ledgerClaimableAccounts.count))
     }
 
-    /// the gas key cannot cover the v2 claims, or the gas key just could not
-    /// pay for an account's claim (needs_gas): the gas card shows the top-up
+    /// the v2 gas card shows the top-up and Claim waits, the sdk's rule
+    /// (SdkSnClaimNeedsGas): the gas key just could not pay for an account's
+    /// claim (needs_gas), or a known balance pays for no claim; a balance that
+    /// could not be read holds nothing
     var ledgerNeedsGas: Bool {
-        (gasTao ?? 0) < ledgerGasNeededTao || ledgerClaimProgress.values.contains(.needsGas)
+        SdkSnClaimNeedsGas(ledgerClaimProgress.values.contains(.needsGas), gasTao != nil, gasTao ?? 0)
     }
 
     /// the v2 claim sheet's Claim, which waits for a claim of either kind in

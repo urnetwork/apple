@@ -31,7 +31,7 @@ struct ReferralGoldPanel: View {
     let totalReferrals: Int
     /// the GiB/day the referrals earn, the sdk's
     let earnedGiBPerDay: Int
-    var terms: ReferralTerms = .default
+    let terms: ReferralTerms
     let load: SectionLoad
     var onRetry: (() -> Void)? = nil
 
@@ -330,10 +330,11 @@ struct ReferralProgressBar: View {
 }
 
 #Preview {
+    let previewTerms = ReferralTerms(maxReferrals: 20, bonusGiBPerDay: 3, referredBonusGiBPerDay: 3)
     ScrollView {
         VStack(spacing: 24) {
-            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 0, earnedGiBPerDay: 0, load: .loaded)
-            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 4, earnedGiBPerDay: 12, load: .loaded)
+            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 0, earnedGiBPerDay: 0, terms: previewTerms, load: .loaded)
+            ReferralGoldPanel(referralCode: "TZ1TJX", totalReferrals: 4, earnedGiBPerDay: 12, terms: previewTerms, load: .loaded)
         }
         .padding()
     }

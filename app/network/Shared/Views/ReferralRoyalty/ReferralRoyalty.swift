@@ -15,13 +15,6 @@ import UIKit
 import AppKit
 #endif
 
-/// The daily GiB each side of a verified referral earns, for life
-/// (server pro.yml referral: bonus_per_referral / referred_bonus over 24h).
-let referralBonusGiBPerDay = 3
-
-/// The max referrals a network is paid for (pro.yml referral.max_referrals).
-let referralMaxReferrals = 20
-
 /**
  * The crowned frog, gently bobbing like on ur.io (translate + slight tilt).
  */
@@ -188,6 +181,10 @@ struct RoyalWelcomeContent: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
+    /// the GiB/day the referred network gets: the server's terms, through the
+    /// sdk's referral snapshot
+    let referredBonusGiBPerDay: Int
+
     var body: some View {
         VStack(alignment: .center) {
 
@@ -204,7 +201,7 @@ struct RoyalWelcomeContent: View {
 
             Spacer().frame(height: 8)
 
-            Text("Referral confirmed — you and your friend each get +\(referralBonusGiBPerDay) GiB/day of free data, for life.")
+            Text("Referral confirmed — you and your friend each get +\(referredBonusGiBPerDay) GiB/day of free data, for life.")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .multilineTextAlignment(.center)
@@ -286,7 +283,7 @@ struct ReferralCelebrationOverlay: View {
                         String.localizedStringWithFormat(
                             String(localized: "%1$lld friends just joined URnetwork with your code. Each one earns you +%2$lld GiB a day of free data — for life."),
                             joinedCount,
-                            referralBonusGiBPerDay
+                            referralLinkViewModel.terms.bonusGiBPerDay
                         )
                     )
                     .font(themeManager.currentTheme.bodyFont)

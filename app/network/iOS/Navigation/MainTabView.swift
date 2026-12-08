@@ -353,7 +353,7 @@ struct MainTabView: View {
                 message: String.localizedStringWithFormat(
                     String(localized: "%1$lld friends joined with your code! +%2$lld GiB/day each, for life."),
                     celebration.joined,
-                    referralBonusGiBPerDay
+                    referralLinkViewModel.terms.bonusGiBPerDay
                 )
             )
             referralLinkViewModel.clearCelebration()

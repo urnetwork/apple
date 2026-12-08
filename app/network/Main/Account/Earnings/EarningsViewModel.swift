@@ -83,7 +83,11 @@ final class EarningsViewModel: ObservableObject {
     /// the newest claims read failed: why, in the sdk's kind; the claims shown
     /// stay those of the last read that answered
     @Published private(set) var claimsReadFailure: SnClaimsReadFailure?
-    @Published private(set) var totalClaimableRao: Int64 = 0
+    /// the v1 claims total: unknown until a claims read answers (the sdk's
+    /// SnClaimsTotal), shown "-", never 0
+    @Published private(set) var claimsTotal = SnClaimsTotalInfo()
+    /// the total's claimable, 0 while unknown
+    var totalClaimableRao: Int64 { claimsTotal.claimableRao }
     /// the current epoch's schedule from the claims read (the coordinator's
     /// policy); nil until read or when the policy could not be read
     @Published private(set) var schedule: SnEpochScheduleInfo?
@@ -532,7 +536,7 @@ final class EarningsViewModel: ObservableObject {
             // from before puts it back
             if claimsShown.shows(read, claimsEnded: claimsEnded) {
                 claims = []
-                totalClaimableRao = 0
+                claimsTotal = SnClaimsTotalInfo()
                 schedule = nil
                 claimsReadFailure = nil
             }
@@ -564,7 +568,7 @@ final class EarningsViewModel: ObservableObject {
         case .success(let answer):
             if claimsShown.shows(read, claimsEnded: claimsEnded) {
                 claims = answer.claims.sorted { $0.epoch > $1.epoch }
-                totalClaimableRao = answer.totalClaimableRao
+                claimsTotal = claimsTotal.afterRead(answered: true, claimableRao: answer.totalClaimableRao)
                 schedule = answer.schedule
                 claimsReadFailure = nil
             }
@@ -576,6 +580,7 @@ final class EarningsViewModel: ObservableObject {
             // after the last claim ended (claimsReadSinceClaim)
             if claimsShown.wouldShow(read) {
                 claimsReadFailure = SnClaimsReadFailure.of(error)
+                claimsTotal = claimsTotal.afterRead(answered: false, claimableRao: 0)
             }
         }
         // a read's answer stands until one that started after it answers: a

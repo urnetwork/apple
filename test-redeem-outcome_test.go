@@ -103,3 +103,43 @@ func TestRedeemOutcomeLinesAreInTheCatalog(t *testing.T) {
 		}
 	}
 }
+
+// A code another network redeemed (the sdk's redeemed_elsewhere: in practice
+// a gift someone else used) has its own line, in the catalog and translated.
+// It read as "already redeemed", whose line says the data is on this
+// balance.
+func TestRedeemSheetWordsAnotherNetworksCode(t *testing.T) {
+	model := redeemOutcomeCode(t, "app/network/Shared/Views/RedeemBalanceCodeSheet/RedeemBalanceCodeSheetViewModel.swift")
+	start := strings.Index(model, "case SdkBalanceCodeRedeemOutcomeRedeemedElsewhere:")
+	if start < 0 {
+		t.Fatal("RedeemBalanceCodeSheetViewModel.swift: another network's code has no line of its own")
+	}
+	// the case runs to the next case or the default
+	body := model[start+len("case "):]
+	if end := strings.Index(body, "case "); 0 <= end {
+		body = body[:end]
+	}
+	if end := strings.Index(body, "default:"); 0 <= end {
+		body = body[:end]
+	}
+	if !strings.Contains(body, `return String(localized: "This code has already been redeemed by another account.")`) {
+		t.Errorf("RedeemBalanceCodeSheetViewModel.swift: another network's code reads %q", body)
+	}
+
+	catalog := redeemOutcomeCode(t, "app/network/Shared/Resources/Localizable.xcstrings")
+	key := `"This code has already been redeemed by another account." : {`
+	at := strings.Index(catalog, key)
+	if at < 0 {
+		t.Fatalf("Localizable.xcstrings: missing %s", key)
+	}
+	// the key's own block ends where its 4-space closing brace is
+	block := catalog[at:]
+	if end := strings.Index(block, "\n    },"); 0 <= end {
+		block = block[:end]
+	}
+	for _, locale := range []string{`"de" : {`, `"ja" : {`, `"ar" : {`} {
+		if !strings.Contains(block, locale) {
+			t.Errorf("Localizable.xcstrings: %s has no %s", key, locale)
+		}
+	}
+}

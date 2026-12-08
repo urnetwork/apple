@@ -170,7 +170,7 @@ func TestConnectDisplayViewModelHoldsTheSdkDisplayState(t *testing.T) {
 		"reportedDisplayState = display")
 	update := connectDisplayBody(t, "ConnectViewModel.swift", model, "func updateConnectionStatus()")
 	connectDisplayInOrder(t, "updateConnectionStatus", update,
-		"let displayStateChanged = readReportedDisplayState()",
+		"if readReportedDisplayState() {", "publishConnectionStatus()",
 		"readConnectionStatus()")
 	listener := connectDisplayBody(t, "ConnectViewModel.swift", model, "private func addSnapshotListener()")
 	connectDisplayInOrder(t, "addSnapshotListener", listener,
@@ -201,9 +201,7 @@ func TestConnectDisplayStatusLineDrawsTheSdkDisplayState(t *testing.T) {
 		`case .failed: return String(localized: "Couldn't connect")`)
 	connectDisplayNone(t, "ConnectStatusIndicator.statusMsg", message, "switch connectionStatus")
 	color := connectDisplayBody(t, "ConnectStatusIndicator.swift", indicator, "var statusMsgIconColor: Color")
-	connectDisplayInOrder(t, "ConnectStatusIndicator.statusMsgIconColor", color,
-		"switch displayState {", "case .connecting:", "case .findingProviders:", "case .degraded:")
-	connectDisplayNone(t, "ConnectStatusIndicator.statusMsgIconColor", color, "switch connectionStatus")
+	connectDisplayNone(t, "ConnectStatusIndicator.statusMsgIconColor", color, "switch connectionStatus", "switch displayState")
 
 	button := connectDisplaySwift(t, "Main/Connect/ConnectButton/ConnectButtonView.swift")
 	connectDisplayInOrder(t, "ConnectButtonView.swift", button,
@@ -241,4 +239,31 @@ func TestConnectDisplayStringsAreInTheCatalog(t *testing.T) {
 			t.Errorf("%q is in %d languages, the connected line in %d", key, len(entry.Localizations), languages)
 		}
 	}
+}
+
+// The processing line and the dot's tone are the sdk's (owner, 2026-12-08:
+// every app shows the same "Processing subscription balance..." while a
+// purchase is confirmed, and degraded takes the failure colour as failed
+// does): the indicator asks SdkConnectStatusNoticeFor and SdkConnectDotToneFor
+// with the display state it shows, and colours each tone.
+func TestConnectDisplayProcessingAndToneAreTheSdks(t *testing.T) {
+	indicator := connectDisplaySwift(t, "Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift")
+	connectDisplayInOrder(t, "ConnectStatusIndicator.swift", indicator,
+		"var statusNotice: String {", "SdkConnectStatusNoticeFor(isPollingSubscriptionBalance)",
+		"var dotTone: String {", `SdkConnectDotToneFor(displayState?.rawValue ?? "", statusNotice)`)
+	color := connectDisplayBody(t, "ConnectStatusIndicator.swift", indicator, "var statusMsgIconColor: Color")
+	connectDisplayInOrder(t, "ConnectStatusIndicator.statusMsgIconColor", color,
+		"if statusNotice == SdkConnectStatusNoticeProcessing {", "return toneColor",
+		"} else {", "return toneColor")
+	tone := connectDisplayBody(t, "ConnectStatusIndicator.swift", indicator, "private var toneColor: Color")
+	connectDisplayInOrder(t, "ConnectStatusIndicator.toneColor", tone,
+		"case SdkConnectDotToneConnected: return ThemePalette.connectAddedColor",
+		"case SdkConnectDotToneConnecting: return ThemePalette.connectingStatusColor",
+		"case SdkConnectDotToneFailure: return ThemePalette.connectFailedColor",
+		"default: return ThemePalette.accentDotColor")
+	message := connectDisplayBody(t, "ConnectStatusIndicator.swift", indicator, "var statusMsg: String")
+	connectDisplayInOrder(t, "ConnectStatusIndicator.statusMsg", message,
+		"if statusNotice == SdkConnectStatusNoticeProcessing {",
+		`return String(localized: "Processing subscription balance...")`)
+	connectDisplayNone(t, "ConnectStatusIndicator.statusMsg", message, "if (isPollingSubscriptionBalance)")
 }

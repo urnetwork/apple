@@ -16,11 +16,11 @@ import URnetworkSdk
 /// change. Everything about this device comes from one status object, so a
 /// poll that lands between two getters cannot mix two answers.
 struct ProviderStatusSnapshot: Equatable {
-    var isLoaded: Bool = false
-    var lastFetchError: String = ""
-    /// whether this device is one of the network's provider clients in the
-    /// last poll
-    var hasStatus: Bool = false
+    /// what the demand area shows (an SdkProviderDemandArea value) and
+    /// whether "Why?" follows it: the sdk controller's one rule (its
+    /// GetDemandView), loading until a poll answers
+    var demandArea: String = SdkProviderDemandAreaLoading
+    var showsWhy: Bool = false
     /// the reason code (ProviderStatusReason*) and its English text, "" without
     /// a status
     var reason: String = ""
@@ -44,9 +44,8 @@ struct ProviderStatusSnapshot: Equatable {
 
     var presentation: ProviderStatusPresentation {
         providerStatusPresentation(
-            isLoaded: isLoaded,
-            lastFetchError: lastFetchError,
-            hasStatus: hasStatus,
+            demandArea: demandArea,
+            showsWhy: showsWhy,
             appearancesPerMinute: appearancesPerMinute
         )
     }
@@ -226,10 +225,10 @@ extension SdkProviderStatusViewController: ProviderStatusControlling {
 
     func readSnapshot() -> ProviderStatusSnapshot {
         let status = getProviderStatus()
+        let demandView = getDemandView()
         var snapshot = ProviderStatusSnapshot(
-            isLoaded: getIsLoaded(),
-            lastFetchError: getLastFetchError(),
-            hasStatus: status != nil,
+            demandArea: demandView?.area ?? SdkProviderDemandAreaLoading,
+            showsWhy: demandView?.showsWhy ?? false,
             reason: status?.reason ?? "",
             reasonText: status?.reasonText ?? ""
         )

@@ -551,8 +551,9 @@ struct SnLedgerTests {
         #expect(viewModel.ledgerClaimEnabled)
     }
 
-    // §11 (v2 claim): a gas key short of a v2 claim's reserve shows the
-    // top-up before any claim, as the v1 dialog does
+    // §11 (v2 claim): a gas key short of one claim's gas (the sdk's
+    // SnClaimNeedsGas; owner, 2026-12-08: "Hold only if one claim can't be
+    // paid") shows the top-up before any claim, as the v1 dialog does
     @Test func aShortGasKeyShowsTheTopUpBeforeAClaim() async {
         let client = FakeLedgerClient()
         client.chain = Self.configured
@@ -561,11 +562,11 @@ struct SnLedgerTests {
         let viewModel = EarningsViewModel(client: client)
 
         await viewModel.refresh()
-        #expect(viewModel.ledgerGasNeededTao == EarningsViewModel.ledgerGasTaoPerClaim)
+        #expect(viewModel.ledgerGasNeededTao == SdkSnClaimGasTopUpTao(1))
         #expect(viewModel.ledgerNeedsGas)
         #expect(!viewModel.ledgerClaimEnabled)
 
-        client.gasTao = EarningsViewModel.ledgerGasTaoPerClaim
+        client.gasTao = SdkSnClaimGasTopUpTao(1)
         await viewModel.refresh()
         #expect(!viewModel.ledgerNeedsGas)
         #expect(viewModel.ledgerClaimEnabled)
@@ -1111,12 +1112,14 @@ struct SnLedgerTests {
 
     // §10: one claim claims both pools, as the SDK's one batch transaction:
     // both lines are sent with the same transaction and confirmed with what
-    // vault2 paid each; "Claim both" needs only one claim's gas reserve
+    // vault2 paid each; "Claim both" needs only one claim's gas to start, and
+    // the top-up asks for a claim's gas for each account, as a gas key that
+    // cannot pay for the batch claims them one at a time
     @Test func oneClaimClaimsBothPools() async {
         let client = FakeLedgerClient()
         client.chain = Self.configured
         client.ledgerAnswer = [Self.account(), Self.ctfAccount()]
-        client.gasTao = EarningsViewModel.ledgerGasTaoPerClaim
+        client.gasTao = SdkSnClaimGasTopUpTao(1)
         let viewModel = EarningsViewModel(client: client)
         await viewModel.refresh()
         let link = URL(string: "https://evm.taostats.io/tx/0xbatch")
@@ -1124,7 +1127,7 @@ struct SnLedgerTests {
         #expect(viewModel.ledgerClaimsBoth)
         #expect(viewModel.ledgerTile?.claimsBoth == true)
         #expect(viewModel.ledgerClaimableRao == 3_241_000_000 + 144_076_980)
-        #expect(viewModel.ledgerGasNeededTao == EarningsViewModel.ledgerGasTaoPerClaim)
+        #expect(viewModel.ledgerGasNeededTao == SdkSnClaimGasTopUpTao(2))
         #expect(!viewModel.ledgerNeedsGas)
         #expect(viewModel.ledgerClaimEnabled)
 

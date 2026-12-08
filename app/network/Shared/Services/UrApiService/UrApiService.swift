@@ -203,18 +203,30 @@ extension UrApiService {
     
     /// `emailReason` is the why= of the email link that opened the form, ""
     /// when none did; the sdk sends only the emails' reason ids, never free text.
+    /// Sends the feedback form as the sdk builds it (SdkFeedbackSendArgsForForm:
+    /// the text, the rating with no rating as star_count 0, the email reason)
+    /// and judges the answer by the sdk's rule (SdkFeedbackSendErrorKindFor: a
+    /// result and no error). A form with nothing to send throws invalidArgs.
     func sendFeedback(
         feedback: String,
         starCount: Int,
         emailReason: String
     ) async throws -> SdkFeedbackSendResult {
         let api = try requireApi()
+        guard let args = SdkFeedbackSendArgsForForm(feedback, starCount, emailReason) else {
+            throw SendFeedbackError.invalidArgs
+        }
         return try await withCheckedThrowingContinuation { continuation in
             
             let callback = SendFeedbackCallback { result, err in
                 
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
+                let errorKind = SdkFeedbackSendErrorKindFor(result, err?.localizedDescription ?? "")
+                if !errorKind.isEmpty {
+                    if let err = err {
+                        continuation.resume(throwing: reportUrnetworkReachability(err))
+                    } else {
+                        continuation.resume(throwing: SendFeedbackError.emptyResult)
+                    }
                     return
                 }
                 
@@ -226,13 +238,6 @@ extension UrApiService {
                 continuation.resume(returning: result)
                 
             }
-            
-            let args = SdkFeedbackSendArgs()
-            let needs = SdkFeedbackSendNeeds()
-            needs.other = feedback
-            args.needs = needs
-            args.starCount = starCount
-            args.emailReason = emailReason
             
             api.sendFeedback(args, callback: callback)
             

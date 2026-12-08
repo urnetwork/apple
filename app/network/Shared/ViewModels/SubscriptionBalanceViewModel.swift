@@ -446,7 +446,9 @@ class SubscriptionBalanceViewModel: ObservableObject {
         
         self.availableByteCount = Int(result.balanceByteCount)
         self.pendingByteCount = Int(result.openTransferByteCount)
-        self.usedBalanceByteCount = Int(result.startBalanceByteCount) - self.availableByteCount - self.pendingByteCount
+        // the sdk's rule, never below 0: the three counts are sampled on their
+        // own, and the raw difference could print "-N B"
+        self.usedBalanceByteCount = Int(SdkUsedBalanceByteCount(result))
         self.startBalanceByteCount = Int(result.startBalanceByteCount)
         self.isGuest = result.guest
         if !self.isGuestKnown {

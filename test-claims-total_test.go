@@ -64,9 +64,13 @@ func claimsTotalSection(t *testing.T, where, code, from, to string) string {
 
 func TestClaimsTotalIsTheSdks(t *testing.T) {
 	models := claimsTotalRead(t, "EarningsModels.swift")
-	after := claimsTotalSection(t, "EarningsModels.swift", models, "func afterRead(answered: Bool, claimableRao: Int64) -> SnClaimsTotalInfo {", "} }")
-	if !strings.Contains(after, "SdkSnClaimsTotalAfterRead(prior, answered, claimableRao)") {
-		t.Error("the total after a read is not the sdk's")
+	for _, want := range []string{
+		"Self.of(SdkSnClaimsTotalAfterRead(sdk, answered, claimableRao))",
+		"Self.of(SdkSnClaimsTotalReadStarted(sdk))",
+	} {
+		if !strings.Contains(models, want) {
+			t.Errorf("the total is not the sdk's: %s", want)
+		}
 	}
 	model := claimsTotalRead(t, "EarningsViewModel.swift")
 	for _, want := range []string{
@@ -95,5 +99,17 @@ func TestClaimsTotalNeverReadIsADash(t *testing.T) {
 	view := claimsTotalRead(t, "EarningsView.swift")
 	if !strings.Contains(view, "total: viewModel.claimsTotal,") {
 		t.Error("Earnings does not give the tile the sdk's total")
+	}
+}
+
+// A claims read out keeps the last known total (owner, 2026-12-08, through the
+// coordinator: no app blanks it during a re-read; the sdk's
+// SnClaimsTotalReadStarted).
+func TestClaimsTotalRereadKeepsTheTotal(t *testing.T) {
+	model := claimsTotalRead(t, "EarningsViewModel.swift")
+	started := strings.Index(model, "if claimsShown.wouldShow(read) { claimsTotal = claimsTotal.readStarted() }")
+	read := strings.Index(model, "async let claimsTask = earningsResult { try await claimsClient.claims() }")
+	if started < 0 || read < started {
+		t.Error("the claims read does not keep the total through the sdk while it is out")
 	}
 }

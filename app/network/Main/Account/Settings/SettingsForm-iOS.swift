@@ -27,6 +27,9 @@ struct SettingsForm_iOS: View {
     let accountPreferencesViewModel: AccountPreferencesViewModel
     let copyToPasteboard: (_ value: String) -> Void
     let presentDeleteAccountConfirmation: () -> Void
+    // the sdk checks the network's subscriptions before the deletion's
+    // confirmation (SettingsView.ViewModel): Delete account waits
+    let isCheckingDeleteAccountSubscriptions: Bool
     let navigate: (AccountNavigationPath) -> Void
     let provideEnabled: Bool
     let providePaused: Bool
@@ -607,7 +610,16 @@ struct SettingsForm_iOS: View {
                 }) {
                     Text("Delete account")
                 }
+                .disabled(isCheckingDeleteAccountSubscriptions)
                 .accessibilityIdentifier("acceptance.account.delete.request")
+                if isCheckingDeleteAccountSubscriptions {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("Checking your subscriptions…")
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
+                }
             }
             
             

@@ -663,13 +663,20 @@ func TestBittensorKeySignOutAndAccountDeletion(t *testing.T) {
 	if forget < 0 || logout < forget {
 		t.Error("account deletion does not forget the key before it signs out")
 	}
-	if got := strings.Count(settings, "if deleteAccountKeyNeedsBackup {"); got != 4 {
-		t.Errorf("%d deletion confirmation parts warn, want 4: a message and Back up first in each", got)
+	// Back up first in each confirmation, and the key's line in the message
+	// both show (deleteAccountMessage, after the subscriptions' warning)
+	if got := strings.Count(settings, "if deleteAccountKeyNeedsBackup {"); got != 3 {
+		t.Errorf("%d deletion confirmation parts warn, want 3: Back up first in each, and the message's line", got)
 	}
-	// the confirmation opens once the read says what it shows
+	if got := strings.Count(settings, "Text(deleteAccountMessage)"); got != 2 {
+		t.Errorf("%d deletion confirmations show the message with the key's line, want 2", got)
+	}
+	// the confirmation opens once the read says what it shows (and the
+	// subscriptions' check ended: test-delete-account-warning_test.go)
 	read := strings.Index(settings, "BittensorLocalKeyStore.shared.needsBackup(networkId: networkId)")
-	opened := strings.Index(settings, "deleteAccountKeyNeedsBackup = keyNeedsBackup\n            viewModel.isPresentedDeleteAccountConfirmation = true")
-	if read < 0 || opened < read || strings.Count(settings, "presentDeleteAccountConfirmation: confirmDeleteAccount,") != 2 {
+	kept := strings.Index(settings, "deleteAccountKeyNeedsBackup = keyNeedsBackup\n")
+	opened := strings.Index(settings, "viewModel.isPresentedDeleteAccountConfirmation = true")
+	if read < 0 || kept < read || opened < kept || strings.Count(settings, "presentDeleteAccountConfirmation: confirmDeleteAccount,") != 2 {
 		t.Error("the deletion confirmation opens before the store says whether the key is saved")
 	}
 	for _, rel := range []string{

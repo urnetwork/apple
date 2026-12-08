@@ -1121,6 +1121,16 @@ extension UrApiService {
         
     }
     
+    /**
+     * Delete account's warning about store subscriptions: the sdk's
+     * AccountDeletionViewController on the current api, which checks the
+     * network's App Store, Google Play and Stripe subscriptions. Nil without
+     * an api.
+     */
+    func openAccountDeletionViewController() -> SdkAccountDeletionViewController? {
+        api?.openAccountDeletionViewController()
+    }
+    
 }
 
 // MARK: network reliability

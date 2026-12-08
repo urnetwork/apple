@@ -61053,6 +61053,185 @@
         }
       }
     },
+    "Cancel subscription" : {
+      "comment" : "Subscription: the cancel button for a Stripe-billed subscription (cancels at the end of the paid period).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء الاشتراك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit předplatné"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abo kündigen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ακύρωση συνδρομής"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel subscription"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar suscripción"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar suscripción"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar suscripción"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغو اشتراک"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler l'abonnement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול המינוי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यता रद्द करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batalkan langganan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla abbonamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションを解約"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독 해지"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnement opzeggen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj subskrypcję"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar subscrição"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar assinatura"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar subscrição"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить подписку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta prenumeration"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยกเลิกการสมัคร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aboneliği iptal et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати підписку"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy đăng ký"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消订阅"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消訂閱"
+          }
+        }
+      }
+    },
     "Candidates evaluated per slot" : {
       "comment" : "Developer tools screen (reliability surface): evaluation pool control label.",
       "localizations" : {
@@ -65166,6 +65345,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在重新檢查你的計劃。"
+          }
+        }
+      }
+    },
+    "Checking your subscriptions…" : {
+      "comment" : "Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحقق من اشتراكاتك…"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrolujeme vaše předplatná…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Abos werden geprüft…"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έλεγχος των συνδρομών σας…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking your subscriptions…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobando sus suscripciones…"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando sus suscripciones…"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando tus suscripciones…"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در حال بررسی اشتراک‌های شما…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification de vos abonnements…"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בודקים את המינויים שלך…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी सदस्यताएँ जाँची जा रही हैं…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memeriksa langganan Anda…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica degli abbonamenti in corso…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションを確認しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독을 확인하는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je abonnementen worden gecontroleerd…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdzanie Twoich subskrypcji…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A verificar as suas subscrições…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificando suas assinaturas…"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A verificar as suas subscrições…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяем ваши подписки…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollerar dina prenumerationer…"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังตรวจสอบการสมัครสมาชิกของคุณ…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonelikleriniz kontrol ediliyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевіряємо ваші підписки…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kiểm tra các gói đăng ký của bạn…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查你的订阅…"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查你的訂閱…"
           }
         }
       }
@@ -91400,6 +91758,185 @@
         }
       }
     },
+    "Couldn't check your subscriptions. Deleting your account doesn't cancel an App Store subscription, so if you have one, cancel it first." : {
+      "comment" : "Delete account sheet: shown when the app could not check the account's subscriptions (the sdk's AccountDeletionViewController, check_failed). Deleting the account cancels Google Play and Stripe subscriptions, but never an App Store one, so the caution names the App Store.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر التحقق من اشتراكاتك. حذف حسابك لا يلغي اشتراك App Store، لذا إن كان لديك اشتراك فألغِه أولًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předplatná se nepodařilo zkontrolovat. Smazáním účtu se předplatné v App Storu nezruší, takže pokud nějaké máte, nejdřív ho zrušte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Abos konnten nicht geprüft werden. Wenn du dein Konto löschst, wird ein App-Store-Abo nicht gekündigt. Falls du eins hast, kündige es zuerst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατός ο έλεγχος των συνδρομών σας. Η διαγραφή του λογαριασμού σας δεν ακυρώνει μια συνδρομή στο App Store, οπότε αν έχετε, ακυρώστε την πρώτα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't check your subscriptions. Deleting your account doesn't cancel an App Store subscription, so if you have one, cancel it first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron comprobar sus suscripciones. Eliminar su cuenta no cancela una suscripción del App Store, así que, si tiene una, cancélela primero."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron verificar sus suscripciones. Eliminar su cuenta no cancela una suscripción de App Store, así que, si tiene una, cancélela primero."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron verificar tus suscripciones. Eliminar tu cuenta no cancela una suscripción de App Store, así que, si tienes una, cancélala primero."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بررسی اشتراک‌های شما ممکن نشد. حذف حساب، اشتراک App Store را لغو نمی‌کند؛ پس اگر چنین اشتراکی دارید، ابتدا آن را لغو کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de vérifier vos abonnements. Supprimer votre compte n'annule pas un abonnement App Store : si vous en avez un, annulez-le d'abord."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא הצלחנו לבדוק את המינויים שלך. מחיקת החשבון לא מבטלת מינוי ב-App Store, אז אם יש לך מינוי כזה, בטל אותו קודם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी सदस्यताएँ जाँची नहीं जा सकीं। अकाउंट डिलीट करने से App Store सदस्यता रद्द नहीं होती, इसलिए अगर आपकी कोई सदस्यता है, तो पहले उसे रद्द करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat memeriksa langganan Anda. Menghapus akun tidak membatalkan langganan App Store, jadi jika Anda punya, batalkan terlebih dahulu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile verificare gli abbonamenti. Eliminare l'account non annulla un abbonamento dell'App Store: se ne hai uno, annullalo prima."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サブスクリプションを確認できませんでした。アカウントを削除しても App Store のサブスクリプションは解約されません。お持ちの場合は先に解約してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구독을 확인할 수 없습니다. 계정을 삭제해도 App Store 구독은 취소되지 않으니, 구독 중이라면 먼저 취소하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je abonnementen konden niet worden gecontroleerd. Als je je account verwijdert, wordt een App Store-abonnement niet opgezegd. Heb je er een, zeg het dan eerst op."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się sprawdzić Twoich subskrypcji. Usunięcie konta nie anuluje subskrypcji w App Store, więc jeśli ją masz, najpierw ją anuluj."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar as suas subscrições. Eliminar a conta não cancela uma subscrição da App Store; se tiver uma, cancele-a primeiro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar suas assinaturas. Excluir sua conta não cancela uma assinatura da App Store; se você tiver uma, cancele-a primeiro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível verificar as suas subscrições. Eliminar a conta não cancela uma subscrição da App Store; se tiver uma, cancele-a primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить ваши подписки. Удаление аккаунта не отменяет подписку в App Store, поэтому, если она у вас есть, сначала отмените её."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att kontrollera dina prenumerationer. Om du raderar ditt konto avslutas inte en prenumeration i App Store, så om du har en, avsluta den först."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่สามารถตรวจสอบการสมัครสมาชิกของคุณได้ การลบบัญชีไม่ได้ยกเลิกการสมัครสมาชิกใน App Store หากคุณมี โปรดยกเลิกก่อน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonelikleriniz kontrol edilemedi. Hesabınızı silmek App Store aboneliğini iptal etmez; varsa önce onu iptal edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перевірити ваші підписки. Видалення облікового запису не скасовує підписку в App Store, тож якщо вона у вас є, спочатку скасуйте її."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kiểm tra các gói đăng ký của bạn. Xóa tài khoản không hủy gói đăng ký App Store, vì vậy nếu bạn có, hãy hủy nó trước."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查你的订阅。删除账户不会取消 App Store 订阅，如果你有，请先取消。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法檢查你的訂閱。刪除帳戶不會取消 App Store 訂閱，如有訂閱，請先取消。"
+          }
+        }
+      }
+    },
     "Couldn't connect" : {
       "comment" : "Connect screen status when the connect attempt failed: no provider could be reached (the sdk's CONNECT_FAILED). The connection keeps trying, and the app offers Retry.",
       "localizations" : {
@@ -104291,6 +104828,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除此金鑰亦代表放棄一鍵取得前 200 名席位。你仍可從持有此復原短語的 Bittensor 錢包取得席位。"
+          }
+        }
+      }
+    },
+    "Deleting your account cancels this subscription, and any time left on it is lost." : {
+      "comment" : "Delete account sheet: under a subscription's line, for one that deleting the account cancels (the server cancels Google Play and Stripe subscriptions when it deletes the account; the sdk's deletion_cancels true).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف حسابك يلغي هذا الاشتراك، ويضيع أي وقت متبقٍ فيه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazáním účtu se toto předplatné zruší a zbývající čas propadne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du dein Konto löschst, wird dieses Abo gekündigt, und die verbleibende Zeit verfällt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η διαγραφή του λογαριασμού σας ακυρώνει αυτή τη συνδρομή και ο υπόλοιπος χρόνος της χάνεται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting your account cancels this subscription, and any time left on it is lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar su cuenta cancela esta suscripción y se pierde el tiempo que le quede."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar su cuenta cancela esta suscripción y se pierde el tiempo que le quede."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar tu cuenta cancela esta suscripción y se pierde el tiempo que le quede."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف حساب این اشتراک را لغو می‌کند و زمان باقی‌ماندهٔ آن از بین می‌رود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer votre compte annule cet abonnement, et le temps restant est perdu."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מחיקת החשבון מבטלת את המינוי הזה, והזמן שנותר בו יאבד."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट डिलीट करने से यह सदस्यता रद्द हो जाती है, और इसका बचा हुआ समय खो जाता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghapus akun akan membatalkan langganan ini, dan sisa waktunya akan hilang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare l'account annulla questo abbonamento e il tempo rimanente va perso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントを削除すると、このサブスクリプションは解約され、残りの期間は失われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정을 삭제하면 이 구독이 취소되며 남은 기간은 사라집니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je je account verwijdert, wordt dit abonnement opgezegd en vervalt de resterende tijd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięcie konta anuluje tę subskrypcję, a pozostały czas przepada."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar a conta cancela esta subscrição, e o tempo restante perde-se."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir sua conta cancela esta assinatura, e o tempo restante é perdido."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar a conta cancela esta subscrição, e o tempo restante perde-se."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление аккаунта отменяет эту подписку, а оставшееся время сгорает."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du raderar ditt konto avslutas den här prenumerationen, och den återstående tiden går förlorad."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การลบบัญชีจะยกเลิกการสมัครสมาชิกนี้ และเวลาที่เหลือจะหายไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabınızı silmek bu aboneliği iptal eder ve kalan süre kaybolur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалення облікового запису скасовує цю підписку, а залишок часу згорає."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa tài khoản sẽ hủy gói đăng ký này, và thời gian còn lại sẽ mất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除账户会取消此订阅，剩余时长将作废。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除帳戶會取消此訂閱，剩餘時間將會作廢。"
+          }
+        }
+      }
+    },
+    "Deleting your account doesn't cancel this subscription. Cancel it first, or it keeps charging you." : {
+      "comment" : "Delete account sheet: under a subscription's line, for one that deleting the account does not cancel (an App Store subscription: only its customer can cancel it; the sdk's deletion_cancels false).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف حسابك لا يلغي هذا الاشتراك. ألغِه أولًا، وإلا فسيستمر الخصم منك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smazáním účtu se toto předplatné nezruší. Nejdřív ho zrušte, jinak vám bude dál účtováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du dein Konto löschst, wird dieses Abo nicht gekündigt. Kündige es zuerst, sonst wird es dir weiter berechnet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η διαγραφή του λογαριασμού σας δεν ακυρώνει αυτή τη συνδρομή. Ακυρώστε την πρώτα, αλλιώς θα συνεχίσετε να χρεώνεστε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting your account doesn't cancel this subscription. Cancel it first, or it keeps charging you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar su cuenta no cancela esta suscripción. Cancélela primero o se le seguirá cobrando."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar su cuenta no cancela esta suscripción. Cancélela primero o se le seguirá cobrando."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar tu cuenta no cancela esta suscripción. Cancélala primero o se te seguirá cobrando."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف حساب، این اشتراک را لغو نمی‌کند. ابتدا آن را لغو کنید، وگرنه همچنان از شما هزینه دریافت می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer votre compte n'annule pas cet abonnement. Annulez-le d'abord, sinon il continuera de vous être facturé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מחיקת החשבון לא מבטלת את המינוי הזה. בטל אותו קודם, אחרת תמשיך להיות מחויב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकाउंट डिलीट करने से यह सदस्यता रद्द नहीं होती। पहले इसे रद्द करें, वरना आपसे शुल्क लिया जाता रहेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghapus akun tidak membatalkan langganan ini. Batalkan terlebih dahulu, atau Anda akan terus ditagih."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare l'account non annulla questo abbonamento. Annullalo prima, altrimenti continuerà a esserti addebitato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アカウントを削除しても、このサブスクリプションは解約されません。先に解約しないと、請求が続きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정을 삭제해도 이 구독은 취소되지 않습니다. 먼저 취소하지 않으면 계속 요금이 청구됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je je account verwijdert, wordt dit abonnement niet opgezegd. Zeg het eerst op, anders blijf je ervoor betalen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usunięcie konta nie anuluje tej subskrypcji. Najpierw ją anuluj, w przeciwnym razie opłaty będą dalej pobierane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar a conta não cancela esta subscrição. Cancele-a primeiro ou continuará a ser cobrado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excluir sua conta não cancela esta assinatura. Cancele-a primeiro ou você continuará sendo cobrado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar a conta não cancela esta subscrição. Cancele-a primeiro ou continuará a ser cobrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удаление аккаунта не отменяет эту подписку. Сначала отмените её, иначе списания продолжатся."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du raderar ditt konto avslutas inte den här prenumerationen. Avsluta den först, annars fortsätter du att debiteras."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การลบบัญชีไม่ได้ยกเลิกการสมัครสมาชิกนี้ โปรดยกเลิกก่อน มิฉะนั้นคุณจะถูกเรียกเก็บเงินต่อไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesabınızı silmek bu aboneliği iptal etmez. Önce iptal edin, aksi halde ücretlendirilmeye devam edersiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалення облікового запису не скасовує цю підписку. Спочатку скасуйте її, інакше оплата стягуватиметься й надалі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa tài khoản không hủy gói đăng ký này. Hãy hủy nó trước, nếu không bạn sẽ tiếp tục bị tính phí."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除账户不会取消此订阅。请先取消，否则将继续扣费。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除帳戶不會取消此訂閱。請先取消，否則會繼續收費。"
           }
         }
       }
@@ -349727,6 +350622,185 @@
         }
       }
     },
+    "Your App Store subscription renews on %@." : {
+      "comment" : "Delete account sheet: the warning's line for an App Store subscription that will bill again. {date} is the end of its current period, already formatted by the app (\"Jan 8, 2027\"), inserted as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتجدد اشتراكك في App Store في %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše předplatné v App Storu se obnoví %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein App-Store-Abo verlängert sich am %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνδρομή σας στο App Store ανανεώνεται στις %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your App Store subscription renews on %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su suscripción del App Store se renueva el %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su suscripción de App Store se renueva el %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu suscripción de App Store se renueva el %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشتراک App Store شما در %@ تمدید می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre abonnement App Store sera renouvelé le %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המינוי שלך ב-App Store מתחדש ב-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी App Store सदस्यता %@ को नवीनीकृत होगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan App Store Anda diperpanjang pada %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo abbonamento dell'App Store si rinnova il %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store のサブスクリプションは %@ に更新されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store 구독이 %@에 갱신됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je App Store-abonnement wordt verlengd op %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja subskrypcja w App Store odnowi się %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua subscrição da App Store renova a %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua assinatura da App Store renova em %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua subscrição da App Store renova a %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продление вашей подписки в App Store: %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din prenumeration i App Store förnyas %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การสมัครสมาชิก App Store ของคุณจะต่ออายุในวันที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store aboneliğiniz %@ tarihinde yenilenecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша підписка в App Store продовжиться %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gói đăng ký App Store của bạn sẽ gia hạn vào %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 App Store 订阅将于 %@ 续订。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 App Store 訂閱將於 %@ 續訂。"
+          }
+        }
+      }
+    },
     "Your bandwidth" : {
       "comment" : "Title of the onboarding data page (was 'Boost your bandwidth').",
       "localizations" : {
@@ -354919,6 +355993,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你獲贈的一年 Pro 將在目前的 Pro 期限結束後，於 %@ 開始。"
+          }
+        }
+      }
+    },
+    "Your Google Play subscription renews on %@." : {
+      "comment" : "Delete account sheet: the warning's line for a Google Play subscription that will bill again. {date} is the end of its current period, already formatted by the app (\"Jan 8, 2027\"), inserted as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتجدد اشتراكك في Google Play في %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše předplatné v Google Play se obnoví %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Google-Play-Abo verlängert sich am %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνδρομή σας στο Google Play ανανεώνεται στις %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Google Play subscription renews on %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su suscripción de Google Play se renueva el %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su suscripción de Google Play se renueva el %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu suscripción de Google Play se renueva el %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشتراک Google Play شما در %@ تمدید می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre abonnement Google Play sera renouvelé le %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המינוי שלך ב-Google Play מתחדש ב-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी Google Play सदस्यता %@ को नवीनीकृत होगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan Google Play Anda diperpanjang pada %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo abbonamento di Google Play si rinnova il %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play のサブスクリプションは %@ に更新されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play 구독이 %@에 갱신됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je Google Play-abonnement wordt verlengd op %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja subskrypcja w Google Play odnowi się %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua subscrição do Google Play renova a %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua assinatura do Google Play renova em %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua subscrição do Google Play renova a %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продление вашей подписки в Google Play: %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din prenumeration i Google Play förnyas %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การสมัครสมาชิก Google Play ของคุณจะต่ออายุในวันที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Play aboneliğiniz %@ tarihinde yenilenecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша підписка в Google Play продовжиться %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gói đăng ký Google Play của bạn sẽ gia hạn vào %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Google Play 订阅将于 %@ 续订。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Google Play 訂閱將於 %@ 續訂。"
           }
         }
       }
@@ -360682,6 +361935,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 UR Pro 付款未能完成。請更新付款方式以保留 Pro。"
+          }
+        }
+      }
+    },
+    "Your UR Pro subscription renews on %@." : {
+      "comment" : "Delete account sheet: the warning's line for a UR Pro subscription billed by Stripe (bought on ur.io or with a card in the app) that will bill again. {date} is the end of its current period, already formatted by the app (\"Jan 8, 2027\"), inserted as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتجدد اشتراكك في UR Pro في %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše předplatné UR Pro se obnoví %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein UR Pro-Abo verlängert sich am %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η συνδρομή σας στο UR Pro ανανεώνεται στις %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your UR Pro subscription renews on %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su suscripción a UR Pro se renueva el %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su suscripción a UR Pro se renueva el %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu suscripción a UR Pro se renueva el %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اشتراک UR Pro شما در %@ تمدید می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre abonnement UR Pro sera renouvelé le %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המינוי שלך ל-UR Pro מתחדש ב-%@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी UR Pro सदस्यता %@ को नवीनीकृत होगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langganan UR Pro Anda diperpanjang pada %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo abbonamento a UR Pro si rinnova il %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro のサブスクリプションは %@ に更新されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro 구독이 %@에 갱신됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je UR Pro-abonnement wordt verlengd op %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja subskrypcja UR Pro odnowi się %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua subscrição do UR Pro renova a %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua assinatura do UR Pro renova em %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua subscrição do UR Pro renova a %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продление вашей подписки UR Pro: %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din prenumeration på UR Pro förnyas %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การสมัครสมาชิก UR Pro ของคุณจะต่ออายุในวันที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro aboneliğiniz %@ tarihinde yenilenecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша підписка UR Pro продовжиться %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gói đăng ký UR Pro của bạn sẽ gia hạn vào %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 UR Pro 订阅将于 %@ 续订。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 UR Pro 訂閱將於 %@ 續訂。"
           }
         }
       }

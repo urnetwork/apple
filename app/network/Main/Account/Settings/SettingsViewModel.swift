@@ -25,6 +25,126 @@ func deleteAccountFailureMessage(_ error: Error) -> String {
     return generic
 }
 
+/// One subscription Delete account's warning names, the sdk's
+/// AccountDeletionSubscription (owner 2026-12-08: "Restore re-links + warn on
+/// delete").
+struct DeleteAccountSubscription: Equatable {
+    /// SdkSubscriptionStoreApple, SdkSubscriptionStoreGoogle or SdkSubscriptionStoreStripe
+    var store: String
+    /// when its current period ends and the store bills again, unix
+    /// milliseconds; 0 when the store did not say
+    var periodEndTime: Int64
+    /// deleting the account cancels it (Google Play, Stripe); never the App Store's
+    var deletionCancels: Bool
+
+    /// Its line: when it renews, in its store's words.
+    var line: String {
+        let date = periodEndTime > 0
+            ? Date(timeIntervalSince1970: TimeInterval(periodEndTime) / 1000).formatted(date: .abbreviated, time: .omitted)
+            : "—"
+        switch store {
+        case SdkSubscriptionStoreApple:
+            return String(localized: "Your App Store subscription renews on \(date).")
+        case SdkSubscriptionStoreGoogle:
+            return String(localized: "Your Google Play subscription renews on \(date).")
+        default:
+            return String(localized: "Your UR Pro subscription renews on \(date).")
+        }
+    }
+
+    /// What deleting the account does to it, the sdk's deletion_cancels.
+    var effect: String {
+        deletionCancels
+            ? String(localized: "Deleting your account cancels this subscription, and any time left on it is lost.")
+            : String(localized: "Deleting your account doesn't cancel this subscription. Cancel it first, or it keeps charging you.")
+    }
+}
+
+/// Delete account's warning about store subscriptions, the sdk's
+/// AccountDeletionSnapshot. A subscription keeps billing after its account is
+/// deleted, so the deletion's confirmation names each one that will bill the
+/// network again. The sdk's AccountDeletionViewController decides all of it:
+/// whether it is still checking (the confirmation waits), whether the check
+/// failed (the general caution), and which subscriptions, with when each
+/// renews and whether deleting the account stops it. Its cancel pages are the
+/// controller's too (SettingsView.ViewModel.cancelPage).
+struct DeleteAccountWarning: Equatable {
+    /// no check has ended yet
+    var checking = true
+    /// the check failed: the general caution
+    var checkFailed = false
+    /// the confirmation names `subscriptions`
+    var showWarning = false
+    /// the App Store's first, then Google Play's, then Stripe's
+    var subscriptions: [DeleteAccountSubscription] = []
+
+    /// A snapshot of the controller's; none reads as checking.
+    static func of(_ snapshot: SdkAccountDeletionSnapshot?) -> DeleteAccountWarning {
+        guard let snapshot else {
+            return DeleteAccountWarning()
+        }
+        var subscriptions: [DeleteAccountSubscription] = []
+        if let list = snapshot.subscriptions {
+            for i in 0..<list.len() {
+                guard let subscription = list.get(i) else {
+                    continue
+                }
+                subscriptions.append(DeleteAccountSubscription(
+                    store: subscription.store,
+                    periodEndTime: subscription.periodEndTime,
+                    deletionCancels: subscription.deletionCancels
+                ))
+            }
+        }
+        return DeleteAccountWarning(
+            checking: snapshot.checking,
+            checkFailed: snapshot.checkFailed,
+            showWarning: snapshot.showWarning,
+            subscriptions: subscriptions
+        )
+    }
+
+    /// The subscriptions the confirmation names, each with its Cancel subscription.
+    var shownSubscriptions: [DeleteAccountSubscription] {
+        showWarning ? subscriptions : []
+    }
+
+    /// The confirmation's lines: the general caution when the check failed,
+    /// else for each subscription when it renews and what deleting the
+    /// account does to it.
+    var lines: [String] {
+        if checkFailed {
+            return [String(localized: "Couldn't check your subscriptions. Deleting your account doesn't cancel an App Store subscription, so if you have one, cancel it first.")]
+        }
+        return shownSubscriptions.map { subscription in
+            "\(subscription.line) \(subscription.effect)"
+        }
+    }
+}
+
+/// Hears each change of Delete account's warning, on an sdk thread.
+private class AccountDeletionChangeListener: NSObject, SdkAccountDeletionListenerProtocol {
+    private let callback: () -> Void
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+    func accountDeletionChanged(_ snapshot: SdkAccountDeletionSnapshot?) {
+        callback()
+    }
+}
+
+/// Gets a subscription's cancel page, once, on an sdk thread: its url, or ""
+/// with an SdkAccountDeletionCancelPageError* id.
+private class AccountDeletionCancelPageAnswer: NSObject, SdkAccountDeletionCancelPageCallbackProtocol {
+    private let answer: (String, String) -> Void
+    init(answer: @escaping (String, String) -> Void) {
+        self.answer = answer
+    }
+    func result(_ url: String?, errorId: String?) {
+        answer(url ?? "", errorId ?? "")
+    }
+}
+
 extension SettingsView {
     
     @MainActor
@@ -91,6 +211,26 @@ extension SettingsView {
          */
         @Published var isPresentedDeleteAccountConfirmation: Bool = false
         @Published var isDeletingNetwork: Bool = false
+        
+        /**
+         * Delete account's warning about store subscriptions (owner
+         * 2026-12-08: "Restore re-links + warn on delete"). Each Delete
+         * account opens the sdk's AccountDeletionViewController, which checks
+         * the network's App Store, Google Play and Stripe subscriptions; the
+         * confirmation opens once the check ended, with a line for each one
+         * that will bill the network again, or the general caution when the
+         * check failed. Meanwhile Delete account waits. The controller stays
+         * open after it, for the confirmation's Cancel subscription, until
+         * the next Delete account.
+         */
+        @Published private(set) var deleteAccountWarning = DeleteAccountWarning()
+        /// a check runs before the confirmation opens: Delete account waits
+        @Published private(set) var isCheckingDeleteAccountSubscriptions = false
+        private var accountDeletionController: SdkAccountDeletionViewController?
+        private var accountDeletionSub: SdkSubProtocol?
+        /// the Delete accounts waiting for the check to end: true once it
+        /// ended, false when a later one replaced it
+        private var accountDeletionWaiting: [CheckedContinuation<Bool, Never>] = []
         
         #if os(macOS)
         private var isApplyingLaunchAtStartupState = false
@@ -223,6 +363,84 @@ extension SettingsView {
             }
             
             
+        }
+        
+        /// Checks the network's subscriptions before the deletion's
+        /// confirmation: opens the sdk's controller and returns once its check
+        /// ended (answered or failed), true; false when a later Delete account
+        /// replaced it. Without an api nothing can be checked, and the
+        /// confirmation shows the general caution.
+        func checkSubscriptionsBeforeDeletion() async -> Bool {
+            closeAccountDeletion()
+            guard let controller = api.openAccountDeletionViewController() else {
+                deleteAccountWarning = DeleteAccountWarning(checking: false, checkFailed: true)
+                return true
+            }
+            accountDeletionController = controller
+            // each change, heard on an sdk thread, is drawn on the main thread
+            // from the snapshot as it is by then
+            accountDeletionSub = controller.add(AccountDeletionChangeListener { [weak self] in
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated {
+                        self?.accountDeletionChanged()
+                    }
+                }
+            })
+            controller.start()
+            accountDeletionChanged()
+            guard deleteAccountWarning.checking else {
+                return true
+            }
+            isCheckingDeleteAccountSubscriptions = true
+            return await withCheckedContinuation { continuation in
+                accountDeletionWaiting.append(continuation)
+            }
+        }
+        
+        /// The page that cancels the store's subscription, the controller's
+        /// CancelPage: the store's page, or a Stripe billing portal made now,
+        /// which expires minutes later, so the caller opens it at once. Nil
+        /// when none could be made.
+        func cancelPage(_ store: String) async -> URL? {
+            guard let controller = accountDeletionController else {
+                return nil
+            }
+            return await withCheckedContinuation { continuation in
+                controller.cancelPage(store, callback: AccountDeletionCancelPageAnswer { url, errorId in
+                    continuation.resume(returning: errorId == SdkAccountDeletionCancelPageErrorNone ? URL(string: url) : nil)
+                })
+            }
+        }
+        
+        private func accountDeletionChanged() {
+            guard let controller = accountDeletionController else {
+                return
+            }
+            deleteAccountWarning = DeleteAccountWarning.of(controller.getSnapshot())
+            if !deleteAccountWarning.checking {
+                endAccountDeletionWait(checked: true)
+            }
+        }
+        
+        private func endAccountDeletionWait(checked: Bool) {
+            isCheckingDeleteAccountSubscriptions = false
+            let waiting = accountDeletionWaiting
+            accountDeletionWaiting = []
+            waiting.forEach { $0.resume(returning: checked) }
+        }
+        
+        private func closeAccountDeletion() {
+            accountDeletionSub?.close()
+            accountDeletionSub = nil
+            accountDeletionController?.close()
+            accountDeletionController = nil
+            deleteAccountWarning = DeleteAccountWarning()
+            endAccountDeletionWait(checked: false)
+        }
+        
+        deinit {
+            accountDeletionSub?.close()
+            accountDeletionController?.close()
         }
         
         func deleteAccount() async -> Result<Void, Error> {

@@ -26,6 +26,8 @@ struct SettingsView: View {
     // whether the payout key on this device isn't saved: read off the main
     // actor before the deletion's confirmation opens (confirmDeleteAccount)
     @State private var deleteAccountKeyNeedsBackup = false
+    // the confirmation's Cancel subscription opens the page the sdk gives
+    @Environment(\.openURL) private var openURL
 
     var clientId: SdkId?
     @ObservedObject var accountPreferencesViewModel: AccountPreferencesViewModel
@@ -60,6 +62,7 @@ struct SettingsView: View {
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
+                isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
@@ -110,6 +113,13 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("acceptance.account.delete.backUpFirst")
                 }
+                // each subscription that will bill the network again: the
+                // page that cancels it, the sdk's
+                ForEach(viewModel.deleteAccountWarning.shownSubscriptions, id: \.store) { subscription in
+                    Button("Cancel subscription") {
+                        openCancelPage(subscription.store)
+                    }
+                }
                 Button("Delete account", role: .destructive) {
                     
                     Task {
@@ -120,8 +130,8 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("acceptance.account.delete.confirm")
             } message: {
-                if deleteAccountKeyNeedsBackup {
-                    Text("Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back.")
+                if !deleteAccountMessage.isEmpty {
+                    Text(deleteAccountMessage)
                 }
             }
             .sheetOffTheFold(isPresented: $viewModel.presentSeedphraseSheet) {
@@ -186,6 +196,7 @@ struct SettingsView: View {
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 copyToPasteboard: copyToPasteboard,
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
+                isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
@@ -236,6 +247,13 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("acceptance.account.delete.backUpFirst")
                 }
+                // each subscription that will bill the network again: the
+                // page that cancels it, the sdk's
+                ForEach(viewModel.deleteAccountWarning.shownSubscriptions, id: \.store) { subscription in
+                    Button("Cancel subscription") {
+                        openCancelPage(subscription.store)
+                    }
+                }
                 Button("Delete account", role: .destructive) {
                     
                     Task {
@@ -246,8 +264,8 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("acceptance.account.delete.confirm")
             } message: {
-                if deleteAccountKeyNeedsBackup {
-                    Text("Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back.")
+                if !deleteAccountMessage.isEmpty {
+                    Text(deleteAccountMessage)
                 }
             }
             .sheetOffTheFold(isPresented: $viewModel.presentSeedphraseSheet) {
@@ -325,14 +343,44 @@ struct SettingsView: View {
 
     /// Opens the deletion's confirmation once the store says whether the
     /// payout key on this device isn't saved, read on the store's queue, off
-    /// the main actor (a keychain read waits on securityd).
+    /// the main actor (a keychain read waits on securityd), and the sdk's
+    /// check of the network's subscriptions ended: their warning comes before
+    /// the confirmation, and Delete account waits meanwhile.
     private func confirmDeleteAccount() {
         let networkId = deviceManager.parsedJwt?.networkId?.idStr
         readOnDeviceWorkQueue(BittensorLocalKeyStore.queue, {
             BittensorLocalKeyStore.shared.needsBackup(networkId: networkId)
         }) { keyNeedsBackup in
             deleteAccountKeyNeedsBackup = keyNeedsBackup
-            viewModel.isPresentedDeleteAccountConfirmation = true
+            Task {
+                // false: a later Delete account replaced this check
+                if await viewModel.checkSubscriptionsBeforeDeletion() {
+                    viewModel.isPresentedDeleteAccountConfirmation = true
+                }
+            }
+        }
+    }
+
+    /// The confirmation's message: the warning about store subscriptions
+    /// (the sdk's), then the Bittensor key's, while it isn't backed up.
+    private var deleteAccountMessage: String {
+        var lines = viewModel.deleteAccountWarning.lines
+        if deleteAccountKeyNeedsBackup {
+            lines.append(String(localized: "Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back."))
+        }
+        return lines.joined(separator: "\n\n")
+    }
+
+    /// Opens the page that cancels the store's subscription, the sdk's (the
+    /// store's page, or a Stripe billing portal made now); one that could not
+    /// be made says so.
+    private func openCancelPage(_ store: String) {
+        Task {
+            guard let url = await viewModel.cancelPage(store) else {
+                snackbarManager.showSnackbar(message: String(localized: "Couldn't open the subscription portal. Please try again."))
+                return
+            }
+            openURL(url)
         }
     }
 

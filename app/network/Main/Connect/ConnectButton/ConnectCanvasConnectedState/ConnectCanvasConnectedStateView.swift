@@ -16,14 +16,8 @@ struct ConnectCanvasConnectedStateView: View {
     // var displayReconnectTunnel: Bool
     
     @State private var animateCircles = false
-    // the brand's own colors under both appearances
-    @State private var colors: [Color] = [
-        ThemePalette.connectShapeCoral,
-        ThemePalette.connectShapeGreen,
-        ThemePalette.connectShapeLightBlue,
-        ThemePalette.connectShapeLightYellow,
-        ThemePalette.connectShapePink,
-    ]
+    // the cover: the brand's own colors under both appearances
+    @State private var colors: [Color] = ThemePalette.connectCoverColors
     @State private var circleOffsets: [(initial: CGSize, final: CGSize)]
     
     init(

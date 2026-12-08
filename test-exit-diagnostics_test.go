@@ -53,17 +53,17 @@ const exitDiagnosticsSourcePath = "app/network/Shared/AppExitDiagnostics.swift"
 func TestExitDiagnosticsAppSubscribesAtLaunch(t *testing.T) {
 	app := exitDiagnosticsRead(t, "app/network/NetworkApp.swift")
 	configure := strings.Index(app, "DiagnosticsLogLocation.configure(processName: DiagnosticsLogLocation.appProcessName)")
-	start := strings.Index(app, "AppExitDiagnostics.shared.start()")
+	start := strings.Index(app, "AppExitDiagnostics.shared.start(crashReportStore: crashReportStore)")
 	if configure < 0 || start < 0 {
 		t.Fatalf("NetworkApp configures its log directory at %d and starts the exit diagnostics at %d; want both", configure, start)
 	}
 	if start < configure {
 		t.Fatal("NetworkApp starts the exit diagnostics before its log directory is configured")
 	}
-	if strings.Count(app, "AppExitDiagnostics.shared.start()") != 1 {
+	if strings.Count(app, "AppExitDiagnostics.shared.start(crashReportStore: crashReportStore)") != 1 {
 		t.Fatal("NetworkApp starts the exit diagnostics more than once")
 	}
-	guarded := regexp.MustCompile(`#if canImport\(MetricKit\)\n(?:[ \t]*//[^\n]*\n)*[ \t]*if startupMode\.allowsStartupInitialization && !hostsUnitTests \{\n[ \t]*AppExitDiagnostics\.shared\.start\(\)\n[ \t]*\}\n[ \t]*#endif`)
+	guarded := regexp.MustCompile(`#if canImport\(MetricKit\)\n(?:[ \t]*//[^\n]*\n)*[ \t]*if startupMode\.allowsStartupInitialization && !hostsUnitTests \{\n[ \t]*AppExitDiagnostics\.shared\.start\(crashReportStore: crashReportStore\)\n[ \t]*\}\n[ \t]*#endif`)
 	if !guarded.MatchString(app) {
 		t.Fatal("the start is not guarded by MetricKit, the startup mode and hosted unit tests")
 	}
@@ -78,7 +78,8 @@ func TestExitDiagnosticsHandsEveryPayloadToTheSdk(t *testing.T) {
 		"#if canImport(MetricKit)\nimport MetricKit\n#endif",
 		"final class AppExitDiagnostics: NSObject, MXMetricManagerSubscriber {",
 		"MXMetricManager.shared.add(self)",
-		"Self.log(diagnosticPayloads: metricManager.pastDiagnosticPayloads)",
+		"let pastDiagnosticPayloads = metricManager.pastDiagnosticPayloads",
+		"Self.log(diagnosticPayloads: pastDiagnosticPayloads)",
 		"Self.log(metricPayloads: metricManager.pastPayloads)",
 		"func didReceive(_ payloads: [MXDiagnosticPayload]) {\n        queue.async {\n            Self.log(diagnosticPayloads: payloads)",
 		"func didReceive(_ payloads: [MXMetricPayload]) {\n        queue.async {\n            Self.log(metricPayloads: payloads)",
@@ -91,7 +92,7 @@ func TestExitDiagnosticsHandsEveryPayloadToTheSdk(t *testing.T) {
 		}
 	}
 	// the past payloads are read off the main thread too
-	start := source[strings.Index(source, "func start() {"):]
+	start := source[strings.Index(source, "func start(crashReportStore: SdkCrashReportStore?) {"):]
 	start = start[:strings.Index(start, "\n    }\n")]
 	if !strings.Contains(start, "queue.async {") || strings.Index(start, "queue.async {") > strings.Index(start, "pastDiagnosticPayloads") {
 		t.Fatal("start reads the past payloads outside the subscriber's queue")

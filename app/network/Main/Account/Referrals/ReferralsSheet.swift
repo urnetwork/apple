@@ -19,16 +19,13 @@ struct ReferralsSheet: View {
     @ObservedObject var referralLinkViewModel: ReferralLinkViewModel
     @StateObject private var accountPointsStore: AccountPointsStore
 
-    let api: UrApiServiceProtocol
     let dismiss: () -> Void
 
     init(
-        api: UrApiServiceProtocol,
         sdkApi: SdkApi?,
         referralLinkViewModel: ReferralLinkViewModel,
         dismiss: @escaping () -> Void
     ) {
-        self.api = api
         self.referralLinkViewModel = referralLinkViewModel
         self.dismiss = dismiss
         _accountPointsStore = StateObject(wrappedValue: AccountPointsStore(api: sdkApi))
@@ -37,7 +34,6 @@ struct ReferralsSheet: View {
     var body: some View {
         NavigationStack {
             ReferralsView(
-                api: api,
                 referralLinkViewModel: referralLinkViewModel,
                 accountPointsStore: accountPointsStore
             )

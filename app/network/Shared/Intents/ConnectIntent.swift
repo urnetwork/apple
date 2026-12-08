@@ -43,19 +43,10 @@ struct ConnectIntent: AppIntent {
             return .result(dialog: "URnetwork VPN already started")
         }
 
-        // a start: out of balance it is refused and the app opens, where the
-        // connect view offers the upgrade (see InsufficientBalancePolicy)
-        let api = await deviceManager.api
-        let decision = await resolveStartConnect(
-            .start,
-            guards: StartConnectGuards(
-                contractInsufficientBalance: device.getContractStatus()?.insufficientBalance == true
-            ),
-            cachedBalance: WidgetSnapshotStore.loadBalance(),
-            now: Date(),
-            fetchBalance: { await StartConnectBalanceFetch.fetch(api: api) }
-        )
-        if decision == .upgrade {
+        // a start: out of balance the sdk's start gate refuses it and the app
+        // opens, where the connect view offers the upgrade
+        let admission = await Self.admit(device: device)
+        if admission == StartGateValues.blocked {
             if #available(iOS 18.2, macOS 15.2, *) {
                 return .result(opensIntent: OpenURnetworkIntent(), dialog: "Insufficient balance")
             }
@@ -83,6 +74,33 @@ struct ConnectIntent: AppIntent {
         
         return .result(dialog: "URnetwork VPN started")
              
+    }
+
+    /// Asks the sdk's start gate of the device's network space for a start
+    /// from Shortcuts or Siri, told what the intent reads (the device's
+    /// contract status and the App Group balance; the plan stays the app's),
+    /// and waits for its answer while it reads a stale balance.
+    private static func admit(device: SdkDeviceRemote) async -> String {
+        guard let gate = device.getNetworkSpace()?.getConnectStartGate() else {
+            return StartGateValues.admitted
+        }
+        gate.setContractInsufficientBalance(device.getContractStatus()?.insufficientBalance == true)
+        if let balance = WidgetSnapshotStore.loadBalance() {
+            gate.setAccountBalance(
+                balance.balanceByteCount,
+                openTransferByteCount: balance.openTransferByteCount,
+                pro: balance.isPro,
+                readAgeMillis: Int64(max(0, Date().timeIntervalSince(balance.updatedAt)) * 1000)
+            )
+        }
+        let answer = StartGateAnswer()
+        let admission = SdkStartGate(gate).admitConnect(StartGateValues.gestureTray) { answered in
+            answer.resume(answered)
+        }
+        if admission != StartGateValues.waiting {
+            return admission
+        }
+        return await answer.value()
     }
     
 }

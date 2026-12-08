@@ -71,7 +71,6 @@ struct MainView: View {
         _subscriptionBalanceViewModel = StateObject(
             wrappedValue: SubscriptionBalanceViewModel(
                 urApiService: urApiService,
-                isPro: isPro,
                 refreshJwt: {
                     do {
                         print("trying to refresh JWT")
@@ -95,7 +94,9 @@ struct MainView: View {
                         ended: SdkLowDataWarningEndedForBalance(localState, result)
                     )
                 },
-                purchaseConfirmation: SdkPurchaseConfirmation(api: api),
+                // the sdk's balance poll, foreground read and purchase
+                // confirmation for this session (closed with it)
+                balanceController: SdkSubscriptionBalance(api: api),
                 // the payment failed notice, the trial and its reminder, for
                 // this session (closed with it)
                 subscriptionState: SubscriptionStateTracker(
@@ -246,12 +247,6 @@ struct MainView: View {
              * pick up the entitlement.
              */
             subscriptionBalanceViewModel.startPolling()
-        }
-        .onChange(of: deviceManager.isPro) { newValue in
-            /**
-             * plan updates change subscription balance polling behavior
-             */
-            subscriptionBalanceViewModel.updateIsPro(newValue)
         }
         .onReceive(deviceManager.$postQuantumEncryption) { postQuantumEncryption in
             /**

@@ -25,12 +25,8 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkFeedbackSendResult()
     }
     
-    func getAllProviders() async throws -> SdkFilteredLocations {
-        return SdkFilteredLocations()
-    }
-    
-    func searchProviders(_ query: String) async throws -> SdkFilteredLocations {
-        return SdkFilteredLocations()
+    func openLocationsViewController() -> SdkLocationsViewController? {
+        return nil
     }
     
     func authLogin(_ args: SdkAuthLoginArgs) async throws -> AuthLoginResult {

@@ -9,12 +9,14 @@ import (
 )
 
 // The account points on Apple (owner, 2026-12-08, through the coordinator:
-// account points join the earnings work in the sdk): the sums by event, the
-// net and a payment's points are the sdk's (SdkAccountPointsSumsOf,
-// SdkAccountPointsPaymentSumsOf), and so is the load rule, in which a failed
-// reload keeps the points shown (SdkAccountPointsLoadAfterRead), with their
-// tests in the sdk. Apple bucketed the events itself, summed a payment's
-// points itself, and kept its own load rule.
+// account points join the earnings work in the sdk, and Apple moves onto the
+// sdk's AccountPointsViewController itself): the controller reads the points
+// (Refresh: the load, a reload and the retry), sums them by event and keeps a
+// load state in which a failed reload keeps the points shown, with its tests
+// in the sdk; the store opens it on the api, draws its snapshots and makes no
+// points request of its own. Its tests drive a stand-in on the sdk's own
+// rules. Apple read and bucketed the points itself, then took the sums and the
+// load rule from the sdk while still reading them itself.
 //
 // The Swift cannot be compiled here, so these read it, comments dropped.
 // Run: GOWORK=off go test -count=1 test-account-points_test.go
@@ -63,23 +65,26 @@ func accountPointsSection(t *testing.T, where, code, from, to string) string {
 	return code[start : start+end+len(to)]
 }
 
-func TestAccountPointsAreTheSdks(t *testing.T) {
+func TestAccountPointsAreTheControllers(t *testing.T) {
 	store := accountPointsRead(t, "Shared/ViewModels/AccountPointsStore.swift")
 	for _, want := range []string{
-		"let sums = SdkAccountPointsSumsOf(result.accountPoints)",
-		"self.netPoints = sums?.net ?? 0",
-		"self.referralPoints = sums?.linkedAccount ?? 0",
-		"self.loadState = SdkAccountPointsLoadAfterRead(loadState, true)",
-		"self.loadState = SdkAccountPointsLoadAfterRead(loadState, false)",
-		"SdkAccountPointsPaymentSumsOf(points, paymentId)",
+		"let controller = api.openAccountPointsViewController()",
+		"snapshotSub = controller?.add(AccountPointsSnapshotChangeListener {",
+		"controller.refresh()",
+		"await controller.refresh()",
+		"controller?.getPaymentPoints(paymentId)",
+		"netPoints = snapshot.net",
+		"referralPoints = snapshot.linkedAccount",
+		"loadState = snapshot.loadState",
+		"isLoading = snapshot.refreshing",
 	} {
 		if !strings.Contains(store, want) {
-			t.Errorf("the points are not the sdk's: %s", want)
+			t.Errorf("the points are not the controller's: %s", want)
 		}
 	}
-	for _, gone := range []string{"+= pointValue", "SdkNanoPointsToPoints(", "AccountPointEvent(rawValue:", "SectionLoad.of(hasData: hasLoaded"} {
+	for _, gone := range []string{"getAccountPoints(", "fetchFromApi", "GetAccountPointsCallback", "+= pointValue", "SdkNanoPointsToPoints("} {
 		if strings.Contains(store, gone) {
-			t.Errorf("the store keeps its own bucketing or load rule: %s", gone)
+			t.Errorf("the store reads or sums the points itself: %s", gone)
 		}
 	}
 }

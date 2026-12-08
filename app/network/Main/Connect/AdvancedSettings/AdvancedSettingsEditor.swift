@@ -282,7 +282,7 @@ struct AdvancedSettingsEditor: View {
         // editor's scroll view, as tall as its rows
         List {
             ForEach(advancedSettingsStore.speedCheckRows) { row in
-                AdvancedSpeedCheckRowView(row: row)
+                AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)
                     .frame(height: speedCheckRowHeight)
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
@@ -308,7 +308,7 @@ struct AdvancedSettingsEditor: View {
         VStack(spacing: 0) {
             ForEach(advancedSettingsStore.speedCheckRows) { row in
                 HStack(spacing: 8) {
-                    AdvancedSpeedCheckRowView(row: row)
+                    AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)
                     Button(action: { advancedSettingsStore.removeSpeedCheckProvider(row) }) {
                         Image(systemName: "trash")
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -532,12 +532,22 @@ struct AdvancedSettingsEditor: View {
 }
 
 /// One provider's row in the speed check, live: where it is, as the provider
-/// list names it, over its state in the test. While the test runs the line
-/// under it says what is measured so far and what the test is doing with
-/// the provider; once done, its latency and speed, in the warning amber and
-/// followed by the word Slow when the sdk judged it slow (the amber alone
-/// read at 1.9 to 3.1:1 against the ink); a provider that answered no ping
-/// says so in the amber too.
+/// list names it, over its two measurements, its latency and its speed, each
+/// in a slot that shows how far the test is with it, as the app stores show a
+/// download (owner, 2026-12-07: "I would really like the advances speed check
+/// rows to have a progress spinner next to latency and speed to show progress
+/// of the test ... the same idea as app download indicators in the app
+/// stores"):
+///
+/// - queued: a spinner, while a test runs and has not reached the
+///   measurement;
+/// - measuring: a ring that fills from 0 to 1 as the sdk measures it;
+/// - done: the value, in the warning amber when the sdk judged the provider
+///   slow, which the word Slow then says too (the amber alone read at 1.9 to
+///   3.1:1 against the ink);
+/// - never measured with no test running: a dash.
+///
+/// A provider that answered no ping says so in the amber.
 struct AdvancedSpeedCheckRowView: View {
 
     #if os(iOS)
@@ -547,8 +557,18 @@ struct AdvancedSpeedCheckRowView: View {
     #endif
 
     @EnvironmentObject var themeManager: ThemeManager
+    // the indicators about the text's height
+    @ScaledMetric(relativeTo: .body) private var indicatorSize = AdvancedSpeedCheckRowView.indicatorBaseSize
+
+    #if os(iOS)
+    static let indicatorBaseSize: CGFloat = 12
+    #else
+    static let indicatorBaseSize: CGFloat = 11
+    #endif
 
     let row: AdvancedSpeedCheckRow
+    // a test runs
+    let running: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -556,51 +576,163 @@ struct AdvancedSpeedCheckRowView: View {
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .lineLimit(1)
-            progress
-                .font(themeManager.currentTheme.secondaryBodyFont)
-                .lineLimit(1)
+            HStack(spacing: 4) {
+                slotView(latencySlot, measuring: Text("Testing latency…"))
+                separator
+                slotView(speedSlot, measuring: Text("Testing speed…"))
+                switch row.state {
+                case .noAnswer:
+                    separator
+                    Text("No answer")
+                        .foregroundColor(.urAmber)
+                case .done where row.slow:
+                    separator
+                    // its own table: the Dynamic Island's "Slow"
+                    // (slow_internet_short) is the internet's, in Localizable
+                    Text("Slow", tableName: "Advanced")
+                        .foregroundColor(.urAmber)
+                default:
+                    EmptyView()
+                }
+            }
+            .font(themeManager.currentTheme.secondaryBodyFont)
+            .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    /// The measurements so far, then the state while the test is not done
-    /// with the provider; done, the latency and the speed, a dash for one not
-    /// measured.
-    private var progress: Text {
-        let measuredColor = row.slow ? Color.urAmber : themeManager.currentTheme.textColor
-        var parts: [Text] = []
+    private var separator: some View {
+        Text(verbatim: "·")
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .accessibilityHidden(true)
+    }
+
+    /// The latency's slot: its value once measured; a ring while the test
+    /// measures it; a spinner while a test runs and has not reached it; else
+    /// a dash.
+    var latencySlot: AdvancedSpeedCheckSlot {
         if let latencyMillis = row.latencyMillis {
-            parts.append(Text("\(latencyMillis) ms").foregroundColor(measuredColor))
-        } else if row.state == .done {
-            parts.append(Text(verbatim: "–").foregroundColor(measuredColor))
+            return .value(latencyMillis, unit: .milliseconds)
         }
+        if row.state == .testingLatency {
+            return .measuring(row.latencyProgress)
+        }
+        if running && row.state == .waiting {
+            return .queued
+        }
+        return .none
+    }
+
+    /// The speed's slot, the same way: a test reaches the speed after the
+    /// latency.
+    var speedSlot: AdvancedSpeedCheckSlot {
         if let speedMbps = row.speedMbps {
-            parts.append(Text("\(speedMbps) Mbps").foregroundColor(measuredColor))
-        } else if row.state == .done {
-            parts.append(Text(verbatim: "–").foregroundColor(measuredColor))
+            return .value(speedMbps, unit: .megabitsPerSecond)
         }
-        switch row.state {
-        case .waiting:
-            // the speed check's own word (German "Wartet"), from its table:
-            // Localizable's "Waiting" is the desktop menu's badge, pending
-            parts.append(Text("Waiting", tableName: "Advanced").foregroundColor(themeManager.currentTheme.textMutedColor))
-        case .testingLatency:
-            parts.append(Text("Testing latency…").foregroundColor(themeManager.currentTheme.textColor))
-        case .testingSpeed:
-            parts.append(Text("Testing speed…").foregroundColor(themeManager.currentTheme.textColor))
-        case .noAnswer:
-            parts.append(Text("No answer").foregroundColor(.urAmber))
-        case .done:
-            // its own table: the Dynamic Island's "Slow" (slow_internet_short)
-            // is the internet's, in Localizable
-            if row.slow {
-                parts.append(Text("Slow", tableName: "Advanced").foregroundColor(.urAmber))
+        if row.state == .testingSpeed {
+            return .measuring(row.speedProgress)
+        }
+        if running && (row.state == .waiting || row.state == .testingLatency) {
+            return .queued
+        }
+        return .none
+    }
+
+    @ViewBuilder
+    private func slotView(_ slot: AdvancedSpeedCheckSlot, measuring: Text) -> some View {
+        switch slot {
+        case .value(let value, let unit):
+            Group {
+                switch unit {
+                case .milliseconds:
+                    Text("\(value) ms")
+                case .megabitsPerSecond:
+                    Text("\(value) Mbps")
+                }
             }
+            .foregroundColor(row.slow ? Color.urAmber : themeManager.currentTheme.textColor)
+        case .measuring(let progress):
+            AdvancedSpeedCheckRing(progress: progress, size: indicatorSize)
+                .accessibilityElement()
+                .accessibilityLabel(measuring)
+                .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
+        case .queued:
+            AdvancedSpeedCheckSpinner(size: indicatorSize)
+                .accessibilityElement()
+                .accessibilityLabel(Text("Waiting", tableName: "Advanced"))
+        case .none:
+            Text(verbatim: "–")
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
         }
-        let separator = Text(verbatim: " · ").foregroundColor(themeManager.currentTheme.textMutedColor)
-        return parts.dropFirst().reduce(parts.first ?? Text(verbatim: "")) { line, part in
-            line + separator + part
+    }
+}
+
+/// What a speed check row's latency or speed slot shows.
+enum AdvancedSpeedCheckSlot: Equatable {
+    enum Unit: Equatable {
+        case milliseconds
+        case megabitsPerSecond
+    }
+    // measured
+    case value(Int, unit: Unit)
+    // being measured, 0 to 1
+    case measuring(Double)
+    // a test runs and has not reached it
+    case queued
+    // never measured, and no test runs
+    case none
+}
+
+/// A measurement being measured, as a download in the app stores: a ring in
+/// the action blue that fills from 0 to 1 over a faint track.
+struct AdvancedSpeedCheckRing: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+
+    let progress: Double
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)
+            Circle()
+                .trim(from: 0, to: min(1, max(0, progress)))
+                .stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .animation(.linear(duration: 0.25), value: progress)
+        }
+        .frame(width: size, height: size)
+    }
+}
+
+/// A measurement queued, as a queued download in the app stores: a short arc
+/// in the action blue turning over a faint track. Still with Reduce Motion.
+struct AdvancedSpeedCheckSpinner: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var turning = false
+
+    let size: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)
+            Circle()
+                .trim(from: 0, to: 0.25)
+                .stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .rotationEffect(.degrees(turning ? 360 : 0))
+                .animation(
+                    reduceMotion ? nil : .linear(duration: 1).repeatForever(autoreverses: false),
+                    value: turning
+                )
+        }
+        .frame(width: size, height: size)
+        .onAppear {
+            turning = true
         }
     }
 }

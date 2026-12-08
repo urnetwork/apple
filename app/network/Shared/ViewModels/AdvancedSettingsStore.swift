@@ -111,6 +111,10 @@ struct AdvancedSpeedCheckRow: Identifiable, Equatable {
     // megabits per second (bytes per second × 8 / 1e6), rounded, once
     // measured
     let speedMbps: Int?
+    // how far its latency and its speed are measured, 0 to 1, while the test
+    // measures them (ProviderSpeedResult.LatencyProgress, SpeedProgress)
+    let latencyProgress: Double
+    let speedProgress: Double
     // slow compared with the rest, once a test is done: Remove slow
     // providers removes it
     let slow: Bool
@@ -399,6 +403,8 @@ final class AdvancedSettingsStore: ObservableObject {
                 state: AdvancedSpeedCheckState(sdkState: result.state),
                 latencyMillis: result.hasLatency ? Int(result.latencyMillis.rounded()) : nil,
                 speedMbps: result.hasSpeed ? Int((Double(result.speedBytesPerSecond) * 8 / 1_000_000).rounded()) : nil,
+                latencyProgress: min(1, max(0, Double(result.latencyProgress))),
+                speedProgress: min(1, max(0, Double(result.speedProgress))),
                 slow: result.slow
             ))
         }

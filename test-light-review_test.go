@@ -621,11 +621,11 @@ func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 // badge (German "Ausstehend", pending, where the speed check waits: "Wartet").
 func TestLightReviewSpeedCheckSaysSlow(t *testing.T) {
 	editor := reviewCode(reviewRead(t, "app/network/Main/Connect/AdvancedSettings/AdvancedSettingsEditor.swift"))
-	if !strings.Contains(editor, `if row.slow { parts.append(Text("Slow", tableName: "Advanced").foregroundColor(.urAmber)) }`) {
+	if !strings.Contains(editor, `case .done where row.slow: separator Text("Slow", tableName: "Advanced") .foregroundColor(.urAmber)`) {
 		t.Error("a slow provider's row does not say Slow")
 	}
-	if !strings.Contains(editor, `case .waiting: parts.append(Text("Waiting", tableName: "Advanced")`) {
-		t.Error("a waiting row does not read Waiting from the Advanced table")
+	if !strings.Contains(editor, `.accessibilityLabel(Text("Waiting", tableName: "Advanced"))`) {
+		t.Error("a queued measurement does not read Waiting from the Advanced table")
 	}
 	if strings.Contains(editor, `Text("Waiting")`) {
 		t.Error("the editor still reads the menu badge's Waiting")

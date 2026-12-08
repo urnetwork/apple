@@ -80,16 +80,25 @@ func connectionRegionName(_ code: String, locale: Locale = .current) -> String {
     return locale.localizedString(forRegionCode: code.uppercased()) ?? code.uppercased()
 }
 
-/// The picker rows: Other / Undisclosed first, then exactly the regions with a
-/// recommendation, by localized name.
+/// The picker rows in the sdk's order (SdkConnectionRegionOrder): Other /
+/// Undisclosed first, then exactly the regions with a recommendation, by
+/// their names in the locale's language, collated for it. The names are the
+/// platform's.
 func connectionRegionOptions(_ codes: [String], locale: Locale = .current) -> [ConnectionRegionOption] {
-    var seen = Set<String>()
-    let regions = codes
-        .map { $0.lowercased() }
-        .filter { !$0.isEmpty && seen.insert($0).inserted }
-        .map { ConnectionRegionOption(code: $0, name: connectionRegionName($0, locale: locale)) }
-        .sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
-    return [ConnectionRegionOption(code: "", name: connectionRegionName("", locale: locale))] + regions
+    let sdkCodes = SdkNewStringList()
+    let sdkNames = SdkNewStringList()
+    for code in codes {
+        sdkCodes?.add(code)
+        sdkNames?.add(connectionRegionName(code.lowercased(), locale: locale))
+    }
+    let language = locale.identifier.replacingOccurrences(of: "_", with: "-")
+    guard let order = SdkConnectionRegionOrder(sdkCodes, sdkNames, language) else {
+        return [ConnectionRegionOption(code: "", name: connectionRegionName("", locale: locale))]
+    }
+    return (0..<order.len()).map { i in
+        let code = order.get(i)
+        return ConnectionRegionOption(code: code, name: connectionRegionName(code, locale: locale))
+    }
 }
 
 /// The resolvers a region selects; both empty means the default resolvers.

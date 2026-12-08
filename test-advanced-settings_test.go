@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -160,83 +161,62 @@ func advancedRootFile(t *testing.T) string {
 	return source
 }
 
-// The store reads and writes the local state on its own queue, never on the
-// main actor, reads everything again on each listener fire and each write,
-// and shows only the followed local state's values.
+// The store draws the sdk's Advanced panel and keeps no rule of it: each
+// snapshot hops to the main actor, each action is the controller's and
+// returns at once, and the drawer row's chips are the local state's own
+// summary, read off the main actor.
 func TestAdvancedStoreReadsAndWritesTheSdkOffTheMainActor(t *testing.T) {
 	store := advancedRead(t, advancedStore)
 
-	advancedInOrder(t, "AdvancedSettingsStore.follow", store,
+	advancedInOrder(t, "AdvancedSettingsStore.follow(localState:)", store,
 		"func follow(localState: SdkLocalState?) {",
 		"advancedSub?.close()",
-		"state = nil",
+		"rowChips = []",
 		"advancedSub = localState.add(AdvancedProviderSettingsListener {",
-		"DispatchQueue.main.async { self?.reload() }",
-		"reload()")
-	advancedInOrder(t, "AdvancedSettingsStore.reload", store,
-		"func reload() {",
+		"DispatchQueue.main.async { self?.reloadRow() }",
+		"reloadRow()")
+	advancedInOrder(t, "AdvancedSettingsStore.reloadRow", store,
+		"private func reloadRow() {",
 		"storeQueue.async {",
-		"let state = Self.read(localState)",
-		"DispatchQueue.main.async { self?.show(state, from: localState) }")
-	advancedInOrder(t, "AdvancedSettingsStore.write", store,
-		"private func write(_ change: @escaping @Sendable (SdkLocalState) throws -> Void) {",
-		"storeQueue.async {",
-		"try change(localState)",
-		"let state = Self.read(localState)",
-		"DispatchQueue.main.async { self?.show(state, from: localState) }")
-	advancedInOrder(t, "AdvancedSettingsStore.show", store,
-		"private func show(_ state: AdvancedSettingsState, from localState: SdkLocalState) {",
-		"guard localState === self.localState else {",
-		"self.state = state")
+		"let chips = Self.chips(localState.getAdvancedSummary())",
+		"DispatchQueue.main.async {",
+		"guard let self, localState === self.localState else { return }",
+		"self.rowChips = chips")
+	// the summary's kinds as chips, for the row and the panel alike
+	advancedInOrder(t, "AdvancedSettingsStore.chips", store,
+		"nonisolated private static func chips(_ summary: SdkAdvancedSummaryItemList?) -> [AdvancedSummaryChip] {",
+		"for i in 0..<summary.len() {",
+		"case SdkAdvancedSummaryKindProviders: chips.append(.providers(min: item.minProviders, max: item.maxProviders))",
+		"case SdkAdvancedSummaryKindResidentialOnly: chips.append(.residentialOnly)",
+		"case SdkAdvancedSummaryKindUniqueIp: chips.append(.uniqueIp)",
+		"case SdkAdvancedSummaryKindCarrier: chips.append(.carrier(name: item.carrierName))",
+		"case SdkAdvancedSummaryKindExcludedLocations: chips.append(.excludedLocations(count: item.count))",
+		"case SdkAdvancedSummaryKindFixedIpBackup: chips.append(.fixedIpBackup)",
+		"default: break")
 
-	// every change is a local state call through write
+	// every action is the controller's
 	for _, call := range []string{
-		"write { try $0.setMinProviders(minProviders) }",
-		"write { try $0.setMaxProviders(maxProviders) }",
-		"write { try $0.setResidentialOnly(residentialOnly) }",
-		"write { try $0.setUniqueIp(uniqueIp) }",
-		"write { try $0.setFixedIpBackup(location) }",
-		"write { try $0.resetAdvancedToDefaults() }",
+		"func stepMinProviders(_ step: Int) { controller?.stepMinProviders(step) }",
+		"func stepMaxProviders(_ step: Int) { controller?.stepMaxProviders(step) }",
+		"func setResidentialOnly(_ residentialOnly: Bool) { controller?.setResidentialOnly(residentialOnly) }",
+		"func setUniqueIp(_ uniqueIp: Bool) { controller?.setUniqueIp(uniqueIp) }",
+		"func setCarrier(id: String, name: String) { controller?.setCarrier(id, carrierName: name) }",
+		"func reloadCarriers() { controller?.reloadCarriers() }",
+		"func setFixedIpBackup(_ location: SdkConnectLocation?) { controller?.setFixedIpBackup(location) }",
+		"func resetToDefaults() { controller?.resetToDefaults() }",
+		"func testConnectedProviders() { controller?.testConnectedProviders() }",
+		"func stopTest() { controller?.stopTest() }",
+		"func removeSlowProviders() { controller?.removeSlowProviders() }",
 	} {
 		if !strings.Contains(store, call) {
 			t.Errorf("AdvancedSettingsStore lost %s", call)
 		}
 	}
 
-	// the read: the sdk's values, bounds and summary, nonisolated for the
-	// store queue
-	read := advancedSection(t, "AdvancedSettingsStore", store, "nonisolated private static func read(", "chips: chips )")
-	advancedInOrder(t, "AdvancedSettingsStore.read", read,
-		"localState.getMinProvidersLowerBound()",
-		"localState.getMaxProvidersLowerBound()",
-		"if let summary = localState.getAdvancedSummary() {",
-		"for i in 0..<summary.len() {",
-		"case SdkAdvancedSummaryKindProviders: chips.append(.providers(min: item.minProviders, max: item.maxProviders))",
-		"case SdkAdvancedSummaryKindResidentialOnly: chips.append(.residentialOnly)",
-		"case SdkAdvancedSummaryKindUniqueIp: chips.append(.uniqueIp)",
-		"case SdkAdvancedSummaryKindCarrier: chips.append(.carrier(name: item.carrierName))",
-		"case SdkAdvancedSummaryKindExcludedLocations: excludedLocationCount = item.count chips.append(.excludedLocations(count: item.count))",
-		"case SdkAdvancedSummaryKindFixedIpBackup: chips.append(.fixedIpBackup)",
-		"default: break",
-		"minProviders: localState.getMinProviders(),",
-		"maxProviders: localState.getMaxProviders(),",
-		"minProvidersBounds: minLower...max(minLower, localState.getMinProvidersUpperBound()),",
-		"maxProvidersBounds: maxLower...max(maxLower, localState.getMaxProvidersUpperBound()),",
-		"residentialOnly: localState.getResidentialOnly(),",
-		"uniqueIp: localState.getUniqueIp(),",
-		"carrierId: localState.getCarrierId(),",
-		"carrierName: localState.getCarrierName(),",
-		"fixedIpBackup: localState.getFixedIpBackup(),")
-
-	// the carrier, by the id and name the list gave it
-	if !strings.Contains(store, "write { try $0.setCarrier(id, carrierName: name) }") {
-		t.Error("AdvancedSettingsStore does not save the carrier with LocalState.SetCarrier")
-	}
-
 	// followed for the network space in use, and in every window's environment
 	app := advancedRead(t, "app/network/NetworkApp.swift")
 	if n := strings.Count(app, "advancedSettingsStore.follow(localState: localState)"); n != 2 {
-		t.Errorf("NetworkApp follows the local state for the advanced settings %d times, expected both roots", n)
+		t.Errorf("NetworkApp follows the local state for the advanced row %d times, expected both roots", n)
 	}
 	if n := strings.Count(app, ".environmentObject(advancedSettingsStore)"); n != 2 {
 		t.Errorf("NetworkApp gives %d roots the advanced settings store, expected both", n)
@@ -258,7 +238,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 	row := advancedRead(t, advancedRow)
 	advancedInOrder(t, "AdvancedSettingsRow", row,
 		`Text("Advanced")`,
-		"let chips = advancedSettingsStore.state?.chips ?? []",
+		"let chips = advancedSettingsStore.rowChips",
 		"AdvancedChipFlow(spacing: 6) {",
 		"AdvancedSummaryChipView(chip: chip)",
 		`Image(systemName: "chevron.right")`)
@@ -286,7 +266,7 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 			".sheetOffTheFold(isPresented: $isPresentedAdvanced, onDismiss: {",
 			"if let entry = upgradeAfterAdvanced {",
 			"upgradeAfterAdvanced = nil",
-			"AdvancedSettingsEditor( urApiService: urApiService, api: deviceManager.api, isPro: isPro, fixedIpOn: deviceManager.fixedIpSize, openUpgrade: { entry in upgradeAfterAdvanced = entry isPresentedAdvanced = false },",
+			"AdvancedSettingsEditor( urApiService: urApiService, isPro: isPro, fixedIpOn: deviceManager.fixedIpSize, openUpgrade: { entry in upgradeAfterAdvanced = entry isPresentedAdvanced = false },",
 			".environmentObject(advancedSettingsStore)",
 			".environmentObject(connectViewModel)")
 	}
@@ -299,43 +279,45 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 	editor := advancedRead(t, advancedEditor)
 
 	advancedInOrder(t, "AdvancedSettingsEditor.body", editor,
-		"if let state = advancedSettingsStore.state {",
-		"providersSection(state)",
-		"exitTypeSection(state)",
-		"speedCheckSection",
-		"carrierSection(state)",
-		"excludedLocationsSection(state) fixedIpBackupSection(state)",
+		"if let panel = advancedSettingsStore.panel {",
+		"providersSection(panel)",
+		"exitTypeSection(panel)",
+		"speedCheckSection(panel)",
+		"carrierSection(panel)",
+		"excludedLocationsSection(panel) fixedIpBackupSection(panel)",
 		`.navigationTitle("Advanced")`,
 		"ToolbarItem(placement: .cancellationAction) {",
 		`.accessibilityLabel(Text("Close"))`,
+		"case .carrier: CarrierPicker()",
 		"case .excludedLocations: ExcludedExitLocationsView(api: urApiService)",
 		"case .fixedIpBackup: FixedIpBackupPicker(api: urApiService)")
 
 	advancedInOrder(t, "providersSection", editor,
 		`section(Text("Providers")) {`,
-		`Text("Fewest providers"), value: state.minProviders, bounds: state.minProvidersBounds, set: { advancedSettingsStore.setMinProviders($0) }`,
-		`Text("Most providers"), value: state.maxProviders, bounds: state.maxProvidersBounds, set: { advancedSettingsStore.setMaxProviders($0) }`,
+		`Text("Fewest providers"), value: panel.minProviders, lowerBound: panel.minProvidersLowerBound, upperBound: panel.minProvidersUpperBound, step: { advancedSettingsStore.stepMinProviders($0) }`,
+		`Text("Most providers"), value: panel.maxProviders, lowerBound: panel.maxProvidersLowerBound, upperBound: panel.maxProvidersUpperBound, step: { advancedSettingsStore.stepMaxProviders($0) }`,
 		`note(Text("Web and Streaming use both. Auto uses only the most."))`)
 	// the steppers ask the sdk for one more or one fewer, off at its bounds
 	advancedInOrder(t, "stepperRow", editor,
-		"Button(action: { set(value - 1) }) {",
-		".disabled(value <= bounds.lowerBound)",
+		"Button(action: { step(-1) }) {",
+		".disabled(value <= lowerBound)",
 		`.accessibilityLabel(Text("Fewer"))`,
 		"Text(value, format: .number)",
-		"Button(action: { set(value + 1) }) {",
-		".disabled(bounds.upperBound <= value)",
+		"Button(action: { step(1) }) {",
+		".disabled(upperBound <= value)",
 		`.accessibilityLabel(Text("More"))`)
 
 	advancedInOrder(t, "exitTypeSection", editor,
 		`section(Text("Exit type"), proBadge: true) {`,
 		`Text("Residential exits only"),`,
+		"isOn: panel.residentialOnly,",
 		"if isPro || !on { advancedSettingsStore.setResidentialOnly(on) } else { openUpgrade(.getPro) }",
 		`Text("Unique IP"),`,
+		"isOn: panel.uniqueIp,",
 		"if isPro || !on { advancedSettingsStore.setUniqueIp(on) } else { openUpgrade(.featureGate(SdkPaywallFeatureUniqueExit)) }")
-	// what the server said: upgrade required with Get Pro, no residential
-	// supply; carrier unsupported in the carrier section
+	// what the server said, as the panel has it
 	advancedInOrder(t, "exitTypeSection's status", editor,
-		"switch advancedSettingsStore.exitFilterStatus {",
+		"switch panel.exitFilterStatus {",
 		"case SdkExitFilterStatusUpgradeRequired:",
 		`status(Text("Residential exits only is part of Pro."))`,
 		"Button(action: { openUpgrade(.getPro) }) {",
@@ -347,69 +329,57 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"case SdkExitFilterStatusUniqueRateLimited:",
 		`status(Text("Too many unique exit changes. Try again later."))`,
 		"default: EmptyView()")
-	// a unique IP ignores the carrier: its row greys out while it is on (the
-	// Fixed IP backup's too: TestFixedIpBackupAlwaysShown)
-	for _, destination := range []string{"carrier"} {
-		advancedInOrder(t, "the "+destination+" row", editor,
-			"NavigationLink(value: AdvancedEditorDestination."+destination+") {",
-			".buttonStyle(.plain)",
-			".disabled(state.uniqueIp)",
-			".opacity(state.uniqueIp ? 0.5 : 1)",
-			`if state.uniqueIp { note(Text("Not used while Unique IP is on.")) }`)
-	}
+	// a unique IP ignores the carrier: its row greys out while it is on
+	advancedInOrder(t, "the carrier row", editor,
+		"NavigationLink(value: AdvancedEditorDestination.carrier) {",
+		".buttonStyle(.plain)",
+		".disabled(panel.uniqueIp)",
+		".opacity(panel.uniqueIp ? 0.5 : 1)",
+		`if panel.uniqueIp { note(Text("Not used while Unique IP is on.")) }`)
 	if !strings.Contains(editor, `Text("Pro") .font(.system(size: 11, weight: .semibold)) .foregroundColor(.urReferralGoldInk)`) {
 		t.Error("the Exit type section has no Pro badge")
 	}
-
-	speed := advancedSection(t, "AdvancedSettingsEditor", editor, "private var speedCheckSection: some View {", "private func carrierSection(")
-	advancedInOrder(t, "speedCheckSection", speed,
-		`section(Text("Speed check")) {`,
-		"Button(action: { if advancedSettingsStore.speedCheckRunning { advancedSettingsStore.stopSpeedCheck() } else { advancedSettingsStore.testConnectedProviders() } }) {",
-		"speedCheckContent",
-		"Button(action: { advancedSettingsStore.removeSlowProviders() }) {",
-		`Text("Remove slow providers")`,
-		".disabled(!advancedSettingsStore.speedCheckHasSlowProviders || advancedSettingsStore.speedCheckRunning)")
 	if strings.Contains(editor, ".disabled(true)") {
 		t.Error("the editor still holds an action back for the sdk's milestone 2")
 	}
-	// open for as long as the editor is
-	advancedInOrder(t, "AdvancedSettingsEditor's speed check", editor,
-		".onAppear {", "advancedSettingsStore.openSpeedCheck()", "}",
-		".onDisappear { advancedSettingsStore.closeSpeedCheck() }")
+	// the sdk's panel, open for as long as the editor is
+	advancedInOrder(t, "AdvancedSettingsEditor's panel", editor,
+		".onAppear { advancedSettingsStore.openPanel() }",
+		".onDisappear { advancedSettingsStore.closePanel() }")
 
 	advancedInOrder(t, "carrierSection", editor,
 		`section(Text("Mobile carrier")) {`,
 		"NavigationLink(value: AdvancedEditorDestination.carrier) {",
-		`value: state.carrierId.isEmpty ? Text("Any") : Text(verbatim: state.carrierName),`,
-		"if advancedSettingsStore.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {",
+		`value: panel.carrierId.isEmpty ? Text("Any") : Text(verbatim: panel.carrierName),`,
+		"if panel.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {",
 		`status(Text("Needs carrier data on each provider first."))`)
+	// the carriers as the panel asks for them: loading, failed with a retry,
+	// or each with the one chosen marked
 	advancedInOrder(t, "CarrierPicker", editor,
 		"struct CarrierPicker: View {",
-		`row(name: Text("Any"), detail: nil, selected: carrierId.isEmpty) { choose(id: "", name: "") }`,
-		"switch advancedSettingsStore.carrierList {",
-		"case .failed: SectionLoadFailedView(retry: load)",
-		"case .loaded(let carriers):",
+		`row(name: Text("Any"), detail: nil, selected: advancedSettingsStore.panel?.carrierId.isEmpty ?? true) { choose(id: "", name: "") }`,
+		"if let panel = advancedSettingsStore.panel {",
+		"if panel.carriersLoading { ProgressView()",
+		"} else if panel.carriersFailed { SectionLoadFailedView(retry: { advancedSettingsStore.reloadCarriers() })",
+		"ForEach(panel.carriers) { carrier in",
 		`detail: Text("\(carrier.providerCount) providers"),`,
+		"selected: carrier.selected",
 		"choose(id: carrier.id, name: carrier.name)",
-		".onAppear(perform: load)",
-		"advancedSettingsStore.loadCarriers(api: api, location: location)",
 		"advancedSettingsStore.setCarrier(id: id, name: name)")
-	if !strings.Contains(editor, "case .carrier: CarrierPicker(api: api, location: connectViewModel.selectedProvider)") {
-		t.Error("the carrier picker does not list the carriers where the connection draws")
-	}
 	advancedInOrder(t, "excludedLocationsSection", editor,
 		`section(Text("Excluded locations")) {`,
 		"NavigationLink(value: AdvancedEditorDestination.excludedLocations) {",
-		`Text("Excluded exit locations"), value: Text(state.excludedLocationCount, format: .number),`,
+		`Text("Excluded exit locations"), value: Text(panel.excludedLocationCount, format: .number),`,
 		`note(Text("The same list as Settings → Excluded exit locations."))`)
 	advancedInOrder(t, "fixedIpBackupSection", editor,
 		`section(Text("Fixed IP backup")) {`,
 		"NavigationLink(value: AdvancedEditorDestination.fixedIpBackup) {",
-		`Text("Backup exit"), value: state.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
+		`Text("Backup exit"), value: panel.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
 		`note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
 	advancedInOrder(t, "bottomBar", editor,
 		"Button(action: { advancedSettingsStore.resetToDefaults() }) {",
 		`Text("Reset to defaults")`,
+		".disabled(advancedSettingsStore.panel == nil)",
 		`UrButton(text: "Done", action: dismiss, isFullWidth: false)`)
 
 	// the backup picker: None, or a place or exit the sdk allows
@@ -418,6 +388,9 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		`TextField("Search countries, regions and cities", text: $searchStore.searchQuery)`,
 		"].joined().filter { SdkCanBeFixedIpBackup($0) }",
 		"advancedSettingsStore.setFixedIpBackup(location)")
+	if !strings.Contains(editor, "private var backup: SdkConnectLocation? { advancedSettingsStore.panel?.fixedIpBackup }") {
+		t.Error("the backup picker does not read the panel's backup")
+	}
 }
 
 // Every string the row and the editor show is in the string catalog, in
@@ -467,54 +440,56 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 	}
 }
 
-// The device's side of the advanced settings (sdk milestone 2, b01066b9):
-// its exit filter status, read off the main actor and on every change it
-// reports, and its speed check, which the editor opens and closes, with every
-// call on the store queue; the carrier list from the api.
+// The panel follows the device: the editor opens the sdk's controller on it
+// (Device.OpenAdvancedSettingsViewController), hears each snapshot, and
+// closes it through the device when it goes away; a new device closes the
+// panel of the one before.
 func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 	store := advancedRead(t, advancedStore)
 
 	advancedInOrder(t, "AdvancedSettingsStore.follow(device:)", store,
 		"func follow(device: SdkDeviceRemote?) {",
-		"closeSpeedCheck()",
-		"exitFilterStatusSub?.close()",
-		`exitFilterStatus = ""`,
-		"exitFilterStatusSub = device.add(ExitFilterStatusChangeListener {",
-		`DispatchQueue.main.async { self?.showExitFilterStatus(status ?? "", from: device) }`,
-		"storeQueue.async {",
-		"let status = device.getExitFilterStatus()",
-		"DispatchQueue.main.async { self?.showExitFilterStatus(status, from: device) }")
-	advancedInOrder(t, "AdvancedSettingsStore.openSpeedCheck", store,
-		"func openSpeedCheck() {",
-		"let viewController = device.openProviderSpeedCheckViewController()",
-		"speedCheckSub = viewController.add(ProviderSpeedCheckListener {",
-		"DispatchQueue.main.async { self?.reloadSpeedCheck() }",
-		"reloadSpeedCheck()")
-	advancedInOrder(t, "AdvancedSettingsStore.closeSpeedCheck", store,
-		"func closeSpeedCheck() {",
-		"speedCheckSub?.close()",
-		"device.close(speedCheck)",
-		"speedCheck = nil")
-	advancedInOrder(t, "AdvancedSettingsStore's speed check calls", store,
-		"func testConnectedProviders() {", "storeQueue.async { speedCheck.testConnectedProviders() }",
-		"func removeSlowProviders() {", "storeQueue.async { _ = speedCheck.removeSlowProviders() }",
-		"private func reloadSpeedCheck() {", "storeQueue.async {",
-		"let running = speedCheck.getRunning()",
-		"let connected = speedCheck.getConnected()",
-		"let hasSlowProviders = speedCheck.getHasSlowProviders()",
-		"let rows = Self.speedCheckRows(speedCheck.getResults())")
-	// a row: where the provider is, its latency and its speed in Mbps
-	advancedInOrder(t, "AdvancedSettingsStore.speedCheckRows", store,
-		"latencyMillis: result.hasLatency ? Int(result.latencyMillis.rounded()) : nil,",
-		"speedMbps: result.hasSpeed ? Int((Double(result.speedBytesPerSecond) * 8 / 1_000_000).rounded()) : nil,",
-		"slow: result.slow")
-	advancedInOrder(t, "AdvancedSettingsStore.loadCarriers", store,
-		"func loadCarriers(api: SdkApi?, location: SdkConnectLocation?) {",
-		"carrierLoadRevision += 1",
-		"carrierList = .loading",
-		"id: carrier.carrierId, name: carrier.name, providerCount: carrier.providerCount",
-		"guard let self, revision == self.carrierLoadRevision else {",
-		"api.findProviderCarriers(SdkFindProviderCarriersArgsForLocation(location), callback: callback)")
+		"closePanel()",
+		"self.device = device")
+	advancedInOrder(t, "AdvancedSettingsStore.openPanel", store,
+		"func openPanel() {",
+		"let controller = device.openAdvancedSettingsViewController()",
+		"controllerSub = controller.add(AdvancedSettingsChangeListener { [weak self] snapshot in",
+		"let panel = snapshot.flatMap { Self.panel(of: $0) }",
+		"DispatchQueue.main.async { self?.show(panel, from: controller) }",
+		"show(controller.getSnapshot().flatMap { Self.panel(of: $0) }, from: controller)")
+	advancedInOrder(t, "AdvancedSettingsStore.closePanel", store,
+		"func closePanel() {",
+		"controllerSub?.close()",
+		"device.close(controller)",
+		"controller = nil",
+		"panel = nil")
+	// the snapshot's fields as they are, nothing derived
+	advancedInOrder(t, "AdvancedSettingsStore.panel(of:)", store,
+		"nonisolated private static func panel(of snapshot: SdkAdvancedSettingsSnapshot) -> AdvancedPanel? {",
+		"guard snapshot.loaded else { return nil }",
+		"id: carrier.carrierId, name: carrier.name, providerCount: carrier.providerCount, selected: carrier.selected",
+		"place: row.place,",
+		"state: row.state,",
+		"latencyMillis: row.hasLatency ? row.latencyMillis : nil,",
+		"speedMbps: row.hasSpeed ? row.speedMbps : nil,",
+		"slow: row.slow,",
+		"removable: row.removable,",
+		"indicator: row.indicator,",
+		"indicatorProgress: row.indicatorProgress,",
+		"tone: row.tone",
+		"minProviders: snapshot.minProviders,",
+		"minProvidersLowerBound: snapshot.minProvidersLowerBound,",
+		"minProvidersUpperBound: snapshot.minProvidersUpperBound,",
+		"maxProvidersUpperBound: snapshot.maxProvidersUpperBound,",
+		"carriersLoading: snapshot.carriersLoading,",
+		"carriersFailed: snapshot.carriersFailed,",
+		"fixedIpBackup: snapshot.fixedIpBackup,",
+		"fixedIpBackupAvailable: snapshot.fixedIpBackupAvailable,",
+		"exitFilterStatus: snapshot.exitFilterStatus,",
+		"speedConnected: snapshot.speedConnected,",
+		"speedHasSlowProviders: snapshot.speedHasSlowProviders,",
+		"speedButton: snapshot.speedButton,")
 
 	app := advancedRead(t, "app/network/NetworkApp.swift")
 	if n := strings.Count(app, "advancedSettingsStore.follow(device: device)"); n != 2 {
@@ -537,91 +512,55 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 func TestSpeedCheckListIsLive(t *testing.T) {
 	store := advancedRead(t, advancedStore)
 
-	// a row's state is the sdk's
-	advancedInOrder(t, "AdvancedSpeedCheckState", store,
-		"enum AdvancedSpeedCheckState: Equatable {",
-		"case waiting", "case testingLatency", "case testingSpeed", "case done", "case noAnswer",
-		"init(sdkState: String) { switch sdkState {",
-		"case SdkProviderSpeedStateTestingLatency: self = .testingLatency",
-		"case SdkProviderSpeedStateTestingSpeed: self = .testingSpeed",
-		"case SdkProviderSpeedStateDone: self = .done",
-		"case SdkProviderSpeedStateNoAnswer: self = .noAnswer",
-		"default: self = .waiting")
-	advancedInOrder(t, "AdvancedSettingsStore.speedCheckRows", store,
-		"guard let result = list.get(i), let clientId = result.clientId?.idStr else { continue }",
-		"id: clientId,",
-		"state: AdvancedSpeedCheckState(sdkState: result.state),")
-	// every read says whether the device is connected, and leaves out the
-	// rows removed after it was queued
-	advancedInOrder(t, "AdvancedSettingsStore.reloadSpeedCheck", store,
-		"private func reloadSpeedCheck() {",
-		"let revision = speedCheckRevision",
-		"storeQueue.async {",
-		"let connected = speedCheck.getConnected()",
-		"self.speedCheckRemovals = self.speedCheckRemovals.filter { revision < $0.value }",
-		"let shownRows = rows.filter { self.speedCheckRemovals[$0.id] == nil }",
-		"self.speedCheckConnected = connected",
-		"if self.speedCheckRows != shownRows { self.speedCheckRows = shownRows }")
-	// a row's remove is the sdk's, on the store queue, and the row goes at
-	// once, as the sdk drops it
-	advancedInOrder(t, "AdvancedSettingsStore.removeSpeedCheckProvider", store,
-		"func removeSpeedCheckProvider(_ row: AdvancedSpeedCheckRow) {",
-		"speedCheckRevision += 1",
-		"speedCheckRemovals[row.id] = speedCheckRevision",
-		"speedCheckRows.removeAll { $0.id == row.id }",
-		"storeQueue.async { speedCheck.removeProvider(clientId) }")
-	advancedInOrder(t, "AdvancedSettingsStore.closeSpeedCheck", store,
-		"func closeSpeedCheck() {", "speedCheckConnected = nil", "speedCheckRemovals = [:]")
+	// a row's remove is the sdk's, and the row stays out of sight until a
+	// snapshot comes without it
+	advancedInOrder(t, "AdvancedSettingsStore.removeProvider", store,
+		"func removeProvider(_ row: AdvancedPanelSpeedRow) {",
+		"removing.insert(row.id)",
+		"show(lastPanel, from: controller)",
+		"controller.removeProvider(row.id)")
+	advancedInOrder(t, "AdvancedSettingsStore.show", store,
+		"private func show(_ panel: AdvancedPanel?, from controller: SdkAdvancedSettingsViewController) {",
+		"guard controller === self.controller else { return }",
+		"removing = removing.filter { id in shown.speedRows.contains { $0.id == id } }",
+		"shown.speedRows = shown.speedRows.filter { !removing.contains($0.id) }",
+		"self.panel = shown")
+	advancedInOrder(t, "AdvancedSettingsStore.closePanel", store,
+		"func closePanel() {", "panel = nil", "removing = []")
 
 	editor := advancedRead(t, advancedEditor)
-	advancedInOrder(t, "AdvancedSettingsEditor.speedCheckCanTest", editor,
-		"private var speedCheckCanTest: Bool {",
-		"advancedSettingsStore.speedCheckConnected == true && !advancedSettingsStore.speedCheckRows.isEmpty && !advancedSettingsStore.speedCheckRunning")
+	// not connected, or connected before the first provider: a line in place
+	// of the rows
 	advancedInOrder(t, "AdvancedSettingsEditor.speedCheckContent", editor,
-		"private var speedCheckContent: some View {",
-		"switch advancedSettingsStore.speedCheckConnected {",
-		`case .some(false): note(Text("Connect to test your providers."))`,
-		`case .some(true) where advancedSettingsStore.speedCheckRows.isEmpty: note(Text("Finding providers…"))`,
-		"case .some(true): speedCheckRowList")
+		"private func speedCheckContent(_ panel: AdvancedPanel) -> some View {",
+		`if !panel.speedConnected { note(Text("Connect to test your providers."))`,
+		`} else if panel.speedRows.isEmpty { note(Text("Finding providers…"))`,
+		"} else { speedCheckRowList(panel.speedRows) }")
 	// iOS: the provider lists' swipe, whose remove has to be tapped; macOS: a
-	// remove button
+	// remove button; each only where the sdk allows a remove
 	advancedInOrder(t, "AdvancedSettingsEditor.speedCheckRowList", editor,
-		"private var speedCheckRowList: some View {",
+		"private func speedCheckRowList(_ rows: [AdvancedPanelSpeedRow]) -> some View {",
 		"#if os(iOS)",
-		"List { ForEach(advancedSettingsStore.speedCheckRows) { row in AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)",
-		".swipeActions(edge: .trailing, allowsFullSwipe: false) {",
-		"Button(role: .destructive) { advancedSettingsStore.removeSpeedCheckProvider(row) } label: {",
+		"List { ForEach(rows) { row in AdvancedSpeedCheckRowView(row: row)",
+		".swipeActions(edge: .trailing, allowsFullSwipe: false) { if row.removable {",
+		"Button(role: .destructive) { advancedSettingsStore.removeProvider(row) } label: {",
 		`Label("Remove provider", systemImage: "trash")`,
 		".scrollDisabled(true)",
-		".frame(height: speedCheckRowHeight * CGFloat(advancedSettingsStore.speedCheckRows.count))",
+		".frame(height: speedCheckRowHeight * CGFloat(rows.count))",
 		"#else",
-		"Button(action: { advancedSettingsStore.removeSpeedCheckProvider(row) }) {",
+		"if row.removable { Button(action: { advancedSettingsStore.removeProvider(row) }) {",
 		`Image(systemName: "trash")`,
 		`.help(Text("Remove provider"))`,
 		`.accessibilityLabel(Text("Remove provider"))`,
 		"#endif")
-	// a row: named as the provider list names it, what is measured so far
-	// and the state while the test runs, and once done its latency and speed
+	// a row: the sdk's place, its values, its words
 	advancedInOrder(t, "AdvancedSpeedCheckRowView", editor,
 		"struct AdvancedSpeedCheckRowView: View {",
-		"Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country))",
-		"lineView",
-		"indicatorView")
-	// the rows are there from the start: nothing waits for a first test
-	for _, gone := range []string{"Run a test to see each provider here.", "speedCheckTested", "getTested()", "GridRow"} {
-		if strings.Contains(editor, gone) || strings.Contains(store, gone) {
-			t.Errorf("the speed check still has %q", gone)
-		}
-	}
-
-	// one name for a provider on both screens
-	locations := advancedRead(t, "app/network/Shared/Views/Connect/ProviderLocationsView.swift")
-	advancedInOrder(t, "providerPlaceLabel", locations,
-		"func providerPlaceLabel(_ row: ProviderLocationRow) -> String { providerPlaceLabel(city: row.city, region: row.region, country: row.country, hasLocation: row.hasLocation) }",
-		"func providerPlaceLabel(city: String, region: String, country: String, hasLocation: Bool = true) -> String {",
-		"let parts = [city, region, country].filter { !$0.isEmpty }",
-		`return String(localized: "Location unknown")`,
-		`return parts.joined(separator: ", ")`)
+		"let row: AdvancedPanelSpeedRow",
+		`Text(verbatim: row.place.isEmpty ? String(localized: "Location unknown") : row.place)`,
+		"Text(verbatim: lineText)",
+		"if row.state == SdkProviderSpeedStateNoAnswer { return String(localized: \"No answer\") }",
+		"return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow)")
 }
 
 // Support inbox 10222: a provider removed on the Provider Locations screen came
@@ -656,44 +595,28 @@ func TestProviderRemovalLeavesTheListToTheSdk(t *testing.T) {
 // SpeedProgress), a spinner while a test runs and the row waits for a
 // measurement, else nothing. The per-measurement indicators are gone.
 func TestSpeedCheckRowLayout(t *testing.T) {
-	store := advancedRead(t, advancedStore)
-	advancedInOrder(t, "AdvancedSettingsStore.speedCheckRows", store,
-		"latencyProgress: min(1, max(0, Double(result.latencyProgress))),",
-		"speedProgress: min(1, max(0, Double(result.speedProgress))),")
-
 	editor := advancedRead(t, advancedEditor)
-	if n := strings.Count(editor, "AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)"); n != 2 {
-		t.Errorf("the editor tells %d of its 2 row lists whether a test runs", n)
+	if n := strings.Count(editor, "AdvancedSpeedCheckRowView(row: row)"); n != 2 {
+		t.Errorf("the editor draws %d of its 2 row lists with the row view", n)
 	}
-	row := editor[strings.Index(editor, "struct AdvancedSpeedCheckRowView: View {"):strings.Index(editor, "enum AdvancedSpeedCheckLine: Equatable {")]
+	row := editor[strings.Index(editor, "struct AdvancedSpeedCheckRowView: View {"):strings.Index(editor, "struct AdvancedSpeedCheckRing: View {")]
 
 	// the layout: the place and the metrics line, then the indicator's box
 	advancedInOrder(t, "the row's layout", row,
 		"static let indicatorBox: CGFloat = 20",
 		"HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) {",
-		"Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country)) .font(themeManager.currentTheme.bodyFont) .foregroundColor(themeManager.currentTheme.textColor) .lineLimit(1) .truncationMode(.tail)",
-		"lineView .font(themeManager.currentTheme.secondaryBodyFont) .monospacedDigit() .lineLimit(1) .truncationMode(.tail)",
+		`.font(themeManager.currentTheme.bodyFont) .foregroundColor(themeManager.currentTheme.textColor) .lineLimit(1) .truncationMode(.tail)`,
+		"Text(verbatim: lineText) .font(themeManager.currentTheme.secondaryBodyFont) .monospacedDigit() .foregroundColor(toneColor) .lineLimit(1) .truncationMode(.tail)",
 		".frame(maxWidth: .infinity, alignment: .leading)",
 		"indicatorView .frame(width: Self.indicatorBox, height: Self.indicatorBox)",
 		".accessibilityElement(children: .combine)")
 
-	// each state of the metrics line
-	advancedInOrder(t, "the metrics line's states", row,
-		"var line: AdvancedSpeedCheckLine {",
-		// no answer: the words in place of the values
-		"if row.state == .noAnswer { return .noAnswer }",
-		// done and slow: the warning amber, and Slow
-		"if row.state == .done && row.slow { return .metrics(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, tone: .slow) }",
-		// never tested, and no test runs: faint dashes
-		"if !running && row.state == .waiting && row.latencyMillis == nil && row.speedMbps == nil { return .metrics(latencyMillis: nil, speedMbps: nil, tone: .faint) }",
-		// the values, a pending one a dash with its unit
-		"return .metrics(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, tone: .secondary)")
-	advancedInOrder(t, "the metrics line's views", row,
-		`case .noAnswer: Text("No answer") .foregroundColor(.urAmber)`,
-		"Text(verbatim: Self.metricsText(latencyMillis: latencyMillis, speedMbps: speedMbps, slow: tone == .slow)) .foregroundColor(color(of: tone))",
-		"case .secondary: return themeManager.currentTheme.textMutedColor",
-		"case .faint: return themeManager.currentTheme.textFaintColor",
-		"case .slow: return .urAmber")
+	// the line's tone is the sdk's
+	advancedInOrder(t, "the line's tone", row,
+		"private var toneColor: Color { switch row.tone {",
+		"case SdkProviderSpeedToneWarning: return .urAmber",
+		"case SdkProviderSpeedToneFaint: return themeManager.currentTheme.textFaintColor",
+		"default: return themeManager.currentTheme.textMutedColor")
 	advancedInOrder(t, "the metrics line's text", row,
 		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool) -> String {",
 		`let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")`,
@@ -704,23 +627,16 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 		"Bundle.main.localizedString(forKey: formatKey, value: nil, table: nil)",
 		`.replacingOccurrences(of: #"%(\d+\$)?lld"#, with: "—", options: .regularExpression)`)
 
-	// each state of the indicator
-	advancedInOrder(t, "the indicator's states", row,
-		"var indicator: AdvancedSpeedCheckIndicator {",
-		"case .testingLatency: return .latency(row.latencyProgress)",
-		"case .testingSpeed: return .speed(row.speedProgress)",
-		"case .waiting where running && (row.latencyMillis == nil || row.speedMbps == nil): return .queued",
-		"default: return .none")
-	advancedInOrder(t, "the indicator's views", row,
-		"case .latency(let progress): AdvancedSpeedCheckRing(progress: progress)",
-		`.accessibilityLabel(Text("Testing latency…"))`,
-		".accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))",
-		"case .speed(let progress): AdvancedSpeedCheckRing(progress: progress)",
-		`.accessibilityLabel(Text("Testing speed…"))`,
-		".accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))",
-		"case .queued: AdvancedSpeedCheckSpinner()",
+	// the indicator is the sdk's
+	advancedInOrder(t, "the indicator", row,
+		"private var indicatorView: some View { switch row.indicator {",
+		"case SdkProviderSpeedIndicatorRing: AdvancedSpeedCheckRing(progress: row.indicatorProgress)",
+		`.accessibilityLabel(row.state == SdkProviderSpeedStateTestingSpeed ? Text("Testing speed…") : Text("Testing latency…"))`,
+		".accessibilityValue(Text(row.indicatorProgress, format: .percent.precision(.fractionLength(0))))",
+		"case SdkProviderSpeedIndicatorSpinner: AdvancedSpeedCheckSpinner()",
 		`.accessibilityLabel(Text("Waiting", tableName: "Advanced"))`,
-		"case .none: Color.clear .accessibilityHidden(true)")
+		`case SdkProviderSpeedIndicatorDash: Text(verbatim: "–")`,
+		"default: Color.clear .accessibilityHidden(true)")
 	// the action blue over a faint track; the spinner still with Reduce Motion
 	advancedInOrder(t, "AdvancedSpeedCheckRing", editor,
 		"struct AdvancedSpeedCheckRing: View {",
@@ -735,18 +651,10 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 		".stroke(ThemePalette.accentMarkColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
 		"reduceMotion ? nil : .linear(duration: 1).repeatForever(autoreverses: false)")
 
-	// remove: iOS's swipe with nothing after the indicator; the Mac's trash
-	// button after it, trailing-most
+	// the Mac's remove: after the indicator, trailing-most
 	advancedInOrder(t, "the Mac's remove", editor,
-		"HStack(spacing: 8) { AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)",
-		`Button(action: { advancedSettingsStore.removeSpeedCheckProvider(row) }) { Image(systemName: "trash")`)
-
-	// the per-measurement indicators are gone
-	for _, gone := range []string{"AdvancedSpeedCheckSlot", "slotView(", "latencySlot", "speedSlot", "indicatorSize", `Text("Testing latency…") .foregroundColor`} {
-		if strings.Contains(editor, gone) {
-			t.Errorf("the editor still has %q", gone)
-		}
-	}
+		"HStack(spacing: 8) { AdvancedSpeedCheckRowView(row: row)",
+		`Button(action: { advancedSettingsStore.removeProvider(row) }) { Image(systemName: "trash")`)
 }
 
 // The speed check can be stopped (owner, 2026-12-07: ""speed check" testing
@@ -757,27 +665,32 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 // the Test button as before. It is off, as before, only with nothing to test.
 func TestSpeedCheckStopsTesting(t *testing.T) {
 	store := advancedRead(t, advancedStore)
-	advancedInOrder(t, "AdvancedSettingsStore.stopSpeedCheck", store,
-		"func stopSpeedCheck() {",
-		"guard let speedCheck else { return }",
-		"storeQueue.async { speedCheck.stopTest() }")
+	if !strings.Contains(store, "func stopTest() { controller?.stopTest() }") {
+		t.Error("the store's Stop testing is not the panel's")
+	}
 
 	editor := advancedRead(t, advancedEditor)
-	speed := advancedSection(t, "AdvancedSettingsEditor", editor, "private var speedCheckSection: some View {", "speedCheckContent")
+	speed := advancedSection(t, "AdvancedSettingsEditor", editor, "private func speedCheckSection(_ panel: AdvancedPanel) -> some View {", "speedCheckContent(panel)")
 	advancedInOrder(t, "the Test button", speed,
-		"Button(action: { if advancedSettingsStore.speedCheckRunning { advancedSettingsStore.stopSpeedCheck() } else { advancedSettingsStore.testConnectedProviders() } }) {",
-		`if advancedSettingsStore.speedCheckRunning { Text("Stop testing") .foregroundColor(ThemePalette.inkColor) } else { Text("Test connected providers") .foregroundColor(themeManager.currentTheme.textColor) }`,
+		"let stops = panel.speedButton == SdkProviderSpeedButtonStop",
+		"let off = panel.speedButton == SdkProviderSpeedButtonDisabled",
+		"Button(action: { if stops { advancedSettingsStore.stopTest() } else { advancedSettingsStore.testConnectedProviders() } }) {",
+		`if stops { Text("Stop testing") .foregroundColor(ThemePalette.inkColor) } else { Text("Test connected providers") .foregroundColor(themeManager.currentTheme.textColor) }`,
 		// the same place and size either way
 		".frame(maxWidth: .infinity, minHeight: 44)",
 		// the secondary style while it stops: its fill and its edge
-		".fill(advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonColor : Color.clear)",
-		"advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,",
-		// off only with nothing to test
-		".disabled(!speedCheckCanTest && !advancedSettingsStore.speedCheckRunning)",
-		".opacity(speedCheckCanTest || advancedSettingsStore.speedCheckRunning ? 1 : 0.5)")
+		".fill(stops ? ThemePalette.secondaryButtonColor : Color.clear)",
+		"stops ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,",
+		// off as the sdk says
+		".disabled(off)",
+		".opacity(off ? 0.5 : 1)")
 	if strings.Contains(editor, `Text("Testing…")`) {
 		t.Error("the Test button still reads Testing… while a test runs")
 	}
+	advancedInOrder(t, "Remove slow providers", editor,
+		"Button(action: { advancedSettingsStore.removeSlowProviders() }) {",
+		`Text("Remove slow providers")`,
+		".disabled(!panel.speedHasSlowProviders)")
 
 	var catalog struct {
 		Strings map[string]struct {
@@ -808,16 +721,16 @@ func TestFixedIpBackupAlwaysShown(t *testing.T) {
 		t.Error("the Fixed IP backup section still shows only with Fixed IP on")
 	}
 	advancedInOrder(t, "AdvancedSettingsEditor.body", editor,
-		"excludedLocationsSection(state)",
-		"fixedIpBackupSection(state)",
+		"excludedLocationsSection(panel)",
+		"fixedIpBackupSection(panel)",
 		"} else { ProgressView()")
 	advancedInOrder(t, "fixedIpBackupSection", editor,
-		"private func fixedIpBackupSection(_ state: AdvancedSettingsState) -> some View {",
+		"private func fixedIpBackupSection(_ panel: AdvancedPanel) -> some View {",
 		`section(Text("Fixed IP backup")) {`,
-		`Text("Backup exit"), value: state.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
-		".disabled(state.uniqueIp || !fixedIpOn)",
-		".opacity(state.uniqueIp || !fixedIpOn ? 0.5 : 1)",
-		`if state.uniqueIp { note(Text("Not used while Unique IP is on.")) }`,
+		`Text("Backup exit"), value: panel.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
+		".disabled(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable)",
+		".opacity(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable ? 0.5 : 1)",
+		`if panel.uniqueIp { note(Text("Not used while Unique IP is on.")) }`,
 		`note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
 }
 
@@ -843,5 +756,75 @@ func TestFixedIpInAuto(t *testing.T) {
 		if strings.Contains(code, "selectedWindowType == .auto") {
 			t.Errorf("%s still keeps Fixed IP out of Auto itself", rel)
 		}
+	}
+}
+
+// The Advanced editor and the speed check draw the sdk's Advanced panel
+// (AdvancedSettingsViewController; connect CODESTYLE, "SDK": each complex
+// screen has one sdk view controller, and the apps only draw it). The app's
+// own copies are gone: the separate subscriptions (the exit filter status,
+// the speed check's view controller), the carrier fetch, the rows' indicator
+// and tone rules, and the bounds and availability logic. The editor reads
+// only the store's panel, and the store reads the panel only from the
+// controller.
+func TestAdvancedEditorReadsOnlyTheController(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+	editor := advancedRead(t, advancedEditor)
+
+	for _, gone := range []string{
+		// the separate subscriptions
+		"ExitFilterStatusChangeListener", "getExitFilterStatus()", "openProviderSpeedCheckViewController()",
+		"ProviderSpeedCheckListener", "SdkProviderSpeedCheckViewController",
+		// the carrier fetch
+		"findProviderCarriers(", "FindProviderCarriersCallback", "func loadCarriers(", "carrierLoadRevision",
+		// the bounds and the reads they came from
+		"getMinProvidersLowerBound()", "getMaxProvidersUpperBound()", "minProvidersBounds", "...max(",
+		// the local state writes the panel's actions replaced
+		"setMinProviders(", "setMaxProviders(", "resetAdvancedToDefaults()", "try change(localState)",
+		// the speed rows' own state and revisions
+		"AdvancedSpeedCheckState", "speedCheckRevision", "SdkProviderSpeedResultList",
+	} {
+		if strings.Contains(store, gone) {
+			t.Errorf("AdvancedSettingsStore still has %q", gone)
+		}
+	}
+	for _, gone := range []string{
+		// the rows' indicator and tone rules
+		"AdvancedSpeedCheckLine", "AdvancedSpeedCheckIndicator", "var line:", "var indicator:",
+		"case .waiting where running", "!running && row.state",
+		// the speed check's own state
+		"speedCheckRunning", "speedCheckConnected", "speedCheckRows", "speedCheckCanTest",
+		// availability and bounds of the app's own
+		"bounds.lowerBound", "bounds.upperBound", "SdkCanUseFixedIp",
+		// the carrier fetch
+		"Store.loadCarriers(", "connectViewModel.selectedProvider",
+		// what the panel replaced
+		"advancedSettingsStore.state", "advancedSettingsStore.exitFilterStatus", "advancedSettingsStore.carrierList",
+		"providerPlaceLabel(",
+	} {
+		if strings.Contains(editor, gone) {
+			t.Errorf("AdvancedSettingsEditor still has %q", gone)
+		}
+	}
+
+	// the editor reads the store's panel, and acts through the store
+	for _, use := range regexp.MustCompile(`advancedSettingsStore\.([a-zA-Z]+)`).FindAllStringSubmatch(editor, -1) {
+		switch use[1] {
+		case "panel", "openPanel", "closePanel", "stepMinProviders", "stepMaxProviders", "setResidentialOnly",
+			"setUniqueIp", "setCarrier", "reloadCarriers", "setFixedIpBackup", "resetToDefaults",
+			"testConnectedProviders", "stopTest", "removeProvider", "removeSlowProviders":
+		default:
+			t.Errorf("the editor reads advancedSettingsStore.%s, not the panel", use[1])
+		}
+	}
+	// the store's panel comes only from the controller
+	if n := strings.Count(store, "Self.panel(of: $0)"); n != 2 {
+		t.Errorf("the store reads the panel from the controller %d times, expected its listener and its first snapshot", n)
+	}
+	if strings.Contains(store, "localState.get") && !strings.Contains(store, "localState.getAdvancedSummary()") {
+		t.Error("the store reads the local state for more than the row's summary")
+	}
+	if n := strings.Count(store, "localState.get"); n != 1 {
+		t.Errorf("the store reads the local state %d times, expected only the row's summary", n)
 	}
 }

@@ -237,6 +237,7 @@ struct BalanceCodeRedeemConfirmationTests {
 
     private static let alreadyRedeemedLine = String(localized: "This balance code has already been redeemed. If you redeemed it earlier, the data is already on your balance.")
     private static let noAnswerLine = String(localized: "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again.")
+    private static let redeemedElsewhereLine = String(localized: "This code has already been redeemed by another account.")
 
     @Test func aGiftThisNetworkAlreadyHoldsIsItsYearOfPro() async throws {
         let gift = SdkRedeemBalanceCodePro()
@@ -271,13 +272,15 @@ struct BalanceCodeRedeemConfirmationTests {
         #expect(viewModel.redeemState != .invalid)
     }
 
-    /// Another network's code, which the server refuses as redeemed, is
-    /// already redeemed, not invalid.
-    @Test func anotherNetworksCodeIsAlreadyRedeemedNotInvalid() async {
-        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeAlreadyRedeemed)
+    /// Another network's code, which the server refuses as redeemed, has its
+    /// own line (the already-redeemed line says the data is on this
+    /// balance), and is not invalid.
+    @Test func anotherNetworksCodeSaysSoAndIsNotInvalid() async {
+        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeRedeemedElsewhere)
         let (result, state) = await Self.redeem(typed: Self.code, api)
 
-        #expect(Self.notRedeemed(result) == Self.alreadyRedeemedLine)
+        #expect(Self.notRedeemed(result) == Self.redeemedElsewhereLine)
+        #expect(Self.notRedeemed(result) != Self.alreadyRedeemedLine)
         #expect(state != .invalid)
     }
 

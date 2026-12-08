@@ -69,6 +69,10 @@ class MockUrApiService: UrApiServiceProtocol {
         return nil
     }
     
+    func openAccountDeletionViewController() -> SdkAccountDeletionViewController? {
+        return nil
+    }
+    
     func createAuthCode() async throws -> SdkAuthCodeCreateResult {
         return SdkAuthCodeCreateResult()
     }

@@ -78,6 +78,12 @@ protocol UrApiServiceProtocol {
     func loginWithSeedphrase(seedphrase: String) async throws -> AuthLoginResult
     func createInstantAccount(referralCode: String?, productUpdatesOptOut: Bool) async throws -> (jwt: String, seedphrase: String)
     func deleteAccount() async throws -> SdkNetworkDeleteResult
+    /**
+     * Delete account's warning about store subscriptions: the sdk's
+     * AccountDeletionViewController, opened on the api. The caller owns it
+     * and closes it. Nil without an api.
+     */
+    func openAccountDeletionViewController() -> SdkAccountDeletionViewController?
 
     /**
      * Account Management — Seedphrase

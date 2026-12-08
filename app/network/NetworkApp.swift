@@ -505,6 +505,8 @@ struct NetworkApp: App {
             windowSetup.cancel()
             connectViewModel.reset()
             resetDeviceStores()
+            // signed out: the Advanced panel goes with the account
+            advancedSettingsStore.reset()
         case .suspend:
             windowSetup.cancel()
             connectViewModel.suspend(api: deviceManager.api, device: device)
@@ -542,12 +544,19 @@ struct NetworkApp: App {
 
     private func setupDeviceStores(_ device: SdkDeviceRemote) {
         deviceStores.setup(device, localState: deviceManager.asyncLocalState?.getLocalState())
+        // and the device's Advanced panel, for the drawer's Advanced row and
+        // its editor
+        advancedSettingsStore.setup(device)
     }
 
     /// Makes no call on the device on the main actor (DeviceStores), right
     /// after the suspend, which makes none either.
     private func resetDeviceStores() {
         deviceStores.reset()
+        // the Advanced panel's controller closes with them, while the window
+        // is hidden or the app in the background; its panel stays drawn for
+        // the next setup
+        advancedSettingsStore.suspend()
     }
 
     // Cold launch already gets a fresh JWT (the SDK's token manager refreshes
@@ -697,9 +706,6 @@ struct NetworkApp: App {
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
-                    // and the device's Advanced panel, for the drawer's
-                    // Advanced row and its editor
-                    advancedSettingsStore.follow(device: device)
                     #if DEBUG
                     PhysicalPeerTestDriver.runIfRequested(
                         deviceManager: deviceManager,
@@ -861,9 +867,6 @@ struct NetworkApp: App {
                     // each join of a hotspot proxy device is posted from the
                     // signed-in device's events, none after a sign out
                     hotspotProxyJoinNotifier.follow(device)
-                    // and the device's Advanced panel, for the drawer's
-                    // Advanced row and its editor
-                    advancedSettingsStore.follow(device: device)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the

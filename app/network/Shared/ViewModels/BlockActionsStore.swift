@@ -695,14 +695,28 @@ class BlockActionsStore: ObservableObject {
     /// tapping an activity row could never reach this state because the
     /// activity list is empty with no rpc. A hand-written rule can, so the
     /// check has to live here and not only on the affordance.
-    func createRule(hosts: [String], mode: SplitRuleMode) {
+    ///
+    /// From the "Route locally" offer, a rule still routed locally is the
+    /// sdk's (SdkNewRouteLocallyOverride): the hosts routed locally and
+    /// allowed, so a safety drop the kill switch blocked leaves from this
+    /// device's address (owner 2026-12-08: "User's choice wins"). Any other
+    /// rule un-blocks nothing.
+    func createRule(hosts: [String], mode: SplitRuleMode, routeLocally: Bool = false) {
         guard let device = self.device, !hosts.isEmpty, canCreateRule else {
             return
         }
-        let override = SdkBlockActionOverride()
-        override.overrideId = SdkNewId()
-        override.hosts = arrayToStringList(hosts)
-        override.routeOverride = mode.toSdkRouteOverride()
+        let override: SdkBlockActionOverride
+        if routeLocally && mode == .excluded {
+            guard let rule = SdkNewRouteLocallyOverride(SdkNewId(), arrayToStringList(hosts)) else {
+                return
+            }
+            override = rule
+        } else {
+            override = SdkBlockActionOverride()
+            override.overrideId = SdkNewId()
+            override.hosts = arrayToStringList(hosts)
+            override.routeOverride = mode.toSdkRouteOverride()
+        }
         edit(sdkOverrides + [override], BlockActionOverridesEditWork(device: device, edit: .add(override)))
     }
 
@@ -721,13 +735,12 @@ class BlockActionsStore: ObservableObject {
             return
         }
         // a new object, not the shown one changed in place: the setter reads
-        // the list off the main actor
-        let edited = SdkBlockActionOverride()
-        edited.overrideId = override.overrideId
+        // the list off the main actor. The sdk decides what a new route does to
+        // the rule (a "Route locally" rule's allow goes with its local route)
+        guard let edited = SdkBlockActionOverrideWithRoute(override, mode.toSdkRouteOverride()) else {
+            return
+        }
         edited.hosts = arrayToStringList(hosts)
-        edited.appIds = override.appIds
-        edited.blockOverride = override.blockOverride
-        edited.routeOverride = mode.toSdkRouteOverride()
         let overrides = sdkOverrides.map { $0 === override ? edited : $0 }
         let list = SdkBlockActionOverrideList()
         for sdkOverride in overrides {

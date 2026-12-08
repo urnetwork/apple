@@ -167,22 +167,11 @@ struct GuestPurchaseRefusalTests {
         }
     }
 
-    @MainActor
-    private final class IdleConfirmation: PurchaseConfirming {
-        var onStateChanged: ((String) -> Void)?
-        func start() {}
-        func stop() {}
-        func setForeground(_ foreground: Bool) {}
-        func startPurchaseConfirmation() {}
-    }
-
     @Test func theRefusalMarksTheNetworkAGuest() {
-        // isPro keeps the 30 s background poll (a real timer) out of the test
         let viewModel = SubscriptionBalanceViewModel(
             urApiService: MockUrApiService(),
-            isPro: true,
             refreshJwt: {},
-            purchaseConfirmation: IdleConfirmation()
+            balanceController: FakeSubscriptionBalanceController()
         )
         // a refreshed guest: no claim, and the balance has not said so yet.
         // The refusal comes from a Stripe or crypto checkout, which may open

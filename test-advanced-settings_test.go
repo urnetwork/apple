@@ -427,25 +427,24 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 	}
 }
 
-// The panel follows the device: the store opens the sdk's controller on it
-// (Device.OpenAdvancedSettingsViewController) as it is followed, hears each
-// snapshot, and closes it through the device; a new device closes the panel
-// of the one before. The open and the close run on the device work queue,
-// never on the main actor: the open reads the local state, the close takes
-// the device's state lock.
+// The panel follows the device: a setup opens the sdk's controller on it
+// (Device.OpenAdvancedSettingsViewController), hears each snapshot, and a
+// suspend or a reset closes it through the device; a setup on another device
+// drops the panel of the one before. The open and the close run on the device
+// work queue, never on the main actor: the open reads the local state, the
+// close takes the device's state lock.
 func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 	store := advancedRead(t, advancedStore)
 
-	advancedInOrder(t, "AdvancedSettingsStore.follow(device:)", store,
-		"func follow(device: SdkDeviceRemote?) {",
-		"closePanel()",
+	advancedInOrder(t, "AdvancedSettingsStore.setup", store,
+		"func setup(_ device: SdkDeviceRemote) {",
+		"suspend()",
+		"if device !== self.device { reset() }",
 		"self.device = device",
-		"openPanel()")
-	advancedInOrder(t, "AdvancedSettingsStore.openPanel", store,
-		"private func openPanel() {",
+		"let generation = self.generation",
 		"let work = AdvancedSettingsOpenWork(device: device)",
 		"readOnDeviceWorkQueue(deviceWorkQueue, work.run) { [weak self] controller in",
-		"guard let self, self.device === device, self.controller == nil else {",
+		"guard let self, self.generation == generation else {",
 		"closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)",
 		"self.adopt(controller)")
 	advancedInOrder(t, "AdvancedSettingsOpenWork", store,
@@ -462,11 +461,16 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 		"DispatchQueue.main.async { self?.show(panel, from: controller) }",
 		"if carriersWanted { controller.setCarriersWanted(true) }",
 		"show(controller.getSnapshot().flatMap { Self.panel(of: $0) }, from: controller)")
-	advancedInOrder(t, "AdvancedSettingsStore.closePanel", store,
-		"private func closePanel() {",
+	advancedInOrder(t, "AdvancedSettingsStore.suspend", store,
+		"func suspend() {",
+		"generation += 1",
 		"controllerSub?.close()",
 		"closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)",
-		"controller = nil",
+		"controller = nil")
+	advancedInOrder(t, "AdvancedSettingsStore.reset", store,
+		"func reset() {",
+		"suspend()",
+		"device = nil",
 		"panel = nil")
 	advancedInOrder(t, "closeAdvancedSettingsViewController", store,
 		"private func closeAdvancedSettingsViewController(",
@@ -503,11 +507,8 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 		"speedConnected: snapshot.speedConnected,",
 		"speedHasSlowProviders: snapshot.speedHasSlowProviders,",
 		"speedButton: snapshot.speedButton,")
-
-	app := advancedRead(t, "app/network/NetworkApp.swift")
-	if n := strings.Count(app, "advancedSettingsStore.follow(device: device)"); n != 2 {
-		t.Errorf("NetworkApp follows the device for the advanced settings %d times, expected both roots", n)
-	}
+	// NetworkApp sets it up and suspends it with the device stores, on both
+	// roots (TestAdvancedPanelOpenOnlyWhileShown)
 }
 
 // The speed check lists every connected provider, live (owner, 2026-12-07:
@@ -538,8 +539,8 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		"removing = removing.filter { id in shown.speedRows.contains { $0.id == id } }",
 		"shown.speedRows = shown.speedRows.filter { !removing.contains($0.id) }",
 		"self.panel = shown")
-	advancedInOrder(t, "AdvancedSettingsStore.closePanel", store,
-		"private func closePanel() {", "panel = nil", "removing = []")
+	advancedInOrder(t, "AdvancedSettingsStore.reset", store,
+		"func reset() {", "panel = nil", "removing = []")
 
 	editor := advancedRead(t, advancedEditor)
 	// not connected, or connected before the first provider: a line in place
@@ -888,4 +889,101 @@ func TestAdvancedRowsFromTheSdksReasons(t *testing.T) {
 			t.Errorf("AdvancedSettingsStore still has %q", gone)
 		}
 	}
+}
+
+// The Advanced controller follows the connected providers and the device's
+// other sources, so it is open only while someone can look, as the device
+// stores' controllers are (DeviceStores): NetworkApp sets the store up with
+// them, once the window shows (macOS) or the app comes to the front (iOS) and
+// the connect commands queued so far have run, and suspends it when they
+// reset, the window hidden or the app in the background. A sign-out resets
+// it. A suspend closes the controller and keeps the panel drawn for the next
+// setup; the carrier picker's want survives it, and the new controller gets
+// it.
+func TestAdvancedPanelOpenOnlyWhileShown(t *testing.T) {
+	app := advancedRead(t, "app/network/NetworkApp.swift")
+
+	// the scene: in front, the window shown, or neither
+	advancedInOrder(t, "iOS scene phase", app,
+		".onChange(of: scenePhase) { phase in setPresentationActive(phase == .active)")
+	advancedInOrder(t, "macOS scene phase", app,
+		".onChange(of: scenePhase) { phase in setMacPresentationActive(sceneActive: phase == .active)")
+	advancedInOrder(t, "macOS window shown", app,
+		"private func setMacPresentationActive(sceneActive: Bool) {",
+		"presentationVisible: mainWindowVisible",
+		"applyPresentationLifecycleTransition(transition)")
+	advancedInOrder(t, "the presentation's transitions", app,
+		"case .resume:", "updateConnectViewModel(deviceManager.device)",
+		"case .suspend:", "updateConnectViewModel(deviceManager.device)")
+	advancedInOrder(t, "ConnectViewModelUpdate.next", app,
+		"guard hasDevice else { return .reset }",
+		"guard presentationActive else { return .suspend }",
+		"return presentsDevice ? .unchanged : .setup")
+
+	// hidden or in the background: suspended with the device stores; signed
+	// out: reset; shown or in front: set up with them
+	advancedInOrder(t, "updateConnectViewModel", app,
+		"case .reset: windowSetup.cancel() connectViewModel.reset() resetDeviceStores() advancedSettingsStore.reset()",
+		"case .suspend: windowSetup.cancel() connectViewModel.suspend(api: deviceManager.api, device: device) resetDeviceStores()",
+		"case .setup: if let device { deferSetup(device) }")
+	advancedInOrder(t, "deferSetup", app,
+		"private func deferSetup(_ device: SdkDeviceRemote) {",
+		"windowSetup.schedule(",
+		"setup: { setupConnectViewModel(device) setupDeviceStores(device) }")
+	advancedInOrder(t, "setupDeviceStores", app,
+		"private func setupDeviceStores(_ device: SdkDeviceRemote) {",
+		"deviceStores.setup(device, localState: deviceManager.asyncLocalState?.getLocalState())",
+		"advancedSettingsStore.setup(device) }")
+	advancedInOrder(t, "resetDeviceStores", app,
+		"private func resetDeviceStores() {",
+		"deviceStores.reset()",
+		"advancedSettingsStore.suspend() }")
+	for call, want := range map[string]int{
+		"advancedSettingsStore.setup(": 1, "advancedSettingsStore.suspend()": 1, "advancedSettingsStore.reset()": 1,
+		"advancedSettingsStore.follow(": 0,
+	} {
+		if n := strings.Count(app, call); n != want {
+			t.Errorf("NetworkApp calls %s %d times, expected %d", call, n, want)
+		}
+	}
+
+	// a suspend closes the controller, and keeps the panel and the picker's
+	// want; the next controller gets the want
+	store := advancedRead(t, advancedStore)
+	suspend := advancedBody(t, store, "func suspend() {")
+	for _, kept := range []string{"panel = nil", "lastPanel = nil", "removing = []", "device = nil", "carriersWanted"} {
+		if strings.Contains(suspend, kept) {
+			t.Errorf("AdvancedSettingsStore.suspend touches %q, which the next setup draws from", kept)
+		}
+	}
+	if strings.Contains(advancedBody(t, store, "func reset() {"), "carriersWanted") {
+		t.Error("AdvancedSettingsStore.reset forgets the carrier picker's want, which only the picker sets")
+	}
+	advancedInOrder(t, "AdvancedSettingsStore.adopt", store,
+		"private func adopt(_ controller: SdkAdvancedSettingsViewController) {",
+		"if carriersWanted { controller.setCarriersWanted(true) }")
+}
+
+// The body of the function that `head` opens in normalized `source`, to its
+// matching brace.
+func advancedBody(t *testing.T, source string, head string) string {
+	t.Helper()
+	start := strings.Index(source, head)
+	if start < 0 {
+		t.Fatalf("missing %q", head)
+	}
+	depth := 0
+	for i := start + len(head) - 1; i < len(source); i++ {
+		switch source[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return source[start : i+1]
+			}
+		}
+	}
+	t.Fatalf("no end to %q", head)
+	return ""
 }

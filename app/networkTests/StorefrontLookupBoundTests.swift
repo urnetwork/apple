@@ -64,26 +64,17 @@ struct StorefrontLookupBoundTests {
         }
     }
 
-    @MainActor
-    private final class IdleConfirmation: PurchaseConfirming {
-        var onStateChanged: ((String) -> Void)?
-        func start() {}
-        func stop() {}
-        func setForeground(_ foreground: Bool) {}
-        func startPurchaseConfirmation() {}
-    }
-
     private func viewModel(
         api: StorefrontRecordingApi,
         timeout: TimeInterval,
         lookup: @escaping () async -> String?
     ) -> SubscriptionBalanceViewModel {
-        // isPro keeps the 30 s background poll (a real timer) out of the test
+        // the sdk controller's reads go through the recording api, with the
+        // storefront the view model hands it
         SubscriptionBalanceViewModel(
             urApiService: api,
-            isPro: true,
             refreshJwt: {},
-            purchaseConfirmation: IdleConfirmation(),
+            balanceController: FakeSubscriptionBalanceController(urApiService: api),
             storefrontLookupTimeout: timeout,
             lookupStorefrontCountry: lookup
         )

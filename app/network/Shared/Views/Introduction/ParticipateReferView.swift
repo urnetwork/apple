@@ -15,8 +15,11 @@ struct ParticipateReferView: View {
     let back: () -> Void
     let totalReferrals: Int
     let referralCode: String
-    var terms: ReferralTerms = .default
-    var referralCodeLoadFailed: Bool = false
+    let terms: ReferralTerms
+    /// the sdk's load state of the code and its counts
+    let referralLoad: SectionLoad
+    /// the GiB/day the referrals earn, the sdk's
+    let referralEarnedGiBPerDay: Int
     var retryReferralCode: (() -> Void)? = nil
     let continueAction: () -> Void
     
@@ -53,8 +56,9 @@ struct ParticipateReferView: View {
                     ReferralGoldPanel(
                         referralCode: referralCode,
                         totalReferrals: totalReferrals,
+                        earnedGiBPerDay: referralEarnedGiBPerDay,
                         terms: terms,
-                        loadFailed: referralCodeLoadFailed,
+                        load: referralLoad,
                         onRetry: retryReferralCode
                     )
                     
@@ -83,6 +87,9 @@ struct ParticipateReferView: View {
         back: {},
         totalReferrals: 2,
         referralCode: "TZ1TJX",
+        terms: ReferralTerms(maxReferrals: 20, bonusGiBPerDay: 3, referredBonusGiBPerDay: 3),
+        referralLoad: .loaded,
+        referralEarnedGiBPerDay: 6,
         continueAction: {}
     )
     .environmentObject(ThemeManager.shared)

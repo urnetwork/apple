@@ -110,22 +110,11 @@ struct GuestPurchaseGateTests {
     @Test @MainActor func theStatusIsUnknownBeforeTheBalanceAnswers() {
         let viewModel = SubscriptionBalanceViewModel(
             urApiService: MockUrApiService(),
-            // isPro keeps the 30 s background poll (a real timer) out of the test
-            isPro: true,
             refreshJwt: {},
-            purchaseConfirmation: IdleConfirmation()
+            balanceController: FakeSubscriptionBalanceController()
         )
         #expect(!viewModel.isGuest)
         #expect(!viewModel.isGuestKnown)
-    }
-
-    @MainActor
-    private final class IdleConfirmation: PurchaseConfirming {
-        var onStateChanged: ((String) -> Void)?
-        func start() {}
-        func stop() {}
-        func setForeground(_ foreground: Bool) {}
-        func startPurchaseConfirmation() {}
     }
 
     // MARK: every upgrade sheet is gated

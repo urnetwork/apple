@@ -10,6 +10,11 @@
 //  to be spread over the account root (a refer sheet), Settings (code +
 //  referral network) and Earnings.
 //
+//  The code, its counts and the referral network are the sdk's
+//  (ReferralCodeViewController, through the app-wide ReferralLinkViewModel):
+//  each card draws its load state, so a count that was not read is never
+//  shown as 0, and a failed lookup is never "no referral network".
+//
 
 import SwiftUI
 import URnetworkSdk
@@ -20,19 +25,14 @@ struct ReferralsView: View {
 
     @ObservedObject var referralLinkViewModel: ReferralLinkViewModel
     @ObservedObject var accountPointsStore: AccountPointsStore
-    @StateObject private var viewModel: ViewModel
-
-    let api: UrApiServiceProtocol
+    @State private var presentUpdateReferralNetworkSheet = false
 
     init(
-        api: UrApiServiceProtocol,
         referralLinkViewModel: ReferralLinkViewModel,
         accountPointsStore: AccountPointsStore
     ) {
-        self.api = api
         self.referralLinkViewModel = referralLinkViewModel
         self.accountPointsStore = accountPointsStore
-        _viewModel = StateObject(wrappedValue: ViewModel(api: api))
     }
 
     var body: some View {
@@ -55,19 +55,16 @@ struct ReferralsView: View {
         .task {
             await refresh()
         }
-        .sheetOffTheFold(isPresented: $viewModel.presentUpdateReferralNetworkSheet) {
+        .sheetOffTheFold(isPresented: $presentUpdateReferralNetworkSheet) {
             UpdateReferralNetworkSheet(
-                api: api,
+                referralLinkViewModel: referralLinkViewModel,
                 onSuccess: {
-                    Task {
-                        await viewModel.fetchReferralNetwork()
-                    }
-                    viewModel.presentUpdateReferralNetworkSheet = false
+                    // the sdk reads the referral network and the counts again
+                    presentUpdateReferralNetworkSheet = false
                 },
                 dismiss: {
-                    viewModel.presentUpdateReferralNetworkSheet = false
-                },
-                referralNetwork: viewModel.referralNetwork
+                    presentUpdateReferralNetworkSheet = false
+                }
             )
             .environmentObject(ThemeManager.sheet)
             #if os(iOS)
@@ -85,7 +82,7 @@ struct ReferralsView: View {
                 }) {
                     Image(systemName: "arrow.clockwise")
                 }
-                .disabled(viewModel.isLoading || referralLinkViewModel.isLoading)
+                .disabled(referralLinkViewModel.load == .loading)
             }
         }
         #endif
@@ -101,39 +98,52 @@ struct ReferralsView: View {
         ReferralGoldPanel(
             referralCode: referralLinkViewModel.referralCode ?? "",
             totalReferrals: referralLinkViewModel.totalReferrals,
+            earnedGiBPerDay: referralLinkViewModel.earnedGiBPerDay,
             terms: referralLinkViewModel.terms,
-            loadFailed: referralLinkViewModel.loadFailed,
+            load: referralLinkViewModel.load,
             onRetry: {
-                Task { await referralLinkViewModel.fetchReferralLink() }
+                referralLinkViewModel.retry()
             }
         )
     }
 
     /**
      * Friends joined (paid up to the cap) and the points referrals earned.
+     * The count and its "joined/cap" wait for the read: a spinner while it is
+     * out, the failure with Try again once it failed.
      */
     private var statsCard: some View {
-
-        let totalReferrals = referralLinkViewModel.totalReferrals
-        let terms = referralLinkViewModel.terms
-
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
 
             HStack(alignment: .firstTextBaseline) {
                 UrLabel(text: "Total referrals")
 
                 Spacer()
 
-                Text(verbatim: "\(totalReferrals)/\(terms.maxReferrals)")
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                if referralLinkViewModel.load == .loaded {
+                    Text(verbatim: "\(referralLinkViewModel.totalReferrals)/\(referralLinkViewModel.terms.maxReferrals)")
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                }
             }
 
             Spacer().frame(height: 4)
 
-            Text(verbatim: "\(totalReferrals)")
-                .font(themeManager.currentTheme.titleCondensedFont)
-                .foregroundColor(themeManager.currentTheme.textColor)
+            switch referralLinkViewModel.load {
+            case .loaded:
+                Text(verbatim: "\(referralLinkViewModel.totalReferrals)")
+                    .font(themeManager.currentTheme.titleCondensedFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+            case .loading:
+                HStack {
+                    ProgressView()
+                    Spacer()
+                }
+            case .failed:
+                SectionLoadFailedView(retry: {
+                    referralLinkViewModel.retry()
+                })
+            }
 
             Divider()
                 .background(themeManager.currentTheme.borderBaseColor)
@@ -180,7 +190,8 @@ struct ReferralsView: View {
      * The referral network this network signed up with, and the editor to
      * link or unlink one (moved here from Settings). With none yet, the card
      * is the code entry itself: a friend who missed the field at sign-up adds
-     * the code here (support inbox 1698).
+     * the code here (support inbox 1698). A lookup that failed offers neither
+     * the code entry nor Update, only Try again.
      */
     private var referralNetworkCard: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -192,16 +203,16 @@ struct ReferralsView: View {
 
             Spacer().frame(height: 8)
 
-            switch ReferralNetworkAction.of(networkName: viewModel.referralNetwork?.name) {
-            case .addCode:
+            switch referralLinkViewModel.referralNetwork {
+            case .notLinked:
                 UrButton(
                     text: "Add referral code",
                     action: {
-                        viewModel.presentUpdateReferralNetworkSheet = true
+                        presentUpdateReferralNetworkSheet = true
                     },
                     accessibilityIdentifier: "acceptance.referrals.addCode"
                 )
-            case .update(let name):
+            case .linked(let name):
                 HStack {
                     Text(name)
                         .font(themeManager.currentTheme.bodyFont)
@@ -210,11 +221,20 @@ struct ReferralsView: View {
                     Spacer()
 
                     Button(action: {
-                        viewModel.presentUpdateReferralNetworkSheet = true
+                        presentUpdateReferralNetworkSheet = true
                     }) {
                         Text("Update")
                     }
                 }
+            case .loading:
+                HStack {
+                    ProgressView()
+                    Spacer()
+                }
+            case .failed:
+                SectionLoadFailedView(retry: {
+                    referralLinkViewModel.refreshReferralNetwork()
+                })
             }
         }
         .padding()
@@ -223,10 +243,11 @@ struct ReferralsView: View {
         .cornerRadius(12)
     }
 
+    /// Reads the code, its counts and the referral network again (the sdk's
+    /// reads), and the referral points.
     private func refresh() async {
-        async let network: Void = viewModel.fetchReferralNetwork()
-        async let link: Void = referralLinkViewModel.fetchReferralLink()
-        async let points: Void = accountPointsStore.fetchAccountPoints()
-        (_, _, _) = await (network, link, points)
+        referralLinkViewModel.refreshReferralNetwork()
+        referralLinkViewModel.retry()
+        await accountPointsStore.fetchAccountPoints()
     }
 }

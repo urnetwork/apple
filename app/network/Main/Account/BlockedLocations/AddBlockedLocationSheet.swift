@@ -12,7 +12,8 @@ import URnetworkSdk
  * The countries a block can add, as the sdk decides them
  * (BlockedLocationsSnapshot): every provider country not blocked yet, matched
  * by the search, and what their list says over them. A spinner only while the
- * countries load: an empty offer is an empty list, not a wait.
+ * countries load; when none match, "No locations found", the line the other
+ * apps show there.
  */
 struct AddBlockedLocationSheet: View {
     
@@ -33,6 +34,17 @@ struct AddBlockedLocationSheet: View {
         } else if candidatesNotice == SdkLocationsFeedNoticeFailed {
             VStack {
                 SectionLoadFailedView(retry: retry)
+                    .padding()
+                Spacer()
+            }
+            .background(themeManager.currentTheme.backgroundColor)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if candidatesNotice == SdkLocationsFeedNoticeNoResults {
+            VStack {
+                Text("No locations found")
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
                 Spacer()
             }

@@ -43,16 +43,6 @@ private final class AuthCodeUrApiService: MockUrApiService {
     }
 }
 
-/// A purchase confirmation that never runs (these tests read no states).
-@MainActor
-private final class IdlePurchaseConfirmation: PurchaseConfirming {
-    var onStateChanged: ((String) -> Void)?
-    func start() {}
-    func stop() {}
-    func setForeground(_ foreground: Bool) {}
-    func startPurchaseConfirmation() {}
-}
-
 /// The sdk's rule over the last balance, with no details read yet: the
 /// tracker's state as the balance alone makes it. Plans no reminder.
 @MainActor
@@ -120,12 +110,12 @@ struct PaymentPastDueTests {
         _ urApiService: UrApiServiceProtocol = MockUrApiService(),
         cryptoPaySupported: Bool = false
     ) -> SubscriptionBalanceViewModel {
-        // a Pro network: no background poll, and these tests start nothing
+        // the sdk controller's reads go through the api mock; these tests
+        // start no confirmation
         SubscriptionBalanceViewModel(
             urApiService: urApiService,
-            isPro: true,
             refreshJwt: {},
-            purchaseConfirmation: IdlePurchaseConfirmation(),
+            balanceController: FakeSubscriptionBalanceController(urApiService: urApiService),
             subscriptionState: BalanceSubscriptionState(cryptoPaySupported: cryptoPaySupported)
         )
     }

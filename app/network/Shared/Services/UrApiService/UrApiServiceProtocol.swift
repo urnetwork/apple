@@ -13,7 +13,6 @@ protocol UrApiServiceProtocol {
     /**
      * Leaderboard
      */
-    func getLeaderboard() async throws -> [LeaderboardEntry]
     func setNetworkRankingPublic(_ isPublic: Bool) async throws -> Void
     func getLeaderboardRanking() async throws -> SdkGetNetworkRankingResult
     
@@ -29,13 +28,18 @@ protocol UrApiServiceProtocol {
     func openLocationsViewController() -> SdkLocationsViewController?
     
     /**
+     * The sign-up form's referral code field: the sdk's ReferralCodeEntry on
+     * the api, which checks codes through it. The caller owns it and closes it.
+     */
+    func newReferralCodeEntry() -> SdkReferralCodeEntry?
+    
+    /**
      * Authentication. A sign-in, code sign-in or verification the account's
      * cap of active sessions refuses throws SessionLimitReachedError, a
      * network create NetworkCreateError.sessionLimitReached.
      */
     func authLogin(_ args: SdkAuthLoginArgs) async throws -> AuthLoginResult
     func createNetwork(_ args: SdkNetworkCreateArgs) async throws -> LoginNetworkResult
-    func validateReferralCode(_ code: String) async throws -> SdkValidateReferralCodeResult
     func createAuthCode() async throws -> SdkAuthCodeCreateResult
     func authCodeLogin(_ args: SdkAuthCodeLoginArgs) async throws -> SdkAuthCodeLoginResult
     func authWalletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult
@@ -74,9 +78,6 @@ protocol UrApiServiceProtocol {
     func loginWithSeedphrase(seedphrase: String) async throws -> AuthLoginResult
     func createInstantAccount(referralCode: String?, productUpdatesOptOut: Bool) async throws -> (jwt: String, seedphrase: String)
     func deleteAccount() async throws -> SdkNetworkDeleteResult
-    func getReferralNetwork() async throws -> SdkGetReferralNetworkResult
-    func setNetworkReferral(_ referralCode: String) async throws -> SdkSetNetworkReferralResult
-    func unlinkReferralNetwork() async throws -> SdkUnlinkReferralNetworkResult
 
     /**
      * Account Management — Seedphrase

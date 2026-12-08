@@ -28,6 +28,13 @@
 //  Nothing new leaves the device: the file goes out only inside "send
 //  feedback with logs", which the user chooses to send.
 //
+//  Each diagnostic payload also goes to the app's crash report store
+//  (CrashReportStore.AddMetricKitDiagnosticPayload, sdk crash_reports.go),
+//  which keeps the crash and hang reports it carries until the user answers
+//  the crash report dialog (CrashReportPrompt): a report leaves the device
+//  only when the user answers Send. The store skips a report it kept or the
+//  user answered before, as the log skips a payload it logged.
+//
 //  MetricKit hands the subscriber what is new; the payloads it kept from
 //  before this start are read once at start too, so a build that has just
 //  added this logs the last days at once. The sdk skips one it has logged.
@@ -59,24 +66,33 @@ final class AppExitDiagnostics: NSObject, MXMetricManagerSubscriber {
     /// Whether start has run. Main thread only.
     private var started = false
 
+    /// The crash report store each diagnostic payload also goes to. Set by
+    /// start before the subscriber is added, so every payload MetricKit hands
+    /// over finds it; read on `queue`.
+    private var crashReportStore: SdkCrashReportStore?
+
     /// Only `shared`.
     private override init() {
         super.init()
     }
 
     /// Subscribes to MetricKit and logs the payloads it kept from before this
-    /// start. Call once, on the main thread, after the app's log directory is
-    /// configured (DiagnosticsLogLocation.configure): the sdk writes into it.
-    func start() {
+    /// start, which also go to `crashReportStore` (nil for none). Call once,
+    /// on the main thread, after the app's log directory is configured
+    /// (DiagnosticsLogLocation.configure): the sdk writes into it.
+    func start(crashReportStore: SdkCrashReportStore?) {
         guard !started else {
             return
         }
         started = true
+        self.crashReportStore = crashReportStore
         MXMetricManager.shared.add(self)
         queue.async {
             let metricManager = MXMetricManager.shared
-            Self.log(diagnosticPayloads: metricManager.pastDiagnosticPayloads)
+            let pastDiagnosticPayloads = metricManager.pastDiagnosticPayloads
+            Self.log(diagnosticPayloads: pastDiagnosticPayloads)
             Self.log(metricPayloads: metricManager.pastPayloads)
+            Self.keep(diagnosticPayloads: pastDiagnosticPayloads, in: crashReportStore)
         }
     }
 
@@ -87,6 +103,7 @@ final class AppExitDiagnostics: NSObject, MXMetricManagerSubscriber {
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
         queue.async {
             Self.log(diagnosticPayloads: payloads)
+            Self.keep(diagnosticPayloads: payloads, in: self.crashReportStore)
         }
     }
 
@@ -110,6 +127,25 @@ final class AppExitDiagnostics: NSObject, MXMetricManagerSubscriber {
                 payloadJson,
                 unixMillis(payload.timeStampBegin),
                 unixMillis(payload.timeStampEnd)
+            )
+        }
+    }
+
+    /// Each payload's json and times to the crash report store too, which
+    /// keeps the crashes and hangs it carries until the user answers the
+    /// crash report dialog. On `queue`.
+    private static func keep(diagnosticPayloads: [MXDiagnosticPayload], in crashReportStore: SdkCrashReportStore?) {
+        guard let crashReportStore else {
+            return
+        }
+        for payload in diagnosticPayloads {
+            guard let payloadJson = String(data: payload.jsonRepresentation(), encoding: .utf8) else {
+                continue
+            }
+            _ = crashReportStore.addMetricKitDiagnosticPayload(
+                payloadJson,
+                beginMillis: unixMillis(payload.timeStampBegin),
+                endMillis: unixMillis(payload.timeStampEnd)
             )
         }
     }

@@ -272,7 +272,7 @@ struct CreateNetworkVerifyView: View {
             // the account's cap of active sessions says how to free one, and
             // a refused code says so in the server's words
             // (signInFailureText, the sdk's SignInErrorText)
-            viewModel.setOtpErrorMessage(signInFailureText(error, generic: "There was an error authenticating, please try again later."))
+            viewModel.setOtpErrorMessage(verifyFailureText(error))
             
             // TODO: clear viewmodel loading state
             

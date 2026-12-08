@@ -14,7 +14,16 @@ import StoreKit
 import URnetworkSdk
 
 /**
- * For pulling user subscription data from our DB
+ * The network's balance and plan, as the plan cards, the usage bar and the
+ * purchase flows draw them. The SDK's SubscriptionBalanceViewController reads
+ * them (owner 2026-12-08: every app onto that controller; Apple first): its
+ * background poll and the rule that stops it (Pro with data left and nothing
+ * pending), its read on every return to the foreground, Pro or not, and the
+ * purchase confirmation's poll. This view model applies what it reads.
+ *
+ * It used to run its own 30 s poll, started only while the network was not
+ * Pro, so a plan bought or lapsed on the web stayed stale on iOS and macOS
+ * until Account opened or the app relaunched.
  */
 
 @MainActor
@@ -33,17 +42,12 @@ class SubscriptionBalanceViewModel: ObservableObject {
     @Published private(set) var isPolling: Bool = false
 
     /**
-     * The post-purchase confirmation poll runs on the SDK's
-     * SubscriptionBalanceViewController (finding A2): 5 s polls against a
-     * 120 s polling BUDGET that is paused while the app is inactive, ending in
-     * a terminal confirmed / gave-up state.
-     *
-     * The app used to run its own poll with a wall-clock 120 s deadline that
-     * kept running while the app was inactive. A buyer who left the app during
-     * checkout (an SCA step, the App Store's own sheets) came back to "we
-     * couldn't confirm your purchase" without a single poll having run.
+     * The SDK's SubscriptionBalanceViewController for this session: the
+     * balance poll, the foreground read and the post-purchase confirmation
+     * (finding A2: 5 s polls against a 120 s polling BUDGET that pauses while
+     * the app is inactive, ending in a terminal confirmed / gave-up state).
      */
-    private let purchaseConfirmation: PurchaseConfirming
+    private let balanceController: SubscriptionBalanceControlling
 
     /**
      * True when the confirmation poll gave up without the server ever confirming Pro.
@@ -53,10 +57,9 @@ class SubscriptionBalanceViewModel: ObservableObject {
      */
     @Published private(set) var purchaseConfirmationTimedOut: Bool = false
     
-    // this is used primarily for the data usage bar
-    private var backgroundPollingTimer: Timer?
-    private var backgroundPollingInterval: TimeInterval = 30.0 // 30 seconds
     private var active = false
+    /// A balance was applied this session (applyBalance).
+    private var balanceLoaded = false
     
     @Published private(set) var usedBalanceByteCount: Int = 0
     @Published private(set) var pendingByteCount: Int = 0
@@ -85,13 +88,12 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// (LowDataWarningForBalance), and whether the one that showed is over,
     /// since new data arrived (LowDataWarningEndedForBalance).
     private let lowDataWarning: (SdkSubscriptionBalanceResult) -> LowDataWarningReading
-    private var isPro: Bool
 
     /// The low-data warning's message while its alert shows (LowDataWarningAlert).
     @Published private(set) var lowDataWarningMessage: String?
 
     // the last balance published for the Home Screen dashboard, so the
-    // 30 s poll only rewrites the snapshot (and reloads the widget) on change.
+    // sdk's poll only rewrites the snapshot (and reloads the widget) on change.
     // Published, stamped with every fetch: the connect views feed each
     // reading to the balance recovery and read why the balance is out from it
     @Published private(set) var lastWidgetBalanceSnapshot: WidgetBalanceSnapshot?
@@ -191,12 +193,11 @@ class SubscriptionBalanceViewModel: ObservableObject {
 
     init(
         urApiService: UrApiServiceProtocol,
-        isPro: Bool,
         refreshJwt: @escaping () -> Void,
         planLoaded: @escaping (Bool) -> Bool = { _ in false },
         planReadFailed: @escaping () -> Void = {},
         lowDataWarning: @escaping (SdkSubscriptionBalanceResult) -> LowDataWarningReading = { _ in LowDataWarningReading() },
-        purchaseConfirmation: PurchaseConfirming,
+        balanceController: SubscriptionBalanceControlling,
         storefrontLookupTimeout: TimeInterval = 2,
         lookupStorefrontCountry: @escaping () async -> String? = SubscriptionBalanceViewModel.appStoreStorefrontCountry,
         // the session's SubscriptionStateTracker; none shows nothing
@@ -207,8 +208,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
         self.planLoaded = planLoaded
         self.planReadFailed = planReadFailed
         self.lowDataWarning = lowDataWarning
-        self.isPro = isPro
-        self.purchaseConfirmation = purchaseConfirmation
+        self.balanceController = balanceController
         self.storefrontLookupTimeout = storefrontLookupTimeout
         self.lookupStorefrontCountry = lookupStorefrontCountry
         let subscriptionState = subscriptionState ?? NoSubscriptionState()
@@ -216,10 +216,19 @@ class SubscriptionBalanceViewModel: ObservableObject {
         self.trialReminder = TrialReminderScheduler(makePlan: { enabled, scheduledReminderId in
             subscriptionState.trialReminderPlan(enabled: enabled, scheduledReminderId: scheduledReminderId)
         })
-        purchaseConfirmation.setForeground(active)
-        purchaseConfirmation.onStateChanged = { [weak self] state in
+        balanceController.onBalance = { [weak self] result in
+            self?.applyBalance(result)
+        }
+        balanceController.onFetchFailed = { [weak self] message in
+            self?.balanceFetchFailed(message)
+        }
+        balanceController.onConfirmationStateChanged = { [weak self] state in
             self?.purchaseConfirmationStateChanged(state)
         }
+        // the session's poll, from sign-in to sign-out: paused until the app
+        // is active (setActive)
+        balanceController.setForeground(active)
+        balanceController.start()
         subscriptionState.onChange = { [weak self] in
             self?.subscriptionStateChanged()
         }
@@ -232,45 +241,20 @@ class SubscriptionBalanceViewModel: ObservableObject {
         trialReminder.apply()
     }
 
-    deinit {
-        backgroundPollingTimer?.invalidate()
-    }
-
+    /// The app is active (or not): the sdk's poll and the confirmation budget
+    /// pause with it, and every return reads the balance again, Pro or not,
+    /// so a plan bought or lapsed on the web shows on the next foreground.
     func setActive(_ nextActive: Bool) {
         guard active != nextActive else {
             return
         }
         active = nextActive
-        // the confirmation budget pauses and resumes with the app
-        purchaseConfirmation.setForeground(active)
-
-        if !active {
-            pauseTimers()
-            return
+        balanceController.setForeground(active)
+        if active && !balanceLoaded {
+            // the session's first read, which the welcome screen waits on
+            // (isLoading), with the App Store storefront the plan fields need
+            Task { await fetchSubscriptionBalance() }
         }
-
-        if !isPolling && !isPro {
-            startBackgroundPolling()
-        }
-    }
-    
-    func updateIsPro(_ isPro: Bool) {
-        
-        print("updating is pro in SubscriptionBalanceViewModel")
-        
-        guard isPro != self.isPro else { return }
-        self.isPro = isPro
-
-        // If user becomes Pro, stop background polling; if they revert, start it
-        if isPro {
-            stopPolling()
-        } else {
-            stopPolling()
-            if active {
-                startBackgroundPolling()
-            }
-        }
-        
     }
     
     private func setIsPolling(_ isPolling: Bool) {
@@ -298,12 +282,19 @@ class SubscriptionBalanceViewModel: ObservableObject {
             lookup = Task { await lookupStorefrontCountry() }
             storefrontLookup = lookup
         }
-        guard let country = await taskValue(lookup, within: storefrontLookupTimeout) else {
+        // two levels: the outer nil is no answer within the bound (a later
+        // read waits on the lookup again), the inner one StoreKit's answer of
+        // no storefront
+        guard let answer = await taskValue(lookup, within: storefrontLookupTimeout) else {
             print("\(domain) no App Store storefront within \(storefrontLookupTimeout)s; reading the balance without it")
             return
         }
-        storefrontCountry = country
+        storefrontCountry = answer
         storefrontResolved = true
+        // sent with every read from now on; a change reads again. No
+        // storefront is the sdk's "" (its default, as on the desktop and the
+        // web): the server resolves the tier from the request
+        balanceController.setStorefrontCountry(answer ?? "")
         #endif
     }
 
@@ -434,148 +425,121 @@ class SubscriptionBalanceViewModel: ObservableObject {
         }
     }
     
+    /// Reads the balance now and returns once a read made after the call has
+    /// settled (the sdk controller's RefreshThen): pull to refresh, the plan
+    /// after a sign-in method was added, a redeem. What it read arrives first,
+    /// through applyBalance or balanceFetchFailed.
     func fetchSubscriptionBalance() async {
-        
-        print("fetchSubscriptionBalance hit. isLoading? \(self.isLoading)")
-        
+
         if self.isLoading { return }
-        
+
         self.isLoading = true
-        
-        do {
-
-            await resolveStorefrontIfNeeded()
-            
-            let result = try await urApiService.fetchSubscriptionBalance(storefrontCountry: storefrontCountry)
-
-            applyPlanData(result)
-            
-            self.availableByteCount = Int(result.balanceByteCount)
-            self.pendingByteCount = Int(result.openTransferByteCount)
-            self.usedBalanceByteCount = Int(result.startBalanceByteCount) - self.availableByteCount - self.pendingByteCount
-            self.startBalanceByteCount = Int(result.startBalanceByteCount)
-            self.isGuest = result.guest
-            if !self.isGuestKnown {
-                self.isGuestKnown = true
-            }
-
-            // The server is the source of truth for Pro, and `currentSubscription` is
-            // non-nil exactly when the network is Pro. The jwt's `pro` claim is baked
-            // in when the token is issued, so it goes stale on BOTH an upgrade and a
-            // lapse. Refresh the jwt whenever the two disagree, in either direction.
-            //
-            // The downgrade case used to live inside `if let currentSubscription`,
-            // which is nil precisely when the user is no longer pro -- so it could
-            // never run. A lapsed subscriber kept showing "Supporter", kept Pro
-            // behavior, and kept the upgrade CTA hidden until the app was relaunched.
-            let serverIsPro = result.currentSubscription != nil
-
-            // the Home Screen dashboard's balance bar reads this snapshot;
-            // the tunnel extension refreshes it on its own slow cadence while
-            // the tunnel is up, the app whenever it fetches
-            let balanceSnapshot = WidgetBalanceSnapshot(
-                updatedAt: Date(),
-                startBalanceByteCount: result.startBalanceByteCount,
-                balanceByteCount: result.balanceByteCount,
-                openTransferByteCount: result.openTransferByteCount,
-                isPro: serverIsPro
-            )
-            // saved on every fetch, so its time stamp tells the start connect
-            // gate how fresh it is; the widgets reload only on a change
-            let balanceChanged = balanceSnapshot.usedByteCount != lastWidgetBalanceSnapshot?.usedByteCount
-                || balanceSnapshot.balanceByteCount != lastWidgetBalanceSnapshot?.balanceByteCount
-                || balanceSnapshot.startBalanceByteCount != lastWidgetBalanceSnapshot?.startBalanceByteCount
-            lastWidgetBalanceSnapshot = balanceSnapshot
-            if WidgetSnapshotStore.save(balanceSnapshot) && balanceChanged {
-                WidgetRefresh.reloadDashboard()
-            }
-
-            // The sdk decides Pro and the refresh (SubscriptionProTracker, in
-            // DeviceManager): Pro is the server's from here on, and a claim
-            // that disagrees asks for one refresh per stored jwt. The refresh
-            // renews the client token and leaves the stored jwt, and its
-            // claim, as it was, so asking whenever the two disagreed
-            // refreshed on every poll (support inbox 8211).
-            if planLoaded(serverIsPro) {
-                refreshJwt()
-            }
-
-            // little data left: the sdk says when, once per threshold per
-            // balance period. It only informs; nothing disconnects
-            let lowData = lowDataWarning(result)
-            if let warning = lowData.warning {
-                let body = LowDataWarningNotice.body(warning)
-                self.lowDataWarningMessage = body
-                LowDataWarningNotice.post(body: body)
-            } else if lowData.ended {
-                // new data arrived since the warning showed: it is over
-                // (owner, 2026-12-04), its alert and its notification
-                dismissLowDataWarning()
-                LowDataWarningNotice.withdraw()
-            }
-
-            self.isLoading = false
-            self.errorFetchingSubscriptionBalance = false
-            
-            
-        } catch(let error) {
-            print("\(domain) error fetching subscription balance \(error)")
-            self.isLoading = false
-            self.errorFetchingSubscriptionBalance = true
-            // an error or no result: the plan is the server's last answer, or
-            // not known yet, never Free (support inbox 4074)
-            planReadFailed()
-        }
+        // the storefront the plan fields need, at most storefrontLookupTimeout
+        await resolveStorefrontIfNeeded()
+        _ = await balanceController.refresh()
+        self.isLoading = false
 
     }
-    
-    private func startBackgroundPolling() {
-        guard active, !isPro, !isPolling, backgroundPollingTimer == nil else {
-            return
-        }
-        Task {
-            
-            await fetchSubscriptionBalance()
-            
-            if (self.isSupporterWithBalance()) {
-                stopPolling()
-                return
-            }
-            guard active, !isPro, !isPolling, backgroundPollingTimer == nil else {
-                return
-            }
 
-            backgroundPollingTimer = Timer.scheduledTimer(
-                withTimeInterval: backgroundPollingInterval,
-                repeats: true
-            ) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    guard let self, self.active else {
-                        return
-                    }
-                    await self.fetchSubscriptionBalance()
+    /// A balance the sdk's controller read: the plan data, the usage bar's
+    /// numbers, the guest status, the dashboard's snapshot, the jwt's Pro and
+    /// the low-data warning.
+    private func applyBalance(_ result: SdkSubscriptionBalanceResult) {
 
-                    if self.isSupporterWithBalance() {
-                        self.stopPolling()
-                    }
-                }
-            }
+        balanceLoaded = true
+        applyPlanData(result)
+        
+        self.availableByteCount = Int(result.balanceByteCount)
+        self.pendingByteCount = Int(result.openTransferByteCount)
+        // the sdk's rule, never below 0: the three counts are sampled on their
+        // own, and the raw difference could print "-N B"
+        self.usedBalanceByteCount = Int(SdkUsedBalanceByteCount(result))
+        self.startBalanceByteCount = Int(result.startBalanceByteCount)
+        self.isGuest = result.guest
+        if !self.isGuestKnown {
+            self.isGuestKnown = true
         }
+
+        // The server is the source of truth for Pro, and `currentSubscription` is
+        // non-nil exactly when the network is Pro. The jwt's `pro` claim is baked
+        // in when the token is issued, so it goes stale on BOTH an upgrade and a
+        // lapse. Refresh the jwt whenever the two disagree, in either direction.
+        //
+        // The downgrade case used to live inside `if let currentSubscription`,
+        // which is nil precisely when the user is no longer pro -- so it could
+        // never run. A lapsed subscriber kept showing "Supporter", kept Pro
+        // behavior, and kept the upgrade CTA hidden until the app was relaunched.
+        let serverIsPro = result.currentSubscription != nil
+
+        // the Home Screen dashboard's balance bar reads this snapshot;
+        // the tunnel extension refreshes it on its own slow cadence while
+        // the tunnel is up, the app whenever it fetches
+        let balanceSnapshot = WidgetBalanceSnapshot(
+            updatedAt: Date(),
+            startBalanceByteCount: result.startBalanceByteCount,
+            balanceByteCount: result.balanceByteCount,
+            openTransferByteCount: result.openTransferByteCount,
+            isPro: serverIsPro
+        )
+        // saved on every fetch, so its time stamp tells the start connect
+        // gate how fresh it is; the widgets reload only on a change
+        let balanceChanged = balanceSnapshot.usedByteCount != lastWidgetBalanceSnapshot?.usedByteCount
+            || balanceSnapshot.balanceByteCount != lastWidgetBalanceSnapshot?.balanceByteCount
+            || balanceSnapshot.startBalanceByteCount != lastWidgetBalanceSnapshot?.startBalanceByteCount
+        lastWidgetBalanceSnapshot = balanceSnapshot
+        if WidgetSnapshotStore.save(balanceSnapshot) && balanceChanged {
+            WidgetRefresh.reloadDashboard()
+        }
+
+        // The sdk decides Pro and the refresh (SubscriptionProTracker, in
+        // DeviceManager): Pro is the server's from here on, and a claim
+        // that disagrees asks for one refresh per stored jwt. The refresh
+        // renews the client token and leaves the stored jwt, and its
+        // claim, as it was, so asking whenever the two disagreed
+        // refreshed on every poll (support inbox 8211).
+        if planLoaded(serverIsPro) {
+            refreshJwt()
+        }
+
+        // little data left: the sdk says when, once per threshold per
+        // balance period. It only informs; nothing disconnects
+        let lowData = lowDataWarning(result)
+        if let warning = lowData.warning {
+            let body = LowDataWarningNotice.body(warning)
+            self.lowDataWarningMessage = body
+            LowDataWarningNotice.post(body: body)
+        } else if lowData.ended {
+            // new data arrived since the warning showed: it is over
+            // (owner, 2026-12-04), its alert and its notification
+            dismissLowDataWarning()
+            LowDataWarningNotice.withdraw()
+        }
+
+        self.errorFetchingSubscriptionBalance = false
+
+    }
+
+    /// A read the sdk's controller made failed: its last answer stays.
+    private func balanceFetchFailed(_ message: String) {
+        print("\(domain) error fetching subscription balance \(message)")
+        self.errorFetchingSubscriptionBalance = true
+        // the plan is the server's last answer, or not known yet, never Free
+        // (support inbox 4074)
+        planReadFailed()
+        // a read that can't reach the platform raises the app's prompt, as
+        // every api call's failure does
+        _ = reportUrnetworkReachability(NSError(domain: domain, code: 0, userInfo: [NSLocalizedDescriptionKey: message]))
     }
     
     /**
-     * Start the post-purchase confirmation on the SDK controller. The
-     * controller is started only for the confirmation (the balance itself is
-     * fetched here, with the storefront the plan data needs), and with no
-     * loaded snapshot it confirms on Pro with a positive balance, the rule
-     * this poll always used.
+     * Start the post-purchase confirmation on the SDK controller: a plan
+     * purchase (every purchase this app makes gives Pro), confirmed on the
+     * server's Pro with data left, the rule this poll always used. A network
+     * already Pro (a store's renewal, a restore) confirms at the next read.
      */
     func startPolling() {
 
         guard !isPolling else { return }
-
-        backgroundPollingTimer?.invalidate()
-        backgroundPollingTimer = nil
 
         // a fresh confirmation attempt: clear any previous give-up
         if self.purchaseConfirmationTimedOut {
@@ -583,10 +547,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
         }
         self.setIsPolling(true)
 
-        // confirmation first, so the controller starts with the budget armed
-        // and no baseline snapshot
-        purchaseConfirmation.startPurchaseConfirmation()
-        purchaseConfirmation.start()
+        balanceController.startPlanPurchaseConfirmation()
     }
 
     private func purchaseConfirmationStateChanged(_ state: String) {
@@ -596,12 +557,9 @@ class SubscriptionBalanceViewModel: ObservableObject {
         }
         switch state {
         case SdkPurchaseConfirmationStateConfirmed:
-            endPurchaseConfirmation()
-            // the server reflects the purchase: load it here, which also
+            // the read that confirmed it is applied (applyBalance), which also
             // refreshes the jwt to pro
-            Task {
-                await fetchSubscriptionBalance()
-            }
+            endPurchaseConfirmation()
         case SdkPurchaseConfirmationStateConfirmationGaveUp:
             /**
              * Give up waiting for the server to confirm the purchase. The money was
@@ -614,17 +572,16 @@ class SubscriptionBalanceViewModel: ObservableObject {
             if !purchaseConfirmationTimedOut {
                 purchaseConfirmationTimedOut = true
             }
-            if active && !isPro {
-                startBackgroundPolling()
-            }
         default:
             break
         }
     }
 
+    /// The terminal state was read: the sdk's controller goes back to idle,
+    /// and its session poll goes on.
     private func endPurchaseConfirmation() {
         setIsPolling(false)
-        purchaseConfirmation.stop()
+        balanceController.clearPurchaseConfirmation()
     }
 
     /**
@@ -657,74 +614,96 @@ class SubscriptionBalanceViewModel: ObservableObject {
      * check, StripeSubscriptionStore.purchaseRefusal). No Pro is coming, so
      * the confirmation ends now instead of spending its budget and then
      * saying the purchase may still land, and a give-up it already raised is
-     * cleared: the refusal takes its place. The balance goes back to the
-     * background poll, as after a give-up.
+     * cleared: the refusal takes its place. The sdk's session poll goes on.
      */
     func cancelPurchaseConfirmation() {
         if isPolling {
-            endPurchaseConfirmation()
+            setIsPolling(false)
+            balanceController.cancelPurchaseConfirmation()
         }
         clearPurchaseConfirmationTimeout()
-        if active && !isPro {
-            startBackgroundPolling()
-        }
-    }
-    
-    func isSupporterWithBalance() -> Bool {
-        print("is supporter with balance? pro=\(isPro) availableByteCount=\(self.availableByteCount)")
-        return isPro && self.availableByteCount > 0
-    }
-    
-    func stopPolling() {
-        if isPolling {
-            endPurchaseConfirmation()
-        }
-        backgroundPollingTimer?.invalidate()
-        backgroundPollingTimer = nil
-    }
-
-    private func pauseTimers() {
-        backgroundPollingTimer?.invalidate()
-        backgroundPollingTimer = nil
     }
     
 }
 
 /**
- * The purchase-confirmation half of the SDK SubscriptionBalanceViewController,
- * as the view model drives it (a protocol so tests can drive the states).
- * State changes arrive on the main actor.
+ * The SDK's SubscriptionBalanceViewController as the view model drives it (a
+ * protocol so tests can drive it): the session's balance poll and its stop
+ * rule, the read on every return to the foreground, the reads a screen waits
+ * for, and the purchase confirmation. What it reads and every confirmation
+ * state arrive on the main actor, in order.
  */
 @MainActor
-protocol PurchaseConfirming: AnyObject {
-    var onStateChanged: ((String) -> Void)? { get set }
+protocol SubscriptionBalanceControlling: AnyObject {
+    /// A balance a read loaded.
+    var onBalance: ((SdkSubscriptionBalanceResult) -> Void)? { get set }
+    /// A read that failed, with its error; the last balance stays.
+    var onFetchFailed: ((String) -> Void)? { get set }
+    /// A purchase confirmation state (SdkPurchaseConfirmationState*).
+    var onConfirmationStateChanged: ((String) -> Void)? { get set }
     func start()
     func stop()
     func setForeground(_ foreground: Bool)
-    func startPurchaseConfirmation()
+    func setStorefrontCountry(_ country: String)
+    /// Reads now and returns once a read made after the call has settled:
+    /// true when it loaded, false when it failed or the session ended.
+    func refresh() async -> Bool
+    func startPlanPurchaseConfirmation()
+    func cancelPurchaseConfirmation()
+    func clearPurchaseConfirmation()
 }
 
 /**
- * The SDK controller, closed with this object. Its listener fires on a Go
- * thread; states are hopped to the main actor in order.
+ * The SDK controller, for one signed-in session: started by the view model and
+ * closed with this object. Its listeners fire on Go threads; what they carry
+ * is hopped to the main actor in order.
  */
 @MainActor
-final class SdkPurchaseConfirmation: PurchaseConfirming {
+final class SdkSubscriptionBalance: SubscriptionBalanceControlling {
 
-    var onStateChanged: ((String) -> Void)?
+    var onBalance: ((SdkSubscriptionBalanceResult) -> Void)?
+    var onFetchFailed: ((String) -> Void)?
+    var onConfirmationStateChanged: ((String) -> Void)?
 
     private let controller: SdkSubscriptionBalanceViewController?
-    private var listenerSub: SdkSubProtocol?
+    private var listenerSubs: [SdkSubProtocol] = []
 
     init(api: SdkApi) {
-        controller = SdkNewSubscriptionBalanceViewController(api)
-        listenerSub = controller?.add(PurchaseConfirmationListener { [weak self] state in
+        let controller = SdkNewSubscriptionBalanceViewController(api)
+        self.controller = controller
+        guard let controller else { return }
+        // each change carries the read's whole answer; a change without one
+        // (the session's start and end) carries nothing to apply
+        if let sub = controller.add(SubscriptionBalanceChangeListener { [weak self, weak controller] in
+            let result = controller?.getSubscriptionBalanceResult()
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    self?.onStateChanged?(state)
+                    if let result {
+                        self?.onBalance?(result)
+                    }
                 }
             }
-        })
+        }) {
+            listenerSubs.append(sub)
+        }
+        if let sub = controller.add(SubscriptionBalanceFetchErrorListener { [weak self] message in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.onFetchFailed?(message)
+                }
+            }
+        }) {
+            listenerSubs.append(sub)
+        }
+        if let sub = controller.add(PurchaseConfirmationListener { [weak self] state in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.onConfirmationStateChanged?(state)
+                }
+            }
+        }) {
+            listenerSubs.append(sub)
+        }
     }
 
     func start() {
@@ -739,13 +718,77 @@ final class SdkPurchaseConfirmation: PurchaseConfirming {
         controller?.setForeground(foreground)
     }
 
-    func startPurchaseConfirmation() {
-        controller?.startPurchaseConfirmation()
+    func setStorefrontCountry(_ country: String) {
+        controller?.setStorefrontCountry(country)
+    }
+
+    func refresh() async -> Bool {
+        guard let controller else { return false }
+        // the sdk tells the callback once, after the change listeners of the
+        // same read, so the read is applied (main queue, in order) first
+        return await withCheckedContinuation { continuation in
+            controller.refreshThen(SubscriptionBalanceRefreshCallback { ok in
+                DispatchQueue.main.async {
+                    continuation.resume(returning: ok)
+                }
+            })
+        }
+    }
+
+    func startPlanPurchaseConfirmation() {
+        controller?.startPlanPurchaseConfirmation()
+    }
+
+    func cancelPurchaseConfirmation() {
+        controller?.cancelPurchaseConfirmation()
+    }
+
+    func clearPurchaseConfirmation() {
+        controller?.clearPurchaseConfirmation()
     }
 
     deinit {
-        listenerSub?.close()
+        for sub in listenerSubs {
+            sub.close()
+        }
+        controller?.stop()
         controller?.close()
+    }
+}
+
+private class SubscriptionBalanceChangeListener: NSObject, SdkSubscriptionBalanceChangeListenerProtocol {
+    private let callback: () -> Void
+
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+
+    func subscriptionBalanceChanged() {
+        callback()
+    }
+}
+
+private class SubscriptionBalanceFetchErrorListener: NSObject, SdkSubscriptionBalanceFetchErrorListenerProtocol {
+    private let callback: (String) -> Void
+
+    init(callback: @escaping (String) -> Void) {
+        self.callback = callback
+    }
+
+    func message(_ p0: String?) {
+        callback(p0 ?? "")
+    }
+}
+
+private class SubscriptionBalanceRefreshCallback: NSObject, SdkSubscriptionBalanceRefreshCallbackProtocol {
+    private let callback: (Bool) -> Void
+
+    init(callback: @escaping (Bool) -> Void) {
+        self.callback = callback
+    }
+
+    func balanceRefreshed(_ ok: Bool) {
+        callback(ok)
     }
 }
 

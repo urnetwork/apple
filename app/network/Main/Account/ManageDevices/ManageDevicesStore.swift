@@ -48,8 +48,9 @@ struct ManageDevicesState: Equatable {
     var removingClientId: String? = nil
     /// an SdkManageDevicesError constant; empty after a success
     var errorId: String = ""
-    /// the removals that freed a slot and added this device again
-    var addRetryCount: Int = 0
+    /// a removal just added this device again: "Connecting this device…",
+    /// for as long as the sdk says (its ConnectingThisDevice, 10 s)
+    var connectingThisDevice: Bool = false
     /// the network's hosted proxies hold SOCKS or WireGuard without Pro: what
     /// the list says above its rows; nil for nothing, and before the first load
     var proFeaturesPrompt: ProFeaturesPrompt? = nil
@@ -73,15 +74,16 @@ final class ManageDevicesStore: ObservableObject {
     @Published private(set) var state = ManageDevicesState()
     /// the removal waiting for the user's answer
     @Published private(set) var confirmation: ManagedDeviceItem? = nil
-    /// a removal just added this device again; clears after a few seconds
-    @Published private(set) var connecting = false
+    /// a removal just added this device again: the sdk's timed line
+    var connecting: Bool {
+        state.connectingThisDevice
+    }
 
     private let open: () -> SdkManageDevicesViewController?
     private let release: (SdkManageDevicesViewController) -> Void
     private var controller: SdkManageDevicesViewController?
     private var listenerSub: SdkSubProtocol?
     private var closed = false
-    private var connectingWork: DispatchWorkItem?
 
     init(
         open: @escaping () -> SdkManageDevicesViewController?,
@@ -156,8 +158,6 @@ final class ManageDevicesStore: ObservableObject {
         }
         controller = nil
         confirmation = nil
-        connectingWork?.cancel()
-        connectingWork = nil
     }
 
     func refresh() {
@@ -201,22 +201,9 @@ final class ManageDevicesStore: ObservableObject {
             return
         }
         let next = ManageDevicesState(controller.getSnapshot())
-        if next.addRetryCount > state.addRetryCount {
-            showConnecting()
-        }
         if next != state {
             state = next
         }
-    }
-
-    private func showConnecting() {
-        connecting = true
-        connectingWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            self?.connecting = false
-        }
-        connectingWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10, execute: work)
     }
 }
 
@@ -282,7 +269,7 @@ extension ManageDevicesState {
         loading = snapshot.loading
         removingClientId = snapshot.removingClientId?.idStr
         errorId = snapshot.errorId
-        addRetryCount = snapshot.addRetryCount
+        connectingThisDevice = snapshot.connectingThisDevice
         proFeaturesPrompt = ProFeaturesPrompt(snapshot.proFeatures?.prompt ?? "")
     }
 }

@@ -369,8 +369,10 @@ struct NetworkApp: App {
         // the app's recent crash and hang reports, kept on the device until
         // the user answers the crash report dialog (CrashReportPrompt):
         // opened before the MetricKit subscriber below hands it any, and none
-        // under hosted unit tests or a rejected hardware test launch
+        // under hosted unit tests, a rejected hardware test launch or a UI
+        // test (the dialog would cover what the test drives)
         let crashReportStore = startupMode.allowsStartupInitialization && !hostsUnitTests
+            && !CrashReportPrompt.launchedByUITest(ProcessInfo.processInfo.arguments)
             ? CrashReportPrompt.openStore()
             : nil
         _crashReportPrompt = StateObject(wrappedValue: CrashReportPrompt(store: crashReportStore))

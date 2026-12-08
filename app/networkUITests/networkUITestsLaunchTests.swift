@@ -20,6 +20,8 @@ final class networkUITestsLaunchTests: XCTestCase {
     @MainActor
     func testLaunch() throws {
         let app = XCUIApplication()
+        // no crash report dialog (CrashReportPrompt.uiTestLaunchArgument)
+        app.launchArguments.append("--urnetwork-ui-test")
         app.launch()
 
         // Insert steps here to perform after app launch but before taking a screenshot,

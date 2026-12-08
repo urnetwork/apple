@@ -72,8 +72,10 @@ extension UrApiService {
 
             let callback = SetLeaderboardVisibilityCallback { result, err in
 
+                // a leaderboard call is no connectivity probe: the can't
+                // reach prompt comes only from the sdk's own detection
                 if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
+                    continuation.resume(throwing: err)
                     return
                 }
 
@@ -111,8 +113,10 @@ extension UrApiService {
 
             let callback = GetNetworkRankingCallback { result, err in
 
+                // a leaderboard call is no connectivity probe: the can't
+                // reach prompt comes only from the sdk's own detection
                 if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
+                    continuation.resume(throwing: err)
                     return
                 }
 

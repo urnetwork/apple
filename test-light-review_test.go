@@ -615,12 +615,20 @@ func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 		"RoundedRectangle(cornerRadius: 16).stroke(themeManager.currentTheme.borderBaseColor)")
 }
 
-// A slow provider's row says "Slow" in both appearances, from its own table:
-// the Dynamic Island's "Slow" is the internet's.
+// A slow provider's row says "Slow" in both appearances, and a row waiting
+// for its test "Waiting", each from the Advanced table: the Dynamic Island's
+// "Slow" is the internet's, and Localizable's "Waiting" the desktop menu's
+// badge (German "Ausstehend", pending, where the speed check waits: "Wartet").
 func TestLightReviewSpeedCheckSaysSlow(t *testing.T) {
 	editor := reviewCode(reviewRead(t, "app/network/Main/Connect/AdvancedSettings/AdvancedSettingsEditor.swift"))
 	if !strings.Contains(editor, `if row.slow { parts.append(Text("Slow", tableName: "Advanced").foregroundColor(.urAmber)) }`) {
 		t.Error("a slow provider's row does not say Slow")
+	}
+	if !strings.Contains(editor, `case .waiting: parts.append(Text("Waiting", tableName: "Advanced")`) {
+		t.Error("a waiting row does not read Waiting from the Advanced table")
+	}
+	if strings.Contains(editor, `Text("Waiting")`) {
+		t.Error("the editor still reads the menu badge's Waiting")
 	}
 	type catalog struct {
 		Strings map[string]struct {
@@ -644,6 +652,16 @@ func TestLightReviewSpeedCheckSaysSlow(t *testing.T) {
 	}
 	if slow.Localizations["ru"].StringUnit.Value == localizable.Strings["Slow"].Localizations["ru"].StringUnit.Value {
 		t.Error("the speed check's Slow reads as the Dynamic Island's")
+	}
+	waiting, ok := advanced.Strings["Waiting"]
+	if !ok || len(waiting.Localizations) < 29 {
+		t.Fatalf("Advanced.xcstrings has no Waiting in the app's 29 languages")
+	}
+	if got := waiting.Localizations["de"].StringUnit.Value; got != "Wartet" {
+		t.Errorf("the speed check's Waiting is %q in German, expected Wartet", got)
+	}
+	if got := localizable.Strings["Waiting"].Localizations["de"].StringUnit.Value; got != "Ausstehend" {
+		t.Errorf("the menu badge's Waiting is %q in German, expected Ausstehend", got)
 	}
 }
 

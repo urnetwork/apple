@@ -582,7 +582,9 @@ struct AdvancedSpeedCheckRowView: View {
         }
         switch row.state {
         case .waiting:
-            parts.append(Text("Waiting").foregroundColor(themeManager.currentTheme.textMutedColor))
+            // the speed check's own word (German "Wartet"), from its table:
+            // Localizable's "Waiting" is the desktop menu's badge, pending
+            parts.append(Text("Waiting", tableName: "Advanced").foregroundColor(themeManager.currentTheme.textMutedColor))
         case .testingLatency:
             parts.append(Text("Testing latency…").foregroundColor(themeManager.currentTheme.textColor))
         case .testingSpeed:

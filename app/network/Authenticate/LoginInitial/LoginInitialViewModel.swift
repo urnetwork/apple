@@ -45,18 +45,22 @@ extension LoginInitialView {
         
         @Published var userAuth: String = "" {
             didSet {
-                isValidUserAuth = ValidationUtils.isValidUserAuth(userAuth)
-                isInvalidPhone = !isValidUserAuth && SdkIsInvalidUserAuthPhone(userAuth)
+                // one rule on every app (the sdk's ClassifyUserAuth)
+                let classification = SdkClassifyUserAuth(userAuth)
+                canContinue = classification?.canContinue ?? false
+                continueShowsPhoneFormat = classification?.continueShowsPhoneFormat ?? false
                 loginErrorMessage = nil
             }
         }
 
-        @Published private(set) var isValidUserAuth: Bool = false
+        // Get started is enabled: the field holds an email address, a phone
+        // number, or a phone number in a format the login does not send
+        @Published private(set) var canContinue: Bool = false
 
-        // the field holds a phone number in a format the login does not send
-        // (the sdk's IsInvalidUserAuthPhone): Get started stays enabled and
-        // says how to write it instead of sending it (apple#193)
-        @Published private(set) var isInvalidPhone: Bool = false
+        // the field holds a phone number in a format the login does not send:
+        // Get started stays enabled and says how to write it instead of
+        // sending it (apple#193)
+        @Published private(set) var continueShowsPhoneFormat: Bool = false
         
         @Published private(set) var activeLoginAction: LoginAction?
         
@@ -220,7 +224,9 @@ extension LoginInitialView.ViewModel {
             return .failure(NSError(domain: domain, code: 0, userInfo: [NSLocalizedDescriptionKey: "Auth login already in progress"]))
         }
         
-        if !isValidUserAuth {
+        // nothing to send, or a phone number in a format the login does not
+        // send, for which the view says how to write it
+        if !canContinue || continueShowsPhoneFormat {
             return .failure(NSError(domain: domain, code: 0, userInfo: [NSLocalizedDescriptionKey: "Form invalid"]))
         }
         

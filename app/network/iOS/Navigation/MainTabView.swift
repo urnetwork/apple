@@ -168,7 +168,8 @@ struct MainTabView: View {
              * Leaderboard View
              */
             LeaderboardView(
-                api: urApiService
+                api: urApiService,
+                device: device
             )
             .background(themeManager.currentTheme.backgroundColor)
             .tabItem {

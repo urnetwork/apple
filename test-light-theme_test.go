@@ -469,22 +469,22 @@ func TestLightThemeNothingForcesDark(t *testing.T) {
 	}
 }
 
-// The setting: Dark, Light or Auto, Auto until the local state says
+// The setting: Dark, Light or Auto, Dark until the local state says
 // otherwise; the sdk's local state keeps it, read and written off the main
 // actor; every window (iOS) or the application (macOS) takes it.
 func TestLightThemeAppearanceSettingLivesInTheSdk(t *testing.T) {
 	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
 
 	if !strings.Contains(manager, "@Published private(set) var appearance: AppearanceMode ") || strings.Contains(manager, "var appearance: AppearanceMode = .dark") || strings.Contains(manager, "var appearance: AppearanceMode = .light") {
-		t.Error("ThemeManager.appearance no longer starts from the mirror, Auto without one")
+		t.Error("ThemeManager.appearance no longer starts from the mirror, Dark without one")
 	}
 	lightThemeInOrder(t, "AppearanceMode", manager,
 		"enum AppearanceMode: String, CaseIterable, Identifiable {",
 		"case dark", "case light", "case auto",
-		"switch sdkAppearance ?? SdkAppearanceAuto {",
-		"case SdkAppearanceDark: self = .dark",
+		"switch sdkAppearance ?? SdkAppearanceDark {",
 		"case SdkAppearanceLight: self = .light",
-		"default: self = .auto",
+		"case SdkAppearanceAuto: self = .auto",
+		"default: self = .dark",
 		"case .dark: return SdkAppearanceDark",
 		"case .light: return SdkAppearanceLight",
 		"case .auto: return SdkAppearanceAuto",
@@ -569,7 +569,7 @@ func TestLightThemeAppearanceMirrorsTheSdkForTheFirstFrame(t *testing.T) {
 	if !strings.Contains(manager, `static let appearanceMirrorKey = "appearanceMirror"`) {
 		t.Error("ThemeManager has no appearance mirror key")
 	}
-	// read at start, synchronously, in the sdk's form; none reads Auto
+	// read at start, synchronously, in the sdk's form; none reads Dark
 	lightThemeInOrder(t, "ThemeManager.init", manager,
 		"private init() {",
 		"appearance = AppearanceMode( sdkAppearance: UserDefaults.standard.string(forKey: Self.appearanceMirrorKey) )",
@@ -614,6 +614,87 @@ func TestLightThemeAppearanceMirrorsTheSdkForTheFirstFrame(t *testing.T) {
 	lightThemeInOrder(t, "macOS AppDelegate", delegate,
 		"func applicationWillFinishLaunching(_ notification: Notification) {",
 		"ThemeManager.shared.applyAppearance()")
+}
+
+// The app is dark by default (owner, 2026-12-07: "The default app should be
+// dark mode"): with no setting saved the sdk reads dark (GetAppearance), and
+// so does the first frame's mirror when there is none, so a fresh install
+// draws dark from its first frame and follows the system only once the user
+// picks Auto. The iOS launch screen, which the system draws before any of the
+// app's code runs, is dark whatever the system's appearance: in the page's
+// named colors it drew the light page on a light device, a flash of light
+// before the dark first frame.
+func TestDarkIsTheDefaultAppearance(t *testing.T) {
+	manager := lightThemeCode(lightThemeRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+	lightThemeInOrder(t, "AppearanceMode.init(sdkAppearance:)", manager,
+		"init(sdkAppearance: String?) {",
+		"switch sdkAppearance ?? SdkAppearanceDark {",
+		"case SdkAppearanceLight: self = .light",
+		"case SdkAppearanceAuto: self = .auto",
+		"default: self = .dark")
+	if strings.Contains(manager, "?? SdkAppearanceAuto") || strings.Contains(manager, "default: self = .auto") {
+		t.Error("a missing or unknown appearance still reads Auto")
+	}
+	// the first frame reads the mirror through it
+	lightThemeInOrder(t, "ThemeManager.init", manager,
+		"private init() {",
+		"appearance = AppearanceMode( sdkAppearance: UserDefaults.standard.string(forKey: Self.appearanceMirrorKey) )")
+
+	launch := lightThemeRead(t, "app/LaunchScreen.storyboard")
+	for _, want := range []string{
+		// #101010
+		`<color key="backgroundColor" red="0.062745098039215685" green="0.062745098039215685" blue="0.062745098039215685" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>`,
+		// #F8F8F8
+		`<color key="textColor" red="0.97254901960784312" green="0.97254901960784312" blue="0.97254901960784312" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>`,
+	} {
+		if !strings.Contains(launch, want) {
+			t.Errorf("the launch screen does not draw %s", want)
+		}
+	}
+	for _, named := range []string{`name="UrBlack"`, `name="UrWhite"`} {
+		if strings.Contains(launch, named) {
+			t.Errorf("the launch screen draws the named color %s, which is light on a light device", named)
+		}
+	}
+}
+
+// The Appearance setting under the profile (owner, 2026-12-07: "We need an
+// easy light mode/dark mode/auto toggle under the profile in the account
+// screen. it should be a simple toggle under profile image pull out menu"):
+// the account screen's profile image opens its menu on iPhone, iPad and Mac,
+// and right under the profile the menu holds Light, Dark and Auto, the
+// setting Settings' Appearance shows, written through ThemeManager and
+// applied at once. A menu holds no segmented control of the app's own: from
+// iOS 17 and macOS 14 the menu's palette, before them the choices inline.
+func TestAppearanceToggleUnderTheProfile(t *testing.T) {
+	menu := lightThemeCode(lightThemeRead(t, "app/network/Shared/Views/AccountMenu.swift"))
+	lightThemeInOrder(t, "AccountMenu", menu,
+		"struct AccountMenu: View {",
+		"@EnvironmentObject var themeManager: ThemeManager",
+		"Menu {",
+		`Text(networkName ?? "Guest")`,
+		"appearancePicker",
+		"if isGuest {",
+		`Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")`,
+		`Image("AccountMenuLabelImage")`)
+	lightThemeInOrder(t, "AccountMenu.appearancePicker", menu,
+		"private var appearancePicker: some View {",
+		"let selection = Binding( get: { themeManager.appearance }, set: { themeManager.setAppearance($0) } )",
+		"if #available(iOS 17.0, macOS 14.0, *) {",
+		`Picker("Appearance", selection: selection) { appearanceChoices } .pickerStyle(.palette)`,
+		"} else {",
+		`Picker("Appearance", selection: selection) { appearanceChoices } .pickerStyle(.inline)`)
+	lightThemeInOrder(t, "AccountMenu.appearanceChoices", menu,
+		"private var appearanceChoices: some View {",
+		`Label("Light", systemImage: "sun.max").tag(AppearanceMode.light)`,
+		`Label("Dark", systemImage: "moon").tag(AppearanceMode.dark)`,
+		`Label("Auto", systemImage: "circle.lefthalf.filled").tag(AppearanceMode.auto)`)
+
+	// the account screen shows the menu on both platforms
+	root := lightThemeCode(lightThemeRead(t, "app/network/Main/Account/AccountRootView.swift"))
+	if n := strings.Count(root, "AccountMenu( isGuest: isGuest,"); n != 2 {
+		t.Errorf("AccountRootView shows the profile menu %d times, expected the iOS and the macOS toolbar", n)
+	}
 }
 
 // The setting in Settings on iPhone, iPad and Mac: the app's segmented

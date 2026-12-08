@@ -15,7 +15,9 @@ private let proGold = Color(red: 1.0, green: 0.77, blue: 0.0)
 private let proGoldLight = Color(red: 1.0, green: 0.88, blue: 0.51)
 
 struct AccountMenu: View {
-    
+
+    @EnvironmentObject var themeManager: ThemeManager
+
     var isGuest: Bool
     var isPro: Bool = false
     var logout: () -> Void
@@ -40,8 +42,9 @@ struct AccountMenu: View {
                         .frame(width: 18, height: 18)
                 }
             }
-            
-            
+
+            appearancePicker
+
             if isGuest {
                 Button(action: {
                     isPresentedCreateAccount = true
@@ -99,6 +102,43 @@ struct AccountMenu: View {
         .accessibilityIdentifier("acceptance.account.menu")
         
 
+    }
+
+    /// The Appearance setting, under the profile (owner, 2026-12-07: "an easy
+    /// light mode/dark mode/auto toggle under the profile in the account
+    /// screen"): the setting Settings' Appearance shows, ThemeManager's, kept
+    /// by the sdk and applied at once. A menu holds no segmented control of
+    /// the app's own: from iOS 17 and macOS 14 it is the menu's, a palette,
+    /// one row of the three choices with the picked one marked; before them
+    /// the choices are inline, the picked one checked.
+    @ViewBuilder
+    private var appearancePicker: some View {
+        let selection = Binding(
+            get: { themeManager.appearance },
+            set: { themeManager.setAppearance($0) }
+        )
+        if #available(iOS 17.0, macOS 14.0, *) {
+            Picker("Appearance", selection: selection) {
+                appearanceChoices
+            }
+            .pickerStyle(.palette)
+            .accessibilityIdentifier("acceptance.account.appearance")
+        } else {
+            Picker("Appearance", selection: selection) {
+                appearanceChoices
+            }
+            .pickerStyle(.inline)
+            .accessibilityIdentifier("acceptance.account.appearance")
+        }
+    }
+
+    /// Light, Dark and Auto, each named for VoiceOver where the palette shows
+    /// only its symbol.
+    @ViewBuilder
+    private var appearanceChoices: some View {
+        Label("Light", systemImage: "sun.max").tag(AppearanceMode.light)
+        Label("Dark", systemImage: "moon").tag(AppearanceMode.dark)
+        Label("Auto", systemImage: "circle.lefthalf.filled").tag(AppearanceMode.auto)
     }
 }
 

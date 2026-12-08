@@ -2,11 +2,12 @@
 //  AppearanceSettingRow.swift
 //  URnetwork
 //
-//  The Appearance setting: Dark, Light or Auto, which follows the device's
-//  light or dark setting and is the default (owner, 2026-12-07). The choice
-//  is ThemeManager's, kept by the sdk, and applies to every window at once.
-//  The picker is the app's segmented control, as the connect drawer's
-//  connection mode.
+//  The Appearance setting: Dark, the default, Light, or Auto, which follows
+//  the device's light or dark setting (owner, 2026-12-07). The choice is
+//  ThemeManager's, kept by the sdk, and applies to every window at once. The
+//  picker is the app's segmented control, as the connect drawer's connection
+//  mode. The account screen's profile menu offers the same setting
+//  (AccountMenu).
 //
 
 import SwiftUI

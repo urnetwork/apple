@@ -33,7 +33,8 @@ final class ThemeManager: ObservableObject {
     @Published var currentTheme: Theme = Theme.standard
 
     /// The Appearance setting: Dark, Light, or Auto (the system's). The
-    /// mirror's until the local state is read, Auto without one.
+    /// mirror's until the local state is read, Dark without one: the app is
+    /// dark by default, from a fresh install's first frame.
     @Published private(set) var appearance: AppearanceMode
 
     /// The defaults key of the setting's mirror: the sdk's form of the last
@@ -191,16 +192,18 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The sdk's appearance: Auto for anything that is not Dark or Light, as
-    /// the sdk reads an unknown record.
+    /// The sdk's appearance: Dark for anything that is not Light or Auto, as
+    /// the sdk reads a missing or unknown record. Dark is the default (owner,
+    /// 2026-12-07: "The default app should be dark mode"), so a fresh install,
+    /// with no setting and no mirror, draws dark from its first frame.
     init(sdkAppearance: String?) {
-        switch sdkAppearance ?? SdkAppearanceAuto {
-        case SdkAppearanceDark:
-            self = .dark
+        switch sdkAppearance ?? SdkAppearanceDark {
         case SdkAppearanceLight:
             self = .light
-        default:
+        case SdkAppearanceAuto:
             self = .auto
+        default:
+            self = .dark
         }
     }
 

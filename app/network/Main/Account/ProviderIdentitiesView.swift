@@ -92,7 +92,7 @@ struct ProviderIdentityRowView: View {
             VStack(alignment: .leading, spacing: 4) {
 
                 // the identity key hash, tap to copy the full hash
-                Text(formatIdentityKeyHashForDisplay(row.publicKeyHash))
+                Text(row.displayHash)
                     .font(.system(size: 13, weight: .medium).monospaced())
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)

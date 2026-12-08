@@ -216,6 +216,9 @@ struct SnTopTileInfo: Equatable {
     var kind: Kind = .none
     var action: Action = .none
     var closeToLine: Bool = false
+    /// a claimed tile warns that its spot is at risk: close to the line, or
+    /// 20% or more below it (owner, 2026-12-08: "Show the warning")
+    var demotionWarning: Bool = false
 }
 
 /// The board's times as the server sends them.

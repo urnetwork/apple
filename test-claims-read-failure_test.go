@@ -92,7 +92,8 @@ func TestClaimsReadFailureKeepsTheClaimsAndSaysWhy(t *testing.T) {
 	if !strings.Contains(failure, "if claimsShown.wouldShow(read) { claimsReadFailure = SnClaimsReadFailure.of(error)") {
 		t.Error("a failed read does not say why while it is the newest word")
 	}
-	for _, kept := range []string{"claims =", "totalClaimableRao =", "schedule =", "claimsShown.shows("} {
+	// the total it keeps is the sdk's (test-claims-total_test.go)
+	for _, kept := range []string{"claims =", "afterRead(answered: true", "schedule =", "claimsShown.shows("} {
 		if strings.Contains(failure, kept) {
 			t.Errorf("a failed read changes what the last read listed, or takes its place: %s", kept)
 		}

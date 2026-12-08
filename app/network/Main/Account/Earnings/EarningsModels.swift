@@ -467,6 +467,29 @@ struct SnClaimsReadFailure: Equatable {
     }
 }
 
+/// The v1 claims total the Unclaimed tile shows, the sdk's SnClaimsTotal
+/// (owner, 2026-12-08, through the coordinator: a total never read shows "-"
+/// on every app): unknown until a claims read answers, the answer's after
+/// that, which a failed read keeps. Apple showed 0 before any read answered.
+struct SnClaimsTotalInfo: Equatable {
+    /// a claims read has answered: until one has, the tile shows "-"
+    var known = false
+    /// the last answer's total; 0 while unknown
+    var claimableRao: Int64 = 0
+
+    /// The total once a claims read ends, by the sdk's rule
+    /// (SnClaimsTotalAfterRead): the read's own when it answered, else this.
+    func afterRead(answered: Bool, claimableRao: Int64) -> SnClaimsTotalInfo {
+        let prior = SdkSnClaimsTotal()
+        prior.known = known
+        prior.claimableRao = self.claimableRao
+        guard let after = SdkSnClaimsTotalAfterRead(prior, answered, claimableRao) else {
+            return SnClaimsTotalInfo()
+        }
+        return SnClaimsTotalInfo(known: after.known, claimableRao: after.claimableRao)
+    }
+}
+
 enum EarningsClientError: LocalizedError, Equatable {
     /// the SDK build in use has no subnet surface yet
     case sdkUnavailable

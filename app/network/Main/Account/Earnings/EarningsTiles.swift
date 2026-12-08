@@ -349,7 +349,8 @@ struct UnclaimedAlphaTile: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
-    let totalClaimableRao: Int64
+    /// unknown until a claims read answers: "-", never 0
+    let total: SnClaimsTotalInfo
     let claimableEpochs: Int
     /// something claimable, or a claim in flight, which Claim opens
     /// (EarningsViewModel.claimTileEnabled)
@@ -366,12 +367,14 @@ struct UnclaimedAlphaTile: View {
         VStack(alignment: .leading, spacing: 4) {
             UrLabel(text: "Unclaimed")
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(verbatim: SnAlpha.formatAmount(rao: totalClaimableRao))
+                Text(verbatim: total.known ? SnAlpha.formatAmount(rao: total.claimableRao) : "-")
                     .font(Font.custom("ABCGravity-ExtraCondensed", size: 42))
                     .foregroundColor(themeManager.currentTheme.textColor)
-                Text(verbatim: SnAlpha.symbol)
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                if total.known {
+                    Text(verbatim: SnAlpha.symbol)
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                }
                 Spacer()
             }
             Text(SnClaimText.claimableEpochs(claimableEpochs))

@@ -14,16 +14,18 @@
 //  one snapshot on every change, and runs every action on its own goroutine,
 //  in order, so an action returns at once.
 //
-//  The store opens the controller when the editor appears and closes it when
-//  the editor goes away (it asks the api for the carriers when it opens, so it
-//  is not open while the editor is not), hops each snapshot to the main actor
-//  as an AdvancedPanel, and forwards the editor's actions. It derives nothing.
+//  The store keeps the device's controller open while the device is followed,
+//  for the drawer's Advanced row and its editor alike: it asks the api for
+//  nothing until the carrier picker wants the carriers (SetCarriersWanted),
+//  and its first snapshot, read as it opens, already carries the settings,
+//  their bounds and the row's chips. It hops each snapshot to the main actor
+//  as an AdvancedPanel and forwards the actions. It derives nothing: which
+//  rows pick, and why one is greyed, are the snapshot's too.
 //
-//  The Advanced row in the drawer shows the settings that differ from their
-//  defaults while the editor is closed: the local state's own summary
-//  (LocalState.GetAdvancedSummary), read off the main actor on `storeQueue`
-//  whenever its listener fires (a local state call takes the lock a sign-in's
-//  write holds while it syncs to disk).
+//  The controller opens and closes on the store's device work queue, never on
+//  the main actor: the open reads the local state, whose lock a sign-in's
+//  write holds while it syncs to disk, and the close takes the device's state
+//  lock, which a connect command holds through its rpc (DeviceStores).
 //
 
 import Foundation
@@ -89,9 +91,15 @@ struct AdvancedPanel {
     let carriers: [AdvancedPanelCarrier]
     let carriersLoading: Bool
     let carriersFailed: Bool
+    // whether the carrier row picks, and why not: an AdvancedRowReason* value
+    let carrierEnabled: Bool
+    let carrierReason: String
     // nil for none
     let fixedIpBackup: SdkConnectLocation?
     let fixedIpBackupAvailable: Bool
+    // whether the backup row picks, and why not: an AdvancedRowReason* value
+    let fixedIpBackupEnabled: Bool
+    let fixedIpBackupReason: String
     // an ExitFilterStatus* value
     let exitFilterStatus: String
     let speedConnected: Bool
@@ -115,84 +123,66 @@ struct AdvancedPanel {
 @MainActor
 final class AdvancedSettingsStore: ObservableObject {
 
-    /// The Advanced row's chips, from the local state's summary.
-    @Published private(set) var rowChips: [AdvancedSummaryChip] = []
-
-    /// The panel while the editor has it open, from its first read; nil
-    /// before it and while closed.
+    /// The panel of the followed device, the row's and the editor's; nil
+    /// without one.
     @Published private(set) var panel: AdvancedPanel?
 
-    // the row's local state, and its listener
-    private var localState: SdkLocalState?
-    private var advancedSub: SdkSubProtocol?
     // the device the panel opens on
     private var device: SdkDeviceRemote?
-    // the panel's controller while the editor is open, and its listener
+    // the panel's controller while a device is followed, and its listener
     private var controller: SdkAdvancedSettingsViewController?
     private var controllerSub: SdkSubProtocol?
+    // whether the carrier picker shows: a controller opened since asks for
+    // the carriers too
+    private var carriersWanted = false
+    private let deviceWorkQueue: DispatchQueue
     // the last snapshot, and the rows a remove has asked the sdk to drop,
     // out of sight until a snapshot comes without them: the list's remove
     // has drawn them gone
     private var lastPanel: AdvancedPanel?
     private var removing: Set<String> = []
-    private let storeQueue = DispatchQueue(label: "network.ur.advanced-settings")
 
-    // MARK: the Advanced row
-
-    /// Follows the local state of the network space in use for the row: its
-    /// summary, and again on every change it reports. None shows no chips.
-    func follow(localState: SdkLocalState?) {
-        if localState === self.localState {
-            return
-        }
-        advancedSub?.close()
-        advancedSub = nil
-        self.localState = localState
-        rowChips = []
-        guard let localState else {
-            return
-        }
-        advancedSub = localState.add(AdvancedProviderSettingsListener { [weak self] in
-            DispatchQueue.main.async {
-                self?.reloadRow()
-            }
-        })
-        reloadRow()
-    }
-
-    private func reloadRow() {
-        guard let localState else {
-            return
-        }
-        storeQueue.async { [weak self] in
-            let chips = Self.chips(localState.getAdvancedSummary())
-            DispatchQueue.main.async {
-                guard let self, localState === self.localState else {
-                    return
-                }
-                self.rowChips = chips
-            }
-        }
+    init(deviceWorkQueue: DispatchQueue = newDeviceWorkQueue()) {
+        self.deviceWorkQueue = deviceWorkQueue
     }
 
     // MARK: the panel
 
-    /// The device the panel opens on. A new device (a sign-in, a bring-up)
-    /// closes the panel of the one before.
+    /// Follows the device: its panel, open for as long as it is followed. A
+    /// new device (a sign-in, a bring-up) closes the panel of the one before.
     func follow(device: SdkDeviceRemote?) {
         if device === self.device {
             return
         }
         closePanel()
         self.device = device
+        openPanel()
     }
 
-    /// Opens the panel for the editor: the sdk's controller, its snapshot,
-    /// and every change it reports. Without a device there is none.
-    func openPanel() {
-        guard controller == nil, let device, let controller = device.openAdvancedSettingsViewController() else {
+    /// Opens the device's panel on the device work queue. Without a device
+    /// there is none.
+    private func openPanel() {
+        guard let device else {
             return
         }
+        let deviceWorkQueue = self.deviceWorkQueue
+        let work = AdvancedSettingsOpenWork(device: device)
+        readOnDeviceWorkQueue(deviceWorkQueue, work.run) { [weak self] controller in
+            guard let controller else {
+                return
+            }
+            guard let self, self.device === device, self.controller == nil else {
+                // the device changed while it opened
+                closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)
+                return
+            }
+            self.adopt(controller)
+        }
+    }
+
+    /// Listens to the opened controller and shows its snapshot: the first,
+    /// loaded as it opened, then every change it reports.
+    private func adopt(_ controller: SdkAdvancedSettingsViewController) {
         self.controller = controller
         controllerSub = controller.add(AdvancedSettingsChangeListener { [weak self] snapshot in
             // read on the controller's goroutine, shown on the main actor
@@ -201,20 +191,20 @@ final class AdvancedSettingsStore: ObservableObject {
                 self?.show(panel, from: controller)
             }
         })
+        if carriersWanted {
+            // the picker shows since before this controller
+            controller.setCarriersWanted(true)
+        }
         show(controller.getSnapshot().flatMap { Self.panel(of: $0) }, from: controller)
     }
 
-    /// Closes the panel, when the editor goes away, through the device that
-    /// opened it.
-    func closePanel() {
+    /// Closes the panel through the device that opened it, on the device work
+    /// queue. The controller's own listener closes at once.
+    private func closePanel() {
         controllerSub?.close()
         controllerSub = nil
         if let controller {
-            if let device {
-                device.close(controller)
-            } else {
-                controller.close()
-            }
+            closeAdvancedSettingsViewController(controller, device: device, on: deviceWorkQueue)
         }
         controller = nil
         lastPanel = nil
@@ -258,6 +248,13 @@ final class AdvancedSettingsStore: ObservableObject {
     /// "" with "" is any carrier.
     func setCarrier(id: String, name: String) {
         controller?.setCarrier(id, carrierName: name)
+    }
+
+    /// Whether the carrier picker shows: the panel asks for the carriers
+    /// only while it does.
+    func setCarriersWanted(_ wanted: Bool) {
+        carriersWanted = wanted
+        controller?.setCarriersWanted(wanted)
     }
 
     func reloadCarriers() {
@@ -352,8 +349,12 @@ final class AdvancedSettingsStore: ObservableObject {
             carriers: carriers,
             carriersLoading: snapshot.carriersLoading,
             carriersFailed: snapshot.carriersFailed,
+            carrierEnabled: snapshot.carrierEnabled,
+            carrierReason: snapshot.carrierReason,
             fixedIpBackup: snapshot.fixedIpBackup,
             fixedIpBackupAvailable: snapshot.fixedIpBackupAvailable,
+            fixedIpBackupEnabled: snapshot.fixedIpBackupEnabled,
+            fixedIpBackupReason: snapshot.fixedIpBackupReason,
             exitFilterStatus: snapshot.exitFilterStatus,
             speedConnected: snapshot.speedConnected,
             speedRunning: snapshot.speedRunning,
@@ -363,8 +364,8 @@ final class AdvancedSettingsStore: ObservableObject {
         )
     }
 
-    /// The summary's chips, in its order; a kind this app does not know has
-    /// no chip.
+    /// The summary's chips, in the panel's order; a kind this app does not
+    /// know has no chip.
     nonisolated private static func chips(_ summary: SdkAdvancedSummaryItemList?) -> [AdvancedSummaryChip] {
         var chips: [AdvancedSummaryChip] = []
         guard let summary else {
@@ -395,9 +396,35 @@ final class AdvancedSettingsStore: ObservableObject {
     }
 }
 
+/// The open, handed to the device work queue. Unchecked, as DeviceReadWork:
+/// the device is a gomobile proxy that may be called from any thread.
+private struct AdvancedSettingsOpenWork: @unchecked Sendable {
+    let device: SdkDeviceRemote
+
+    func run() -> SdkAdvancedSettingsViewController? {
+        device.openAdvancedSettingsViewController()
+    }
+}
+
+/// Closes `controller` on `queue`, through the device that opened it, as
+/// DnsLookupsStore closes its controller.
+private func closeAdvancedSettingsViewController(
+    _ controller: SdkAdvancedSettingsViewController,
+    device: SdkDeviceRemote?,
+    on queue: DispatchQueue
+) {
+    closeOnDeviceWorkQueue(queue, []) {
+        if let device {
+            device.close(controller)
+        } else {
+            controller.close()
+        }
+    }
+}
+
 /// The local state's advanced provider settings listener: a signal, on the
 /// writer's thread, for each change made in this process and a sign-out.
-/// The row's and the device manager's (the performance profile).
+/// The device manager's (the performance profile).
 final class AdvancedProviderSettingsListener: NSObject, SdkAdvancedProviderSettingsChangeListenerProtocol {
 
     private let callback: @Sendable () -> Void

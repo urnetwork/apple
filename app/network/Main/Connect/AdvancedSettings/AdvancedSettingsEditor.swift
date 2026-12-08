@@ -12,8 +12,8 @@
 //    works). The device's exit filter status says when the server refused the
 //    filter (with Get Pro), has no residential or unique exit to give, or
 //    limits the unique exit's changes; the sdk puts a unique IP's status
-//    first. A unique IP ignores the carrier and the Fixed IP backup, whose
-//    rows grey out while it is on, each with a note that says so.
+//    first. The sdk says which rows pick: the carrier and the Fixed IP
+//    backup grey out with its reason's note under each.
 //  - Speed check: a row for every connected provider, where it is, its
 //    latency and speed in the tone the sdk gives, and the indicator the sdk
 //    chooses; the button the sdk says (Test connected providers, Stop
@@ -22,12 +22,13 @@
 //    providers. Not connected, or connected before the first provider, a
 //    line says so in place of the rows.
 //  - Mobile carrier: the carrier, any by default, picked from the carriers
-//    the server lists where the connection would draw; the status says when
-//    the server could not filter by it.
+//    the server lists where the connection would draw, which the panel asks
+//    for while the picker shows; the status says when the server could not
+//    filter by it.
 //  - Excluded locations: their count, and Settings › Excluded exit locations.
 //  - Fixed IP backup, in every mode (owner, 2026-12-08): the exit or place
 //    Fixed IP falls back to, picked from a search of the location list; its
-//    row is off while Fixed IP is off, and while a unique IP is on.
+//    row picks as the sdk says (Fixed IP on, a unique IP off).
 //  - Reset to defaults, and Done.
 //
 //  No rule lives here (connect CODESTYLE, "SDK"): the editor draws the sdk's
@@ -54,8 +55,6 @@ struct AdvancedSettingsEditor: View {
 
     let urApiService: UrApiServiceProtocol
     let isPro: Bool
-    // the connect drawer's Fixed IP switch: the backup applies only with it
-    let fixedIpOn: Bool
     // closes the editor, then opens the upgrade sheet at the entry
     let openUpgrade: (PaywallEntry) -> Void
     let dismiss: () -> Void
@@ -119,14 +118,7 @@ struct AdvancedSettingsEditor: View {
             }
         }
         .presentationBackgroundIfAvailable(themeManager.currentTheme.backgroundColor)
-        // the sdk's Advanced panel, for as long as the editor is open: its first
-        // read is fresh each time (the excluded locations Settings changes)
-        .onAppear {
-            advancedSettingsStore.openPanel()
-        }
-        .onDisappear {
-            advancedSettingsStore.closePanel()
-        }
+
     }
 
     // MARK: sections
@@ -196,6 +188,19 @@ struct AdvancedSettingsEditor: View {
             default:
                 EmptyView()
             }
+        }
+    }
+
+    /// The note under a greyed row, for the sdk's reason (AdvancedRowReason*):
+    /// nil for a row that picks, and for a reason this app does not know.
+    private func reasonText(_ reason: String) -> Text? {
+        switch reason {
+        case SdkAdvancedRowReasonUniqueIp:
+            return Text("Not used while Unique IP is on.")
+        case SdkAdvancedRowReasonFixedIpOff:
+            return Text("Works with Fixed IP on.")
+        default:
+            return nil
         }
     }
 
@@ -348,11 +353,11 @@ struct AdvancedSettingsEditor: View {
                 )
             }
             .buttonStyle(.plain)
-            // a unique IP ignores the carrier
-            .disabled(panel.uniqueIp)
-            .opacity(panel.uniqueIp ? 0.5 : 1)
-            if panel.uniqueIp {
-                note(Text("Not used while Unique IP is on."))
+            // the sdk says whether the row picks, and why not
+            .disabled(!panel.carrierEnabled)
+            .opacity(panel.carrierEnabled ? 1 : 0.5)
+            if let reason = reasonText(panel.carrierReason) {
+                note(reason)
             }
             if panel.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {
                 // the server answered without the carrier filter
@@ -385,15 +390,13 @@ struct AdvancedSettingsEditor: View {
                 )
             }
             .buttonStyle(.plain)
-            // the backup applies only with Fixed IP on, in a mode Fixed IP
-            // applies to (the sdk's), and a unique IP ignores it: the row
-            // shows the backup either way, and is off
-            .disabled(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable)
-            .opacity(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable ? 0.5 : 1)
-            if panel.uniqueIp {
-                note(Text("Not used while Unique IP is on."))
-            }
-            note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))
+            // the sdk says whether the row picks, and why not; the row shows
+            // the backup either way, over the reason it is greyed, or the
+            // backup's own note
+            .disabled(!panel.fixedIpBackupEnabled)
+            .opacity(panel.fixedIpBackupEnabled ? 1 : 0.5)
+            note(reasonText(panel.fixedIpBackupReason)
+                ?? Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))
         }
     }
 
@@ -762,6 +765,13 @@ struct CarrierPicker: View {
         .listStyle(.inset)
         .scrollContentBackground(.hidden)
         .background(themeManager.currentTheme.backgroundColor)
+        // the panel asks for the carriers only while the picker shows
+        .onAppear {
+            advancedSettingsStore.setCarriersWanted(true)
+        }
+        .onDisappear {
+            advancedSettingsStore.setCarriersWanted(false)
+        }
     }
 
     private func choose(id: String, name: String) {

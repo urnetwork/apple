@@ -118,7 +118,6 @@ struct AdvancedSettingsEditor: View {
             }
         }
         .presentationBackgroundIfAvailable(themeManager.currentTheme.backgroundColor)
-
     }
 
     // MARK: sections

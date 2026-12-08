@@ -43,6 +43,14 @@ struct ClaimAlphaSheet: View {
                     Text(SnClaimText.claimableEpochs(claimableCount))
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    // the newest claims read failed: the epochs are the last
+                    // read's, and this says why
+                    if let readFailure = viewModel.claimsReadFailure {
+                        readFailure.text
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.dangerColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: 8) {

@@ -32,7 +32,6 @@ struct SettingsView: View {
     
     let api: UrApiServiceProtocol
     let navigate: (AccountNavigationPath) -> Void
-    let providerCountries: [SdkConnectLocation]
     let networkUserViewModel: NetworkUserViewModel?
     
     init(
@@ -40,14 +39,12 @@ struct SettingsView: View {
         clientId: SdkId?,
         accountPreferencesViewModel: AccountPreferencesViewModel,
         navigate: @escaping (AccountNavigationPath) -> Void,
-        providerCountries: [SdkConnectLocation],
         networkUserViewModel: NetworkUserViewModel? = nil
     ) {
         _viewModel = StateObject(wrappedValue: ViewModel(api: api, networkUserViewModel: networkUserViewModel))
         self.clientId = clientId
         self.accountPreferencesViewModel = accountPreferencesViewModel
         self.navigate = navigate
-        self.providerCountries = providerCountries
         self.api = api
         self.networkUserViewModel = networkUserViewModel
     }

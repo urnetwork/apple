@@ -190,7 +190,6 @@ struct MainNavigationSplitView: View {
                     logout: logout,
                         networkUserViewModel: networkUserViewModel,
                     referralLinkViewModel: referralLinkViewModel,
-                    providerCountries: providerListStore.providerCountries,
                     networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
                     fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                     isPro: isPro,

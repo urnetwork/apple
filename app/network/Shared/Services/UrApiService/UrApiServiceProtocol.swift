@@ -58,11 +58,10 @@ protocol UrApiServiceProtocol {
     func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult
     
     /**
-     * Network Block locations
+     * Network block locations: the sdk's blocked locations screen, opened on
+     * the api. The caller owns it and closes it.
      */
-    func blockLocation(_ locationId: SdkId) async throws -> SdkNetworkBlockLocationResult
-    func unblockLocation(_ locationId: SdkId) async throws -> SdkNetworkUnblockLocationResult
-    func getBlockedLocations() async throws -> SdkGetNetworkBlockedLocationsResult
+    func openBlockedLocationsViewController() -> SdkBlockedLocationsViewController?
     
     /**
      * Network reliability

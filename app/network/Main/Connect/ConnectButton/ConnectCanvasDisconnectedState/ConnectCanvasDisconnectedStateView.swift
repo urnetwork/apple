@@ -26,7 +26,7 @@ struct ConnectCanvasDisconnectedStateView: View {
                 ZStack(alignment: .center) {
                  
                     Circle()
-                        .fill(ThemePalette.connectShapeBlue)
+                        .fill(ThemePalette.connectCircleColor)
                         .frame(width: 56, height: 56)
                         .scaleEffect(pulseScale)
                         .opacity(1.5 - pulseScale)
@@ -47,7 +47,7 @@ struct ConnectCanvasDisconnectedStateView: View {
             
             
             Circle()
-                .stroke(ThemePalette.connectShapeBlue, lineWidth: 4)
+                .stroke(ThemePalette.connectCircleColor, lineWidth: 4)
                 .frame(width: 52, height: 52)
             
             // the gap between the ring and the button, in the shape's color
@@ -56,7 +56,7 @@ struct ConnectCanvasDisconnectedStateView: View {
                 .frame(width: 50, height: 50)
             
             Circle()
-                .fill(ThemePalette.connectShapeBlue)
+                .fill(ThemePalette.connectCircleColor)
                 .frame(width: 48, height: 48)
             
             

@@ -66,7 +66,8 @@ struct ConnectStatusIndicator: View {
                 case .disconnected: return .urElectricBlue
                 case .connecting: return .urYellow
                 case .destinationSet: return .urYellow
-                case .connected: return displayReconnectTunnel ? .urCoral : .urGreen
+                // the green of a provider added on the connecting grid
+                case .connected: return displayReconnectTunnel ? .urCoral : ThemePalette.connectAddedColor
                 // no provider could be reached; the drawer offers Retry
                 case .connectFailed: return .urCoral
                 case .none: return .urElectricBlue

@@ -368,28 +368,53 @@ enum ThemePalette {
         light: Color(hex: 0xE9EBEF)
     )
     /// The connect screen's shape, behind the connect button: the raised
-    /// color under the dark appearance, and under the light one the brand's
-    /// light yellow #EFF7BB (owner, 2026-12-07, approving the light connect
-    /// screen), on the #DCDFE4 page beside the #E9EBEF drawer. #101010 text on
-    /// it reads at 16.9:1, the #0039DE button at 7.1:1. The button's ring gap
-    /// is drawn in it.
+    /// color under the dark appearance, and under the light one the raised
+    /// #E9EBEF, a white shape on the #DCDFE4 page (owner, 2026-12-07:
+    /// "actually use a white connector shape, and use the dimmer dot
+    /// colors"). #101010 text on it reads at 15.9:1. The button's ring gap is
+    /// drawn in it.
     static let connectShapeColor = Color(
         dark: Color(red: 0.11, green: 0.11, blue: 0.11),
-        light: Color(hex: 0xEFF7BB)
+        light: Color(hex: 0xE9EBEF)
     )
-    /// What the connect shape draws, the disconnected button and its ring,
-    /// the connecting globe's accents and the connected globe's circles: the
-    /// brand's own colors, the dark appearance's values, under both
-    /// appearances (owner, 2026-12-07: "use the real non dim brand colors for
-    /// the connect shape"). Outside the shape the light values stay, the
-    /// buttons' #2A60FF among them.
-    static let connectShapeBlue = Color(hex: 0x0039DE)
-    static let connectShapeCoral = Color(hex: 0xFF6C58)
-    static let connectShapeGreen = Color(hex: 0x87FB67)
-    static let connectShapeLightBlue = Color(hex: 0xD6E6F4)
-    static let connectShapeLightYellow = Color(hex: 0xEFF7BB)
-    // the accent pink, in the display P3 of the AccentColor's dark value
-    static let connectShapePink = Color(.displayP3, red: 0xED / 255.0, green: 0x8F / 255.0, blue: 1)
+    /// The disconnected connect button inside the shape: its pulse, ring and
+    /// circle. The electric blue #0039DE under the dark appearance; under the
+    /// light one the light connect circle #2A60FF, 4.2:1 on the shape.
+    static let connectCircleColor = Color(
+        dark: Color(hex: 0x0039DE),
+        light: Color(hex: 0x2A60FF)
+    )
+    /// A provider added to the connection: its dot on the connecting grid,
+    /// and the status icon beside "Connected to N providers" under the shape,
+    /// one role so the two cannot drift (owner, 2026-12-07: the green dot
+    /// next to "connected to N providers" "should match the dot color in the
+    /// connector shape, dim green"). The brand green #87FB67 under the dark
+    /// appearance; under the light one the dim green #1B8308, 4.1:1 on the
+    /// shape and 3.7:1 on the page.
+    static let connectAddedColor = Color(
+        dark: Color(hex: 0x87FB67),
+        light: Color(hex: 0x1B8308)
+    )
+    /// A provider that failed its evaluation or was not added: its dot on the
+    /// connecting grid. The coral #FF6C58 under the dark appearance; under the
+    /// light one the dim red #E5351D, 3.6:1 on the shape.
+    static let connectFailedColor = Color(
+        dark: Color(hex: 0xFF6C58),
+        light: Color(hex: 0xE5351D)
+    )
+    /// The cover: the connected globe's circles, which settle over the button
+    /// once connected. The brand's own colors, the dark appearance's values,
+    /// under both appearances (owner, 2026-12-07: "only the cover colors
+    /// should remain the undimmed brand colors"): coral, green, light blue,
+    /// light yellow, and the accent pink in the display P3 of the
+    /// AccentColor's dark value.
+    static let connectCoverColors: [Color] = [
+        Color(hex: 0xFF6C58),
+        Color(hex: 0x87FB67),
+        Color(hex: 0xD6E6F4),
+        Color(hex: 0xEFF7BB),
+        Color(.displayP3, red: 0xED / 255.0, green: 0x8F / 255.0, blue: 1),
+    ]
     /// The connecting globe's grid: its providers still being evaluated, the
     /// dots the connect button's tap lays over the shape. The pale yellow
     /// #EFF7BB under the dark appearance; under the light one the light gray

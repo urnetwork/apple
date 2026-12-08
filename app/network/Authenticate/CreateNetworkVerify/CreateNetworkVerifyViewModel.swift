@@ -157,7 +157,8 @@ extension CreateNetworkVerifyView {
         
         
         private func startResendButtonTimer() {
-            let delay = 15
+            // the sdk's hold, the same on every app (SdkDefaultVerifyResendSettings)
+            let delay = Int((SdkDefaultVerifyResendSettings()?.resendHoldMillis ?? 0) / 1000)
             Timer.publish(every: 1, on: .main, in: .common)
                 .autoconnect()
                 .scan(delay) { counter, _ in counter - 1 }

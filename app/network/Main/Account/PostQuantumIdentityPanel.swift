@@ -65,7 +65,7 @@ struct PostQuantumIdentityPanel: View {
 
                 Spacer().frame(height: 12)
 
-                Text(formatIdentityKeyHashForDisplay(ownRow.publicKeyHash))
+                Text(ownRow.displayHash)
                     .font(.system(size: 13, weight: .medium).monospaced())
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .fixedSize(horizontal: false, vertical: true)

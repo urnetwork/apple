@@ -273,7 +273,7 @@ struct ProviderStatusStoreTests {
         store.setVisible(true)
         let retired = try #require(first.opened.first)
         var loaded = ProviderStatusSnapshot()
-        loaded.isLoaded = true
+        loaded.demandArea = SdkProviderDemandAreaUnavailable
         retired.snapshot = loaded
         // on its way to the main queue as the device goes
         let listener = try #require(retired.listener)
@@ -304,8 +304,8 @@ struct ProviderStatusStoreTests {
         #expect(store.snapshot == ProviderStatusSnapshot())
 
         var loaded = ProviderStatusSnapshot()
-        loaded.isLoaded = true
-        loaded.hasStatus = true
+        loaded.demandArea = SdkProviderDemandAreaBars
+        loaded.showsWhy = true
         loaded.reason = SdkProviderStatusReasonReliabilityWarmingUp
         loaded.appearancesPerMinute = [Int64](repeating: 1, count: 60)
         controller.snapshot = loaded

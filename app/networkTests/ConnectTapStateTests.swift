@@ -1482,14 +1482,9 @@ struct ConnectTapStateTests {
             return nil
         }
 
-        override func getIsLoaded() -> Bool {
-            calls.record("getIsLoaded")
-            return false
-        }
-
-        override func getLastFetchError() -> String {
-            calls.record("getLastFetchError")
-            return ""
+        override func getDemandView() -> SdkProviderDemandView? {
+            calls.record("getDemandView")
+            return nil
         }
 
         override func close() {

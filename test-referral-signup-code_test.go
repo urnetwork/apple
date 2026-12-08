@@ -112,7 +112,7 @@ func TestReferralCodeFieldIsTheSdkEntry(t *testing.T) {
 		"func checkNow() { entry?.checkNow() }",
 		"onSubmit: { entry.checkNow() }",
 		"verdict == SdkReferralCodeVerdictValid",
-		`case SdkReferralCodeVerdictCheckFailed: return "Something went wrong. Please try again later."`,
+		`case SdkReferralCodeVerdictCheckFailed: return "Couldn't check this code. It will be checked when you create your network."`,
 		`case SdkReferralCodeVerdictCapped: return "This code has been used up"`,
 		`case SdkReferralCodeVerdictInvalid: return "This code is not valid"`,
 	)

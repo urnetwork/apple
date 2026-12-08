@@ -924,7 +924,9 @@ extension UrApiService {
                     if resultError.code == SdkSessionErrorCodeLimitReached {
                         continuation.resume(throwing: SessionLimitReachedError())
                     } else {
-                        continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "Error in result"]))
+                        // the server's words, shown when a person can read
+                        // them (signInErrorWords)
+                        continuation.resume(throwing: SignInRefusedError(message: resultError.message))
                     }
                     return
                 }

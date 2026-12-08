@@ -29,22 +29,44 @@ extension SignInRefusedError {
     /// The server's words when `error` is a refusal it worded; nil for a
     /// refusal without readable words and for any other error.
     static func text(for error: Error) -> String? {
-        guard let refused = error as? SignInRefusedError else {
+        guard error is SignInRefusedError else {
             return nil
         }
-        return signInRefusalText(refused.message)
+        return signInErrorWords(for: error)
     }
 }
 
-/// The sign-in screen's line for a failed sign-in: `failureMessage` (a
-/// wallet's words for a signature from another account), the account's cap
-/// of active sessions, the server's words for a refusal it worded, else the
-/// generic line.
-func signInFailureText(_ error: Error, failureMessage: String? = nil) -> String {
+/// The server's words for a failed sign-in call, by the sdk's one rule on
+/// every app and every path (SignInErrorText; owner 2026-12-08): a refusal's
+/// sentence (SignInRefusedError, a network create's refusal). nil for a
+/// refusal without one, and for a call that failed (offline, a timeout, a
+/// refusal by HTTP status), whose words are Go's and are never shown.
+func signInErrorWords(for error: Error) -> String? {
+    let words: String
+    if let refused = error as? SignInRefusedError {
+        words = SdkSignInErrorText("", refused.message)
+    } else if case NetworkCreateError.refused(let message) = error {
+        words = SdkSignInErrorText("", message)
+    } else {
+        words = SdkSignInErrorText(error.localizedDescription, "")
+    }
+    return words.isEmpty ? nil : words
+}
+
+/// A sign-in screen's line for a failed sign-in, on every path (password,
+/// code, recovery phrase, create network, verify, single sign-on):
+/// `failureMessage` (a wallet's words for a signature from another account),
+/// the account's cap of active sessions, the server's words for a refusal it
+/// worded (signInErrorWords), else the screen's `generic` line.
+func signInFailureText(
+    _ error: Error,
+    failureMessage: String? = nil,
+    generic: String = String(localized: "There was an error logging in")
+) -> String {
     failureMessage
         ?? SessionLimitReachedError.message(for: error)
-        ?? SignInRefusedError.text(for: error)
-        ?? String(localized: "There was an error logging in")
+        ?? signInErrorWords(for: error)
+        ?? generic
 }
 
 /// The add sign-in method sheet's line for a failed AddAuth: the server's

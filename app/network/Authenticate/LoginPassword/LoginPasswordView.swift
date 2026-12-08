@@ -151,8 +151,10 @@ struct LoginPasswordView: View {
             print("LoginPasswordView: handleResult: \(error.localizedDescription)")
             
             viewModel.setIsLoggingIn(false)
-            // the account's cap of active sessions says how to free one
-            viewModel.setErrorMessage(SessionLimitReachedError.message(for: error) ?? snackbarErrorMessage)
+            // the account's cap of active sessions says how to free one, and
+            // a wrong password says so in the server's words
+            // (signInFailureText, the sdk's SignInErrorText)
+            viewModel.setErrorMessage(signInFailureText(error, generic: snackbarErrorMessage))
             
             break
             

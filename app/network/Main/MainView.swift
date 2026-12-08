@@ -113,7 +113,12 @@ struct MainView: View {
         // state, which a sign-out clears, and the controller closes with it
         _cryptoInvoiceStore = StateObject(wrappedValue: CryptoInvoiceStore(device: device))
         #endif
-        _providerListStore = StateObject(wrappedValue: ProviderListStore(urApiService: urApiService))
+        // the default profile's post-quantum setting until the device's
+        // arrives (body's onReceive), so the first request lists under it
+        _providerListStore = StateObject(wrappedValue: ProviderListStore(
+            urApiService: urApiService,
+            postQuantumEncryption: SdkDefaultPostQuantumEncryption.boolValue
+        ))
     }
     
     var body: some View {
@@ -247,6 +252,15 @@ struct MainView: View {
              * plan updates change subscription balance polling behavior
              */
             subscriptionBalanceViewModel.updateIsPro(newValue)
+        }
+        .onReceive(deviceManager.$postQuantumEncryption) { postQuantumEncryption in
+            /**
+             * The location list lists what the profile the app connects with
+             * can reach: with post-quantum encryption on, only the locations
+             * with post-quantum supply (the sdk's LocationsViewController).
+             * The publisher sends the current setting first, then each change.
+             */
+            providerListStore.setPostQuantumEncryption(postQuantumEncryption)
         }
         .onChange(of: stripeSubscriptionStore.guestSignInRequiredSequence) { _ in
             /**

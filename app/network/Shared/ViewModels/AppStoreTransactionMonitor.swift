@@ -37,12 +37,13 @@ import URnetworkSdk
  * `AppStoreSubscriptionManager`, which compares that network against its own
  * networkId.
  *
- * An offer code redeemed through the App Store redeem sheet or link carries no
- * appAccountToken. It is reported like any other transaction; the server binds
- * it to the session network only when that network was issued the welcome
- * offer code, and answers `credited` for the session network. Its credited
- * network is therefore the session's (see
- * `PurchaseReporter.creditedNetworkId`). A transaction for network A must not spin network B's poll — and
+ * A transaction bought in Apple's sheets or the App Store (an offer code
+ * redeemed through the redeem sheet or link, or a subscription bought there)
+ * carries no appAccountToken. It is reported like any other transaction; the
+ * server binds it to the session network (an offer code only through the
+ * welcome offer that network was issued; owner 2026-12-08), and answers
+ * `credited` for the session network. Its credited network is therefore the
+ * session's (see `PurchaseReporter.creditedNetworkId`). A transaction for network A must not spin network B's poll — and
  * the server enforces the same boundary: `credited` is only answered when the
  * session network matches the token, so the sequence below can only fire for
  * the network that owns the purchase.

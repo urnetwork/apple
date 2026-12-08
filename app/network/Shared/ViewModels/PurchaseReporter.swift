@@ -291,13 +291,16 @@ final class PurchaseReporter {
      * nothing to finish; one that is still unfinished stays owned by
      * `reportAndFinish` through redelivery.
      *
-     * An entitlement without a token is an offer code redeemed through the
-     * App Store redeem sheet or link (or a renewal of one). Only the server
-     * can tell whose it is: it binds the subscription to the session network
-     * when that network was issued the welcome offer code, and answers
-     * invalid otherwise. Builds before the binding finished such a redemption
-     * on `invalid`, so this scan is its only remaining proof. It counts as
-     * this network's only when the server credits it here.
+     * An entitlement without a token was bought in Apple's sheets or the App
+     * Store: an offer code redeemed through the redeem sheet or link, a
+     * subscription bought there (or a renewal of one), or a family member's
+     * shared copy. Only the server can tell whose it is: it binds the
+     * subscription to the session network (an offer code only through the
+     * welcome offer that network was issued; owner 2026-12-08), answers
+     * wrong_network when the subscription is bound to another network, and
+     * invalid for a family member's copy. Builds before the binding finished
+     * such a purchase on `invalid`, so this scan is its only remaining proof.
+     * It counts as this network's only when the server credits it here.
      *
      * An entitlement under another network is reported only by a
      * user-triggered restore (`force`). When that network's account was

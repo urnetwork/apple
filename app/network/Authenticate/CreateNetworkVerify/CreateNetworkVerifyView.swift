@@ -269,8 +269,10 @@ struct CreateNetworkVerifyView: View {
             // only fires when the field changes back to full length. (setting otp first
             // triggers its didSet which clears the error, so set the message afterwards.)
             viewModel.otp = ""
-            // the account's cap of active sessions says how to free one
-            viewModel.setOtpErrorMessage(SessionLimitReachedError.message(for: error) ?? "There was an error authenticating, please try again later.")
+            // the account's cap of active sessions says how to free one, and
+            // a refused code says so in the server's words
+            // (signInFailureText, the sdk's SignInErrorText)
+            viewModel.setOtpErrorMessage(signInFailureText(error, generic: "There was an error authenticating, please try again later."))
             
             // TODO: clear viewmodel loading state
             

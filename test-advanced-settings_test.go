@@ -608,15 +608,8 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 	advancedInOrder(t, "AdvancedSpeedCheckRowView", editor,
 		"struct AdvancedSpeedCheckRowView: View {",
 		"Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country))",
-		`slotView(latencySlot, measuring: Text("Testing latency…"))`,
-		`slotView(speedSlot, measuring: Text("Testing speed…"))`,
-		"switch row.state {",
-		`case .noAnswer: separator Text("No answer") .foregroundColor(.urAmber)`,
-		`case .done where row.slow: separator`,
-		`Text("Slow", tableName: "Advanced") .foregroundColor(.urAmber)`)
-	if !strings.Contains(editor, ".foregroundColor(row.slow ? Color.urAmber : themeManager.currentTheme.textColor)") {
-		t.Error("a slow provider's latency and speed are not in the warning amber")
-	}
+		"lineView",
+		"indicatorView")
 	// the rows are there from the start: nothing waits for a first test
 	for _, gone := range []string{"Run a test to see each provider here.", "speedCheckTested", "getTested()", "GridRow"} {
 		if strings.Contains(editor, gone) || strings.Contains(store, gone) {
@@ -651,23 +644,22 @@ func TestProviderRemovalLeavesTheListToTheSdk(t *testing.T) {
 	}
 }
 
-// The speed check rows show each measurement's progress as the app stores
-// show a download (owner, 2026-12-07: "I would really like the advances speed
-// check rows to have a progress spinner next to latency and speed to show
-// progress of the test ... the same idea as app download indicators in the
-// app stores"). Each of a row's two slots, its latency and its speed, shows a
-// spinner while a test runs and has not reached it (a queued download), a
-// ring filling from 0 to 1 while the sdk measures it
-// (ProviderSpeedResult.LatencyProgress, SpeedProgress), its value once
-// measured, and a dash when it was never measured and no test runs; "Waiting"
-// is no longer drawn. The indicators are about the text's height, in the
-// action blue over a faint track, and VoiceOver reads a spinner as Waiting and
-// a ring as the testing line and its percentage.
-func TestSpeedCheckRowsShowProgress(t *testing.T) {
+// A speed check row is one component (owner, 2026-12-07: "the latency and
+// speed should be combined into a single component with a single progress
+// spinner. when any meausrement is in progress, show the spinner for that
+// measurement. when there is no active measurement and a pending value, show
+// the indefinite spinner. the spinner should be aligned to the right side of
+// the row. i want a clean and thoughtful complete layout for both values"),
+// the same on every app: the place on one line; one metrics line, "42 ms · 24
+// Mbps", in the secondary text with monospaced digits, a pending value "—"
+// with its unit, faint when never tested and no test runs, the warning amber
+// with "· Slow" once found slow, "No answer" in its place; and one indicator
+// at the right edge in a box always kept for it: a ring for the latency, then
+// for the speed, as the sdk measures them (ProviderSpeedResult.LatencyProgress,
+// SpeedProgress), a spinner while a test runs and the row waits for a
+// measurement, else nothing. The per-measurement indicators are gone.
+func TestSpeedCheckRowLayout(t *testing.T) {
 	store := advancedRead(t, advancedStore)
-	advancedInOrder(t, "AdvancedSpeedCheckRow", store,
-		"let latencyProgress: Double",
-		"let speedProgress: Double")
 	advancedInOrder(t, "AdvancedSettingsStore.speedCheckRows", store,
 		"latencyProgress: min(1, max(0, Double(result.latencyProgress))),",
 		"speedProgress: min(1, max(0, Double(result.speedProgress))),")
@@ -676,30 +668,63 @@ func TestSpeedCheckRowsShowProgress(t *testing.T) {
 	if n := strings.Count(editor, "AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)"); n != 2 {
 		t.Errorf("the editor tells %d of its 2 row lists whether a test runs", n)
 	}
-	advancedInOrder(t, "AdvancedSpeedCheckRowView.latencySlot", editor,
-		"var latencySlot: AdvancedSpeedCheckSlot {",
-		"if let latencyMillis = row.latencyMillis { return .value(latencyMillis, unit: .milliseconds) }",
-		"if row.state == .testingLatency { return .measuring(row.latencyProgress) }",
-		"if running && row.state == .waiting { return .queued }",
-		"return .none")
-	advancedInOrder(t, "AdvancedSpeedCheckRowView.speedSlot", editor,
-		"var speedSlot: AdvancedSpeedCheckSlot {",
-		"if let speedMbps = row.speedMbps { return .value(speedMbps, unit: .megabitsPerSecond) }",
-		"if row.state == .testingSpeed { return .measuring(row.speedProgress) }",
-		"if running && (row.state == .waiting || row.state == .testingLatency) { return .queued }",
-		"return .none")
-	advancedInOrder(t, "AdvancedSpeedCheckRowView.slotView", editor,
-		"case .measuring(let progress): AdvancedSpeedCheckRing(progress: progress, size: indicatorSize)",
-		".accessibilityLabel(measuring)",
+	row := editor[strings.Index(editor, "struct AdvancedSpeedCheckRowView: View {"):strings.Index(editor, "enum AdvancedSpeedCheckLine: Equatable {")]
+
+	// the layout: the place and the metrics line, then the indicator's box
+	advancedInOrder(t, "the row's layout", row,
+		"static let indicatorBox: CGFloat = 20",
+		"HStack(spacing: 12) { VStack(alignment: .leading, spacing: 2) {",
+		"Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country)) .font(themeManager.currentTheme.bodyFont) .foregroundColor(themeManager.currentTheme.textColor) .lineLimit(1) .truncationMode(.tail)",
+		"lineView .font(themeManager.currentTheme.secondaryBodyFont) .monospacedDigit() .lineLimit(1) .truncationMode(.tail)",
+		".frame(maxWidth: .infinity, alignment: .leading)",
+		"indicatorView .frame(width: Self.indicatorBox, height: Self.indicatorBox)",
+		".accessibilityElement(children: .combine)")
+
+	// each state of the metrics line
+	advancedInOrder(t, "the metrics line's states", row,
+		"var line: AdvancedSpeedCheckLine {",
+		// no answer: the words in place of the values
+		"if row.state == .noAnswer { return .noAnswer }",
+		// done and slow: the warning amber, and Slow
+		"if row.state == .done && row.slow { return .metrics(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, tone: .slow) }",
+		// never tested, and no test runs: faint dashes
+		"if !running && row.state == .waiting && row.latencyMillis == nil && row.speedMbps == nil { return .metrics(latencyMillis: nil, speedMbps: nil, tone: .faint) }",
+		// the values, a pending one a dash with its unit
+		"return .metrics(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, tone: .secondary)")
+	advancedInOrder(t, "the metrics line's views", row,
+		`case .noAnswer: Text("No answer") .foregroundColor(.urAmber)`,
+		"Text(verbatim: Self.metricsText(latencyMillis: latencyMillis, speedMbps: speedMbps, slow: tone == .slow)) .foregroundColor(color(of: tone))",
+		"case .secondary: return themeManager.currentTheme.textMutedColor",
+		"case .faint: return themeManager.currentTheme.textFaintColor",
+		"case .slow: return .urAmber")
+	advancedInOrder(t, "the metrics line's text", row,
+		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool) -> String {",
+		`let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")`,
+		`let speed = speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")`,
+		`if slow { parts.append(String(localized: "Slow", table: "Advanced")) }`,
+		`return parts.joined(separator: " · ")`,
+		"static func pendingText(_ formatKey: String) -> String {",
+		"Bundle.main.localizedString(forKey: formatKey, value: nil, table: nil)",
+		`.replacingOccurrences(of: #"%(\d+\$)?lld"#, with: "—", options: .regularExpression)`)
+
+	// each state of the indicator
+	advancedInOrder(t, "the indicator's states", row,
+		"var indicator: AdvancedSpeedCheckIndicator {",
+		"case .testingLatency: return .latency(row.latencyProgress)",
+		"case .testingSpeed: return .speed(row.speedProgress)",
+		"case .waiting where running && (row.latencyMillis == nil || row.speedMbps == nil): return .queued",
+		"default: return .none")
+	advancedInOrder(t, "the indicator's views", row,
+		"case .latency(let progress): AdvancedSpeedCheckRing(progress: progress)",
+		`.accessibilityLabel(Text("Testing latency…"))`,
 		".accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))",
-		"case .queued: AdvancedSpeedCheckSpinner(size: indicatorSize)",
+		"case .speed(let progress): AdvancedSpeedCheckRing(progress: progress)",
+		`.accessibilityLabel(Text("Testing speed…"))`,
+		".accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))",
+		"case .queued: AdvancedSpeedCheckSpinner()",
 		`.accessibilityLabel(Text("Waiting", tableName: "Advanced"))`,
-		`case .none: Text(verbatim: "–")`)
-	// about the text's height, scaled with it
-	advancedInOrder(t, "the indicators' size", editor,
-		"@ScaledMetric(relativeTo: .body) private var indicatorSize = AdvancedSpeedCheckRowView.indicatorBaseSize",
-		"#if os(iOS) static let indicatorBaseSize: CGFloat = 12 #else static let indicatorBaseSize: CGFloat = 11 #endif")
-	// the action blue over a faint track, the ring from the top
+		"case .none: Color.clear .accessibilityHidden(true)")
+	// the action blue over a faint track; the spinner still with Reduce Motion
 	advancedInOrder(t, "AdvancedSpeedCheckRing", editor,
 		"struct AdvancedSpeedCheckRing: View {",
 		".stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)",
@@ -709,18 +734,20 @@ func TestSpeedCheckRowsShowProgress(t *testing.T) {
 	advancedInOrder(t, "AdvancedSpeedCheckSpinner", editor,
 		"struct AdvancedSpeedCheckSpinner: View {",
 		"@Environment(\\.accessibilityReduceMotion) private var reduceMotion",
-		".stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)",
 		".trim(from: 0, to: 0.25)",
 		".stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
 		"reduceMotion ? nil : .linear(duration: 1).repeatForever(autoreverses: false)")
-	// the words the slots replaced are VoiceOver's alone now
-	row := editor[strings.Index(editor, "struct AdvancedSpeedCheckRowView: View {"):strings.Index(editor, "struct AdvancedSpeedCheckRing: View {")]
-	if n := strings.Count(row, `Text("Waiting", tableName: "Advanced")`); n != 1 {
-		t.Errorf("the row draws Waiting %d times, expected only as a spinner's VoiceOver label", n)
-	}
-	for _, testing := range []string{`Text("Testing latency…")`, `Text("Testing speed…")`} {
-		if n := strings.Count(row, testing); n != 1 {
-			t.Errorf("the row has %s %d times, expected only as a ring's VoiceOver label", testing, n)
+
+	// remove: iOS's swipe with nothing after the indicator; the Mac's trash
+	// button after it, trailing-most
+	advancedInOrder(t, "the Mac's remove", editor,
+		"HStack(spacing: 8) { AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)",
+		`Button(action: { advancedSettingsStore.removeSpeedCheckProvider(row) }) { Image(systemName: "trash")`)
+
+	// the per-measurement indicators are gone
+	for _, gone := range []string{"AdvancedSpeedCheckSlot", "slotView(", "latencySlot", "speedSlot", "indicatorSize", `Text("Testing latency…") .foregroundColor`} {
+		if strings.Contains(editor, gone) {
+			t.Errorf("the editor still has %q", gone)
 		}
 	}
 }

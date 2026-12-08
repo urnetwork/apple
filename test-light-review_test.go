@@ -621,7 +621,7 @@ func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 // badge (German "Ausstehend", pending, where the speed check waits: "Wartet").
 func TestLightReviewSpeedCheckSaysSlow(t *testing.T) {
 	editor := reviewCode(reviewRead(t, "app/network/Main/Connect/AdvancedSettings/AdvancedSettingsEditor.swift"))
-	if !strings.Contains(editor, `case .done where row.slow: separator Text("Slow", tableName: "Advanced") .foregroundColor(.urAmber)`) {
+	if !strings.Contains(editor, `if slow { parts.append(String(localized: "Slow", table: "Advanced")) }`) {
 		t.Error("a slow provider's row does not say Slow")
 	}
 	if !strings.Contains(editor, `.accessibilityLabel(Text("Waiting", tableName: "Advanced"))`) {

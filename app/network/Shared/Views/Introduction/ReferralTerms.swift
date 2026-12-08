@@ -19,12 +19,6 @@ struct ReferralTerms: Equatable {
     let maxReferrals: Int
     let bonusGiBPerDay: Int
     let referredBonusGiBPerDay: Int
-
-    static let `default` = ReferralTerms(
-        maxReferrals: referralMaxReferrals,
-        bonusGiBPerDay: referralBonusGiBPerDay,
-        referredBonusGiBPerDay: referralBonusGiBPerDay
-    )
 }
 
 extension ReferralTerms {

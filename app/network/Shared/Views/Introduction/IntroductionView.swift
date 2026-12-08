@@ -187,7 +187,7 @@ struct IntroductionView: View {
         referralCode: String,
         meanReliabilityWeight: Double,
         api: UrApiServiceProtocol,
-        referralTerms: ReferralTerms = .default,
+        referralTerms: ReferralTerms,
         referralLoad: SectionLoad,
         referralEarnedGiBPerDay: Int,
         retryReferralCode: (() -> Void)? = nil
@@ -872,6 +872,7 @@ struct IntroductionView: View {
         referralCode: "ABC123",
         meanReliabilityWeight: 2.0,
         api: MockUrApiService(),
+        referralTerms: ReferralTerms(maxReferrals: 20, bonusGiBPerDay: 3, referredBonusGiBPerDay: 3),
         referralLoad: .loaded,
         referralEarnedGiBPerDay: 12,
     )

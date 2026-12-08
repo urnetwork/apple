@@ -146,6 +146,7 @@ import URnetworkSdk
                                 presentedStatsSheet = .providerLocations
                             },
                             postQuantumUnavailable: connectViewModel.postQuantumUnavailable,
+                            displayState: connectViewModel.displayState,
                             tunnelConnected: $connectViewModel.tunnelConnected,
                         )
                         .animation(.spring(duration: 0.3), value: isProviderTableVisible)
@@ -263,7 +264,8 @@ import URnetworkSdk
                                         providerListStore.searchQuery)
                                 }
                             },
-                            isLoading: providerListStore.showLoadingPlaceholder
+                            isLoading: providerListStore.showLoadingPlaceholder,
+                            feedNotice: providerListStore.feedNotice
                         )
                         .task {
                             let _ = await providerListStore.filterLocations(
@@ -574,6 +576,8 @@ import URnetworkSdk
 
         let refresh: () -> Void
         let isLoading: Bool
+        // what the list says over its rows (ProviderListStore.feedNotice)
+        var feedNotice: String = SdkLocationsFeedNoticeNone
         let padding: CGFloat = 0
 
         var body: some View {
@@ -602,6 +606,11 @@ import URnetworkSdk
                         selectedProvider: selectedProvider,
                         connect: connect
                     )
+
+                    /**
+                     * the sdk's notice over the location rows
+                     */
+                    LocationsFeedNoticeView(feedNotice: feedNotice, retry: refresh)
                     
                     /**
                      * nothing is being searched, or results are empty

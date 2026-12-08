@@ -5,22 +5,25 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"strconv"
 	"strings"
 	"testing"
 )
 
-// The v1 claim dialog's gas is Swift that cannot be compiled here, so these
-// tests read its sources (VERSION2-LAUNCH.md §2.6). On runtime 478 the SDK
-// signs every v1 claim with its estimate plus a quarter and at least 2,700,000
-// gas, below which the vault accepts a claim but defers its payment, and sends
-// it only when the gas key holds that limit at 1.1 × the gas price, else the
-// claim fails needs_gas. The dialog's per-claim reserve is what its top-up
-// asks for and what Claim waits for, so it must cover that.
-
-// the SDK's least v1 claim gas limit (sdk/sn_claims.go snClaimGasFloor) at its
-// legacy price, 1.1 × a 5 gwei gas price, in TAO: 0.01485
-const v1GasFloorTao = 2_700_000 * 1.1 * 5e9 / 1e18
+// The claim dialogs' gas (owner, 2026-12-08: "Fix now, through the SDK"; gas:
+// "Hold only if one claim can't be paid"). The sdk decides when a v1 or v2
+// claim sheet shows the gas top-up and holds Claim, and what the top-up asks
+// for (sdk sn_claim_gas.go, with its tests): SnClaimNeedsGas holds Claim only
+// after a claim came back needs_gas or while a known balance is under one
+// claim's 0.02 TAO, never on a balance that could not be read, whose claims
+// the sdk's preflight decides one at a time; SnClaimGasTopUpTao asks for 0.02
+// TAO for each claim still to send.
+//
+// Apple held Claim while (gasTao ?? 0) < 0.02 x the claimable epochs: a
+// balance that could not be read held Claim, and two epochs held it until the
+// key held 0.04 TAO, though the sdk sends them one at a time. The Swift cannot
+// be compiled here, so these read it, comments dropped, and pin that the view
+// model asks the sdk and keeps no reserve of its own.
+// Run: GOWORK=off go test -count=1 test-v1-claim-gas_test.go
 
 func v1GasRead(t *testing.T, rel string) string {
 	t.Helper()
@@ -32,73 +35,88 @@ func v1GasRead(t *testing.T, rel string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return string(data)
+	return v1GasCode(string(data))
 }
 
-// the TAO a static let of the view model holds
-func v1GasConstant(t *testing.T, source string, name string) float64 {
-	t.Helper()
-	match := regexp.MustCompile(`\n    static let ` + name + ` = ([0-9.]+)\n`).FindStringSubmatch(source)
-	if match == nil {
-		t.Fatalf("no static let %s", name)
+// The Swift with its comment lines and trailing comments dropped, and its
+// whitespace runs made one space, so prose can't satisfy a check.
+func v1GasCode(source string) string {
+	var lines []string
+	for _, line := range strings.Split(source, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if strings.HasPrefix(trimmed, "//") || strings.HasPrefix(trimmed, "*") || strings.HasPrefix(trimmed, "/*") {
+			continue
+		}
+		if i := strings.Index(line, " // "); i >= 0 {
+			line = line[:i]
+		}
+		lines = append(lines, line)
 	}
-	value, err := strconv.ParseFloat(match[1], 64)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return value
+	return strings.Join(strings.Fields(strings.Join(lines, "\n")), " ")
 }
 
-// VERSION2-LAUNCH.md §2.6: the top-up asks for 0.02 TAO for each claimable
-// epoch, a v2 claim's reserve, which covers the SDK's v1 floor up to about
-// 6.7 gwei
-func TestV1ClaimGasTopUpCoversTheSdkFloor(t *testing.T) {
-	model := v1GasRead(t, "app/network/Main/Account/Earnings/EarningsViewModel.swift")
-	perClaim := v1GasConstant(t, model, "gasTaoPerClaim")
-	if perClaim != 0.02 {
-		t.Errorf("gasTaoPerClaim = %v, want 0.02", perClaim)
-	}
-	if ledger := v1GasConstant(t, model, "ledgerGasTaoPerClaim"); perClaim != ledger {
-		t.Errorf("gasTaoPerClaim = %v, a v2 claim's is %v", perClaim, ledger)
-	}
-	if perClaim < v1GasFloorTao {
-		t.Errorf("gasTaoPerClaim = %v is below the SDK's v1 floor, %v TAO at 5 gwei", perClaim, v1GasFloorTao)
-	}
-	if !strings.Contains(model, "Self.gasTaoPerClaim * Double(max(1, claimableClaims.count))") {
-		t.Error("the top-up is not the reserve for each claimable epoch")
-	}
-	sheet := v1GasRead(t, "app/network/Main/Account/Earnings/ClaimAlphaSheet.swift")
-	for _, line := range []string{
-		"gasNeededTao: viewModel.gasNeededTao,",
-		`Text("Send about \(String(format: "%.4f", gasNeededTao)) TAO to \(gasKey.mirrorSs58) to cover gas.")`,
+const v1GasModel = "app/network/Main/Account/Earnings/EarningsViewModel.swift"
+
+// The view model asks the sdk, with the balance as read, and keeps no reserve
+// of its own.
+func TestClaimGasViewModelAsksTheSdk(t *testing.T) {
+	model := v1GasRead(t, v1GasModel)
+	for _, call := range []string{
+		"import URnetworkSdk",
+		// v1: a claim of the sheet's came back needs_gas, or a known balance
+		"var needsGas: Bool { SdkSnClaimNeedsGas(claimNeededGas, gasTao != nil, gasTao ?? 0) }",
+		"return SnLedgerClaimFailure.code(of: message) == SnLedgerClaimFailure.needsGasCode",
+		"var gasNeededTao: Double { SdkSnClaimGasTopUpTao(Int64(claimableClaims.count)) }",
+		// v2
+		"var ledgerNeedsGas: Bool { SdkSnClaimNeedsGas(ledgerClaimProgress.values.contains(.needsGas), gasTao != nil, gasTao ?? 0) }",
+		"var ledgerGasNeededTao: Double { SdkSnClaimGasTopUpTao(Int64(ledgerClaimableAccounts.count)) }",
 	} {
-		if !strings.Contains(sheet, line) {
-			t.Errorf("the claim dialog does not show the top-up: %s", line)
+		if !strings.Contains(model, call) {
+			t.Errorf("the view model does not ask the sdk: %s", call)
 		}
 	}
+	for _, gone := range []string{"gasTaoPerClaim", "ledgerGasTaoPerClaim"} {
+		if strings.Contains(model, gone) {
+			t.Errorf("the view model keeps its own reserve, %s", gone)
+		}
+	}
+	// no gas balance compared with a number of the app's own: an unknown
+	// balance counted as 0 held Claim
+	if match := regexp.MustCompile(`gasTao \?\? 0\) [<>]`).FindString(model); match != "" {
+		t.Errorf("the view model compares the gas balance itself: %q", match)
+	}
 }
 
-// VERSION2-LAUNCH.md §2.6: Claim waits until the gas key holds the top-up, so
-// the dialog never offers a claim the SDK refuses as needs_gas. It waits too
-// while a claim of either kind runs, in any window: the gas key sends one
-// claim at a time, and the session is app-wide (EarningsSession.isAnyClaiming).
-// And it waits for a claims read that started after the last v1 claim ended
-// (owner, 2026-11-12): one from before can list the epochs it paid.
+// Claim waits while the sdk says the gas key cannot pay for a claim, and the
+// sheet shows the sdk's top-up. It waits too while a claim of either kind
+// runs, in any window: the gas key sends one claim at a time, and the session
+// is app-wide (EarningsSession.isAnyClaiming). And it waits for a claims read
+// that started after the last v1 claim ended (owner, 2026-11-12): one from
+// before can list the epochs it paid.
 func TestV1ClaimWaitsForTheGasTopUp(t *testing.T) {
-	model := v1GasRead(t, "app/network/Main/Account/Earnings/EarningsViewModel.swift")
-	if !strings.Contains(model, "    var needsGas: Bool {\n        (gasTao ?? 0) < gasNeededTao\n    }\n") {
-		t.Error("needsGas is not a gas key short of the top-up")
-	}
-	if !strings.Contains(model, "    var claimEnabled: Bool {\n        claimsReadSinceClaim && !claimableClaims.isEmpty && !needsGas && !session.isAnyClaiming\n    }\n") {
+	model := v1GasRead(t, v1GasModel)
+	if !strings.Contains(model, "var claimEnabled: Bool { claimsReadSinceClaim && !claimableClaims.isEmpty && !needsGas && !session.isAnyClaiming }") {
 		t.Error("the v1 Claim does not wait for the top-up, for a claim in flight and for a read after the last claim")
 	}
 	sheet := v1GasRead(t, "app/network/Main/Account/Earnings/ClaimAlphaSheet.swift")
 	for _, line := range []string{
 		"needsGas: viewModel.needsGas,",
+		"gasNeededTao: viewModel.gasNeededTao,",
 		"enabled: viewModel.claimEnabled,",
+		`Text("Send about \(String(format: "%.4f", gasNeededTao)) TAO to \(gasKey.mirrorSs58) to cover gas.")`,
 	} {
 		if !strings.Contains(sheet, line) {
-			t.Errorf("Claim does not wait for the top-up: %s", line)
+			t.Errorf("the v1 sheet does not show the sdk's top-up: %s", line)
+		}
+	}
+	ledger := v1GasRead(t, "app/network/Main/Account/Earnings/ClaimLedgerSheet.swift")
+	for _, line := range []string{
+		"needsGas: viewModel.ledgerNeedsGas,",
+		"gasNeededTao: viewModel.ledgerGasNeededTao,",
+		"enabled: viewModel.ledgerClaimEnabled,",
+	} {
+		if !strings.Contains(ledger, line) {
+			t.Errorf("the v2 sheet does not show the sdk's top-up: %s", line)
 		}
 	}
 }

@@ -12,9 +12,12 @@
 //    confirmation is the year of Pro in place of the data line, and a year
 //    queued after the network's paid Pro says when it starts.
 //  Every flow that redeems reads the plan after it, so a gift's Pro reaches the
-//  plan and the jwt, and confirms the redeem. A redeem whose answer was lost
-//  is found in the redeemed list and confirmed the same way, and the list
-//  reads a redeemed gift as "A year of Pro" (GIFTOFPRIVACY.md 10.5).
+//  plan and the jwt, and confirms the redeem. What a redeem did is the sdk's
+//  (RedeemBalanceCodeAndClassify, whose rules are the sdk's Go tests): the
+//  sheet draws its outcome. A gift found on the network's list after a lost
+//  answer confirms as its year; a data code already redeemed, another
+//  network's code and a lost answer are never "invalid"; and the list reads a
+//  redeemed gift as "A year of Pro" (GIFTOFPRIVACY.md 10.5).
 //
 
 import Foundation
@@ -22,12 +25,11 @@ import Testing
 import URnetworkSdk
 @testable import URnetwork
 
-/// Answers every redeem with a credited transfer balance of `byteCount` and,
-/// for a gift code, its year of Pro.
+/// Answers every redeem as the sdk classifies a credited one: the data a data
+/// code added, or a gift code's year of Pro.
 private final class CreditingUrApiService: MockUrApiService {
     let byteCount: Int64
     let pro: SdkRedeemBalanceCodePro?
-    private(set) var listReads = 0
     private(set) var sentCodes: [String] = []
 
     init(byteCount: Int64, pro: SdkRedeemBalanceCodePro? = nil) {
@@ -35,75 +37,36 @@ private final class CreditingUrApiService: MockUrApiService {
         self.pro = pro
     }
 
-    override func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult {
+    override func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification {
         sentCodes.append(code)
-        let transferBalance = SdkRedeemBalanceCodeTransferBalance()
-        transferBalance.balanceByteCount = byteCount
-        transferBalance.startTime = pro?.startTime
-        transferBalance.endTime = pro?.endTime
-        let result = SdkRedeemBalanceCodeResult()
-        result.transferBalance = transferBalance
-        result.pro = pro
-        return result
-    }
-
-    override func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult {
-        listReads += 1
-        return SdkGetNetworkRedeemedBalanceCodesResult()
+        let classification = SdkBalanceCodeRedeemClassification()
+        classification.outcome = SdkBalanceCodeRedeemOutcomeRedeemed
+        classification.addedByteCount = pro == nil ? byteCount : 0
+        classification.pro = pro
+        return classification
     }
 }
 
-/// A redeem that did not credit: the server's refusal ("Unknown balance
-/// code.", its answer for a code this network already redeemed too), its
-/// refusal of a discounted gift pack's year with a code of its own, or no
-/// answer at all, beside the network's redeemed list (nil: it can't be read).
-private final class UncreditedUrApiService: MockUrApiService {
-    enum Answer {
-        case refused
-        /// error.code gift_own_gift or gift_welcome_offer
-        case refusedGift(code: String)
-        case lost
+/// Answers every redeem with the sdk's classification of one that did not
+/// credit now: an outcome, the server's words for an invalid code, or a gift's
+/// year found on the network's list (outcome redeemed, its end only).
+private final class ClassifyingUrApiService: MockUrApiService {
+    var outcome: String
+    var refusalMessage: String
+    var pro: SdkRedeemBalanceCodePro?
+
+    init(outcome: String, refusalMessage: String = "", pro: SdkRedeemBalanceCodePro? = nil) {
+        self.outcome = outcome
+        self.refusalMessage = refusalMessage
+        self.pro = pro
     }
 
-    var answer: Answer
-    let listed: [SdkRedeemedBalanceCode]?
-
-    init(answer: Answer, listed: [SdkRedeemedBalanceCode]?) {
-        self.answer = answer
-        self.listed = listed
-    }
-
-    override func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult {
-        switch answer {
-        case .refused:
-            let error = SdkRedeemBalanceCodeError()
-            error.message = "Unknown balance code."
-            let result = SdkRedeemBalanceCodeResult()
-            result.error = error
-            return result
-        case .refusedGift(let code):
-            let error = SdkRedeemBalanceCodeError()
-            error.code = code
-            error.message = "The server's own words."
-            let result = SdkRedeemBalanceCodeResult()
-            result.error = error
-            return result
-        case .lost:
-            throw URLError(.networkConnectionLost)
-        }
-    }
-
-    override func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult {
-        guard let listed else {
-            throw URLError(.notConnectedToInternet)
-        }
-        let list = SdkNewRedeemedBalanceCodeList()
-        for code in listed {
-            list?.add(code)
-        }
-        let result = SdkGetNetworkRedeemedBalanceCodesResult()
-        result.balanceCodes = list
-        return result
+    override func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification {
+        let classification = SdkBalanceCodeRedeemClassification()
+        classification.outcome = outcome
+        classification.refusalMessage = refusalMessage
+        classification.pro = pro
+        return classification
     }
 }
 
@@ -233,12 +196,12 @@ struct BalanceCodeRedeemConfirmationTests {
         #expect(BalanceCodeRedeemedView.message(redeemed) == String(localized: "A year of Pro is yours."))
     }
 
-    // MARK: a lost answer
+    // MARK: what the sdk says the redeem did
     //
-    // The server answers a code this network already redeemed as it answers
-    // an unknown one, so a redeem whose answer was lost (the connection
-    // dropped after the server granted) is found in the network's redeemed
-    // list, matched as the server matches a code, and confirmed as redeemed.
+    // The sdk reads the network's redeemed list when a redeem did not credit,
+    // as the server reads a typed code, and classifies (the sdk's Go tests pin
+    // the rules). The sheet draws its outcome: never "invalid" but for the
+    // server's refusal of a code this network never redeemed.
 
     private static let otherCode = "QRSTUVWXYZABCDEFGHIJKLMNOP"
 
@@ -263,12 +226,22 @@ struct BalanceCodeRedeemConfirmationTests {
         return (result, viewModel.redeemState)
     }
 
-    @Test func aRefusedRedeemOfAGiftThisNetworkRedeemedIsItsYearOfPro() async throws {
-        let api = UncreditedUrApiService(answer: .refused, listed: [
-            Self.listed(Self.otherCode, kind: SdkBalanceCodeKindData, byteCount: Self.fiveGib),
-            Self.listed(Self.code, kind: SdkBalanceCodeKindProGift, endMillis: Self.redeemMillis + Self.yearMillis),
-        ])
-        // typed as the card prints it, in lower case, with a hyphen
+    /// The words of a redeem that was not credited now and is not invalid.
+    private static func notRedeemed(_ result: Result<RedeemedBalanceCode, Error>) -> String? {
+        if case .failure(let error) = result,
+           case .refused(let text)? = error as? RedeemBalanceCodeSheet.RedeemBalanceCodeError {
+            return text
+        }
+        return nil
+    }
+
+    private static let alreadyRedeemedLine = String(localized: "This balance code has already been redeemed. If you redeemed it earlier, the data is already on your balance.")
+    private static let noAnswerLine = String(localized: "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again.")
+
+    @Test func aGiftThisNetworkAlreadyHoldsIsItsYearOfPro() async throws {
+        let gift = SdkRedeemBalanceCodePro()
+        gift.endTime = SdkTime(unixMilli: Self.redeemMillis + Self.yearMillis)
+        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeRedeemed, pro: gift)
         let (result, state) = await Self.redeem(typed: "abcd efgh ijkl-mnop qrst uvwx yz", api)
 
         let redeemed = try result.get()
@@ -284,20 +257,43 @@ struct BalanceCodeRedeemConfirmationTests {
         #expect(state == .valid)
     }
 
-    @Test func aLostAnswerAfterTheServerGrantedIsConfirmed() async throws {
-        let api = UncreditedUrApiService(answer: .lost, listed: [
-            Self.listed(Self.code, kind: SdkBalanceCodeKindData, byteCount: Self.fiveGib),
-        ])
-        let (result, state) = await Self.redeem(typed: Self.code, api)
+    /// A data code this network already redeemed is already redeemed, not a
+    /// fresh redeem with its bytes (the sheet confirmed it as one).
+    @Test func aDataCodeThisNetworkAlreadyRedeemedIsAlreadyRedeemed() async {
+        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeAlreadyRedeemed)
+        let viewModel = RedeemBalanceCodeSheet.ViewModel(api: api)
+        viewModel.code = Self.code
+        let result = await viewModel.redeem()
 
-        #expect(try result.get() == RedeemedBalanceCode(addedByteCount: Self.fiveGib))
-        #expect(state == .valid)
+        #expect((try? result.get()) == nil)
+        #expect(Self.notRedeemed(result) == Self.alreadyRedeemedLine)
+        #expect(viewModel.notRedeemedMessage == Self.alreadyRedeemedLine)
+        #expect(viewModel.redeemState != .invalid)
     }
 
-    @Test func aRefusedCodeThisNetworkNeverRedeemedStaysRefused() async {
-        let api = UncreditedUrApiService(answer: .refused, listed: [
-            Self.listed(Self.otherCode, kind: SdkBalanceCodeKindProGift),
-        ])
+    /// Another network's code, which the server refuses as redeemed, is
+    /// already redeemed, not invalid.
+    @Test func anotherNetworksCodeIsAlreadyRedeemedNotInvalid() async {
+        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeAlreadyRedeemed)
+        let (result, state) = await Self.redeem(typed: Self.code, api)
+
+        #expect(Self.notRedeemed(result) == Self.alreadyRedeemedLine)
+        #expect(state != .invalid)
+    }
+
+    /// No answer: the redeem may have committed, so the sheet says to check
+    /// the balance, never "invalid" (it said "Invalid balance code").
+    @Test func aLostAnswerIsNeverInvalid() async {
+        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeUnknown)
+        let (result, state) = await Self.redeem(typed: Self.code, api)
+
+        #expect((try? result.get()) == nil)
+        #expect(Self.notRedeemed(result) == Self.noAnswerLine)
+        #expect(state != .invalid)
+    }
+
+    @Test func aRefusedCodeThisNetworkNeverRedeemedIsInvalid() async {
+        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeInvalid, refusalMessage: "Unknown balance code.")
         let (result, state) = await Self.redeem(typed: Self.code, api)
 
         var message: String?
@@ -314,78 +310,39 @@ struct BalanceCodeRedeemConfirmationTests {
     // The server refuses a year from a discounted gift pack on the account
     // that bought the pack, and on one that got the welcome offer (owner
     // 2026-11-30, "No self-redeem of discounted gifts"). Nothing was used up:
-    // the sheet says why, in this app's words for the sdk's outcome
-    // (ClassifyBalanceCodeRedeem), and does not call the code invalid.
+    // the sheet says why, in this app's words for the sdk's outcome, and does
+    // not call the code invalid.
 
     @Test func aDiscountedGiftRefusedHereSaysWhyAndIsNotInvalid() async {
-        #expect(SdkBalanceCodeRedeemErrorCodeOwnGift == "gift_own_gift")
-        #expect(SdkBalanceCodeRedeemErrorCodeWelcomeOffer == "gift_welcome_offer")
         let cases = [
-            (SdkBalanceCodeRedeemErrorCodeOwnGift, String(localized: "This gift can't be redeemed by the account that bought it. Share it with someone else.")),
-            (SdkBalanceCodeRedeemErrorCodeWelcomeOffer, String(localized: "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else.")),
+            (SdkBalanceCodeRedeemOutcomeOwnGift, String(localized: "This gift can't be redeemed by the account that bought it. Share it with someone else.")),
+            (SdkBalanceCodeRedeemOutcomeWelcomeOffer, String(localized: "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else.")),
         ]
-        for (code, line) in cases {
-            let viewModel = RedeemBalanceCodeSheet.ViewModel(api: UncreditedUrApiService(answer: .refusedGift(code: code), listed: []))
+        for (outcome, line) in cases {
+            let viewModel = RedeemBalanceCodeSheet.ViewModel(api: ClassifyingUrApiService(outcome: outcome))
             viewModel.code = Self.code
             let result = await viewModel.redeem()
 
-            var refusal: String?
-            if case .failure(let error) = result,
-               case .refused(let text)? = error as? RedeemBalanceCodeSheet.RedeemBalanceCodeError {
-                refusal = text
-            }
-            #expect(refusal == line, "\(code)")
-            #expect(viewModel.refusalMessage == line, "\(code)")
-            #expect(viewModel.redeemState != .invalid, "\(code)")
+            #expect(Self.notRedeemed(result) == line, "\(outcome)")
+            #expect(viewModel.notRedeemedMessage == line, "\(outcome)")
+            #expect(viewModel.redeemState != .invalid, "\(outcome)")
         }
     }
 
-    @Test func theNextRedeemClearsTheRefusal() async {
-        let api = UncreditedUrApiService(answer: .refusedGift(code: SdkBalanceCodeRedeemErrorCodeOwnGift), listed: [])
+    @Test func theNextRedeemClearsTheLine() async {
+        let api = ClassifyingUrApiService(outcome: SdkBalanceCodeRedeemOutcomeOwnGift)
         let viewModel = RedeemBalanceCodeSheet.ViewModel(api: api)
         viewModel.code = Self.code
         _ = await viewModel.redeem()
-        #expect(viewModel.refusalMessage != nil)
+        #expect(viewModel.notRedeemedMessage != nil)
 
         // another code, unknown: invalid, and the gift's words are gone
-        api.answer = .refused
+        api.outcome = SdkBalanceCodeRedeemOutcomeInvalid
+        api.refusalMessage = "Unknown balance code."
         viewModel.code = Self.otherCode
         _ = await viewModel.redeem()
-        #expect(viewModel.refusalMessage == nil)
+        #expect(viewModel.notRedeemedMessage == nil)
         #expect(viewModel.redeemState == .invalid)
-    }
-
-    /// A year this network redeemed before is still its year, whatever the
-    /// server answers now (the sdk's order: the redeemed list first).
-    @Test func aGiftThisNetworkRedeemedIsItsYearEvenWhenRefusedAsItsOwn() async throws {
-        let api = UncreditedUrApiService(answer: .refusedGift(code: SdkBalanceCodeRedeemErrorCodeOwnGift), listed: [
-            Self.listed(Self.code, kind: SdkBalanceCodeKindProGift, endMillis: Self.redeemMillis + Self.yearMillis),
-        ])
-        let (result, state) = await Self.redeem(typed: Self.code, api)
-
-        #expect(try result.get().pro != nil)
-        #expect(state == .valid)
-    }
-
-    @Test func aLostAnswerWithoutTheListStaysAFailure() async {
-        let api = UncreditedUrApiService(answer: .lost, listed: nil)
-        let (result, state) = await Self.redeem(typed: Self.code, api)
-
-        #expect((try? result.get()) == nil)
-        #expect(state == .invalid)
-    }
-
-    @Test func aCreditedRedeemDoesNotReadTheList() async throws {
-        let api = CreditingUrApiService(byteCount: Self.fiveGib)
-        _ = try await Self.redeem(api)
-
-        #expect(api.listReads == 0)
-    }
-
-    @Test func aCodeIsMatchedAsTheServerMatchesIt() {
-        #expect(RedeemBalanceCodeSheet.ViewModel.normalizedSecret(" abcd-efgh ijkl.mnop\tqrst uvwx yz\n") == Self.code)
-        #expect(RedeemBalanceCodeSheet.ViewModel.normalizedSecret(Self.code) == Self.code)
-        #expect(RedeemBalanceCodeSheet.ViewModel.normalizedSecret(" - ").isEmpty)
     }
 
     // MARK: the Redeem button

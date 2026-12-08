@@ -11,11 +11,12 @@ import URnetworkSdk
 ///   Disconnect make blocking round trips to the extension, and they ran on
 ///   the main actor, so the sdk's own connecting status rendered only after
 ///   they returned;
-/// - the start gate: a start on a stale balance fetches it first (up to five
-///   seconds) and showed nothing meanwhile.
+/// - the start gate: a start on a stale balance waits while the sdk's start
+///   gate reads it (up to five seconds) and showed nothing meanwhile.
 /// `HeldCommands` stands in for the sdk commands and holds each one until
-/// the test lets it return, as the extension does; `HeldFetch` holds the
-/// balance fetch the same way. Nothing here waits on time.
+/// the test lets it return, as the extension does; `HeldGate` stands in for
+/// the sdk's start gate, and `HeldFetch` holds its balance read the same way.
+/// Nothing here waits on time.
 @MainActor
 @Suite(.serialized)
 struct ConnectTapStateTests {
@@ -106,15 +107,17 @@ struct ConnectTapStateTests {
     /// The start gate's balance fetch, held until `complete`.
     @MainActor
     final class HeldFetch {
-        private var held: CheckedContinuation<WidgetBalanceSnapshot?, Never>?
+        private var held: ((WidgetBalanceSnapshot?) -> Void)?
         private var startWaiter: CheckedContinuation<Void, Never>?
         private(set) var fetchCount = 0
 
-        func fetch() async -> WidgetBalanceSnapshot? {
+        /// The gate's read of the balance: `answer` gets it once the test
+        /// completes it.
+        func fetch(_ answer: @escaping (WidgetBalanceSnapshot?) -> Void) {
             fetchCount += 1
             startWaiter?.resume()
             startWaiter = nil
-            return await withCheckedContinuation { held = $0 }
+            held = answer
         }
 
         /// Returns once a fetch is in flight.
@@ -126,8 +129,52 @@ struct ConnectTapStateTests {
         }
 
         func complete(_ balance: WidgetBalanceSnapshot?) {
-            held?.resume(returning: balance)
+            let answer = held
             held = nil
+            answer?(balance)
+        }
+    }
+
+    /// The sdk's start gate as the view model asks it (StartGate): with a held
+    /// fetch a start waits on it, as the sdk's does on a stale balance, and is
+    /// answered on the balance read (nothing left refuses); with none it is
+    /// admitted at once. A newer start or a cancel ends the waiting one, as
+    /// the sdk's does.
+    final class HeldGate: StartGate {
+        private let fetch: HeldFetch?
+        private var pending: ((String) -> Void)?
+
+        init(_ fetch: HeldFetch?) {
+            self.fetch = fetch
+        }
+
+        func admitConnect(_ gesture: String, onAnswer: @escaping (String) -> Void) -> String {
+            guard let fetch else {
+                return StartGateValues.admitted
+            }
+            end()
+            pending = onAnswer
+            fetch.fetch { [weak self] balance in
+                guard let self, let onAnswer = self.pending else {
+                    return
+                }
+                self.pending = nil
+                let exhausted = balance.map { !$0.isPro && $0.balanceByteCount <= 0 && $0.openTransferByteCount <= 0 } ?? false
+                onAnswer(exhausted ? StartGateValues.blocked : StartGateValues.admitted)
+            }
+            return StartGateValues.waiting
+        }
+
+        func cancelStartWait() {
+            end()
+        }
+
+        func tell(insufficientBalance: Bool, pro: Bool, confirmingPurchase: Bool, balance: WidgetBalanceSnapshot?, now: Date) {}
+
+        private func end() {
+            let onAnswer = pending
+            pending = nil
+            onAnswer?(StartGateValues.ended)
         }
     }
 
@@ -156,12 +203,8 @@ struct ConnectTapStateTests {
         let model = ConnectViewModel()
         model.now = { now }
         model.loadCachedBalance = { cached }
-        model.fetchBalance = {
-            guard let fetch else {
-                return nil
-            }
-            return await fetch.fetch()
-        }
+        let gate = HeldGate(fetch)
+        model.startGate = { gate }
         model.performConnectCommand = { command, _, _ in
             commands.perform(command)
         }

@@ -29,6 +29,10 @@ class MockUrApiService: UrApiServiceProtocol {
         return nil
     }
     
+    func newReferralCodeEntry() -> SdkReferralCodeEntry? {
+        return nil
+    }
+    
     func authLogin(_ args: SdkAuthLoginArgs) async throws -> AuthLoginResult {
         return AuthLoginResult.failure(LoginError.appleLoginFailed)
     }
@@ -41,10 +45,6 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkAuthWalletChallengeResult()
     }
 
-    
-    func validateReferralCode(_ code: String) async throws -> SdkValidateReferralCodeResult {
-        SdkValidateReferralCodeResult()
-    }
     
     func issueOnboardingOffer(surface: String, storefrontCountry: String?) async throws -> SdkOnboardingOffer {
         let offer = SdkOnboardingOffer()

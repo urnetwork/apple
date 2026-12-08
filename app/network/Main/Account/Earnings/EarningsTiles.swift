@@ -77,6 +77,13 @@ struct Top200Tile: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
+                // close to the line, the sdk's rule: the spot is at risk
+                if tile.closeToLine {
+                    Text("Your score is close to the eviction floor. Add routable IPs to keep the spot.")
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundColor(.urAmber)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if signs {
                     UrButton(
                         text: "Sign fleet binding",
@@ -197,6 +204,13 @@ struct Top200Tile: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("earnings.top200.sign")
+            // close to the line, the sdk's rule, as the Protocol card's prompt says
+            if tile.closeToLine {
+                Text(verbatim: ProtocolText.claimBorderline)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(.urAmber)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(verbatim: ProtocolText.claimWarning)
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)

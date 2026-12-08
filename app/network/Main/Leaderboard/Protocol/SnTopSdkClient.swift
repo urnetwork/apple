@@ -53,7 +53,35 @@ enum SnTopAnswers {
         guard err == nil, let result, result.error == nil, let snapshot = result.snapshot, let me = result.me else {
             return .failure(SnTopRequestFailed())
         }
-        return .success(SnTopMeResultInfo(snapshot: Self.snapshot(snapshot), me: Self.me(me)))
+        return .success(SnTopMeResultInfo(snapshot: Self.snapshot(snapshot), me: Self.me(me), tile: Self.tile(result.tile)))
+    }
+
+    /// The sdk's tile, its kind and action as the app's values; none without one.
+    static func tile(_ tile: SdkSnTopTile?) -> SnTopTileInfo {
+        guard let tile else {
+            return SnTopTileInfo()
+        }
+        let kind: SnTopTileInfo.Kind
+        switch tile.kind {
+        case SdkSnTopTileKindClaim:
+            kind = .claim
+        case SdkSnTopTileKindClaimed:
+            kind = .claimed
+        default:
+            kind = .none
+        }
+        let action: SnTopTileInfo.Action
+        switch tile.action {
+        case SdkSnTopTileActionClaim:
+            action = .claim
+        case SdkSnTopTileActionClaimingSoon:
+            action = .claimingSoon
+        case SdkSnTopTileActionSign:
+            action = .sign
+        default:
+            action = .none
+        }
+        return SnTopTileInfo(kind: kind, action: action, closeToLine: tile.closeToLine)
     }
 
     static func snapshot(_ snapshot: SdkSnTopSnapshot) -> SnTopSnapshotInfo {
@@ -105,6 +133,7 @@ enum SnTopAnswers {
             measurable: row.measurable,
             verifyEligible: row.verifyEligible,
             claimPrompt: row.claimPrompt,
+            closeToLine: row.closeToLine,
             isMe: row.isMe,
             fleets: fleets
         )

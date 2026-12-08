@@ -31,38 +31,47 @@ struct Top200TilePresentation: Equatable {
     /// the claimed fleet, as the Protocol board's detail sheet shows it
     let fleet: SnTopFleetInfo?
     let action: Action
+    /// close to the Top 200 line, the sdk's one rule (SnTopTile.closeToLine):
+    /// the claim flow says so, and a claimed tile warns its spot is at risk
+    let closeToLine: Bool
 
     /**
-     * The tile for a network the Protocol board prompts to claim (the
-     * server's claim_prompt), or one that has claimed. Any other network,
-     * and a GET /sn/top/me that failed or is not served yet, has no tile;
-     * the Protocol tab shows where it ranks.
+     * The tile the sdk decides (SnTopTile; owner, 2026-12-08: "Fix now,
+     * through the SDK"): the claim flow for a network the server prompts to
+     * claim, whatever fleets it lists, its fleet for one that has claimed, and
+     * none for any other network, or a GET /sn/top/me that failed or is not
+     * served yet; the Protocol tab shows where it ranks.
      */
     static func of(_ top: SnTopMeResultInfo?) -> Top200TilePresentation? {
         guard let top, let row = top.me.rankedRow else {
             return nil
         }
-        let bindingOpen = top.snapshot.bindingOpen
-        if row.claimPrompt {
-            // a network whose fleets are not active any more is asked again
+        let tile = top.tile
+        switch tile.kind {
+        case .claim:
             return Top200TilePresentation(
                 position: row.position,
                 label: row.label,
                 margin: row.margin,
                 fleet: nil,
-                action: bindingOpen ? .claim : .claimingSoon
+                action: tile.action == .claim ? .claim : .claimingSoon,
+                closeToLine: tile.closeToLine
             )
-        }
-        if let fleet = row.fleets.first {
+        case .claimed:
+            guard let fleet = row.fleets.first else {
+                return nil
+            }
             return Top200TilePresentation(
                 position: row.position,
                 label: row.label,
                 margin: row.margin,
                 fleet: fleet,
-                action: .claimed(signs: bindingOpen)
+                action: .claimed(signs: tile.action == .sign),
+                closeToLine: tile.closeToLine
             )
+        case .none:
+            return nil
         }
-        return nil
     }
 
     /// "#1 of 142 claimed", when the validator's summary ranks the fleet

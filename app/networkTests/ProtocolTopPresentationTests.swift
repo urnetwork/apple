@@ -25,6 +25,7 @@ struct ProtocolTopPresentationTests {
         label: SnTopLabel? = .estimate,
         measurable: Bool = true,
         claimPrompt: Bool? = nil,
+        closeToLine: Bool = false,
         isMe: Bool = false,
         fleets: [SnTopFleetInfo] = []
     ) -> SnTopRowInfo {
@@ -37,6 +38,7 @@ struct ProtocolTopPresentationTests {
             label: label,
             measurable: measurable,
             claimPrompt: claimPrompt ?? (measurable && position <= 200),
+            closeToLine: closeToLine,
             isMe: isMe,
             fleets: fleets
         )
@@ -152,14 +154,13 @@ struct ProtocolTopPresentationTests {
         #expect(ProtocolClaimPrompt.of(row: lapsed, bindingOpen: true) == .claim(close: false))
     }
 
-    @Test func closeToTheLineAddsItsWarning() {
-        // the label says borderline
-        #expect(ProtocolClaimPrompt.of(row: Self.row(196, margin: 0.03, label: .borderline), bindingOpen: true) == .claim(close: true))
-        // while every row is an estimate, the margin decides (Q17)
-        #expect(ProtocolClaimPrompt.of(row: Self.row(196, margin: 0.03, label: .estimate), bindingOpen: false) == .soon(close: true))
-        #expect(ProtocolClaimPrompt.of(row: Self.row(150, margin: 0.2, label: .estimate), bindingOpen: false) == .soon(close: false))
-        // likely is inside by at least 20%
-        #expect(ProtocolClaimPrompt.of(row: Self.row(100, margin: 0.1, label: .likely), bindingOpen: true) == .claim(close: false))
+    @Test func closeToTheLineIsTheSdks() {
+        // the sdk's one rule decides (SnTopCloseToLine, tested in the sdk;
+        // owner, 2026-12-08: "Fix now, through the SDK"), as the row carries
+        // it, whatever its label and margin say
+        #expect(ProtocolClaimPrompt.of(row: Self.row(196, margin: 0.03, label: .borderline, closeToLine: true), bindingOpen: true) == .claim(close: true))
+        #expect(ProtocolClaimPrompt.of(row: Self.row(196, margin: 0.03, label: .estimate, closeToLine: true), bindingOpen: false) == .soon(close: true))
+        #expect(ProtocolClaimPrompt.of(row: Self.row(150, margin: 0.03, label: .estimate), bindingOpen: false) == .soon(close: false))
     }
 
     // MARK: names

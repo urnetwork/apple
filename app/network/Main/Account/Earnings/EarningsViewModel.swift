@@ -80,6 +80,9 @@ final class EarningsViewModel: ObservableObject {
     @Published private(set) var wallet: SnWalletInfo?
     @Published private(set) var epochs: [AccountEpochInfo] = []
     @Published private(set) var claims: [SnEpochClaimInfo] = []
+    /// the newest claims read failed: why, in the sdk's kind; the claims shown
+    /// stay those of the last read that answered
+    @Published private(set) var claimsReadFailure: SnClaimsReadFailure?
     @Published private(set) var totalClaimableRao: Int64 = 0
     /// the current epoch's schedule from the claims read (the coordinator's
     /// policy); nil until read or when the policy could not be read
@@ -531,6 +534,7 @@ final class EarningsViewModel: ObservableObject {
                 claims = []
                 totalClaimableRao = 0
                 schedule = nil
+                claimsReadFailure = nil
             }
             if gasShown.shows(read) {
                 gasTao = nil
@@ -548,18 +552,31 @@ final class EarningsViewModel: ObservableObject {
         gasKey = client.gasKey()
         ledgerChain = client.ledgerChain()
         async let balanceTask: Double? = try? client.gasBalanceTao()
-        async let claimsTask: (claims: [SnEpochClaimInfo], totalClaimableRao: Int64, schedule: SnEpochScheduleInfo?)? = try? client.claims()
+        let claimsClient = client
+        async let claimsTask = earningsResult { try await claimsClient.claims() }
         async let ledgerTask: SnLedgerAccountsInfo? = try? client.ledgerAccounts()
         let (balance, claimsResult, ledgerResult) = await (balanceTask, claimsTask, ledgerTask)
         // a failed read is unknown
         if gasShown.shows(read) {
             gasTao = balance
         }
-        // a failed read keeps the claims shown
-        if let claimsResult, claimsShown.shows(read, claimsEnded: claimsEnded) {
-            claims = claimsResult.claims.sorted { $0.epoch > $1.epoch }
-            totalClaimableRao = claimsResult.totalClaimableRao
-            schedule = claimsResult.schedule
+        switch claimsResult {
+        case .success(let answer):
+            if claimsShown.shows(read, claimsEnded: claimsEnded) {
+                claims = answer.claims.sorted { $0.epoch > $1.epoch }
+                totalClaimableRao = answer.totalClaimableRao
+                schedule = answer.schedule
+                claimsReadFailure = nil
+            }
+        case .failure(let error):
+            // a failed read keeps the claims shown and says why, in the sdk's
+            // kind, while no read that started after it shows (owner,
+            // 2026-12-08: "Fix now, through the SDK"; Android's behaviour). It
+            // takes no read's place: Claim still waits for a read that started
+            // after the last claim ended (claimsReadSinceClaim)
+            if claimsShown.wouldShow(read) {
+                claimsReadFailure = SnClaimsReadFailure.of(error)
+            }
         }
         // a read's answer stands until one that started after it answers: a
         // failed read is unavailable even after a good one, so no claim is
@@ -759,6 +776,21 @@ struct EarningsReadShown: Equatable {
         self.read = read
         self.claimsEnded = claimsEnded
         return true
+    }
+
+    /// Read `read` is newer than the read shown, so its failure is the newest
+    /// word; it changes nothing.
+    func wouldShow(_ read: Int) -> Bool {
+        self.read < read
+    }
+}
+
+/// The value, or the error the read threw, which says why it failed.
+private func earningsResult<T>(_ operation: () async throws -> T) async -> Result<T, Error> {
+    do {
+        return .success(try await operation())
+    } catch {
+        return .failure(error)
     }
 }
 

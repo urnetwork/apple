@@ -312,6 +312,15 @@ class ConnectViewModel: ObservableObject {
     @Published private(set) var contractStatus: SdkContractStatus? = nil
 
     /**
+     * The connect controls are the upgrade, "Insufficient balance", as the
+     * sdk's snapshot decides (owner, 2026-12-08: never a Connect out of
+     * balance): its main control's upgrade with nothing connected (the start
+     * gate's out of balance, or its last balance read with nothing left), or
+     * out of balance with a connection, which keeps its Disconnect beside it.
+     */
+    @Published private(set) var outOfBalanceUpgrade: Bool = false
+
+    /**
      * The platform holds the device off for its network's client limit while
      * a connection is requested: the connect views show what to do
      * (ClientLimitNotice). Nil otherwise.
@@ -607,6 +616,7 @@ class ConnectViewModel: ObservableObject {
         self.signOutDevice = nil
         self.reportedConnectionStatus = nil
         self.reportedDisplayState = nil
+        self.outOfBalanceUpgrade = false
         self.reportedConnectionStatusFromLocation = false
         self.backgroundConnectLocationKey = nil
         self.backgroundConnectLocationKnown = false
@@ -2058,6 +2068,17 @@ extension ConnectViewModel {
         snapshotListenerSub = connectViewController?.add(listener)
     }
 
+    /// Takes the snapshot's upgrade (outOfBalanceUpgrade), published only
+    /// when it changed.
+    private func readOutOfBalanceUpgrade() {
+        let upgrade = connectViewController?.getSnapshot().map { snapshot in
+            snapshot.outOfBalance || snapshot.mainControl?.action == SdkConnectMainActionUpgrade
+        } ?? false
+        if upgrade != outOfBalanceUpgrade {
+            outOfBalanceUpgrade = upgrade
+        }
+    }
+
     /// Takes the controller's display state (its snapshot), and says whether
     /// it changed.
     private func readReportedDisplayState() -> Bool {
@@ -2077,6 +2098,8 @@ extension ConnectViewModel {
         if readReportedDisplayState() {
             publishConnectionStatus()
         }
+        // and the snapshot's upgrade, which changes with the start gate alone
+        readOutOfBalanceUpgrade()
         guard let statusString = readConnectionStatus() else {
             print("no status present")
             return

@@ -635,7 +635,7 @@ struct ConnectView_iOS: View {
             },
             displayReconnectTunnel: displayReconnectTunnel,
             reconnectTunnel: deviceManager.vpnManager?.updateVpnService,
-            contractStatus: connectViewModel.contractStatus,
+            outOfBalanceUpgrade: connectViewModel.outOfBalanceUpgrade,
             tunnelConnected: connectViewModel.tunnelConnected,
             dataLimitReached: connectViewModel.dataLimitReached,
             windowCurrentSize: connectViewModel.windowCurrentSize,

@@ -347,6 +347,10 @@ struct NetworkApp: App {
     // the connect drawer's advanced provider settings, from the local state
     // of the network space in use (AdvancedSettingsStore)
     @StateObject var advancedSettingsStore = AdvancedSettingsStore()
+    // the dialog that asks whether to send the crash report, for the app's
+    // run: the sdk's controller on the store opened below
+    // (CrashReportPrompt)
+    @StateObject private var crashReportPrompt: CrashReportPrompt
 
     init() {
         // the app process writes its own logs too: glog writes NOTHING until a
@@ -362,13 +366,22 @@ struct NetworkApp: App {
         // test runs. UI tests launch the app as a process of its own, without
         // the variable, and keep the normal startup.
         let hostsUnitTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        // the app's recent crash and hang reports, kept on the device until
+        // the user answers the crash report dialog (CrashReportPrompt):
+        // opened before the MetricKit subscriber below hands it any, and none
+        // under hosted unit tests or a rejected hardware test launch
+        let crashReportStore = startupMode.allowsStartupInitialization && !hostsUnitTests
+            ? CrashReportPrompt.openStore()
+            : nil
+        _crashReportPrompt = StateObject(wrappedValue: CrashReportPrompt(store: crashReportStore))
         #if canImport(MetricKit)
         // why the app's earlier processes ended, in the logs "send feedback
         // with logs" uploads (AppExitDiagnostics, support 8190): after the log
         // directory is configured above, since the sdk writes into it, and not
-        // under hosted unit tests, which point it elsewhere
+        // under hosted unit tests, which point it elsewhere. Each crash and
+        // hang goes to the crash report store too
         if startupMode.allowsStartupInitialization && !hostsUnitTests {
-            AppExitDiagnostics.shared.start()
+            AppExitDiagnostics.shared.start(crashReportStore: crashReportStore)
         }
         #endif
         let deviceManager = DeviceManager(startupMode: startupMode, automaticallyInitialize: !hostsUnitTests)
@@ -700,6 +713,9 @@ struct NetworkApp: App {
                     let localState = networkSpace?.getAsyncLocalState()?.getLocalState()
                     themeManager.follow(localState: localState)
                 }
+                // asks whether to send the crash report while the sdk says,
+                // its controller open once this screen shows
+                .modifier(CrashReportPromptDialog(prompt: crashReportPrompt, deviceManager: deviceManager))
                 .background(themeManager.currentTheme.backgroundColor)
                 .onReceive(deviceManager.$device) { device in
                     updateConnectViewModel(device)
@@ -843,6 +859,10 @@ struct NetworkApp: App {
                     let localState = networkSpace?.getAsyncLocalState()?.getLocalState()
                     themeManager.follow(localState: localState)
                 }
+                // asks whether to send the crash report while the sdk says,
+                // its controller open once this window shows; every Mac
+                // build, the direct download's included
+                .modifier(CrashReportPromptDialog(prompt: crashReportPrompt, deviceManager: deviceManager))
                 .background(themeManager.currentTheme.backgroundColor)
                 .onAppear {
                     if keyEventMonitor == nil {

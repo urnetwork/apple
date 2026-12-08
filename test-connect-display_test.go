@@ -202,7 +202,7 @@ func TestConnectDisplayStatusLineDrawsTheSdkDisplayState(t *testing.T) {
 	connectDisplayNone(t, "ConnectStatusIndicator.statusMsg", message, "switch connectionStatus")
 	color := connectDisplayBody(t, "ConnectStatusIndicator.swift", indicator, "var statusMsgIconColor: Color")
 	connectDisplayInOrder(t, "ConnectStatusIndicator.statusMsgIconColor", color,
-		"switch displayState {", "case .connecting, .findingProviders:", "case .degraded:")
+		"switch displayState {", "case .connecting:", "case .findingProviders:", "case .degraded:")
 	connectDisplayNone(t, "ConnectStatusIndicator.statusMsgIconColor", color, "switch connectionStatus")
 
 	button := connectDisplaySwift(t, "Main/Connect/ConnectButton/ConnectButtonView.swift")

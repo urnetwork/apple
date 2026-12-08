@@ -72,7 +72,8 @@ struct ConnectStatusIndicator: View {
         } else {
             switch displayState {
                 case .disconnected: return ThemePalette.accentDotColor
-                case .connecting, .findingProviders: return ThemePalette.connectingStatusColor
+                case .connecting: return ThemePalette.connectingStatusColor
+                case .findingProviders: return ThemePalette.connectingStatusColor
                 // the green of a provider added on the connecting grid
                 case .connected: return displayReconnectTunnel ? ThemePalette.connectFailedColor : ThemePalette.connectAddedColor
                 // the desktop apps' coral for a connection that was working and stopped

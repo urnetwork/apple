@@ -820,3 +820,28 @@ func TestFixedIpBackupAlwaysShown(t *testing.T) {
 		`if state.uniqueIp { note(Text("Not used while Unique IP is on.")) }`,
 		`note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
 }
+
+// Fixed IP applies in Auto too (owner, 2026-12-08: "Allow it in Auto"): the
+// sdk says in which modes the connect drawer's Fixed IP switch applies
+// (CanUseFixedIp: Auto, Web and Streaming, and an unset mode, sdk 1a47a783),
+// and the app enables the switch from it, and turns Fixed IP off on a mode
+// change only where it does not apply; no mode check of the app's own. The
+// Advanced editor's backup section follows the switch. Interim until the
+// sdk's AdvancedSettingsViewController.
+func TestFixedIpInAuto(t *testing.T) {
+	actions := advancedRead(t, "app/network/Main/Connect/ConnectActions/ConnectActions.swift")
+	advancedInOrder(t, "the Fixed IP switch", actions,
+		"Toggle(isOn: $fixedIpSize) {",
+		`Text("Fixed IP")`,
+		".disabled(!SdkCanUseFixedIp(selectedWindowType.rawValue))")
+	manager := advancedRead(t, advancedDeviceManager)
+	advancedInOrder(t, "DeviceManager.selectedWindowType", manager,
+		"@Published var selectedWindowType: WindowType = .auto {",
+		"if !SdkCanUseFixedIp(selectedWindowType.rawValue) && fixedIpSize != false { self.fixedIpSize = false",
+		"propagatePerformanceProfileToDevice()")
+	for rel, code := range map[string]string{"ConnectActions": actions, "DeviceManager": manager} {
+		if strings.Contains(code, "selectedWindowType == .auto") {
+			t.Errorf("%s still keeps Fixed IP out of Auto itself", rel)
+		}
+	}
+}

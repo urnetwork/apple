@@ -110,8 +110,7 @@ struct LoginInitialView: View {
                             handleGoogleSignInButton: handleGoogleSignInButton,
                             handleBrowserSignIn: handleBrowserSignIn,
                             handleApiBrowserSignIn: handleApiBrowserSignIn,
-                            isValidUserAuth: viewModel.isValidUserAuth,
-                            isInvalidPhone: viewModel.isInvalidPhone,
+                            canContinue: viewModel.canContinue,
                             activeLoginAction: viewModel.activeLoginAction,
                             isLoginActionInFlight: viewModel.isLoginActionInFlight,
                             loginErrorMessage: viewModel.loginErrorMessage,
@@ -445,7 +444,7 @@ struct LoginInitialView: View {
         
         case .failure(let error):
             print("error create args result: \(error.localizedDescription)")
-            if viewModel.isInvalidPhone {
+            if viewModel.continueShowsPhoneFormat {
                 // a phone number the login does not send: say how to write it
                 // (apple#193)
                 viewModel.setLoginErrorMessage(String(localized: "Check the phone number format. Use the country code and digits only, as in +15551234567."))
@@ -810,10 +809,10 @@ private struct LoginInitialFormView: View {
     let handleGoogleSignInButton: () async -> Void
     let handleBrowserSignIn: (BrowserSsoProvider) -> Void
     let handleApiBrowserSignIn: (ApiBrowserSignInProvider) async -> Void
-    let isValidUserAuth: Bool
-    // a phone number in a format the login does not send: Get started stays
-    // enabled, and says how to write it
-    let isInvalidPhone: Bool
+    // Get started is enabled (the sdk's ClassifyUserAuth). A phone number in a
+    // format the login does not send keeps it enabled, and it says how to
+    // write it.
+    let canContinue: Bool
     let activeLoginAction: LoginInitialView.LoginAction?
     let isLoginActionInFlight: Bool
     let loginErrorMessage: String?
@@ -934,7 +933,7 @@ private struct LoginInitialFormView: View {
                         await handleUserAuth()
                     }
                 },
-                enabled: (isValidUserAuth || isInvalidPhone) && !isLoginActionInFlight,
+                enabled: canContinue && !isLoginActionInFlight,
                 isProcessing: activeLoginAction == .userAuth,
                 accessibilityIdentifier: "acceptance.password.next"
             )

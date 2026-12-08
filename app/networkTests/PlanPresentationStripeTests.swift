@@ -20,7 +20,16 @@ struct PlanPresentationStripeTests {
         #expect(presentation.yearlyPill == "Save 33%")
     }
 
-    @Test func noFreeTrialIsPromisedFromThePrices() {
+    @Test func theYearlyPlanPromisesTheTrialThePricesState() {
+        let prices = StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: false, yearlyTrialDays: 14)
+        let presentation = PlanPresentation.stripe(prices: prices, tier: .standard, offer: nil)
+        #expect(presentation.trialDays == 14)
+        #expect(presentation.ctaTitle(for: .yearly) == "Start free trial")
+        #expect(presentation.termsLine(for: .yearly) == "14 days free, then $40.00/year. Cancel anytime.")
+        #expect(presentation.yearlyLines.contains("Includes 14 day free trial"))
+    }
+
+    @Test func noFreeTrialIsPromisedWhenThePricesStateNone() {
         let prices = StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: false)
         let presentation = PlanPresentation.stripe(prices: prices, tier: .standard, offer: nil)
         #expect(presentation.trialDays == nil)
@@ -63,13 +72,16 @@ struct PlanPresentationStripeTests {
         result.currency = "usd"
         result.offerEligible = true
         result.publishableKey = "pk_test"
+        result.yearlyTrialDays = 14
         let fromResult = PlanPresentation(stripePrices: result, tier: .standard, offer: Self.offer)
         let fromValues = PlanPresentation.stripe(
-            prices: StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: true, publishableKey: "pk_test"),
+            prices: StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: true, publishableKey: "pk_test", yearlyTrialDays: 14),
             tier: .standard,
             offer: Self.offer
         )
         #expect(fromResult == fromValues)
         #expect(StripePlanPrices(result).publishableKey == "pk_test")
+        // the sdk reads the trial (SdkStripeYearlyTrialDays)
+        #expect(StripePlanPrices(result).yearlyTrialDays == 14)
     }
 }

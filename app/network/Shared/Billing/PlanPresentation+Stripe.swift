@@ -5,9 +5,10 @@
 //  The plan presentation the direct-download build renders from the server's
 //  Stripe prices (GET /subscription/stripe/prices). Stripe charges the tier's
 //  exact amount (no $39.99 store point), the welcome offer applies only when
-//  the prices say the caller is eligible for its coupon, and no free trial is
-//  promised: the prices carry none (the pay sheet answers with the trial once
-//  the purchase starts, too late for the plan card to promise it).
+//  the prices say the caller is eligible for its coupon, and the yearly plan
+//  promises the free trial the prices state (the sdk's StripeYearlyTrialDays:
+//  the number Checkout and the payment sheet start the subscription with; 0,
+//  and so no trial words, while it is not known).
 //
 
 import Foundation
@@ -22,13 +23,17 @@ struct StripePlanPrices: Equatable {
     /// The caller may redeem the welcome offer's coupon (yearly only).
     var offerEligible: Bool
     var publishableKey: String = ""
+    /// The free trial the yearly plan starts with, in days, as the sdk reads
+    /// the prices (SdkStripeYearlyTrialDays); 0 promises no trial.
+    var yearlyTrialDays: Int = 0
 
-    init(yearlyUsd: Double, monthlyUsd: Double, currency: String, offerEligible: Bool, publishableKey: String = "") {
+    init(yearlyUsd: Double, monthlyUsd: Double, currency: String, offerEligible: Bool, publishableKey: String = "", yearlyTrialDays: Int = 0) {
         self.yearlyUsd = yearlyUsd
         self.monthlyUsd = monthlyUsd
         self.currency = currency
         self.offerEligible = offerEligible
         self.publishableKey = publishableKey
+        self.yearlyTrialDays = yearlyTrialDays
     }
 
     init(_ result: SdkStripePricesResult) {
@@ -37,7 +42,8 @@ struct StripePlanPrices: Equatable {
             monthlyUsd: result.monthlyUsd,
             currency: result.currency,
             offerEligible: result.offerEligible,
-            publishableKey: result.publishableKey
+            publishableKey: result.publishableKey,
+            yearlyTrialDays: SdkStripeYearlyTrialDays(result)
         )
     }
 }
@@ -86,8 +92,8 @@ extension PlanPresentation {
             offer: prices.offerEligible ? offer : nil,
             storeMonthly: monthly,
             storeYearly: yearly,
-            // no trial promise: the prices do not say the user gets one
-            trialDays: nil,
+            // the server's trial; none promised while the prices state none
+            trialDays: 0 < prices.yearlyTrialDays ? prices.yearlyTrialDays : nil,
             equivalent: equivalent,
             storefrontCountryName: storefrontCountryName
         )

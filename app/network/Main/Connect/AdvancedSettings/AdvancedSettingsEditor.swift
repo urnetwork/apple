@@ -14,14 +14,13 @@
 //    limits the unique exit's changes; the sdk puts a unique IP's status
 //    first. A unique IP ignores the carrier and the Fixed IP backup, whose
 //    rows grey out while it is on, each with a note that says so.
-//  - Speed check: the device's speed check, open while the editor is: a row
-//    for every connected provider from the start, named as the provider list
-//    names it, with its state in the test as it runs and, once done, its
-//    latency and speed; Test connected providers; a row's remove (iOS: the
+//  - Speed check: a row for every connected provider, where it is, its
+//    latency and speed in the tone the sdk gives, and the indicator the sdk
+//    chooses; the button the sdk says (Test connected providers, Stop
+//    testing, or off); a row's remove where the sdk allows it (iOS: the
 //    provider lists' swipe; macOS: a remove button); and Remove slow
-//    providers, which the sdk decides. Not connected, or connected before
-//    the first provider, a line says so in place of the rows and the test is
-//    off.
+//    providers. Not connected, or connected before the first provider, a
+//    line says so in place of the rows.
 //  - Mobile carrier: the carrier, any by default, picked from the carriers
 //    the server lists where the connection would draw; the status says when
 //    the server could not filter by it.
@@ -31,8 +30,11 @@
 //    row is off while Fixed IP is off, and while a unique IP is on.
 //  - Reset to defaults, and Done.
 //
-//  No rule lives here: every value, bound and change is the sdk's, through
-//  AdvancedSettingsStore.
+//  No rule lives here (connect CODESTYLE, "SDK"): the editor draws the sdk's
+//  Advanced panel (AdvancedSettingsViewController), its snapshot through
+//  AdvancedSettingsStore.panel, with the app's strings, and calls its
+//  actions. Every value, bound, state and choice of what to draw is the
+//  snapshot's.
 //
 
 import SwiftUI
@@ -49,11 +51,8 @@ struct AdvancedSettingsEditor: View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
-    @EnvironmentObject var connectViewModel: ConnectViewModel
 
     let urApiService: UrApiServiceProtocol
-    // the carrier list's
-    let api: SdkApi?
     let isPro: Bool
     // the connect drawer's Fixed IP switch: the backup applies only with it
     let fixedIpOn: Bool
@@ -70,13 +69,13 @@ struct AdvancedSettingsEditor: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 12) {
-                    if let state = advancedSettingsStore.state {
-                        providersSection(state)
-                        exitTypeSection(state)
-                        speedCheckSection
-                        carrierSection(state)
-                        excludedLocationsSection(state)
-                        fixedIpBackupSection(state)
+                    if let panel = advancedSettingsStore.panel {
+                        providersSection(panel)
+                        exitTypeSection(panel)
+                        speedCheckSection(panel)
+                        carrierSection(panel)
+                        excludedLocationsSection(panel)
+                        fixedIpBackupSection(panel)
                     } else {
                         ProgressView()
                             .frame(maxWidth: .infinity)
@@ -108,7 +107,7 @@ struct AdvancedSettingsEditor: View {
             .navigationDestination(for: AdvancedEditorDestination.self) { destination in
                 switch destination {
                 case .carrier:
-                    CarrierPicker(api: api, location: connectViewModel.selectedProvider)
+                    CarrierPicker()
                         .navigationTitle("Carrier")
                 case .excludedLocations:
                     ExcludedExitLocationsView(api: urApiService)
@@ -120,44 +119,44 @@ struct AdvancedSettingsEditor: View {
             }
         }
         .presentationBackgroundIfAvailable(themeManager.currentTheme.backgroundColor)
+        // the sdk's Advanced panel, for as long as the editor is open: its first
+        // read is fresh each time (the excluded locations Settings changes)
         .onAppear {
-            // the summary counts the excluded locations, which Settings
-            // changes without the listener's knowledge in another process
-            advancedSettingsStore.reload()
-            // the device's speed check, for as long as the editor is open
-            advancedSettingsStore.openSpeedCheck()
+            advancedSettingsStore.openPanel()
         }
         .onDisappear {
-            advancedSettingsStore.closeSpeedCheck()
+            advancedSettingsStore.closePanel()
         }
     }
 
     // MARK: sections
 
-    private func providersSection(_ state: AdvancedSettingsState) -> some View {
+    private func providersSection(_ panel: AdvancedPanel) -> some View {
         section(Text("Providers")) {
             stepperRow(
                 Text("Fewest providers"),
-                value: state.minProviders,
-                bounds: state.minProvidersBounds,
-                set: { advancedSettingsStore.setMinProviders($0) }
+                value: panel.minProviders,
+                lowerBound: panel.minProvidersLowerBound,
+                upperBound: panel.minProvidersUpperBound,
+                step: { advancedSettingsStore.stepMinProviders($0) }
             )
             stepperRow(
                 Text("Most providers"),
-                value: state.maxProviders,
-                bounds: state.maxProvidersBounds,
-                set: { advancedSettingsStore.setMaxProviders($0) }
+                value: panel.maxProviders,
+                lowerBound: panel.maxProvidersLowerBound,
+                upperBound: panel.maxProvidersUpperBound,
+                step: { advancedSettingsStore.stepMaxProviders($0) }
             )
             note(Text("Web and Streaming use both. Auto uses only the most."))
         }
     }
 
-    private func exitTypeSection(_ state: AdvancedSettingsState) -> some View {
+    private func exitTypeSection(_ panel: AdvancedPanel) -> some View {
         section(Text("Exit type"), proBadge: true) {
             switchRow(
                 Text("Residential exits only"),
                 note: Text("Home internet connections, checked in the last day. Same rule as hosted proxies."),
-                isOn: state.residentialOnly,
+                isOn: panel.residentialOnly,
                 set: { on in
                     if isPro || !on {
                         advancedSettingsStore.setResidentialOnly(on)
@@ -169,7 +168,7 @@ struct AdvancedSettingsEditor: View {
             switchRow(
                 Text("Unique IP"),
                 note: Text("An exit no other device in your network uses."),
-                isOn: state.uniqueIp,
+                isOn: panel.uniqueIp,
                 set: { on in
                     if isPro || !on {
                         advancedSettingsStore.setUniqueIp(on)
@@ -178,7 +177,7 @@ struct AdvancedSettingsEditor: View {
                     }
                 }
             )
-            switch advancedSettingsStore.exitFilterStatus {
+            switch panel.exitFilterStatus {
             case SdkExitFilterStatusUpgradeRequired:
                 // the server refused the filter: the network is not on Pro
                 status(Text("Residential exits only is part of Pro."))
@@ -208,23 +207,24 @@ struct AdvancedSettingsEditor: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    private var speedCheckSection: some View {
+    private func speedCheckSection(_ panel: AdvancedPanel) -> some View {
         section(Text("Speed check")) {
             note(Text("Measure latency and speed through each connected provider, then drop the slow ones."))
 
-            // while a test runs the button stops it (owner, 2026-12-07:
-            // ""speed check" testing button needs to turn into a "stop
-            // testing" when testing is running"), in the secondary style, in
-            // the same place and size
+            // the button the sdk says: Test connected providers; Stop testing
+            // while a test runs (owner, 2026-12-07), in the secondary style,
+            // in the same place and size; or off, with nothing to test
+            let stops = panel.speedButton == SdkProviderSpeedButtonStop
+            let off = panel.speedButton == SdkProviderSpeedButtonDisabled
             Button(action: {
-                if advancedSettingsStore.speedCheckRunning {
-                    advancedSettingsStore.stopSpeedCheck()
+                if stops {
+                    advancedSettingsStore.stopTest()
                 } else {
                     advancedSettingsStore.testConnectedProviders()
                 }
             }) {
                 Group {
-                    if advancedSettingsStore.speedCheckRunning {
+                    if stops {
                         Text("Stop testing")
                             .foregroundColor(ThemePalette.inkColor)
                     } else {
@@ -236,23 +236,22 @@ struct AdvancedSettingsEditor: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonColor : Color.clear)
+                        .fill(stops ? ThemePalette.secondaryButtonColor : Color.clear)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
                         .stroke(
-                            advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,
+                            stops ? ThemePalette.secondaryButtonBorderColor : ThemePalette.accentMarkColor,
                             lineWidth: 1
                         )
                 )
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            // nothing to test: not connected, or no provider yet
-            .disabled(!speedCheckCanTest && !advancedSettingsStore.speedCheckRunning)
-            .opacity(speedCheckCanTest || advancedSettingsStore.speedCheckRunning ? 1 : 0.5)
+            .disabled(off)
+            .opacity(off ? 0.5 : 1)
 
-            speedCheckContent
+            speedCheckContent(panel)
 
             Button(action: { advancedSettingsStore.removeSlowProviders() }) {
                 Text("Remove slow providers")
@@ -260,45 +259,34 @@ struct AdvancedSettingsEditor: View {
                     .foregroundColor(.urPink)
             }
             .buttonStyle(.plain)
-            .disabled(!advancedSettingsStore.speedCheckHasSlowProviders || advancedSettingsStore.speedCheckRunning)
-            .opacity(advancedSettingsStore.speedCheckHasSlowProviders && !advancedSettingsStore.speedCheckRunning ? 1 : 0.5)
+            .disabled(!panel.speedHasSlowProviders)
+            .opacity(panel.speedHasSlowProviders ? 1 : 0.5)
         }
     }
 
-    /// A test needs the device connected and a provider to test, and none
-    /// running.
-    private var speedCheckCanTest: Bool {
-        advancedSettingsStore.speedCheckConnected == true
-            && !advancedSettingsStore.speedCheckRows.isEmpty
-            && !advancedSettingsStore.speedCheckRunning
-    }
-
     /// The rows, or in their place why there are none: not connected, or
-    /// connected before the first provider. Nothing before the first read.
+    /// connected before the first provider.
     @ViewBuilder
-    private var speedCheckContent: some View {
-        switch advancedSettingsStore.speedCheckConnected {
-        case .some(false):
+    private func speedCheckContent(_ panel: AdvancedPanel) -> some View {
+        if !panel.speedConnected {
             note(Text("Connect to test your providers."))
-        case .some(true) where advancedSettingsStore.speedCheckRows.isEmpty:
+        } else if panel.speedRows.isEmpty {
             note(Text("Finding providers…"))
-        case .some(true):
-            speedCheckRowList
-        case nil:
-            EmptyView()
+        } else {
+            speedCheckRowList(panel.speedRows)
         }
     }
 
     /// A row for every connected provider, in the sdk's order, each with its
-    /// remove.
+    /// remove where the sdk allows one.
     @ViewBuilder
-    private var speedCheckRowList: some View {
+    private func speedCheckRowList(_ rows: [AdvancedPanelSpeedRow]) -> some View {
         #if os(iOS)
         // the provider lists' swipe: a list, which does not scroll in the
         // editor's scroll view, as tall as its rows
         List {
-            ForEach(advancedSettingsStore.speedCheckRows) { row in
-                AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)
+            ForEach(rows) { row in
+                AdvancedSpeedCheckRowView(row: row)
                     .frame(height: speedCheckRowHeight)
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
@@ -307,10 +295,12 @@ struct AdvancedSettingsEditor: View {
                     // (allowsFullSwipe: false), as in the provider list.
                     // VoiceOver lists it as the row's action
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
-                            advancedSettingsStore.removeSpeedCheckProvider(row)
-                        } label: {
-                            Label("Remove provider", systemImage: "trash")
+                        if row.removable {
+                            Button(role: .destructive) {
+                                advancedSettingsStore.removeProvider(row)
+                            } label: {
+                                Label("Remove provider", systemImage: "trash")
+                            }
                         }
                     }
             }
@@ -319,21 +309,28 @@ struct AdvancedSettingsEditor: View {
         .scrollContentBackground(.hidden)
         .scrollDisabled(true)
         .environment(\.defaultMinListRowHeight, speedCheckRowHeight)
-        .frame(height: speedCheckRowHeight * CGFloat(advancedSettingsStore.speedCheckRows.count))
+        .frame(height: speedCheckRowHeight * CGFloat(rows.count))
         #else
         VStack(spacing: 0) {
-            ForEach(advancedSettingsStore.speedCheckRows) { row in
+            ForEach(rows) { row in
                 HStack(spacing: 8) {
-                    AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)
-                    Button(action: { advancedSettingsStore.removeSpeedCheckProvider(row) }) {
-                        Image(systemName: "trash")
-                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    AdvancedSpeedCheckRowView(row: row)
+                    if row.removable {
+                        Button(action: { advancedSettingsStore.removeProvider(row) }) {
+                            Image(systemName: "trash")
+                                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help(Text("Remove provider"))
+                        .accessibilityLabel(Text("Remove provider"))
+                    } else {
+                        // the trash's place, kept so the rows line up
+                        Color.clear
                             .frame(width: 28, height: 28)
-                            .contentShape(Rectangle())
+                            .accessibilityHidden(true)
                     }
-                    .buttonStyle(.plain)
-                    .help(Text("Remove provider"))
-                    .accessibilityLabel(Text("Remove provider"))
                 }
                 .frame(height: speedCheckRowHeight)
             }
@@ -341,35 +338,35 @@ struct AdvancedSettingsEditor: View {
         #endif
     }
 
-    private func carrierSection(_ state: AdvancedSettingsState) -> some View {
+    private func carrierSection(_ panel: AdvancedPanel) -> some View {
         section(Text("Mobile carrier")) {
             NavigationLink(value: AdvancedEditorDestination.carrier) {
                 valueRow(
                     Text("Carrier"),
-                    value: state.carrierId.isEmpty ? Text("Any") : Text(verbatim: state.carrierName),
+                    value: panel.carrierId.isEmpty ? Text("Any") : Text(verbatim: panel.carrierName),
                     chevron: true
                 )
             }
             .buttonStyle(.plain)
             // a unique IP ignores the carrier
-            .disabled(state.uniqueIp)
-            .opacity(state.uniqueIp ? 0.5 : 1)
-            if state.uniqueIp {
+            .disabled(panel.uniqueIp)
+            .opacity(panel.uniqueIp ? 0.5 : 1)
+            if panel.uniqueIp {
                 note(Text("Not used while Unique IP is on."))
             }
-            if advancedSettingsStore.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {
+            if panel.exitFilterStatus == SdkExitFilterStatusCarrierUnsupported {
                 // the server answered without the carrier filter
                 status(Text("Needs carrier data on each provider first."))
             }
         }
     }
 
-    private func excludedLocationsSection(_ state: AdvancedSettingsState) -> some View {
+    private func excludedLocationsSection(_ panel: AdvancedPanel) -> some View {
         section(Text("Excluded locations")) {
             NavigationLink(value: AdvancedEditorDestination.excludedLocations) {
                 valueRow(
                     Text("Excluded exit locations"),
-                    value: Text(state.excludedLocationCount, format: .number),
+                    value: Text(panel.excludedLocationCount, format: .number),
                     chevron: true
                 )
             }
@@ -378,21 +375,22 @@ struct AdvancedSettingsEditor: View {
         }
     }
 
-    private func fixedIpBackupSection(_ state: AdvancedSettingsState) -> some View {
+    private func fixedIpBackupSection(_ panel: AdvancedPanel) -> some View {
         section(Text("Fixed IP backup")) {
             NavigationLink(value: AdvancedEditorDestination.fixedIpBackup) {
                 valueRow(
                     Text("Backup exit"),
-                    value: state.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),
+                    value: panel.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),
                     chevron: true
                 )
             }
             .buttonStyle(.plain)
-            // the backup applies only with Fixed IP on, and a unique IP
-            // ignores it: the row shows the backup either way, and is off
-            .disabled(state.uniqueIp || !fixedIpOn)
-            .opacity(state.uniqueIp || !fixedIpOn ? 0.5 : 1)
-            if state.uniqueIp {
+            // the backup applies only with Fixed IP on, in a mode Fixed IP
+            // applies to (the sdk's), and a unique IP ignores it: the row
+            // shows the backup either way, and is off
+            .disabled(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable)
+            .opacity(panel.uniqueIp || !fixedIpOn || !panel.fixedIpBackupAvailable ? 0.5 : 1)
+            if panel.uniqueIp {
                 note(Text("Not used while Unique IP is on."))
             }
             note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))
@@ -409,7 +407,7 @@ struct AdvancedSettingsEditor: View {
                         .foregroundColor(.urPink)
                 }
                 .buttonStyle(.plain)
-                .disabled(advancedSettingsStore.state == nil)
+                .disabled(advancedSettingsStore.panel == nil)
 
                 Spacer()
 
@@ -461,12 +459,14 @@ struct AdvancedSettingsEditor: View {
     }
 
     /// A label, and the count in a pill between Fewer and More, each off at
-    /// its bound.
+    /// the sdk's bound; a tap steps the count by one (the sdk steps from the
+    /// count when the step runs, so each tap counts).
     private func stepperRow(
         _ label: Text,
         value: Int,
-        bounds: ClosedRange<Int>,
-        set: @escaping (Int) -> Void
+        lowerBound: Int,
+        upperBound: Int,
+        step: @escaping (Int) -> Void
     ) -> some View {
         HStack(spacing: 12) {
             label
@@ -475,26 +475,26 @@ struct AdvancedSettingsEditor: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: 0) {
-                Button(action: { set(value - 1) }) {
+                Button(action: { step(-1) }) {
                     Image(systemName: "minus")
                         .frame(width: 40, height: 36)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(value <= bounds.lowerBound)
+                .disabled(value <= lowerBound)
                 .accessibilityLabel(Text("Fewer"))
 
                 Text(value, format: .number)
                     .font(themeManager.currentTheme.bodyFont)
                     .frame(minWidth: 28)
 
-                Button(action: { set(value + 1) }) {
+                Button(action: { step(1) }) {
                     Image(systemName: "plus")
                         .frame(width: 40, height: 36)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(bounds.upperBound <= value)
+                .disabled(upperBound <= value)
                 .accessibilityLabel(Text("More"))
             }
             .foregroundColor(themeManager.currentTheme.textColor)
@@ -548,21 +548,19 @@ struct AdvancedSettingsEditor: View {
     }
 }
 
-/// One provider's row in the speed check, live (owner, 2026-12-07: "the
-/// latency and speed should be combined into a single component with a
-/// single progress spinner ... the spinner should be aligned to the right
-/// side of the row"):
+/// One provider's row in the speed check, as the sdk made it to draw (owner,
+/// 2026-12-07: "the latency and speed should be combined into a single
+/// component with a single progress spinner ... aligned to the right side of
+/// the row"):
 ///
-/// - where it is, as the provider list names it, on one line;
+/// - where it is, the sdk's place, on one line ("Location unknown" when it
+///   has none);
 /// - its latency and speed on one line, "42 ms · 24 Mbps", a value not yet
-///   measured "—" with its unit kept, all faint when it was never tested and
-///   no test runs, all in the warning amber with "· Slow" once a test found
-///   it slow; "No answer" in the amber in place of both when it answered no
-///   ping;
-/// - at the right edge one indicator, in a box always kept for it: a ring
-///   filling from 0 to 1 while the sdk measures its latency, then its speed;
-///   a spinner while a test runs and it waits for a measurement; nothing
-///   otherwise.
+///   measured "—" with its unit kept, " · Slow" after a slow provider's, and
+///   "No answer" in their place when it answered no ping, in the tone the
+///   sdk gives the line;
+/// - at the right edge the indicator the sdk chooses, in a box always kept
+///   for it: a ring with the sdk's progress, a spinner, a dash, or nothing.
 ///
 /// VoiceOver reads it as one: the place, then the values or the state.
 struct AdvancedSpeedCheckRowView: View {
@@ -579,21 +577,20 @@ struct AdvancedSpeedCheckRowView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
-    let row: AdvancedSpeedCheckRow
-    // a test runs
-    let running: Bool
+    let row: AdvancedPanelSpeedRow
 
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country))
+                Text(verbatim: row.place.isEmpty ? String(localized: "Location unknown") : row.place)
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
-                lineView
+                Text(verbatim: lineText)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .monospacedDigit()
+                    .foregroundColor(toneColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
@@ -605,54 +602,25 @@ struct AdvancedSpeedCheckRowView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The second line.
-    var line: AdvancedSpeedCheckLine {
-        if row.state == .noAnswer {
-            return .noAnswer
+    /// The second line's words: "No answer" for a provider that answered no
+    /// ping, else its values.
+    private var lineText: String {
+        if row.state == SdkProviderSpeedStateNoAnswer {
+            return String(localized: "No answer")
         }
-        if row.state == .done && row.slow {
-            return .metrics(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, tone: .slow)
-        }
-        if !running && row.state == .waiting && row.latencyMillis == nil && row.speedMbps == nil {
-            return .metrics(latencyMillis: nil, speedMbps: nil, tone: .faint)
-        }
-        return .metrics(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, tone: .secondary)
+        return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow)
     }
 
-    /// The indicator at the right edge.
-    var indicator: AdvancedSpeedCheckIndicator {
-        switch row.state {
-        case .testingLatency:
-            return .latency(row.latencyProgress)
-        case .testingSpeed:
-            return .speed(row.speedProgress)
-        case .waiting where running && (row.latencyMillis == nil || row.speedMbps == nil):
-            return .queued
-        default:
-            return .none
-        }
-    }
-
-    @ViewBuilder
-    private var lineView: some View {
-        switch line {
-        case .noAnswer:
-            Text("No answer")
-                .foregroundColor(.urAmber)
-        case .metrics(let latencyMillis, let speedMbps, let tone):
-            Text(verbatim: Self.metricsText(latencyMillis: latencyMillis, speedMbps: speedMbps, slow: tone == .slow))
-                .foregroundColor(color(of: tone))
-        }
-    }
-
-    private func color(of tone: AdvancedSpeedCheckLine.Tone) -> Color {
-        switch tone {
-        case .secondary:
-            return themeManager.currentTheme.textMutedColor
-        case .faint:
-            return themeManager.currentTheme.textFaintColor
-        case .slow:
+    /// The sdk's tone of the line: the secondary text, the faint text, or the
+    /// warning amber.
+    private var toneColor: Color {
+        switch row.tone {
+        case SdkProviderSpeedToneWarning:
             return .urAmber
+        case SdkProviderSpeedToneFaint:
+            return themeManager.currentTheme.textFaintColor
+        default:
+            return themeManager.currentTheme.textMutedColor
         }
     }
 
@@ -676,55 +644,29 @@ struct AdvancedSpeedCheckRowView: View {
             .replacingOccurrences(of: #"%(\d+\$)?lld"#, with: "—", options: .regularExpression)
     }
 
+    /// The sdk's indicator.
     @ViewBuilder
     private var indicatorView: some View {
-        switch indicator {
-        case .latency(let progress):
-            AdvancedSpeedCheckRing(progress: progress)
+        switch row.indicator {
+        case SdkProviderSpeedIndicatorRing:
+            AdvancedSpeedCheckRing(progress: row.indicatorProgress)
                 .accessibilityElement()
-                .accessibilityLabel(Text("Testing latency…"))
-                .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
-        case .speed(let progress):
-            AdvancedSpeedCheckRing(progress: progress)
-                .accessibilityElement()
-                .accessibilityLabel(Text("Testing speed…"))
-                .accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))
-        case .queued:
+                .accessibilityLabel(row.state == SdkProviderSpeedStateTestingSpeed ? Text("Testing speed…") : Text("Testing latency…"))
+                .accessibilityValue(Text(row.indicatorProgress, format: .percent.precision(.fractionLength(0))))
+        case SdkProviderSpeedIndicatorSpinner:
             AdvancedSpeedCheckSpinner()
                 .accessibilityElement()
                 .accessibilityLabel(Text("Waiting", tableName: "Advanced"))
-        case .none:
+        case SdkProviderSpeedIndicatorDash:
+            Text(verbatim: "–")
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                .accessibilityHidden(true)
+        default:
             Color.clear
                 .accessibilityHidden(true)
         }
     }
-}
-
-/// A speed check row's second line.
-enum AdvancedSpeedCheckLine: Equatable {
-    enum Tone: Equatable {
-        // the secondary text
-        case secondary
-        // never tested, and no test runs
-        case faint
-        // a test found it slow: the warning amber, and "· Slow"
-        case slow
-    }
-    // its latency and speed, nil for one not yet measured
-    case metrics(latencyMillis: Int?, speedMbps: Int?, tone: Tone)
-    // it answered no ping
-    case noAnswer
-}
-
-/// A speed check row's indicator, at its right edge.
-enum AdvancedSpeedCheckIndicator: Equatable {
-    // its latency being measured, 0 to 1
-    case latency(Double)
-    // its speed being measured, 0 to 1
-    case speed(Double)
-    // a test runs and the row waits for a measurement
-    case queued
-    case none
 }
 
 /// A measurement being measured, as a download in the app stores: a ring in
@@ -779,41 +721,39 @@ struct AdvancedSpeedCheckSpinner: View {
 }
 
 /// The carrier: Any, or one of the mobile carriers the server lists where a
-/// connection to the location would draw, with how many providers are on
-/// it, most first (Api.FindProviderCarriers). The pick saves the carrier's id
-/// with its name (LocalState.SetCarrier).
+/// connection would draw, with how many providers are on it, most first, as
+/// the sdk's panel asks for them and marks the one chosen. The pick saves the
+/// carrier's id with its name.
 struct CarrierPicker: View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var advancedSettingsStore: AdvancedSettingsStore
     @Environment(\.dismiss) private var dismiss
 
-    let api: SdkApi?
-    let location: SdkConnectLocation?
-
     var body: some View {
         List {
             Section {
-                row(name: Text("Any"), detail: nil, selected: carrierId.isEmpty) {
+                row(name: Text("Any"), detail: nil, selected: advancedSettingsStore.panel?.carrierId.isEmpty ?? true) {
                     choose(id: "", name: "")
                 }
 
-                switch advancedSettingsStore.carrierList {
-                case .loading:
-                    ProgressView()
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .listRowBackground(themeManager.currentTheme.backgroundColor)
-                case .failed:
-                    SectionLoadFailedView(retry: load)
-                        .listRowBackground(themeManager.currentTheme.backgroundColor)
-                case .loaded(let carriers):
-                    ForEach(carriers) { carrier in
-                        row(
-                            name: Text(verbatim: carrier.name),
-                            detail: Text("\(carrier.providerCount) providers"),
-                            selected: carrier.id == carrierId
-                        ) {
-                            choose(id: carrier.id, name: carrier.name)
+                if let panel = advancedSettingsStore.panel {
+                    if panel.carriersLoading {
+                        ProgressView()
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .listRowBackground(themeManager.currentTheme.backgroundColor)
+                    } else if panel.carriersFailed {
+                        SectionLoadFailedView(retry: { advancedSettingsStore.reloadCarriers() })
+                            .listRowBackground(themeManager.currentTheme.backgroundColor)
+                    } else {
+                        ForEach(panel.carriers) { carrier in
+                            row(
+                                name: Text(verbatim: carrier.name),
+                                detail: Text("\(carrier.providerCount) providers"),
+                                selected: carrier.selected
+                            ) {
+                                choose(id: carrier.id, name: carrier.name)
+                            }
                         }
                     }
                 }
@@ -822,15 +762,6 @@ struct CarrierPicker: View {
         .listStyle(.inset)
         .scrollContentBackground(.hidden)
         .background(themeManager.currentTheme.backgroundColor)
-        .onAppear(perform: load)
-    }
-
-    private var carrierId: String {
-        advancedSettingsStore.state?.carrierId ?? ""
-    }
-
-    private func load() {
-        advancedSettingsStore.loadCarriers(api: api, location: location)
     }
 
     private func choose(id: String, name: String) {
@@ -927,7 +858,7 @@ struct FixedIpBackupPicker: View {
     }
 
     private var backup: SdkConnectLocation? {
-        advancedSettingsStore.state?.fixedIpBackup
+        advancedSettingsStore.panel?.fixedIpBackup
     }
 
     private var searchQuery: String {

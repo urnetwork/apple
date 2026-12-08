@@ -4,150 +4,183 @@ import URnetworkSdk
 @testable import URnetwork
 
 /**
- * The post-purchase confirmation (finding A2 in server/UPGRADE.md §3) runs on
- * the SDK SubscriptionBalanceViewController: the view model starts it, forwards
- * the app's active state (which pauses the controller's polling budget) and
- * gives up only when the controller says so. The controller is a fake that
- * records calls and emits states on demand, so nothing here polls, waits or
- * reads a clock.
+ * The balance and the post-purchase confirmation (finding A2 in
+ * server/UPGRADE.md §3) run on the SDK SubscriptionBalanceViewController (owner
+ * 2026-12-08: every app onto it). The view model starts it for the session,
+ * forwards the app's active state (which pauses its poll and the confirmation
+ * budget, and reads again on every return, Pro or not), applies what it reads,
+ * starts a plan purchase's confirmation and gives up only when the controller
+ * says so. The controller is a fake that records calls and emits states on
+ * demand, so nothing here polls, waits or reads a clock.
  */
 @MainActor
 struct PurchaseConfirmationTests {
 
-    @MainActor
-    private final class FakePurchaseConfirmation: PurchaseConfirming {
-        enum Call: Equatable {
-            case start
-            case stop
-            case setForeground(Bool)
-            case startPurchaseConfirmation
-        }
-
-        var onStateChanged: ((String) -> Void)?
-        var calls: [Call] = []
-
-        func start() { calls.append(.start) }
-        func stop() { calls.append(.stop) }
-        func setForeground(_ foreground: Bool) { calls.append(.setForeground(foreground)) }
-        func startPurchaseConfirmation() { calls.append(.startPurchaseConfirmation) }
-
-        func emit(_ state: String) {
-            onStateChanged?(state)
-        }
-    }
-
     private func makeViewModel(
-        _ confirmation: FakePurchaseConfirmation,
-        isPro: Bool = true
+        _ controller: FakeSubscriptionBalanceController,
+        planReadFailed: @escaping () -> Void = {}
     ) -> SubscriptionBalanceViewModel {
-        // isPro keeps the 30 s background poll (a real timer) out of these tests
         SubscriptionBalanceViewModel(
             urApiService: MockUrApiService(),
-            isPro: isPro,
             refreshJwt: {},
-            purchaseConfirmation: confirmation
+            planReadFailed: planReadFailed,
+            balanceController: controller
         )
     }
 
-    @Test func aPurchaseStartsTheSdkConfirmation() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation)
+    // MARK: the session's poll
+
+    /// The poll is the sdk's: started with the session and paused until the
+    /// app is active. The app polled only while the network was not Pro, so a
+    /// plan bought or lapsed on the web stayed stale; the controller reads on
+    /// every return to the foreground, Pro or not.
+    @Test func theSessionPollIsTheSdksAndFollowsTheApp() {
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
+        #expect(controller.calls == [.setForeground(false), .start])
+        controller.calls.removeAll()
+
         viewModel.setActive(true)
-        confirmation.calls.removeAll()
+        viewModel.setActive(false)
+        viewModel.setActive(true)
+        #expect(controller.calls.filter { $0 != .refresh } == [.setForeground(true), .setForeground(false), .setForeground(true)])
+    }
+
+    @Test func aReadIsApplied() {
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
+
+        let result = SdkSubscriptionBalanceResult()
+        result.startBalanceByteCount = 100
+        result.balanceByteCount = 60
+        result.openTransferByteCount = 10
+        result.guest = true
+        controller.onBalance?(result)
+
+        #expect(viewModel.availableByteCount == 60)
+        #expect(viewModel.pendingByteCount == 10)
+        #expect(viewModel.startBalanceByteCount == 100)
+        #expect(viewModel.isGuest)
+        #expect(viewModel.isGuestKnown)
+        #expect(!viewModel.errorFetchingSubscriptionBalance)
+    }
+
+    /// A read that failed keeps the last balance and reports the plan as not
+    /// known, never Free (support inbox 4074).
+    @Test func aFailedReadReachesThePlanDecision() {
+        let controller = FakeSubscriptionBalanceController()
+        var failures = 0
+        let viewModel = makeViewModel(controller, planReadFailed: { failures += 1 })
+
+        controller.onFetchFailed?("503 Service Unavailable")
+
+        #expect(viewModel.errorFetchingSubscriptionBalance)
+        #expect(failures == 1)
+    }
+
+    @Test func anAwaitedReadAsksTheController() async {
+        let result = SdkSubscriptionBalanceResult()
+        result.balanceByteCount = 42
+        let controller = FakeSubscriptionBalanceController(read: { _ in result })
+        let viewModel = makeViewModel(controller)
+        controller.calls.removeAll()
+
+        await viewModel.fetchSubscriptionBalance()
+
+        #expect(controller.calls.contains(.refresh))
+        #expect(viewModel.availableByteCount == 42)
+        #expect(!viewModel.isLoading)
+    }
+
+    // MARK: the confirmation
+
+    @Test func aPurchaseStartsTheSdkConfirmation() {
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
+        viewModel.setActive(true)
+        controller.calls.removeAll()
 
         viewModel.startPolling()
 
-        // confirmation before start: the budget is armed when the controller
-        // starts, with no baseline snapshot (confirm on pro with a balance)
-        #expect(confirmation.calls == [.startPurchaseConfirmation, .start])
+        // a plan purchase: confirmed on the server's Pro with data left, so a
+        // network already Pro (a renewal) confirms at the next read
+        #expect(controller.calls == [.startPlanPurchaseConfirmation])
         #expect(viewModel.isPolling)
         #expect(!viewModel.purchaseConfirmationTimedOut)
 
         // a second purchase hand-back while confirming does not restart it
         viewModel.startPolling()
-        #expect(confirmation.calls == [.startPurchaseConfirmation, .start])
+        #expect(controller.calls == [.startPlanPurchaseConfirmation])
     }
 
     @Test func timeInactiveDoesNotRunOutTheConfirmation() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation)
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
         viewModel.setActive(true)
         viewModel.startPolling()
-        confirmation.calls.removeAll()
+        controller.calls.removeAll()
 
         // the buyer leaves the app (an SCA step, the App Store's sheets) and
         // comes back: the controller's budget is paused and resumed with it
         viewModel.setActive(false)
         viewModel.setActive(true)
 
-        #expect(confirmation.calls == [.setForeground(false), .setForeground(true)])
+        #expect(controller.calls.filter { $0 != .refresh } == [.setForeground(false), .setForeground(true)])
         // the view model has no deadline of its own: still waiting
         #expect(viewModel.isPolling)
         #expect(!viewModel.purchaseConfirmationTimedOut)
     }
 
     @Test func theControllerGivingUpIsSurfaced() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation)
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
         viewModel.setActive(true)
         viewModel.startPolling()
-        confirmation.calls.removeAll()
+        controller.calls.removeAll()
 
-        confirmation.emit(SdkPurchaseConfirmationStateWaitingForConfirmation)
+        controller.emit(SdkPurchaseConfirmationStateWaitingForConfirmation)
         #expect(!viewModel.purchaseConfirmationTimedOut)
 
-        confirmation.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
+        controller.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
         #expect(viewModel.purchaseConfirmationTimedOut)
         #expect(!viewModel.isPolling)
-        #expect(confirmation.calls == [.stop])
+        // the terminal state is acknowledged; the session poll goes on
+        #expect(controller.calls == [.clearPurchaseConfirmation])
 
-        // the idle that follows the stop changes nothing
-        confirmation.emit(SdkPurchaseConfirmationStateIdle)
+        // the idle that follows changes nothing
+        controller.emit(SdkPurchaseConfirmationStateIdle)
         #expect(viewModel.purchaseConfirmationTimedOut)
 
         // a new attempt starts clean
         viewModel.startPolling()
         #expect(!viewModel.purchaseConfirmationTimedOut)
         #expect(viewModel.isPolling)
-        #expect(confirmation.calls == [.stop, .startPurchaseConfirmation, .start])
+        #expect(controller.calls == [.clearPurchaseConfirmation, .startPlanPurchaseConfirmation])
     }
 
     @Test func aConfirmedPurchaseEndsTheConfirmation() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation)
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
         viewModel.setActive(true)
         viewModel.startPolling()
-        confirmation.calls.removeAll()
+        controller.calls.removeAll()
 
-        confirmation.emit(SdkPurchaseConfirmationStateConfirmed)
+        controller.emit(SdkPurchaseConfirmationStateConfirmed)
 
         #expect(!viewModel.isPolling)
         #expect(!viewModel.purchaseConfirmationTimedOut)
-        #expect(confirmation.calls == [.stop])
+        #expect(controller.calls == [.clearPurchaseConfirmation])
     }
 
     @Test func aStateWithNoConfirmationRunningIsIgnored() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation)
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
         viewModel.setActive(true)
 
-        confirmation.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
+        controller.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
 
         #expect(!viewModel.purchaseConfirmationTimedOut)
-        #expect(!confirmation.calls.contains(.stop))
-    }
-
-    @Test func stoppingThePollStopsTheController() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation, isPro: false)
-        viewModel.startPolling()
-        confirmation.calls.removeAll()
-
-        // the jwt turned pro (the purchase landed) while confirming
-        viewModel.updateIsPro(true)
-
-        #expect(!viewModel.isPolling)
-        #expect(confirmation.calls == [.stop])
+        #expect(!controller.calls.contains(.clearPurchaseConfirmation))
     }
 
     // MARK: a refused card
@@ -157,20 +190,20 @@ struct PurchaseConfirmationTests {
     /// confirmation ends at once rather than giving up two minutes later and
     /// saying the purchase may still land.
     @Test func aRefusedPurchaseEndsTheConfirmationWithoutAGiveUp() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation)
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
         viewModel.setActive(true)
         viewModel.startPolling()
-        confirmation.calls.removeAll()
+        controller.calls.removeAll()
 
         viewModel.cancelPurchaseConfirmation()
 
         #expect(!viewModel.isPolling)
         #expect(!viewModel.purchaseConfirmationTimedOut)
-        #expect(confirmation.calls == [.stop])
+        #expect(controller.calls == [.cancelPurchaseConfirmation])
 
-        // a late state from the stopped controller changes nothing
-        confirmation.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
+        // a late state from the cancelled confirmation changes nothing
+        controller.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
         #expect(!viewModel.purchaseConfirmationTimedOut)
     }
 
@@ -178,19 +211,19 @@ struct PurchaseConfirmationTests {
     /// (the sdk asks again every five minutes): the refusal replaces the
     /// give-up.
     @Test func aRefusalAfterTheGiveUpClearsIt() {
-        let confirmation = FakePurchaseConfirmation()
-        let viewModel = makeViewModel(confirmation)
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
         viewModel.setActive(true)
         viewModel.startPolling()
-        confirmation.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
+        controller.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
         #expect(viewModel.purchaseConfirmationTimedOut)
-        confirmation.calls.removeAll()
+        controller.calls.removeAll()
 
         viewModel.cancelPurchaseConfirmation()
 
         #expect(!viewModel.purchaseConfirmationTimedOut)
         #expect(!viewModel.isPolling)
-        // nothing was running to stop
-        #expect(confirmation.calls.isEmpty)
+        // nothing was running to cancel
+        #expect(controller.calls.isEmpty)
     }
 }

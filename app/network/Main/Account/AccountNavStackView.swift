@@ -260,7 +260,6 @@ struct AccountNavStackView: View {
 
         case .referrals:
             ReferralsView(
-                api: urApiService,
                 referralLinkViewModel: referralLinkViewModel,
                 accountPointsStore: accountPointsStore
             )

@@ -9,9 +9,14 @@ import Foundation
 import URnetworkSdk
 import SwiftUI
 
-private class NetworkCheckCallback: SdkCallback<SdkNetworkCheckResult, SdkNetworkCheckCallbackProtocol>, SdkNetworkCheckCallbackProtocol {
-    func result(_ result: SdkNetworkCheckResult?, err: Error?) {
-        handleResult(result, err: err)
+/// Hears that the sdk's network name check changed, on an sdk thread.
+private class NetworkNameCheckChangeListener: NSObject, SdkNetworkNameCheckListenerProtocol {
+    private let callback: () -> Void
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+    func networkNameCheckChanged(_ snapshot: SdkNetworkNameCheckSnapshot?) {
+        callback()
     }
 }
 
@@ -57,8 +62,11 @@ extension CreateNetworkView {
     class ViewModel: ObservableObject {
         
         private let urApiService: UrApiServiceProtocol
+        // The sdk's network name check: it debounces, checks, times out and
+        // re-runs a failed check, and decides whether the name allows create
+        // (sdk network_name_check.go). The form draws its state.
         private var networkNameValidationVc: SdkNetworkNameValidationViewController?
-        private var networkNameCheck: NetworkNameCheck?
+        private var networkNameCheckSub: SdkSubProtocol?
         static let networkNameTooShort: LocalizedStringKey = "Network names must be 6 characters or more"
         static let networkNameUnavailable: LocalizedStringKey = "This network name is already taken"
         static let networkNameCheckFailed: LocalizedStringKey = "Couldn't check availability. You can still continue."
@@ -70,15 +78,15 @@ extension CreateNetworkView {
         
         // `networkName` is the name the field starts with, checked as a typed
         // one is: the server's suggestion for the sign-up (a new X account:
-        // the X handle), "" for none. `checkNetworkName` and `schedule`
-        // replace the online check and the main queue timers in tests
+        // the X handle), "" for none. `checksNetworkName` false opens no name
+        // check, for tests that draw a snapshot themselves
+        // (applyNetworkNameCheck)
         init(
             api: SdkApi,
             urApiService: UrApiServiceProtocol,
             authType: AuthType,
             networkName: String = "",
-            checkNetworkName: NetworkNameCheck.Check? = nil,
-            schedule: @escaping NetworkNameCheck.Schedule = ViewModel.scheduleOnMain
+            checksNetworkName: Bool = true
         ) {
             self.urApiService = urApiService
             self.authType = authType
@@ -86,24 +94,19 @@ extension CreateNetworkView {
                 try await urApiService.validateReferralCode(code)
             })
             
-            let check: NetworkNameCheck.Check
-            if let checkNetworkName {
-                check = checkNetworkName
-            } else {
+            if checksNetworkName {
                 let networkNameValidationVc = SdkNetworkNameValidationViewController(api)
                 self.networkNameValidationVc = networkNameValidationVc
-                check = { networkName, onResult in
-                    ViewModel.checkOnline(networkNameValidationVc, networkName: networkName, onResult: onResult)
-                }
+                // each change, heard on an sdk thread, is drawn on the main
+                // thread from the state the check is in by then
+                networkNameCheckSub = networkNameValidationVc?.add(NetworkNameCheckChangeListener { [weak self] in
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated {
+                            self?.applyCurrentNetworkNameCheck()
+                        }
+                    }
+                })
             }
-            
-            networkNameCheck = NetworkNameCheck(
-                check: check,
-                schedule: schedule,
-                onStateChange: { [weak self] state in
-                    self?.applyNetworkNameCheck(state)
-                }
-            )
             
             setNetworkNameSupportingText(ViewModel.networkNameTooShort)
 
@@ -115,36 +118,9 @@ extension CreateNetworkView {
             }
         }
         
-        /// Runs `action` on the main queue after `delay`; the returned
-        /// function cancels it.
-        nonisolated static func scheduleOnMain(_ delay: TimeInterval, _ action: @escaping () -> Void) -> () -> Void {
-            let workItem = DispatchWorkItem(block: action)
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: workItem)
-            return { workItem.cancel() }
-        }
-        
-        /// One online availability check. An error or a missing result answers
-        /// nil, which the name check treats as failed, not as a taken name.
-        nonisolated private static func checkOnline(
-            _ networkNameValidationVc: SdkNetworkNameValidationViewController?,
-            networkName: String,
-            onResult: @escaping (Bool?) -> Void
-        ) {
-            guard let networkNameValidationVc else {
-                onResult(nil)
-                return
-            }
-            let callback = NetworkCheckCallback { result, error in
-                DispatchQueue.main.async {
-                    if let error = error {
-                        print("error checking network name: \(error.localizedDescription)")
-                        onResult(nil)
-                        return
-                    }
-                    onResult(result?.available)
-                }
-            }
-            networkNameValidationVc.networkCheck(networkName, callback: callback)
+        deinit {
+            networkNameCheckSub?.close()
+            networkNameValidationVc?.close()
         }
         
         @Published var networkName: String = "" {
@@ -158,7 +134,12 @@ extension CreateNetworkView {
         
         @Published private(set) var networkNameValidationState: ValidationState = .notChecked
         
-        @Published private(set) var networkNameCheckState: NetworkNameCheckState = .empty
+        /// The sdk's name check state (SdkNetworkNameCheckState*).
+        @Published private(set) var networkNameCheckState: String = SdkNetworkNameCheckStateEmpty
+        
+        /// The name may go to network create: available, or its check failed
+        /// (network create checks the name again on the server).
+        @Published private(set) var networkNameAllowsCreate: Bool = false
         
         @Published var password: String = "" {
             didSet {
@@ -200,8 +181,9 @@ extension CreateNetworkView {
         
         private func validateForm() {
             // todo - need to update validation to handle jwtAuth too (no password)
-            // a failed availability check allows create: the server checks the name again
-            formIsValid = networkNameCheckState.allowsCreate &&
+            // the sdk's name check allows create (a failed check does too: the
+            // server checks the name again)
+            formIsValid = networkNameAllowsCreate &&
                             (
                                 // if auth type is password, check password length
                                 (authType == .password && password.count >= ViewModel.minPasswordLength)
@@ -211,31 +193,41 @@ extension CreateNetworkView {
                             termsAgreed
         }
         
-        // debounced, retried and timed out by NetworkNameCheck
+        // every edit: the sdk debounces, re-runs and times out the check
         private func checkNetworkName() {
-            networkNameCheck?.validate(networkName)
+            networkNameValidationVc?.setNetworkName(networkName)
+            applyCurrentNetworkNameCheck()
         }
         
-        /// Shows a name check state: the supporting text, the field's
+        private func applyCurrentNetworkNameCheck() {
+            guard let snapshot = networkNameValidationVc?.getNetworkNameCheck() else {
+                return
+            }
+            applyNetworkNameCheck(snapshot)
+        }
+        
+        /// Draws the sdk's name check: the supporting text, the field's
         /// validation style and whether the form may be submitted.
-        private func applyNetworkNameCheck(_ state: NetworkNameCheckState) {
-            networkNameCheckState = state
+        func applyNetworkNameCheck(_ snapshot: SdkNetworkNameCheckSnapshot) {
+            networkNameCheckState = snapshot.state
+            networkNameAllowsCreate = snapshot.allowsCreate
             
-            switch state {
-            case .empty, .tooShort:
-                setNetworkNameSupportingText(ViewModel.networkNameTooShort)
-                networkNameValidationState = .notChecked
-            case .checking:
+            switch snapshot.state {
+            case SdkNetworkNameCheckStateChecking:
                 networkNameValidationState = .validating
-            case .available:
+            case SdkNetworkNameCheckStateAvailable:
                 setNetworkNameSupportingText(ViewModel.networkNameAvailable)
                 networkNameValidationState = .valid
-            case .unavailable:
+            case SdkNetworkNameCheckStateUnavailable:
                 setNetworkNameSupportingText(ViewModel.networkNameUnavailable)
                 networkNameValidationState = .invalid
-            case .failed:
+            case SdkNetworkNameCheckStateFailed:
                 // not a verdict on the name, so not styled as an error
                 setNetworkNameSupportingText(ViewModel.networkNameCheckFailed)
+                networkNameValidationState = .notChecked
+            default:
+                // empty or too short
+                setNetworkNameSupportingText(ViewModel.networkNameTooShort)
                 networkNameValidationState = .notChecked
             }
             

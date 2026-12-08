@@ -750,3 +750,114 @@ func TestLightReviewCarouselHaloMeasured(t *testing.T) {
 		}
 	}
 }
+
+// The connect shape's outer edge takes the hairline under the light
+// appearance (owner, 2026-12-07: "i thought you were putting a light gray
+// outline around the connect shape on the connect screen?"): 1 pt of #101010
+// at 16%, the drawer's hairline, which reads as #BBBEC2 on the #DCDFE4 page;
+// none under the dark one. It strokes the globe mask's own path, so it
+// follows the shape's steps and only its outer edge, never the button's
+// circle or ring gap inside.
+func TestLightReviewConnectShapeOutline(t *testing.T) {
+	manager := reviewCode(reviewRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+	if !strings.Contains(manager, "static let connectShapeOutlineColor = Color( dark: Color.clear, light: Color(hex: 0x101010, opacity: 0.16) )") {
+		t.Error("the connect shape's outline is not the light hairline, none under the dark appearance")
+	}
+	if !strings.Contains(manager, "static let borderBaseColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.12), light: Color(hex: 0x101010, opacity: 0.16) )") {
+		t.Error("the outline's light value is no longer the hairline's")
+	}
+	// #101010 at 16% over the page
+	mix := func(shift uint) int {
+		ink, page := uint32(0x101010), uint32(0xDCDFE4)
+		return int(math.Round(0.16*float64(ink>>shift&0xFF) + 0.84*float64(page>>shift&0xFF)))
+	}
+	if got := fmt.Sprintf("%02X%02X%02X", mix(16), mix(8), mix(0)); got != "BBBEC2" {
+		t.Errorf("the outline reads as #%s on the page, expected #BBBEC2", got)
+	}
+
+	button := reviewCode(reviewRead(t, "app/network/Main/Connect/ConnectButton/ConnectButtonView.swift"))
+	reviewInOrder(t, "the connect shape's outline", button,
+		`.mask { Image("ur.symbols.globe") .resizable() .aspectRatio(contentMode: .fit) }`,
+		".overlay { ConnectShapeOutline() .stroke(ThemePalette.connectShapeOutlineColor, lineWidth: 1 / max(canvasScale, 0.01)) }",
+		".scaleEffect(canvasScale)")
+	uses := 0
+	for rel, code := range reviewAppSources(t) {
+		if n := strings.Count(code, "ConnectShapeOutline()"); n > 0 {
+			uses += n
+			if rel != "app/network/Main/Connect/ConnectButton/ConnectButtonView.swift" {
+				t.Errorf("%s strokes the connect shape's outline", rel)
+			}
+		}
+	}
+	if uses != 1 {
+		t.Errorf("the connect shape's outline is drawn %d times, expected once, around the shape", uses)
+	}
+
+	// the outline's path is the mask's, point for point
+	svg := reviewRead(t, "app/network/Assets.xcassets/Icons/ur.symbols.globe.imageset/ur.symbols.globe.svg")
+	d := regexp.MustCompile(` d="([^"]+)"`).FindStringSubmatch(svg)
+	if d == nil {
+		t.Fatal("the globe mask has no path")
+	}
+	var want []string
+	tokens := regexp.MustCompile(`[MCHVZ]|-?\d*\.?\d+`).FindAllString(d[1], -1)
+	format := func(s string) string {
+		v, _ := strconv.ParseFloat(s, 64)
+		return strconv.FormatFloat(v, 'f', -1, 64)
+	}
+	var command string
+	var x, y string
+	for i := 0; i < len(tokens); {
+		token := tokens[i]
+		if strings.ContainsAny(token, "MCHVZ") {
+			command = token
+			i++
+			continue
+		}
+		switch command {
+		case "M":
+			x, y = format(tokens[i]), format(tokens[i+1])
+			want = append(want, x+","+y)
+			i += 2
+		case "C":
+			for j := 0; j < 3; j++ {
+				want = append(want, format(tokens[i+2*j])+","+format(tokens[i+2*j+1]))
+			}
+			x, y = format(tokens[i+4]), format(tokens[i+5])
+			i += 6
+		case "H":
+			x = format(tokens[i])
+			want = append(want, x+","+y)
+			i++
+		case "V":
+			y = format(tokens[i])
+			want = append(want, x+","+y)
+			i++
+		default:
+			t.Fatalf("the globe mask's path has a %q command", command)
+		}
+	}
+	outline := reviewCode(reviewRead(t, "app/network/Main/Connect/ConnectButton/ConnectShapeOutline.swift"))
+	var got []string
+	// the curves' end points come first in the Swift calls, their controls
+	// after: put each curve back in the path's order
+	call := regexp.MustCompile(`path\.(move|addLine|addCurve)\(to: point\(([-0-9.]+), ([-0-9.]+)\)(?:, control1: point\(([-0-9.]+), ([-0-9.]+)\), control2: point\(([-0-9.]+), ([-0-9.]+)\))?\)`)
+	for _, m := range call.FindAllStringSubmatch(outline, -1) {
+		switch m[1] {
+		case "addCurve":
+			got = append(got, format(m[4])+","+format(m[5]), format(m[6])+","+format(m[7]), format(m[2])+","+format(m[3]))
+		default:
+			got = append(got, format(m[2])+","+format(m[3]))
+		}
+	}
+	if !strings.Contains(outline, "path.closeSubpath()") {
+		t.Error("the outline's path is not closed")
+	}
+	if strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("the outline's path is not the globe mask's:\n got %v\nwant %v", got, want)
+	}
+	reviewInOrder(t, "ConnectShapeOutline", outline,
+		"let scale = min(rect.width, rect.height) / 32",
+		"let originX = rect.midX - 16 * scale",
+		"let originY = rect.midY - 16 * scale")
+}

@@ -53,8 +53,9 @@ struct LeaderboardView: View {
     // tap itself is counted and the lists watch the count
     @State private var scrollResetToken: Int = 0
     
-    init(api: UrApiServiceProtocol) {
-        _viewModel = .init(wrappedValue: .init(apiService: api))
+    // the Data tab's list is the sdk's, on the signed-in `device`
+    init(api: UrApiServiceProtocol, device: SdkDeviceRemote) {
+        _viewModel = .init(wrappedValue: .init(apiService: api, device: device))
     }
     
     /// a tap on a tab: show it (a switch recreates the list at its top) and
@@ -213,6 +214,8 @@ struct LeaderboardView: View {
                         fetchLeaderboardData: viewModel.fetchLeaderboardData,
                         rankingPublic: $viewModel.networkRankingPublic,
                         leaderboardEntries: viewModel.leaderboardEarners,
+                        leaderboardLoad: viewModel.leaderboardLoad,
+                        retryLeaderboard: { viewModel.retryLeaderboard() },
                         isSettingRankingVisibility: viewModel.isSettingRankingVisibility,
                         isLoading: viewModel.isLoading,
                         scrollResetToken: scrollResetToken,
@@ -236,6 +239,10 @@ private struct LeaderboardViewPopulated: View {
     var fetchLeaderboardData: () async -> Void
     var rankingPublic: Binding<Bool>
     var leaderboardEntries: [LeaderboardEntry]
+    /// the list's load state, the sdk's: a failed read with nothing shown is
+    /// the failure with Try again, never an empty list
+    var leaderboardLoad: SectionLoad
+    var retryLeaderboard: () -> Void
     var isSettingRankingVisibility: Bool
     var isLoading: Bool
     /// bumped by the tab picker on every tap: the list scrolls to its top
@@ -267,12 +274,21 @@ private struct LeaderboardViewPopulated: View {
                 
                 LazyVStack(spacing: 0) {
                  
-                    ForEach(Array(leaderboardEntries.enumerated()), id: \.offset) { index, entry in
-                        LeaderboardRow(
-                            leaderboardEntry: entry,
-                            rank: index + 1,
-                            networkId: networkId
-                        )
+                    switch leaderboardLoad {
+                    case .loaded:
+                        ForEach(Array(leaderboardEntries.enumerated()), id: \.offset) { index, entry in
+                            LeaderboardRow(
+                                leaderboardEntry: entry,
+                                rank: index + 1,
+                                networkId: networkId
+                            )
+                        }
+                    case .loading:
+                        ProgressView()
+                            .padding()
+                    case .failed:
+                        SectionLoadFailedView(retry: retryLeaderboard)
+                            .padding()
                     }
                     
                 }
@@ -466,10 +482,10 @@ private struct LeaderboardOwnNetwork: View {
             .frame(maxWidth: .infinity)
         }
         .onAppear {
-            pointsStore.open(.ownNetwork, device: deviceManager.device, api: deviceManager.api)
+            pointsStore.open(.ownNetwork, device: deviceManager.device)
         }
         .onReceive(deviceManager.$device) { device in
-            pointsStore.deviceChanged(device: device, api: deviceManager.api)
+            pointsStore.deviceChanged(device: device)
         }
         .onDisappear {
             pointsStore.close(.ownNetwork)

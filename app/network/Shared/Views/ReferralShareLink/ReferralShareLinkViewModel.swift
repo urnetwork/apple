@@ -18,24 +18,80 @@ struct ReferralCelebration: Equatable {
     let isFirst: Bool
 }
 
+/// What the referral network card shows: the sdk's referral network state
+/// (SdkReferralNetworkState*).
+enum ReferralNetworkStatus: Equatable {
+    /// not looked up yet, or a lookup with nothing shown is out
+    case loading
+    /// this network signed up with no referral network: Add referral code
+    case notLinked
+    /// the network this one signed up with, with Update
+    case linked(name: String)
+    /// the lookup failed: the failure with Try again
+    /// (refreshReferralNetwork), and neither Add referral code nor Unlink
+    case failed
+}
+
+/// Hears each change of the sdk's referral snapshot, on an sdk thread.
+private class ReferralSnapshotChangeListener: NSObject, SdkReferralSnapshotListenerProtocol {
+    private let callback: () -> Void
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+    func referralSnapshotChanged(_ snapshot: SdkReferralSnapshot?) {
+        callback()
+    }
+}
+
+/// Gets the outcome of one link or unlink (SdkReferralNetworkUpdateOutcome*),
+/// once, on an sdk thread.
+private class ReferralNetworkUpdateOutcomeCallback: NSObject, SdkReferralNetworkUpdateCallbackProtocol {
+    private let callback: (String) -> Void
+    init(callback: @escaping (String) -> Void) {
+        self.callback = callback
+    }
+    func referralNetworkUpdated(_ outcome: String?) {
+        callback(outcome ?? "")
+    }
+}
+
+/**
+ * The network's referral program, app-wide, for the signed-in device: the
+ * sdk's ReferralCodeViewController (owner 2026-12-08: "Fix now, through the
+ * SDK"). The sdk polls the code and its counts while the app is active
+ * (setActive), keeps their load state (a failed poll after a read keeps the
+ * figures), carries the terms with its display defaults, looks up the
+ * referral network this network signed up with, and links and unlinks it.
+ * This mirrors its snapshot into published values for the screens, which
+ * draw them with their own words. The referral celebrations stay the app's.
+ *
+ * The controller opens on the device this was made with and closes on it
+ * when this goes: one view model per signed-in device (MainView is rebuilt
+ * for a new device).
+ */
 @MainActor
 class ReferralLinkViewModel: ObservableObject {
 
+    /// the network's code; nil until a read lands
     @Published private(set) var referralCode: String?
+    /// the networks that signed up with the code: 0 until a read lands, so
+    /// draw it by `load`
     @Published private(set) var totalReferrals: Int = 0
-    /// The referral cap and bonus, from the server with the code (defaults until the first fetch).
-    @Published private(set) var terms: ReferralTerms = .default
-    @Published private(set) var isLoading: Bool = false
-    /// the last fetch failed; with no code yet the panel shows an error and a
-    /// retry instead of a spinner that never ends
-    @Published private(set) var loadFailed: Bool = false
-    /// a read has landed, so totalReferrals is the server's count and not the
-    /// 0 it starts at
-    @Published private(set) var referralsCounted: Bool = false
+    /// the GiB/day the referrals earn: the sdk's paid referrals times the bonus
+    @Published private(set) var earnedGiBPerDay: Int = 0
+    /// the referral cap and bonus: the server's, or the sdk's display defaults
+    /// while the server reports none
+    @Published private(set) var terms: ReferralTerms
+    /// what the code and its counts show: the sdk's load state (SdkReferralLoad*)
+    @Published private(set) var load: SectionLoad = .loading
+    /// the referral network this network signed up with
+    @Published private(set) var referralNetwork: ReferralNetworkStatus = .loading
+    /// a link or an unlink is in flight: the update sheet's actions wait
+    @Published private(set) var referralNetworkUpdating: Bool = false
 
     /// the usage bar's referral row
     var referralBonusLine: ReferralBonusLine {
-        .of(counted: referralsCounted, loadFailed: loadFailed, totalReferrals: totalReferrals, terms: terms)
+        .of(load: load, totalReferrals: totalReferrals, earnedGiBPerDay: earnedGiBPerDay)
     }
 
     /**
@@ -88,138 +144,152 @@ class ReferralLinkViewModel: ObservableObject {
         }
     }
 
-    private var pollingTimer: Timer?
-    private var pollingInterval: TimeInterval = 60.0 // poll every minute
+    // the controller is closed on the device that opened it
+    private let device: SdkDeviceRemote
+    private let viewController: SdkReferralCodeViewController?
+    private var snapshotSub: SdkSubProtocol?
     private var active = false
 
-    let domain = "ReferralLinkViewModel"
-
-    let api: SdkApi?
-
-    /// the referral code request; the sdk call unless a test supplies one
-    private let fetchReferralCode: () async throws -> SdkGetNetworkReferralCodeResult
-
-    init(api: SdkApi) {
-        self.api = api
-        self.fetchReferralCode = {
-            try await Self.fetchReferralCode(api: api)
-        }
-    }
-
-    init(fetchReferralCode: @escaping () async throws -> SdkGetNetworkReferralCodeResult) {
-        self.api = nil
-        self.fetchReferralCode = fetchReferralCode
+    init(device: SdkDeviceRemote) {
+        self.device = device
+        let viewController = device.openReferralCodeViewController()
+        self.viewController = viewController
+        terms = ReferralTerms(viewController?.getSnapshot() ?? SdkReferralSnapshot())
+        // each change, heard on an sdk thread, is drawn on the main thread
+        // from the snapshot as it is by then
+        snapshotSub = viewController?.add(ReferralSnapshotChangeListener { [weak self] in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.readSnapshot()
+                }
+            }
+        })
+        readSnapshot()
     }
 
     deinit {
-        pollingTimer?.invalidate()
+        snapshotSub?.close()
+        if let viewController {
+            device.close(viewController)
+        }
     }
 
+    /// The sdk polls while the app is in the foreground: it reads now, then on
+    /// its own interval, until inactive.
     func setActive(_ nextActive: Bool) {
         guard active != nextActive else {
             return
         }
         active = nextActive
         if active {
-            startPolling()
+            viewController?.start()
         } else {
-            stopPolling()
+            viewController?.stop()
         }
     }
-    
-    private func startPolling() {
-        guard active, pollingTimer == nil else {
+
+    /// Reads the code and its counts now: Try again after a failure (which
+    /// shows loading while the read is out), and the screens' refresh.
+    func retry() {
+        viewController?.retry()
+    }
+
+    /// Looks up the referral network: as the Referrals screen and the update
+    /// sheet open, and as the card's Try again.
+    func refreshReferralNetwork() {
+        viewController?.refreshReferralNetwork()
+    }
+
+    /**
+     * Links the referral network of the typed code; the sdk normalizes it.
+     * `onOutcome` gets the sdk's outcome (SdkReferralNetworkUpdateOutcome*) on
+     * the main thread. Returns false, and never calls `onOutcome`, when the sdk
+     * refuses: an incomplete code, or a link or unlink already in flight.
+     */
+    @discardableResult
+    func updateReferralNetwork(code: String, onOutcome: @escaping @MainActor (String) -> Void) -> Bool {
+        viewController?.updateReferralNetwork(code, callback: Self.outcomeCallback(onOutcome)) ?? false
+    }
+
+    /// Unlinks the referral network, as `updateReferralNetwork` links one. The
+    /// sdk refuses unless a referral network is linked and nothing is in flight.
+    @discardableResult
+    func unlinkReferralNetwork(onOutcome: @escaping @MainActor (String) -> Void) -> Bool {
+        viewController?.unlinkReferralNetwork(Self.outcomeCallback(onOutcome)) ?? false
+    }
+
+    private static func outcomeCallback(_ onOutcome: @escaping @MainActor (String) -> Void) -> ReferralNetworkUpdateOutcomeCallback {
+        ReferralNetworkUpdateOutcomeCallback { outcome in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    onOutcome(outcome)
+                }
+            }
+        }
+    }
+
+    /// Draws the controller's snapshot as it is now. New referrals celebrate
+    /// once their count has been read.
+    private func readSnapshot() {
+        guard let snapshot = viewController?.getSnapshot() else {
             return
         }
-        Task {
-            
-            await fetchReferralLink()
-            guard active, pollingTimer == nil else {
-                return
-            }
-            
-            // Set up timer for subsequent fetches
-            pollingTimer = Timer.scheduledTimer(withTimeInterval: pollingInterval, repeats: true) { [weak self] _ in
-                Task { @MainActor [weak self] in
-                    guard let self, self.active else {
-                        return
-                    }
-                    await self.fetchReferralLink()
-                }
-            }
+        let nextLoad = Self.sectionLoad(snapshot.loadState)
+        if nextLoad != load {
+            load = nextLoad
+        }
+        let code = snapshot.referralCode
+        let nextCode: String? = code.isEmpty ? nil : code
+        if nextCode != referralCode {
+            referralCode = nextCode
+        }
+        let total = Int(snapshot.totalReferrals)
+        if total != totalReferrals {
+            totalReferrals = total
+        }
+        let earned = Int(snapshot.earnedGibPerDay)
+        if earned != earnedGiBPerDay {
+            earnedGiBPerDay = earned
+        }
+        let nextTerms = ReferralTerms(snapshot)
+        if nextTerms != terms {
+            terms = nextTerms
+        }
+        let nextNetwork = Self.referralNetworkStatus(snapshot.referralNetworkState, name: snapshot.referralNetworkName)
+        if nextNetwork != referralNetwork {
+            referralNetwork = nextNetwork
+        }
+        if snapshot.referralNetworkUpdating != referralNetworkUpdating {
+            referralNetworkUpdating = snapshot.referralNetworkUpdating
+        }
+        if snapshot.loadState == SdkReferralLoadLoaded {
+            maybeCelebrate(code: code, count: total)
         }
     }
 
-    private func stopPolling() {
-        pollingTimer?.invalidate()
-        pollingTimer = nil
-    }
-    
-    func fetchReferralLink() async {
-        
-        if isLoading {
-            return
-        }
-        
-        self.isLoading = true
-
-        do {
-            let result = try await fetchReferralCode()
-
-            self.referralCode = result.referralCode
-            self.totalReferrals = result.totalReferrals
-            self.referralsCounted = true
-            self.terms = ReferralTerms.from(result)
-            self.loadFailed = false
-            self.isLoading = false
-
-            self.maybeCelebrate(code: result.referralCode, count: result.totalReferrals)
-
-        } catch(let error) {
-            self.loadFailed = true
-            self.isLoading = false
-            print("error fetching referral link: \(error.localizedDescription)")
-        }
-        
-    }
-
-    private static func fetchReferralCode(api: SdkApi?) async throws -> SdkGetNetworkReferralCodeResult {
-        try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = GetNetworkReferralCodeCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: err)
-                    return
-                }
-                
-                if let result = result {
-                    
-                    if let resultErr = result.error {
-                        continuation.resume(throwing: NSError(domain: "ReferralLinkViewModel", code: -1, userInfo: [NSLocalizedDescriptionKey: resultErr.message]))
-                        return
-                    }
-                    
-                    continuation.resume(returning: result)
-                    return
-                    
-                } else {
-                    continuation.resume(throwing: NSError(domain: "ReferralLinkViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "result is nil"]))
-                }
-            }
-            
-            guard let api else {
-                continuation.resume(throwing: NSError(domain: "ReferralLinkViewModel", code: 0, userInfo: [NSLocalizedDescriptionKey: "no api"]))
-                return
-            }
-            api.getNetworkReferralCode(callback)
+    /// The sections' load for the sdk's load state.
+    private static func sectionLoad(_ loadState: String) -> SectionLoad {
+        switch loadState {
+        case SdkReferralLoadLoaded:
+            return .loaded
+        case SdkReferralLoadFailed:
+            return .failed
+        default:
+            return .loading
         }
     }
-    
-}
 
-private class GetNetworkReferralCodeCallback: SdkCallback<SdkGetNetworkReferralCodeResult, SdkGetNetworkReferralCodeCallbackProtocol>, SdkGetNetworkReferralCodeCallbackProtocol {
-    func result(_ result: SdkGetNetworkReferralCodeResult?, err: Error?) {
-        handleResult(result, err: err)
+    /// The card's state for the sdk's referral network state.
+    private static func referralNetworkStatus(_ state: String, name: String) -> ReferralNetworkStatus {
+        switch state {
+        case SdkReferralNetworkStateNone:
+            return .notLinked
+        case SdkReferralNetworkStateLinked:
+            return .linked(name: name)
+        case SdkReferralNetworkStateFailed:
+            return .failed
+        default:
+            return .loading
+        }
     }
 }

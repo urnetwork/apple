@@ -35,7 +35,8 @@ struct ReferralShareLink<Content: View>: View {
         ShareLink(item: message, subject: Text("URnetwork Referral Code")) {
             content()
         }
-        .disabled(referralLinkViewModel.isLoading)
+        // waits while the sdk reads the code with none shown yet
+        .disabled(referralLinkViewModel.load == .loading)
         .buttonStyle(.plain)
         .contentShape(Rectangle())
     }

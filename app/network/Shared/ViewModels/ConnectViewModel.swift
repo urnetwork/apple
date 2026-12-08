@@ -403,16 +403,20 @@ class ConnectViewModel: ObservableObject {
     private var insufficientBalancePlan: Plan? = nil
     private var insufficientBalancePolling: Bool = false
     private var dataLimitGate = DataLimitGate()
-    // the start gate's inputs, replaced in tests: the App Group balance the
-    // app, the tunnel and the gate itself save on every fetch, the clock, and
-    // the bounded fetch used when that balance is stale
+    // what the start gate is told and the recovery reads, replaced in tests:
+    // the App Group balance the app and the tunnel save on every read, and
+    // the clock
     var loadCachedBalance: () -> WidgetBalanceSnapshot? = { WidgetSnapshotStore.loadBalance() }
     var now: () -> Date = { Date() }
-    lazy var fetchBalance: () async -> WidgetBalanceSnapshot? = { [weak self] in
-        await StartConnectBalanceFetch.fetch(api: self?.api)
+    // the sdk's start gate of the device's network space, replaced in tests
+    lazy var startGate: () -> StartGate? = { [weak self] in
+        guard let gate = self?.device?.getNetworkSpace()?.getConnectStartGate() else {
+            return nil
+        }
+        return SdkStartGate(gate)
     }
-    // a start waiting on its balance fetch; a repeated tap does not stack, and
-    // a disconnect or sign out cancels it
+    // a start waiting on the sdk's balance read; a repeated tap does not
+    // stack, and a disconnect or sign out cancels it
     private(set) var startConnectTask: Task<Void, Never>?
 
     // a store's purchase goes with the connection dropped: on the Mac App Store
@@ -873,23 +877,25 @@ class ConnectViewModel: ObservableObject {
 
     /**
      * Every connect entry point in the app (the connect button and globe, the
-     * provider list, the macOS menu bar) passes through here. A start is
-     * decided on a fresh balance, fetched first when the cached one is stale;
-     * refused, it opens the upgrade sheet and calls `onUpgrade`. A connection
-     * that is already requested proceeds at once (see
-     * InsufficientBalancePolicy). `proceed` runs at most once.
+     * provider list, the macOS menu bar) passes through here, and asks the
+     * sdk's start gate (owner, 2026-12-08: "Fix now, through the SDK"): out
+     * of balance a connect starts nothing, opens the upgrade sheet and calls
+     * `onUpgrade`, also after the user disconnected a held connection (the
+     * gate latches past the disconnect that clears the contract status) and
+     * for a provider picked while connected (a new connect; the connection
+     * stays as it is). `gesture` is an SdkConnectGesture* value. `proceed`
+     * runs at most once.
      *
-     * The fetch can take up to `startConnectBalanceFetchTimeout`, so the tap
-     * shows the connecting state while it runs (owner report 2026-10-16). A
-     * refused start goes back to the status the sdk reports as the upgrade
-     * sheet opens; an admitted one runs its command, which keeps the same
-     * state, so the view never steps back to disconnected in between. Only
-     * the display changes: the decision is the same, and a start waiting on
-     * its balance is not a requested connection to the gate or the recovery
-     * (`requestedConnectionStatus`).
+     * The sdk reads a stale balance first, for up to 5 s, so the tap shows
+     * the connecting state while it runs (owner report 2026-10-16). A refused
+     * start goes back to the status the sdk reports as the upgrade sheet
+     * opens; an admitted one runs its command, which keeps the same state, so
+     * the view never steps back to disconnected in between. A start waiting
+     * on its balance is not a requested connection to the recovery
+     * (`requestedConnectionStatus`), and a tap while it waits does not stack.
      */
     private func admitConnect(
-        _ attempt: ConnectAttempt,
+        gesture: String,
         target: SdkConnectLocation?,
         onUpgrade: (() -> Void)? = nil,
         proceed: @escaping () -> Void
@@ -899,46 +905,65 @@ class ConnectViewModel: ObservableObject {
         if signingOut {
             return
         }
-        let apply = { [weak self] (decision: ConnectAttemptDecision) in
-            switch decision {
-            case .connect:
+        let apply = { [weak self] (admitted: Bool) in
+            if admitted {
                 // this connect replaces one still waiting on the balance
                 self?.clearBalanceRecovery()
                 proceed()
-            case .upgrade:
-                // nothing connects: back to what the sdk reports
-                self?.publishConnectionStatus()
-                // the refused start waits on the balance and is retried by
-                // itself once it is back (BalanceRecovery)
-                if let self {
-                    self.balanceRecovery.startRefused(target, now: self.now())
-                    self.publishBalanceRecoveryState()
-                }
-                self?.upgradeOpenedByStartConnectBlock = true
-                self?.presentUpgradeSheet(.outOfData)
-                onUpgrade?()
+                return
             }
-        }
-        let guards = startConnectGuards
-        if let decision = immediateStartConnectDecision(
-            attempt, guards: guards, cachedBalance: loadCachedBalance(), now: now()
-        ) {
-            apply(decision)
-            return
+            // nothing connects: back to what the sdk reports
+            self?.publishConnectionStatus()
+            // the refused start waits on the balance and is retried by
+            // itself once it is back (BalanceRecovery)
+            if let self {
+                self.balanceRecovery.startRefused(target, now: self.now())
+                self.publishBalanceRecoveryState()
+            }
+            self?.upgradeOpenedByStartConnectBlock = true
+            self?.presentUpgradeSheet(.outOfData)
+            onUpgrade?()
         }
         if startConnectTask != nil {
             return
         }
-        let fetchBalance = self.fetchBalance
+        guard let gate = startGate() else {
+            // no device: nothing to gate
+            apply(true)
+            return
+        }
+        feedStartGate(gate)
+        let answer = StartGateAnswer()
+        let admission = gate.admitConnect(gesture) { answered in
+            answer.resume(answered)
+        }
+        switch admission {
+        case StartGateValues.admitted:
+            apply(true)
+            return
+        case StartGateValues.blocked:
+            apply(false)
+            return
+        default:
+            break
+        }
         startConnectTask = Task { @MainActor [weak self] in
-            let balance = await fetchBalance()
-            // a disconnect or sign out while the balance was fetched cancelled
+            let answered = await answer.value()
+            // a disconnect or sign out while the balance was read cancelled
             // this start, and a newer start may own the task slot by now
             guard let self, !Task.isCancelled else {
                 return
             }
             self.startConnectTask = nil
-            apply(startConnectDecision(attempt, guards: guards, balance: balance))
+            switch answered {
+            case StartGateValues.admitted:
+                apply(true)
+            case StartGateValues.blocked:
+                apply(false)
+            default:
+                // ended unanswered: back to what the sdk reports
+                break
+            }
             self.publishConnectionStatus()
         }
         publishConnectionStatus()
@@ -948,27 +973,35 @@ class ConnectViewModel: ObservableObject {
     private func cancelStartConnect() {
         startConnectTask?.cancel()
         startConnectTask = nil
+        // the sdk's read goes on for the balance, and starts nothing
+        startGate()?.cancelStartWait()
     }
 
-    private var startConnectGuards: StartConnectGuards {
-        StartConnectGuards(
-            contractInsufficientBalance: contractStatus?.insufficientBalance == true,
-            // before a connect view reports the plan (the macOS menu bar with
-            // the window never shown) the balance's Pro flag stands in
-            isSupporter: insufficientBalancePlan == .supporter,
-            isPollingSubscriptionBalance: insufficientBalancePolling
+    /// Tells the sdk's start gate what the app reads: the contract status, the
+    /// last account balance read (the App Group snapshot every read writes)
+    /// with its age, the plan the connect views report (or the balance's Pro
+    /// before they do) and a purchase being confirmed. On each contract
+    /// status, plan or poll change and balance reading, and before each ask,
+    /// so its latch sees the balance a held connection ran into and the one
+    /// that came back.
+    private func feedStartGate(_ gate: StartGate? = nil) {
+        guard let gate = gate ?? startGate() else {
+            return
+        }
+        gate.tell(
+            insufficientBalance: contractStatus?.insufficientBalance == true,
+            pro: insufficientBalancePlan == .supporter,
+            confirmingPurchase: insufficientBalancePolling,
+            balance: loadCachedBalance(),
+            now: now()
         )
-    }
-
-    private var currentConnectAttempt: ConnectAttempt {
-        connectAttempt(connectionStatus: requestedConnectionStatus)
     }
 
     /**
      * Used in the provider list
      */
     func connect(_ provider: SdkConnectLocation) {
-        admitConnect(currentConnectAttempt, target: provider) { [weak self] in
+        admitConnect(gesture: StartGateValues.gestureLocation, target: provider) { [weak self] in
             guard let self else {
                 return
             }
@@ -985,7 +1018,7 @@ class ConnectViewModel: ObservableObject {
      * Used for the main  connect button
      */
     func connect() {
-        admitConnect(currentConnectAttempt, target: selectedProvider) { [weak self] in
+        admitConnect(gesture: StartGateValues.gestureConnectButton, target: selectedProvider) { [weak self] in
             self?.connectSelected()
         }
     }
@@ -996,7 +1029,7 @@ class ConnectViewModel: ObservableObject {
      * for the sheet).
      */
     func connect(onUpgrade: @escaping () -> Void) {
-        admitConnect(currentConnectAttempt, target: selectedProvider, onUpgrade: onUpgrade) { [weak self] in
+        admitConnect(gesture: StartGateValues.gestureTray, target: selectedProvider, onUpgrade: onUpgrade) { [weak self] in
             self?.connectSelected()
         }
     }
@@ -1010,12 +1043,12 @@ class ConnectViewModel: ObservableObject {
      * it here would skip its gate.
      */
     func restoreConnect(onDevice device: SdkDeviceRemote?) {
-        guard self.device === device else {
+        guard self.device === device, !signingOut else {
             return
         }
-        admitConnect(.alreadyConnected, target: selectedProvider) { [weak self] in
-            self?.connectSelected()
-        }
+        // not a gesture: the start gate is not asked
+        clearBalanceRecovery()
+        connectSelected()
     }
 
     /**
@@ -1096,7 +1129,7 @@ class ConnectViewModel: ObservableObject {
     }
 
     func connectBestAvailable() {
-        admitConnect(currentConnectAttempt, target: nil) { [weak self] in
+        admitConnect(gesture: StartGateValues.gestureLocation, target: nil) { [weak self] in
             self?.startBestAvailable()
         }
     }
@@ -1445,6 +1478,9 @@ extension ConnectViewModel {
         if !Self.contractStatusEqual(status, self.contractStatus) {
             self.contractStatus = status
         }
+        // the sdk's start gate latches a refusal past the disconnect that
+        // clears it
+        feedStartGate()
 
         evaluateInsufficientBalance()
     }
@@ -1457,6 +1493,7 @@ extension ConnectViewModel {
         }
         insufficientBalancePlan = plan
         insufficientBalancePolling = isPollingSubscriptionBalance
+        feedStartGate()
         evaluateInsufficientBalance()
     }
 
@@ -1645,6 +1682,8 @@ extension ConnectViewModel {
     /// A new account balance reading: the subscription views fetch it and
     /// save it to the App Group, where `loadCachedBalance` reads it.
     func balanceReadingChanged() {
+        // the start gate's latch sees each reading, before the recovery
+        feedStartGate()
         evaluateBalanceRecovery()
     }
 
@@ -2448,84 +2487,116 @@ extension ConnectViewModel {
     }
 }
 
-// MARK: start connect balance
+// MARK: the start gate
 
-/// The bounded subscription balance fetch a start connect makes when the
-/// cached balance is stale (see InsufficientBalancePolicy). A result is saved
-/// to the App Group stamped now, so the other surfaces read it as fresh. No
-/// api, an error or the timeout give nil, which never blocks a start.
-enum StartConnectBalanceFetch {
-    static func fetch(api: SdkApi?, timeout: TimeInterval = startConnectBalanceFetchTimeout) async -> WidgetBalanceSnapshot? {
-        guard let api else {
-            return nil
-        }
-        let resume = StartConnectBalanceResume()
-        let balance = await withCheckedContinuation { (continuation: CheckedContinuation<WidgetBalanceSnapshot?, Never>) in
-            resume.set(continuation)
-            // the callback is held by the closure until it reports
-            let callback = StartConnectBalanceCallback { result in
-                // a plan response too: the re-engagement rules read it
-                if let result {
-                    DispatchQueue.main.async {
-                        MainActor.assumeIsolated {
-                            Reengagement.shared.setPlan(result)
-                        }
-                    }
-                }
-                resume.resume(result.map { result in
-                    WidgetBalanceSnapshot(
-                        updatedAt: Date(),
-                        startBalanceByteCount: result.startBalanceByteCount,
-                        balanceByteCount: result.balanceByteCount,
-                        openTransferByteCount: result.openTransferByteCount,
-                        isPro: result.currentSubscription != nil
-                    )
-                })
-            }
-            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                resume.resume(nil)
-            }
-            api.subscriptionBalance(callback)
-        }
+/// The sdk's SdkConnectGesture* and SdkConnectAdmission* values
+/// (connect_start_gate.go), as plain strings so a test's fake gate needs no
+/// sdk.
+enum StartGateValues {
+    static let gestureConnectButton = "CONNECT_BUTTON"
+    static let gestureTray = "TRAY"
+    static let gestureLocation = "LOCATION"
+    static let admitted = "ADMITTED"
+    static let blocked = "BLOCKED"
+    static let waiting = "WAITING"
+    static let ended = "ENDED"
+}
+
+/// The sdk's start gate as the connect view model asks it: the network
+/// space's SdkConnectStartGate (SdkStartGate), or a test's fake.
+protocol StartGate: AnyObject {
+    /// SdkConnectStartGate.admitConnect: ADMITTED or BLOCKED at once, or
+    /// WAITING while the sdk reads a stale balance, and then `onAnswer` once,
+    /// with ADMITTED, BLOCKED or ENDED, on the sdk's thread.
+    func admitConnect(_ gesture: String, onAnswer: @escaping (String) -> Void) -> String
+    /// SdkConnectStartGate.cancelStartWait: the waiting gesture hears ENDED.
+    func cancelStartWait()
+    /// What the app reads: the contract status, the plan, a purchase being
+    /// confirmed, and the last account balance read with its age.
+    func tell(insufficientBalance: Bool, pro: Bool, confirmingPurchase: Bool, balance: WidgetBalanceSnapshot?, now: Date)
+}
+
+/// The network space's start gate.
+final class SdkStartGate: StartGate {
+    private let gate: SdkConnectStartGate
+
+    init(_ gate: SdkConnectStartGate) {
+        self.gate = gate
+    }
+
+    func admitConnect(_ gesture: String, onAnswer: @escaping (String) -> Void) -> String {
+        gate.admitConnect(gesture, callback: StartGateAnswerCallback(onAnswer))
+    }
+
+    func cancelStartWait() {
+        gate.cancelStartWait()
+    }
+
+    func tell(insufficientBalance: Bool, pro: Bool, confirmingPurchase: Bool, balance: WidgetBalanceSnapshot?, now: Date) {
+        gate.setContractInsufficientBalance(insufficientBalance)
+        gate.setAccountPro(pro)
+        gate.setConfirmingPurchase(confirmingPurchase)
         if let balance {
-            WidgetSnapshotStore.save(balance)
+            let readAgeMillis = Int64(max(0, now.timeIntervalSince(balance.updatedAt)) * 1000)
+            gate.setAccountBalance(
+                balance.balanceByteCount,
+                openTransferByteCount: balance.openTransferByteCount,
+                pro: balance.isPro,
+                readAgeMillis: readAgeMillis
+            )
         }
-        return balance
     }
 }
 
-/// Resumes the fetch's continuation exactly once, from the callback or the
-/// timeout, whichever comes first. Safe for concurrent use.
-private final class StartConnectBalanceResume: @unchecked Sendable {
-    private let stateLock = NSLock()
-    private var continuation: CheckedContinuation<WidgetBalanceSnapshot?, Never>?
+private final class StartGateAnswerCallback: NSObject, SdkConnectAdmissionCallbackProtocol {
+    private let onAnswer: (String) -> Void
 
-    func set(_ continuation: CheckedContinuation<WidgetBalanceSnapshot?, Never>) {
-        stateLock.lock()
-        defer { stateLock.unlock() }
-        self.continuation = continuation
+    init(_ onAnswer: @escaping (String) -> Void) {
+        self.onAnswer = onAnswer
     }
 
-    func resume(_ balance: WidgetBalanceSnapshot?) {
-        let continuation: CheckedContinuation<WidgetBalanceSnapshot?, Never>? = {
+    func connectAdmissionAnswered(_ admission: String?) {
+        onAnswer(admission ?? StartGateValues.ended)
+    }
+}
+
+/// The sdk's answer to a gesture that waited, awaited once. The sdk answers a
+/// waiting gesture exactly once; a second answer (a test's fake) is ignored.
+/// Safe for concurrent use.
+final class StartGateAnswer: @unchecked Sendable {
+    private let stateLock = NSLock()
+    private var answer: String?
+    private var continuation: CheckedContinuation<String, Never>?
+
+    func resume(_ answer: String) {
+        let continuation: CheckedContinuation<String, Never>? = {
             stateLock.lock()
             defer { stateLock.unlock() }
+            if self.answer != nil {
+                return nil
+            }
+            self.answer = answer
             let continuation = self.continuation
             self.continuation = nil
             return continuation
         }()
-        continuation?.resume(returning: balance)
-    }
-}
-
-private final class StartConnectBalanceCallback: NSObject, SdkSubscriptionBalanceCallbackProtocol {
-    private let callback: (SdkSubscriptionBalanceResult?) -> Void
-
-    init(_ callback: @escaping (SdkSubscriptionBalanceResult?) -> Void) {
-        self.callback = callback
+        continuation?.resume(returning: answer)
     }
 
-    func result(_ result: SdkSubscriptionBalanceResult?, err: Error?) {
-        callback(err == nil ? result : nil)
+    func value() async -> String {
+        await withCheckedContinuation { (continuation: CheckedContinuation<String, Never>) in
+            let answered: String? = {
+                stateLock.lock()
+                defer { stateLock.unlock() }
+                if let answer = self.answer {
+                    return answer
+                }
+                self.continuation = continuation
+                return nil
+            }()
+            if let answered {
+                continuation.resume(returning: answered)
+            }
+        }
     }
 }

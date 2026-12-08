@@ -49,14 +49,12 @@ struct ProviderLocationsView: View {
         return byClientId
     }
 
-    // the client id of the current location when it is a client id location
-    // (a stayed exit or a network peer)
-    private var stayingClientId: String? {
-        connectViewModel.selectedProvider?.connectLocationId?.clientId?.idStr
-    }
-
+    // the extender the current location's stay pins, the sdk's; nil for none.
+    // Read with the current location, so a new stay draws it again.
     private var stayingExtenderIp: String? {
-        stayOnExitPinnedExtenderIp(connectViewModel.selectedProvider)
+        _ = connectViewModel.selectedProvider
+        let extenderIp = store.stayingExtenderIp
+        return extenderIp.isEmpty ? nil : extenderIp
     }
 
     var body: some View {
@@ -117,13 +115,7 @@ struct ProviderLocationsView: View {
                                     selected: row.id == store.selectedClientId,
                                     onSelect: { store.select(row.id) },
                                     pqIdenticon: pqIdenticonByClientId[row.id],
-                                    stayState: stayOnExitState(
-                                        row,
-                                        selectedClientId: store.selectedClientId,
-                                        stayingClientId: stayingClientId,
-                                        stayingExtenderIp: stayingExtenderIp,
-                                        pinsExtender: store.supportsExtenderPin
-                                    ),
+                                    stayState: stayOnExitState(store.stayOnExit(row.id)),
                                     // the context menu offers it on any provider
                                     // the connection does not already stay on
                                     onStay: stayAction(row)
@@ -176,26 +168,23 @@ struct ProviderLocationsView: View {
 
     /**
      * Stay on this exit: reconnect to the one provider, through the same
-     * connect gate as a location pick, and return to the grid.
+     * connect gate as a location pick, and return to the grid. The location is
+     * the sdk's: the provider alone, by client id, through the extender the
+     * stay pins (EXTENDER.md K10).
      */
-    private func stayOnExit(_ row: ProviderLocationRow, extenderIp: String?) {
-        connectViewModel.connect(stayOnExitLocation(row, extenderIp: extenderIp))
+    private func stayOnExit(_ location: SdkConnectLocation) {
+        connectViewModel.connect(location)
         dismiss()
     }
 
-    /// Stays on `row` through the extender its offer names, if any; nil when
-    /// the connection already stays on it.
+    /// Stays on `row`, the sdk's location for it; nil when the connection
+    /// already stays on it.
     private func stayAction(_ row: ProviderLocationRow) -> (() -> Void)? {
-        guard case .offer(let extenderIp) = stayOnExitState(
-            row,
-            selectedClientId: row.id,
-            stayingClientId: stayingClientId,
-            stayingExtenderIp: stayingExtenderIp,
-            pinsExtender: store.supportsExtenderPin
-        ) else {
+        _ = connectViewModel.selectedProvider
+        guard let location = store.stayOnExitLocation(row.id) else {
             return nil
         }
-        return { stayOnExit(row, extenderIp: extenderIp) }
+        return { stayOnExit(location) }
     }
 
     private var unavailableState: some View {
@@ -598,16 +587,10 @@ func providerConnectedDurationLabel(_ row: ProviderLocationRow, now: Date) -> St
 // MARK: - stay on this exit
 //
 // "Stay on this exit" reconnects to one provider of the current connection, by
-// its client id, so new connections keep that provider's IP address. The SDK
-// dials a client id location directly (connect's fixed destination: nothing is
-// discovered and nothing replaces it), and the location is not marked as a
-// network peer, so the provider keeps carrying the traffic as the public exit
-// it already is. The rows are the user's own current exits, so this pins one
-// of them; it is not a way to browse or pick from all providers.
-//
-// On a row reached through an extender, the stay pins the extender too
-// (EXTENDER.md K10): the location carries its address, and the SDK reaches the
-// provider through that extender and nothing else, so the stay names it.
+// its client id, through the extender its row is reached by when the device
+// keeps a pin (EXTENDER.md K10). The decision and the location are the sdk's
+// (ProviderLocationsViewController.getStayOnExit, getStayOnExitLocation and
+// getStayingExtenderIp); the view draws them.
 
 /// What a provider row shows for "Stay on this exit".
 enum StayOnExitState: Equatable {
@@ -619,43 +602,20 @@ enum StayOnExitState: Equatable {
     case staying(extenderIp: String?)
 }
 
-/// The selected row offers to stay on its provider; the provider the connection
-/// already stays on says so instead, selected or not. `stayingClientId` is the
-/// client id of the current location when it is a client id location (a stayed
-/// exit or a network peer), and `stayingExtenderIp` the extender it pins.
-///
-/// The offer pins the row's first extender, its dot's outermost ring, when the
-/// device keeps a pin (`pinsExtender`). During a transport migration a row
-/// briefly carries two, in address order; the stay text then names the one
-/// pinned.
-func stayOnExitState(
-    _ row: ProviderLocationRow,
-    selectedClientId: String?,
-    stayingClientId: String?,
-    stayingExtenderIp: String?,
-    pinsExtender: Bool
-) -> StayOnExitState {
-    let clientId = row.id
-    if clientId.isEmpty {
+/// The sdk's stay decision for a row, as the view draws it.
+func stayOnExitState(_ stay: SdkStayOnExit?) -> StayOnExitState {
+    guard let stay else {
         return .none
     }
-    if let stayingClientId, clientId.caseInsensitiveCompare(stayingClientId) == .orderedSame {
-        return .staying(extenderIp: stayingExtenderIp)
+    let extenderIp = stay.extenderIp.isEmpty ? nil : stay.extenderIp
+    switch stay.state {
+    case SdkStayOnExitOffer:
+        return .offer(extenderIp: extenderIp)
+    case SdkStayOnExitStaying:
+        return .staying(extenderIp: extenderIp)
+    default:
+        return .none
     }
-    if let selectedClientId, clientId.caseInsensitiveCompare(selectedClientId) == .orderedSame {
-        return .offer(extenderIp: pinsExtender ? row.extenders.first?.ip : nil)
-    }
-    return .none
-}
-
-/// The extender `location` stays on its exit through: only a client id
-/// location carries one, and nil when it pins none.
-func stayOnExitPinnedExtenderIp(_ location: SdkConnectLocation?) -> String? {
-    guard let location, location.connectLocationId?.clientId != nil else {
-        return nil
-    }
-    let extenderIp = location.extenderIp.trimmingCharacters(in: .whitespaces)
-    return extenderIp.isEmpty ? nil : extenderIp
 }
 
 /// An extender address set inside a sentence: isolated, so an IPv6 address
@@ -664,47 +624,3 @@ func stayOnExitExtenderAddress(_ extenderIp: String) -> String {
     "\u{2068}\(extenderIp)\u{2069}"
 }
 
-/// "018f…5c6d": the first and last four characters of a client id, the form the
-/// Android connect drawer shows a client id location in. A short id is returned
-/// as it is.
-func shortClientId(_ clientId: String) -> String {
-    let id = clientId.trimmingCharacters(in: .whitespaces)
-    if id.count <= 12 {
-        return id
-    }
-    return "\(id.prefix(4))…\(id.suffix(4))"
-}
-
-/// "018f…5c6d · Berlin, Germany": the short client id, which is what makes the
-/// location one provider, then the city (or the region) and the country. The
-/// id comes first so a narrow drawer trims the place rather than the id. Just
-/// the short id when the server does not know where the provider is.
-func stayOnExitName(_ row: ProviderLocationRow) -> String {
-    let shortId = shortClientId(row.id)
-    guard row.hasLocation else {
-        return shortId
-    }
-    let place = [row.city.isEmpty ? row.region : row.city, row.country]
-        .filter { !$0.isEmpty }
-        .joined(separator: ", ")
-    return place.isEmpty ? shortId : "\(shortId) · \(place)"
-}
-
-/// The location "Stay on this exit" connects to: the provider alone, by its
-/// client id, as a public exit rather than one of the user's own network peers
-/// (which would egress under the network provide mode), and through
-/// `extenderIp` alone when the stay pins the row's extender.
-func stayOnExitLocation(_ row: ProviderLocationRow, extenderIp: String?) -> SdkConnectLocation {
-    let location = SdkConnectLocation()
-    let locationId = SdkConnectLocationId()
-    locationId.clientId = row.clientId
-    location.connectLocationId = locationId
-    location.name = stayOnExitName(row)
-    location.city = row.city
-    location.region = row.region
-    location.country = row.country
-    location.countryCode = row.countryCode
-    location.networkPeer = false
-    location.extenderIp = extenderIp ?? ""
-    return location
-}

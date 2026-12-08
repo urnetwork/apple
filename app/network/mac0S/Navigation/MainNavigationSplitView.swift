@@ -79,7 +79,8 @@ struct MainNavigationSplitView: View {
         self.providerListStore = providerListStore
         _networkUserViewModel = StateObject(wrappedValue: NetworkUserViewModel(api: api))
         
-        _referralLinkViewModel = StateObject(wrappedValue: ReferralLinkViewModel(api: api))
+        // the sdk's referral controller, on this signed-in device
+        _referralLinkViewModel = StateObject(wrappedValue: ReferralLinkViewModel(device: device))
         
         _networkReliabilityStore = StateObject(wrappedValue: NetworkReliabilityStore(api: urApiService))
 
@@ -197,7 +198,7 @@ struct MainNavigationSplitView: View {
                     openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
                 )
             case .leaderboard:
-                LeaderboardView(api: urApiService)
+                LeaderboardView(api: urApiService, device: device)
             case .support:
                 FeedbackView(
                     urApiService: urApiService
@@ -242,9 +243,10 @@ struct MainNavigationSplitView: View {
                 meanReliabilityWeight: networkReliabilityStore.reliabilityWindow?.meanReliabilityWeight ?? 0,
                 api: urApiService,
                 referralTerms: referralLinkViewModel.terms,
-                referralCodeLoadFailed: referralLinkViewModel.loadFailed,
+                referralLoad: referralLinkViewModel.load,
+                referralEarnedGiBPerDay: referralLinkViewModel.earnedGiBPerDay,
                 retryReferralCode: {
-                    Task { await referralLinkViewModel.fetchReferralLink() }
+                    referralLinkViewModel.retry()
                 }
             )
             .frame(minWidth: 600, minHeight: 700)
@@ -386,7 +388,7 @@ struct MainNavigationSplitView: View {
                 message: String.localizedStringWithFormat(
                     String(localized: "%1$lld friends joined with your code! +%2$lld GiB/day each, for life."),
                     celebration.joined,
-                    referralBonusGiBPerDay
+                    referralLinkViewModel.terms.bonusGiBPerDay
                 )
             )
             referralLinkViewModel.clearCelebration()

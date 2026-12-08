@@ -310,11 +310,6 @@ final class HotspotProxyStore: ObservableObject {
         _ = controller.openLink(link)
     }
 
-    /// The marked device has been seen.
-    func clearFocus() {
-        controller?.setFocusDeviceId("")
-    }
-
     /// A row was tapped: its sheet, while the actions are available.
     func openDevice(_ device: HotspotProxyDeviceModel) {
         deviceSheet.open(device, actionsAvailable: screen.actionsAvailable)

@@ -23,6 +23,19 @@ extension PlanPrice {
 }
 #endif
 
+extension PlanPrice {
+
+    /// The currency's minor-unit exponent as the platform's currency data has
+    /// it (2 for USD and EUR, 0 for JPY and KRW, 3 for KWD): the sdk's price
+    /// rules round up and down at that unit (SdkComputePriceEquivalent).
+    static func minorUnitDigits(currencyCode: String) -> Int {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = currencyCode
+        return max(0, formatter.maximumFractionDigits)
+    }
+}
+
 extension PlanPresentation {
 
     /// The presentation every plan surface shows for this session. `yearlyTrialDays` is the
@@ -45,13 +58,17 @@ extension PlanPresentation {
         let monthlyPrice = monthly.map(PlanPrice.init(product:)) ?? .usdListPrice((tier ?? .standard).monthlyUsd)
         #endif
         var equivalent: PlanEquivalent? = nil
+        // the store currency's exponent: a fixed 2 rounded a yen equivalent up
+        // at the hundredth of a yen, which the yen format then rounded down
+        // (¥3,700 a year read ¥308 a month, not ¥309)
+        let minorUnitDigits = PlanPrice.minorUnitDigits(currencyCode: yearlyPrice.currencyCode)
         if let computed = SdkComputePriceEquivalent(
             NSDecimalNumber(decimal: yearlyPrice.amount).doubleValue,
             NSDecimalNumber(decimal: monthlyPrice.amount).doubleValue,
-            2
+            minorUnitDigits
         ) {
             equivalent = PlanEquivalent(
-                monthlyEquivalent: Decimal(computed.monthlyEquivalentMinor) / 100,
+                monthlyEquivalent: Decimal(computed.monthlyEquivalentMinor) / pow(Decimal(10), minorUnitDigits),
                 showEquivalent: computed.showEquivalent,
                 savingPercent: computed.savingPercent
             )

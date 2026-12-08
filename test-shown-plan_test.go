@@ -171,12 +171,14 @@ func TestShownPlanMapsOnlyTheServersFreeToFree(t *testing.T) {
 // ContentView, and each input of the decision publishes the plan.
 func TestAFailedBalanceReadReachesTheSdksDecision(t *testing.T) {
 	modelSource := shownPlanRead(t, "app/network/Shared/ViewModels/SubscriptionBalanceViewModel.swift")
-	fetchSource := shownPlanBetween(t, modelSource, "func fetchSubscriptionBalance() async {", "private func startBackgroundPolling()")
-	failedSource := shownPlanBetween(t, fetchSource, "} catch(let error) {", "\n        }\n")
-	shownPlanContains(t, "fetchSubscriptionBalance's failure", failedSource, "planReadFailed()")
+	// the sdk's controller reads the balance (test-balance-controller_test.go):
+	// every read of it that fails reaches the decision
+	failedSource := shownPlanBetween(t, modelSource, "private func balanceFetchFailed(_ message: String) {", "\n    }\n")
+	shownPlanContains(t, "balanceFetchFailed", failedSource, "planReadFailed()")
 	shownPlanContains(t, "SubscriptionBalanceViewModel", modelSource,
 		"private let planReadFailed: () -> Void",
 		"self.planReadFailed = planReadFailed",
+		"balanceController.onFetchFailed = { [weak self] message in\n            self?.balanceFetchFailed(message)",
 	)
 	shownPlanContains(t, "MainView", shownPlanRead(t, "app/network/Main/MainView.swift"),
 		"planReadFailed: subscriptionPlanFailed,",

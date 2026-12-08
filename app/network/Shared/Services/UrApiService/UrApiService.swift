@@ -985,33 +985,13 @@ extension UrApiService {
 // MARK - referral code
 extension UrApiService {
     
-    func validateReferralCode(_ code: String) async throws -> SdkValidateReferralCodeResult {
-        let api = try requireApi()
-        return try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = ValidateReferralCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
-                    return
-                }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: UrApiError.resultEmpty)
-                    return
-                }
-                
-                continuation.resume(returning: result)
-                
-            }
-            
-            let args = SdkValidateReferralCodeArgs()
-            
-            args.referralCode = code
-            
-            api.validateReferralCode(args, callback: callback)
-            
-        }
+    /**
+     * The sdk's referral code field on the current api: it normalizes, checks
+     * and judges the sign-up form's code, and decides the code network create
+     * carries. Without an api its checks fail and the code still goes along.
+     */
+    func newReferralCodeEntry() -> SdkReferralCodeEntry? {
+        SdkNewReferralCodeEntry(api)
     }
     
 }
@@ -1282,12 +1262,6 @@ private class AuthLoginCallback: OneShotSdkCallback<SdkAuthLoginResult, SdkAuthL
 
 private class AuthWalletChallengeCallback: OneShotSdkCallback<SdkAuthWalletChallengeResult, SdkAuthWalletChallengeCallbackProtocol>, SdkAuthWalletChallengeCallbackProtocol {
     func result(_ result: SdkAuthWalletChallengeResult?, err: Error?) {
-        handleResult(result, err: err)
-    }
-}
-
-private class ValidateReferralCallback: SdkCallback<SdkValidateReferralCodeResult, SdkValidateReferralCodeCallbackProtocol>, SdkValidateReferralCodeCallbackProtocol {
-    func result(_ result: SdkValidateReferralCodeResult?, err: Error?) {
         handleResult(result, err: err)
     }
 }

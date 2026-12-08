@@ -288973,6 +288973,185 @@
         }
       }
     },
+    "This balance code has already been redeemed. If you redeemed it earlier, the data is already on your balance." : {
+      "comment" : "Redeem balance code: the server answered that this code was already redeemed. Distinct from invalid -- the user may have redeemed it on an earlier attempt that looked like a failure.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم استرداد رمز الرصيد هذا بالفعل. إذا كنت قد استرددته سابقًا، فالبيانات موجودة بالفعل في رصيدك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento kód zůstatku už byl uplatněn. Pokud jste ho uplatnili dříve, data už máte na zůstatku."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Guthabencode wurde bereits eingelöst. Wenn du ihn schon früher eingelöst hast, sind die Daten bereits in deinem Guthaben."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο κωδικός υπολοίπου έχει ήδη εξαργυρωθεί. Αν τον εξαργυρώσατε νωρίτερα, τα δεδομένα βρίσκονται ήδη στο υπόλοιπό σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This balance code has already been redeemed. If you redeemed it earlier, the data is already on your balance."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código de saldo ya se canjeó. Si lo canjeaste antes, los datos ya están en tu saldo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código de saldo ya se canjeó. Si lo canjeaste antes, los datos ya están en tu saldo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código de saldo ya se canjeó. Si lo canjeaste antes, los datos ya están en tu saldo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این کد موجودی قبلاً فعال شده است. اگر پیش‌تر آن را فعال کرده‌اید، داده‌ها از قبل به موجودی شما اضافه شده‌اند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code de solde a déjà été utilisé. Si vous l’avez utilisé plus tôt, les données sont déjà sur votre solde."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קוד היתרה הזה כבר מומש. אם מימשתם אותו קודם, הנתונים כבר ביתרה שלכם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह बैलेंस कोड पहले ही रिडीम हो चुका है। अगर आपने इसे पहले रिडीम किया था, तो डेटा पहले से आपके बैलेंस में है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kode saldo ini sudah ditukarkan. Jika Anda menukarkannya sebelumnya, datanya sudah ada di saldo Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo codice saldo è già stato riscattato. Se l’hai riscattato prima, i dati sono già nel tuo saldo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この残高コードはすでに引き換えられています。以前に引き換えた場合、データはすでに残高に反映されています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 잔액 코드는 이미 사용되었습니다. 이전에 사용했다면 데이터가 이미 잔액에 들어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tegoedcode is al ingewisseld. Als je hem eerder hebt ingewisseld, staat de data al op je tegoed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten kod salda został już wykorzystany. Jeśli wykorzystano go wcześniej, dane są już na twoim saldzie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código de saldo já foi resgatado. Se o resgatou antes, os dados já estão no seu saldo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código de saldo já foi resgatado. Se você o resgatou antes, os dados já estão no seu saldo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este código de saldo já foi resgatado. Se o resgatou antes, os dados já estão no seu saldo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот код баланса уже активирован. Если вы активировали его ранее, данные уже зачислены на ваш баланс."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här saldokoden har redan lösts in. Om du löste in den tidigare finns datan redan i ditt saldo."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รหัสยอดคงเหลือนี้ถูกแลกไปแล้ว หากคุณแลกไว้ก่อนหน้านี้ ข้อมูลอยู่ในยอดคงเหลือของคุณแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bakiye kodu zaten kullanılmış. Kodu daha önce kullandıysanız veriler zaten bakiyenizdedir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей код балансу вже активовано. Якщо ви активували його раніше, дані вже на вашому балансі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã số dư này đã được đổi. Nếu bạn đã đổi trước đó, dữ liệu đã có trong số dư của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此余额码已被兑换。如果您之前已兑换过，数据已计入您的余额。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此餘額碼已被兌換。如果你之前已兌換，數據已計入你的餘額。"
+          }
+        }
+      }
+    },
     "This binding is for another device. A device signs only the binding with its own client ID and client key." : {
       "comment" : "Top 200 sign screen: the binding's client_id or client_key is not this device's; the app refuses to sign it.",
       "localizations" : {
@@ -334620,6 +334799,185 @@
         }
       }
     },
+    "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again." : {
+      "comment" : "Redeem balance code: the request never got a server answer (network failure). Must NOT be worded as 'bad code' -- the redeem may have committed server-side, so tell the user to check their balance before retrying.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر الوصول إلى الخادم — تحقق من اتصالك. إذا تم تحصيل رسوم منك، فربما تم تطبيق الرمز بالفعل؛ تحقق من رصيدك قبل المحاولة مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se spojit se serverem — zkontrolujte připojení. Pokud vám byla stržena platba, kód už možná byl uplatněn; než to zkusíte znovu, zkontrolujte zůstatek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten den Server nicht erreichen — überprüfe deine Verbindung. Falls dir etwas berechnet wurde, ist der Code möglicherweise schon angewendet; prüfe dein Guthaben, bevor du es erneut versuchst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορέσαμε να επικοινωνήσουμε με τον διακομιστή — ελέγξτε τη σύνδεσή σας. Αν χρεωθήκατε, ο κωδικός ίσως έχει ήδη εφαρμοστεί· ελέγξτε το υπόλοιπό σας πριν δοκιμάσετε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos conectar con el servidor — revisa tu conexión. Si se te cobró, puede que el código ya se haya aplicado; revisa tu saldo antes de volver a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos comunicarnos con el servidor — revisa tu conexión. Si se te hizo un cargo, es posible que el código ya se haya aplicado; revisa tu saldo antes de volver a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos comunicarnos con el servidor — revisa tu conexión. Si se te hizo un cargo, es posible que el código ya se haya aplicado; revisa tu saldo antes de volver a intentarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نتوانستیم به سرور دسترسی پیدا کنیم — اتصال خود را بررسی کنید. اگر هزینه‌ای از شما کسر شده است، ممکن است کد از قبل اعمال شده باشد؛ پیش از تلاش دوباره، موجودی خود را بررسی کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de joindre le serveur — vérifiez votre connexion. Si vous avez été débité, le code est peut-être déjà appliqué ; vérifiez votre solde avant de réessayer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא הצלחנו להגיע לשרת — בדקו את החיבור. אם חויבתם, ייתכן שהקוד כבר הוחל; בדקו את היתרה לפני שתנסו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हम सर्वर तक नहीं पहुँच सके — अपना कनेक्शन जाँचें। अगर आपसे शुल्क लिया गया है, तो हो सकता है कोड पहले ही लागू हो चुका हो; दोबारा कोशिश करने से पहले अपना बैलेंस जाँचें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kami tidak dapat menjangkau server — periksa koneksi Anda. Jika Anda sudah ditagih, kodenya mungkin sudah diterapkan; periksa saldo Anda sebelum mencoba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a raggiungere il server — controlla la connessione. Se ti è stato addebitato, il codice potrebbe essere già applicato; controlla il saldo prima di riprovare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サーバーに接続できませんでした。接続を確認してください。請求済みの場合、コードはすでに適用されている可能性があります。もう一度試す前に残高を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 연결할 수 없습니다. 연결을 확인하세요. 요금이 청구되었다면 코드가 이미 적용되었을 수 있으니 다시 시도하기 전에 잔액을 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We konden de server niet bereiken — controleer je verbinding. Als er geld is afgeschreven, is de code misschien al toegepast; controleer je tegoed voordat je het opnieuw probeert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się połączyć z serwerem — sprawdź połączenie. Jeśli pobrano opłatę, kod mógł już zostać zastosowany; sprawdź saldo, zanim spróbujesz ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos contactar o servidor — verifique a sua ligação. Se lhe foi cobrado, o código pode já ter sido aplicado; verifique o seu saldo antes de tentar novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos acessar o servidor — verifique sua conexão. Se você foi cobrado, o código pode já ter sido aplicado; confira seu saldo antes de tentar novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos contactar o servidor — verifique a sua ligação. Se lhe foi cobrado, o código pode já ter sido aplicado; verifique o seu saldo antes de tentar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось связаться с сервером — проверьте подключение. Если с вас списали оплату, код, возможно, уже применён; проверьте баланс, прежде чем повторять попытку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi kunde inte nå servern — kontrollera din anslutning. Om du har debiterats kan koden redan vara tillämpad; kontrollera ditt saldo innan du försöker igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราติดต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจสอบการเชื่อมต่อของคุณ หากคุณถูกเรียกเก็บเงินแล้ว รหัสอาจถูกใช้ไปแล้ว โปรดตรวจสอบยอดคงเหลือก่อนลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunucuya ulaşamadık — bağlantınızı kontrol edin. Sizden ücret alındıysa kod zaten uygulanmış olabilir; tekrar denemeden önce bakiyenizi kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зв’язатися із сервером — перевірте з’єднання. Якщо з вас списали кошти, код, можливо, уже застосовано; перевірте баланс, перш ніж пробувати знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kết nối tới máy chủ — hãy kiểm tra kết nối của bạn. Nếu bạn đã bị tính phí, mã có thể đã được áp dụng; hãy kiểm tra số dư trước khi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接到服务器，请检查网络连接。如果您已被扣款，该余额码可能已生效；请先查看余额再重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連接伺服器，請檢查網絡連線。如果你已被扣款，餘額碼可能已經生效；請先查看餘額再試。"
+          }
+        }
+      }
+    },
     "We received a payment that needs a manual check. Contact support and we'll sort it out." : {
       "comment" : "Crypto invoice status: a payment needs a person to review it (it was short when the quote expired, a second payment arrived, or a payment dropped off the chain). Nothing is lost; support settles it.",
       "localizations" : {
@@ -340749,6 +341107,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "第 %lld 個詞"
+          }
+        }
+      }
+    },
+    "Works with Fixed IP on." : {
+      "comment" : "Advanced provider settings: the note under the Backup exit row while it is greyed out because Fixed IP is off (the sdk's AdvancedRowReasonFixedIpOff; Unique IP's own note, advanced_unused_with_unique_ip, wins when both apply). The backup exit is only Fixed IP's. The same words as the second sentence of advanced_fixed_ip_backup_note; use the same name for Fixed IP as the Fixed IP switch (the fixed_ip key).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل عند تفعيل «IP ثابت»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funguje, když je zapnutá Pevná IP."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funktioniert, wenn Feste IP an ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λειτουργεί όταν η Σταθερή IP είναι ενεργή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works with Fixed IP on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona con IP fija activada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona con IP fija activada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona con IP fija activada."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با روشن بودن IP ثابت کار می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne quand IP fixe est activée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פועלת כש-IP קבוע מופעל."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्थिर IP चालू होने पर काम करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berfungsi saat IP Tetap aktif."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona con IP fisso attivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "固定IPがオンのときに機能します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "고정 IP가 켜져 있을 때 작동합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkt als Vast IP-adres aan staat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa, gdy Stały adres IP jest włączony."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona com o IP fixo ativado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona com o IP fixo ativado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona com o IP fixo ativado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает, когда включён «Фиксированный IP»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fungerar när Fast IP är på."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทำงานเมื่อเปิด IP แบบคงที่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabit IP açıkken çalışır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працює, коли ввімкнено «Фіксований IP»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoạt động khi bật IP cố định."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需开启固定 IP。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需開啟固定 IP。"
           }
         }
       }

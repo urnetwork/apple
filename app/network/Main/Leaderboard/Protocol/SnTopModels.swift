@@ -125,6 +125,9 @@ struct SnTopRowInfo: Equatable, Identifiable {
     var verifyEligible: Bool = true
     /// measurable and projected inside the top 200
     var claimPrompt: Bool = false
+    /// close to the Top 200 line, the sdk's one rule (SnTopCloseToLine; owner,
+    /// 2026-12-08: "Fix now, through the SDK"): the claim prompt says so
+    var closeToLine: Bool = false
     var isMe: Bool = false
     /// empty when unclaimed
     var fleets: [SnTopFleetInfo] = []
@@ -182,6 +185,37 @@ struct SnTopPageInfo: Equatable {
 struct SnTopMeResultInfo: Equatable {
     var snapshot: SnTopSnapshotInfo
     var me: SnTopMeInfo
+    /// the Earnings Top 200 tile, the sdk's (SnTopMeResult.Tile)
+    var tile: SnTopTileInfo = SnTopTileInfo()
+}
+
+/// The Earnings Top 200 tile as the sdk decides it (SnTopTile; owner,
+/// 2026-12-08: "Fix now, through the SDK"): which tile, what it offers, and
+/// whether the network is close to the Top 200 line. SnTopSdkClient maps the
+/// sdk's kind and action to these.
+struct SnTopTileInfo: Equatable {
+    enum Kind: Equatable {
+        /// no tile
+        case none
+        /// the server prompts the network to claim
+        case claim
+        /// the network holds a claimed fleet
+        case claimed
+    }
+
+    enum Action: Equatable {
+        case none
+        /// binding open: the claim flow
+        case claim
+        /// binding closed: claiming opens soon
+        case claimingSoon
+        /// binding open, claimed: Sign fleet binding
+        case sign
+    }
+
+    var kind: Kind = .none
+    var action: Action = .none
+    var closeToLine: Bool = false
 }
 
 /// The board's times as the server sends them.

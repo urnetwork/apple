@@ -316,7 +316,6 @@ struct ConnectView_iOS: View {
             AdvancedSettingsEditor(
                 urApiService: urApiService,
                 isPro: isPro,
-                fixedIpOn: deviceManager.fixedIpSize,
                 openUpgrade: { entry in
                     upgradeAfterAdvanced = entry
                     isPresentedAdvanced = false

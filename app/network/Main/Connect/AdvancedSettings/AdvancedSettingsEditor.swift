@@ -213,27 +213,44 @@ struct AdvancedSettingsEditor: View {
         section(Text("Speed check")) {
             note(Text("Measure latency and speed through each connected provider, then drop the slow ones."))
 
-            Button(action: { advancedSettingsStore.testConnectedProviders() }) {
+            // while a test runs the button stops it (owner, 2026-12-07:
+            // ""speed check" testing button needs to turn into a "stop
+            // testing" when testing is running"), in the secondary style, in
+            // the same place and size
+            Button(action: {
+                if advancedSettingsStore.speedCheckRunning {
+                    advancedSettingsStore.stopSpeedCheck()
+                } else {
+                    advancedSettingsStore.testConnectedProviders()
+                }
+            }) {
                 Group {
                     if advancedSettingsStore.speedCheckRunning {
-                        Text("Testing…")
+                        Text("Stop testing")
+                            .foregroundColor(ThemePalette.inkColor)
                     } else {
                         Text("Test connected providers")
+                            .foregroundColor(themeManager.currentTheme.textColor)
                     }
                 }
                 .font(themeManager.currentTheme.bodyFont)
-                .foregroundColor(themeManager.currentTheme.textColor)
                 .frame(maxWidth: .infinity, minHeight: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonColor : Color.clear)
+                )
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(themeManager.currentTheme.accentColor, lineWidth: 1)
+                        .stroke(
+                            advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : themeManager.currentTheme.accentColor,
+                            lineWidth: 1
+                        )
                 )
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(!speedCheckCanTest)
-            // a running test says so on the button; with nothing to test it
-            // dims
+            // nothing to test: not connected, or no provider yet
+            .disabled(!speedCheckCanTest && !advancedSettingsStore.speedCheckRunning)
             .opacity(speedCheckCanTest || advancedSettingsStore.speedCheckRunning ? 1 : 0.5)
 
             speedCheckContent

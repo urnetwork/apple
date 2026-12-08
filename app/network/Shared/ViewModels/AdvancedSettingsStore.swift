@@ -327,6 +327,18 @@ final class AdvancedSettingsStore: ObservableObject {
         }
     }
 
+    /// Stop testing: the sdk ends the running test
+    /// (ProviderSpeedCheckViewController.StopTest), and its listener reports
+    /// the rows as the test left them.
+    func stopSpeedCheck() {
+        guard let speedCheck else {
+            return
+        }
+        storeQueue.async {
+            speedCheck.stopTest()
+        }
+    }
+
     /// Remove slow providers: the sdk removes the slow ones, the slowest
     /// first, keeping the connection's fewest, and tells the listener.
     func removeSlowProviders() {

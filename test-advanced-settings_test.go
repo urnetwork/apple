@@ -364,9 +364,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 	speed := advancedSection(t, "AdvancedSettingsEditor", editor, "private var speedCheckSection: some View {", "private func carrierSection(")
 	advancedInOrder(t, "speedCheckSection", speed,
 		`section(Text("Speed check")) {`,
-		"Button(action: { advancedSettingsStore.testConnectedProviders() }) {",
-		`if advancedSettingsStore.speedCheckRunning { Text("Testing…") } else { Text("Test connected providers") }`,
-		".disabled(!speedCheckCanTest)",
+		"Button(action: { if advancedSettingsStore.speedCheckRunning { advancedSettingsStore.stopSpeedCheck() } else { advancedSettingsStore.testConnectedProviders() } }) {",
 		"speedCheckContent",
 		"Button(action: { advancedSettingsStore.removeSlowProviders() }) {",
 		`Text("Remove slow providers")`,
@@ -447,7 +445,7 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		"An exit no other device in your network uses.",
 		"Residential exits only is part of Pro.", "No residential exits are available here right now.",
 		"Speed check", "Measure latency and speed through each connected provider, then drop the slow ones.",
-		"Testing…", "Test connected providers", "%lld ms", "%lld Mbps", "Remove slow providers",
+		"Stop testing", "Test connected providers", "%lld ms", "%lld Mbps", "Remove slow providers",
 		"Testing latency…", "Testing speed…", "No answer", "Remove provider",
 		"Connect to test your providers.", "Finding providers…", "Location unknown",
 		"Mobile carrier", "Carrier", "Any",
@@ -748,6 +746,54 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 		if strings.Contains(editor, gone) {
 			t.Errorf("the editor still has %q", gone)
 		}
+	}
+}
+
+// The speed check can be stopped (owner, 2026-12-07: ""speed check" testing
+// button needs to turn into a "stop testing" when testing is running. There
+// needs to be a way to stop testing."): while a test runs the Test button
+// reads "Stop testing", in the secondary style, in its own place and size,
+// and ends the test (ProviderSpeedCheckViewController.StopTest); idle it is
+// the Test button as before. It is off, as before, only with nothing to test.
+func TestSpeedCheckStopsTesting(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+	advancedInOrder(t, "AdvancedSettingsStore.stopSpeedCheck", store,
+		"func stopSpeedCheck() {",
+		"guard let speedCheck else { return }",
+		"storeQueue.async { speedCheck.stopTest() }")
+
+	editor := advancedRead(t, advancedEditor)
+	speed := advancedSection(t, "AdvancedSettingsEditor", editor, "private var speedCheckSection: some View {", "speedCheckContent")
+	advancedInOrder(t, "the Test button", speed,
+		"Button(action: { if advancedSettingsStore.speedCheckRunning { advancedSettingsStore.stopSpeedCheck() } else { advancedSettingsStore.testConnectedProviders() } }) {",
+		`if advancedSettingsStore.speedCheckRunning { Text("Stop testing") .foregroundColor(ThemePalette.inkColor) } else { Text("Test connected providers") .foregroundColor(themeManager.currentTheme.textColor) }`,
+		// the same place and size either way
+		".frame(maxWidth: .infinity, minHeight: 44)",
+		// the secondary style while it stops: its fill and its edge
+		".fill(advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonColor : Color.clear)",
+		"advancedSettingsStore.speedCheckRunning ? ThemePalette.secondaryButtonBorderColor : themeManager.currentTheme.accentColor,",
+		// off only with nothing to test
+		".disabled(!speedCheckCanTest && !advancedSettingsStore.speedCheckRunning)",
+		".opacity(speedCheckCanTest || advancedSettingsStore.speedCheckRunning ? 1 : 0.5)")
+	if strings.Contains(editor, `Text("Testing…")`) {
+		t.Error("the Test button still reads Testing… while a test runs")
+	}
+
+	var catalog struct {
+		Strings map[string]struct {
+			Localizations map[string]json.RawMessage `json:"localizations"`
+		} `json:"strings"`
+	}
+	_, source, _, _ := runtime.Caller(0)
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(source), "app/network/Shared/Resources/Localizable.xcstrings"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &catalog); err != nil {
+		t.Fatal(err)
+	}
+	if entry, ok := catalog.Strings["Stop testing"]; !ok || len(entry.Localizations) < 29 {
+		t.Error("Stop testing is not in the string catalog in the app's 29 languages")
 	}
 }
 

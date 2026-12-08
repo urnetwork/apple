@@ -795,6 +795,8 @@ func TestSpeedCheckStopsTesting(t *testing.T) {
 	if entry, ok := catalog.Strings["Stop testing"]; !ok || len(entry.Localizations) < 29 {
 		t.Error("Stop testing is not in the string catalog in the app's 29 languages")
 	}
+}
+
 // The Fixed IP backup section shows in every mode (owner, 2026-12-08: always
 // show the Fixed IP backup section in the Advanced editor, not only when
 // Fixed IP is on): the row shows the backup or None either way, and is off

@@ -8,11 +8,20 @@
 import Foundation
 import URnetworkSdk
 
+/// The account points the Account, Earnings and Refer screens show. The points
+/// are read here (GET /account/points); their sums by event, the net and a
+/// payment's points are the sdk's (AccountPointsSumsOf,
+/// AccountPointsPaymentSumsOf), and so is the load rule: a failed reload keeps
+/// the points shown, and only a failure with nothing shown is a failure
+/// (AccountPointsLoadAfterRead; owner, 2026-12-08, through the coordinator:
+/// account points join the earnings work in the sdk). The sdk's
+/// AccountPointsViewController holds the same pieces.
 @MainActor
 class AccountPointsStore: ObservableObject {
     
     var api: SdkApi?
-    @Published private(set) var accountPoints: [SdkAccountPoint] = []
+    /// the last answer's points, for a payment's points
+    private var points: SdkAccountPointsList?
     
     @Published private(set) var netPoints: Double = 0
     @Published private(set) var providingPoints: Double = 0
@@ -21,15 +30,21 @@ class AccountPointsStore: ObservableObject {
     @Published private(set) var reliabilityPoints: Double = 0
     
     @Published private(set) var isLoading: Bool = false
-    /// a fetch succeeded, so the points above are real (0 included)
-    @Published private(set) var hasLoaded: Bool = false
-    /// the latest fetch failed; with nothing loaded the points are unknown,
-    /// not 0
-    @Published private(set) var loadFailed: Bool = false
+    /// the sdk's load state (an SdkAccountPointsLoad*): loaded once a fetch
+    /// answered, 0 points included, and kept when a later one fails; failed
+    /// only with nothing loaded
+    @Published private(set) var loadState: String = SdkAccountPointsLoadLoading
 
     /// what the points sections show (SectionLoad)
     var load: SectionLoad {
-        SectionLoad.of(hasData: hasLoaded, settled: hasLoaded, failed: loadFailed)
+        switch loadState {
+        case SdkAccountPointsLoadLoaded:
+            return .loaded
+        case SdkAccountPointsLoadFailed:
+            return .failed
+        default:
+            return .loading
+        }
     }
 
     /// replaces the api call; a store built with one is fetched by its caller
@@ -48,18 +63,17 @@ class AccountPointsStore: ObservableObject {
         
     }
     
+    /// a payment's points, the sdk's sum
     func netPointsByPaymentId(_ paymentId: SdkId?) -> Double {
-        accountPoints
-            .filter { $0.accountPaymentId?.cmp(paymentId) == 0}
-            .reduce(into: 0) { $0 += SdkNanoPointsToPoints($1.pointValue) }
+        SdkAccountPointsPaymentSumsOf(points, paymentId)?.net ?? 0
     }
     
     // for example, all reliability points for this payment
     func sumEventPointsByPaymentId(event: AccountPointEvent, paymentId: SdkId?) -> Double {
-        accountPoints
-            .filter { $0.accountPaymentId?.cmp(paymentId) == 0}
-            .filter { $0.event == event.rawValue }
-            .reduce(into: 0) { $0 += SdkNanoPointsToPoints($1.pointValue) }
+        guard let sums = SdkAccountPointsPaymentSumsOf(points, paymentId) else {
+            return 0
+        }
+        return event.points(sums)
     }
     
     
@@ -80,63 +94,23 @@ class AccountPointsStore: ObservableObject {
                 result = try await fetchFromApi()
             }
             
-            // no list is no points yet, which is a real answer
-            let n = result.accountPoints?.len() ?? 0
-            
-            var netPoints = 0.0
-            var providingPoints = 0.0
-            var multiplierPoints = 0.0
-            var referralPoints = 0.0
-            var reliabilityPoints = 0.0
-            var accountPoints: [SdkAccountPoint] = []
-            
-            for i in 0..<n {
-                let accountPoint = result.accountPoints?.get(i)
+            // no list is no points yet, which is a real answer: the sdk's sums
+            let sums = SdkAccountPointsSumsOf(result.accountPoints)
+            self.points = result.accountPoints
+            self.netPoints = sums?.net ?? 0
+            self.providingPoints = sums?.payout ?? 0
+            self.referralPoints = sums?.linkedAccount ?? 0
+            self.multiplierPoints = sums?.multiplier ?? 0
+            self.reliabilityPoints = sums?.reliability ?? 0
 
-                if let accountPoint = accountPoint {
-                    
-                    let pointValue = SdkNanoPointsToPoints(accountPoint.pointValue)
-                    
-                    netPoints += pointValue
-                    accountPoints.append(accountPoint)
-                    
-                    if let event = AccountPointEvent(rawValue: accountPoint.event) {
-                        
-                        switch event {
-                            case .payout:
-                                providingPoints += pointValue
-                            case .payoutLinkedAccount:
-                                referralPoints += pointValue
-                            case .payoutMultiplier:
-                                multiplierPoints += pointValue
-                            case .payoutReliability:
-                                reliabilityPoints += pointValue
-                        }
-                        
-                    } else {
-                        print("Invalid event string: \(accountPoint.event)")
-                    }
-                    
-                }
-            }
-            
-            self.accountPoints = accountPoints
-            self.netPoints = netPoints
-            
-            self.providingPoints = providingPoints
-            self.referralPoints = referralPoints
-            self.multiplierPoints = multiplierPoints
-            self.reliabilityPoints = reliabilityPoints
-
-            self.hasLoaded = true
-            self.loadFailed = false
+            self.loadState = SdkAccountPointsLoadAfterRead(loadState, true)
             self.isLoading = false
 
         } catch(let error) {
             print("error fetching account points \(error)")
-            // the points keep their last loaded values; with none the
-            // sections show the failure instead of 0
-            self.loadFailed = true
+            // the sdk's rule: the points keep their last loaded values; with
+            // none the sections show the failure instead of 0
+            self.loadState = SdkAccountPointsLoadAfterRead(loadState, false)
             self.isLoading = false
         }
 
@@ -183,9 +157,23 @@ enum GetAccountPointsError: Error {
     case unknown
 }
 
-enum AccountPointEvent: String {
-    case payout = "payout"
-    case payoutLinkedAccount = "payout_linked_account"
-    case payoutMultiplier = "payout_multiplier"
-    case payoutReliability = "payout_reliability"
+/// The events the server records points for, each with its sum of the sdk's.
+enum AccountPointEvent {
+    case payout
+    case payoutLinkedAccount
+    case payoutMultiplier
+    case payoutReliability
+
+    func points(_ sums: SdkAccountPointsSums) -> Double {
+        switch self {
+        case .payout:
+            return sums.payout
+        case .payoutLinkedAccount:
+            return sums.linkedAccount
+        case .payoutMultiplier:
+            return sums.multiplier
+        case .payoutReliability:
+            return sums.reliability
+        }
+    }
 }

@@ -96,7 +96,6 @@ struct AdvancedPanel {
     let carrierReason: String
     // nil for none
     let fixedIpBackup: SdkConnectLocation?
-    let fixedIpBackupAvailable: Bool
     // whether the backup row picks, and why not: an AdvancedRowReason* value
     let fixedIpBackupEnabled: Bool
     let fixedIpBackupReason: String
@@ -352,7 +351,6 @@ final class AdvancedSettingsStore: ObservableObject {
             carrierEnabled: snapshot.carrierEnabled,
             carrierReason: snapshot.carrierReason,
             fixedIpBackup: snapshot.fixedIpBackup,
-            fixedIpBackupAvailable: snapshot.fixedIpBackupAvailable,
             fixedIpBackupEnabled: snapshot.fixedIpBackupEnabled,
             fixedIpBackupReason: snapshot.fixedIpBackupReason,
             exitFilterStatus: snapshot.exitFilterStatus,

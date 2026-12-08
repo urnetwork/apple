@@ -497,7 +497,6 @@ func TestAdvancedStoreFollowsTheDevice(t *testing.T) {
 		"carrierEnabled: snapshot.carrierEnabled,",
 		"carrierReason: snapshot.carrierReason,",
 		"fixedIpBackup: snapshot.fixedIpBackup,",
-		"fixedIpBackupAvailable: snapshot.fixedIpBackupAvailable,",
 		"fixedIpBackupEnabled: snapshot.fixedIpBackupEnabled,",
 		"fixedIpBackupReason: snapshot.fixedIpBackupReason,",
 		"exitFilterStatus: snapshot.exitFilterStatus,",
@@ -884,7 +883,7 @@ func TestAdvancedRowsFromTheSdksReasons(t *testing.T) {
 		t.Error("the Advanced row's chips are not the panel's")
 	}
 	store := advancedRead(t, advancedStore)
-	for _, gone := range []string{"follow(localState:", "getAdvancedSummary()", "rowChips", "storeQueue"} {
+	for _, gone := range []string{"follow(localState:", "getAdvancedSummary()", "rowChips", "storeQueue", "fixedIpBackupAvailable"} {
 		if strings.Contains(store, gone) {
 			t.Errorf("AdvancedSettingsStore still has %q", gone)
 		}

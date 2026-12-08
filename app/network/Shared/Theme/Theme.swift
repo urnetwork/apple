@@ -11,10 +11,12 @@ import SwiftUI
 /// and resolves to the appearance it is drawn in (AdaptiveColor.swift); the
 /// Appearance setting picks the appearance (ThemeManager).
 struct Theme {
-    /// The page: every screen's and sheet's background.
-    let backgroundColor: Color
-    /// A raised surface on the page: cards, the connect drawer.
-    let tintedBackgroundBase: Color
+    /// The page: every screen's background. In a sheet (Theme.sheet) the
+    /// sheet's, the raised color under the light appearance.
+    var backgroundColor: Color
+    /// A raised surface on the page: cards, the connect drawer. In a sheet
+    /// the sheet's cards, the page color under the light appearance.
+    var tintedBackgroundBase: Color
 
     /// The button blue: filled buttons, toggles, strokes and icons.
     let accentColor: Color

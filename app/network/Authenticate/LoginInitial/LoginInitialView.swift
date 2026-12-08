@@ -174,7 +174,7 @@ struct LoginInitialView: View {
                     },
                     onFailure: failSolanaSignIn
                 )
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 .environmentObject(connectWalletProviderViewModel)
                 #if os(iOS)
                 .presentationDetents([.height(216)])
@@ -208,7 +208,7 @@ struct LoginInitialView: View {
                 )
                 .padding()
                 .background(themeManager.currentTheme.backgroundColor)
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
             }
             .scrollIndicators(.hidden)
             .toolbar {
@@ -257,7 +257,7 @@ struct LoginInitialView: View {
                     presentNetworkServerSheet = false
                 }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             // the sheet's VLESS row edits the active network space
             .environmentObject(deviceManager)
             #if os(macOS)

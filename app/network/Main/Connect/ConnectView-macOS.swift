@@ -397,7 +397,7 @@ import URnetworkSdk
                         },
                         dismiss: { isPresentedManageDevices = false }
                     )
-                    .environmentObject(themeManager)
+                    .environmentObject(ThemeManager.sheet)
                 }
             }
             // the Advanced editor, from the Advanced row. Its Pro switches
@@ -421,7 +421,7 @@ import URnetworkSdk
                     dismiss: { isPresentedAdvanced = false }
                 )
                 .frame(minWidth: 480, minHeight: 640)
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 .environmentObject(advancedSettingsStore)
                 .environmentObject(connectViewModel)
             }

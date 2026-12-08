@@ -534,9 +534,10 @@ struct AdvancedSettingsEditor: View {
 /// One provider's row in the speed check, live: where it is, as the provider
 /// list names it, over its state in the test. While the test runs the line
 /// under it says what is measured so far and what the test is doing with
-/// the provider; once done, its latency and speed, in the warning amber when
-/// the sdk judged it slow; a provider that answered no ping says so in the
-/// amber too.
+/// the provider; once done, its latency and speed, in the warning amber and
+/// followed by the word Slow when the sdk judged it slow (the amber alone
+/// read at 1.9 to 3.1:1 against the ink); a provider that answered no ping
+/// says so in the amber too.
 struct AdvancedSpeedCheckRowView: View {
 
     #if os(iOS)
@@ -589,7 +590,11 @@ struct AdvancedSpeedCheckRowView: View {
         case .noAnswer:
             parts.append(Text("No answer").foregroundColor(.urAmber))
         case .done:
-            break
+            // its own table: the Dynamic Island's "Slow" (slow_internet_short)
+            // is the internet's, in Localizable
+            if row.slow {
+                parts.append(Text("Slow", tableName: "Advanced").foregroundColor(.urAmber))
+            }
         }
         let separator = Text(verbatim: " · ").foregroundColor(themeManager.currentTheme.textMutedColor)
         return parts.dropFirst().reduce(parts.first ?? Text(verbatim: "")) { line, part in

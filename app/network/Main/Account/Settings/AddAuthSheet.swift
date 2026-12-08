@@ -136,7 +136,7 @@ struct AddAuthSheet: View {
                         if let error = addError ?? (selectedMethod == .wallet && selectedWalletChain == .bittensor ? bittensorFlow.addError : nil) {
                             Text(error)
                                 .font(themeManager.currentTheme.secondaryBodyFont)
-                                .foregroundColor(.red)
+                                .foregroundColor(themeManager.currentTheme.dangerColor)
                         }
                     
                         if selectedMethod == .email {
@@ -615,7 +615,7 @@ struct AddAuthSheet: View {
             case .connected(let publicKey):
                 HStack {
                     Image(systemName: "wallet.pass.fill")
-                        .foregroundColor(.green)
+                        .foregroundColor(.urGreen)
                     Text("Connected: \(publicKey.prefix(8))...")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                 }

@@ -292,7 +292,7 @@ struct EarningsView: View {
                 flow: connectFlow,
                 dismiss: { presentConnectSheet = false }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.medium])
             .presentationDragIndicator(.visible)
@@ -305,7 +305,7 @@ struct EarningsView: View {
                 viewModel: viewModel,
                 dismiss: { presentClaimSheet = false }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
@@ -318,7 +318,7 @@ struct EarningsView: View {
                 viewModel: viewModel,
                 dismiss: { presentLedgerClaimSheet = false }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
@@ -337,7 +337,7 @@ struct EarningsView: View {
                 },
                 dismiss: { presentRelayClaimSheet = false }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)
@@ -360,7 +360,7 @@ struct EarningsView: View {
                     }
                 }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
@@ -382,7 +382,7 @@ struct EarningsView: View {
                 createKey: changeWalletCreatesKey,
                 createKeyDisclaimer: keyModel.flow.fundsDisclaimer(at: SdkBittensorFundsDisclaimerPlaceChangeWallet)
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             // a signed consent on its way to the server is not abandoned
             .interactiveDismissDisabled(consentFlow.stage == .submitting)
             #if os(iOS)
@@ -403,7 +403,7 @@ struct EarningsView: View {
             }
         )) {
             BittensorKeyScreen(model: keyModel, dismiss: keyModel.closeScreen)
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 .interactiveDismissDisabled(keyModel.screen.busy)
                 #if os(iOS)
                 .presentationDetents([.large])

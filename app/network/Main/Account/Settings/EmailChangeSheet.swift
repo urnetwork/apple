@@ -46,7 +46,7 @@ struct EmailChangeSheet: View {
                     if let error = model.errorMessage {
                         Text(verbatim: error)
                             .font(themeManager.currentTheme.secondaryBodyFont)
-                            .foregroundColor(.red)
+                            .foregroundColor(themeManager.currentTheme.dangerColor)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

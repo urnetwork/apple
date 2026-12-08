@@ -458,7 +458,7 @@ struct IntroductionView: View {
                         .background(themeManager.currentTheme.backgroundColor)
                         // handed on: a presentation of the iOS app on a Mac
                         // gets no environment objects of its own
-                        .environmentObject(themeManager)
+                        .environmentObject(ThemeManager.sheet)
                     }
                     .navigationDestination(for: IntroductionRoute.self) { route in
                         switch route {
@@ -737,7 +737,7 @@ struct IntroductionView: View {
 
                                 Text(purchaseError)
                                     .font(themeManager.currentTheme.secondaryBodyFont)
-                                    .foregroundColor(.red)
+                                    .foregroundColor(themeManager.currentTheme.dangerColor)
 
                                 Spacer().frame(height: 8)
 

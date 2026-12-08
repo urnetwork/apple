@@ -67,7 +67,7 @@ struct SplitTunnelAppsSection: View {
         }
         .sheetOffTheFold(isPresented: $isPresentingPicker) {
             SplitTunnelAppPickerView(applications: applications)
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 .environmentObject(blockActionsStore)
                 .frame(minWidth: 420, minHeight: 460)
         }

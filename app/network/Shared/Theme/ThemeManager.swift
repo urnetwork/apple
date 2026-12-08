@@ -43,6 +43,20 @@ final class ThemeManager: ObservableObject {
 
     static let shared = ThemeManager()
 
+    /// The theme a sheet's content draws with: the shared one with the
+    /// sheet's surfaces (Theme.sheet), its page the raised color and its
+    /// cards the page color under the light appearance, as the drawer's
+    /// (owner, 2026-12-07, the light theme review: "Make sheets #E9EBEF with
+    /// #DCDFE4 cards"). The sheet presentations (sheetOffTheFold, and through
+    /// it signedInSheet) put it in their content's environment. Its
+    /// Appearance setting is the shared one's: it shows the shared one's and
+    /// hands a pick to it.
+    static let sheet = ThemeManager(sheetOf: shared)
+
+    // the manager a sheet's hands the Appearance setting to; nil for the
+    // shared one
+    private let appearanceSource: ThemeManager?
+
     // the local state the setting is read from and written to, and its
     // change listener; nil before the first network space and without one
     private var localState: SdkLocalState?
@@ -57,9 +71,17 @@ final class ThemeManager: ObservableObject {
     private let storeQueue = DispatchQueue(label: "network.ur.appearance")
 
     private init() {
+        appearanceSource = nil
         appearance = AppearanceMode(
             sdkAppearance: UserDefaults.standard.string(forKey: Self.appearanceMirrorKey)
         )
+    }
+
+    private init(sheetOf source: ThemeManager) {
+        appearanceSource = source
+        appearance = source.appearance
+        currentTheme = Theme.sheet
+        source.$appearance.assign(to: &$appearance)
     }
 
     /// Mirrors a setting the sdk holds, or is about to, for the next start's
@@ -72,6 +94,10 @@ final class ThemeManager: ObservableObject {
     /// the sdk.
     @MainActor
     func setAppearance(_ appearance: AppearanceMode) {
+        if let appearanceSource {
+            appearanceSource.setAppearance(appearance)
+            return
+        }
         guard self.appearance != appearance else {
             return
         }
@@ -101,6 +127,10 @@ final class ThemeManager: ObservableObject {
     /// reads its own; none keeps what shows.
     @MainActor
     func follow(localState: SdkLocalState?) {
+        if let appearanceSource {
+            appearanceSource.follow(localState: localState)
+            return
+        }
         if localState === self.localState {
             return
         }
@@ -153,6 +183,10 @@ final class ThemeManager: ObservableObject {
     /// menu bar extra's included. Auto leaves both to the system.
     @MainActor
     func applyAppearance() {
+        if let appearanceSource {
+            appearanceSource.applyAppearance()
+            return
+        }
         #if os(iOS)
         let style: UIUserInterfaceStyle
         switch appearance {
@@ -258,6 +292,25 @@ extension View {
     }
 }
 
+private struct FloatingShadow: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    let dark: Color
+    let darkRadius: CGFloat
+    let darkX: CGFloat
+    let darkY: CGFloat
+
+    func body(content: Content) -> some View {
+        let isDark = colorScheme == .dark
+        content.shadow(
+            color: isDark ? dark : ThemePalette.floatingShadowColor,
+            radius: isDark ? darkRadius : 8,
+            x: isDark ? darkX : 0,
+            y: isDark ? darkY : 4
+        )
+    }
+}
+
 private struct FollowsAppearance: ViewModifier {
     @ObservedObject var themeManager: ThemeManager
 
@@ -279,14 +332,26 @@ private struct FollowsAppearance: ViewModifier {
 
 extension View {
 
+    /// A floating surface's shadow, with its hairline (owner, 2026-12-07, the
+    /// light theme review: "hairline plus a shadow of #101010 at 14%, blur 16,
+    /// y 4"): under the light appearance #101010 at 14%, blur 16 (radius 8),
+    /// 4 pt down; under the dark one the surface's own, as before.
+    func floatingShadow(dark: Color, radius: CGFloat, x: CGFloat = 0, y: CGFloat) -> some View {
+        modifier(FloatingShadow(dark: dark, darkRadius: radius, darkX: x, darkY: y))
+    }
+
     /// Text over a dark image or illustration under the light appearance: a
-    /// dark halo, three blurs of its glyphs, so its pink
-    /// (ThemePalette.textOverImageColor) reads at 4.5:1 or more over the
-    /// image's light parts. Nothing under the dark appearance, where the text
-    /// is white as it always was.
+    /// dark halo, four blurs of its glyphs, a tight black core and a softer
+    /// glow, so its pink (ThemePalette.textOverImageColor) reads at 4.5:1 or
+    /// more on every pixel within 1 pt of a letter, over each slide and over
+    /// the page the words run onto: 7.8:1 at the least, measured by
+    /// scripts/measure_carousel_halo.swift (the light theme review: the three
+    /// blurs of radius 1, 2 and 4 left 3.2:1 on the page). Nothing under the
+    /// dark appearance, where the text is white as it always was.
     func textOverImageHalo() -> some View {
         self
-            .shadow(color: ThemePalette.textOverImageHaloColor, radius: 1)
+            .shadow(color: ThemePalette.textOverImageHaloCoreColor, radius: 0.5)
+            .shadow(color: ThemePalette.textOverImageHaloCoreColor, radius: 1)
             .shadow(color: ThemePalette.textOverImageHaloColor, radius: 2)
             .shadow(color: ThemePalette.textOverImageHaloColor, radius: 4)
     }
@@ -355,6 +420,15 @@ extension Theme {
         toolbarTitleFont: Font.custom("PP NeueBit", size: 24)
     )
     #endif
+
+    /// A sheet's theme (ThemeManager.sheet): the standard one with the
+    /// sheet's page and cards.
+    static let sheet: Theme = {
+        var theme = Theme.standard
+        theme.backgroundColor = ThemePalette.sheetColor
+        theme.tintedBackgroundBase = ThemePalette.sheetCardColor
+        return theme
+    }()
 }
 
 /// The theme's colors and the app's other adaptive colors, each with its dark
@@ -418,15 +492,132 @@ enum ThemePalette {
         Color(hex: 0xEFF7BB),
         Color(.displayP3, red: 0xED / 255.0, green: 0x8F / 255.0, blue: 1),
     ]
-    /// The connecting globe's grid: its providers still being evaluated, the
-    /// dots the connect button's tap lays over the shape. The pale yellow
-    /// #EFF7BB under the dark appearance; under the light one the light gray
-    /// #C9CCD1, a grid that reads on the #E9EBEF shape without weighing on it
-    /// (owner, 2026-12-07: "should be a lighter colour, like a light grey").
-    static let connectGridColor = Color(
+    /// The connecting grid's dots of the providers still being checked, which
+    /// the connect button's tap lays over the shape. The pale yellow #EFF7BB
+    /// under the dark appearance; under the light one the gray #A9AEB6, 1.9:1
+    /// on the #E9EBEF shape (owner, 2026-12-07, the light theme review: "the
+    /// dots of providers still being checked become #A9AEB6").
+    static let connectCheckingColor = Color(
         dark: Color(hex: 0xEFF7BB),
+        light: Color(hex: 0xA9AEB6)
+    )
+    /// A provider the connection did not add: its dot on the connecting
+    /// grid. The coral #FF6C58 under the dark appearance; under the light one
+    /// the gray #A9AEB6 (owner, 2026-12-07: ""not added" provider dots are
+    /// grey #A9AEB6").
+    static let connectNotAddedColor = Color(
+        dark: Color(hex: 0xFF6C58),
+        light: Color(hex: 0xA9AEB6)
+    )
+    /// The connecting globe's lines, the connector art behind the grid: its
+    /// own art under the dark appearance (drawn as it is, this value unused);
+    /// under the light one the light gray #C9CCD1, where the page color read
+    /// at 1.12:1 on the shape.
+    static let connectGlobeLineColor = Color(
+        dark: Color(hex: 0x101010),
         light: Color(hex: 0xC9CCD1)
     )
+    /// The ring around each of the cover's circles: none under the dark
+    /// appearance; under the light one 1 pt of #101010 at 24%, so the light
+    /// yellow, light blue and green circles (1.06 to 1.10:1 on the white
+    /// shape) keep their edge (owner, 2026-12-07).
+    static let connectCoverRingColor = Color(
+        dark: Color.clear,
+        light: Color(hex: 0x101010, opacity: 0.24)
+    )
+    /// The connect shape under the pointer: unchanged under the dark
+    /// appearance; under the light one a step up the ladder, #F1F3F7.
+    static let connectShapeHoverColor = Color(
+        dark: Color(red: 0.11, green: 0.11, blue: 0.11),
+        light: Color(hex: 0xF1F3F7)
+    )
+    /// The status icon while connecting: the catalog's yellow under the dark
+    /// appearance (#E6EA23); under the light one #9C7000, 3.3:1 on the page.
+    static let connectingStatusColor = Color(
+        dark: Color(hex: 0xE6EA23),
+        light: Color(hex: 0x9C7000)
+    )
+    /// The iOS drawer's handle: the system's secondary at 60% under the dark
+    /// appearance, as it was; under the light one #A9AEB6, the drawer
+    /// handle's gray.
+    static let drawerHandleColor = Color(
+        dark: Color(red: 235 / 255.0, green: 235 / 255.0, blue: 245 / 255.0, opacity: 0.36),
+        light: Color(hex: 0xA9AEB6)
+    )
+    /// A sheet's page and its cards (ThemeManager.sheet), the drawer's order:
+    /// under the dark appearance the page and the raised color, as before;
+    /// under the light one the raised #E9EBEF with #DCDFE4 cards (owner,
+    /// 2026-12-07, the light theme review: "Make sheets #E9EBEF with #DCDFE4
+    /// cards").
+    static let sheetColor = Color(
+        dark: Color(hex: 0x101010),
+        light: Color(hex: 0xE9EBEF)
+    )
+    static let sheetCardColor = Color(
+        dark: Color(red: 0.11, green: 0.11, blue: 0.11),
+        light: Color(hex: 0xDCDFE4)
+    )
+    /// A sheet's presentation background, behind its content: the system's
+    /// own sheet background under the dark appearance, as before; under the
+    /// light one the sheet's page #E9EBEF, where the system's was white.
+    #if canImport(UIKit)
+    static let sheetPresentationColor = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor.systemBackground.resolvedColor(with: traits)
+            : UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1)
+    })
+    #elseif canImport(AppKit)
+    static let sheetPresentationColor = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor.windowBackgroundColor
+            : NSColor(srgbRed: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1)
+    })
+    #endif
+    /// The app's own secondary button, white no more under the light
+    /// appearance: #F1F3F7, the ladder's top step, with the hairline. White
+    /// under the dark appearance, as before. (Sign-in buttons and wallet logo
+    /// tiles keep their brands' white.)
+    static let secondaryButtonColor = Color(
+        dark: Color.white,
+        light: Color(hex: 0xF1F3F7)
+    )
+    /// Its edge: the hairline under the light appearance, none under the
+    /// dark one, as before.
+    static let secondaryButtonBorderColor = Color(
+        dark: Color.clear,
+        light: Color(hex: 0x101010, opacity: 0.16)
+    )
+    /// A filled button under the pointer and pressed: darker, #2152E6 and
+    /// #1A47CC under the light appearance (white text on them 6.2:1 and
+    /// 7.5:1); the fill unchanged under the dark one.
+    static let primaryHoverColor = Color(
+        dark: Color(hex: 0x0039DE),
+        light: Color(hex: 0x2152E6)
+    )
+    static let primaryPressedColor = Color(
+        dark: Color(hex: 0x0039DE),
+        light: Color(hex: 0x1A47CC)
+    )
+    /// The one focus ring, 2 pt with a 2 pt gap: #0039DE under the light
+    /// appearance (6.0:1 on the page), #D6E6F4 under the dark one.
+    static let focusRingColor = Color(
+        dark: Color(hex: 0xD6E6F4),
+        light: Color(hex: 0x0039DE)
+    )
+    /// The snackbar: the navy with white text under the dark appearance, as
+    /// before; under the light one #101010 with #E9EBEF text (15.9:1).
+    static let snackbarColor = Color(
+        dark: Color(hex: 0x1A1460),
+        light: Color(hex: 0x101010)
+    )
+    static let snackbarTextColor = Color(
+        dark: Color.white,
+        light: Color(hex: 0xE9EBEF)
+    )
+    /// The shadow under a floating surface (the drawer, the snackbar), with
+    /// the hairline (borderBaseColor): #101010 at 14% under the light
+    /// appearance, blur 16, 4 pt down (floatingShadow).
+    static let floatingShadowColor = Color(hex: 0x101010, opacity: 0.14)
     /// A card on a raised surface, such as the connect drawer's cards: the
     /// raised color under the dark appearance, and under the light one the
     /// page's #DCDFE4, set into the lighter drawer.
@@ -454,19 +645,18 @@ enum ThemePalette {
     /// #595959, light #5E6268 (4.6:1).
     static let textFaintColor = Color(
         dark: Color(red: 0.35, green: 0.35, blue: 0.35),
-        light: Color(hex: 0x5E6268)
+        light: Color(hex: 0x5C6066)
     )
-    /// The electric blue, light #1F4FE6 (4.7:1), the button blue darkened
-    /// for text.
+    /// The electric blue, light #0039DE (6.0:1), blue text and links.
     static let accentTextColor = Color(
         dark: Color(hex: 0x0039DE),
-        light: Color(hex: 0x1F4FE6)
+        light: Color(hex: 0x0039DE)
     )
-    /// The coral, light #B4280F (4.8:1): the map's coral (#E5351D, 3.2:1)
+    /// The coral, light #A0221A (5.7:1): the map's coral (#E5351D, 3.2:1)
     /// is for icons, and danger is mostly text.
     static let dangerColor = Color(
         dark: Color(hex: 0xFF6C58),
-        light: Color(hex: 0xB4280F)
+        light: Color(hex: 0xA0221A)
     )
     /// #101010 under both appearances.
     static let inkColor = Color(hex: 0x101010)
@@ -498,26 +688,26 @@ enum ThemePalette {
     static let lightBlueOnDarkColor = Color(hex: 0xD6E6F4)
     static let greenOnDarkColor = Color(hex: 0x87FB67)
     /// Gold text and marks on the page: the Pro gold and its light form, and
-    /// the referral gold's light form, all #7A5A00 under the light
-    /// appearance (4.8:1). The golds themselves stay fixed, for the fills and
+    /// the referral gold's light form, all #6A5100 under the light
+    /// appearance (5.6:1). The golds themselves stay fixed, for the fills and
     /// glows.
     static let proGoldTextColor = Color(
         dark: introProGold,
-        light: Color(hex: 0x7A5A00)
+        light: Color(hex: 0x6A5100)
     )
     static let proGoldLightTextColor = Color(
         dark: introProGoldLight,
-        light: Color(hex: 0x7A5A00)
+        light: Color(hex: 0x6A5100)
     )
     static let referralGoldTextColor = Color(
         dark: Color.urReferralGoldLight,
-        light: Color(hex: 0x7A5A00)
+        light: Color(hex: 0x6A5100)
     )
     /// The referral gold as an icon on the page, such as the payout key's
-    /// crown notice: #F5B93C, light #7A5A00.
+    /// crown notice: #F5B93C, light #6A5100.
     static let referralGoldIconColor = Color(
         dark: Color.urReferralGold,
-        light: Color(hex: 0x7A5A00)
+        light: Color(hex: 0x6A5100)
     )
     /// Text over a dark image or illustration, such as the sign-in screen's
     /// carousel: white under the dark appearance, and under the light one
@@ -536,6 +726,12 @@ enum ThemePalette {
         dark: Color.clear,
         light: Color.black.opacity(0.9)
     )
+    /// The halo's core, its two tightest blurs: black under the light
+    /// appearance, none under the dark one.
+    static let textOverImageHaloCoreColor = Color(
+        dark: Color.clear,
+        light: Color.black
+    )
     /// A chip on a card, such as the Advanced row's: #2B2B2B, light the
     /// raised #E9EBEF, a step lighter than the card under both; its text the
     /// light blue (5.9:1).
@@ -543,19 +739,21 @@ enum ThemePalette {
         dark: Color(hex: 0x2B2B2B),
         light: Color(hex: 0xE9EBEF)
     )
-    /// White at 12%, light #101010 at 12%.
+    /// The hairline: white at 12%, light #101010 at 16% (1.4:1 on the
+    /// page).
     static let borderBaseColor = Color(
         dark: Color(red: 1, green: 1, blue: 1, opacity: 0.12),
-        light: Color(hex: 0x101010, opacity: 0.12)
+        light: Color(hex: 0x101010, opacity: 0.16)
     )
     /// White at 80%, light #101010 at 80%.
     static let borderStrongColor = Color(
         dark: Color(red: 1, green: 1, blue: 1, opacity: 0.8),
         light: Color(hex: 0x101010, opacity: 0.8)
     )
-    /// White at 24%, light #101010 at 24%.
+    /// A control's outline: white at 24%, light #101010 at 35% (2.2:1 on the
+    /// page), the light theme review's control outline.
     static let borderEmphasisColor = Color(
         dark: Color(red: 1, green: 1, blue: 1, opacity: 0.24),
-        light: Color(hex: 0x101010, opacity: 0.24)
+        light: Color(hex: 0x101010, opacity: 0.35)
     )
 }

@@ -186,13 +186,13 @@ struct CountryMultiplierList: View {
                 HStack {
                     Text(countryMultiplier.country)
                         .font(themeManager.currentTheme.bodyFont)
-                        .foregroundColor(countryMultiplier.reliabilityMultiplier >= highlightThreshold ? .urGreen: .primary)
+                        .foregroundColor(countryMultiplier.reliabilityMultiplier >= highlightThreshold ? .urGreen : themeManager.currentTheme.textColor)
                     
                     Spacer()
                     
                     Text(String(format: "x%.2f", countryMultiplier.reliabilityMultiplier))
                         .font(themeManager.currentTheme.bodyFont)
-                        .foregroundColor(countryMultiplier.reliabilityMultiplier >= highlightThreshold ? .urGreen: .primary)
+                        .foregroundColor(countryMultiplier.reliabilityMultiplier >= highlightThreshold ? .urGreen : themeManager.currentTheme.textColor)
                 }
                 
             }

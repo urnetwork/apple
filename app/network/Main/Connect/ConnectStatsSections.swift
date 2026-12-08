@@ -517,7 +517,7 @@ struct ConnectStatsSheets: ViewModifier {
                         transportSettingsSheet
                     }
                 }
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 .environmentObject(deviceManager)
                 .environmentObject(blockActionsStore)
                 .environmentObject(dnsSettingsStore)

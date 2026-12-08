@@ -228,14 +228,14 @@ struct NetworkServerSheet: View {
             StatsSheetContainer(title: "VLESS") {
                 VlessSettingsView()
             }
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             .environmentObject(deviceManager)
         }
         .sheetOffTheFold(isPresented: $presentControlDohSettings) {
             StatsSheetContainer(title: "Bootstrap DNS-over-HTTPS servers") {
                 ControlDohSettingsView()
             }
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             .environmentObject(deviceManager)
         }
     }

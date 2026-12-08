@@ -196,7 +196,7 @@ struct ProviderStatsSection: View {
                 transportView
                 #endif
             }
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             .environmentObject(transportSettingsStore)
         }
     }

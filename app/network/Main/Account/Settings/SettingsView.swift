@@ -134,7 +134,7 @@ struct SettingsView: View {
                         viewModel.dismissSeedphraseSheet()
                     }
                 )
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
             }
             .confirmationDialog(
                 "Generate a recovery seedphrase?",
@@ -168,7 +168,7 @@ struct SettingsView: View {
             }
             .sheetOffTheFold(isPresented: $viewModel.presentAddAuthSheet) {
                 AddAuthSheet(api: api, networkUserViewModel: networkUserViewModel)
-                    .environmentObject(themeManager)
+                    .environmentObject(ThemeManager.sheet)
                     .environmentObject(snackbarManager)
                     .environmentObject(connectWalletProviderViewModel)
                     // the api origin Microsoft's and X's browser sign-ins
@@ -177,7 +177,7 @@ struct SettingsView: View {
             }
             .sheetOffTheFold(isPresented: $viewModel.presentEmailChangeSheet) {
                 EmailChangeSheet(api: api, networkUserViewModel: networkUserViewModel)
-                    .environmentObject(themeManager)
+                    .environmentObject(ThemeManager.sheet)
             }
 
         #elseif os(macOS)
@@ -260,7 +260,7 @@ struct SettingsView: View {
                         viewModel.dismissSeedphraseSheet()
                     }
                 )
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
             }
             .confirmationDialog(
                 "Generate a recovery seedphrase?",
@@ -294,7 +294,7 @@ struct SettingsView: View {
             }
             .sheetOffTheFold(isPresented: $viewModel.presentAddAuthSheet) {
                 AddAuthSheet(api: api, networkUserViewModel: networkUserViewModel)
-                    .environmentObject(themeManager)
+                    .environmentObject(ThemeManager.sheet)
                     .environmentObject(snackbarManager)
                     .environmentObject(connectWalletProviderViewModel)
                     // the api origin the browser sign-ins start on
@@ -307,7 +307,7 @@ struct SettingsView: View {
             }
             .sheetOffTheFold(isPresented: $viewModel.presentEmailChangeSheet) {
                 EmailChangeSheet(api: api, networkUserViewModel: networkUserViewModel)
-                    .environmentObject(themeManager)
+                    .environmentObject(ThemeManager.sheet)
                     .frame(minWidth: 460, minHeight: 420)
             }
 

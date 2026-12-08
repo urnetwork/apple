@@ -232,7 +232,7 @@ struct ReengagementPrompts: ViewModifier {
                         close(.dismissed)
                     }
                 )
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
             }
             .alert("Connect automatically?", isPresented: $autoConnectOfferPresented) {
                 Button("Turn on") {

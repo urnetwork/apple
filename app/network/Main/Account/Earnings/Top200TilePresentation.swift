@@ -32,8 +32,11 @@ struct Top200TilePresentation: Equatable {
     let fleet: SnTopFleetInfo?
     let action: Action
     /// close to the Top 200 line, the sdk's one rule (SnTopTile.closeToLine):
-    /// the claim flow says so, and a claimed tile warns its spot is at risk
+    /// the claim flow says so
     let closeToLine: Bool
+    /// a claimed tile warns its spot is at risk, the sdk's word
+    /// (SnTopTile.demotionWarning): close to the line, or 20% or more below it
+    let demotionWarning: Bool
 
     /**
      * The tile the sdk decides (SnTopTile; owner, 2026-12-08: "Fix now,
@@ -55,7 +58,8 @@ struct Top200TilePresentation: Equatable {
                 margin: row.margin,
                 fleet: nil,
                 action: tile.action == .claim ? .claim : .claimingSoon,
-                closeToLine: tile.closeToLine
+                closeToLine: tile.closeToLine,
+                demotionWarning: false
             )
         case .claimed:
             guard let fleet = row.fleets.first else {
@@ -67,7 +71,8 @@ struct Top200TilePresentation: Equatable {
                 margin: row.margin,
                 fleet: fleet,
                 action: .claimed(signs: tile.action == .sign),
-                closeToLine: tile.closeToLine
+                closeToLine: tile.closeToLine,
+                demotionWarning: tile.demotionWarning
             )
         case .none:
             return nil

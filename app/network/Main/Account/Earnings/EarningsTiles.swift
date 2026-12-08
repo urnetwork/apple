@@ -77,8 +77,9 @@ struct Top200Tile: View {
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
-                // close to the line, the sdk's rule: the spot is at risk
-                if tile.closeToLine {
+                // the spot is at risk, the sdk's word: close to the line, or
+                // 20% or more below it
+                if tile.demotionWarning {
                     Text("Your score is close to the eviction floor. Add routable IPs to keep the spot.")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(.urAmber)

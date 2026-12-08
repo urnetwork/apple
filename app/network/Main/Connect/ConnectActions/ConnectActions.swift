@@ -88,7 +88,10 @@ struct ConnectActions: View {
     let setIsPresented: (Bool) -> Void
     let displayReconnectTunnel: Bool
     let reconnectTunnel: (() -> Void)?
-    let contractStatus: SdkContractStatus?
+    // the sdk snapshot's upgrade (ConnectViewModel.outOfBalanceUpgrade): out
+    // of balance, the buttons are "Insufficient balance" and, with a
+    // connection, its Disconnect
+    let outOfBalanceUpgrade: Bool
     // whether a tunnel is running, for what the alert says about the traffic
     let tunnelConnected: Bool
     // a paying account refused at a data limit (DataLimitGate)
@@ -176,11 +179,7 @@ struct ConnectActions: View {
 
     private var actionButtons: ConnectActionButtons {
         connectActionButtons(
-            gateActive: insufficientBalanceGateActive(
-                insufficientBalance: contractStatus?.insufficientBalance == true,
-                plan: isPro ? .supporter : .none,
-                isPollingSubscriptionBalance: isPollingSubscriptionBalance
-            ),
+            gateActive: outOfBalanceUpgrade,
             connectionStatus: connectionStatus,
             displayReconnectTunnel: displayReconnectTunnel
         )

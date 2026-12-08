@@ -55,9 +55,6 @@ struct ProviderDemandSection: View {
                 placeholder(Text("Provider status isn't available right now."))
             case .histogram(let histogram):
                 chart(histogram)
-            case .hidden:
-                // the provider statistics leave the section out
-                EmptyView()
             }
 
             if presentation.showsWhy {

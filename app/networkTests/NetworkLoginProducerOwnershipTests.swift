@@ -200,13 +200,11 @@ final class NetworkLoginProducerOwnershipTests: XCTestCase {
             let f = try OuterLoginFixture(); defer { f.close() }
             let request = try f.begin(); let service = OuterLoginService(); let held = OuterHeldResult<LoginNetworkResult>()
             service.create = { try await held.wait() }
-            var scheduled: [() -> Void] = []
-            let model = CreateNetworkView.ViewModel(api: request.api, urApiService: service, authType: .apple, checkNetworkName: { _, reply in reply(true) }, schedule: { delay, work in
-                if delay == NetworkNameCheck.debounceDelay { scheduled.append(work) }
-                return {}
-            })
+            let model = CreateNetworkView.ViewModel(api: request.api, urApiService: service, authType: .apple, checksNetworkName: false)
             model.termsAgreed = true; model.networkName = "syntheticnetwork"
-            scheduled.removeFirst()(); XCTAssertTrue(model.formIsValid)
+            let available = SdkNetworkNameCheckSnapshot()
+            available.networkName = "syntheticnetwork"; available.state = SdkNetworkNameCheckStateAvailable; available.allowsCreate = true
+            model.applyNetworkNameCheck(available); XCTAssertTrue(model.formIsValid)
             let work = Task { await model.createNetwork(userAuth: nil, authJwt: "synthetic-provider", authType: "apple", walletAuth: nil, request: request) }
             await held.reach(); if stale { _ = try f.begin() }
             held.finish(failed ? .failure(failure) : .success(.successWithJwt("synthetic-created-admin")))

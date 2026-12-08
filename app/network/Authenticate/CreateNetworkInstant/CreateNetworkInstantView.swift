@@ -146,7 +146,7 @@ struct CreateNetworkInstantView: View {
                     complete(result)
                 }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             .interactiveDismissDisabled(true)
         }
         #endif

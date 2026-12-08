@@ -106,7 +106,7 @@ struct ReleaseNotesSheetPresenter: ViewModifier {
             .sheetOffTheFold(isPresented: $isPresented) {
                 if let presentation {
                     ReleaseNotesSheet(presentation: presentation)
-                        .environmentObject(themeManager)
+                        .environmentObject(ThemeManager.sheet)
                         #if os(iOS)
                         .presentationDetents([.medium, .large])
                         .presentationDragIndicator(.visible)

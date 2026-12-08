@@ -127,7 +127,7 @@ struct DataInfoSheetPresenter: ViewModifier {
                     pendingByteCount: subscriptionBalanceViewModel.pendingByteCount,
                     showsFreeRefresh: dataInfoShowsFreeRefresh(isPro: isPro)
                 )
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 #if os(iOS)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)

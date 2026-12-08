@@ -50,6 +50,9 @@ struct ConnectButtonView: View {
     /// counter, no haptic, no ripple change; a longer gap or leaving the
     /// connected state starts the count over.
     @State private var proTapGate = TapSequenceGate(count: 5, window: 2)
+    // the pointer over the connect shape (a Mac, an iPad's pointer): the
+    // shape a step lighter under the light appearance
+    @State private var shapeHovered = false
 
     /// The connector counts taps only while it shows the plain connected state.
     private var countsConnectedTaps: Bool {
@@ -158,9 +161,12 @@ struct ConnectButtonView: View {
                         }
                         
                     }
+                    .onHover { hovering in
+                        shapeHovered = hovering
+                    }
                 
             }
-            .background(ThemePalette.connectShapeColor)
+            .background(shapeHovered ? ThemePalette.connectShapeHoverColor : ThemePalette.connectShapeColor)
             .mask {
                 Image("ur.symbols.globe")
                     .resizable()

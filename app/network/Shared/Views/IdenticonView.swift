@@ -44,7 +44,7 @@ struct IdenticonView: View {
             } else {
                 // key not available yet: a quiet placeholder with the same
                 // footprint, so the layout does not jump when the key loads
-                Color.secondary.opacity(0.15)
+                ThemePalette.borderBaseColor
             }
         }
         .frame(width: size, height: size)

@@ -895,7 +895,7 @@ struct NetworkApp: App {
                 .sheetOffTheFold(isPresented: $systemExtensionActivator.isPromptPresented) {
                     SystemExtensionApprovalView()
                         .environmentObject(systemExtensionActivator)
-                        .environmentObject(themeManager)
+                        .environmentObject(ThemeManager.sheet)
                 }
                 .onAppear {
                     // at launch, and again before every connect (activation

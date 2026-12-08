@@ -113,7 +113,7 @@ private struct ConnectionRegionSheetModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.sheetOffTheFold(isPresented: $isPresented) {
             ConnectionRegionPickerSheet(store: store, dismiss: { isPresented = false })
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 #if os(macOS)
                 .frame(minWidth: 420, minHeight: 480)
                 #endif

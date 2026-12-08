@@ -184,7 +184,7 @@ struct BlockedLocationsView: View {
                     viewModel.searchCountry = ""
                 }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             .frame(minHeight: 400)
             
             #else
@@ -204,7 +204,7 @@ struct BlockedLocationsView: View {
                         viewModel.searchCountry = ""
                     }
                 )
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 .navigationBarTitleDisplayMode(.inline)
                 
                 .searchable(text: $viewModel.searchCountry)

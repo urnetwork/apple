@@ -69,7 +69,7 @@ struct ReferralsView: View {
                 },
                 referralNetwork: viewModel.referralNetwork
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.height(268)])
             .presentationDragIndicator(.visible)

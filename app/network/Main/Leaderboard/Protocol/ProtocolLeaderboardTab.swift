@@ -188,7 +188,7 @@ struct ProtocolLeaderboardTab: View {
         }
         .sheetOffTheFold(item: $detailRow) { row in
             ProtocolClaimedDetailSheet(row: row, dismiss: { detailRow = nil })
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
                 #if os(iOS)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)

@@ -55,21 +55,24 @@ struct ConnectStatusIndicator: View {
             && !showsPostQuantumUnavailable
     }
 
+    /// The status icon's color. A failure is the failed provider dots' role
+    /// and connected the added ones', so the line and the grid cannot drift;
+    /// connecting is its own (light #9C7000).
     var statusMsgIconColor: Color {
         
         if (contractStatus?.insufficientBalance == true && currentPlan == .none) || dataLimitReached {
-            return .urCoral
+            return ThemePalette.connectFailedColor
         } else if showsPostQuantumUnavailable {
-            return .urCoral
+            return ThemePalette.connectFailedColor
         } else {
             switch connectionStatus {
                 case .disconnected: return .urElectricBlue
-                case .connecting: return .urYellow
-                case .destinationSet: return .urYellow
+                case .connecting: return ThemePalette.connectingStatusColor
+                case .destinationSet: return ThemePalette.connectingStatusColor
                 // the green of a provider added on the connecting grid
-                case .connected: return displayReconnectTunnel ? .urCoral : ThemePalette.connectAddedColor
+                case .connected: return displayReconnectTunnel ? ThemePalette.connectFailedColor : ThemePalette.connectAddedColor
                 // no provider could be reached; the drawer offers Retry
-                case .connectFailed: return .urCoral
+                case .connectFailed: return ThemePalette.connectFailedColor
                 case .none: return .urElectricBlue
             }
         }

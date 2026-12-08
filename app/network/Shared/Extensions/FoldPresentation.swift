@@ -16,6 +16,12 @@
 //  around the fold, and a full-screen cover is the whole window, so those
 //  present as before.
 //
+//  Every sheet also draws with the sheet's surfaces (sheetSurface): its
+//  content's theme is ThemeManager.sheet, the raised color for its page and
+//  the page color for its cards under the light appearance, and its
+//  presentation's background the sheet's page. A content that names its own
+//  theme manager names ThemeManager.sheet.
+//
 
 import SwiftUI
 
@@ -47,6 +53,7 @@ extension View {
         sheet(isPresented: isPresented, onDismiss: onDismiss) {
             content()
                 .modifier(SheetOffTheFold())
+                .sheetSurface()
         }
     }
 
@@ -60,6 +67,7 @@ extension View {
         sheet(item: item, onDismiss: onDismiss) { item in
             content(item)
                 .modifier(SheetOffTheFold())
+                .sheetSurface()
         }
     }
 
@@ -82,6 +90,19 @@ extension View {
 /// presentation modifiers sit on a clear background: they reach the sheet
 /// from anywhere in its content, and a fold that comes or goes changes only
 /// that background, so the sheet's own content and its state stay.
+extension View {
+
+    /// A sheet's surfaces (owner, 2026-12-07, the light theme review: "Make
+    /// sheets #E9EBEF with #DCDFE4 cards"): the content draws with the sheet's
+    /// theme, and the presentation's background is the sheet's page, the
+    /// system's own under the dark appearance.
+    func sheetSurface() -> some View {
+        self
+            .environmentObject(ThemeManager.sheet)
+            .presentationBackgroundIfAvailable(ThemePalette.sheetPresentationColor)
+    }
+}
+
 private struct SheetOffTheFold: ViewModifier {
 
     @Environment(\.sheetPlacement) private var placement

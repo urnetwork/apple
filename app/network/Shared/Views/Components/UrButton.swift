@@ -17,6 +17,7 @@ enum UrButtonStyle {
 struct UrButton: View {
     
     @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.colorScheme) private var colorScheme
     
     var text: LocalizedStringKey
     var action: () -> Void
@@ -61,9 +62,15 @@ struct UrButton: View {
             .padding(.horizontal, 32)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .background(backgroundColor)
-        .cornerRadius(8)
+        // the fill darkens under the pointer and while pressed, a filled
+        // button's under the light appearance (#2152E6, #1A47CC), and the one
+        // focus ring
+        .buttonStyle(UrButtonFillStyle(
+            fill: backgroundColor,
+            hoverFill: ThemePalette.primaryHoverColor,
+            pressedFill: ThemePalette.primaryPressedColor,
+            darkens: style == .primary && colorScheme != .dark
+        ))
         .overlay(
             RoundedRectangle(cornerRadius: 8)
                 .stroke(borderColor, lineWidth: borderWidth)
@@ -105,11 +112,14 @@ struct UrButton: View {
         case .primary:
             return themeManager.currentTheme.accentColor
         case .secondary:
-            return .white
+            // white under the dark appearance; under the light one #F1F3F7
+            // with the hairline: white is for other brands' buttons
+            return ThemePalette.secondaryButtonColor
         case .outlinePrimary, .outlineSecondary:
             return Color.clear
         }
     }
+
     
     private var foregroundColor: Color {
         switch style {
@@ -125,18 +135,20 @@ struct UrButton: View {
     }
     
     private var borderWidth: CGFloat {
-        if style == .outlinePrimary || style == .outlineSecondary {
+        if style == .outlinePrimary || style == .outlineSecondary || style == .secondary {
             return 1
         } else {
             return 0
         }
     }
     
+    /// Disabled: 38% under the light appearance, 30% under the dark one, as
+    /// before.
     private var opacity: Double {
         if enabled || isProcessing {
             1
         } else {
-            0.3
+            colorScheme == .dark ? 0.3 : 0.38
         }
     }
     
@@ -145,8 +157,80 @@ struct UrButton: View {
             ThemePalette.inkColor
         } else if style == .outlineSecondary {
             themeManager.currentTheme.borderEmphasisColor
+        } else if style == .secondary {
+            // the hairline under the light appearance; none under the dark
+            ThemePalette.secondaryButtonBorderColor
         } else {
             .clear
+        }
+    }
+}
+
+/// The button's fill, at rest, under the pointer and pressed, and the one
+/// focus ring (owner, 2026-12-07, the light theme review: "2 px with a 2 px
+/// gap: #0039DE in light, #D6E6F4 in dark"), which from iOS 17 and macOS 14
+/// takes the place of the system's.
+private struct UrButtonFillStyle: ButtonStyle {
+
+    let fill: Color
+    let hoverFill: Color
+    let pressedFill: Color
+    // a filled button under the light appearance: its fill darkens under the
+    // pointer and while pressed
+    let darkens: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        UrButtonFillBody(
+            configuration: configuration,
+            fill: fill,
+            hoverFill: hoverFill,
+            pressedFill: pressedFill,
+            darkens: darkens
+        )
+    }
+}
+
+private struct UrButtonFillBody: View {
+
+    @Environment(\.isFocused) private var isFocused
+    @State private var isHovered = false
+
+    let configuration: ButtonStyleConfiguration
+    let fill: Color
+    let hoverFill: Color
+    let pressedFill: Color
+    let darkens: Bool
+
+    private var currentFill: Color {
+        guard darkens else {
+            return fill
+        }
+        if configuration.isPressed {
+            return pressedFill
+        }
+        return isHovered ? hoverFill : fill
+    }
+
+    var body: some View {
+        // 2 pt, 2 pt outside the button's edge
+        let ring = RoundedRectangle(cornerRadius: 12)
+            .stroke(ThemePalette.focusRingColor, lineWidth: 2)
+            .padding(-3)
+            .opacity(isFocused ? 1 : 0)
+        let label = configuration.label
+            // a fill that does not darken still answers a press, as the
+            // plain style did
+            .opacity(configuration.isPressed && !darkens ? 0.7 : 1)
+            .background(RoundedRectangle(cornerRadius: 8).fill(currentFill))
+            .onHover { hovering in
+                isHovered = hovering
+            }
+        if #available(iOS 17.0, macOS 14.0, *) {
+            label
+                .focusEffectDisabled()
+                .overlay(ring)
+        } else {
+            label
         }
     }
 }

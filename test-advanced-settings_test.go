@@ -615,7 +615,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		`case .testingLatency: parts.append(Text("Testing latency…")`,
 		`case .testingSpeed: parts.append(Text("Testing speed…")`,
 		`case .noAnswer: parts.append(Text("No answer").foregroundColor(.urAmber))`,
-		"case .done: break")
+		`case .done: if row.slow { parts.append(Text("Slow", tableName: "Advanced").foregroundColor(.urAmber)) }`)
 	if !strings.Contains(editor, "let measuredColor = row.slow ? Color.urAmber : themeManager.currentTheme.textColor") {
 		t.Error("a slow provider's latency and speed are not in the warning amber")
 	}

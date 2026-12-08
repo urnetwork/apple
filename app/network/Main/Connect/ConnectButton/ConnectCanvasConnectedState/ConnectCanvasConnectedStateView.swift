@@ -61,6 +61,12 @@ struct ConnectCanvasConnectedStateView: View {
             ForEach(0..<5) { index in
                 Circle()
                     .fill(self.colors[index])
+                    // a 1 pt ring under the light appearance, so a light
+                    // circle keeps its edge on the white shape
+                    .overlay(
+                        Circle()
+                            .strokeBorder(ThemePalette.connectCoverRingColor, lineWidth: 1)
+                    )
                     .frame(width: 180, height: 180)
                     .offset(self.animateCircles
                             ? self.circleOffsets[index].final

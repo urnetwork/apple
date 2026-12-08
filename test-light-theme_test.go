@@ -229,8 +229,8 @@ func TestLightThemeColorsetsKeepDarkAndTakeLight(t *testing.T) {
 		{name: "UrElectricBlue", dark: "0039DE", light: "2A60FF"}, // the button blue
 		{name: "UrPink", dark: "ED8FFF", light: "A417B4"},         // the pink link
 		{name: "UrCoral", dark: "FF6C58", light: "E5351D"},        // the coral
-		{name: "UrGreen", dark: "87FB67", light: "2C6E14"},
-		{name: "UrLightBlue", dark: "D6E6F4", light: "285C8C"},
+		{name: "UrGreen", dark: "87FB67", light: "185710"},     // success text
+		{name: "UrLightBlue", dark: "D6E6F4", light: "245785"}, // info blue
 		{name: "UrLightYellow", dark: "EFF7BB", light: "5B6400"},
 		{name: "UrYellow", dark: "E6EA23", light: "626200"},
 		{name: "UrNavyBlue", dark: "1A1460", light: "1A1460"},
@@ -287,26 +287,26 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 		{name: "raisedColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xE9EBEF)"},
 		{name: "raisedCardColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xDCDFE4)"},
 		{name: "connectShapeColor", dark: "Color(red: 0.11, green: 0.11, blue: 0.11)", light: "Color(hex: 0xE9EBEF)"},
-		{name: "connectGridColor", dark: "Color(hex: 0xEFF7BB)", light: "Color(hex: 0xC9CCD1)"},
+		{name: "connectCheckingColor", dark: "Color(hex: 0xEFF7BB)", light: "Color(hex: 0xA9AEB6)"},
 		{name: "connectCircleColor", dark: "Color(hex: 0x0039DE)", light: "Color(hex: 0x2A60FF)"},
 		{name: "connectAddedColor", dark: "Color(hex: 0x87FB67)", light: "Color(hex: 0x1B8308)"},
 		{name: "connectFailedColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xE5351D)"},
 		{name: "drawerMultiplyColor", dark: "Color(white: 0.8)", light: "Color(white: 1)"},
 		{name: "textColor", dark: "Color.white", light: "Color(hex: 0x101010)"},
 		{name: "textMutedColor", dark: "Color(red: 0.6, green: 0.6, blue: 0.6)", light: "Color(hex: 0x4A4D52)"},
-		{name: "textFaintColor", dark: "Color(red: 0.35, green: 0.35, blue: 0.35)", light: "Color(hex: 0x5E6268)"},
-		{name: "accentTextColor", dark: "Color(hex: 0x0039DE)", light: "Color(hex: 0x1F4FE6)"},
-		{name: "dangerColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xB4280F)"},
+		{name: "textFaintColor", dark: "Color(red: 0.35, green: 0.35, blue: 0.35)", light: "Color(hex: 0x5C6066)"},
+		{name: "accentTextColor", dark: "Color(hex: 0x0039DE)", light: "Color(hex: 0x0039DE)"},
+		{name: "dangerColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xA0221A)"},
 		{name: "onAccentTextColor", dark: "Color(hex: 0x101010)", light: "Color.white"},
 		{name: "warningIconColor", dark: "Color(hex: 0xF8523B)", light: "Color(hex: 0xB4280F)"},
 		{name: "noticeBoxColor", dark: "Color.black", light: "Color(hex: 0xE9EBEF)"},
-		{name: "proGoldTextColor", dark: "introProGold", light: "Color(hex: 0x7A5A00)"},
-		{name: "proGoldLightTextColor", dark: "introProGoldLight", light: "Color(hex: 0x7A5A00)"},
-		{name: "referralGoldTextColor", dark: "Color.urReferralGoldLight", light: "Color(hex: 0x7A5A00)"},
-		{name: "referralGoldIconColor", dark: "Color.urReferralGold", light: "Color(hex: 0x7A5A00)"},
-		{name: "borderBaseColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.12)", light: "Color(hex: 0x101010, opacity: 0.12)"},
+		{name: "proGoldTextColor", dark: "introProGold", light: "Color(hex: 0x6A5100)"},
+		{name: "proGoldLightTextColor", dark: "introProGoldLight", light: "Color(hex: 0x6A5100)"},
+		{name: "referralGoldTextColor", dark: "Color.urReferralGoldLight", light: "Color(hex: 0x6A5100)"},
+		{name: "referralGoldIconColor", dark: "Color.urReferralGold", light: "Color(hex: 0x6A5100)"},
+		{name: "borderBaseColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.12)", light: "Color(hex: 0x101010, opacity: 0.16)"},
 		{name: "borderStrongColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.8)", light: "Color(hex: 0x101010, opacity: 0.8)"},
-		{name: "borderEmphasisColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.24)", light: "Color(hex: 0x101010, opacity: 0.24)"},
+		{name: "borderEmphasisColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.24)", light: "Color(hex: 0x101010, opacity: 0.35)"},
 	}
 	for _, c := range cases {
 		want := fmt.Sprintf("static let %s = Color( dark: %s, light: %s )", c.name, c.dark, c.light)
@@ -357,8 +357,8 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 	// the brand's code-made colors that are text and chart lines
 	color := lightThemeCode(lightThemeRead(t, "app/network/Shared/Extensions/Color.swift"))
 	for _, want := range []string{
-		`static let urAmber = Color(dark: Color(hex: "F5C242"), light: Color(hex: "7D5B00"))`,
-		`static let urMutedCoral = Color(dark: Color(hex: "C8604F"), light: Color(hex: "B9503F"))`,
+		`static let urAmber = Color(dark: Color(hex: "F5C242"), light: Color(hex: "734A00"))`,
+		`static let urMutedCoral = Color(dark: Color(hex: "C8604F"), light: Color(hex: "A04030"))`,
 	} {
 		if !strings.Contains(color, want) {
 			t.Errorf("Color.swift is not %s", want)
@@ -385,16 +385,16 @@ func TestLightThemeColorsReadOnTheLightPage(t *testing.T) {
 	text := []string{
 		"101010", // primary text
 		"4A4D52", // secondary
-		"5E6268", // faint
+		"5C6066", // faint
 		"A417B4", // pink link
-		"1F4FE6", // accent text
-		"B4280F", // danger
-		"2C6E14", // green
-		"285C8C", // light blue
+		"0039DE", // blue text, links
+		"A0221A", // danger
+		"185710", // success green
+		"245785", // info blue
 		"5B6400", // light yellow
 		"626200", // yellow
-		"7D5B00", // amber
-		"7A5A00", // gold text
+		"734A00", // amber
+		"6A5100", // gold text
 	}
 	for _, hex := range text {
 		for _, ground := range []string{page, raised} {
@@ -407,14 +407,15 @@ func TestLightThemeColorsReadOnTheLightPage(t *testing.T) {
 		"2A60FF", // the button blue, the status dot
 		"1B8308", // the connected green, the status dot and the added dots
 		"E5351D", // the coral, the location globe
-		"B9503F", // muted coral, a chart line
+		"A04030", // the blocked-packets series
+		"9C7000", // the connecting status dot
 	}
 	for _, hex := range icons {
 		if ratio := lightThemeContrast(hex, page); ratio < 3 {
 			t.Errorf("icon #%s is %.2f:1 on the page, under 3:1", hex, ratio)
 		}
 	}
-	for _, fill := range []string{"2A60FF", "B4280F", "2C6E14", "A417B4"} {
+	for _, fill := range []string{"2A60FF", "A0221A", "185710", "A417B4", "2152E6", "1A47CC"} {
 		if ratio := lightThemeContrast("FFFFFF", fill); ratio < 4.5 {
 			t.Errorf("white on #%s is %.2f:1, under 4.5:1", fill, ratio)
 		}
@@ -758,7 +759,7 @@ func TestLightThemeInkOnBrightFillsStaysDark(t *testing.T) {
 
 	button := lightThemeCode(lightThemeRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
 	lightThemeInOrder(t, "UrButton", button,
-		"case .secondary: return .white",
+		"case .secondary: return ThemePalette.secondaryButtonColor",
 		"case .primary: return .white",
 		"case .secondary: return ThemePalette.inkColor",
 		"case .outlinePrimary: return ThemePalette.inkColor",
@@ -824,7 +825,7 @@ func TestLightThemeConnectShapeAsApproved(t *testing.T) {
 
 	button := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectButtonView.swift"))
 	lightThemeInOrder(t, "ConnectButtonView", button,
-		".background(ThemePalette.connectShapeColor)",
+		".background(shapeHovered ? ThemePalette.connectShapeHoverColor : ThemePalette.connectShapeColor)",
 		`.mask { Image("ur.symbols.globe")`)
 
 	// the disconnected button: its pulse, ring and circle in the connect
@@ -840,12 +841,12 @@ func TestLightThemeConnectShapeAsApproved(t *testing.T) {
 	// dots' role, and the cover
 	model := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasConnectingState/ConnectCanvasConnectingStateViewModel.swift"))
 	lightThemeInOrder(t, "colorForState", model,
-		"case .inEvaluation: return ThemePalette.connectGridColor",
+		"case .inEvaluation: return ThemePalette.connectCheckingColor",
 		"case .evaluationFailed: return ThemePalette.connectFailedColor",
-		"case .notAdded: return ThemePalette.connectFailedColor",
+		"case .notAdded: return ThemePalette.connectNotAddedColor",
 		"case .added: return ThemePalette.connectAddedColor")
 	status := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/StatusIndicator/ConnectStatusIndicator.swift"))
-	if !strings.Contains(status, "case .connected: return displayReconnectTunnel ? .urCoral : ThemePalette.connectAddedColor") {
+	if !strings.Contains(status, "case .connected: return displayReconnectTunnel ? ThemePalette.connectFailedColor : ThemePalette.connectAddedColor") {
 		t.Error(`the status icon beside "Connected to N providers" is not the added dots' green`)
 	}
 	connected := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectButton/ConnectCanvasConnectedState/ConnectCanvasConnectedStateView.swift"))
@@ -925,7 +926,8 @@ func TestLightThemeTextOverImagesIsPinkWithAHalo(t *testing.T) {
 	}
 	lightThemeInOrder(t, "textOverImageHalo", manager,
 		"func textOverImageHalo() -> some View {",
-		".shadow(color: ThemePalette.textOverImageHaloColor, radius: 1)",
+		".shadow(color: ThemePalette.textOverImageHaloCoreColor, radius: 0.5)",
+		".shadow(color: ThemePalette.textOverImageHaloCoreColor, radius: 1)",
 		".shadow(color: ThemePalette.textOverImageHaloColor, radius: 2)",
 		".shadow(color: ThemePalette.textOverImageHaloColor, radius: 4)")
 

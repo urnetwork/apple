@@ -334,7 +334,7 @@ struct UpgradeSubscriptionSheet: View {
                                     VStack(alignment: .leading, spacing: 8) {
                                         Text(purchaseError)
                                             .font(themeManager.currentTheme.secondaryBodyFont)
-                                            .foregroundColor(.red)
+                                            .foregroundColor(themeManager.currentTheme.dangerColor)
 
                                         if let purchaseRetryPlan, purchaseError == self.purchaseError {
 

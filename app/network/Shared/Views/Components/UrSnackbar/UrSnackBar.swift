@@ -21,14 +21,21 @@ struct UrSnackBar: View {
         VStack {
             Spacer()
 
+            // the one snackbar: the navy with white text under the dark
+            // appearance; #101010 with #E9EBEF text under the light one, a
+            // floating surface with the hairline and the floating shadow
             Text(message)
                 .padding()
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.urNavyBlue)
+                .background(ThemePalette.snackbarColor)
                 .font(themeManager.currentTheme.bodyFont)
-                .foregroundColor(.white)
+                .foregroundColor(ThemePalette.snackbarTextColor)
                 .cornerRadius(8)
-                .shadow(color: .black.opacity(0.3), radius: 10, x: 0, y: 5)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .stroke(themeManager.currentTheme.borderBaseColor, lineWidth: 1)
+                )
+                .floatingShadow(dark: .black.opacity(0.3), radius: 10, y: 5)
                 .onTapGesture {
                     onTap?()
                 }

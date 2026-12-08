@@ -227,7 +227,7 @@ struct PointsLeaderboardTab: View {
                     showEmojiSheet = false
                 }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             #if os(iOS)
             .presentationDetents([.large])
             .presentationDragIndicator(.visible)

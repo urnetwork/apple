@@ -1,0 +1,52 @@
+{
+  "fonts_sha256" : [
+    "d28293fe2d08af9b065e90f8863168b2b9b99c99285c714947344d610cb4bf5f",
+    "06cd7ea98bc6ff29210891b581ce51ac4f0fd365c343f5d2c9307d3821a0bde6"
+  ],
+  "halo_layers" : [
+    {
+      "opacity" : 1,
+      "radius" : 0.5
+    },
+    {
+      "opacity" : 1,
+      "radius" : 1
+    },
+    {
+      "opacity" : 0.90000000000000002,
+      "radius" : 2
+    },
+    {
+      "opacity" : 0.90000000000000002,
+      "radius" : 4
+    }
+  ],
+  "measured_by" : "scripts\/measure_carousel_halo.swift",
+  "minimum" : 4.5,
+  "page" : "#DCDFE4",
+  "pink" : "#ED8FFF",
+  "reach_pt" : 1,
+  "slides" : [
+    {
+      "image_sha256" : "ac966cdbcc5c8aa4c10f18aac3d4ed19f86fdf4780ad1ce0e29942eaa60fe220",
+      "least_on_illustration" : 9.1699999999999999,
+      "least_on_page" : 7.9400000000000004,
+      "pixels" : 11701,
+      "slide" : "LoginCarousel1"
+    },
+    {
+      "image_sha256" : "b55f6d20fa7296105f5b7759bfdb31838b0172675e2df537a261ebbcb2d22b9c",
+      "least_on_illustration" : 9.5600000000000005,
+      "least_on_page" : 7.79,
+      "pixels" : 15960,
+      "slide" : "LoginCarousel2"
+    },
+    {
+      "image_sha256" : "41db2c60eddb9c27da1a796cff7039296a843ed61ca68c16f79886325f576fb6",
+      "least_on_illustration" : 9.0299999999999994,
+      "least_on_page" : 7.8700000000000001,
+      "pixels" : 13441,
+      "slide" : "LoginCarousel3"
+    }
+  ]
+}

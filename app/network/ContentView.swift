@@ -269,7 +269,7 @@ struct ContentView: View {
                     signInManageDevices = nil
                 }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
         }
         .environmentObject(deviceManager)
         .background(themeManager.currentTheme.backgroundColor)

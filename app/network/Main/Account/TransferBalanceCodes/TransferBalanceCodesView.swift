@@ -151,7 +151,7 @@ struct TransferBalanceCodesView: View {
                             },
                             api: self.api
                         )
-                        .environmentObject(themeManager)
+                        .environmentObject(ThemeManager.sheet)
                         
                     }
                     .background(themeManager.currentTheme.backgroundColor)
@@ -160,7 +160,7 @@ struct TransferBalanceCodesView: View {
                     BalanceCodeRedeemedView(redeemed: viewModel.redeemedBalanceCode, dismiss: {
                         viewModel.balanceCodeRedeemed = false
                     })
-                    .environmentObject(themeManager)
+                    .environmentObject(ThemeManager.sheet)
                     .transition(.opacity)
                     .frame(maxWidth: .infinity)
                     .ignoresSafeArea()

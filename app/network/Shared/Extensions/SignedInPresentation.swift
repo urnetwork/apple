@@ -93,26 +93,28 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
         #if os(iOS)
         if fullScreen {
             content.fullScreenCover(isPresented: isPresented, onDismiss: onDismiss) {
-                handedOn(presented())
+                handedOn(presented(), theme: themeManager)
             }
         } else {
             content.sheetOffTheFold(isPresented: isPresented, onDismiss: onDismiss) {
-                handedOn(presented())
+                handedOn(presented(), theme: ThemeManager.sheet)
             }
         }
         #else
         content.sheetOffTheFold(isPresented: isPresented, onDismiss: onDismiss) {
-            handedOn(presented())
+            handedOn(presented(), theme: ThemeManager.sheet)
         }
         #endif
     }
 
-    /// `view` with every object explicitly in its environment.
+    /// `view` with every object explicitly in its environment, `theme` for
+    /// the theme manager: a sheet's (ThemeManager.sheet) or the cover's
+    /// presenter's.
     @ViewBuilder
-    private func handedOn<V: View>(_ view: V) -> some View {
+    private func handedOn<V: View>(_ view: V, theme: ThemeManager) -> some View {
         #if DIRECT_DOWNLOAD
         view
-            .environmentObject(themeManager)
+            .environmentObject(theme)
             .environmentObject(deviceManager)
             .environmentObject(connectViewModel)
             .environmentObject(deepLinkRouter)
@@ -125,7 +127,7 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
             .environmentObject(cryptoInvoiceStore)
         #else
         view
-            .environmentObject(themeManager)
+            .environmentObject(theme)
             .environmentObject(deviceManager)
             .environmentObject(connectViewModel)
             .environmentObject(deepLinkRouter)

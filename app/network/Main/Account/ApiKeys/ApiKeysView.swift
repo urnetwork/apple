@@ -94,7 +94,7 @@ struct ApiKeysView: View {
                 store.closeCreate()
             }) {
                 ApiKeyCreateSheet(store: store)
-                    .environmentObject(themeManager)
+                    .environmentObject(ThemeManager.sheet)
             }
     }
 

@@ -61,7 +61,7 @@ struct ProviderIdentitiesView: View {
             PostQuantumIdentityShareSheet(row: row)
                 // handed on: a presentation of the iOS app on a Mac gets no
                 // environment objects of its own
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
         }
 
     }

@@ -66,7 +66,7 @@ struct ProfileView: View {
                 if let error = viewModel.networkNameError {
                     Text(error)
                         .font(themeManager.currentTheme.secondaryBodyFont)
-                        .foregroundColor(.red)
+                        .foregroundColor(themeManager.currentTheme.dangerColor)
                 }
                 
                 HStack(spacing: 12) {

@@ -421,14 +421,27 @@ struct MainTabView: View {
     }
     
     // used for adding a border above the tab bar. The bar is a raised
-    // surface: #0F0F0F with a white hairline, light #E9EBEF with a #101010
-    // one; its items keep the system's colors, the selected one the accent
+    // surface: #0F0F0F with a white hairline, light #E9EBEF with the #101010
+    // one. The selected item is the accent, the pink #A417B4 under the light
+    // appearance where the other apps' active tab is #C320D9: the system
+    // tints the label with the icon, and the label must read at 4.5:1 (5.2:1
+    // on the bar). The other items are the system's gray under the dark
+    // appearance and the muted #4A4D52 under the light one (7.1:1 on the
+    // bar), where the system's gray read at about 2.5:1.
     private func setupTabBar() {
         let appearance = UITabBarAppearance()
         appearance.shadowColor = UIColor(
             dark: UIColor(white: 1.0, alpha: 0.12),
-            light: UIColor(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x10 / 255.0, alpha: 0.12)
+            light: UIColor(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x10 / 255.0, alpha: 0.16)
         )
+        let unselected = UIColor(
+            dark: UIColor.systemGray,
+            light: UIColor(red: 0x4A / 255.0, green: 0x4D / 255.0, blue: 0x52 / 255.0, alpha: 1)
+        )
+        for itemAppearance in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+            itemAppearance.normal.iconColor = unselected
+            itemAppearance.normal.titleTextAttributes = [.foregroundColor: unselected]
+        }
         // appearance.shadowImage = UIImage(named: "tab-shadow")?.withRenderingMode(.alwaysTemplate)
         // appearance.backgroundColor = UIColor(hex: "#101010")
         

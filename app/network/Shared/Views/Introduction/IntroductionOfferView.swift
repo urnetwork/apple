@@ -223,7 +223,7 @@ struct IntroductionOfferView: View {
                         Spacer().frame(height: 16)
                         Text(purchaseError)
                             .font(themeManager.currentTheme.secondaryBodyFont)
-                            .foregroundColor(.red)
+                            .foregroundColor(themeManager.currentTheme.dangerColor)
 
                         if retryOffered {
                             Spacer().frame(height: 8)

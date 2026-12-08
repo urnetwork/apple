@@ -301,7 +301,7 @@ struct ConnectView_iOS: View {
                     },
                     dismiss: { isPresentedManageDevices = false }
                 )
-                .environmentObject(themeManager)
+                .environmentObject(ThemeManager.sheet)
             }
         }
         // the Advanced editor, from the drawer's Advanced row. Its Pro
@@ -324,7 +324,7 @@ struct ConnectView_iOS: View {
                 },
                 dismiss: { isPresentedAdvanced = false }
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             .environmentObject(advancedSettingsStore)
             .environmentObject(connectViewModel)
         }
@@ -723,7 +723,7 @@ struct ConnectView_iOS: View {
             VStack(spacing: 0) {
                 VStack(spacing: 8) {
                     RoundedRectangle(cornerRadius: 2)
-                        .fill(Color.secondary.opacity(0.6))
+                        .fill(ThemePalette.drawerHandleColor)
                         .frame(width: 36, height: 4)
                         .padding(.vertical, 16)
                 }
@@ -801,9 +801,11 @@ struct ConnectView_iOS: View {
         .frame(maxWidth: TabletLayout.contentWidth)
         .background(drawerBackground)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .shadow(color: Color.black.opacity(0.2), radius: 8, y: -2)
+        // a floating surface's edge: the hairline, and under the light
+        // appearance the floating shadow (the dark one's as before)
+        .floatingShadow(dark: Color.black.opacity(0.2), radius: 8, y: -2)
         .overlay(
-            RoundedRectangle(cornerRadius: 16).stroke(Color.secondary.opacity(0.1))
+            RoundedRectangle(cornerRadius: 16).stroke(themeManager.currentTheme.borderBaseColor)
         )
         // UIKit pan under the hood: vertical drags anywhere on the
         // sheet move it, while taps and horizontal slides pass through

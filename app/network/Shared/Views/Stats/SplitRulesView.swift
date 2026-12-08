@@ -274,7 +274,7 @@ struct SplitRulesView: View {
                 ruleId: target.ruleId,
                 initialMode: target.mode
             )
-            .environmentObject(themeManager)
+            .environmentObject(ThemeManager.sheet)
             .environmentObject(blockActionsStore)
             #if os(macOS)
             .frame(minWidth: 400, minHeight: 380)
@@ -754,7 +754,9 @@ struct ExitChip: View {
     let split: Bool
 
     var body: some View {
-        let color = split ? Color.urCoral : themeManager.currentTheme.accentColor
+        // text colors, which read at 4.5:1 on their own 14% tint under the
+        // light appearance: the danger coral and the blue text
+        let color = split ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
         Text("via \(exitShortId)")
             .font(.system(size: 10, weight: .medium).monospaced())
             .foregroundColor(color)

@@ -19,6 +19,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -98,7 +99,7 @@ func TestTheBalancePollIsTheSdkControllers(t *testing.T) {
 		// a screen that waits on a read asks the controller
 		"_ = await balanceController.refresh()",
 		// the storefront goes with the controller's reads
-		"balanceController.setStorefrontCountry(country)",
+		`balanceController.setStorefrontCountry(answer ?? "")`,
 		// a plan purchase's confirmation, ended without stopping the session poll
 		"balanceController.startPlanPurchaseConfirmation()",
 		"balanceController.clearPurchaseConfirmation()",
@@ -128,5 +129,56 @@ func TestTheBalancePollIsTheSdkControllers(t *testing.T) {
 	}
 	if strings.Contains(main, "updateIsPro(") {
 		t.Error("MainView still switches the balance poll by the plan")
+	}
+}
+
+// The storefront lookup answers in two levels: taskValue's nil is no answer
+// within the bound (a later read waits on the lookup again), and the lookup's
+// own nil is StoreKit's answer of no storefront. The sdk's
+// SetStorefrontCountry takes a String, "" for no storefront (its default, as
+// on the desktop and the web: the server resolves the tier from the request).
+// 4f4a964f handed it the half-unwrapped String?, which the App Store builds
+// (iOS and macOS) could not type-check; the direct build, with no storefront,
+// never compiles the lookup.
+func TestStorefrontAnswerUnwrapsBothLevels(t *testing.T) {
+	model := balanceControllerCode(t, balanceControllerModel)
+	resolve := balanceControllerBetween(t, model,
+		"private func resolveStorefrontIfNeeded() async {", "nonisolated static func appStoreStorefrontCountry()")
+
+	// the App Store builds' half, after the direct build's
+	appStore := balanceControllerBetween(t, resolve, "#else", "#endif")
+	at := 0
+	for _, snippet := range []string{
+		"let lookup: Task<String?, Never>",
+		"guard let answer = await taskValue(lookup, within: storefrontLookupTimeout) else {",
+		"return\n        }",
+		"storefrontCountry = answer\n        storefrontResolved = true",
+		`balanceController.setStorefrontCountry(answer ?? "")`,
+	} {
+		index := strings.Index(appStore[at:], snippet)
+		if index < 0 {
+			t.Fatalf("resolveStorefrontIfNeeded's App Store half: missing %q, or out of order", snippet)
+		}
+		at += index + len(snippet)
+	}
+	// the lookup's answer never reaches the controller as an optional
+	for _, call := range regexp.MustCompile(`setStorefrontCountry\(([^)]*)\)`).FindAllStringSubmatch(appStore, -1) {
+		if call[1] != `answer ?? ""` {
+			t.Errorf("resolveStorefrontIfNeeded hands the controller %q, not a String", call[1])
+		}
+	}
+
+	// the controller takes a String, as the sdk's does
+	for _, snippet := range []string{
+		"func setStorefrontCountry(_ country: String)\n",
+		"func setStorefrontCountry(_ country: String) {\n        controller?.setStorefrontCountry(country)",
+	} {
+		if !strings.Contains(model, snippet) {
+			t.Errorf("SubscriptionBalanceViewModel.swift: missing %q", snippet)
+		}
+	}
+	// taskValue's own optional over the task's
+	if !strings.Contains(model, "func taskValue<Value: Sendable>(_ task: Task<Value, Never>, within timeout: TimeInterval) async -> Value? {") {
+		t.Error("taskValue's shape changed: check the storefront's unwrapping again")
 	}
 }

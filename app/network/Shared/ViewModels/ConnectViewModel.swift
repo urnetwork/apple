@@ -67,6 +67,51 @@ private class ConnectionStatusListener: NSObject, SdkConnectionStatusListenerPro
     
 }
 
+/**
+ * The sdk's display state (ConnectViewController.getSnapshot()): what the
+ * connect screen's status line says of the connection. The sdk decides it,
+ * the same on every app (owner, 2026-12-08: "Extras for all apps"):
+ * connected by its count-based rule, finding providers while providers are
+ * active and the window is short of its minimum, its degrade hold (connected
+ * for a few seconds after the window drops below its minimum) and degraded
+ * after it, failed. The app only draws it.
+ */
+enum ConnectDisplayState: String {
+    case disconnected = "DISCONNECTED"
+    case connecting = "CONNECTING"
+    case findingProviders = "FINDING_PROVIDERS"
+    case connected = "CONNECTED"
+    case degraded = "DEGRADED"
+    case failed = "FAILED"
+
+    /// A status no controller has reported on, a tap's own or the device
+    /// location's alone, as the sdk's own first state for it reads.
+    init(shownStatus status: ConnectionStatus) {
+        switch status {
+        case .disconnected: self = .disconnected
+        case .connecting, .destinationSet: self = .connecting
+        case .connected: self = .connected
+        case .connectFailed: self = .failed
+        }
+    }
+}
+
+/// Reports each change of the controller's snapshot: its display state
+/// changes with no status change when the sdk's degrade hold runs out.
+private class ConnectSnapshotListener: NSObject, SdkConnectSnapshotListenerProtocol {
+
+    private let callback: () -> Void
+
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+
+    func connectSnapshotChanged(_ snapshot: SdkConnectSnapshot?) {
+        callback()
+    }
+
+}
+
 private class SelectedLocationListener: NSObject, SdkSelectedLocationListenerProtocol {
     
     private let callback: (_ location: SdkConnectLocation?) -> Void
@@ -183,6 +228,13 @@ class ConnectViewModel: ObservableObject {
      * runConnectCommand and admitConnect).
      */
     @Published private(set) var connectionStatus: ConnectionStatus?
+
+    /**
+     * What the status line says of the connection: the sdk's display state
+     * while the status shown is the controller's own report; a tap's state,
+     * or the location's alone, reads as the sdk's first state for it.
+     */
+    @Published private(set) var displayState: ConnectDisplayState?
 
     /**
      * The status is the device's connect location alone, a destination set
@@ -308,6 +360,7 @@ class ConnectViewModel: ObservableObject {
     
     private var gridListenerSub: SdkSubProtocol?
     private var connectionStatusListenerSub: SdkSubProtocol?
+    private var snapshotListenerSub: SdkSubProtocol?
     private var selectedLocationListenerSub: SdkSubProtocol?
     private var postQuantumUnavailableListenerSub: SdkSubProtocol?
     private var killSwitchNoticeListenerSub: SdkSubProtocol?
@@ -399,6 +452,8 @@ class ConnectViewModel: ObservableObject {
     }
     // the status the sdk last reported
     private var reportedConnectionStatus: ConnectionStatus? = nil
+    // the display state the controller's snapshot last said
+    private var reportedDisplayState: ConnectDisplayState? = nil
     // suspended: the status follows the device's location listener, not a
     // presented controller (addBackgroundConnectionStateListener)
     private var followsDeviceLocation = false
@@ -464,6 +519,7 @@ class ConnectViewModel: ObservableObject {
 
         self.addGridListener()
         self.addConnectionStatusListener()
+        self.addSnapshotListener()
         self.addSelectedLocationListener()
         self.addPostQuantumUnavailableListener()
         self.addKillSwitchNoticeListener()
@@ -546,6 +602,7 @@ class ConnectViewModel: ObservableObject {
         self.commandGeneration.advance()
         self.signOutDevice = nil
         self.reportedConnectionStatus = nil
+        self.reportedDisplayState = nil
         self.reportedConnectionStatusFromLocation = false
         self.backgroundConnectLocationKey = nil
         self.backgroundConnectLocationKnown = false
@@ -585,6 +642,7 @@ class ConnectViewModel: ObservableObject {
         // the controller's own listeners
         gridListenerSub?.close()
         connectionStatusListenerSub?.close()
+        snapshotListenerSub?.close()
         selectedLocationListenerSub?.close()
         postQuantumUnavailableListenerSub?.close()
         killSwitchNoticeListenerSub?.close()
@@ -594,6 +652,7 @@ class ConnectViewModel: ObservableObject {
 
         gridListenerSub = nil
         connectionStatusListenerSub = nil
+        snapshotListenerSub = nil
         selectedLocationListenerSub = nil
         postQuantumUnavailableListenerSub = nil
         killSwitchNoticeListenerSub = nil
@@ -1215,6 +1274,18 @@ class ConnectViewModel: ObservableObject {
             && status == .destinationSet
         if connectionStatusFromLocation != fromLocation {
             connectionStatusFromLocation = fromLocation
+        }
+        // the status line draws the sdk's display state over the controller's
+        // own report, and the shown status's first state over anything else
+        let display: ConnectDisplayState?
+        if startConnectTask == nil && pendingConnectCommandStatus == nil
+            && !reportedConnectionStatusFromLocation, let reportedDisplayState {
+            display = reportedDisplayState
+        } else {
+            display = status.map { ConnectDisplayState(shownStatus: $0) }
+        }
+        if displayState != display {
+            displayState = display
         }
         if status == connectionStatus {
             return
@@ -1939,17 +2010,47 @@ extension ConnectViewModel {
         connectionStatusListenerSub = connectViewController?.add(listener)
     }
 
+    private func addSnapshotListener() {
+        let listener = ConnectSnapshotListener { [weak self] in
+            DispatchQueue.main.async {
+                self?.updateConnectionStatus()
+            }
+        }
+        snapshotListenerSub = connectViewController?.add(listener)
+    }
+
+    /// Takes the controller's display state (its snapshot), and says whether
+    /// it changed.
+    private func readReportedDisplayState() -> Bool {
+        guard let rawDisplayState = connectViewController?.getSnapshot()?.displayState,
+              let display = ConnectDisplayState(rawValue: rawDisplayState),
+              display != reportedDisplayState else {
+            return false
+        }
+        reportedDisplayState = display
+        return true
+    }
+
     /// Reads the sdk's status (the listener's hop to the main actor). The
     /// view shows it unless a tap is still pending (publishConnectionStatus).
     func updateConnectionStatus() {
+        // the display state is read with the status: it changes with no status
+        // change, with the active providers and when the sdk's hold runs out
+        let displayStateChanged = readReportedDisplayState()
         guard let statusString = readConnectionStatus() else {
             print("no status present")
+            if displayStateChanged {
+                publishConnectionStatus()
+            }
             return
         }
         // the controller's report replaces one from the location alone, even
         // when it is the same status
         guard let status = ConnectionStatus(rawValue: statusString),
               status != reportedConnectionStatus || reportedConnectionStatusFromLocation else {
+            if displayStateChanged {
+                publishConnectionStatus()
+            }
             return
         }
         reportedConnectionStatus = status

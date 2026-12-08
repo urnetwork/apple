@@ -146,6 +146,7 @@ import URnetworkSdk
                                 presentedStatsSheet = .providerLocations
                             },
                             postQuantumUnavailable: connectViewModel.postQuantumUnavailable,
+                            displayState: connectViewModel.displayState,
                             tunnelConnected: $connectViewModel.tunnelConnected,
                         )
                         .animation(.spring(duration: 0.3), value: isProviderTableVisible)

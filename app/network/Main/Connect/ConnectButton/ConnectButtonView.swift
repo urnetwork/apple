@@ -33,6 +33,8 @@ struct ConnectButtonView: View {
     // the selected location has no post-quantum exits right now (the sdk's
     // notice): the canvas shows its warning, not the connecting grid
     var postQuantumUnavailable: PostQuantumUnavailableNotice? = nil
+    // what the status line says of the connection: the sdk's display state
+    var displayState: ConnectDisplayState? = nil
 
     @Binding var tunnelConnected: Bool
 
@@ -194,7 +196,8 @@ struct ConnectButtonView: View {
                 currentPlan: currentPlan,
                 dataLimitReached: dataLimitReached,
                 showProviderLocations: showProviderLocations,
-                postQuantumUnavailable: postQuantumUnavailable
+                postQuantumUnavailable: postQuantumUnavailable,
+                displayState: displayState
             )
             // the connect screen sizes the canvas to the room this leaves
             .background(

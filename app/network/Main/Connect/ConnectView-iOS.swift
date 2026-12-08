@@ -532,6 +532,7 @@ struct ConnectView_iOS: View {
                             presentedStatsSheet = .providerLocations
                         },
                         postQuantumUnavailable: connectViewModel.postQuantumUnavailable,
+                        displayState: connectViewModel.displayState,
                         tunnelConnected: $connectViewModel.tunnelConnected,
                         canvasSide: placement.canvasSide
                     )

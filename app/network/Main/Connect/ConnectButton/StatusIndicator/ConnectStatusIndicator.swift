@@ -24,6 +24,10 @@ struct ConnectStatusIndicator: View {
     // the selected location has no post-quantum exits right now (the sdk's
     // notice): the line says so in place of connecting
     var postQuantumUnavailable: PostQuantumUnavailableNotice? = nil
+    // what the line says of the connection: the sdk's display state (owner,
+    // 2026-12-08: "Extras for all apps"), drawn here with this app's words;
+    // the controller's status above is the post-quantum notice's own rule
+    var displayState: ConnectDisplayState? = nil
 
     @EnvironmentObject var themeManager: ThemeManager
 
@@ -40,14 +44,15 @@ struct ConnectStatusIndicator: View {
 
     /**
      * Whether the status line is a provider status: the live "Connected to N
-     * providers" label, or "Connecting to providers" (the detail then shows the
-     * providers known so far). Reconnecting the tunnel, polling a subscription
-     * balance and insufficient balance have no window to show, so the row is
-     * not tappable there.
+     * providers" label, "Connecting to providers", "Finding providers…" or
+     * the degraded line (the detail then shows the providers known so far).
+     * Reconnecting the tunnel, polling a subscription balance and insufficient
+     * balance have no window to show, so the row is not tappable there.
      */
     var canShowProviderLocations: Bool {
         showProviderLocations != nil
-            && (connectionStatus == .connected || connectionStatus == .connecting || connectionStatus == .destinationSet)
+            && (displayState == .connected || displayState == .connecting
+                || displayState == .findingProviders || displayState == .degraded)
             && !displayReconnectTunnel
             && !isPollingSubscriptionBalance
             && !(contractStatus?.insufficientBalance == true && currentPlan == .none)
@@ -65,14 +70,15 @@ struct ConnectStatusIndicator: View {
         } else if showsPostQuantumUnavailable {
             return ThemePalette.connectFailedColor
         } else {
-            switch connectionStatus {
+            switch displayState {
                 case .disconnected: return ThemePalette.accentDotColor
-                case .connecting: return ThemePalette.connectingStatusColor
-                case .destinationSet: return ThemePalette.connectingStatusColor
+                case .connecting, .findingProviders: return ThemePalette.connectingStatusColor
                 // the green of a provider added on the connecting grid
                 case .connected: return displayReconnectTunnel ? ThemePalette.connectFailedColor : ThemePalette.connectAddedColor
+                // the desktop apps' coral for a connection that was working and stopped
+                case .degraded: return ThemePalette.connectFailedColor
                 // no provider could be reached; the drawer offers Retry
-                case .connectFailed: return ThemePalette.connectFailedColor
+                case .failed: return ThemePalette.connectFailedColor
                 case .none: return ThemePalette.accentDotColor
             }
         }
@@ -89,19 +95,29 @@ struct ConnectStatusIndicator: View {
         } else if let postQuantumUnavailable, showsPostQuantumUnavailable {
             return String(localized: "No post-quantum exits in \(postQuantumUnavailable.locationName) right now")
         } else {
-            switch connectionStatus {
+            switch displayState {
             case .disconnected: return String(localized: "Ready to connect")
-            case .connecting, .destinationSet: return String(localized: "Connecting to providers")
+            case .connecting: return String(localized: "Connecting to providers")
+            // providers are active and the window is short of its minimum
+            case .findingProviders: return String(localized: "Finding providers…")
                 case .connected: do {
                     if displayReconnectTunnel {
                         return String(localized: "VPN tunnel disconnected 😓")
+                    } else if windowCurrentSize == 0 {
+                        // the sdk holds connected for a few seconds after the
+                        // window drops below its minimum, when no provider may
+                        // be active for the count
+                        return String(localized: "Connected")
                     } else {
                         // real plural rules live in Localizable.xcstrings
                         // ("Connected to %d providers")
                         return String(localized: "Connected to \(windowCurrentSize) providers")
                     }
                 }
-                case .connectFailed: return String(localized: "Couldn't connect")
+            // it was connected, and the sdk's hold has run out; the sdk
+            // reconnects by itself
+            case .degraded: return String(localized: "Connection degraded — reconnecting")
+                case .failed: return String(localized: "Couldn't connect")
                 case .none: return ""
             }
         }
@@ -131,7 +147,7 @@ struct ConnectStatusIndicator: View {
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             
-            if (connectionStatus == .connecting || connectionStatus == .destinationSet) && !showsPostQuantumUnavailable {
+            if displayState == .connecting && !showsPostQuantumUnavailable {
                 AnimatedEllipsis()
             }
 
@@ -206,7 +222,8 @@ struct AnimatedEllipsis: View {
         contractStatus: .none,
         windowCurrentSize: 8,
         isPollingSubscriptionBalance: false,
-        currentPlan: .none
+        currentPlan: .none,
+        displayState: .connected
     )
     .environmentObject(ThemeManager.shared)
 }

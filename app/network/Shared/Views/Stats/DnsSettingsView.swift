@@ -448,7 +448,7 @@ struct DnsSettingsView: View {
 
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(selected ? themeManager.currentTheme.accentColor : themeManager.currentTheme.textFaintColor)
+                    .foregroundColor(selected ? ThemePalette.accentMarkColor : themeManager.currentTheme.textFaintColor)
                     .frame(width: Self.markWidth)
                     .accessibilityHidden(true)
 
@@ -1186,7 +1186,7 @@ struct EditableValueList: View {
                 Button(action: add) {
                     Image(systemName: "plus.circle.fill")
                         .foregroundColor(
-                            canAdd ? .urGreen : themeManager.currentTheme.textFaintColor
+                            canAdd ? .urGreen : ThemePalette.faintDecorationColor
                         )
                 }
                 .buttonStyle(.plain)

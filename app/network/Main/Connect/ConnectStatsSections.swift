@@ -263,7 +263,7 @@ struct ConnectStatsSections: View {
         HStack(spacing: 8) {
 
             Circle()
-                .fill(enabled ? Color.urGreen : themeManager.currentTheme.textFaintColor.opacity(0.4))
+                .fill(enabled ? Color.urGreen : ThemePalette.faintDecorationColor.opacity(0.4))
                 .frame(width: 6, height: 6)
 
             Text(title)

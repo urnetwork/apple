@@ -245,7 +245,7 @@ func TestLightReviewPaletteAsDecided(t *testing.T) {
 	// the hairline, the cover's ring, the floating shadow
 	for _, want := range []string{
 		"static let borderBaseColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.12), light: Color(hex: 0x101010, opacity: 0.16) )",
-		"static let borderEmphasisColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.24), light: Color(hex: 0x101010, opacity: 0.35) )",
+		"static let borderEmphasisColor = Color( dark: Color(red: 1, green: 1, blue: 1, opacity: 0.35), light: Color(hex: 0x101010, opacity: 0.35) )",
 		"static let secondaryButtonBorderColor = Color( dark: Color.clear, light: Color(hex: 0x101010, opacity: 0.16) )",
 		"static let connectCoverRingColor = Color( dark: Color.clear, light: Color(hex: 0x101010, opacity: 0.24) )",
 		"static let floatingShadowColor = Color(hex: 0x101010, opacity: 0.14)",
@@ -347,8 +347,8 @@ func TestLightReviewNoSystemColors(t *testing.T) {
 	}
 	// the split rules' chips: their text in colors that read on their tint
 	split := reviewCode(reviewRead(t, "app/network/Shared/Views/Stats/SplitRulesView.swift"))
-	if !strings.Contains(split, "let color = split ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor") {
-		t.Error("the via chip's text is not the danger coral or the blue text")
+	if !strings.Contains(split, "let text = split ? themeManager.currentTheme.dangerColor : ThemePalette.blueTintTextColor") {
+		t.Error("the via chip's text is not the danger coral or the text for a blue tint")
 	}
 }
 
@@ -365,7 +365,7 @@ func TestLightReviewDataColorsDarken(t *testing.T) {
 		"let dataColorLightnessStep = 0.02",
 		"let dataColorLightSurfaces = [0xDCDFE4, 0xE9EBEF]",
 		"func themedDataColor(hex: String) -> Color {",
-		"dark: Color(hex: hex),",
+		"return Color(dark: color(dark), light: color(light))",
 		"func dataColorDarkenedForLight(_ rgb: Int) -> Int {",
 		"if passes(rgb) { return rgb }",
 		"while !passes(candidate) && 0 < l { l = max(0, l - dataColorLightnessStep) candidate = dataColorRGB(h: h, s: s, l: l) }")
@@ -482,7 +482,7 @@ func TestLightReviewConnectScreen(t *testing.T) {
 	tabs := reviewCode(reviewRead(t, "app/network/iOS/Navigation/MainTabView.swift"))
 	reviewInOrder(t, "MainTabView.setupTabBar", tabs,
 		"light: UIColor(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x10 / 255.0, alpha: 0.16)",
-		"let unselected = UIColor( dark: UIColor.systemGray, light: UIColor(red: 0x4A / 255.0, green: 0x4D / 255.0, blue: 0x52 / 255.0, alpha: 1) )",
+		"let unselected = UIColor( dark: UIColor(red: 0x98 / 255.0, green: 0x98 / 255.0, blue: 0x98 / 255.0, alpha: 1), light: UIColor(red: 0x4A / 255.0, green: 0x4D / 255.0, blue: 0x52 / 255.0, alpha: 1) )",
 		"for itemAppearance in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {",
 		"itemAppearance.normal.iconColor = unselected",
 		"itemAppearance.normal.titleTextAttributes = [.foregroundColor: unselected]")
@@ -585,9 +585,9 @@ func TestLightReviewSheets(t *testing.T) {
 func TestLightReviewControlsAndFloatingSurfaces(t *testing.T) {
 	button := reviewCode(reviewRead(t, "app/network/Shared/Views/Components/UrButton.swift"))
 	reviewInOrder(t, "UrButton", button,
-		".buttonStyle(UrButtonFillStyle( fill: backgroundColor, hoverFill: ThemePalette.primaryHoverColor, pressedFill: ThemePalette.primaryPressedColor, darkens: style == .primary && colorScheme != .dark ))",
+		".buttonStyle(UrButtonFillStyle( fill: backgroundColor, hoverFill: ThemePalette.primaryHoverColor, pressedFill: ThemePalette.primaryPressedColor, darkens: style == .primary ))",
 		"case .secondary: return ThemePalette.secondaryButtonColor",
-		"colorScheme == .dark ? 0.3 : 0.38",
+		"if enabled || isProcessing { 1 } else { 0.38 }",
 		"} else if style == .secondary { ThemePalette.secondaryButtonBorderColor")
 	if strings.Contains(button, "case .secondary: return .white") {
 		t.Error("the secondary button is still white")

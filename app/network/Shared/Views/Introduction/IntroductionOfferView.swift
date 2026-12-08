@@ -204,7 +204,7 @@ struct IntroductionOfferView: View {
                         ForEach(Array(timeline.enumerated()), id: \.offset) { index, row in
                             HStack(alignment: .top, spacing: 12) {
                                 Circle()
-                                    .fill(index == 0 ? introProGold : themeManager.currentTheme.textFaintColor)
+                                    .fill(index == 0 ? introProGold : ThemePalette.faintDecorationColor)
                                     .frame(width: 10, height: 10)
                                     .padding(.top, 5)
                                 VStack(alignment: .leading, spacing: 2) {

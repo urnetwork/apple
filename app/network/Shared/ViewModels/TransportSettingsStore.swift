@@ -103,9 +103,9 @@ enum TransportType: String, CaseIterable, Identifiable, Hashable {
         case .h1: return .urLightBlue
         case .dns: return .urPink
         case .dnsPump: return .urYellow
-        case .p2p: return .urElectricBlue
+        case .p2p: return ThemePalette.accentDotColor
         // dark neutral: muted gray read too close to the pale H1 blue in the bar
-        case .unknown: return theme.textFaintColor
+        case .unknown: return ThemePalette.faintDecorationColor
         }
     }
 }

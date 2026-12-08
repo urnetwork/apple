@@ -127,7 +127,7 @@ struct UrTextField: View {
                     .keyboardType(keyboardType)
                     .textInputAutocapitalization(autoCapitalization)
                     .disableAutocorrection(shouldDisableAutocorrection)
-                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .foregroundColor(ThemePalette.typedTextColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -154,7 +154,7 @@ struct UrTextField: View {
                             .stroke(
                                 isFocused
                                 ? themeManager.currentTheme.textMutedColor
-                                : themeManager.currentTheme.borderBaseColor,
+                                : themeManager.currentTheme.borderEmphasisColor,
                                 lineWidth: 1
                             )
                     )
@@ -163,7 +163,7 @@ struct UrTextField: View {
                     .onSubmit {
                         onSubmit?()
                     }
-                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .foregroundColor(ThemePalette.typedTextColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -192,7 +192,7 @@ struct UrTextField: View {
                     .keyboardType(keyboardType)
                     .textInputAutocapitalization(autoCapitalization)
                     .disableAutocorrection(shouldDisableAutocorrection)
-                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .foregroundColor(ThemePalette.typedTextColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -219,7 +219,7 @@ struct UrTextField: View {
                             .stroke(
                                 isFocused
                                 ? themeManager.currentTheme.textMutedColor
-                                : themeManager.currentTheme.borderBaseColor,
+                                : themeManager.currentTheme.borderEmphasisColor,
                                 lineWidth: 1
                             )
                     )
@@ -228,7 +228,7 @@ struct UrTextField: View {
                     .onSubmit {
                         onSubmit?()
                     }
-                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .foregroundColor(ThemePalette.typedTextColor)
                     .disabled(!isEnabled)
                     .focused($isFocused)
                     .onChange(of: text) { newValue in
@@ -260,9 +260,11 @@ struct UrTextField: View {
             #if os(iOS)
             // divider
             if (isEnabled) {
-                Divider()
-                    .background(isFocused
-                                ? themeManager.currentTheme.borderStrongColor :themeManager.currentTheme.borderBaseColor)
+                // the control outline at rest, where the system's Divider drew
+                // its own gray
+                Rectangle()
+                    .fill(isFocused ? themeManager.currentTheme.borderStrongColor : themeManager.currentTheme.borderEmphasisColor)
+                    .frame(height: 1)
             }
             #endif
         

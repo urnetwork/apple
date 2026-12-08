@@ -300,7 +300,7 @@ struct BittensorKeyAddressRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.seal.fill")
-                .foregroundColor(themeManager.currentTheme.accentColor)
+                .foregroundColor(ThemePalette.accentMarkColor)
                 .accessibilityHidden(true)
             Text(verbatim: shortAddress(address))
                 .font(.system(.body, design: .monospaced))

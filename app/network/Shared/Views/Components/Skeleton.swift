@@ -27,14 +27,14 @@ struct Skeleton: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .fill(themeManager.currentTheme.textFaintColor.opacity(0.18))
+            .fill(ThemePalette.faintDecorationColor.opacity(0.18))
             .overlay(
                 GeometryReader { geometry in
                     if !reduceMotion {
                         LinearGradient(
                             colors: [
                                 .clear,
-                                themeManager.currentTheme.textFaintColor.opacity(0.16),
+                                ThemePalette.faintDecorationColor.opacity(0.16),
                                 .clear,
                             ],
                             startPoint: .leading,

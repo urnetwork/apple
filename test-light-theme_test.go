@@ -291,14 +291,14 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 		{name: "connectCircleColor", dark: "Color(hex: 0x0039DE)", light: "Color(hex: 0x2A60FF)"},
 		{name: "connectAddedColor", dark: "Color(hex: 0x87FB67)", light: "Color(hex: 0x1B8308)"},
 		{name: "connectFailedColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xE5351D)"},
-		{name: "drawerMultiplyColor", dark: "Color(white: 0.8)", light: "Color(white: 1)"},
+		{name: "drawerColor", dark: "Color(hex: 0x151515)", light: "Color(hex: 0xE9EBEF)"},
 		{name: "textColor", dark: "Color.white", light: "Color(hex: 0x101010)"},
-		{name: "textMutedColor", dark: "Color(red: 0.6, green: 0.6, blue: 0.6)", light: "Color(hex: 0x4A4D52)"},
-		{name: "textFaintColor", dark: "Color(red: 0.35, green: 0.35, blue: 0.35)", light: "Color(hex: 0x5C6066)"},
-		{name: "accentTextColor", dark: "Color(hex: 0x0039DE)", light: "Color(hex: 0x0039DE)"},
+		{name: "textMutedColor", dark: "Color(hex: 0x989898)", light: "Color(hex: 0x4A4D52)"},
+		{name: "textFaintColor", dark: "Color(hex: 0x989898)", light: "Color(hex: 0x5C6066)"},
+		{name: "accentTextColor", dark: "Color(hex: 0x638BFC)", light: "Color(hex: 0x0039DE)"},
 		{name: "dangerColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xA0221A)"},
 		{name: "onAccentTextColor", dark: "Color(hex: 0x101010)", light: "Color.white"},
-		{name: "warningIconColor", dark: "Color(hex: 0xF8523B)", light: "Color(hex: 0xB4280F)"},
+		{name: "warningIconColor", dark: "Color(hex: 0xFF6C58)", light: "Color(hex: 0xB4280F)"},
 		{name: "noticeBoxColor", dark: "Color.black", light: "Color(hex: 0xE9EBEF)"},
 		{name: "proGoldTextColor", dark: "introProGold", light: "Color(hex: 0x6A5100)"},
 		{name: "proGoldLightTextColor", dark: "introProGoldLight", light: "Color(hex: 0x6A5100)"},
@@ -306,7 +306,7 @@ func TestLightThemePaletteKeepsDarkAndTakesLight(t *testing.T) {
 		{name: "referralGoldIconColor", dark: "Color.urReferralGold", light: "Color(hex: 0x6A5100)"},
 		{name: "borderBaseColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.12)", light: "Color(hex: 0x101010, opacity: 0.16)"},
 		{name: "borderStrongColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.8)", light: "Color(hex: 0x101010, opacity: 0.8)"},
-		{name: "borderEmphasisColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.24)", light: "Color(hex: 0x101010, opacity: 0.35)"},
+		{name: "borderEmphasisColor", dark: "Color(red: 1, green: 1, blue: 1, opacity: 0.35)", light: "Color(hex: 0x101010, opacity: 0.35)"},
 	}
 	for _, c := range cases {
 		want := fmt.Sprintf("static let %s = Color( dark: %s, light: %s )", c.name, c.dark, c.light)
@@ -768,18 +768,16 @@ func TestLightThemeInkOnBrightFillsStaysDark(t *testing.T) {
 
 // The connect drawer is the raised #E9EBEF under the light appearance with
 // its cards set in at #DCDFE4, as the mock draws it; under the dark one it is
-// the raised color a step darker than its cards, as before.
+// #151515, a step under its #1C1C1C cards (the dark theme review).
 func TestLightThemeDrawerAndItsCards(t *testing.T) {
 	for _, rel := range []string{
 		"app/network/Main/Connect/ConnectView-iOS.swift",
 		"app/network/Main/Connect/ConnectActions/ConnectActions.swift",
 	} {
 		code := lightThemeCode(lightThemeRead(t, rel))
-		lightThemeInOrder(t, rel, code,
-			".fill(themeManager.currentTheme.tintedBackgroundBase)",
-			".colorMultiply(ThemePalette.drawerMultiplyColor)")
-		if strings.Contains(code, ".colorMultiply(Color(white: 0.8))") {
-			t.Errorf("%s still darkens the drawer under the light appearance", rel)
+		lightThemeInOrder(t, rel, code, ".fill(ThemePalette.drawerColor)")
+		if strings.Contains(code, ".colorMultiply(") {
+			t.Errorf("%s still multiplies the drawer's color", rel)
 		}
 	}
 	actions := lightThemeCode(lightThemeRead(t, "app/network/Main/Connect/ConnectActions/ConnectActions.swift"))
@@ -791,11 +789,11 @@ func TestLightThemeDrawerAndItsCards(t *testing.T) {
 		t.Errorf("ConnectStatsSections has %d drawer cards in raisedCardColor, expected 2", n)
 	}
 
-	// the iOS tab bar: #0F0F0F, light the raised #E9EBEF
+	// the iOS tab bar: the page #101010, light the raised #E9EBEF
 	tabs := lightThemeCode(lightThemeRead(t, "app/network/iOS/Navigation/MainTabView.swift"))
 	lightThemeInOrder(t, "MainTabView.setupTabBar", tabs,
 		"appearance.shadowColor = UIColor( dark: UIColor(white: 1.0, alpha: 0.12),",
-		"appearance.backgroundColor = UIColor( dark: UIColor(red: 0.06, green: 0.06, blue: 0.06, alpha: 1), light: UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1) )")
+		"appearance.backgroundColor = UIColor( dark: UIColor(red: 0x10 / 255.0, green: 0x10 / 255.0, blue: 0x10 / 255.0, alpha: 1), light: UIColor(red: 0xE9 / 255.0, green: 0xEB / 255.0, blue: 0xEF / 255.0, alpha: 1) )")
 }
 
 // The light connect screen as the owner approved it (2026-12-07, revised:

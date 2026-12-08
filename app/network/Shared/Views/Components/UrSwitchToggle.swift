@@ -18,12 +18,12 @@ struct UrSwitchToggleStyle: ToggleStyle {
             ZStack {
                 // track
                 RoundedRectangle(cornerRadius: 16)
-                    .fill(configuration.isOn ? themeManager.currentTheme.accentColor : Color.clear)
+                    .fill(configuration.isOn ? ThemePalette.accentMarkColor : Color.clear)
                     .frame(width: 40, height: 22)
                     .overlay(
                         // track border
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(themeManager.currentTheme.accentColor, lineWidth: 3)
+                            .stroke(ThemePalette.accentMarkColor, lineWidth: 3)
                     )
                     .animation(.easeInOut(duration: 0.2), value: configuration.isOn)
                 
@@ -35,7 +35,7 @@ struct UrSwitchToggleStyle: ToggleStyle {
                         // circle border
                         Circle()
                             .stroke(
-                                configuration.isOn ? themeManager.currentTheme.backgroundColor : themeManager.currentTheme.accentColor,
+                                configuration.isOn ? themeManager.currentTheme.backgroundColor : ThemePalette.accentMarkColor,
                                 lineWidth: 3
                             )
                             .animation(.easeInOut(duration: 0.2), value: configuration.isOn)

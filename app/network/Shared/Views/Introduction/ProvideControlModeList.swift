@@ -22,11 +22,11 @@ struct ProvideControlModeList: View {
                     HStack(alignment: .center, spacing: 12) {
                         let selected = deviceManager.provideControlMode == mode
                         Circle()
-                            .fill(selected ? themeManager.currentTheme.accentColor : Color.clear)
+                            .fill(selected ? ThemePalette.accentMarkColor : Color.clear)
                             .frame(width: 12, height: 12)
                             .overlay(
                                 Circle().stroke(
-                                    selected ? themeManager.currentTheme.accentColor : themeManager.currentTheme.textMutedColor,
+                                    selected ? ThemePalette.accentMarkColor : themeManager.currentTheme.textMutedColor,
                                     lineWidth: 2
                                 )
                             )

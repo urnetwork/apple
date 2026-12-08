@@ -342,8 +342,7 @@ struct ConnectActions: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             Rectangle()
-                .fill(themeManager.currentTheme.tintedBackgroundBase)
-                .colorMultiply(ThemePalette.drawerMultiplyColor)
+                .fill(ThemePalette.drawerColor)
         )
     }
 

@@ -114,7 +114,7 @@ struct ProductOptionCard: View {
                         Color.clear
                     } else {
                         RoundedRectangle(cornerRadius: 8)
-                            .stroke(isSelected ? .accent : themeManager.currentTheme.textFaintColor, lineWidth: 2)
+                            .stroke(isSelected ? .accent : themeManager.currentTheme.borderEmphasisColor, lineWidth: 2)
                     }
                 }
             )

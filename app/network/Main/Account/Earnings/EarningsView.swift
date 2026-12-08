@@ -170,7 +170,7 @@ struct EarningsView: View {
                     if viewModel.hasWallet {
                         // the first claim tile carries the claim card's disclaimer
                         UnclaimedAlphaTile(
-                            totalClaimableRao: viewModel.totalClaimableRao,
+                            total: viewModel.claimsTotal,
                             claimableEpochs: viewModel.claimableClaims.count,
                             claimEnabled: viewModel.claimTileEnabled,
                             claim: {

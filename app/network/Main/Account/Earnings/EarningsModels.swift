@@ -426,6 +426,47 @@ enum SnLedgerClaimEvent: Equatable {
     case done
 }
 
+/// A failed v1 claims read as the Unclaimed tile and the claim sheet say it
+/// (owner, 2026-12-08: "Fix now, through the SDK"; Android's behaviour on
+/// every app): the sdk's kind of its error (an SdkSnClaimsReadErrorKind*),
+/// which names the line, and the error's own words, which the other kind
+/// shows. A failed read keeps the claims last read.
+struct SnClaimsReadFailure: Equatable {
+    let kind: String
+    let detail: String
+
+    /// The failure of an error the claims read threw: the sdk's code and
+    /// words it carries, or a transport's words with no code.
+    static func of(_ error: Error) -> SnClaimsReadFailure {
+        let (code, detail) = codeAndDetail(error)
+        return SnClaimsReadFailure(kind: SdkSnClaimsReadErrorKind(code, detail), detail: detail)
+    }
+
+    private static func codeAndDetail(_ error: Error) -> (code: String, detail: String) {
+        guard let error = error as? EarningsClientError else {
+            return ("", error.localizedDescription)
+        }
+        switch error {
+        case .sdkUnavailable, .emptyResult:
+            // no answer came back
+            return ("", "")
+        case .noWallet:
+            return (SdkSnErrorCodeConnectWalletFirst, "")
+        case .signatureMismatch(let message):
+            return (EarningsClientError.signatureMismatchCode, message)
+        case .message(let message):
+            // the sdk's "code: message" (EarningsSdkClient.error), or words of
+            // their own when what comes before ": " is no code
+            let code = SnLedgerClaimFailure.code(of: message)
+            guard !code.isEmpty, code.allSatisfy({ $0 == "_" || ($0.isLetter && $0.isLowercase) }) else {
+                return ("", message)
+            }
+            let detail = message.dropFirst(code.count).drop(while: { $0 == ":" || $0 == " " })
+            return (code, detail.isEmpty ? code : String(detail))
+        }
+    }
+}
+
 enum EarningsClientError: LocalizedError, Equatable {
     /// the SDK build in use has no subnet surface yet
     case sdkUnavailable

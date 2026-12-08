@@ -177,7 +177,8 @@ struct EarningsView: View {
                                 viewModel.resetClaimProgress()
                                 presentClaimSheet = true
                             },
-                            fundsDisclaimer: keyModel.card.claimFundsDisclaimer
+                            fundsDisclaimer: keyModel.card.claimFundsDisclaimer,
+                            readFailure: viewModel.claimsReadFailure
                         )
                     }
 

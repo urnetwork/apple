@@ -102,7 +102,7 @@ struct FeedbackView: View {
                                     self.handleSendFeedbackResult(result)
                                 }
                             },
-                            enabled: !viewModel.isSending && (!viewModel.feedback.isEmpty || (viewModel.starCount ?? 0) > 0)
+                            enabled: !viewModel.isSending && viewModel.canSend
                         )
                     }
                     .padding()

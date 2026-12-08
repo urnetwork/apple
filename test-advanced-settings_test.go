@@ -293,8 +293,8 @@ func TestAdvancedRowUnderTheProviderOptions(t *testing.T) {
 }
 
 // The editor: its sections in the mock's order, each change the sdk's, the
-// Pro switches opening the upgrade without Pro, the backup only with Fixed IP
-// on, and the milestone 2 actions not offered until they are wired.
+// Pro switches opening the upgrade without Pro, the backup in every mode, and
+// the milestone 2 actions not offered until they are wired.
 func TestAdvancedEditorAsDrawn(t *testing.T) {
 	editor := advancedRead(t, advancedEditor)
 
@@ -304,8 +304,7 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"exitTypeSection(state)",
 		"speedCheckSection",
 		"carrierSection(state)",
-		"excludedLocationsSection(state)",
-		"if fixedIpOn { fixedIpBackupSection(state) }",
+		"excludedLocationsSection(state) fixedIpBackupSection(state)",
 		`.navigationTitle("Advanced")`,
 		"ToolbarItem(placement: .cancellationAction) {",
 		`.accessibilityLabel(Text("Close"))`,
@@ -348,9 +347,9 @@ func TestAdvancedEditorAsDrawn(t *testing.T) {
 		"case SdkExitFilterStatusUniqueRateLimited:",
 		`status(Text("Too many unique exit changes. Try again later."))`,
 		"default: EmptyView()")
-	// a unique IP ignores the carrier and the Fixed IP backup: their rows
-	// grey out while it is on
-	for _, destination := range []string{"carrier", "fixedIpBackup"} {
+	// a unique IP ignores the carrier: its row greys out while it is on (the
+	// Fixed IP backup's too: TestFixedIpBackupAlwaysShown)
+	for _, destination := range []string{"carrier"} {
 		advancedInOrder(t, "the "+destination+" row", editor,
 			"NavigationLink(value: AdvancedEditorDestination."+destination+") {",
 			".buttonStyle(.plain)",
@@ -750,4 +749,28 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 			t.Errorf("the editor still has %q", gone)
 		}
 	}
+}
+
+// The Fixed IP backup section shows in every mode (owner, 2026-12-08: always
+// show the Fixed IP backup section in the Advanced editor, not only when
+// Fixed IP is on): the row shows the backup or None either way, and is off
+// while Fixed IP is off, as it is while a unique IP is on, which keeps its
+// own note; the backup's note shows always. No new strings.
+func TestFixedIpBackupAlwaysShown(t *testing.T) {
+	editor := advancedRead(t, advancedEditor)
+	if strings.Contains(editor, "if fixedIpOn {") {
+		t.Error("the Fixed IP backup section still shows only with Fixed IP on")
+	}
+	advancedInOrder(t, "AdvancedSettingsEditor.body", editor,
+		"excludedLocationsSection(state)",
+		"fixedIpBackupSection(state)",
+		"} else { ProgressView()")
+	advancedInOrder(t, "fixedIpBackupSection", editor,
+		"private func fixedIpBackupSection(_ state: AdvancedSettingsState) -> some View {",
+		`section(Text("Fixed IP backup")) {`,
+		`Text("Backup exit"), value: state.fixedIpBackup.map { Text(verbatim: locationDisplayName($0)) } ?? Text("None"),`,
+		".disabled(state.uniqueIp || !fixedIpOn)",
+		".opacity(state.uniqueIp || !fixedIpOn ? 0.5 : 1)",
+		`if state.uniqueIp { note(Text("Not used while Unique IP is on.")) }`,
+		`note(Text("Used only if the fixed exit goes offline. Works with Fixed IP on."))`)
 }

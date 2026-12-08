@@ -43,28 +43,19 @@ struct RedeemedBalanceCode: Equatable {
         self.pro = pro
     }
 
-    init(result: SdkRedeemBalanceCodeResult) {
-        self.addedByteCount = result.transferBalance?.balanceByteCount ?? 0
-        self.pro = result.pro.map { pro in
+    /// A redeemed classification (the sdk's RedeemBalanceCodeAndClassify):
+    /// the data a data code added, or a gift code's year of Pro. A gift this
+    /// network already held, found on its redeemed list after a lost answer,
+    /// has only the end of its year, so it confirms as "A year of Pro is
+    /// yours.", true either way.
+    init(classification: SdkBalanceCodeRedeemClassification) {
+        self.addedByteCount = classification.addedByteCount
+        self.pro = classification.pro.map { pro in
             ProGrant(
                 startTime: Self.date(pro.startTime),
                 endTime: Self.date(pro.endTime),
                 queued: pro.queued
             )
-        }
-    }
-
-    /// A code this network redeemed earlier, read back from its redeemed list
-    /// after a redeem whose answer was lost. The list has a gift's kind and
-    /// the end of its year, but not when the year starts or whether it was
-    /// queued, so a gift confirms as "A year of Pro is yours.", true either
-    /// way.
-    init(listed: SdkRedeemedBalanceCode) {
-        self.addedByteCount = listed.balanceByteCount
-        if listed.kind == SdkBalanceCodeKindProGift {
-            self.pro = ProGrant(startTime: nil, endTime: Self.date(listed.endTime), queued: false)
-        } else {
-            self.pro = nil
         }
     }
 
@@ -78,26 +69,42 @@ extension RedeemBalanceCodeSheet {
     
     enum RedeemBalanceCodeError: Error {
         case inProgress
+        /// The server refused the code (the sdk's invalid outcome), in the
+        /// server's words when it sent any.
         case unknown(String)
-        /// The code is good but the server will not redeem it here, in this
-        /// app's words (ViewModel.refusalMessage). Nothing was used up.
+        /// The code was not redeemed now and is not invalid, in this app's
+        /// words (ViewModel.notRedeemedMessage): a good code the server will
+        /// not redeem here, a code already redeemed, or no answer.
         case refused(String)
     }
     
+    /**
+     * The redeem sheet's state. What a redeem did is the sdk's
+     * (Api.RedeemBalanceCodeAndClassify, owner 2026-12-08: "Fix now, through
+     * the SDK"): it sends the code as typed, reads the network's redeemed-code
+     * list itself when the redeem did not credit, and classifies. The sheet
+     * draws each outcome:
+     *   - redeemed: the confirmation (a gift found on the list confirms as
+     *     its year of Pro);
+     *   - invalid: "Invalid balance code" under the field;
+     *   - already redeemed, no answer, and a discounted gift pack's year on
+     *     this account: why, in this app's words, never "invalid", since the
+     *     data may be on the balance already, or the code is good for someone
+     *     else.
+     */
     @MainActor
     class ViewModel: ObservableObject {
         
-//        @Published var isProcessing: Bool = false
         @Published var code: String = ""
-//        @Published var codeInvalid: Bool = false
         @Published var redeemState: ValidationState = .notChecked
-        /// Why the server would not redeem the code on this account, when the
-        /// code itself is good: a year from a discounted gift pack, on the
-        /// account that bought the pack or on one that got the welcome offer
-        /// (owner 2026-11-30, "No self-redeem of discounted gifts"; the sdk's
-        /// ClassifyBalanceCodeRedeem). Nothing was used up, so the code is not
-        /// called invalid: it can go to someone else. Cleared by the next redeem.
-        @Published private(set) var refusalMessage: String?
+        /// Why the code was not redeemed now when it is not invalid: a year
+        /// from a discounted gift pack on the account that bought the pack or
+        /// on one that got the welcome offer (owner 2026-11-30, "No
+        /// self-redeem of discounted gifts"), a code already redeemed (by this
+        /// network, whose data is then on the balance, or by another), or a
+        /// redeem that got no answer and may have committed. Cleared by the
+        /// next redeem.
+        @Published private(set) var notRedeemedMessage: String?
         
         let domain = "[RedeemBalanceCodeSheetViewModel]"
         
@@ -107,11 +114,12 @@ extension RedeemBalanceCodeSheet {
             self.api = api
         }
 
-        /// Redeem is offered for a code of a code's length (the SDK's
-        /// BalanceCodeLength) as the server matches it, so a code typed as the
-        /// card prints it, in groups of four, can be sent. It is sent as typed.
+        /// Redeem is offered for a code of a code's length as the server reads
+        /// a typed code (the sdk's IsBalanceCodeFormatValid), so a code typed
+        /// as the card prints it, in groups of four, can be sent. It is sent
+        /// as typed.
         var canRedeem: Bool {
-            redeemState != .validating && Self.normalizedSecret(code).count == Int(SdkBalanceCodeLength)
+            redeemState != .validating && SdkIsBalanceCodeFormatValid(code)
         }
 
         func redeem() async -> Result<RedeemedBalanceCode, Error> {
@@ -121,102 +129,54 @@ extension RedeemBalanceCodeSheet {
             }
             
             self.redeemState = .validating
-            if self.refusalMessage != nil {
-                self.refusalMessage = nil
+            if self.notRedeemedMessage != nil {
+                self.notRedeemedMessage = nil
             }
-            
-//            if isProcessing {
-//                return .failure(RedeemBalanceCodeError.inProgress)
-//            }
-
-//            isProcessing = true
-//            codeInvalid = false
 
             let code = self.code
 
+            let classification: SdkBalanceCodeRedeemClassification
             do {
-
-                let result = try await api.redeemBalanceCode(code)
-
-//                isProcessing = false
-
-                if result.error != nil {
-                    // the server answers a code this network already redeemed
-                    // as it answers an unknown one: a redeem whose answer was
-                    // lost left the code in the redeemed list
-                    if let redeemed = await redeemedEarlier(code) {
-                        self.redeemState = .valid
-                        return .success(redeemed)
-                    }
-                    // a refusal the sdk names (the redeemed list was read
-                    // above): the code is good, but not on this account
-                    if let message = Self.refusalMessage(outcome: SdkClassifyBalanceCodeRedeem(result, nil, code)) {
-                        self.refusalMessage = message
-                        self.redeemState = .notChecked
-                        return .failure(RedeemBalanceCodeError.refused(message))
-                    }
-                    self.redeemState = .invalid
-//                    codeInvalid = true
-                    return .failure(RedeemBalanceCodeError.unknown(result.error?.message ?? "An unknown error occurred redeeming the balance code"))
-                }
-
-                self.redeemState = .valid
-                return .success(RedeemedBalanceCode(result: result))
-
+                classification = try await api.redeemBalanceCodeAndClassify(code)
             } catch(let error) {
+                // no api to redeem with: nothing was sent
                 print("\(domain) Error redeeming balance code: \(error)")
-                // no answer: the server may have granted before it was lost
-                if let redeemed = await redeemedEarlier(code) {
-                    self.redeemState = .valid
-                    return .success(redeemed)
-                }
+                let unknown = SdkBalanceCodeRedeemClassification()
+                unknown.outcome = SdkBalanceCodeRedeemOutcomeUnknown
+                classification = unknown
+            }
+
+            switch classification.outcome {
+            case SdkBalanceCodeRedeemOutcomeRedeemed:
+                self.redeemState = .valid
+                return .success(RedeemedBalanceCode(classification: classification))
+            case SdkBalanceCodeRedeemOutcomeInvalid:
                 self.redeemState = .invalid
-//                isProcessing = false
-//                codeInvalid = true
-                return .failure(error)
+                let message = classification.refusalMessage
+                return .failure(RedeemBalanceCodeError.unknown(message.isEmpty ? "An unknown error occurred redeeming the balance code" : message))
+            default:
+                let message = Self.notRedeemedMessage(outcome: classification.outcome)
+                self.notRedeemedMessage = message
+                self.redeemState = .notChecked
+                return .failure(RedeemBalanceCodeError.refused(message))
             }
 
         }
 
-        /// `code` in this network's redeemed list, after a redeem that did not
-        /// credit (the SDK's ClassifyBalanceCodeRedeem, matching the code as
-        /// the server does). nil when it isn't there or the list can't be read.
-        private func redeemedEarlier(_ code: String) async -> RedeemedBalanceCode? {
-            let secret = Self.normalizedSecret(code)
-            guard !secret.isEmpty,
-                  let result = try? await api.getRedeemedBalanceCodes(),
-                  result.error == nil,
-                  let list = result.balanceCodes else {
-                return nil
-            }
-            for i in 0..<list.len() {
-                if let listed = list.get(i), Self.normalizedSecret(listed.secret) == secret {
-                    return RedeemedBalanceCode(listed: listed)
-                }
-            }
-            return nil
-        }
-
-        /// This app's words for a refusal of a good code (the sdk's
-        /// BalanceCodeRedeemOutcome*), nil for any other outcome.
-        nonisolated static func refusalMessage(outcome: String) -> String? {
+        /// This app's words for a code that was not redeemed now and is not
+        /// invalid (the sdk's BalanceCodeRedeemOutcome*).
+        nonisolated static func notRedeemedMessage(outcome: String) -> String {
             switch outcome {
             case SdkBalanceCodeRedeemOutcomeOwnGift:
                 return String(localized: "This gift can't be redeemed by the account that bought it. Share it with someone else.")
             case SdkBalanceCodeRedeemOutcomeWelcomeOffer:
                 return String(localized: "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else.")
+            case SdkBalanceCodeRedeemOutcomeAlreadyRedeemed:
+                return String(localized: "This balance code has already been redeemed. If you redeemed it earlier, the data is already on your balance.")
             default:
-                return nil
+                // no answer: the redeem may have committed
+                return String(localized: "We couldn't reach the server — check your connection. If you were charged, the code may already be applied; check your balance before trying again.")
             }
-        }
-
-        /// A code as the server matches it (mmm/GIFTOFPRIVACY.md 9.1, call 2):
-        /// spaces, hyphens and dots removed, upper-cased, so a code typed as
-        /// the card prints it, in groups of four, is the code.
-        nonisolated static func normalizedSecret(_ code: String) -> String {
-            String(code.unicodeScalars.filter { scalar in
-                !CharacterSet.whitespacesAndNewlines.contains(scalar) && scalar != "-" && scalar != "."
-            }).uppercased()
         }
         
     }

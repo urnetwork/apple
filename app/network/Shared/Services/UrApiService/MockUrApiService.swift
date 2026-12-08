@@ -161,8 +161,8 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkClaimNetworkNameResult()
     }
     
-    func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult {
-        return SdkRedeemBalanceCodeResult()
+    func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification {
+        return SdkBalanceCodeRedeemClassification()
     }
     
     func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult {

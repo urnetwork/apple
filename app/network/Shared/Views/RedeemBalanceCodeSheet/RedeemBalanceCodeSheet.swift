@@ -53,11 +53,11 @@ struct RedeemBalanceCodeSheet: View {
                     }
                 )
 
-                // a good code the server will not redeem on this account (a
-                // discounted gift pack's year): why, not "invalid", since
-                // nothing was used up
-                if let refusalMessage = viewModel.refusalMessage {
-                    Text(refusalMessage)
+                // a code not redeemed now that is not invalid (a discounted
+                // gift pack's year on this account, a code already redeemed,
+                // or no answer): why, never "invalid"
+                if let notRedeemedMessage = viewModel.notRedeemedMessage {
+                    Text(notRedeemedMessage)
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .fixedSize(horizontal: false, vertical: true)

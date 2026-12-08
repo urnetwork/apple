@@ -1092,34 +1092,27 @@ extension UrApiService {
         }
     }
     
-    func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult {
-        
+    func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification {
+
         let api = try requireApi()
-        
-        return try await withCheckedThrowingContinuation { continuation in
-            
-            let callback = RedeemBalanceCodeCallback { result, err in
-                
-                if let err = err {
-                    continuation.resume(throwing: reportUrnetworkReachability(err))
+
+        return await withCheckedContinuation { continuation in
+
+            // the sdk answers once, always with a classification: a lost
+            // answer is its unknown outcome, never an error
+            let callback = RedeemBalanceCodeAndClassifyCallback { result, _ in
+                guard let result else {
+                    let unknown = SdkBalanceCodeRedeemClassification()
+                    unknown.outcome = SdkBalanceCodeRedeemOutcomeUnknown
+                    continuation.resume(returning: unknown)
                     return
                 }
-                
-                guard let result = result else {
-                    continuation.resume(throwing: NSError(domain: "UrApiService", code: 0, userInfo: [NSLocalizedDescriptionKey: "RedeemBalanceCodeCallback result is nil"]))
-                    return
-                }
-                
                 continuation.resume(returning: result)
-                
             }
-            
-            let args = SdkRedeemBalanceCodeArgs()
-            args.secret = code
-            
-            api.redeemBalanceCode(args, callback: callback)
+
+            api.redeemBalanceCodeAndClassify(code, callback: callback)
         }
-        
+
     }
     
     func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult {
@@ -1529,8 +1522,8 @@ private class UnlinkReferralNetworkCallback: SdkCallback<SdkUnlinkReferralNetwor
     }
 }
 
-private class RedeemBalanceCodeCallback: SdkCallback<SdkRedeemBalanceCodeResult, SdkRedeemBalanceCodeCallbackProtocol>, SdkRedeemBalanceCodeCallbackProtocol {
-    func result(_ result: SdkRedeemBalanceCodeResult?, err: Error?) {
+private class RedeemBalanceCodeAndClassifyCallback: SdkCallback<SdkBalanceCodeRedeemClassification, SdkRedeemBalanceCodeAndClassifyCallbackProtocol>, SdkRedeemBalanceCodeAndClassifyCallbackProtocol {
+    func result(_ result: SdkBalanceCodeRedeemClassification?, err: Error?) {
         handleResult(result, err: err)
     }
 }

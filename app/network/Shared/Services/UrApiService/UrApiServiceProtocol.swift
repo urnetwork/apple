@@ -50,7 +50,11 @@ protocol UrApiServiceProtocol {
     func issueOnboardingOffer(surface: String, storefrontCountry: String?) async throws -> SdkOnboardingOffer
     /// The rating and reason an email feedback link carries.
     func onboardingFeedbackToken(_ token: String, rating: Int, reason: String) async throws -> SdkOnboardingFeedbackTokenResult
-    func redeemBalanceCode(_ code: String) async throws -> SdkRedeemBalanceCodeResult
+    /// Redeems a balance code, sent as typed, and answers what the redeem did
+    /// (the sdk's RedeemBalanceCodeAndClassify: it reads the network's
+    /// redeemed-code list itself when the redeem did not credit). A lost
+    /// answer is its `unknown` outcome; this throws only without an api.
+    func redeemBalanceCodeAndClassify(_ code: String) async throws -> SdkBalanceCodeRedeemClassification
     func getRedeemedBalanceCodes() async throws -> SdkGetNetworkRedeemedBalanceCodesResult
     
     /**

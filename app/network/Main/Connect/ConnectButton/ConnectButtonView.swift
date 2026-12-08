@@ -172,6 +172,13 @@ struct ConnectButtonView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
             }
+            // the shape's outer edge, the mask's own path: a 1 pt hairline
+            // under the light appearance, none under the dark one; 1 pt once
+            // the canvas is scaled
+            .overlay {
+                ConnectShapeOutline()
+                    .stroke(ThemePalette.connectShapeOutlineColor, lineWidth: 1 / max(canvasScale, 0.01))
+            }
             .scaleEffect(canvasScale)
             .frame(width: canvasSide, height: canvasSide)
 

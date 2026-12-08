@@ -525,6 +525,15 @@ enum ThemePalette {
         dark: Color.clear,
         light: Color(hex: 0x101010, opacity: 0.24)
     )
+    /// The hairline around the connect shape's outer edge: none under the
+    /// dark appearance; under the light one the hairline, #101010 at 16%
+    /// (borderBaseColor's light value, the drawer's), a light gray (#BBBEC2)
+    /// on the #DCDFE4 page (owner, 2026-12-07: "i thought you were putting a
+    /// light gray outline around the connect shape on the connect screen?").
+    static let connectShapeOutlineColor = Color(
+        dark: Color.clear,
+        light: Color(hex: 0x101010, opacity: 0.16)
+    )
     /// The connect shape under the pointer: unchanged under the dark
     /// appearance; under the light one a step up the ladder, #F1F3F7.
     static let connectShapeHoverColor = Color(

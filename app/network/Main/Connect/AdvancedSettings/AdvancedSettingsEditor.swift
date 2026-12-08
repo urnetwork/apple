@@ -26,8 +26,9 @@
 //    the server lists where the connection would draw; the status says when
 //    the server could not filter by it.
 //  - Excluded locations: their count, and Settings › Excluded exit locations.
-//  - Fixed IP backup, only with Fixed IP on: the exit or place Fixed IP falls
-//    back to, picked from a search of the location list.
+//  - Fixed IP backup, in every mode (owner, 2026-12-08): the exit or place
+//    Fixed IP falls back to, picked from a search of the location list; its
+//    row is off while Fixed IP is off, and while a unique IP is on.
 //  - Reset to defaults, and Done.
 //
 //  No rule lives here: every value, bound and change is the sdk's, through
@@ -75,9 +76,7 @@ struct AdvancedSettingsEditor: View {
                         speedCheckSection
                         carrierSection(state)
                         excludedLocationsSection(state)
-                        if fixedIpOn {
-                            fixedIpBackupSection(state)
-                        }
+                        fixedIpBackupSection(state)
                     } else {
                         ProgressView()
                             .frame(maxWidth: .infinity)
@@ -372,9 +371,10 @@ struct AdvancedSettingsEditor: View {
                 )
             }
             .buttonStyle(.plain)
-            // a unique IP ignores the backup
-            .disabled(state.uniqueIp)
-            .opacity(state.uniqueIp ? 0.5 : 1)
+            // the backup applies only with Fixed IP on, and a unique IP
+            // ignores it: the row shows the backup either way, and is off
+            .disabled(state.uniqueIp || !fixedIpOn)
+            .opacity(state.uniqueIp || !fixedIpOn ? 0.5 : 1)
             if state.uniqueIp {
                 note(Text("Not used while Unique IP is on."))
             }

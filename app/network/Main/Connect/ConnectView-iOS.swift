@@ -315,7 +315,6 @@ struct ConnectView_iOS: View {
         }) {
             AdvancedSettingsEditor(
                 urApiService: urApiService,
-                api: deviceManager.api,
                 isPro: isPro,
                 fixedIpOn: deviceManager.fixedIpSize,
                 openUpgrade: { entry in
@@ -866,7 +865,13 @@ struct ConnectView_iOS: View {
                 providerRegions: providerListStore.providerRegions,
                 providerCities: providerListStore.providerCities,
                 providerBestSearchMatches: providerListStore.providerBestSearchMatches,
-                favoriteLocations: connectViewModel.favoriteLocations
+                favoriteLocations: connectViewModel.favoriteLocations,
+                feedNotice: providerListStore.feedNotice,
+                retry: {
+                    Task {
+                        let _ = await providerListStore.filterLocations(providerListStore.searchQuery)
+                    }
+                }
             )
             .environmentObject(themeManager)
             .environmentObject(networkPeersStore)

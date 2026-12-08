@@ -23,10 +23,10 @@ protocol UrApiServiceProtocol {
     func sendFeedback(feedback: String, starCount: Int, emailReason: String) async throws -> SdkFeedbackSendResult
     
     /**
-     * Provider list
+     * Provider list: the sdk's location browse, opened on the api (no device).
+     * The caller owns it and closes it.
      */
-    func searchProviders(_ query: String) async throws -> SdkFilteredLocations
-    func getAllProviders() async throws -> SdkFilteredLocations
+    func openLocationsViewController() -> SdkLocationsViewController?
     
     /**
      * Authentication. A sign-in, code sign-in or verification the account's

@@ -9,6 +9,16 @@ import Foundation
 import URnetworkSdk
 import Combine
 
+/**
+ * The location list, drawn from the sdk's LocationsViewController. It opens on
+ * the api (UrApiService.openLocationsViewController), since the list needs no
+ * device, and this app's device lives in the network extension: nothing here
+ * waits on the extension or its RPC lock. The controller trims the query,
+ * orders and fences the requests, keeps the last rows through a failed
+ * request, and, while the profile the app connects with has post-quantum
+ * encryption on, lists only the locations with post-quantum supply
+ * (setPostQuantumEncryption), as the other apps do.
+ */
 @MainActor
 public final class ProviderListStore: ObservableObject {
     
@@ -26,12 +36,17 @@ public final class ProviderListStore: ObservableObject {
      */
     @Published private(set) var providersLoading: Bool = false
 
-    // A same-query refresh keeps usable rows on screen. Query changes clear
-    // those rows before loading, so results from a different query never stand
-    // in for the pending response.
+    // What the list says over its rows, as the sdk decides it
+    // (LocationsSnapshot.FeedNotice): loading, failed, no results or none.
+    // The rows are the snapshot's too: a same-query refresh keeps them, a new
+    // query's rows replace them once they come, and a failed new query shows
+    // none, since the last rows answer another query.
+    @Published private(set) var feedNotice: String = SdkLocationsFeedNoticeNone
+
+    // the notice says loading and no rows show yet
     var showLoadingPlaceholder: Bool {
-        providersLoading && providerCountries.isEmpty && providerDevices.isEmpty
-            && providerRegions.isEmpty && providerCities.isEmpty
+        feedNotice == SdkLocationsFeedNoticeLoading && providerCountries.isEmpty
+            && providerDevices.isEmpty && providerRegions.isEmpty && providerCities.isEmpty
             && providerBestSearchMatches.isEmpty
     }
     
@@ -40,15 +55,21 @@ public final class ProviderListStore: ObservableObject {
      */
     private var cancellables = Set<AnyCancellable>()
     @Published var searchQuery: String = ""
+    // the query the rows answer
     private var lastQuery: String?
+    // the query the controller was last asked
+    private var requestedQuery: String?
+    // the callers waiting on the latest request
+    private var waiters: [CheckedContinuation<Result<Void, Error>, Never>] = []
     
     private var currentSearchTask: Task<Void, Never>?
-    private var requestGeneration: Int = 0
-    private var activeRequest: (
-        query: String, generation: Int, task: Task<Result<Void, Error>, Never>
-    )?
     
     private var urApiService: UrApiServiceProtocol
+    private var viewController: SdkLocationsViewController?
+    private var locationsSub: SdkSubProtocol?
+    // whether the profile the app connects with has post-quantum encryption
+    // on. A store that searches every location (an exclusion) leaves it off.
+    private var postQuantumEncryption = false
 
     // while the home screen shows, fetch the locations again so the selected
     // location's provider count follows the network
@@ -63,9 +84,11 @@ public final class ProviderListStore: ObservableObject {
     
     init(
         urApiService: UrApiServiceProtocol,
+        postQuantumEncryption: Bool = false,
         refreshSchedule: @escaping RefreshTimerScheduler = scheduleFoundationRefreshTimer
     ) {
         self.urApiService = urApiService
+        self.postQuantumEncryption = postQuantumEncryption
         self.refreshSchedule = refreshSchedule
         
         $searchQuery
@@ -78,6 +101,39 @@ public final class ProviderListStore: ObservableObject {
             }
             .store(in: &cancellables)
         
+    }
+
+    deinit {
+        locationsSub?.close()
+        viewController?.close()
+    }
+
+    /**
+     * The post-quantum setting of the profile the app connects with. While it
+     * is on the controller lists only the locations with post-quantum supply,
+     * and a change asks again with the current query.
+     */
+    func setPostQuantumEncryption(_ postQuantumEncryption: Bool) {
+        self.postQuantumEncryption = postQuantumEncryption
+        viewController?.setPostQuantumEncryption(postQuantumEncryption)
+    }
+
+    private func openViewController() -> SdkLocationsViewController? {
+        if let viewController {
+            return viewController
+        }
+        guard let viewController = urApiService.openLocationsViewController() else {
+            return nil
+        }
+        // before the first request, so it lists under the setting
+        viewController.setPostQuantumEncryption(postQuantumEncryption)
+        locationsSub = viewController.add(LocationsFeedListener { [weak self] in
+            DispatchQueue.main.async {
+                self?.locationsChanged()
+            }
+        })
+        self.viewController = viewController
+        return viewController
     }
     
     private func flattenConnectLocationList(_ connectLocationList: SdkConnectLocationList) -> [SdkConnectLocation] {
@@ -119,6 +175,42 @@ public final class ProviderListStore: ObservableObject {
         self.providerBestSearchMatches = bestMatches
         
     }
+
+    private func clearLocations() {
+        providerCountries = []
+        providerDevices = []
+        providerRegions = []
+        providerCities = []
+        providerBestSearchMatches = []
+    }
+
+    // The controller's snapshot as it is now, not as the notification carried
+    // it: a notification on its way here may answer a request a later one
+    // replaced, and the snapshot is always the latest request's.
+    private func locationsChanged() {
+        guard let viewController, let snapshot = viewController.getSnapshot() else { return }
+        if snapshot.showLocations, let locations = snapshot.locations {
+            handleLocations(locations)
+        } else {
+            clearLocations()
+        }
+        feedNotice = snapshot.feedNotice
+        if snapshot.state == SdkLocationsLoaded {
+            lastQuery = snapshot.query
+            finishRequest(.success(()))
+        } else if snapshot.state == SdkLocationsError {
+            finishRequest(.failure(ProviderListError.loadFailed))
+        }
+    }
+
+    private func finishRequest(_ result: Result<Void, Error>) {
+        providersLoading = false
+        let finished = waiters
+        waiters = []
+        for waiter in finished {
+            waiter.resume(returning: result)
+        }
+    }
     
     // Start and finish the provider fetch before an unrelated SDK refresh can
     // hold the extension's shared RPC lock. The refresh itself must return
@@ -133,56 +225,30 @@ public final class ProviderListStore: ObservableObject {
     func filterLocations(_ query: String) async -> Result<Void, Error> {
         guard !Task.isCancelled else { return .failure(CancellationError()) }
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let request = activeRequest, request.query == query {
-            // An appearance, refresh and debounced edit can share one fetch.
-            // Canceling a waiter does not cancel another waiter's request.
-            return await request.task.value
+        guard let viewController = openViewController() else {
+            return .failure(ProviderListError.noApi)
         }
-
-        activeRequest?.task.cancel()
-        requestGeneration += 1
-        let generation = requestGeneration
-        if lastQuery != query {
-            providerCountries = []
-            providerDevices = []
-            providerRegions = []
-            providerCities = []
-            providerBestSearchMatches = []
-            lastQuery = nil
-        }
-        providersLoading = true
-
-        let task = Task { @MainActor [self] () -> Result<Void, Error> in
-            defer {
-                if activeRequest?.generation == generation {
-                    activeRequest = nil
-                    providersLoading = false
-                }
+        // An appearance, refresh and debounced edit share the request on its
+        // way for their query. Another query replaces it, and its waiters
+        // return canceled.
+        if !(providersLoading && requestedQuery == query) {
+            let superseded = waiters
+            waiters = []
+            for waiter in superseded {
+                waiter.resume(returning: .failure(CancellationError()))
             }
-            do {
-                try Task.checkCancellation()
-                let result: SdkFilteredLocations
-                if query.isEmpty {
-                    result = try await urApiService.getAllProviders()
-                } else {
-                    result = try await urApiService.searchProviders(query)
-                }
-                // The SDK callback uses its API's lifetime, so cancellation
-                // may arrive before the callback. Fence publication as well
-                // as the spinner, including a late result for an old query.
-                guard !Task.isCancelled,
-                      activeRequest?.generation == generation else {
-                    return .failure(CancellationError())
-                }
-                handleLocations(result)
-                lastQuery = query
-                return .success(())
-            } catch {
-                return .failure(error)
+            // the rows stay until the snapshot says otherwise; the debounced
+            // search asks for any query but the one they answer once loaded
+            if lastQuery != query {
+                lastQuery = nil
             }
+            requestedQuery = query
+            providersLoading = true
+            viewController.filterLocations(query)
         }
-        activeRequest = (query, generation, task)
-        return await task.value
+        return await withCheckedContinuation { continuation in
+            waiters.append(continuation)
+        }
     }
     
     func setHomeVisible(_ visible: Bool) {
@@ -202,4 +268,24 @@ public final class ProviderListStore: ObservableObject {
         }
     }
     
+}
+
+enum ProviderListError: Error {
+    // no network api to open the location list on
+    case noApi
+    // the controller's latest request failed
+    case loadFailed
+}
+
+// Says the location list changed; the store reads the controller's state.
+private final class LocationsFeedListener: NSObject, SdkFilteredLocationsListenerProtocol {
+    private let callback: () -> Void
+
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+
+    func filteredLocationsChanged(_ locations: SdkFilteredLocations?, state: String?) {
+        callback()
+    }
 }

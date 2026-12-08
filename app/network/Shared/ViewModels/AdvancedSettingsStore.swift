@@ -2,34 +2,28 @@
 //  AdvancedSettingsStore.swift
 //  URnetwork
 //
-//  The connect drawer's Advanced row and its editor (owner, 2026-12-07): the
-//  advanced provider settings the sdk keeps in the account's local state
-//  (advanced_provider_settings.go). Every rule is the sdk's: the steppers'
-//  bounds and clamping, which settings differ from their defaults (the
-//  summary the row's chips show), what can be a Fixed IP backup, and the
-//  performance profile they make (DeviceManager builds it with
-//  LocalState.BuildPerformanceProfile). The store only reads and writes them.
+//  The connect drawer's Advanced row and its editor (owner, 2026-12-07). The
+//  editor draws the sdk's Advanced panel, one view controller
+//  (AdvancedSettingsViewController, advanced_settings_view_controller.go;
+//  connect CODESTYLE, "SDK": each complex screen has one sdk view controller,
+//  and the apps only draw it). The controller holds every rule of the panel:
+//  the advanced provider settings with their steppers' bounds, the carriers
+//  where the connection would draw (it asks for them itself), Fixed IP's
+//  backup and whether it applies, the exit filter status, and the speed check
+//  with each row's indicator and tone and the button's state. It publishes
+//  one snapshot on every change, and runs every action on its own goroutine,
+//  in order, so an action returns at once.
 //
-//  A local state call takes the lock a sign-in's write holds while it syncs to
-//  disk, so the reads and writes run on `storeQueue`, in order, never on the
-//  main actor; what they read lands on the main actor. The sdk's listener is a
-//  signal only: each fire reads everything again, and so does each write, so
-//  a value the sdk moved inside its bounds shows as the sdk keeps it.
+//  The store opens the controller when the editor appears and closes it when
+//  the editor goes away (it asks the api for the carriers when it opens, so it
+//  is not open while the editor is not), hops each snapshot to the main actor
+//  as an AdvancedPanel, and forwards the editor's actions. It derives nothing.
 //
-//  The device adds what the connection says about the settings (sdk milestone
-//  2): the exit filter status (Device.GetExitFilterStatus and its listener),
-//  and the speed check, a view controller the editor opens and closes
-//  (Device.OpenProviderSpeedCheckViewController). The carrier list is the
-//  api's (Api.FindProviderCarriers). Their calls run on `storeQueue` too: a
-//  remote device's reach the tunnel extension.
-//
-//  The speed check's rows are every connected provider, from the moment it
-//  opens, each with its state in the test as it runs (owner, 2026-12-07: "we
-//  need to see a list of all the providers, and status updates in real time
-//  as the checks are running"), and whether the device is connected at all;
-//  the sdk keeps the rows' order and fires its listener on every change.
-//  A row's remove drops the row at once, as the sdk drops it, and keeps it
-//  out of any read queued before the remove (see removeSpeedCheckProvider).
+//  The Advanced row in the drawer shows the settings that differ from their
+//  defaults while the editor is closed: the local state's own summary
+//  (LocalState.GetAdvancedSummary), read off the main actor on `storeQueue`
+//  whenever its listener fires (a local state call takes the lock a sign-in's
+//  write holds while it syncs to disk).
 //
 
 import Foundation
@@ -47,137 +41,106 @@ enum AdvancedSummaryChip: Hashable {
     case fixedIpBackup
 }
 
-/// The advanced provider settings as the local state holds them.
-struct AdvancedSettingsState {
-    var minProviders: Int
-    var maxProviders: Int
-    var minProvidersBounds: ClosedRange<Int>
-    var maxProvidersBounds: ClosedRange<Int>
-    var residentialOnly: Bool
-    var uniqueIp: Bool
-    // "" for any carrier
-    var carrierId: String
-    var carrierName: String
-    // nil for none
-    var fixedIpBackup: SdkConnectLocation?
-    // the places the connection's picks avoid (Settings › Excluded exit
-    // locations), as the summary counts them
-    var excludedLocationCount: Int
-    var chips: [AdvancedSummaryChip]
-}
-
-/// Where a provider is in the speed check's test (ProviderSpeedResult.State).
-enum AdvancedSpeedCheckState: Equatable {
-    // not reached yet, or measured and waiting for its download; every row
-    // before a test
-    case waiting
-    case testingLatency
-    case testingSpeed
-    case done
-    // it answered none of the test's pings
-    case noAnswer
-
-    init(sdkState: String) {
-        switch sdkState {
-        case SdkProviderSpeedStateTestingLatency:
-            self = .testingLatency
-        case SdkProviderSpeedStateTestingSpeed:
-            self = .testingSpeed
-        case SdkProviderSpeedStateDone:
-            self = .done
-        case SdkProviderSpeedStateNoAnswer:
-            self = .noAnswer
-        default:
-            self = .waiting
-        }
-    }
-}
-
-/// One provider's line in the speed check, as the sdk's speed check rows it
-/// (ProviderSpeedResult): where the provider is, as the provider list says
-/// it, never its carrier, address or network.
-struct AdvancedSpeedCheckRow: Identifiable, Equatable {
-    // the provider's client id: what its remove names
-    let id: String
-    // empty when the server does not know
-    let country: String
-    let countryCode: String
-    let region: String
-    let city: String
-    let state: AdvancedSpeedCheckState
-    // the median round trip of the test's pings, rounded, once measured
-    let latencyMillis: Int?
-    // the test's download, else once done what it carried lately, in
-    // megabits per second (bytes per second × 8 / 1e6), rounded, once
-    // measured
-    let speedMbps: Int?
-    // how far its latency and its speed are measured, 0 to 1, while the test
-    // measures them (ProviderSpeedResult.LatencyProgress, SpeedProgress)
-    let latencyProgress: Double
-    let speedProgress: Double
-    // slow compared with the rest, once a test is done: Remove slow
-    // providers removes it
-    let slow: Bool
-}
-
-/// One mobile carrier the server lists where the connection would draw.
-struct AdvancedCarrier: Identifiable, Equatable {
-    // opaque: saved as it is
+/// One carrier of the panel's Carrier list (AdvancedCarrier).
+struct AdvancedPanelCarrier: Identifiable, Equatable {
+    // opaque: SetCarrier saves it as it is
     let id: String
     let name: String
     let providerCount: Int
+    // the carrier chosen
+    let selected: Bool
 }
 
-/// The carrier list, as the api answered it.
-enum AdvancedCarrierList: Equatable {
-    case loading
-    case loaded([AdvancedCarrier])
-    case failed
+/// One speed check row of the panel (AdvancedSpeedRow), as the sdk made it
+/// to draw: where it is, its values once measured, and what to draw.
+struct AdvancedPanelSpeedRow: Identifiable, Equatable {
+    // the provider's client id: what its remove names
+    let id: String
+    // its city, region and country, those it has; empty when unknown
+    let place: String
+    // a ProviderSpeedState* value
+    let state: String
+    let latencyMillis: Int?
+    let speedMbps: Int?
+    let slow: Bool
+    // whether a remove applies to it
+    let removable: Bool
+    // a ProviderSpeedIndicator* value, the ring's progress, and a
+    // ProviderSpeedTone* value
+    let indicator: String
+    let indicatorProgress: Double
+    let tone: String
+}
+
+/// The Advanced panel, as the sdk's snapshot has it (AdvancedSettingsSnapshot).
+struct AdvancedPanel {
+    let minProviders: Int
+    let minProvidersLowerBound: Int
+    let minProvidersUpperBound: Int
+    let maxProviders: Int
+    let maxProvidersLowerBound: Int
+    let maxProvidersUpperBound: Int
+    let residentialOnly: Bool
+    let uniqueIp: Bool
+    let chips: [AdvancedSummaryChip]
+    // "" for any carrier
+    let carrierId: String
+    let carrierName: String
+    let carriers: [AdvancedPanelCarrier]
+    let carriersLoading: Bool
+    let carriersFailed: Bool
+    // nil for none
+    let fixedIpBackup: SdkConnectLocation?
+    let fixedIpBackupAvailable: Bool
+    // an ExitFilterStatus* value
+    let exitFilterStatus: String
+    let speedConnected: Bool
+    let speedRunning: Bool
+    let speedHasSlowProviders: Bool
+    // a ProviderSpeedButton* value
+    let speedButton: String
+    var speedRows: [AdvancedPanelSpeedRow]
+
+    /// The excluded locations the summary counts: its chip's, else none.
+    var excludedLocationCount: Int {
+        for chip in chips {
+            if case .excludedLocations(let count) = chip {
+                return count
+            }
+        }
+        return 0
+    }
 }
 
 @MainActor
 final class AdvancedSettingsStore: ObservableObject {
 
-    /// The settings of the followed local state; nil before its first read
-    /// and without one.
-    @Published private(set) var state: AdvancedSettingsState?
+    /// The Advanced row's chips, from the local state's summary.
+    @Published private(set) var rowChips: [AdvancedSummaryChip] = []
 
-    /// What the server said about the exit filters, as the device reports it
-    /// (Device.GetExitFilterStatus): "" (SdkExitFilterStatusNone) while there
-    /// is nothing to say, "upgrade_required", "no_residential_supply" or
-    /// "carrier_unsupported". "" without a device.
-    @Published private(set) var exitFilterStatus: String = ""
+    /// The panel while the editor has it open, from its first read; nil
+    /// before it and while closed.
+    @Published private(set) var panel: AdvancedPanel?
 
-    /// The speed check's rows, a row for every connected provider in the
-    /// sdk's order, whether a test runs, whether the device is connected (nil
-    /// until the first read), and whether any row is slow, while the editor
-    /// has it open.
-    @Published private(set) var speedCheckRows: [AdvancedSpeedCheckRow] = []
-    @Published private(set) var speedCheckRunning = false
-    @Published private(set) var speedCheckConnected: Bool?
-    @Published private(set) var speedCheckHasSlowProviders = false
-
-    /// The carriers the carrier picker offers, from its last load.
-    @Published private(set) var carrierList: AdvancedCarrierList = .loading
-
+    // the row's local state, and its listener
     private var localState: SdkLocalState?
     private var advancedSub: SdkSubProtocol?
+    // the device the panel opens on
     private var device: SdkDeviceRemote?
-    private var exitFilterStatusSub: SdkSubProtocol?
-    private var speedCheck: SdkProviderSpeedCheckViewController?
-    private var speedCheckSub: SdkSubProtocol?
-    // advanced by each row's remove; a read carries the value it was queued
-    // at
-    private var speedCheckRevision = 0
-    // the rows removed, by client id, with the revision of their remove:
-    // kept out of the reads queued before it
-    private var speedCheckRemovals: [String: Int] = [:]
-    // advanced by each carrier load: only the latest load's answer shows
-    private var carrierLoadRevision = 0
+    // the panel's controller while the editor is open, and its listener
+    private var controller: SdkAdvancedSettingsViewController?
+    private var controllerSub: SdkSubProtocol?
+    // the last snapshot, and the rows a remove has asked the sdk to drop,
+    // out of sight until a snapshot comes without them: the list's remove
+    // has drawn them gone
+    private var lastPanel: AdvancedPanel?
+    private var removing: Set<String> = []
     private let storeQueue = DispatchQueue(label: "network.ur.advanced-settings")
 
-    /// Follows the local state of the network space in use: reads it, and
-    /// again on every change it reports. None shows nothing.
+    // MARK: the Advanced row
+
+    /// Follows the local state of the network space in use for the row: its
+    /// summary, and again on every change it reports. None shows no chips.
     func follow(localState: SdkLocalState?) {
         if localState === self.localState {
             return
@@ -185,361 +148,256 @@ final class AdvancedSettingsStore: ObservableObject {
         advancedSub?.close()
         advancedSub = nil
         self.localState = localState
-        state = nil
+        rowChips = []
         guard let localState else {
             return
         }
         advancedSub = localState.add(AdvancedProviderSettingsListener { [weak self] in
             DispatchQueue.main.async {
-                self?.reload()
+                self?.reloadRow()
             }
         })
-        reload()
+        reloadRow()
     }
 
-    /// Reads the followed local state again.
-    func reload() {
+    private func reloadRow() {
         guard let localState else {
             return
         }
         storeQueue.async { [weak self] in
-            let state = Self.read(localState)
+            let chips = Self.chips(localState.getAdvancedSummary())
             DispatchQueue.main.async {
-                self?.show(state, from: localState)
+                guard let self, localState === self.localState else {
+                    return
+                }
+                self.rowChips = chips
             }
         }
     }
 
-    func setMinProviders(_ minProviders: Int) {
-        write { try $0.setMinProviders(minProviders) }
-    }
+    // MARK: the panel
 
-    func setMaxProviders(_ maxProviders: Int) {
-        write { try $0.setMaxProviders(maxProviders) }
-    }
-
-    func setResidentialOnly(_ residentialOnly: Bool) {
-        write { try $0.setResidentialOnly(residentialOnly) }
-    }
-
-    func setUniqueIp(_ uniqueIp: Bool) {
-        write { try $0.setUniqueIp(uniqueIp) }
-    }
-
-    /// nil for none. The sdk refuses a location that cannot be a backup
-    /// (SdkCanBeFixedIpBackup), which changes nothing.
-    func setFixedIpBackup(_ location: SdkConnectLocation?) {
-        write { try $0.setFixedIpBackup(location) }
-    }
-
-    /// Every advanced provider setting back to its default; the excluded exit
-    /// locations are their own list and stay.
-    func resetToDefaults() {
-        write { try $0.resetAdvancedToDefaults() }
-    }
-
-    /// The carrier, by the id and name the carrier list gave it; "" for any
-    /// carrier.
-    func setCarrier(id: String, name: String) {
-        write { try $0.setCarrier(id, carrierName: name) }
-    }
-
-    // MARK: the device
-
-    /// Follows the device: its exit filter status, read and on every change
-    /// it reports. A new device (a sign-in, a bring-up) closes the speed check
-    /// of the one before; none shows no status.
+    /// The device the panel opens on. A new device (a sign-in, a bring-up)
+    /// closes the panel of the one before.
     func follow(device: SdkDeviceRemote?) {
         if device === self.device {
             return
         }
-        closeSpeedCheck()
-        exitFilterStatusSub?.close()
-        exitFilterStatusSub = nil
+        closePanel()
         self.device = device
-        exitFilterStatus = ""
-        guard let device else {
+    }
+
+    /// Opens the panel for the editor: the sdk's controller, its snapshot,
+    /// and every change it reports. Without a device there is none.
+    func openPanel() {
+        guard controller == nil, let device, let controller = device.openAdvancedSettingsViewController() else {
             return
         }
-        exitFilterStatusSub = device.add(ExitFilterStatusChangeListener { [weak self] status in
+        self.controller = controller
+        controllerSub = controller.add(AdvancedSettingsChangeListener { [weak self] snapshot in
+            // read on the controller's goroutine, shown on the main actor
+            let panel = snapshot.flatMap { Self.panel(of: $0) }
             DispatchQueue.main.async {
-                self?.showExitFilterStatus(status ?? "", from: device)
+                self?.show(panel, from: controller)
             }
         })
-        storeQueue.async { [weak self] in
-            let status = device.getExitFilterStatus()
-            DispatchQueue.main.async {
-                self?.showExitFilterStatus(status, from: device)
-            }
-        }
+        show(controller.getSnapshot().flatMap { Self.panel(of: $0) }, from: controller)
     }
 
-    private func showExitFilterStatus(_ status: String, from device: SdkDeviceRemote) {
-        guard device === self.device else {
-            return
-        }
-        exitFilterStatus = status
-    }
-
-    /// Opens the device's speed check for the editor: its rows from the last
-    /// test, and every change it reports. Without a device there is none.
-    func openSpeedCheck() {
-        guard speedCheck == nil, let device, let viewController = device.openProviderSpeedCheckViewController() else {
-            return
-        }
-        speedCheck = viewController
-        speedCheckSub = viewController.add(ProviderSpeedCheckListener { [weak self] in
-            DispatchQueue.main.async {
-                self?.reloadSpeedCheck()
-            }
-        })
-        reloadSpeedCheck()
-    }
-
-    /// Closes the speed check, when the editor closes, through the device
-    /// that opened it.
-    func closeSpeedCheck() {
-        speedCheckSub?.close()
-        speedCheckSub = nil
-        if let speedCheck {
+    /// Closes the panel, when the editor goes away, through the device that
+    /// opened it.
+    func closePanel() {
+        controllerSub?.close()
+        controllerSub = nil
+        if let controller {
             if let device {
-                device.close(speedCheck)
+                device.close(controller)
             } else {
-                speedCheck.close()
+                controller.close()
             }
         }
-        speedCheck = nil
-        speedCheckRows = []
-        speedCheckRunning = false
-        speedCheckConnected = nil
-        speedCheckHasSlowProviders = false
-        speedCheckRemovals = [:]
+        controller = nil
+        lastPanel = nil
+        panel = nil
+        removing = []
     }
 
-    /// Test connected providers: a test, unless one runs or the device is not
-    /// connected.
+    private func show(_ panel: AdvancedPanel?, from controller: SdkAdvancedSettingsViewController) {
+        guard controller === self.controller else {
+            return
+        }
+        lastPanel = panel
+        guard var shown = panel else {
+            self.panel = nil
+            return
+        }
+        // a removed row stays out of sight until the sdk drops it
+        removing = removing.filter { id in shown.speedRows.contains { $0.id == id } }
+        shown.speedRows = shown.speedRows.filter { !removing.contains($0.id) }
+        self.panel = shown
+    }
+
+    // MARK: the panel's actions (each returns at once; the snapshot follows)
+
+    func stepMinProviders(_ step: Int) {
+        controller?.stepMinProviders(step)
+    }
+
+    func stepMaxProviders(_ step: Int) {
+        controller?.stepMaxProviders(step)
+    }
+
+    func setResidentialOnly(_ residentialOnly: Bool) {
+        controller?.setResidentialOnly(residentialOnly)
+    }
+
+    func setUniqueIp(_ uniqueIp: Bool) {
+        controller?.setUniqueIp(uniqueIp)
+    }
+
+    /// "" with "" is any carrier.
+    func setCarrier(id: String, name: String) {
+        controller?.setCarrier(id, carrierName: name)
+    }
+
+    func reloadCarriers() {
+        controller?.reloadCarriers()
+    }
+
+    /// nil for none.
+    func setFixedIpBackup(_ location: SdkConnectLocation?) {
+        controller?.setFixedIpBackup(location)
+    }
+
+    func resetToDefaults() {
+        controller?.resetToDefaults()
+    }
+
     func testConnectedProviders() {
-        guard let speedCheck else {
-            return
-        }
-        storeQueue.async {
-            speedCheck.testConnectedProviders()
-        }
+        controller?.testConnectedProviders()
     }
 
-    /// Stop testing: the sdk ends the running test
-    /// (ProviderSpeedCheckViewController.StopTest), and its listener reports
-    /// the rows as the test left them.
-    func stopSpeedCheck() {
-        guard let speedCheck else {
-            return
-        }
-        storeQueue.async {
-            speedCheck.stopTest()
-        }
+    func stopTest() {
+        controller?.stopTest()
     }
 
-    /// Remove slow providers: the sdk removes the slow ones, the slowest
-    /// first, keeping the connection's fewest, and tells the listener.
     func removeSlowProviders() {
-        guard let speedCheck else {
+        controller?.removeSlowProviders()
+    }
+
+    /// A row's remove: the sdk removes the provider from the connection and
+    /// drops its row at once.
+    func removeProvider(_ row: AdvancedPanelSpeedRow) {
+        guard let controller else {
             return
         }
-        storeQueue.async {
-            _ = speedCheck.removeSlowProviders()
-        }
+        removing.insert(row.id)
+        show(lastPanel, from: controller)
+        controller.removeProvider(row.id)
     }
 
-    /// A row's remove: the sdk removes the provider from the connection, as
-    /// the provider list's remove does, and drops its row at once, so the row
-    /// goes here at once too (the list's remove has already drawn it gone).
-    /// A read queued before the remove may still list the provider: until a
-    /// read queued after it lands, the row stays out.
-    func removeSpeedCheckProvider(_ row: AdvancedSpeedCheckRow) {
-        guard let speedCheck else {
-            return
-        }
-        speedCheckRevision += 1
-        speedCheckRemovals[row.id] = speedCheckRevision
-        speedCheckRows.removeAll { $0.id == row.id }
-        let clientId = row.id
-        storeQueue.async {
-            speedCheck.removeProvider(clientId)
-        }
-    }
+    // MARK: reading the sdk's values
 
-    private func reloadSpeedCheck() {
-        guard let speedCheck else {
-            return
+    nonisolated private static func panel(of snapshot: SdkAdvancedSettingsSnapshot) -> AdvancedPanel? {
+        guard snapshot.loaded else {
+            return nil
         }
-        let revision = speedCheckRevision
-        storeQueue.async { [weak self] in
-            let running = speedCheck.getRunning()
-            let connected = speedCheck.getConnected()
-            let hasSlowProviders = speedCheck.getHasSlowProviders()
-            let rows = Self.speedCheckRows(speedCheck.getResults())
-            DispatchQueue.main.async {
-                guard let self, speedCheck === self.speedCheck else {
-                    return
-                }
-                // the removes queued before this read are in it; the later
-                // ones are not yet
-                self.speedCheckRemovals = self.speedCheckRemovals.filter { revision < $0.value }
-                let shownRows = rows.filter { self.speedCheckRemovals[$0.id] == nil }
-                self.speedCheckRunning = running
-                self.speedCheckConnected = connected
-                self.speedCheckHasSlowProviders = hasSlowProviders
-                if self.speedCheckRows != shownRows {
-                    self.speedCheckRows = shownRows
-                }
-            }
-        }
-    }
-
-    nonisolated private static func speedCheckRows(_ list: SdkProviderSpeedResultList?) -> [AdvancedSpeedCheckRow] {
-        guard let list else {
-            return []
-        }
-        var rows: [AdvancedSpeedCheckRow] = []
-        for i in 0..<list.len() {
-            // a row without a provider could be neither named nor removed
-            guard let result = list.get(i), let clientId = result.clientId?.idStr else {
-                continue
-            }
-            rows.append(AdvancedSpeedCheckRow(
-                id: clientId,
-                country: result.country,
-                countryCode: result.countryCode,
-                region: result.region,
-                city: result.city,
-                state: AdvancedSpeedCheckState(sdkState: result.state),
-                latencyMillis: result.hasLatency ? Int(result.latencyMillis.rounded()) : nil,
-                speedMbps: result.hasSpeed ? Int((Double(result.speedBytesPerSecond) * 8 / 1_000_000).rounded()) : nil,
-                latencyProgress: min(1, max(0, Double(result.latencyProgress))),
-                speedProgress: min(1, max(0, Double(result.speedProgress))),
-                slow: result.slow
-            ))
-        }
-        return rows
-    }
-
-    // MARK: the carrier list
-
-    /// Loads the carriers where a connection to the location would draw
-    /// (FindProviderCarriersArgsForLocation: its place or collection, else
-    /// best available). Without an api it fails.
-    func loadCarriers(api: SdkApi?, location: SdkConnectLocation?) {
-        carrierLoadRevision += 1
-        let revision = carrierLoadRevision
-        carrierList = .loading
-        guard let api else {
-            carrierList = .failed
-            return
-        }
-        let callback = FindProviderCarriersCallback { [weak self] result, err in
-            var carriers: [AdvancedCarrier]? = nil
-            if err == nil, let list = result?.carriers {
-                var loaded: [AdvancedCarrier] = []
-                for i in 0..<list.len() {
-                    if let carrier = list.get(i) {
-                        loaded.append(AdvancedCarrier(
-                            id: carrier.carrierId,
-                            name: carrier.name,
-                            providerCount: carrier.providerCount
-                        ))
-                    }
-                }
-                carriers = loaded
-            }
-            DispatchQueue.main.async {
-                guard let self, revision == self.carrierLoadRevision else {
-                    return
-                }
-                self.carrierList = carriers.map { .loaded($0) } ?? .failed
-            }
-        }
-        api.findProviderCarriers(SdkFindProviderCarriersArgsForLocation(location), callback: callback)
-    }
-
-    /// Writes on the store queue, then reads again: a write that changes
-    /// nothing does not fire the listener, and a clamped one shows as kept.
-    private func write(_ change: @escaping @Sendable (SdkLocalState) throws -> Void) {
-        guard let localState else {
-            return
-        }
-        storeQueue.async { [weak self] in
-            do {
-                try change(localState)
-            } catch {
-                print("[advanced] write refused: \(error)")
-            }
-            let state = Self.read(localState)
-            DispatchQueue.main.async {
-                self?.show(state, from: localState)
-            }
-        }
-    }
-
-    /// Shows what the followed local state held; a read of a local state no
-    /// longer followed shows nothing.
-    private func show(_ state: AdvancedSettingsState, from localState: SdkLocalState) {
-        guard localState === self.localState else {
-            return
-        }
-        self.state = state
-    }
-
-    /// Everything the row and the editor show, from the local state. On the
-    /// store queue.
-    nonisolated private static func read(_ localState: SdkLocalState) -> AdvancedSettingsState {
-        let minLower = localState.getMinProvidersLowerBound()
-        let maxLower = localState.getMaxProvidersLowerBound()
-        var chips: [AdvancedSummaryChip] = []
-        var excludedLocationCount = 0
-        if let summary = localState.getAdvancedSummary() {
-            for i in 0..<summary.len() {
-                guard let item = summary.get(i) else {
+        var carriers: [AdvancedPanelCarrier] = []
+        if let list = snapshot.carriers {
+            for i in 0..<list.len() {
+                guard let carrier = list.get(i) else {
                     continue
                 }
-                switch item.kind {
-                case SdkAdvancedSummaryKindProviders:
-                    chips.append(.providers(min: item.minProviders, max: item.maxProviders))
-                case SdkAdvancedSummaryKindResidentialOnly:
-                    chips.append(.residentialOnly)
-                case SdkAdvancedSummaryKindUniqueIp:
-                    chips.append(.uniqueIp)
-                case SdkAdvancedSummaryKindCarrier:
-                    chips.append(.carrier(name: item.carrierName))
-                case SdkAdvancedSummaryKindExcludedLocations:
-                    excludedLocationCount = item.count
-                    chips.append(.excludedLocations(count: item.count))
-                case SdkAdvancedSummaryKindFixedIpBackup:
-                    chips.append(.fixedIpBackup)
-                default:
-                    // a kind this app does not know: no chip
-                    break
-                }
+                carriers.append(AdvancedPanelCarrier(
+                    id: carrier.carrierId,
+                    name: carrier.name,
+                    providerCount: carrier.providerCount,
+                    selected: carrier.selected
+                ))
             }
         }
-        return AdvancedSettingsState(
-            minProviders: localState.getMinProviders(),
-            maxProviders: localState.getMaxProviders(),
-            minProvidersBounds: minLower...max(minLower, localState.getMinProvidersUpperBound()),
-            maxProvidersBounds: maxLower...max(maxLower, localState.getMaxProvidersUpperBound()),
-            residentialOnly: localState.getResidentialOnly(),
-            uniqueIp: localState.getUniqueIp(),
-            carrierId: localState.getCarrierId(),
-            carrierName: localState.getCarrierName(),
-            fixedIpBackup: localState.getFixedIpBackup(),
-            excludedLocationCount: excludedLocationCount,
-            chips: chips
+        var rows: [AdvancedPanelSpeedRow] = []
+        if let list = snapshot.speedRows {
+            for i in 0..<list.len() {
+                // a row without a provider could be neither named nor removed
+                guard let row = list.get(i), let clientId = row.clientId?.idStr else {
+                    continue
+                }
+                rows.append(AdvancedPanelSpeedRow(
+                    id: clientId,
+                    place: row.place,
+                    state: row.state,
+                    latencyMillis: row.hasLatency ? row.latencyMillis : nil,
+                    speedMbps: row.hasSpeed ? row.speedMbps : nil,
+                    slow: row.slow,
+                    removable: row.removable,
+                    indicator: row.indicator,
+                    indicatorProgress: row.indicatorProgress,
+                    tone: row.tone
+                ))
+            }
+        }
+        return AdvancedPanel(
+            minProviders: snapshot.minProviders,
+            minProvidersLowerBound: snapshot.minProvidersLowerBound,
+            minProvidersUpperBound: snapshot.minProvidersUpperBound,
+            maxProviders: snapshot.maxProviders,
+            maxProvidersLowerBound: snapshot.maxProvidersLowerBound,
+            maxProvidersUpperBound: snapshot.maxProvidersUpperBound,
+            residentialOnly: snapshot.residentialOnly,
+            uniqueIp: snapshot.uniqueIp,
+            chips: chips(snapshot.chips),
+            carrierId: snapshot.carrierId,
+            carrierName: snapshot.carrierName,
+            carriers: carriers,
+            carriersLoading: snapshot.carriersLoading,
+            carriersFailed: snapshot.carriersFailed,
+            fixedIpBackup: snapshot.fixedIpBackup,
+            fixedIpBackupAvailable: snapshot.fixedIpBackupAvailable,
+            exitFilterStatus: snapshot.exitFilterStatus,
+            speedConnected: snapshot.speedConnected,
+            speedRunning: snapshot.speedRunning,
+            speedHasSlowProviders: snapshot.speedHasSlowProviders,
+            speedButton: snapshot.speedButton,
+            speedRows: rows
         )
+    }
+
+    /// The summary's chips, in its order; a kind this app does not know has
+    /// no chip.
+    nonisolated private static func chips(_ summary: SdkAdvancedSummaryItemList?) -> [AdvancedSummaryChip] {
+        var chips: [AdvancedSummaryChip] = []
+        guard let summary else {
+            return chips
+        }
+        for i in 0..<summary.len() {
+            guard let item = summary.get(i) else {
+                continue
+            }
+            switch item.kind {
+            case SdkAdvancedSummaryKindProviders:
+                chips.append(.providers(min: item.minProviders, max: item.maxProviders))
+            case SdkAdvancedSummaryKindResidentialOnly:
+                chips.append(.residentialOnly)
+            case SdkAdvancedSummaryKindUniqueIp:
+                chips.append(.uniqueIp)
+            case SdkAdvancedSummaryKindCarrier:
+                chips.append(.carrier(name: item.carrierName))
+            case SdkAdvancedSummaryKindExcludedLocations:
+                chips.append(.excludedLocations(count: item.count))
+            case SdkAdvancedSummaryKindFixedIpBackup:
+                chips.append(.fixedIpBackup)
+            default:
+                break
+            }
+        }
+        return chips
     }
 }
 
 /// The local state's advanced provider settings listener: a signal, on the
 /// writer's thread, for each change made in this process and a sign-out.
-/// The store's and the device manager's (the performance profile).
+/// The row's and the device manager's (the performance profile).
 final class AdvancedProviderSettingsListener: NSObject, SdkAdvancedProviderSettingsChangeListenerProtocol {
 
     private let callback: @Sendable () -> Void
@@ -553,39 +411,17 @@ final class AdvancedProviderSettingsListener: NSObject, SdkAdvancedProviderSetti
     }
 }
 
-/// The device's exit filter status listener: the new status, on an sdk
-/// thread.
-private class ExitFilterStatusChangeListener: NSObject, SdkExitFilterStatusChangeListenerProtocol {
+/// The panel's listener: each change of its snapshot, with the snapshot, on
+/// one of the controller's goroutines.
+private class AdvancedSettingsChangeListener: NSObject, SdkAdvancedSettingsListenerProtocol {
 
-    private let callback: @Sendable (String?) -> Void
+    private let callback: @Sendable (SdkAdvancedSettingsSnapshot?) -> Void
 
-    init(callback: @escaping @Sendable (String?) -> Void) {
+    init(callback: @escaping @Sendable (SdkAdvancedSettingsSnapshot?) -> Void) {
         self.callback = callback
     }
 
-    func exitFilterStatusChanged(_ exitFilterStatus: String?) {
-        callback(exitFilterStatus)
-    }
-}
-
-/// The speed check's listener: a signal, on every change of the rows, when a
-/// test starts or completes, and when the connection comes or goes.
-private class ProviderSpeedCheckListener: NSObject, SdkProviderSpeedCheckListenerProtocol {
-
-    private let callback: @Sendable () -> Void
-
-    init(callback: @escaping @Sendable () -> Void) {
-        self.callback = callback
-    }
-
-    func providerSpeedCheckChanged() {
-        callback()
-    }
-}
-
-/// The carrier list's answer, on an sdk thread.
-private class FindProviderCarriersCallback: SdkCallback<SdkFindProviderCarriersResult, SdkFindProviderCarriersCallbackProtocol>, SdkFindProviderCarriersCallbackProtocol {
-    func result(_ result: SdkFindProviderCarriersResult?, err: Error?) {
-        handleResult(result, err: err)
+    func advancedSettingsChanged(_ snapshot: SdkAdvancedSettingsSnapshot?) {
+        callback(snapshot)
     }
 }

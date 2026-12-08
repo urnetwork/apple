@@ -181,9 +181,11 @@ struct RoyalWelcomeContent: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
-    /// the GiB/day the referred network gets: the server's terms, through the
-    /// sdk's referral snapshot
+    /// the GiB/day the referred network gets, and the GiB/day its friend gets
+    /// for the referral: the server's terms, through the sdk's referral
+    /// snapshot
     let referredBonusGiBPerDay: Int
+    let bonusGiBPerDay: Int
 
     var body: some View {
         VStack(alignment: .center) {
@@ -201,7 +203,7 @@ struct RoyalWelcomeContent: View {
 
             Spacer().frame(height: 8)
 
-            Text("Referral confirmed — you and your friend each get +\(referredBonusGiBPerDay) GiB/day of free data, for life.")
+            Text("Referral confirmed — you get +\(referredBonusGiBPerDay) GiB/day and your friend gets +\(bonusGiBPerDay) GiB/day of free data, for life.")
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .multilineTextAlignment(.center)

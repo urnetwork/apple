@@ -135,10 +135,9 @@ enum ProviderDemandArea: Equatable {
     /// before the first successful poll
     case loading
     /// no poll has succeeded and the last one failed (for example a server
-    /// without the route), or the status has no histogram
+    /// without the route), the poll has no status for this device, or the
+    /// status has no histogram
     case unavailable
-    /// the network's provider clients do not include this device
-    case hidden
     /// the bars and their total, or the empty state
     case histogram(ProviderDemandHistogram)
 }
@@ -151,32 +150,29 @@ struct ProviderStatusPresentation: Equatable {
     let showsWhy: Bool
 }
 
-/// The chart area and the "Why?" panel from the controller state. The reason
-/// line follows from the reason code alone, which is "" without a status.
+/// The chart area and the "Why?" panel from the sdk's demand view
+/// (ProviderStatusViewController's GetDemandView, one rule for every app),
+/// with the bars drawn from the status's histogram. The reason line follows
+/// from the reason code alone, which is "" without a status.
 ///
+/// - Parameter demandArea: an SdkProviderDemandArea value
 /// - Parameter appearancesPerMinute: the status's histogram, nil without one
 func providerStatusPresentation(
-    isLoaded: Bool,
-    lastFetchError: String,
-    hasStatus: Bool,
+    demandArea: String,
+    showsWhy: Bool,
     appearancesPerMinute: [Int64]?
 ) -> ProviderStatusPresentation {
-    guard isLoaded else {
+    switch demandArea {
+    case SdkProviderDemandAreaLoading:
+        return ProviderStatusPresentation(area: .loading, showsWhy: showsWhy)
+    case SdkProviderDemandAreaEmpty, SdkProviderDemandAreaBars:
         return ProviderStatusPresentation(
-            area: lastFetchError.isEmpty ? .loading : .unavailable,
-            showsWhy: false
+            area: .histogram(ProviderDemandHistogram(counts: appearancesPerMinute ?? [])),
+            showsWhy: showsWhy
         )
+    default:
+        return ProviderStatusPresentation(area: .unavailable, showsWhy: showsWhy)
     }
-    guard hasStatus else {
-        return ProviderStatusPresentation(area: .hidden, showsWhy: false)
-    }
-    guard let appearancesPerMinute else {
-        return ProviderStatusPresentation(area: .unavailable, showsWhy: true)
-    }
-    return ProviderStatusPresentation(
-        area: .histogram(ProviderDemandHistogram(counts: appearancesPerMinute)),
-        showsWhy: true
-    )
 }
 
 // MARK: the "Why?" rows

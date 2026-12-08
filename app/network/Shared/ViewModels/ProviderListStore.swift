@@ -36,12 +36,17 @@ public final class ProviderListStore: ObservableObject {
      */
     @Published private(set) var providersLoading: Bool = false
 
-    // A same-query refresh keeps usable rows on screen. Query changes clear
-    // those rows before loading, so results from a different query never stand
-    // in for the pending response.
+    // What the list says over its rows, as the sdk decides it
+    // (LocationsSnapshot.FeedNotice): loading, failed, no results or none.
+    // The rows are the snapshot's too: a same-query refresh keeps them, a new
+    // query's rows replace them once they come, and a failed new query shows
+    // none, since the last rows answer another query.
+    @Published private(set) var feedNotice: String = SdkLocationsFeedNoticeNone
+
+    // the notice says loading and no rows show yet
     var showLoadingPlaceholder: Bool {
-        providersLoading && providerCountries.isEmpty && providerDevices.isEmpty
-            && providerRegions.isEmpty && providerCities.isEmpty
+        feedNotice == SdkLocationsFeedNoticeLoading && providerCountries.isEmpty
+            && providerDevices.isEmpty && providerRegions.isEmpty && providerCities.isEmpty
             && providerBestSearchMatches.isEmpty
     }
     
@@ -171,20 +176,29 @@ public final class ProviderListStore: ObservableObject {
         
     }
 
-    // The controller's state as it is now, not as the notification carried
+    private func clearLocations() {
+        providerCountries = []
+        providerDevices = []
+        providerRegions = []
+        providerCities = []
+        providerBestSearchMatches = []
+    }
+
+    // The controller's snapshot as it is now, not as the notification carried
     // it: a notification on its way here may answer a request a later one
-    // replaced, and the controller's state is always the latest request's.
+    // replaced, and the snapshot is always the latest request's.
     private func locationsChanged() {
-        guard let viewController else { return }
-        let state = viewController.getFilteredLocationState()
-        if state == SdkLocationsLoaded {
-            if let locations = viewController.getFilteredLocations() {
-                handleLocations(locations)
-            }
-            lastQuery = requestedQuery
+        guard let viewController, let snapshot = viewController.getSnapshot() else { return }
+        if snapshot.showLocations, let locations = snapshot.locations {
+            handleLocations(locations)
+        } else {
+            clearLocations()
+        }
+        feedNotice = snapshot.feedNotice
+        if snapshot.state == SdkLocationsLoaded {
+            lastQuery = snapshot.query
             finishRequest(.success(()))
-        } else if state == SdkLocationsError {
-            // the controller keeps the last rows through a failed request
+        } else if snapshot.state == SdkLocationsError {
             finishRequest(.failure(ProviderListError.loadFailed))
         }
     }
@@ -223,12 +237,9 @@ public final class ProviderListStore: ObservableObject {
             for waiter in superseded {
                 waiter.resume(returning: .failure(CancellationError()))
             }
+            // the rows stay until the snapshot says otherwise; the debounced
+            // search asks for any query but the one they answer once loaded
             if lastQuery != query {
-                providerCountries = []
-                providerDevices = []
-                providerRegions = []
-                providerCities = []
-                providerBestSearchMatches = []
                 lastQuery = nil
             }
             requestedQuery = query

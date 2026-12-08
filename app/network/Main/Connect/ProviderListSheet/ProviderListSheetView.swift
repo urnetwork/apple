@@ -29,6 +29,10 @@ struct ProviderListSheetView: View {
     let providerBestSearchMatches: [SdkConnectLocation]
     // the user's favorites (ConnectViewModel.favoriteLocations)
     var favoriteLocations: [SdkConnectLocation] = []
+    // what the list says over its rows (ProviderListStore.feedNotice), and its
+    // Retry
+    var feedNotice: String = SdkLocationsFeedNoticeNone
+    var retry: () -> Void = {}
     
     #if os(iOS)
     let padding: CGFloat = 16
@@ -69,6 +73,12 @@ struct ProviderListSheetView: View {
                     selectedProvider: selectedProvider,
                     connect: connect
                 )
+
+                /**
+                 * the sdk's notice over the location rows
+                 */
+                LocationsFeedNoticeView(feedNotice: feedNotice, retry: retry)
+                    .listRowInsets(EdgeInsets(top: 0, leading: padding, bottom: 0, trailing: padding))
 
                 /**
                  * nothing is being searched, or results are empty

@@ -472,13 +472,14 @@ func TestLightReviewConnectScreen(t *testing.T) {
 	if strings.Contains(icon, ".urCoral") || strings.Contains(icon, ".urYellow") {
 		t.Error("the status icon still draws the catalog's coral or yellow, not the connect roles")
 	}
-	// the sdk's degraded display state is a failure's color too (connect
-	// display, owner 2026-12-08: "Extras for all apps")
-	if n := strings.Count(icon, "ThemePalette.connectFailedColor"); n != 5 {
-		t.Errorf("the status icon's failures take connectFailedColor %d times, expected 5", n)
+	// the connection's colours are the sdk's dot tones (toneColor; owner,
+	// 2026-12-08): the failure colour once for the tone and once for each of
+	// this app's own notices, the connecting colour once for the tone
+	if n := strings.Count(icon, "ThemePalette.connectFailedColor"); n != 4 {
+		t.Errorf("the status icon's failures take connectFailedColor %d times, expected 4", n)
 	}
-	if n := strings.Count(icon, "ThemePalette.connectingStatusColor"); n != 2 {
-		t.Errorf("the status icon's connecting takes connectingStatusColor %d times, expected 2", n)
+	if n := strings.Count(icon, "ThemePalette.connectingStatusColor"); n != 1 {
+		t.Errorf("the status icon's connecting takes connectingStatusColor %d times, expected 1", n)
 	}
 
 	tabs := reviewCode(reviewRead(t, "app/network/iOS/Navigation/MainTabView.swift"))

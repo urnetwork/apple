@@ -591,7 +591,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 	advancedInOrder(t, "AdvancedSettingsEditor.speedCheckRowList", editor,
 		"private var speedCheckRowList: some View {",
 		"#if os(iOS)",
-		"List { ForEach(advancedSettingsStore.speedCheckRows) { row in AdvancedSpeedCheckRowView(row: row)",
+		"List { ForEach(advancedSettingsStore.speedCheckRows) { row in AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)",
 		".swipeActions(edge: .trailing, allowsFullSwipe: false) {",
 		"Button(role: .destructive) { advancedSettingsStore.removeSpeedCheckProvider(row) } label: {",
 		`Label("Remove provider", systemImage: "trash")`,
@@ -608,15 +608,13 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 	advancedInOrder(t, "AdvancedSpeedCheckRowView", editor,
 		"struct AdvancedSpeedCheckRowView: View {",
 		"Text(verbatim: providerPlaceLabel(city: row.city, region: row.region, country: row.country))",
-		`parts.append(Text("\(latencyMillis) ms")`,
-		`parts.append(Text("\(speedMbps) Mbps")`,
+		`slotView(latencySlot, measuring: Text("Testing latency…"))`,
+		`slotView(speedSlot, measuring: Text("Testing speed…"))`,
 		"switch row.state {",
-		`case .waiting: parts.append(Text("Waiting", tableName: "Advanced")`,
-		`case .testingLatency: parts.append(Text("Testing latency…")`,
-		`case .testingSpeed: parts.append(Text("Testing speed…")`,
-		`case .noAnswer: parts.append(Text("No answer").foregroundColor(.urAmber))`,
-		`case .done: if row.slow { parts.append(Text("Slow", tableName: "Advanced").foregroundColor(.urAmber)) }`)
-	if !strings.Contains(editor, "let measuredColor = row.slow ? Color.urAmber : themeManager.currentTheme.textColor") {
+		`case .noAnswer: separator Text("No answer") .foregroundColor(.urAmber)`,
+		`case .done where row.slow: separator`,
+		`Text("Slow", tableName: "Advanced") .foregroundColor(.urAmber)`)
+	if !strings.Contains(editor, ".foregroundColor(row.slow ? Color.urAmber : themeManager.currentTheme.textColor)") {
 		t.Error("a slow provider's latency and speed are not in the warning amber")
 	}
 	// the rows are there from the start: nothing waits for a first test
@@ -650,5 +648,79 @@ func TestProviderRemovalLeavesTheListToTheSdk(t *testing.T) {
 	}
 	if strings.Contains(locations, "rows = rows.filter") {
 		t.Error("ProviderLocationsStore still trims its rows itself")
+	}
+}
+
+// The speed check rows show each measurement's progress as the app stores
+// show a download (owner, 2026-12-07: "I would really like the advances speed
+// check rows to have a progress spinner next to latency and speed to show
+// progress of the test ... the same idea as app download indicators in the
+// app stores"). Each of a row's two slots, its latency and its speed, shows a
+// spinner while a test runs and has not reached it (a queued download), a
+// ring filling from 0 to 1 while the sdk measures it
+// (ProviderSpeedResult.LatencyProgress, SpeedProgress), its value once
+// measured, and a dash when it was never measured and no test runs; "Waiting"
+// is no longer drawn. The indicators are about the text's height, in the
+// action blue over a faint track, and VoiceOver reads a spinner as Waiting and
+// a ring as the testing line and its percentage.
+func TestSpeedCheckRowsShowProgress(t *testing.T) {
+	store := advancedRead(t, advancedStore)
+	advancedInOrder(t, "AdvancedSpeedCheckRow", store,
+		"let latencyProgress: Double",
+		"let speedProgress: Double")
+	advancedInOrder(t, "AdvancedSettingsStore.speedCheckRows", store,
+		"latencyProgress: min(1, max(0, Double(result.latencyProgress))),",
+		"speedProgress: min(1, max(0, Double(result.speedProgress))),")
+
+	editor := advancedRead(t, advancedEditor)
+	if n := strings.Count(editor, "AdvancedSpeedCheckRowView(row: row, running: advancedSettingsStore.speedCheckRunning)"); n != 2 {
+		t.Errorf("the editor tells %d of its 2 row lists whether a test runs", n)
+	}
+	advancedInOrder(t, "AdvancedSpeedCheckRowView.latencySlot", editor,
+		"var latencySlot: AdvancedSpeedCheckSlot {",
+		"if let latencyMillis = row.latencyMillis { return .value(latencyMillis, unit: .milliseconds) }",
+		"if row.state == .testingLatency { return .measuring(row.latencyProgress) }",
+		"if running && row.state == .waiting { return .queued }",
+		"return .none")
+	advancedInOrder(t, "AdvancedSpeedCheckRowView.speedSlot", editor,
+		"var speedSlot: AdvancedSpeedCheckSlot {",
+		"if let speedMbps = row.speedMbps { return .value(speedMbps, unit: .megabitsPerSecond) }",
+		"if row.state == .testingSpeed { return .measuring(row.speedProgress) }",
+		"if running && (row.state == .waiting || row.state == .testingLatency) { return .queued }",
+		"return .none")
+	advancedInOrder(t, "AdvancedSpeedCheckRowView.slotView", editor,
+		"case .measuring(let progress): AdvancedSpeedCheckRing(progress: progress, size: indicatorSize)",
+		".accessibilityLabel(measuring)",
+		".accessibilityValue(Text(progress, format: .percent.precision(.fractionLength(0))))",
+		"case .queued: AdvancedSpeedCheckSpinner(size: indicatorSize)",
+		`.accessibilityLabel(Text("Waiting", tableName: "Advanced"))`,
+		`case .none: Text(verbatim: "–")`)
+	// about the text's height, scaled with it
+	advancedInOrder(t, "the indicators' size", editor,
+		"@ScaledMetric(relativeTo: .body) private var indicatorSize = AdvancedSpeedCheckRowView.indicatorBaseSize",
+		"#if os(iOS) static let indicatorBaseSize: CGFloat = 12 #else static let indicatorBaseSize: CGFloat = 11 #endif")
+	// the action blue over a faint track, the ring from the top
+	advancedInOrder(t, "AdvancedSpeedCheckRing", editor,
+		"struct AdvancedSpeedCheckRing: View {",
+		".stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)",
+		".trim(from: 0, to: min(1, max(0, progress)))",
+		".stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
+		".rotationEffect(.degrees(-90))")
+	advancedInOrder(t, "AdvancedSpeedCheckSpinner", editor,
+		"struct AdvancedSpeedCheckSpinner: View {",
+		"@Environment(\\.accessibilityReduceMotion) private var reduceMotion",
+		".stroke(themeManager.currentTheme.textMutedColor.opacity(0.25), lineWidth: 2)",
+		".trim(from: 0, to: 0.25)",
+		".stroke(themeManager.currentTheme.accentColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))",
+		"reduceMotion ? nil : .linear(duration: 1).repeatForever(autoreverses: false)")
+	// the words the slots replaced are VoiceOver's alone now
+	row := editor[strings.Index(editor, "struct AdvancedSpeedCheckRowView: View {"):strings.Index(editor, "struct AdvancedSpeedCheckRing: View {")]
+	if n := strings.Count(row, `Text("Waiting", tableName: "Advanced")`); n != 1 {
+		t.Errorf("the row draws Waiting %d times, expected only as a spinner's VoiceOver label", n)
+	}
+	for _, testing := range []string{`Text("Testing latency…")`, `Text("Testing speed…")`} {
+		if n := strings.Count(row, testing); n != 1 {
+			t.Errorf("the row has %s %d times, expected only as a ring's VoiceOver label", testing, n)
+		}
 	}
 }

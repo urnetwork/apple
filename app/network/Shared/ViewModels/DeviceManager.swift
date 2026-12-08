@@ -788,7 +788,9 @@ class DeviceManager: ObservableObject {
         didSet {
             guard !isLoadingFromDevice else { return }
             
-            if selectedWindowType == .auto && fixedIpSize != false {
+            // a mode Fixed IP does not apply in turns it off; the sdk says
+            // which (CanUseFixedIp: Auto, Web and Streaming all keep it)
+            if !SdkCanUseFixedIp(selectedWindowType.rawValue) && fixedIpSize != false {
                 self.fixedIpSize = false
                 // this will trigger createPerformanceProfile
                 return

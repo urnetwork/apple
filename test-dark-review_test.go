@@ -527,3 +527,63 @@ func TestDarkReviewSurfacesAndStates(t *testing.T) {
 		}
 	}
 }
+
+// Row arrows read (owner, 2026-12-08: "Readable gray on all"): every chevron
+// takes a readable role, the faint text or the secondary (#989898 under the
+// dark appearance), never the decorative #595959 role.
+func TestDarkReviewChevronsReadable(t *testing.T) {
+	root := darkReviewRoot(t)
+	chevron := regexp.MustCompile(`Image\(systemName: "chevron[^"]*"\)`)
+	readable := 0
+	err := filepath.WalkDir(filepath.Join(root, "app/network"), func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".swift") {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		code := darkReviewCode(string(data))
+		for _, loc := range chevron.FindAllStringIndex(code, -1) {
+			// the chevron's modifiers: up to the next view it does not style
+			chain := code[loc[1]:]
+			for _, next := range []string{"Image(", "Text(", "Spacer(", "VStack", "HStack", "Button("} {
+				if at := strings.Index(chain, next); at >= 0 {
+					chain = chain[:at]
+				}
+			}
+			rel, _ := filepath.Rel(root, path)
+			if strings.Contains(chain, "faintDecorationColor") {
+				t.Errorf("%s: a chevron in the decorative gray", rel)
+			}
+			if strings.Contains(chain, "textFaintColor") || strings.Contains(chain, "textMutedColor") {
+				readable++
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if readable < 20 {
+		t.Errorf("only %d chevrons take a readable gray", readable)
+	}
+	// the five in the faint text: readable, #989898 under the dark appearance
+	for _, rel := range []string{
+		"app/network/Shared/Views/ExtenderProvideRow.swift",
+		"app/network/Shared/Views/ProvideModeRow.swift",
+		"app/network/Shared/Views/Stats/TransportDistributionBar.swift",
+		"app/network/Main/Account/Earnings/ProviderStatsSection.swift",
+		"app/network/Main/Connect/ConnectStatsSections.swift",
+	} {
+		code := darkReviewCode(darkReviewRead(t, rel))
+		at := strings.Index(code, `Image(systemName: "chevron.right")`)
+		if at < 0 || !strings.Contains(code[at:min(len(code), at+240)], "textFaintColor") {
+			t.Errorf("%s: its chevron is not in the faint text", rel)
+		}
+	}
+	manager := darkReviewCode(darkReviewRead(t, "app/network/Shared/Theme/ThemeManager.swift"))
+	if dark, _ := darkReviewPalette(t, manager, "textFaintColor"); dark != "989898" {
+		t.Errorf("the faint text is #%s under the dark appearance, not the readable #989898", dark)
+	}
+}

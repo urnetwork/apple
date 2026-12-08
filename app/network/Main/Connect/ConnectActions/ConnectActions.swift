@@ -786,7 +786,9 @@ struct ConnectActions: View {
         /**
          * fixed IP
          * a Fixed IP window keeps its one exit for the session
-         * (connect stickyExit): no hourly rotation, no spare
+         * (connect stickyExit): no hourly rotation, no spare. The sdk says in
+         * which modes it applies (CanUseFixedIp: Auto, Web and Streaming;
+         * owner, 2026-12-08: "Allow it in Auto")
          */
         Toggle(isOn: $fixedIpSize) {
             VStack(alignment: .leading, spacing: 2) {
@@ -797,7 +799,7 @@ struct ConnectActions: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
         }
-        .disabled(selectedWindowType == .auto)
+        .disabled(!SdkCanUseFixedIp(selectedWindowType.rawValue))
         
         Spacer().frame(height: 12)
         

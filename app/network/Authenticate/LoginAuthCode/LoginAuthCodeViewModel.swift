@@ -17,6 +17,7 @@ extension LoginAuthCodeView {
             didSet {
                 loginFailed = false
                 sessionLimitReached = false
+                refusalWords = nil
             }
         }
 
@@ -27,6 +28,11 @@ extension LoginAuthCodeView {
         /// with loginFailed: the account's cap of active sessions refused the
         /// sign-in (SessionLimitReachedError), not the code
         @Published private(set) var sessionLimitReached: Bool = false
+
+        /// with loginFailed: the server's words for its refusal, nil when it
+        /// sent none a person can read or the call itself failed
+        /// (signInErrorWords, the sdk's SignInErrorText)
+        @Published private(set) var refusalWords: String?
 
         init(urApiService: UrApiServiceProtocol) {
             self.urApiService = urApiService
@@ -51,6 +57,7 @@ extension LoginAuthCodeView {
                 self.isLoading = false
                 self.loginFailed = false
                 self.sessionLimitReached = false
+                self.refusalWords = nil
 
                 return .success(result)
 
@@ -59,6 +66,7 @@ extension LoginAuthCodeView {
                 self.isLoading = false
                 self.loginFailed = true
                 self.sessionLimitReached = error is SessionLimitReachedError
+                self.refusalWords = signInErrorWords(for: error)
                 return .failure(error)
             }
         }

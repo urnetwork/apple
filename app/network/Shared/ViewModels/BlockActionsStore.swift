@@ -495,8 +495,9 @@ class BlockActionsStore: ObservableObject {
                         byteCount: action.byteCount,
                         exitShortIds: [],
                         reason: action.reason,
-                        safetyRule: action.isSecurity(),
-                        routeLocalOverridable: action.routeLocalOverridable()
+                        // the sdk controller's reading of the row: no rule here
+                        safetyRule: action.safetyRule,
+                        offersRouteLocal: action.offersRouteLocal
                     )
                 )
             }

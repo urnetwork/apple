@@ -337,9 +337,8 @@ struct CryptoPaymentSdkTests {
     private func makeViewModel() -> SubscriptionBalanceViewModel {
         SubscriptionBalanceViewModel(
             urApiService: MockUrApiService(),
-            isPro: true,
             refreshJwt: {},
-            purchaseConfirmation: IdlePurchaseConfirmation()
+            balanceController: FakeSubscriptionBalanceController()
         )
     }
 
@@ -582,12 +581,3 @@ struct CryptoPaymentSdkTests {
     }
 }
 
-/// A purchase confirmation that never runs (the balance tests read no states).
-@MainActor
-private final class IdlePurchaseConfirmation: PurchaseConfirming {
-    var onStateChanged: ((String) -> Void)?
-    func start() {}
-    func stop() {}
-    func setForeground(_ foreground: Bool) {}
-    func startPurchaseConfirmation() {}
-}

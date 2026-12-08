@@ -8,25 +8,30 @@
 import SwiftUI
 import URnetworkSdk
 
+/**
+ * Links a referral network by its code, or unlinks the one linked. The
+ * referral network, its state and the changes are the sdk's
+ * (ReferralCodeViewController, through ReferralLinkViewModel): Update waits
+ * for a complete code (SdkReferralCodeComplete) and both actions wait while a
+ * change is out.
+ */
 struct UpdateReferralNetworkSheet: View {
 
     @EnvironmentObject var themeManager: ThemeManager
-    @StateObject private var viewModel: ViewModel
+    @ObservedObject var referralLinkViewModel: ReferralLinkViewModel
+    @StateObject private var viewModel = ViewModel()
 
     var onSuccess: () -> Void
     var dismiss: () -> Void
-    var referralNetwork: SdkReferralNetwork?
 
     init(
-        api: UrApiServiceProtocol,
+        referralLinkViewModel: ReferralLinkViewModel,
         onSuccess: @escaping () -> Void,
-        dismiss: @escaping () -> Void,
-        referralNetwork: SdkReferralNetwork?
+        dismiss: @escaping () -> Void
     ) {
-        self._viewModel = .init(wrappedValue: .init(api: api))
+        self.referralLinkViewModel = referralLinkViewModel
         self.onSuccess = onSuccess
         self.dismiss = dismiss
-        self.referralNetwork = referralNetwork
     }
 
     // flips to true when the referral network is linked; shows the gold royal
@@ -39,7 +44,7 @@ struct UpdateReferralNetworkSheet: View {
             VStack {
                 Spacer().frame(height: 24)
 
-                RoyalWelcomeContent()
+                RoyalWelcomeContent(referredBonusGiBPerDay: referralLinkViewModel.terms.referredBonusGiBPerDay)
 
                 Spacer()
             }
@@ -90,23 +95,19 @@ struct UpdateReferralNetworkSheet: View {
                 Button(
                     "Update",
                     action: {
-                        Task {
-                            let result = await viewModel.updateReferralNetwork()
-
-                            if case .success = result {
-                                // linking a referral network is the royal
-                                // welcome moment
-                                withAnimation {
-                                    showRoyalWelcome = true
-                                }
+                        viewModel.updateReferralNetwork(referralLinkViewModel) {
+                            // linking a referral network is the royal
+                            // welcome moment
+                            withAnimation {
+                                showRoyalWelcome = true
                             }
                         }
                     },
                 )
-                .disabled(viewModel.isUpdatingReferralNetwork || viewModel.referralCode.count < 6)
+                .disabled(!SdkReferralCodeComplete(viewModel.referralCode) || referralLinkViewModel.referralNetworkUpdating)
             }
 
-            if referralNetwork != nil {
+            if case .linked(let referralNetworkName) = referralLinkViewModel.referralNetwork {
 
                 Spacer().frame(height: 18)
 
@@ -128,7 +129,7 @@ struct UpdateReferralNetworkSheet: View {
                         }
 
                         HStack {
-                            Text(referralNetwork?.name ?? "Something went wrong")
+                            Text(referralNetworkName)
                                 .font(themeManager.currentTheme.bodyFont)
                             Spacer()
                         }
@@ -142,19 +143,16 @@ struct UpdateReferralNetworkSheet: View {
                         ) {
                             viewModel.unlinkAlertVisible = true
                         }
+                        .disabled(referralLinkViewModel.referralNetworkUpdating)
                         .alert(
                             "Unlink referral network",
                             isPresented: $viewModel.unlinkAlertVisible,
                             actions: {
                                 Button(role: .destructive) {
 
-                                    Task {
-                                        let result = await viewModel.unlinkReferralNetwork()
-
-                                        if case .success = result {
-                                            viewModel.unlinkAlertVisible = false
-                                            onSuccess()
-                                        }
+                                    viewModel.unlinkReferralNetwork(referralLinkViewModel) {
+                                        viewModel.unlinkAlertVisible = false
+                                        onSuccess()
                                     }
 
                                 } label: {
@@ -167,7 +165,7 @@ struct UpdateReferralNetworkSheet: View {
                             },
                             message: {
                                 Text(
-                                    "When unlinking your referral network, you will no longer be able to earn points from \(referralNetwork?.name ?? "the referral network")."
+                                    "When unlinking your referral network, you will no longer be able to earn points from \(referralNetworkName)."
                                 )
                             }
                         )
@@ -182,6 +180,10 @@ struct UpdateReferralNetworkSheet: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 24)
+        .onAppear {
+            // the referral network as it is now, for the unlink row
+            referralLinkViewModel.refreshReferralNetwork()
+        }
     }
 }
 

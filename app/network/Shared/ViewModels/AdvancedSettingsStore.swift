@@ -71,6 +71,9 @@ struct AdvancedPanelSpeedRow: Identifiable, Equatable {
     let latencyMillis: Int?
     let speedMbps: Int?
     let slow: Bool
+    // too old to answer the speed test: "Speed test not supported" in place
+    // of its speed
+    let legacy: Bool
     // whether a remove applies to it
     let removable: Bool
     // a ProviderSpeedIndicator* value, the ring's progress, and a
@@ -338,6 +341,7 @@ final class AdvancedSettingsStore: ObservableObject {
                     latencyMillis: row.hasLatency ? row.latencyMillis : nil,
                     speedMbps: row.hasSpeed ? row.speedMbps : nil,
                     slow: row.slow,
+                    legacy: row.legacy,
                     removable: row.removable,
                     indicator: row.indicator,
                     indicatorProgress: row.indicatorProgress,

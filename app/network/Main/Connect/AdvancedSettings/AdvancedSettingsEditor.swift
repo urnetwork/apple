@@ -257,8 +257,10 @@ struct AdvancedSettingsEditor: View {
 
             speedCheckContent(panel)
 
+            // the slow and the legacy providers (owner, 2026-12-09: "Call it
+            // remove slow and legacy providers"), as the sdk decides
             Button(action: { advancedSettingsStore.removeSlowProviders() }) {
-                Text("Remove slow providers")
+                Text("Remove slow and legacy providers")
                     .font(themeManager.currentTheme.bodyFont.weight(.semibold))
                     .foregroundColor(.urPink)
             }
@@ -558,9 +560,10 @@ struct AdvancedSettingsEditor: View {
 /// - where it is, the sdk's place, on one line ("Location unknown" when it
 ///   has none);
 /// - its latency and speed on one line, "42 ms · 24 Mbps", a value not yet
-///   measured "—" with its unit kept, " · Slow" after a slow provider's, and
-///   "No answer" in their place when it answered no ping, in the tone the
-///   sdk gives the line;
+///   measured "—" with its unit kept, " · Slow" after a slow provider's,
+///   "Speed test not supported" in place of a legacy provider's speed, after
+///   its latency, and "No answer" in their place when it answered no ping, in
+///   the tone the sdk gives the line;
 /// - at the right edge the indicator the sdk chooses, in a box always kept
 ///   for it: a ring with the sdk's progress, a spinner, a dash, or nothing.
 ///
@@ -610,7 +613,7 @@ struct AdvancedSpeedCheckRowView: View {
         if row.state == SdkProviderSpeedStateNoAnswer {
             return String(localized: "No answer")
         }
-        return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow)
+        return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow, legacy: row.legacy)
     }
 
     /// The sdk's tone of the line: the secondary text, the faint text, or the
@@ -627,11 +630,14 @@ struct AdvancedSpeedCheckRowView: View {
     }
 
     /// "42 ms · 24 Mbps" in the app's language, a value not yet measured "—"
-    /// with its unit kept, and "· Slow" after a slow provider's (the Advanced
+    /// with its unit kept, "Speed test not supported" in place of a legacy
+    /// provider's speed, and "· Slow" after a slow provider's (the Advanced
     /// table's: the Dynamic Island's "Slow" is the internet's).
-    static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool) -> String {
+    static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool, legacy: Bool) -> String {
         let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")
-        let speed = speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")
+        let speed = legacy
+            ? String(localized: "Speed test not supported")
+            : speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")
         var parts = [latency, speed]
         if slow {
             parts.append(String(localized: "Slow", table: "Advanced"))

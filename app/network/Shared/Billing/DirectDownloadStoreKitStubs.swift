@@ -56,7 +56,7 @@ class AppStoreSubscriptionManager: ObservableObject {
 
     func retryFetchProductsIfNeeded() {}
 
-    func redeemOffer(code: String, yearly: Product?, onSuccess: @escaping (() -> Void)) async {
+    func redeemOffer(code: String, expiresAt: Date, yearly: Product?, onSuccess: @escaping (() -> Void)) async {
         reportProductsUnavailable()
     }
 

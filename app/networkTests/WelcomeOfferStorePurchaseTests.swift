@@ -32,4 +32,28 @@ struct WelcomeOfferStorePurchaseTests {
         #expect(WelcomeOfferStorePurchase.forOffer(code: "WELCOME", redeemSheetAvailable: false) == .tokenPurchase)
         #expect(WelcomeOfferStorePurchase.forOffer(code: "", redeemSheetAvailable: false) == .tokenPurchase)
     }
+
+    /// The sdk decides at the tap (`SdkWelcomeOfferAppleRedeemCode`): an offer
+    /// that expired while it was on screen never opens Apple's offer-code
+    /// sheet, where Apple charged for a redemption the welcome offer's rules no
+    /// longer covered (owner 2026-12-08, "Yes, credit every paid one").
+    @Test func anOfferExpiredByTheTapIsBoughtWithTheToken() {
+        let expiresAt = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(
+            WelcomeOfferStorePurchase.forOffer(code: "WELCOME", expiresAt: expiresAt, now: expiresAt.addingTimeInterval(-1), redeemSheetAvailable: true)
+                == .redeemSheet(code: "WELCOME")
+        )
+        #expect(
+            WelcomeOfferStorePurchase.forOffer(code: "WELCOME", expiresAt: expiresAt, now: expiresAt, redeemSheetAvailable: true)
+                == .tokenPurchase
+        )
+        #expect(
+            WelcomeOfferStorePurchase.forOffer(code: "WELCOME", expiresAt: expiresAt, now: expiresAt.addingTimeInterval(60), redeemSheetAvailable: true)
+                == .tokenPurchase
+        )
+        #expect(
+            WelcomeOfferStorePurchase.forOffer(code: " WELCOME\n", expiresAt: expiresAt, now: expiresAt.addingTimeInterval(-60), redeemSheetAvailable: false)
+                == .tokenPurchase
+        )
+    }
 }

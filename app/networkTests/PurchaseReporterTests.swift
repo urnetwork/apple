@@ -223,6 +223,31 @@ struct PurchaseReporterTests {
         #expect(defaults.data(forKey: "ur.pendingPurchaseReports") == nil)
     }
 
+    /// An entitlement a build before generation 2 reported is reported once
+    /// more: the server then answered invalid for a family member's copy and
+    /// for an offer code Apple charged outside the welcome offer's rules, and
+    /// now credits both (owner 2026-12-08). The old record is gone after.
+    @Test func anEarlierGenerationsRecordIsReportedOnceMore() async {
+        let defaults = makeDefaults()
+        let legacyKey = PurchaseReporter.reportedEntitlementsRecordKey(generation: 1)
+        #expect(legacyKey == "ur.reportedEntitlementTransactionIds")
+        #expect(PurchaseReporter.reportedEntitlementsKey != legacyKey)
+        defaults.set([NSNumber(value: UInt64(7))], forKey: legacyKey)
+        let verify = FakeVerify()
+        let reporter = makeReporter(defaults: defaults, verify: verify)
+        #expect(defaults.object(forKey: legacyKey) == nil)
+
+        let scan = await reporter.reportEntitlements([proof(7, nil)], networkId: networkId, force: false)
+        #expect(verify.calls == ["jws-7"])
+        #expect(scan.foundCurrent)
+        #expect(scan.newlyCredited)
+
+        _ = await reporter.reportEntitlements([proof(7, nil)], networkId: networkId, force: false)
+        let relaunched = makeReporter(defaults: defaults, verify: verify)
+        _ = await relaunched.reportEntitlements([proof(7, nil)], networkId: networkId, force: false)
+        #expect(verify.calls == ["jws-7"])
+    }
+
     @Test func theLaunchScanReportsEachEntitlementOnceAndRestoreAlways() async {
         let defaults = makeDefaults()
         let verify = FakeVerify()

@@ -58,6 +58,24 @@ enum WelcomeOfferStorePurchase: Equatable {
         }
         return .redeemSheet(code: trimmedCode)
     }
+
+    /**
+     * The route at the tap for the offer a surface shows, expiring at
+     * `expiresAt`: the sdk decides whether its code may still be redeemed in
+     * Apple's sheet (`SdkWelcomeOfferAppleRedeemCode`: a code, and an expiry
+     * still ahead of `now`). An offer that expired while it was on screen
+     * never opens the sheet: Apple would charge for a redemption the welcome
+     * offer's rules no longer cover. It buys the yearly plan with the token,
+     * and Apple's sheet shows the price it charges.
+     */
+    static func forOffer(code: String, expiresAt: Date, now: Date, redeemSheetAvailable: Bool) -> WelcomeOfferStorePurchase {
+        let redeemableCode = SdkWelcomeOfferAppleRedeemCode(code, unixMillis(expiresAt), unixMillis(now))
+        return forOffer(code: redeemableCode, redeemSheetAvailable: redeemSheetAvailable)
+    }
+
+    private static func unixMillis(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded(.down))
+    }
 }
 
 // The direct-download build bills through Stripe and does not link StoreKit:
@@ -344,13 +362,19 @@ class AppStoreSubscriptionManager: ObservableObject {
      * `Transaction.updates` like any other, where the monitor reports it and
      * the server stamps the offer. The sheet carries no appAccountToken, so it
      * is used only where `WelcomeOfferStorePurchase` says it can redeem the
-     * code. With no code (the store side still pending), without the in-app
-     * sheet, or when the sheet fails to present, this is the plain yearly
-     * purchase with the trial, which carries the network's token.
+     * code. With no code (the store side still pending), an offer the sdk
+     * says has expired by the tap (`expiresAt` on this clock), without the
+     * in-app sheet, or when the sheet fails to present, this is the plain
+     * yearly purchase with the trial, which carries the network's token.
      */
-    func redeemOffer(code: String, yearly: Product?, onSuccess: @escaping (() -> Void)) async {
+    func redeemOffer(code: String, expiresAt: Date, yearly: Product?, onSuccess: @escaping (() -> Void)) async {
         guard !isPurchasing else { return }
-        let route = WelcomeOfferStorePurchase.forOffer(code: code, redeemSheetAvailable: Self.redeemSheetAvailable())
+        let route = WelcomeOfferStorePurchase.forOffer(
+            code: code,
+            expiresAt: expiresAt,
+            now: Date(),
+            redeemSheetAvailable: Self.redeemSheetAvailable()
+        )
         guard case .redeemSheet(let redeemCode) = route else {
             await purchaseYearlyWithToken(yearly, onSuccess: onSuccess)
             return

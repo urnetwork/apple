@@ -31,7 +31,7 @@ struct PostQuantumIdentityShareSheet: View {
 
             Spacer().frame(height: 32)
 
-            Text("Post Quantum Provider Identity")
+            Text("Identity key")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
 
@@ -64,7 +64,7 @@ struct PostQuantumIdentityShareSheet: View {
             ShareLink(
                 item: IdentityIdenticonTransferable(publicKey: row.publicKey),
                 message: Text(verbatim: "\(row.publicKeyHash)\n\(row.clientId)"),
-                preview: SharePreview(Text("Post Quantum Provider Identity"))
+                preview: SharePreview(Text("Identity key"))
             ) {
                 HStack(spacing: 8) {
                     Image(systemName: "square.and.arrow.up")

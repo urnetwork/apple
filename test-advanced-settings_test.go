@@ -405,7 +405,8 @@ func TestAdvancedStringsAreInTheCatalog(t *testing.T) {
 		"An exit no other device in your network uses.",
 		"Residential exits only is part of Pro.", "No residential exits are available here right now.",
 		"Speed check", "Measure latency and speed through each connected provider, then drop the slow ones.",
-		"Stop testing", "Test connected providers", "%lld ms", "%lld Mbps", "Remove slow providers",
+		"Stop testing", "Test connected providers", "%lld ms", "%lld Mbps", "Remove slow and legacy providers",
+		"Speed test not supported",
 		"Testing latency…", "Testing speed…", "No answer", "Remove provider",
 		"Connect to test your providers.", "Finding providers…", "Location unknown",
 		"Mobile carrier", "Carrier", "Any",
@@ -574,7 +575,7 @@ func TestSpeedCheckListIsLive(t *testing.T) {
 		`Text(verbatim: row.place.isEmpty ? String(localized: "Location unknown") : row.place)`,
 		"Text(verbatim: lineText)",
 		"if row.state == SdkProviderSpeedStateNoAnswer { return String(localized: \"No answer\") }",
-		"return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow)")
+		"return Self.metricsText(latencyMillis: row.latencyMillis, speedMbps: row.speedMbps, slow: row.slow, legacy: row.legacy)")
 }
 
 // Support inbox 10222: a provider removed on the Provider Locations screen came
@@ -632,9 +633,9 @@ func TestSpeedCheckRowLayout(t *testing.T) {
 		"case SdkProviderSpeedToneFaint: return themeManager.currentTheme.textFaintColor",
 		"default: return themeManager.currentTheme.textMutedColor")
 	advancedInOrder(t, "the metrics line's text", row,
-		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool) -> String {",
+		"static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool, legacy: Bool) -> String {",
 		`let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")`,
-		`let speed = speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")`,
+		`let speed = legacy ? String(localized: "Speed test not supported") : speedMbps.map { String(localized: "\($0) Mbps") } ?? pendingText("%lld Mbps")`,
 		`if slow { parts.append(String(localized: "Slow", table: "Advanced")) }`,
 		`return parts.joined(separator: " · ")`,
 		"static func pendingText(_ formatKey: String) -> String {",
@@ -701,9 +702,9 @@ func TestSpeedCheckStopsTesting(t *testing.T) {
 	if strings.Contains(editor, `Text("Testing…")`) {
 		t.Error("the Test button still reads Testing… while a test runs")
 	}
-	advancedInOrder(t, "Remove slow providers", editor,
+	advancedInOrder(t, "Remove slow and legacy providers", editor,
 		"Button(action: { advancedSettingsStore.removeSlowProviders() }) {",
-		`Text("Remove slow providers")`,
+		`Text("Remove slow and legacy providers")`,
 		".disabled(!panel.speedHasSlowProviders)")
 
 	var catalog struct {

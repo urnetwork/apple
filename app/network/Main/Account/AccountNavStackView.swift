@@ -59,7 +59,9 @@ struct AccountNavStackView: View {
     ) {
         self.api = api
         _accountPreferencesViewModel = StateObject.init(wrappedValue: AccountPreferencesViewModel(
-                api: api
+                api: api,
+                // the earnings email row's controller opens on it
+                device: device
             )
         )
         _earningsViewModel = StateObject(wrappedValue: EarningsViewModel(session: earningsSession))

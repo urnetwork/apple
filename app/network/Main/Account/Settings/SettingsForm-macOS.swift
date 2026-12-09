@@ -28,7 +28,8 @@ struct SettingsForm_macOS: View {
     // opens the release notes from the version card; nil when the app has
     // none, and the card is not tappable
     let presentReleaseNotes: (() -> Void)?
-    // the "Send me product updates" row's (ProductUpdatesRow)
+    // the "Send me product updates" and "Send me earnings emails" rows'
+    // (ProductUpdatesRow, EarningsEmailRow)
     let accountPreferencesViewModel: AccountPreferencesViewModel
     let copyToPasteboard: (_ value: String) -> Void
     let presentDeleteAccountConfirmation: () -> Void
@@ -710,6 +711,11 @@ struct SettingsForm_macOS: View {
                         ProductUpdatesRow(model: accountPreferencesViewModel, surface: productUpdatesSurface)
                             .id(ProductUpdatesRow.scrollId)
                         
+                        // the earnings email after each epoch, only for a
+                        // network that signs in with an email; the divider
+                        // above it comes with it (EarningsEmailRow)
+                        EarningsEmailRow(model: accountPreferencesViewModel)
+
                         Spacer().frame(height: 16)
                         Divider()
                         Spacer().frame(height: 16)

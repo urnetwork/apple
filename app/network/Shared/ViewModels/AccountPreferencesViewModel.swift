@@ -14,8 +14,14 @@
 //  app's platform, version and language as its event queue reports them, and
 //  where the tick was turned on), and the server mails nothing until the
 //  address confirms from the email it sends. A change answers with the
-//  preferences after it, and the row is built again from them. Main actor
-//  only.
+//  preferences after it, and the row is built again from them.
+//
+//  The "Send me earnings emails" row below it (EarningsEmailRow) is the
+//  sdk's AccountPreferencesViewController's, opened on the device: the
+//  controller reads the setting, takes one change at a time and answers each
+//  through its listener, and the model publishes the row as the controller
+//  has it. The controller's reads take the preferences as well; the
+//  product-updates row still reads its own. Main actor only.
 //
 
 import Foundation
@@ -31,6 +37,30 @@ private class UpdateAccountPreferencesCallback: SdkCallback<SdkAccountPreference
     func result(_ result: SdkAccountPreferencesSetResult?, err: Error?) {
         handleResult(result, err: err)
     }
+}
+
+/// Hears each change of the sdk's earnings email row: on an sdk thread, or on
+/// the caller's for the change it starts.
+private class EarningsEmailViewChangeListener: NSObject, SdkEarningsEmailViewListenerProtocol {
+    private let callback: () -> Void
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+    func earningsEmailViewChanged(_ view: SdkEarningsEmailView?, errorCode: String?) {
+        callback()
+    }
+}
+
+/// The sdk's EarningsEmailView as plain data, with the last change's error.
+struct EarningsEmailViewInfo: Equatable {
+    // draw the row
+    var shown = false
+    // the switch: the server's setting, which moves only with its answer
+    var checked = false
+    // a change is on its way; the switch waits for its answer
+    var updating = false
+    // the last change's error (SdkEarningsEmailError*), "" for none
+    var errorCode = ""
 }
 
 @MainActor
@@ -78,6 +108,10 @@ class AccountPreferencesViewModel: ObservableObject {
     /// words; nil for none.
     @Published private(set) var productUpdatesErrorMessage: String?
     
+    /// The earnings email row, as the sdk's controller has it: not drawn
+    /// until the setting is read.
+    @Published private(set) var earningsEmail = EarningsEmailViewInfo()
+
     @Published var isUpdatingAccountPreferences: Bool = false
     @Published private(set) var saveErrorMessage: String?
 
@@ -91,23 +125,91 @@ class AccountPreferencesViewModel: ObservableObject {
     
     var api: SdkApi?
     
-    init(api: SdkApi?) {
+    // the device the preferences controller is opened on, and closed with
+    private let device: SdkDeviceRemote?
+    // the sdk's preferences controller, for the earnings email row
+    private let preferencesController: SdkAccountPreferencesViewController?
+    private var earningsEmailSub: SdkSubProtocol?
+
+    init(api: SdkApi?, device: SdkDeviceRemote?) {
         self.api = api
+        self.device = device
+        self.preferencesController = device?.openAccountPreferencesViewController()
         self.fetchAccountPreferences()
+        self.startEarningsEmail()
     }
     
-    /// Settings came on screen: the preferences are read again, and an older
-    /// refusal's words go.
+    deinit {
+        earningsEmailSub?.close()
+        if let preferencesController, let device {
+            preferencesController.stop()
+            device.close(preferencesController)
+        }
+    }
+
+    /// Settings came on screen: the preferences and the earnings email
+    /// setting are read again, and an older refusal's words go.
     func settingsAppeared() {
         productUpdatesErrorMessage = nil
+        if !earningsEmail.errorCode.isEmpty {
+            earningsEmail.errorCode = ""
+        }
         fetchAccountPreferences()
+        preferencesController?.refresh()
     }
 
     /// Reads the preferences again, as when the app comes back to the front
     /// while Settings shows: the address's confirmation lands outside the
-    /// app.
+    /// app, and so does the earnings email's unsubscribe link.
     func refresh() {
         fetchAccountPreferences()
+        preferencesController?.refresh()
+    }
+
+    /// Draws the earnings email row from the controller, at once and on each
+    /// change it hears, and starts the controller's first reads.
+    private func startEarningsEmail() {
+        guard let preferencesController else {
+            return
+        }
+        // each change, heard on an sdk thread, is drawn on the main thread
+        // from the row as it is by then
+        earningsEmailSub = preferencesController.add(EarningsEmailViewChangeListener { [weak self] in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.drawEarningsEmail()
+                }
+            }
+        })
+        drawEarningsEmail()
+        preferencesController.start()
+    }
+
+    /// Publishes the earnings email row as the controller has it now, when it
+    /// changed.
+    private func drawEarningsEmail() {
+        guard let preferencesController else {
+            return
+        }
+        let view = preferencesController.getEarningsEmailView()
+        let earningsEmail = EarningsEmailViewInfo(
+            shown: view?.shown ?? false,
+            checked: view?.checked ?? false,
+            updating: view?.updating ?? false,
+            errorCode: preferencesController.getEarningsEmailError()
+        )
+        if earningsEmail != self.earningsEmail {
+            self.earningsEmail = earningsEmail
+        }
+    }
+
+    /// The person turned the earnings email switch. The sdk takes the change
+    /// only while the row is drawn and no change is on its way; the switch
+    /// shows the change on its way at once, and moves with the server's
+    /// answer.
+    func setEarningsEmail(_ checked: Bool) {
+        preferencesController?.updateEarningsEmail(checked)
+        drawEarningsEmail()
     }
 
     private func fetchAccountPreferences() {

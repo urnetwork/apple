@@ -13,3 +13,4 @@ The app will add a "Post Quantum Identity" (PQI) panel in the account tab under 
 
 This is an initial implementation that exposes the E2E identity state and the DeviceLocal provider identity. Further iterations will build it into a "contacts" list where users can pin identities and sync them across their devices.
 
+The panel is titled "Identity key" (owner, 2026-12-09). The key it shows is the device's Ed25519 identity key, a classical key, so the title does not call it post-quantum.

@@ -40,7 +40,7 @@ struct PostQuantumIdentityPanel: View {
         VStack(alignment: .leading, spacing: 0) {
 
             HStack {
-                Text("Post Quantum Provider Identity")
+                Text("Identity key")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 Spacer()

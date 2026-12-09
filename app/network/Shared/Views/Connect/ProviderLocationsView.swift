@@ -224,7 +224,7 @@ private struct ProviderLocationRowView: View {
     let row: ProviderLocationRow
     let selected: Bool
     let onSelect: () -> Void
-    // the provider's post-quantum identity identicon at badge size, non-nil
+    // the provider's identity key identicon at badge size, non-nil
     // only when the provider has an identity-verified end-to-end encrypted
     // session; rendered as a small badge to the right of the client id
     let pqIdenticon: IdenticonImage?

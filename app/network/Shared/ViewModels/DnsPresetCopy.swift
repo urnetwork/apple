@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import URnetworkSdk
 
 /**
  * The words of the dns screen's provider picker (connect ADBLOCK3RD.md F1,
@@ -53,6 +54,10 @@ enum DnsPresetKey {
     static let providerDefault = "dns_provider_default"
     static let providerCustom = "dns_provider_custom"
     static let providerRegional = "dns_provider_regional"
+
+    // under a preset, or a DoH server a user names, whose resolvers are not
+    // post-quantum (DnsPick.PostQuantumKey, GetDnsResolverPostQuantumKey)
+    static let notPostQuantum = "dns_not_post_quantum"
 
     // the line under a pick (DnsPick.CopyKey)
     static let providerDefaultCopy = "dns_provider_default_copy"
@@ -244,6 +249,25 @@ func dnsPickCopy(_ copyKey: String, provider: String, country: String) -> Locali
     default:
         return nil
     }
+}
+
+/// The label under a preset, or a DoH server a user names, whose resolvers
+/// are not post-quantum (DnsPick.PostQuantumKey,
+/// `SdkGetDnsResolverPostQuantumKey`), or nil for none.
+func dnsPostQuantumLabel(_ postQuantumKey: String) -> LocalizedStringResource? {
+    switch postQuantumKey {
+    case DnsPresetKey.notPostQuantum:
+        return "Not post-quantum"
+    default:
+        return nil
+    }
+}
+
+/// The label of a DoH server a user names whose resolver is not post-quantum
+/// (`SdkGetDnsResolverPostQuantumKey`, which answers from a table, with no
+/// I/O), or nil when it settles on a hybrid key exchange or is not known.
+func dnsResolverPostQuantumLabel(_ dohUrl: String) -> LocalizedStringResource? {
+    dnsPostQuantumLabel(SdkGetDnsResolverPostQuantumKey(dohUrl))
 }
 
 /// The summary row of the settings in force (DnsSelectionSummary.SummaryKey),

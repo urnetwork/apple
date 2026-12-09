@@ -51,6 +51,20 @@ struct ControlDohSettingsSection: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
 
+                // each server typed whose resolver is not post-quantum, in
+                // the order typed, with its label; the url is shown as typed
+                ForEach(controlDohUrls(store.text).reduce(into: [String]()) { urls, url in
+                    if !urls.contains(url) {
+                        urls.append(url)
+                    }
+                }, id: \.self) { dohUrl in
+                    if let postQuantum = dnsResolverPostQuantumLabel(dohUrl) {
+                        Text(verbatim: "\(dohUrl) · \(String(localized: postQuantum))")
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
+                }
+
                 if let errorId = store.errorId {
                     UrInlineErrorText(message: String(localized: controlDohErrorMessage(errorId)))
                 }

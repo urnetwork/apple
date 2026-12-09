@@ -142,8 +142,8 @@ struct ProductUpdatesRow: View {
         return nil
     }
 
-    /// Reads a line out to a screen reader.
-    private static func announce(_ message: String) {
+    /// Reads a line out to a screen reader; EarningsEmailRow's too.
+    static func announce(_ message: String) {
         #if os(iOS)
         UIAccessibility.post(notification: .announcement, argument: message)
         #elseif os(macOS)

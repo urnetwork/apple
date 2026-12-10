@@ -51,6 +51,8 @@ struct DnsPickRow: Identifiable {
     let personalIdWhereKey: String
     let personalIdFormatKey: String
     let quotaNoteKey: String
+    // the label under a preset whose resolvers are not post-quantum, or empty
+    let postQuantumKey: String
 
     // Custom is the one pick without a preset id
     var id: String { "\(kind):\(presetId)" }
@@ -75,6 +77,7 @@ struct DnsPickRow: Identifiable {
         personalIdWhereKey = preset?.personalIdWhereKey ?? ""
         personalIdFormatKey = preset?.personalIdFormatKey ?? ""
         quotaNoteKey = preset?.quotaNoteKey ?? ""
+        postQuantumKey = pick.postQuantumKey
     }
 }
 
@@ -460,6 +463,12 @@ struct DnsSettingsView: View {
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let postQuantum = dnsPostQuantumLabel(pick.postQuantumKey) {
+                        Text(postQuantum)
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
 
                     if !pick.jurisdiction.isEmpty {
@@ -864,7 +873,8 @@ struct DnsSettingsView: View {
                 ipv4: $draft.remoteDohUrlsIpv4,
                 ipv6: $draft.remoteDohUrlsIpv6,
                 placeholder: "https://",
-                validate: Self.isValidDohUrl
+                validate: Self.isValidDohUrl,
+                note: dnsResolverPostQuantumLabel
             )
 
             serverListSection(
@@ -872,7 +882,8 @@ struct DnsSettingsView: View {
                 ipv4: $draft.localDohUrlsIpv4,
                 ipv6: $draft.localDohUrlsIpv6,
                 placeholder: "https://",
-                validate: Self.isValidDohUrl
+                validate: Self.isValidDohUrl,
+                note: dnsResolverPostQuantumLabel
             )
 
             serverListSection(
@@ -1066,20 +1077,23 @@ struct DnsSettingsView: View {
         ipv4: Binding<[String]>,
         ipv6: Binding<[String]>,
         placeholder: String,
-        validate: @escaping (String) -> Bool
+        validate: @escaping (String) -> Bool,
+        note: @escaping (String) -> LocalizedStringResource? = { _ in nil }
     ) -> some View {
         Section {
             EditableValueList(
                 label: "IPv4",
                 values: ipv4,
                 placeholder: placeholder,
-                validate: validate
+                validate: validate,
+                note: note
             )
             EditableValueList(
                 label: "IPv6",
                 values: ipv6,
                 placeholder: placeholder,
-                validate: validate
+                validate: validate,
+                note: note
             )
         } header: {
             sectionHeader(Text(title))
@@ -1131,6 +1145,9 @@ struct EditableValueList: View {
     @Binding var values: [String]
     let placeholder: String
     let validate: (String) -> Bool
+    // the line under a value, or nil for none: the post-quantum label of a
+    // DoH server
+    var note: (String) -> LocalizedStringResource? = { _ in nil }
 
     @State private var newValue: String = ""
 
@@ -1152,11 +1169,19 @@ struct EditableValueList: View {
 
             ForEach(values, id: \.self) { value in
                 HStack {
-                    Text(value)
-                        .font(.system(size: 13).monospacedDigit())
-                        .foregroundColor(themeManager.currentTheme.textColor)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(value)
+                            .font(.system(size: 13).monospacedDigit())
+                            .foregroundColor(themeManager.currentTheme.textColor)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+
+                        if let valueNote = note(value) {
+                            Text(valueNote)
+                                .font(themeManager.currentTheme.secondaryBodyFont)
+                                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        }
+                    }
 
                     Spacer()
 

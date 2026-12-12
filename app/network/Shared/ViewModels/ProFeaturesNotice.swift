@@ -48,16 +48,16 @@ enum ProFeaturesPrompt: Equatable {
         case .upgrade:
             return String(localized: "Pro features in use")
         case .stopped:
-            return String(localized: "SOCKS and WireGuard stopped working")
+            return String(localized: "SOCKS, WireGuard and OpenVPN stopped working")
         }
     }
 
     var body: String {
         switch self {
         case .upgrade:
-            return String(localized: "SOCKS and WireGuard proxies are part of Pro. Upgrade to keep using them.")
+            return String(localized: "SOCKS, WireGuard and OpenVPN proxies are part of Pro. Upgrade to keep using them.")
         case .stopped:
-            return String(localized: "SOCKS and WireGuard are part of Pro, so they no longer work on your proxies. HTTP and HTTPS still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect.")
+            return String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")
         }
     }
 }

@@ -43,6 +43,9 @@ enum TunnelDiagnosticsFlush {
 
     /// Returns when the extension has flushed, or when `timeout` elapses,
     /// or immediately when no tunnel session is running (nothing to flush).
+    /// On the main actor, which owns the shared profile objects
+    /// (VPNProfileSet).
+    @MainActor
     static func requestExtensionFlush(timeout: TimeInterval = 2) async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             let once = OneShot(continuation)
@@ -51,8 +54,9 @@ enum TunnelDiagnosticsFlush {
                 once.resume()
             }
 
-            VPNProfileSystem.loadAllFromPreferences { managers, _ in
-                let session = (managers ?? [])
+            VPNProfileSet.shared.load { result in
+                let managers = (try? result.get()) ?? []
+                let session = managers
                     .compactMap { $0.connection as? NETunnelProviderSession }
                     .first { session in
                         switch session.status {

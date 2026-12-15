@@ -20,7 +20,11 @@
 //    never another load's connection objects, and never the split tunnel's;
 //  - a status change is read from those connections, never by a load;
 //  - the profiles load at start and on a configuration change, one load at a
-//    time, with at most one more queued;
+//    time, with at most one more queued, from the process's one set of
+//    profile objects (VPNProfileSet), which refreshes them in place: every
+//    tunnel start saves its profile, and a whole read per change made new
+//    connection objects that NetworkExtension never lets go (TestFlight
+//    2026.12.13: 429 to 738 in 12 minutes of restarts on iOS);
 //  - a connect acts once, by the sdk's decision (SdkTunnelConnectOnce, keyed
 //    by the session's connect time), however often the status repeats.
 //
@@ -168,11 +172,12 @@ final class TunnelStatusObserver {
         }
         loading = true
         let generation = self.generation
-        VPNProfileSystem.loadAllFromPreferences { [weak self] managers, error in
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    self?.loaded(generation: generation, managers: managers, error: error)
-                }
+        VPNProfileSet.shared.load { [weak self] result in
+            switch result {
+            case .success(let managers):
+                self?.loaded(generation: generation, managers: managers, error: nil)
+            case .failure(let error):
+                self?.loaded(generation: generation, managers: nil, error: error)
             }
         }
     }

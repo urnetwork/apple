@@ -1132,12 +1132,11 @@ class VPNManager: ObservableObject {
             operation: operation,
             timeout: settings.preferencesOperationTimeout
         ) { resolve in
-            VPNProfileSystem.loadAllFromPreferences { managers, error in
-                if let error {
-                    resolve(.failure(error))
-                } else {
-                    resolve(.success(managers ?? []))
-                }
+            // the process's one set of profile objects, refreshed in place:
+            // a whole read per start and stop made new connection objects
+            // that NetworkExtension never lets go (VPNProfileSet)
+            VPNProfileSet.shared.load { result in
+                resolve(result)
             }
         } completion: { (result: Result<[NETunnelProviderManager], Error>) in
             if case .success(let managers) = result {
@@ -1715,12 +1714,8 @@ class VPNManager: ObservableObject {
             operation: "bootstrap.loadAllFromPreferences",
             timeout: settings.bootstrapLookupTimeout
         ) { resolve in
-            VPNProfileSystem.loadAllFromPreferences { managers, error in
-                if let error {
-                    resolve(.failure(error))
-                } else {
-                    resolve(.success(managers ?? []))
-                }
+            VPNProfileSet.shared.load { result in
+                resolve(result)
             }
         } completion: { (result: Result<[NETunnelProviderManager], Error>) in
             guard case .success(let managers) = result else {
@@ -1831,12 +1826,8 @@ class VPNManager: ObservableObject {
                 operation: "jwtRefresh.loadAllFromPreferences",
                 timeout: settings.bootstrapLookupTimeout
             ) { resolve in
-                VPNProfileSystem.loadAllFromPreferences { managers, error in
-                    if let error {
-                        resolve(.failure(error))
-                    } else {
-                        resolve(.success(managers ?? []))
-                    }
+                VPNProfileSet.shared.load { result in
+                    resolve(result)
                 }
             } completion: { (result: Result<[NETunnelProviderManager], Error>) in
                 guard case .success(let managers) = result else {
@@ -2460,6 +2451,11 @@ class VPNManager: ObservableObject {
                     }
                 ) { [weak self] error in
                     DispatchQueue.main.async {
+                        if error == nil, index >= n {
+                            // a profile saved for the first time, from an
+                            // object the shared set does not hold
+                            VPNProfileSet.shared.invalidate()
+                        }
                         guard let self = self, tunnelInstance == self.tunnelInstance else { return }
                         if let error {
                             self.retryStartOrReport(
@@ -2771,12 +2767,8 @@ class VPNManager: ObservableObject {
             operation: "logout.loadAllFromPreferences",
             timeout: settings.preferencesOperationTimeout
         ) { resolve in
-            VPNProfileSystem.loadAllFromPreferences { managers, error in
-                if let error {
-                    resolve(.failure(error))
-                } else {
-                    resolve(.success(managers ?? []))
-                }
+            VPNProfileSet.shared.load { result in
+                resolve(result)
             }
         } completion: { (result: Result<[NETunnelProviderManager], Error>) in
             DispatchQueue.main.async {
@@ -2853,12 +2845,8 @@ class VPNManager: ObservableObject {
             operation: "removeAll.loadAllFromPreferences",
             timeout: settings.preferencesOperationTimeout
         ) { resolve in
-            VPNProfileSystem.loadAllFromPreferences { managers, error in
-                if let error {
-                    resolve(.failure(error))
-                } else {
-                    resolve(.success(managers ?? []))
-                }
+            VPNProfileSet.shared.load { result in
+                resolve(result)
             }
         } completion: { (result: Result<[NETunnelProviderManager], Error>) in
             DispatchQueue.main.async {
@@ -2896,6 +2884,7 @@ class VPNManager: ObservableObject {
                             completion(error)
                             return
                         }
+                        VPNProfileSet.shared.forget(tunnelManager)
                         VPNManager.removeAllVpnProfilesWithIndex(
                             index: index + 1,
                             settings: settings,

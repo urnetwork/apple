@@ -1001,6 +1001,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         self.completeTunnelSettingsTransition(publicationSettings, errorDescription: "Tunnel network settings session was superseded")
         self.reasserting = true
         memoryMonitor?.sample(event: "device-created")
+        // The SDK's memory brake samples the footprint from here a few times
+        // a second; the SDK's iOS defaults engage it, other platforms ignore
+        // the source (sdk memory_brake.go)
+        device.setPhysicalFootprintSource(ExtensionPhysicalFootprintSource())
         // The hotspot proxy (sdk hotspot): the devices on this device's
         // Personal Hotspot or Internet Sharing use the tunnel through an HTTP
         // or SOCKS5 proxy here. The sdk keeps it off until the owner turns it

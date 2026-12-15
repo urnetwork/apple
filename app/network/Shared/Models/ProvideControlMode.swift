@@ -29,6 +29,8 @@ func provideControlModeLabel(_ mode: ProvideControlMode?) -> LocalizedStringKey 
     case .Never:
         return "Never"
     default:
-        return "Auto"
+        // no mode, or one this app does not know, is never: the sdk treats an
+        // unknown mode as no providing, and the apps do not provide by default
+        return "Never"
     }
 }

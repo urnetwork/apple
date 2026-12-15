@@ -132,8 +132,8 @@ func (self *tunnelStatusBuild) module(name string) {
 		filepath.Join(self.fixtures, name+".swift"), "-o", filepath.Join(self.temporary, "lib"+name+".dylib"))
 }
 
-// The production sources the driver runs, unchanged. The observer is only in
-// trees that have it.
+// The production sources the driver runs, unchanged. The observer and the
+// shared profile set are only in trees that have them.
 func (self *tunnelStatusBuild) sources() []string {
 	self.t.Helper()
 	sources := []string{}
@@ -145,10 +145,11 @@ func (self *tunnelStatusBuild) sources() []string {
 		"app/network/Shared/ProvideChargingMonitor.swift",
 		"app/network/Shared/TunnelProviderIdentity.swift",
 		"app/network/Shared/TunnelStatusObserver.swift",
+		"app/network/Shared/VPNProfileSet.swift",
 	} {
 		source := filepath.Join(self.root, path)
 		if _, err := os.Stat(source); err != nil {
-			if os.IsNotExist(err) && strings.HasSuffix(path, "TunnelStatusObserver.swift") {
+			if os.IsNotExist(err) && (strings.HasSuffix(path, "TunnelStatusObserver.swift") || strings.HasSuffix(path, "VPNProfileSet.swift")) {
 				continue
 			}
 			self.t.Fatal(err)
@@ -200,6 +201,16 @@ func runTunnelStatusScenario(t *testing.T, scenario string, checks int) {
 // load, and does nothing once closed.
 func TestTunnelStatusProviderHostActsOnItsOwnConnectionsOnce(t *testing.T) {
 	runTunnelStatusScenario(t, "provider-host", 24)
+}
+
+// Through 88 restarts of a tunnel that dies as it starts, each saving the
+// profile twice, the store reads the profiles again on each change from the
+// process's shared profile objects (VPNProfileSet), and makes no connection
+// object after its start: NetworkExtension never lets one go, and the iOS
+// app's grew from 429 to 738 in 12 minutes of restarts (TestFlight
+// 2026.12.13).
+func TestTunnelStatusRestartLoopMakesNoConnectionObjects(t *testing.T) {
+	runTunnelStatusScenario(t, "restart-loop", 4)
 }
 
 // The provide power store does the same with the power mode, and the
@@ -401,6 +412,8 @@ func TestTunnelStatusObserverNativeSdkTypes(t *testing.T) {
 	build := newTunnelStatusBuild(t)
 	sources := []string{
 		filepath.Join(build.root, "app/network/Shared/TunnelStatusObserver.swift"),
+		filepath.Join(build.root, "app/network/Shared/VPNProfileSet.swift"),
+		filepath.Join(build.root, "app/network/Shared/TunnelDiagnosticsFlush.swift"),
 		filepath.Join(build.root, "app/network/Shared/ViewModels/ProvidePowerStore.swift"),
 		filepath.Join(build.root, "app/network/Shared/VPNProfileSystem.swift"),
 		filepath.Join(build.root, "app/network/Shared/ProvidePausePolicy.swift"),

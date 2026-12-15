@@ -196,7 +196,10 @@ final class WidgetPreviewModel: ObservableObject {
     }
 
     private func loadManager() async {
-        let managers = (try? await VPNProfileSystem.loadAllFromPreferences()) ?? []
+        // the process's shared profile objects (VPNProfileSet): a whole read
+        // per configuration change makes connection objects that are never
+        // let go
+        let managers = (try? await VPNProfileSet.shared.load()) ?? []
         manager = managers.first {
             ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier
                 == Self.providerBundleIdentifier

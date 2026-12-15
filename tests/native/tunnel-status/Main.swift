@@ -268,6 +268,48 @@ let powerMessage = "provide-power-mode:"
     bothHost?.close()
 }
 
+/// The iOS loop of TestFlight 2026.12.13: the extension died as it started,
+/// and the app started it again every few seconds. Each start saves the
+/// profile twice (Connect On Demand off, then the new configuration), each a
+/// configuration change, and the status runs connecting, then disconnected.
+/// The store reads the profiles again on the changes, as it must to see a
+/// profile come or go, but the real NetworkExtension never lets a connection
+/// object go, so those reads must make none: the app's live connection
+/// objects grew from 429 to 738 in 12 minutes of restarts.
+@MainActor func restartLoopScenario() async {
+    TunnelCalls.reset()
+    let profile = FakeProfile(
+        providerBundleIdentifier: TunnelProviderIdentity.bundleIdentifier,
+        status: .disconnected,
+        connectedDate: nil
+    )
+    TunnelCalls.profiles = [profile]
+    let store = ProvidePowerStore()
+    _ = await completeLoads(limit: 50)
+    let startConnections = TunnelCalls.connectionsMade
+    Checks.expect(startConnections == 1,
+                  "the store's start made \(startConnections) connection objects, want one")
+
+    let restarts = 88
+    let loads = TunnelCalls.loadsStarted
+    for _ in 0..<restarts {
+        NotificationCenter.default.post(name: .NEVPNConfigurationChange, object: nil)
+        NotificationCenter.default.post(name: .NEVPNConfigurationChange, object: nil)
+        await ownStatusRepeats(profile, .connecting, nil, count: 1)
+        _ = await completeLoads(limit: 50)
+        await ownStatusRepeats(profile, .disconnected, nil, count: 1)
+    }
+    while TunnelCalls.completeLoad() {}
+    await drain()
+    Checks.expect(TunnelCalls.connectionsMade == startConnections,
+                  "\(restarts) restarts made \(TunnelCalls.connectionsMade - startConnections) connection objects, want none")
+    Checks.expect(TunnelCalls.wholeLoadsStarted == 1,
+                  "\(restarts) restarts read the profiles whole \(TunnelCalls.wholeLoadsStarted) times, want once, at the start")
+    Checks.expect(restarts <= TunnelCalls.loadsStarted - loads,
+                  "\(restarts) restarts read the profiles \(TunnelCalls.loadsStarted - loads) times: the store stopped following configuration changes")
+    withExtendedLifetime(store) {}
+}
+
 /// One scenario per process, named by the only argument, so each starts from
 /// a fresh process and the Go tests report each on its own.
 @main struct TunnelStatusObservers {
@@ -281,8 +323,10 @@ let powerMessage = "provide-power-mode:"
             await providePowerStoreScenario()
         case "host-and-store":
             await hostAndStoreScenario()
+        case "restart-loop":
+            await restartLoopScenario()
         default:
-            fputs("usage: tunnel-status provider-host|provide-power-store|host-and-store\n", stderr)
+            fputs("usage: tunnel-status provider-host|provide-power-store|host-and-store|restart-loop\n", stderr)
             exit(2)
         }
         Checks.finish("tunnel status observers, \(scenario)")

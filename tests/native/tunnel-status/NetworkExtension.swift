@@ -1,9 +1,13 @@
 // Synthetic NetworkExtension that behaves the way the status observers depend
 // on: a profile's status is reported by every connection object made for it,
-// each posting NEVPNStatusDidChange with itself as the object, and every load
-// makes new manager and connection objects, which post the status once they
-// have read it. Loads are held until the driver completes them, so loads in
-// flight can be counted. No Apple VPN service is imported or used.
+// each posting NEVPNStatusDidChange with itself as the object, and every
+// whole load makes new manager and connection objects, which post the status
+// once they have read it. A manager's own loadFromPreferences reads its
+// profile again in place and makes no object. Loads of both kinds are held
+// until the driver completes them, in order, so loads in flight can be
+// counted. Every connection object made is counted: the real NetworkExtension
+// never lets one go (TestFlight 2026.12.13). No Apple VPN service is imported
+// or used.
 import Foundation
 
 public enum NEVPNStatus {
@@ -65,7 +69,13 @@ public enum TunnelCalls {
     /// load completes; false leaves it invalid until it reads, just after.
     public static var statusReadAtLoad = true
     public static var loadError: Error?
+    /// Every profile read started: whole loads and in place refreshes.
     public static private(set) var loadsStarted = 0
+    /// The whole loads started, each of which makes a connection object per
+    /// profile.
+    public static private(set) var wholeLoadsStarted = 0
+    /// The connection objects made for a profile, by loads or otherwise.
+    public static fileprivate(set) var connectionsMade = 0
     public static private(set) var maxLoadsInFlight = 0
     private static var pendingLoads: [() -> Void] = []
     /// Every provider message sent: the message, and the session it went to.
@@ -78,6 +88,8 @@ public enum TunnelCalls {
         statusReadAtLoad = true
         loadError = nil
         loadsStarted = 0
+        wholeLoadsStarted = 0
+        connectionsMade = 0
         maxLoadsInFlight = 0
         pendingLoads = []
         messages = []
@@ -95,6 +107,10 @@ public enum TunnelCalls {
 
     public static func messageCount(_ prefix: String) -> Int {
         messages.filter { $0.text.hasPrefix(prefix) }.count
+    }
+
+    fileprivate static func startWholeLoad() {
+        wholeLoadsStarted += 1
     }
 
     fileprivate static func startLoad(_ complete: @escaping () -> Void) {
@@ -126,6 +142,7 @@ open class NETunnelProviderSession: NEVPNConnection {
 
     fileprivate init(profile: FakeProfile) {
         super.init()
+        TunnelCalls.connectionsMade += 1
         profile.add(self)
     }
 
@@ -159,8 +176,12 @@ open class NEVPNManager {
     open func saveToPreferences(completionHandler: @escaping (Error?) -> Void) {
         completionHandler(nil)
     }
+    /// Held until the driver completes it, as a whole load is. The manager
+    /// keeps its connection object.
     open func loadFromPreferences(completionHandler: @escaping (Error?) -> Void) {
-        completionHandler(nil)
+        TunnelCalls.startLoad {
+            completionHandler(TunnelCalls.loadError)
+        }
     }
     open func removeFromPreferences(completionHandler: @escaping (Error?) -> Void) {
         completionHandler(nil)
@@ -185,6 +206,7 @@ public class NETunnelProviderManager: NEVPNManager {
     public static func loadAllFromPreferences(
         completionHandler: @escaping ([NETunnelProviderManager]?, Error?) -> Void
     ) {
+        TunnelCalls.startWholeLoad()
         TunnelCalls.startLoad {
             if let error = TunnelCalls.loadError {
                 completionHandler(nil, error)

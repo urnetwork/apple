@@ -188,6 +188,17 @@ class VPNManager: ObservableObject {
     /// several transitions one connect delivers cost one reload.
     private var lastWidgetReloadState: VPNTunnelConnectionState?
     private var vpnStatusObservers: [NSObjectProtocol] = []
+    // the pace of the starts the app makes on its own while the VPN is
+    // wanted (sdk TunnelStartBackoff): a tunnel that stops as it starts is
+    // started again less and less often, and never disconnected for the
+    // user. On TestFlight 2026.12.13 an extension over its memory limit at
+    // every startup was started again about 5 s after each stop, 88 times in
+    // 12 minutes
+    private let startBackoff: SdkTunnelStartBackoff? = SdkNewTunnelStartBackoffWithDefaults()
+    /// The tunnel keeps stopping as it starts (sdk TunnelStartBackoff
+    /// .Failing): the connect screen says so. The VPN stays on, the app
+    /// starts it again at the slower pace, and Reconnect starts it now.
+    @Published private(set) var tunnelStartFailing = false
     private var healthAuditWork: DispatchWorkItem?
     private var healthAuditDeadline: Date?
 
@@ -457,8 +468,11 @@ class VPNManager: ObservableObject {
 //        }
 //    }
     
+    /// The user's Reconnect: starts the tunnel now, whatever the backoff's
+    /// wait.
     func updateVpnService() {
         refreshDesiredStateFromDevice()
+        startBackoff?.reset()
         requestVpnServiceUpdate(force: true, coalesceBurst: false)
     }
 
@@ -476,6 +490,9 @@ class VPNManager: ObservableObject {
         // same-network peers), or routing remotely
         refreshDesiredStateFromDevice()
         let expectedTunnelStarted = desiredState.shouldRun
+        // a connect or disconnect the user asked for (App Intents): now,
+        // whatever the backoff's wait
+        startBackoff?.reset()
 
         let updateResult: Result<Void, Error> = await withCheckedContinuation { continuation in
             let waiter = VPNUpdateWaiter(continuation)
@@ -601,6 +618,9 @@ class VPNManager: ObservableObject {
         }
 
         let shouldRun = desiredState.shouldRun
+        // the user's connect or disconnect starts the backoff over
+        startBackoff?.setWanted(shouldRun)
+        publishTunnelStartFailing()
         #if os(macOS)
         // the app's provider gives the client up as soon as the tunnel is
         // wanted, before the tunnel asks for it
@@ -694,6 +714,24 @@ class VPNManager: ObservableObject {
         if !force, lastAppliedShouldRun == shouldRun {
             finishVpnReconcile(error: nil)
             return
+        }
+
+        if shouldRun, let startBackoff {
+            let delayMillis = startBackoff.startDelayMillis(Self.nowUnixMilli())
+            if 0 < delayMillis {
+                // the tunnel stopped as it started: this start waits out the
+                // backoff, held as the next reconcile. The VPN stays wanted;
+                // a newer request re-reads the wait, and the user's own
+                // start (Reconnect, a connect) resets it
+                pendingShouldRun = shouldRun
+                pendingForce = force
+                pendingIndex = index
+                pendingReset = reset
+                print("[VPNManager][backoff] start in \(delayMillis) ms failures=\(startBackoff.failureCount(Self.nowUnixMilli()))")
+                publishTunnelStartFailing()
+                scheduleVpnReconcile(delay: TimeInterval(delayMillis) / 1000)
+                return
+            }
         }
 
         reconcileInFlight = true
@@ -1034,6 +1072,17 @@ class VPNManager: ObservableObject {
         }
 
         let state = Self.tunnelConnectionState(connection.status)
+        // the run the backoff judges: connected opens its stable uptime, a
+        // stop ends it (a repeat of either changes nothing)
+        switch state {
+        case .connected:
+            startBackoff?.connected(Self.nowUnixMilli())
+        case .disconnected, .invalid:
+            startBackoff?.stopped(Self.nowUnixMilli())
+        case .connecting, .reasserting, .disconnecting:
+            break
+        }
+        publishTunnelStartFailing()
         // the quick connect control and the widgets read NEVPNStatus when
         // rendered but are not told when it changes; every transition seen
         // here re-renders them -- but only when the state they DRAW changed.
@@ -1547,6 +1596,20 @@ class VPNManager: ObservableObject {
                 completion: completion
             )
         }
+    }
+
+    private static func nowUnixMilli() -> Int64 {
+        Int64((Date().timeIntervalSince1970 * 1000).rounded())
+    }
+
+    /// The connect screen's notice, as the backoff decides it.
+    private func publishTunnelStartFailing() {
+        let failing = startBackoff?.failing(Self.nowUnixMilli()) ?? false
+        guard tunnelStartFailing != failing else {
+            return
+        }
+        tunnelStartFailing = failing
+        print("[VPNManager][backoff] tunnel keeps stopping as it starts: \(failing)")
     }
 
     private static func tunnelConnectionState(_ status: NEVPNStatus) -> VPNTunnelConnectionState {
@@ -2497,6 +2560,7 @@ class VPNManager: ObservableObject {
 
                                 do {
                                     try VPNProfileSystem.startVPNTunnel(tunnelManager)
+                                    self.startBackoff?.started(Self.nowUnixMilli())
                                     self.clearVpnError()
                                     // point the app's rpc transport at the extension's listener
                                     // (pinning the matching client cert) and watch for a

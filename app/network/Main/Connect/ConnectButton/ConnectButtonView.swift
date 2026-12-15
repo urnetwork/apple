@@ -187,18 +187,21 @@ struct ConnectButtonView: View {
             
             Spacer().frame(height: SplitLayout.canvasStatusGap * canvasScale)
             
-            ConnectStatusIndicator(
-                connectionStatus: connectionStatus,
-                displayReconnectTunnel: displayReconnectTunnel,
-                contractStatus: contractStatus,
-                windowCurrentSize: windowCurrentSize,
-                isPollingSubscriptionBalance: isPollingSubscriptionBalance,
-                currentPlan: currentPlan,
-                dataLimitReached: dataLimitReached,
-                showProviderLocations: showProviderLocations,
-                postQuantumUnavailable: postQuantumUnavailable,
-                displayState: displayState
-            )
+            TunnelStartFailingReader(vpnManager: deviceManager.vpnManager) { tunnelStartFailing in
+                ConnectStatusIndicator(
+                    connectionStatus: connectionStatus,
+                    displayReconnectTunnel: displayReconnectTunnel,
+                    contractStatus: contractStatus,
+                    windowCurrentSize: windowCurrentSize,
+                    isPollingSubscriptionBalance: isPollingSubscriptionBalance,
+                    currentPlan: currentPlan,
+                    dataLimitReached: dataLimitReached,
+                    showProviderLocations: showProviderLocations,
+                    postQuantumUnavailable: postQuantumUnavailable,
+                    displayState: displayState,
+                    tunnelStartFailing: tunnelStartFailing
+                )
+            }
             // the connect screen sizes the canvas to the room this leaves
             .background(
                 GeometryReader { statusGeometry in
@@ -239,6 +242,31 @@ struct ConnectButtonView: View {
         
     }
     
+}
+
+/// The vpn manager's tunnel start notice (VPNManager.tunnelStartFailing, the
+/// sdk's TunnelStartBackoff.Failing), observed so the status line redraws when
+/// it changes; false while there is no vpn manager.
+struct TunnelStartFailingReader<Content: View>: View {
+    let vpnManager: VPNManager?
+    @ViewBuilder let content: (Bool) -> Content
+
+    var body: some View {
+        if let vpnManager {
+            Observed(vpnManager: vpnManager, content: content)
+        } else {
+            content(false)
+        }
+    }
+
+    private struct Observed: View {
+        @ObservedObject var vpnManager: VPNManager
+        let content: (Bool) -> Content
+
+        var body: some View {
+            content(vpnManager.tunnelStartFailing)
+        }
+    }
 }
 
 /// The measured height of the connect status line under the canvas.

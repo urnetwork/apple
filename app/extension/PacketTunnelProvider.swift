@@ -442,9 +442,24 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 }
                 let event = DispatchSource.MemoryPressureEvent(rawValue: source.data)
                 if event.contains(.warning) || event.contains(.critical) {
-                    self.memoryMonitor?.sample(event: "pressure-before-free")
+                    // iOS sends tens of warnings a second near the warning
+                    // line, and each sample stops the Go world and writes two
+                    // log lines. One before/after pair is taken per interval
+                    // (sdk memory_pressure_sample.go, 5 s); its before line
+                    // counts the warnings in between. FreeMemory coalesces
+                    // its own releases.
+                    let pressureSkippedCount = SdkAdmitExtensionMemoryPressureSample()
+                    let sampled = 0 <= pressureSkippedCount
+                    if sampled {
+                        self.memoryMonitor?.samplePressure(
+                            event: "pressure-before-free",
+                            pressureSkippedCount: pressureSkippedCount
+                        )
+                    }
                     SdkFreeMemory()
-                    self.memoryMonitor?.sample(event: "pressure-after-free")
+                    if sampled {
+                        self.memoryMonitor?.sample(event: "pressure-after-free")
+                    }
                 }
             }
             memoryPressureSource.activate()

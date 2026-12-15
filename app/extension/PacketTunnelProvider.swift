@@ -1437,8 +1437,14 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 )
                 let chargingText = power.charging.map { $0 ? "true" : "false" } ?? "unknown"
                 let reasonText = pauseReason?.rawValue ?? "none"
+                // whether this device provides at all (the control mode and the
+                // effective sdk provide mode, 0 none), apart from whether this
+                // network would let it: networkCanProvide is the path alone, and
+                // is true on unmetered Wi-Fi with providing off
+                let provideControlMode = device.getProvideControlMode()
+                let provideMode = device.getProvideMode()
                 self.logger.info(
-                    "[PacketTunnelProvider]provider network update cell=\(canProvideOnCell) expensive=\(path.isExpensive) constrained=\(path.isConstrained) provide=\(canProvideOnNetwork) lowPower=\(power.lowPowerMode) charging=\(chargingText, privacy: .public) powerMode=\(powerMode.rawValue, privacy: .public) provide paused = \(pauseReason != nil) reason=\(reasonText, privacy: .public)"
+                    "[PacketTunnelProvider]provider network update provideControlMode=\(provideControlMode, privacy: .public) provideMode=\(provideMode) networkCanProvide=\(canProvideOnNetwork) cell=\(canProvideOnCell) expensive=\(path.isExpensive) constrained=\(path.isConstrained) lowPower=\(power.lowPowerMode) charging=\(chargingText, privacy: .public) powerMode=\(powerMode.rawValue, privacy: .public) provide paused = \(pauseReason != nil) reason=\(reasonText, privacy: .public)"
                 )
                 device.setProvidePaused(pauseReason != nil)
             }

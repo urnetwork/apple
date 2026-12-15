@@ -287002,6 +287002,185 @@
         }
       }
     },
+    "The VPN keeps stopping as it starts. URnetwork will keep trying, less often." : {
+      "comment" : "Connect screen, under the status line, while the user's VPN is on but its tunnel has stopped as it started several times in a row (sdk TunnelStartBackoff.Failing). The VPN stays on: the app starts the tunnel again at a slower pace, and the Reconnect button next to it starts it now. Keep URnetwork as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتوقف VPN كلما بدأ. سيواصل URnetwork المحاولة، بوتيرة أقل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN se při spuštění opakovaně zastavuje. URnetwork to bude zkoušet dál, méně často."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das VPN stoppt immer wieder beim Start. URnetwork versucht es weiter, seltener."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το VPN σταματά συνεχώς καθώς ξεκινά. Το URnetwork θα συνεχίσει να προσπαθεί, πιο αραιά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The VPN keeps stopping as it starts. URnetwork will keep trying, less often."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VPN se detiene cada vez que se inicia. URnetwork seguirá intentándolo, con menos frecuencia."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VPN se detiene cada vez que se inicia. URnetwork seguirá intentándolo, con menos frecuencia."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VPN se detiene cada vez que se inicia. URnetwork seguirá intentándolo, con menos frecuencia."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN هر بار که شروع می‌شود متوقف می‌شود. URnetwork به تلاش ادامه می‌دهد، با فاصلهٔ بیشتر."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le VPN s’arrête à chaque démarrage. URnetwork continuera d’essayer, moins souvent."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ה-VPN נעצר שוב ושוב כשהוא מתחיל. URnetwork ימשיך לנסות, בתדירות נמוכה יותר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN शुरू होते ही बार-बार रुक जाता है। URnetwork कोशिश करता रहेगा, पर कम बार।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN terus berhenti saat dimulai. URnetwork akan terus mencoba, lebih jarang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La VPN continua a fermarsi all’avvio. URnetwork continuerà a provare, meno spesso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN が起動するたびに停止しています。URnetwork は間隔を空けて再試行を続けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN이 시작될 때마다 계속 멈춥니다. URnetwork가 간격을 늘려 계속 다시 시도합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De VPN stopt steeds bij het starten. URnetwork blijft het proberen, minder vaak."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN zatrzymuje się przy każdym uruchomieniu. URnetwork będzie próbować dalej, rzadziej."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VPN para sempre que inicia. A URnetwork continuará tentando, com menos frequência."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VPN para sempre que inicia. A URnetwork continuará tentando, com menos frequência."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A VPN para sempre que arranca. A URnetwork continuará a tentar, com menos frequência."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN останавливается при каждом запуске. URnetwork продолжит попытки, но реже."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN:en stannar hela tiden när den startar. URnetwork fortsätter försöka, mer sällan."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN หยุดทำงานทุกครั้งที่เริ่มต้น URnetwork จะลองต่อไปแต่ห่างขึ้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN her başlatıldığında duruyor. URnetwork daha seyrek olarak denemeye devam edecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN зупиняється щоразу під час запуску. URnetwork і далі пробуватиме, але рідше."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN cứ dừng lại mỗi khi khởi động. URnetwork sẽ tiếp tục thử, thưa hơn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN 每次启动都会停止。URnetwork 会继续尝试，但频率降低。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VPN 每次啟動都會停止。URnetwork 會繼續嘗試，但頻率降低。"
+          }
+        }
+      }
+    },
     "The VPN uses the new bootstrap servers the next time it connects." : {
       "comment" : "Bootstrap DNS-over-HTTPS servers: note after saving where the VPN runs separately from the app (the iOS tunnel extension, the desktop service). It reads the servers at its next start.",
       "localizations" : {

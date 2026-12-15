@@ -28,6 +28,10 @@ struct ConnectStatusIndicator: View {
     // 2026-12-08: "Extras for all apps"), drawn here with this app's words;
     // the controller's status above is the post-quantum notice's own rule
     var displayState: ConnectDisplayState? = nil
+    // the VPN is on and its tunnel keeps stopping as it starts (the sdk's
+    // TunnelStartBackoff.Failing, VPNManager.tunnelStartFailing): the line
+    // says the app keeps trying, less often, beside Reconnect
+    var tunnelStartFailing: Bool = false
 
     @EnvironmentObject var themeManager: ThemeManager
 
@@ -54,6 +58,7 @@ struct ConnectStatusIndicator: View {
             && (displayState == .connected || displayState == .connecting
                 || displayState == .findingProviders || displayState == .degraded)
             && !displayReconnectTunnel
+            && !tunnelStartFailing
             && statusNotice != SdkConnectStatusNoticeProcessing
             && !(contractStatus?.insufficientBalance == true && currentPlan == .none)
             && !dataLimitReached
@@ -83,7 +88,7 @@ struct ConnectStatusIndicator: View {
             return toneColor
         } else if (contractStatus?.insufficientBalance == true && currentPlan == .none) || dataLimitReached {
             return ThemePalette.connectFailedColor
-        } else if showsPostQuantumUnavailable {
+        } else if showsPostQuantumUnavailable || tunnelStartFailing {
             return ThemePalette.connectFailedColor
         } else if displayState == .connected && displayReconnectTunnel {
             return ThemePalette.connectFailedColor
@@ -112,6 +117,8 @@ struct ConnectStatusIndicator: View {
             return String(localized: "Data limit reached")
         } else if let postQuantumUnavailable, showsPostQuantumUnavailable {
             return String(localized: "No post-quantum exits in \(postQuantumUnavailable.locationName) right now")
+        } else if tunnelStartFailing {
+            return String(localized: "The VPN keeps stopping as it starts. URnetwork will keep trying, less often.")
         } else {
             switch displayState {
             case .disconnected: return String(localized: "Ready to connect")
@@ -165,7 +172,7 @@ struct ConnectStatusIndicator: View {
                 .font(themeManager.currentTheme.bodyFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
             
-            if displayState == .connecting && !showsPostQuantumUnavailable {
+            if displayState == .connecting && !showsPostQuantumUnavailable && !tunnelStartFailing {
                 AnimatedEllipsis()
             }
 

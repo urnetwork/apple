@@ -121,15 +121,9 @@ struct ExtensionMemoryFootprint {
 //              The budget is therefore at least three times the target:
 //              384 MiB = 3 * 128 MiB.
 //
-// iOS uses a 24-MiB admission target inside a 32-MiB Go soft limit. At 32/32
-// the admission ceilings alone could fill the whole soft limit, so the goroutine
-// stacks, span slack, caches and runtime metadata outside them drove the heap
-// to the limit, where the collector's CPU limiter lets it pass the limit, and
-// the extension was killed near its 50-MiB footprint limit (owner 2026-12-15).
-// 24 leaves the soft limit 8 MiB above admission, and keeps the iOS device
-// under the sdk's 32-MiB receive-backing threshold. Its mobile returned pools
-// are separately capped at 0.75 MiB, and overlapping admission children spend
-// a shared root. These values do not establish total footprint:
+// iOS uses a 32-MiB admission target and 32-MiB Go soft limit. Its mobile
+// returned pools are separately capped at 0.75 MiB, and overlapping admission
+// children spend a shared root. These values do not establish total footprint:
 // a signed physical-device run must keep the extension's kernel lifetime peak
 // strictly below 50 MiB. macOS reports no packet-tunnel jetsam limit
 // (and no job object or rlimit stands in for one), so it runs the desktop
@@ -142,7 +136,7 @@ struct ExtensionMemoryFootprint {
 // a Mac whose memory cannot be read takes the base pair: an unknown host is not
 // a large host.
 enum TunnelDeviceMemoryTarget {
-    static let iosByteCount: Int64 = 24 * 1024 * 1024
+    static let iosByteCount: Int64 = 32 * 1024 * 1024
     static let macosByteCount: Int64 = 128 * 1024 * 1024
     static let macosLargeHostByteCount: Int64 = 256 * 1024 * 1024
 

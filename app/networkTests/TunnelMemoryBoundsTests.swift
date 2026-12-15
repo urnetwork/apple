@@ -2,10 +2,10 @@ import XCTest
 
 final class TunnelMemoryBoundsTests: XCTestCase {
     // The device target each platform hands SdkNewDeviceLocalWithMemoryTarget,
-    // and the budget it hands SdkSetMemoryLimit: iOS 24/32 MiB admission/Go,
+    // and the budget it hands SdkSetMemoryLimit: iOS 32/32 MiB admission/Go,
     // macOS 128 inside 384, or 256 inside 768 on any Mac sold as 8 GiB or more.
     func testDeviceMemoryTargetPerPlatform() {
-        XCTAssertEqual(TunnelDeviceMemoryTarget.iosByteCount, 24 * 1024 * 1024)
+        XCTAssertEqual(TunnelDeviceMemoryTarget.iosByteCount, 32 * 1024 * 1024)
         XCTAssertEqual(TunnelDeviceMemoryTarget.macosByteCount, 128 * 1024 * 1024)
         XCTAssertEqual(TunnelDeviceMemoryTarget.macosLargeHostByteCount, 256 * 1024 * 1024)
         XCTAssertEqual(TunnelDeviceMemoryTarget.iosProcessBudgetByteCount, 32 * 1024 * 1024)
@@ -19,7 +19,7 @@ final class TunnelMemoryBoundsTests: XCTestCase {
             7 * 1024 * 1024 * 1024
         )
 #if os(iOS)
-        XCTAssertEqual(TunnelDeviceMemoryTarget.byteCount, 24 * 1024 * 1024)
+        XCTAssertEqual(TunnelDeviceMemoryTarget.byteCount, 32 * 1024 * 1024)
         XCTAssertEqual(TunnelDeviceMemoryTarget.processBudgetByteCount, 32 * 1024 * 1024)
 #else
         // Whatever this Mac measures, the resolved pair is one of the two tiers

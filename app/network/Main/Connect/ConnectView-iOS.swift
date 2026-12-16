@@ -34,6 +34,10 @@ struct ConnectView_iOS: View {
     @ObservedObject var referralLinkViewModel: ReferralLinkViewModel
     
     @ObservedObject private var providerListStore: ProviderListStore
+    // the data and plan alerts' banner: the Pro end it reads, and its
+    // dismissals (SPEC D4)
+    @ObservedObject private var dataPlanAlerts = DataPlanAlertsModel.shared
+    @ObservedObject private var dataPlanAlertsPreference = DataPlanAlertsPreference.shared
     
     let logout: () -> Void
     let api: SdkApi
@@ -392,6 +396,7 @@ struct ConnectView_iOS: View {
                             openedByStartConnectBlock: connectViewModel.upgradeOpenedByStartConnectBlock,
                             isPro: isPro
                         ),
+                        outOfDataUpsell: connectViewModel.upgradeIsOutOfDataUpsell,
                         paywallEntry: connectViewModel.upgradeSheetEntry,
                         networkName: deviceManager.parsedJwt?.networkName,
                         dismiss: {
@@ -691,7 +696,24 @@ struct ConnectView_iOS: View {
             retryPlan: {
                 Task { await subscriptionBalanceViewModel.fetchSubscriptionBalance() }
             },
-            postQuantumUnavailable: connectViewModel.postQuantumUnavailable
+            postQuantumUnavailable: connectViewModel.postQuantumUnavailable,
+            dataPlanAlert: dataPlanAlerts.alert(
+                shownPlan: deviceManager.shownPlan,
+                startBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
+                availableByteCount: subscriptionBalanceViewModel.availableByteCount,
+                preference: dataPlanAlertsPreference
+            ),
+            dataPlanAlertAction: { alert in
+                isSheetExpanded = false
+                DataPlanAlertActions.perform(alert, connectViewModel: connectViewModel)
+            },
+            dismissDataPlanAlert: { kind in
+                dataPlanAlertsPreference.dismissToday(kind)
+            },
+            openOutOfDataUpsell: {
+                isSheetExpanded = false
+                connectViewModel.openOutOfDataUpsell(.outOfData)
+            }
         )
     }
 

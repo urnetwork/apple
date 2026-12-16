@@ -301,6 +301,56 @@ final class ClientEvents: ObservableObject {
     func signupOptoutChanged(productUpdates: Bool) {
         add(SdkNewSignupOptoutChangedEvent(productUpdates))
     }
+
+    // MARK: the out-of-data upsell and the data and plan alerts
+
+    /// `alert.data_low.shown` or `alert.pro_ending.shown`: the banner showed
+    /// (once per UTC day, DataPlanAlertsPreference.bannerShown).
+    func dataPlanAlertShown(_ kind: DataPlanAlertKind) {
+        add(Self.namedEvent("alert.\(kind.rawValue).shown", props: [:]))
+    }
+
+    /// `upsell.out_of_data.shown`: the out-of-data upsell showed, on the free
+    /// plan or Pro, offering the welcome offer, the trial or data.
+    func outOfDataUpsellShown(_ offer: OutOfDataOffer) {
+        add(Self.namedEvent("upsell.out_of_data.shown", props: Self.upsellProps(offer)))
+    }
+
+    /// `upsell.out_of_data.tapped`: its action was tapped.
+    func outOfDataUpsellTapped(_ offer: OutOfDataOffer) {
+        add(Self.namedEvent("upsell.out_of_data.tapped", props: Self.upsellProps(offer)))
+    }
+
+    static func upsellProps(_ offer: OutOfDataOffer) -> [String: String] {
+        ["plan": OutOfDataUpsell.eventPlan(offer), "offer": offer.rawValue]
+    }
+
+    /**
+     * An event the sdk has no constructor for yet (the four above, owner
+     * 2026-12-15): built from its wire form, which the queue sends as it is
+     * (ClientEvent.UnmarshalJSON; the queue fills the platform, the version,
+     * the locale and the session). Best-effort: the server refuses an event
+     * it does not know on its own, and nothing waits on it. Replace with the
+     * sdk's New*Event constructors once it has them.
+     */
+    static func namedEvent(_ name: String, props: [String: String], at: Date = Date()) -> SdkClientEvent? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        var wire: [String: Any] = ["name": name, "at": formatter.string(from: at)]
+        if !props.isEmpty {
+            wire["props"] = props
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: wire) else {
+            return nil
+        }
+        let event = SdkClientEvent()
+        do {
+            try event.unmarshalJSON(data)
+        } catch {
+            return nil
+        }
+        return event
+    }
 }
 
 /// The widget kinds as the events name them.

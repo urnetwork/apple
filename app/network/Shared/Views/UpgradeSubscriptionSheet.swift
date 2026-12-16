@@ -83,6 +83,10 @@ struct UpgradeSubscriptionSheet: View {
     /// when the free data refreshes and offers Wait for refresh, which
     /// dismisses it (upgradeShowsFreeRefresh).
     var showsFreeRefresh: Bool = false
+    /// The free plan's data ran out and this sheet is its upsell, the regular
+    /// trial (OutOfDataUpsell, SPEC D2): it says so under the title and sends
+    /// upsell.out_of_data.shown and .tapped (offer trial).
+    var outOfDataUpsell: Bool = false
     /// Where the sheet was opened from, for its paywall.shown, sent once per
     /// presentation; nil when it opens on something other than the plans.
     var paywallEntry: PaywallEntry? = .other
@@ -125,6 +129,8 @@ struct UpgradeSubscriptionSheet: View {
     @State private var celebratedPurchase: Bool = false
     /// paywall.shown went out for this presentation.
     @State private var paywallShownReported: Bool = false
+    /// upsell.out_of_data.shown went out for this presentation.
+    @State private var outOfDataUpsellReported: Bool = false
 
     #if DIRECT_DOWNLOAD
     /// The direct-download build's crypto invoice (the method row's coins).
@@ -287,6 +293,14 @@ struct UpgradeSubscriptionSheet: View {
                                         .foregroundColor(themeManager.currentTheme.textColor)
 
                                     Spacer()
+                                }
+
+                                // the free plan's data ran out: what happened and
+                                // what Pro adds, never a price
+                                if outOfDataUpsell {
+                                    Spacer().frame(height: 8)
+
+                                    OutOfDataFreeHeader()
                                 }
 
                                 // No explainer under the title: the screen is the title and
@@ -481,6 +495,10 @@ struct UpgradeSubscriptionSheet: View {
                 paywallShownReported = true
                 ClientEvents.shared.paywallShown(entry: paywallEntry, offer: presentation.offer != nil)
             }
+            if outOfDataUpsell, !outOfDataUpsellReported {
+                outOfDataUpsellReported = true
+                ClientEvents.shared.outOfDataUpsellShown(.trial)
+            }
             // the sheet can't be allowed to spin forever on a product fetch
             // that failed at app init -- retry when it opens
             retryFetchProducts()
@@ -509,6 +527,9 @@ struct UpgradeSubscriptionSheet: View {
     /// the active welcome offer on the yearly plan goes through the App Store
     /// offer code; everything else is a plain purchase.
     private func buyByCard(_ option: PaymentOption) {
+        if outOfDataUpsell {
+            ClientEvents.shared.outOfDataUpsellTapped(.trial)
+        }
         if option == .yearly,
            let offer = presentation.offer,
            let redeemOffer {

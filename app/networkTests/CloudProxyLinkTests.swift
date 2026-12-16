@@ -3,7 +3,8 @@
 //  networkTests
 //
 //  The app has no protocol switch, so Settings links to the cloud proxies page
-//  on ur.io for WireGuard, SOCKS and HTTPS proxies. The link must be the
+//  on ur.io for WireGuard, OpenVPN, SOCKS and HTTPS profiles ("Use on a TV,
+//  console or router", SPEC D7). The link must be the
 //  official page and carry no credential.
 //
 
@@ -38,7 +39,7 @@ struct CloudProxyLinkTests {
             let url = Self.appRoot.appendingPathComponent("network/Main/Account/Settings/\(form)")
             let source = try String(contentsOf: url, encoding: .utf8)
             #expect(source.contains("CloudProxyLink.url"), "\(form) does not open the proxies page")
-            #expect(source.contains("Text(\"Use WireGuard / SOCKS / HTTPS proxy\")"), "\(form) has no proxies row")
+            #expect(source.contains("Text(\"Use on a TV, console or router\")"), "\(form) has no proxies row")
         }
     }
 
@@ -47,8 +48,8 @@ struct CloudProxyLinkTests {
         let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: catalogUrl)) as? [String: Any]
         let strings = try #require(catalog?["strings"] as? [String: Any])
         for key in [
-            "Use WireGuard / SOCKS / HTTPS proxy",
-            "Opens ur.io in your browser. SOCKS and WireGuard need Pro.",
+            "Use on a TV, console or router",
+            "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.",
         ] {
             let entry = try #require(strings[key] as? [String: Any], "\(key) is not in the catalog")
             let localizations = try #require(entry["localizations"] as? [String: Any])

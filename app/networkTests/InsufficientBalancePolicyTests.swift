@@ -333,7 +333,7 @@ struct InsufficientBalancePolicyTests {
 
     @Test func theAlertAndTheNotificationSayEachReasonInItsWords() {
         // the catalog's English, what a test host's language reads
-        #expect(InsufficientBalanceNotice.title(dataLimit: false) == String(localized: "Insufficient balance"))
+        #expect(InsufficientBalanceNotice.title(dataLimit: false) == String(localized: "You've used today's free data"))
         #expect(InsufficientBalanceNotice.title(dataLimit: true) == String(localized: "Data limit reached"))
         #expect(InsufficientBalanceNotice.body(dataLimit: false, traffic: .held)
             == String(localized: "Your traffic is held in the tunnel until you upgrade or disconnect."))

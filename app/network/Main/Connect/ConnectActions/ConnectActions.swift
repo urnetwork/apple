@@ -89,8 +89,8 @@ struct ConnectActions: View {
     let displayReconnectTunnel: Bool
     let reconnectTunnel: (() -> Void)?
     // the sdk snapshot's upgrade (ConnectViewModel.outOfBalanceUpgrade): out
-    // of balance, the buttons are "Insufficient balance" and, with a
-    // connection, its Disconnect
+    // of balance, the buttons are the out-of-data action (Get Pro, or the
+    // data packs on Pro) and, with a connection, its Disconnect
     let outOfBalanceUpgrade: Bool
     // whether a tunnel is running, for what the alert says about the traffic
     let tunnelConnected: Bool
@@ -162,6 +162,16 @@ struct ConnectActions: View {
     // notice): what to do, pick another location (the picker, as the
     // location row opens it) or turn post-quantum off (the switch below)
     var postQuantumUnavailable: PostQuantumUnavailableNotice? = nil
+    // the data and plan alert to show (DataPlanAlertsModel.alert): little of
+    // today's free data left, or a year of Pro that does not renew ending
+    // soon; its action (Get Pro, Renew) and its close (away for the day)
+    var dataPlanAlert: DataPlanAlert? = nil
+    var dataPlanAlertAction: (DataPlanAlert) -> Void = { _ in }
+    var dismissDataPlanAlert: (DataPlanAlertKind) -> Void = { _ in }
+    // the out-of-data upsell (ConnectViewModel.openOutOfDataUpsell): Pro
+    // first on the free plan, data packs on Pro. Nil keeps the free plan's
+    // button on promptMoreDataFlow
+    var openOutOfDataUpsell: (() -> Void)? = nil
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
@@ -410,10 +420,17 @@ struct ConnectActions: View {
             }
             
             HStack {
+                // the out-of-data action's words: Get Pro, or on Pro the
+                // build's data packs (SPEC P17)
                 UrButton(
-                    text: "Insufficient balance",
+                    text: OutOfDataUpsell.action(isPro: isPro, distribution: BillingDistribution.current).title,
                     action: {
-                        promptMoreDataFlow()
+                        // Pro first (OutOfDataUpsell)
+                        if let openOutOfDataUpsell {
+                            openOutOfDataUpsell()
+                        } else {
+                            promptMoreDataFlow()
+                        }
                     },
                     style: .outlineSecondary,
                     accessibilityIdentifier: "acceptance.insufficientBalance.upgrade"
@@ -444,6 +461,27 @@ struct ConnectActions: View {
             /**
              * sufficient balance
              */
+
+            /**
+             * Little of today's free data left, or a year of Pro that does
+             * not renew ending soon (SPEC D4): above the fold, so the
+             * collapsed drawer shows it, with its Get Pro or Renew and a
+             * close that keeps it away for the day.
+             */
+            if let dataPlanAlert {
+                DataPlanAlertBanner(
+                    alert: dataPlanAlert,
+                    action: { dataPlanAlertAction(dataPlanAlert) },
+                    dismiss: {
+                        switch dataPlanAlert {
+                        case .lowData:
+                            dismissDataPlanAlert(.lowData)
+                        case .proEnding:
+                            dismissDataPlanAlert(.proEnding)
+                        }
+                    }
+                )
+            }
 
             /**
              * Post-quantum encryption is on and the selected location has no
@@ -487,6 +525,19 @@ struct ConnectActions: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("acceptance.dataLimit.notice")
+            }
+
+            /**
+             * Pro used its plan's data: data packs (SPEC D3), Buy data where
+             * the build may sell them, else Redeem Balance Code
+             */
+            if dataLimitReached, let openOutOfDataUpsell {
+                UrButton(
+                    text: BillingDistribution.current.buyDataLink != nil ? "Buy data" : "Redeem Balance Code",
+                    action: openOutOfDataUpsell,
+                    style: .outlineSecondary,
+                    accessibilityIdentifier: "acceptance.dataLimit.dataPacks"
+                )
             }
 
             /**

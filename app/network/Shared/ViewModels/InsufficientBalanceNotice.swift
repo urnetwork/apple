@@ -33,8 +33,11 @@ enum InsufficientBalanceNotice {
 
     static let identifier = "network.ur.insufficient-balance-held"
 
+    /// The notification's title (SPEC P17): the plan's data limit for Pro,
+    /// the day's free data for the free plan (out_of_data_free_title), the
+    /// same words as the out-of-data upsell; never "Insufficient balance".
     static func title(dataLimit: Bool) -> String {
-        dataLimit ? String(localized: "Data limit reached") : String(localized: "Insufficient balance")
+        dataLimit ? String(localized: "Data limit reached") : String(localized: "You've used today's free data")
     }
 
     /// What the traffic is doing, or nil with no connection requested.

@@ -112,7 +112,8 @@ struct ConnectStatusIndicator: View {
         if statusNotice == SdkConnectStatusNoticeProcessing {
             return String(localized: "Processing subscription balance...")
         } else if (contractStatus?.insufficientBalance == true && currentPlan == .none) {
-            return String(localized: "Insufficient balance")
+            // the free plan's out-of-data title (out_of_data_free_title, SPEC P17)
+            return String(localized: "You've used today's free data")
         } else if dataLimitReached {
             return String(localized: "Data limit reached")
         } else if let postQuantumUnavailable, showsPostQuantumUnavailable {

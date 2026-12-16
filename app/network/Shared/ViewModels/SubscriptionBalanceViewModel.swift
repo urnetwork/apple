@@ -105,6 +105,10 @@ class SubscriptionBalanceViewModel: ObservableObject {
      */
     @Published private(set) var priceTier: PlanTier?
     @Published private(set) var onboardingOffer: PlanOffer?
+    /// The server has issued this network a welcome offer, in any state
+    /// (the balance carries it once issued, expired and redeemed included):
+    /// the out-of-data moment issues one only when none ever was.
+    private(set) var onboardingOfferEverIssued = false
     /// Takes the published offer off when it expires (applyOffer).
     private var offerExpiry: Task<Void, Never>?
     @Published private(set) var experimentVariants: [String: String] = [:]
@@ -405,6 +409,9 @@ class SubscriptionBalanceViewModel: ObservableObject {
      * welcome offer once it has expired).
      */
     private func applyOffer(_ offer: SdkOnboardingOffer?) {
+        if offer != nil {
+            onboardingOfferEverIssued = true
+        }
         offerExpiry?.cancel()
         offerExpiry = nil
         var next: PlanOffer? = nil
@@ -527,14 +534,30 @@ class SubscriptionBalanceViewModel: ObservableObject {
         // balance period. It only informs; nothing disconnects
         let lowData = lowDataWarning(result)
         if let warning = lowData.warning {
-            let body = LowDataWarningNotice.body(warning)
-            self.lowDataWarningMessage = body
-            LowDataWarningNotice.post(body: body)
+            // the free plan's low-data notice is D4's alone (the connect
+            // screen's banner and DataPlanAlertNotice below, with its Pro
+            // pitch): the sdk's warning, alert and notification, is Pro's
+            // (SPEC cross-app rules, 2026-12-15)
+            if serverIsPro {
+                let body = LowDataWarningNotice.body(warning)
+                self.lowDataWarningMessage = body
+                LowDataWarningNotice.post(body: body)
+            }
         } else if lowData.ended {
             // new data arrived since the warning showed: it is over
             // (owner, 2026-12-04), its alert and its notification
             dismissLowDataWarning()
             LowDataWarningNotice.withdraw()
+        }
+
+        // most of today's free data used (SPEC D4): the free plan's
+        // notification, at most once a UTC day, while the switch is on
+        if !serverIsPro, lowDataAlertDue(
+            planKnownFree: true,
+            startBalanceByteCount: Int(result.startBalanceByteCount),
+            availableByteCount: Int(result.balanceByteCount)
+        ) {
+            DataPlanAlertNotice.lowDataDue(availableByteCount: Int(result.balanceByteCount))
         }
 
         self.errorFetchingSubscriptionBalance = false

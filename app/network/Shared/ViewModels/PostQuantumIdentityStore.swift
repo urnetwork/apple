@@ -25,8 +25,7 @@ struct ProviderIdentityRow: Identifiable, Equatable {
     let displayHash: String
     // every group of the hash, for the share view
     let groupedHash: String
-    // the raw public identity key, for share-time rendering of the
-    // canonical identicon png
+    // the raw public identity key, which the identicons are asked for by
     let publicKey: Data
     // list-row size raster
     let identicon: IdenticonImage?
@@ -39,9 +38,15 @@ struct ProviderIdentityRow: Identifiable, Equatable {
     var id: String { clientId }
 
     // the identicons derive from the public key, which the hash captures, and
-    // are cached per (key, size) -- so value equality is the ids and the hash
+    // are cached per (key, size) -- so value equality is the ids, the hash and
+    // the identity of the rasters: a raster that lands after the row was first
+    // shown changes the row, and an unchanged row stays equal
     static func == (lhs: ProviderIdentityRow, rhs: ProviderIdentityRow) -> Bool {
-        lhs.clientId == rhs.clientId && lhs.publicKeyHash == rhs.publicKeyHash
+        lhs.clientId == rhs.clientId &&
+            lhs.publicKeyHash == rhs.publicKeyHash &&
+            lhs.identicon === rhs.identicon &&
+            lhs.identiconSmall === rhs.identiconSmall &&
+            lhs.identiconBadge === rhs.identiconBadge
     }
 }
 
@@ -61,6 +66,11 @@ private class PostQuantumIdentityChangeListener: NSObject, SdkPostQuantumIdentit
  * state comes from the SDK PostQuantumIdentityViewController, shared by
  * every platform; this store maps it onto UI types and re-reads on every
  * `providerIdentitiesChanged`.
+ *
+ * The identicons render in the controller (getIdenticonPng), on its own
+ * goroutine, and decode here off the main thread: never on the main thread,
+ * where the render held the ui (factury crash/android A22, the same render
+ * as Android's). A raster shows the placeholder until it is ready.
  */
 @MainActor
 class PostQuantumIdentityStore: ObservableObject {
@@ -86,8 +96,28 @@ class PostQuantumIdentityStore: ObservableObject {
     private var viewController: SdkPostQuantumIdentityViewController?
     private var identitiesSub: SdkSubProtocol?
 
-    // identicon raster cache, keyed by (key hash, point size)
-    private var identiconCache: [String: IdenticonImage] = [:]
+    // an identicon a view asked for: its key and display point size
+    private struct IdenticonAsk {
+        let key: Data
+        let size: CGFloat
+    }
+
+    // the identicons the views asked for, by (key hash, point size). The
+    // controller renders each and tells the listener once ready (update)
+    private var identiconAsks: [String: IdenticonAsk] = [:]
+
+    // the decoded rasters, by (key hash, point size). Published, so a view
+    // that drew the placeholder redraws when its raster lands
+    @Published private var identiconImages: [String: IdenticonImage] = [:]
+
+    // the controller's png of each decoded raster, what a share sends
+    private var identiconPngs: [String: Data] = [:]
+
+    // (key hash, point size) taken for a decode, so each raster decodes once
+    private var identiconDecodes: Set<String> = []
+
+    // a new device drops the decodes made for the one before it
+    private var identiconGeneration = 0
 
     func setup(_ device: SdkDeviceRemote) {
         reset()
@@ -119,19 +149,96 @@ class PostQuantumIdentityStore: ObservableObject {
         device = nil
         ownIdentityRow = nil
         providerIdentities = []
-        identiconCache = [:]
+        identiconAsks = [:]
+        identiconImages = [:]
+        identiconPngs = [:]
+        identiconDecodes = []
+        identiconGeneration += 1
     }
 
-    private func identicon(key: Data, hash: String, size: CGFloat) -> IdenticonImage? {
-        let cacheKey = "\(hash):\(Int(size))"
-        if let image = identiconCache[cacheKey] {
+    private static func identiconCacheKey(hash: String, size: CGFloat) -> String {
+        "\(hash):\(Int(size))"
+    }
+
+    /**
+     * The canonical identicon raster for `key` at `size` points, rendered at
+     * 2x, or nil until it is ready. Neither renders nor decodes on the main
+     * thread: the first ask queues the render in the controller, which tells
+     * the listener once it is ready, and the png then decodes off the main
+     * thread. A view that reads this redraws when the raster lands.
+     */
+    func identicon(key: Data, hash: String, size: CGFloat) -> IdenticonImage? {
+        let cacheKey = Self.identiconCacheKey(hash: hash, size: size)
+        if let image = identiconImages[cacheKey] {
             return image
         }
-        guard let image = IdenticonView.renderImage(key: key, size: size) else {
-            return nil
+        if identiconAsks[cacheKey] == nil {
+            identiconAsks[cacheKey] = IdenticonAsk(key: key, size: size)
+            // queues the render; the png is here at once only when the
+            // controller rendered it for an earlier ask
+            if let png = viewController?.getIdenticonPng(key, size: Int(size * 2)) {
+                decodeIdenticons([cacheKey: png])
+            }
         }
-        identiconCache[cacheKey] = image
-        return image
+        return nil
+    }
+
+    /**
+     * The canonical identicon png for `hash` at `size` points (rendered at
+     * 2x), the bytes a share sends, or nil until its raster is ready. Ask
+     * `identicon` first: that queues the render.
+     */
+    func identiconPng(hash: String, size: CGFloat) -> Data? {
+        identiconPngs[Self.identiconCacheKey(hash: hash, size: size)]
+    }
+
+    // Decodes the asked rasters the controller has rendered and not yet
+    // decoded here. Run at each update, which the controller's notify starts.
+    private func decodeRenderedIdenticons() {
+        guard let vc = viewController else {
+            return
+        }
+        var pngs: [String: Data] = [:]
+        for (cacheKey, ask) in identiconAsks where !identiconDecodes.contains(cacheKey) {
+            if let png = vc.getIdenticonPng(ask.key, size: Int(ask.size * 2)) {
+                pngs[cacheKey] = png
+            }
+        }
+        decodeIdenticons(pngs)
+    }
+
+    // Decodes `pngs` off the main thread, then publishes the rasters and
+    // re-reads, so the rows carry them. A raster that fails to decode keeps
+    // the placeholder and is not decoded again.
+    private func decodeIdenticons(_ pngs: [String: Data]) {
+        var decodePngs: [String: Data] = [:]
+        for (cacheKey, png) in pngs where !identiconDecodes.contains(cacheKey) {
+            identiconDecodes.insert(cacheKey)
+            decodePngs[cacheKey] = png
+        }
+        if decodePngs.isEmpty {
+            return
+        }
+        let generation = identiconGeneration
+        Task { [weak self] in
+            let images = await Task.detached(priority: .userInitiated) { () -> [String: IdenticonImage] in
+                var images: [String: IdenticonImage] = [:]
+                for (cacheKey, png) in decodePngs {
+                    if let image = IdenticonImage(data: png) {
+                        images[cacheKey] = image
+                    }
+                }
+                return images
+            }.value
+            guard let self, generation == self.identiconGeneration else {
+                return
+            }
+            for cacheKey in images.keys {
+                self.identiconPngs[cacheKey] = decodePngs[cacheKey]
+            }
+            self.identiconImages.merge(images) { _, image in image }
+            self.update()
+        }
     }
 
     private func update() {
@@ -185,5 +292,7 @@ class PostQuantumIdentityStore: ObservableObject {
                 providerIdentities = rows
             }
         }
+
+        decodeRenderedIdenticons()
     }
 }

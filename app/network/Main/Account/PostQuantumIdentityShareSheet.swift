@@ -7,7 +7,6 @@
 
 import SwiftUI
 import CoreTransferable
-import URnetworkSdk
 
 /**
  * The identity share dialog: a share-size identicon (4x the panel) with the
@@ -15,17 +14,32 @@ import URnetworkSdk
  * screenshot — the identicon + hash + id are the complete side-channel
  * verification payload, like a QR code dialog. The share affordance shares
  * the canonical identicon png together with the hash and client id as text.
+ *
+ * The share-size raster and its png are the presenting store's (the
+ * controller's raster, rendered and decoded off the main thread): Share waits
+ * for the raster, and sends the png the controller rendered.
  */
 struct PostQuantumIdentityShareSheet: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
+    // the presenting view's store, which holds the identicons
+    @ObservedObject var store: PostQuantumIdentityStore
+
     let row: ProviderIdentityRow
 
-    // rendered once on appear at the share size
-    @State private var shareIdenticon: IdenticonImage? = nil
-
     var body: some View {
+
+        // nil until the controller rendered it; the ask queues the render
+        let shareIdenticon = store.identicon(
+            key: row.publicKey,
+            hash: row.publicKeyHash,
+            size: PostQuantumIdentityStore.shareIdenticonSize
+        )
+        let sharePng = store.identiconPng(
+            hash: row.publicKeyHash,
+            size: PostQuantumIdentityStore.shareIdenticonSize
+        )
 
         VStack(spacing: 0) {
 
@@ -61,17 +75,23 @@ struct PostQuantumIdentityShareSheet: View {
 
             Spacer().frame(height: 32)
 
-            ShareLink(
-                item: IdentityIdenticonTransferable(publicKey: row.publicKey),
-                message: Text(verbatim: "\(row.publicKeyHash)\n\(row.clientId)"),
-                preview: SharePreview(Text("Identity key"))
-            ) {
-                HStack(spacing: 8) {
-                    Image(systemName: "square.and.arrow.up")
-                    Text("Share")
+            if let sharePng {
+                ShareLink(
+                    item: IdentityIdenticonTransferable(png: sharePng),
+                    message: Text(verbatim: "\(row.publicKeyHash)\n\(row.clientId)"),
+                    preview: SharePreview(Text("Identity key"))
+                ) {
+                    shareLabel
                 }
+                .buttonStyle(.borderedProminent)
+            } else {
+                // the png is here once the raster shows
+                Button(action: {}) {
+                    shareLabel
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(true)
             }
-            .buttonStyle(.borderedProminent)
 
             Spacer().frame(height: 32)
 
@@ -80,40 +100,30 @@ struct PostQuantumIdentityShareSheet: View {
         #if os(macOS)
         .frame(minWidth: 420, minHeight: 560)
         #endif
-        .onAppear {
-            shareIdenticon = IdenticonView.renderImage(
-                key: row.publicKey,
-                size: PostQuantumIdentityStore.shareIdenticonSize
-            )
-        }
 
+    }
+
+    private var shareLabel: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "square.and.arrow.up")
+            Text("Share")
+        }
     }
 
 }
 
 /**
- * ShareLink payload: the canonical identicon png rendered from the raw
- * public identity key at share size — the same bytes every platform
- * produces for this key, so shared icons compare exactly.
+ * ShareLink payload: the canonical identicon png of the raw public identity
+ * key at share size (`png`, the controller's raster) — the same bytes every
+ * platform produces for this key, so shared icons compare exactly.
  */
 struct IdentityIdenticonTransferable: Transferable {
 
-    let publicKey: Data
+    let png: Data
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { item in
-            guard let png = SdkRenderIdenticonPng(
-                item.publicKey,
-                Int(PostQuantumIdentityStore.shareIdenticonSize * 2),
-                nil
-            ) else {
-                throw NSError(
-                    domain: "network.ur.identity",
-                    code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "identicon render failed"]
-                )
-            }
-            return png
+            item.png
         }
     }
 

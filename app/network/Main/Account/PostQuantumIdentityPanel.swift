@@ -110,7 +110,7 @@ struct PostQuantumIdentityPanel: View {
         }
         .sheetOffTheFold(isPresented: $isPresentedShareSheet) {
             if let ownRow = store.ownIdentityRow {
-                PostQuantumIdentityShareSheet(row: ownRow)
+                PostQuantumIdentityShareSheet(store: store, row: ownRow)
                     // handed on: a presentation of the iOS app on a Mac gets
                     // no environment objects of its own
                     .environmentObject(ThemeManager.sheet)

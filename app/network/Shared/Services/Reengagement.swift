@@ -495,7 +495,7 @@ enum ReengageReminderNotice {
         case SdkReengageHighlightConnectionFixes:
             return String(localized: "Connections on \(platformName) got more reliable since you last connected.")
         case SdkReengageHighlightConnectionRegion:
-            return String(localized: "The new Connection region setting helps you connect from mainland China.")
+            return String(localized: "Trouble connecting before? Try the new Connection region setting in Custom DNS.")
         case SdkReengageHighlightPostQuantum:
             return String(localized: "Post Quantum Encryption is ready to use. Turn it on in the connection options on the Connect screen.")
         default:

@@ -265,7 +265,7 @@ struct AccountNavStackView: View {
                 referralLinkViewModel: referralLinkViewModel,
                 accountPointsStore: accountPointsStore
             )
-            .navigationTitle("Refer and earn")
+            .navigationTitle("Invite friends")
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
         case .widgets:

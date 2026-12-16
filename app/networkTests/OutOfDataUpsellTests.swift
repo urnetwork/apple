@@ -294,6 +294,16 @@ struct OutOfDataUpsellTests {
         }
     }
 
+    @Test func theLowDataNotificationLeavesGetProToTheBanner() {
+        // owner decision 12 (2026-12-16): the notification states the balance
+        // and the refresh; the banner the tap opens keeps the Pro line. UR Pro
+        // is a product name every translation keeps, so this holds in any locale.
+        let notification = DataPlanAlertNotice.lowDataNotificationBody(availableByteCount: Self.gib, now: Self.now)
+        let banner = DataPlanAlertNotice.lowDataBody(availableByteCount: Self.gib, now: Self.now)
+        #expect(!notification.contains("UR Pro"))
+        #expect(banner.contains("UR Pro"))
+    }
+
     @Test func onlyTheLowDataAlertIsMarkedAsOne() {
         let lowData: [AnyHashable: Any] = [DataPlanAlertNotice.kindKey: DataPlanAlertKind.lowData.rawValue]
         let proEnding: [AnyHashable: Any] = [DataPlanAlertNotice.kindKey: DataPlanAlertKind.proEnding.rawValue]

@@ -63,7 +63,7 @@ struct AccountMenu: View {
             Button(action: {
                 openReferrals()
             }) {
-                Label("Refer and earn", systemImage: "heart")
+                Label("Invite friends", systemImage: "heart")
             }
             
         } label: {

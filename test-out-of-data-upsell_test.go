@@ -460,6 +460,7 @@ func TestTheNewWordsAreInTheCatalog(t *testing.T) {
 		"The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device.",
 		"Most of today's free data is used",
 		"%@ left. Free data refreshes in %@. UR Pro adds 10 TiB a month.",
+		"%@ left. Free data refreshes in %@.",
 		"Your year of Pro ends %@",
 		"It doesn't renew on its own. Renew to keep Pro.",
 		"Data and plan alerts",
@@ -486,9 +487,14 @@ func TestTheNewWordsAreInTheCatalog(t *testing.T) {
 	}
 	// the two placeholders are positional in every translation
 	positional := regexp.MustCompile(`%1\$@[\s\S]*%2\$@|%2\$@[\s\S]*%1\$@`)
-	for locale, unit := range catalog.Strings["%@ left. Free data refreshes in %@. UR Pro adds 10 TiB a month."].Localizations {
-		if !positional.MatchString(unit.StringUnit.Value) {
-			t.Errorf("data_low_body (%s) is not positional: %q", locale, unit.StringUnit.Value)
+	for _, key := range []string{
+		"%@ left. Free data refreshes in %@. UR Pro adds 10 TiB a month.",
+		"%@ left. Free data refreshes in %@.",
+	} {
+		for locale, unit := range catalog.Strings[key].Localizations {
+			if !positional.MatchString(unit.StringUnit.Value) {
+				t.Errorf("%q (%s) is not positional: %q", key, locale, unit.StringUnit.Value)
+			}
 		}
 	}
 
@@ -497,9 +503,19 @@ func TestTheNewWordsAreInTheCatalog(t *testing.T) {
 	upsellScanInOrder(t, "DataPlanAlertNotice", alerts,
 		`String(localized: "Most of today's free data is used")`,
 		`String(localized: "\(remaining) left. Free data refreshes in \(time). UR Pro adds 10 TiB a month.")`,
+		`String(localized: "\(remaining) left. Free data refreshes in \(time).")`,
 		`String(localized: "Your year of Pro ends \(date)")`,
 		`String(localized: "It doesn't renew on its own. Renew to keep Pro.")`)
+	// owner decision 12 (2026-12-16): the notification has its own body, with
+	// no Pro line; the banner the tap opens keeps it
+	due := upsellScanBlock(t, "DataPlanAlertNotice.lowDataDue", alerts, "static func lowDataDue(")
+	upsellScanInOrder(t, "DataPlanAlertNotice.lowDataDue", due,
+		"let body = lowDataNotificationBody(availableByteCount: availableByteCount, now: now)",
+		"content.body = body")
+	upsellScanNone(t, "DataPlanAlertNotice.lowDataDue", due, "lowDataBody(")
 	views := upsellScanSwift(t, "network/Shared/Views/OutOfDataUpsellViews.swift")
+	upsellScanInOrder(t, "OutOfDataUpsellViews", views,
+		"return DataPlanAlertNotice.lowDataBody(availableByteCount: availableByteCount)")
 	upsellScanInOrder(t, "OutOfDataFreeHeader", views,
 		`Text("You've used today's free data")`,
 		`Text("UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles.")`)

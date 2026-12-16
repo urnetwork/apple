@@ -58,7 +58,7 @@ struct ProviderIdentitiesView: View {
         // the identity details sheet for a tapped peer identicon — the same
         // sheet the panel opens for this device's own identicon
         .sheetOffTheFold(item: $presentingRow) { row in
-            PostQuantumIdentityShareSheet(row: row)
+            PostQuantumIdentityShareSheet(store: store, row: row)
                 // handed on: a presentation of the iOS app on a Mac gets no
                 // environment objects of its own
                 .environmentObject(ThemeManager.sheet)

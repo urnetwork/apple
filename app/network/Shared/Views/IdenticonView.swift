@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import URnetworkSdk
 
 #if os(iOS)
 typealias IdenticonImage = UIImage
@@ -18,13 +17,16 @@ typealias IdenticonImage = NSImage
  * The one component that renders an identity key identicon.
  *
  * The raster is the canonical square png from the SDK
- * (`SdkRenderIdenticonPng`), pre-resampled at 2x the point size for
- * crispness, so no view-side interpolation adjustment is wanted. The view
- * just sizes it and clips the corners with the standard slight rounding
- * (proportional to size, consistent everywhere identicons appear).
+ * (`SdkPostQuantumIdentityViewController.getIdenticonPng`), pre-resampled at
+ * 2x the point size for crispness, so no view-side interpolation adjustment
+ * is wanted. The view just sizes it and clips the corners with the standard
+ * slight rounding (proportional to size, consistent everywhere identicons
+ * appear).
  *
- * Callers hold the platform image in their store/view model, cached per
- * (key, size) via `renderImage` -- never render per body evaluation.
+ * Callers hold the platform image in their store
+ * (`PostQuantumIdentityStore.identicon`), which the controller renders and
+ * the store decodes off the main thread -- never render or decode per body
+ * evaluation, nor on the main thread.
  */
 struct IdenticonView: View {
 
@@ -42,22 +44,12 @@ struct IdenticonView: View {
                     .resizable()
                 #endif
             } else {
-                // key not available yet: a quiet placeholder with the same
-                // footprint, so the layout does not jump when the key loads
+                // key or raster not available yet: a quiet placeholder with
+                // the same footprint, so the layout does not jump when it loads
                 ThemePalette.borderBaseColor
             }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: size / 6))
-    }
-
-    /**
-     * Render the canonical identicon for `key` at 2x the display point size.
-     */
-    static func renderImage(key: Data, size: CGFloat) -> IdenticonImage? {
-        guard let png = SdkRenderIdenticonPng(key, Int(size * 2), nil) else {
-            return nil
-        }
-        return IdenticonImage(data: png)
     }
 }

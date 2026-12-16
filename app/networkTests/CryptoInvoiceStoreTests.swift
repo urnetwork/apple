@@ -25,6 +25,11 @@ final class FakeCryptoInvoiceController: CryptoInvoiceControlling {
     /// What Resume finds saved for the signed-in network.
     var saved: CryptoInvoiceSnapshot? = nil
     var calls: [String] = []
+    /// The SDK's SetShowsRefundCode, as last set (nil: never), and its value
+    /// at each StartInvoice: kept apart from `calls`, which the flow tests
+    /// compare whole.
+    var showsRefundCode: Bool? = nil
+    var showsRefundCodeAtStarts: [Bool?] = []
 
     func start() {
         calls.append("start")
@@ -36,6 +41,7 @@ final class FakeCryptoInvoiceController: CryptoInvoiceControlling {
 
     func startInvoice(asset: String, plan: String, itemId: String, storefrontCountry: String) {
         calls.append("startInvoice:\(asset):\(plan):\(itemId):\(storefrontCountry)")
+        showsRefundCodeAtStarts.append(showsRefundCode)
         var starting = CryptoInvoiceSnapshot()
         starting.phaseName = "starting"
         starting.asset = asset
@@ -69,6 +75,10 @@ final class FakeCryptoInvoiceController: CryptoInvoiceControlling {
     func setPaymentMethod(_ method: String) {
         calls.append("setPaymentMethod:\(method)")
         paymentMethod = method
+    }
+
+    func setShowsRefundCode(_ showsRefundCode: Bool) {
+        self.showsRefundCode = showsRefundCode
     }
 
     /// The SDK reports a new state (its listener, on the main actor).
@@ -375,6 +385,109 @@ struct CryptoInvoiceStoreTests {
         #expect(store.paidWhere == .accountRow)
         #expect(store.purchaseSucceeded)
         #expect(store.paidSequence == 1)
+    }
+
+    // MARK: the refund code
+
+    nonisolated private static let refundCode = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G"
+
+    nonisolated private static func withCode(_ snapshot: CryptoInvoiceSnapshot, _ code: String = refundCode) -> CryptoInvoiceSnapshot {
+        var next = snapshot
+        next.refundCode = code
+        return next
+    }
+
+    @Test func theStoreTellsTheSdkItShowsTheRefundCodeBeforeAnyStart() {
+        // the store exists only where CryptoInvoiceView shows its invoices,
+        // which always show the code: set once, at once, before a start
+        #expect(controller.showsRefundCode == nil)
+        let store = makeStore()
+        #expect(controller.showsRefundCode == true)
+        // nothing else is asked of the SDK for it
+        #expect(controller.calls.isEmpty)
+        store.startInvoice(.xmr, plan: "yearly", storefrontCountry: nil)
+        controller.emit(Self.failed("asset_unavailable"))
+        store.startInvoice(.zec, plan: "yearly", storefrontCountry: "US")
+        #expect(controller.showsRefundCodeAtStarts == [true, true])
+    }
+
+    @Test func theInvoiceShowsItsRefundCodeWhileOpen() {
+        let store = makeStore()
+        store.startInvoice(.xmr, plan: "yearly", storefrontCountry: nil)
+        #expect(store.display.refundCode == nil)
+        controller.emit(Self.withCode(Self.open()))
+        #expect(store.display.refundCode == Self.refundCode)
+        controller.emit(Self.withCode(Self.open(status: "confirming")))
+        #expect(store.display.refundCode == Self.refundCode)
+    }
+
+    @Test func paidKeepsTheRefundCodeForTheSuccessStateUntilItResets() {
+        let store = makeStore()
+        store.startInvoice(.xmr, plan: "yearly", storefrontCountry: nil)
+        controller.emit(Self.withCode(Self.open()))
+        #expect(store.successRefundCode == "")
+        controller.emit(Self.withCode(Self.paid()))
+        #expect(store.purchaseSucceeded)
+        #expect(store.paidRefundCode == Self.refundCode)
+        #expect(store.successRefundCode == Self.refundCode)
+        // the success state closed: the code goes with it
+        store.resetPurchaseState()
+        #expect(store.paidRefundCode == "")
+        #expect(store.successRefundCode == "")
+    }
+
+    @Test func aPaidStateWithoutTheCodeKeepsTheOneShownBefore() {
+        let store = makeStore()
+        store.startInvoice(.xmr, plan: "yearly", storefrontCountry: nil)
+        controller.emit(Self.withCode(Self.open()))
+        // the server leaves the code out once credited
+        controller.emit(Self.paid())
+        #expect(store.successRefundCode == Self.refundCode)
+    }
+
+    @Test func anotherInvoicesCodeIsNeverShownForAPaidOne() {
+        let store = makeStore()
+        store.startInvoice(.xmr, plan: "yearly", storefrontCountry: nil)
+        var other = Self.withCode(Self.open())
+        other.intentId = "another-invoice"
+        controller.emit(other)
+        controller.emit(Self.paid())
+        #expect(store.purchaseSucceeded)
+        #expect(store.successRefundCode == "")
+    }
+
+    @Test func aPaidInvoiceWithoutACodeShowsNone() {
+        // an invoice started before refund codes, or handed out again
+        controller.saved = Self.open(status: "confirming")
+        let store = makeStore()
+        #expect(store.resume())
+        store.setVisible(true, .accountRow)
+        controller.emit(Self.paid(Self.open(status: "confirming")))
+        #expect(store.purchaseSucceeded)
+        #expect(store.successRefundCode == "")
+    }
+
+    @Test func aResumedInvoiceKeepsItsSavedCode() {
+        // the SDK's saved invoice keeps the code across launches
+        controller.saved = Self.withCode(Self.open(status: "confirming"))
+        let store = makeStore()
+        #expect(store.resume())
+        #expect(store.display.refundCode == Self.refundCode)
+        store.setVisible(true, .accountRow)
+        controller.emit(Self.paid(Self.open(status: "confirming")))
+        #expect(store.paidWhere == .accountRow)
+        #expect(store.successRefundCode == Self.refundCode)
+    }
+
+    @Test func theNextStartForgetsTheLastPaidCode() {
+        let store = makeStore()
+        store.startInvoice(.xmr, plan: "yearly", storefrontCountry: nil)
+        controller.emit(Self.withCode(Self.open()))
+        controller.emit(Self.withCode(Self.paid()))
+        #expect(store.successRefundCode == Self.refundCode)
+        store.startInvoice(.zec, plan: "yearly", storefrontCountry: nil)
+        #expect(store.paidRefundCode == "")
+        #expect(store.successRefundCode == "")
     }
 
     // MARK: closing

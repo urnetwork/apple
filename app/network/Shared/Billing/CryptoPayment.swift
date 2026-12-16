@@ -262,6 +262,13 @@ struct CryptoInvoiceSnapshot: Equatable {
     var confirmations: Int = 0
     var confirmationsRequired: Int = 0
     var balanceCode: String = ""
+    /// The invoice's refund code ("REFUND-XXXX-…", the SDK's RefundCode):
+    /// what its buyer presents to claim a refund. The app tells the server
+    /// it shows it (CryptoInvoiceControlling.setShowsRefundCode), so the
+    /// payment is unlinked from its account once it is credited and final on
+    /// its chain, and the code is then the only way to a refund. "" for an
+    /// invoice made without one (before refund codes, or handed out again).
+    var refundCode: String = ""
     /// A requote is in flight.
     var refreshing: Bool = false
     /// The last start or requote failure, e.g. asset_unavailable.
@@ -311,6 +318,45 @@ enum CryptoPaymentStepProgress {
     static let done = "done"
     static let current = "current"
     static let upcoming = "upcoming"
+}
+
+// MARK: - the refund code
+
+/// A crypto payment's refund code, as the invoice and the success view after
+/// it show it (RefundCodeView), the same on every platform and on ur.io
+/// (react/src/lib/refundCode.js): the code with Copy, why to keep it, and
+/// Save, a small text file written on this Mac. It is never logged, put in an
+/// event, sent to a server or emailed: an email would tie it to the account
+/// again.
+enum CryptoRefundCode {
+
+    /// The name Save suggests.
+    static let fileName = "URnetwork-refund-code.txt"
+
+    /// The saved file's text: the code after its label, then why to keep it,
+    /// in the app's language (`label`, `why`).
+    static func fileText(code: String, label: String, why: String) -> String {
+        "\(label): \(code)\n\n\(why)\n"
+    }
+
+    /// The code an invoice's state shows: while the invoice is open, and once
+    /// it is paid while the state still carries it; none while starting,
+    /// failed, or for an invoice the server no longer knows (ur.io's
+    /// CryptoPayPanel rule). nil for no code.
+    static func shown(_ snapshot: CryptoInvoiceSnapshot) -> String? {
+        let code = trimmed(snapshot.refundCode)
+        guard !code.isEmpty,
+              snapshot.phase == .open || snapshot.isPaid,
+              snapshot.phase != .failed,
+              snapshot.status != CryptoPaymentStatus.unknown else {
+            return nil
+        }
+        return code
+    }
+
+    static func trimmed(_ code: String) -> String {
+        code.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 }
 
 // MARK: - what the invoice shows
@@ -510,6 +556,11 @@ struct CryptoInvoiceDisplay: Equatable {
     /// The last requote failed with asset_unavailable (the method's
     /// "temporarily unavailable" line).
     var unavailable: Bool = false
+    /// The invoice's refund code, with Copy, why to keep it and Save
+    /// (CryptoRefundCode.shown): in every state while the invoice is open,
+    /// review and a resumed invoice before its first poll included, and once
+    /// paid. nil for none.
+    var refundCode: String? = nil
 
     init() {}
 
@@ -524,6 +575,7 @@ struct CryptoInvoiceDisplay: Equatable {
         hasNoPaymentLink = method != nil && catalog.uriScheme(asset: snapshot.asset).isEmpty
         isPaid = snapshot.isPaid
         unavailable = snapshot.errorCode == CryptoPurchaseErrorCode.assetUnavailable
+        refundCode = CryptoRefundCode.shown(snapshot)
 
         if snapshot.phase == .starting {
             isStarting = true

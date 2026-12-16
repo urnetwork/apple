@@ -214,6 +214,15 @@ class VPNManager: ObservableObject {
     // in which tunnel instance, so recoveryPatience bounds the whole episode
     // across health waits but never carries into another instance
     private var tunnelRecoveringSince: (tunnelInstance: Int, since: Date)?
+    // when the health check last reconnected a tunnel that holds the traffic
+    // in place (vpnInPlaceReconnectSchedule), across the tunnel instances the
+    // live audits' adoptions make; nil once the tunnel is healthy or stopped
+    private var lastInPlaceReconnectAt: Date?
+    // the running tunnel that holds the traffic rejected this app's rpc sync
+    // (a version or instance mismatch): starts keep it as it is, holding,
+    // until the user disconnects or it stops holding
+    // (vpnRunningTunnelDecision)
+    private var syncRejectedTunnelHeld = false
 
 //    private var tunnelStarted: Bool = false
     private var tunnelInstance: Int = 0
@@ -1415,6 +1424,23 @@ class VPNManager: ObservableObject {
         let syncError = inspectRpcSyncError ? device.getSyncError() : ""
         if expectedStarted, !syncError.isEmpty {
             print("[VPNManager]running tunnel RPC adoption rejected: \(syncError)")
+            if vpnTunnelHoldsTraffic(
+                connectionState: Self.tunnelConnectionState(manager.connection.status),
+                capturesTraffic: desiredState.capturesTraffic
+            ) {
+                // an extension older than this app (or another device's)
+                // cannot serve it, and cannot be upgraded in place. Until
+                // 2026-12-16 it was stopped and replaced, with the traffic in
+                // the clear until the new start; now it keeps holding the
+                // traffic until the user disconnects (owner 2026-12-16)
+                syncRejectedTunnelHeld = true
+                reportVpnError(
+                    makeVPNManagerError("The running VPN cannot serve this app: \(syncError); it holds the traffic until you disconnect", code: 21),
+                    operation: "start.adopt.syncRejected",
+                    tunnelInstance: tunnelInstance
+                )
+                return
+            }
             requestVpnRecovery(
                 shouldRun: shouldRun,
                 index: index,
@@ -1429,6 +1455,7 @@ class VPNManager: ObservableObject {
         )
         if snapshot.satisfies(expectedStarted: expectedStarted) {
             tunnelRecoveringSince = nil
+            lastInPlaceReconnectAt = nil
             return
         }
         let now = Date()
@@ -1443,10 +1470,34 @@ class VPNManager: ObservableObject {
             tunnelRecoveringSince = (tunnelInstance, now)
             print("[VPNManager][\(operation)] tunnel recovering on its own: \(snapshot.description)")
         }
+        var nextDeadline = deadline
         if now >= deadline {
             let recovering = expectedStarted && snapshot.recoveryInProgress &&
                 (tunnelRecoveringSince.map { now.timeIntervalSince($0.since) < settings.recoveryPatience } ?? false)
-            if !recovering {
+            let action = vpnUnhealthyTunnelAction(
+                expectedStarted: expectedStarted,
+                recovering: recovering,
+                holdsTraffic: vpnTunnelHoldsTraffic(
+                    connectionState: snapshot.connectionState,
+                    capturesTraffic: desiredState.capturesTraffic
+                )
+            )
+            switch action {
+            case .keepWaiting:
+                break
+            case .reconnectInPlace:
+                // never stopped while it holds the traffic (owner rule
+                // 2026-12-16): a stop sent the traffic out in the clear
+                // until the next start. Reconnected inside the running
+                // extension instead, and watched again
+                tunnelRecoveringSince = nil
+                nextDeadline = reconnectHeldTunnelInPlace(
+                    manager: manager,
+                    snapshot: snapshot,
+                    operation: operation,
+                    now: now
+                )
+            case .recover:
                 tunnelRecoveringSince = nil
                 print("[VPNManager][\(operation)] unhealthy after grace: \(snapshot.description)")
                 requestVpnRecovery(
@@ -1471,8 +1522,86 @@ class VPNManager: ObservableObject {
                 recoveryAction: recoveryAction,
                 tunnelInstance: tunnelInstance,
                 inspectRpcSyncError: inspectRpcSyncError,
-                deadline: deadline
+                deadline: nextDeadline
             )
+        }
+    }
+
+    /**
+     * The health check's recovery of an unhealthy tunnel that holds the
+     * traffic (vpnTunnelHoldsTraffic): a reconnect inside the running
+     * extension (TunnelReconnectRequest, PacketTunnelProvider
+     * .reconnectInPlace), at once and then at most once per
+     * reconnectInPlaceInterval (vpnInPlaceReconnectSchedule), never a stop.
+     * The tunnel's routes stay in place, so the traffic waits in the tunnel,
+     * and the connect screen shows the sdk's connecting state meanwhile
+     * ("Connecting to providers", "Finding providers…", "Connection degraded
+     * — reconnecting"). An extension that does not answer is left as it is:
+     * it still holds the traffic, the next check asks again, and the user's
+     * Disconnect stops it. Returns when the check decides again.
+     */
+    private func reconnectHeldTunnelInPlace(
+        manager: NETunnelProviderManager,
+        snapshot: TunnelHealthSnapshot,
+        operation: String,
+        now: Date
+    ) -> Date {
+        let schedule = vpnInPlaceReconnectSchedule(
+            lastReconnectAt: lastInPlaceReconnectAt,
+            now: now,
+            interval: settings.reconnectInPlaceInterval
+        )
+        guard schedule.reconnectNow else {
+            return schedule.next
+        }
+        lastInPlaceReconnectAt = now
+        print("[VPNManager][\(operation)] unhealthy after grace, holding the traffic; reconnecting in place: \(snapshot.description)")
+        let request = TunnelReconnectRequest(rpcUnreachable: !snapshot.rpcConnected)
+        sendInPlaceMessage(
+            request.encode(),
+            to: manager,
+            operation: "health.reconnectInPlace"
+        ) { reply in
+            print("[VPNManager][health.reconnectInPlace] reply=\(reply?.rawValue ?? "none")")
+        }
+        return schedule.next
+    }
+
+    /// Sends one in-place provider message (TunnelInPlaceMessage.swift) to the
+    /// running tunnel of `manager`, and hands its reply to `completion` once on
+    /// the main queue: nil when the extension did not answer in time, could
+    /// not be reached, or answered something else (an older extension echoes a
+    /// message it does not know).
+    private func sendInPlaceMessage(
+        _ message: Data,
+        to manager: NETunnelProviderManager,
+        operation: String,
+        timeout: TimeInterval? = nil,
+        completion: @escaping (TunnelInPlaceReply?) -> Void
+    ) {
+        guard let session = manager.connection as? NETunnelProviderSession else {
+            completion(nil)
+            return
+        }
+        performVPNOperation(
+            operation: operation,
+            timeout: timeout ?? settings.inPlaceMessageTimeout
+        ) { resolve in
+            do {
+                try session.sendProviderMessage(message) { response in
+                    resolve(.success(response))
+                }
+            } catch {
+                resolve(.failure(error))
+            }
+        } completion: { (result: Result<Data?, Error>) in
+            switch result {
+            case .success(let response):
+                completion(TunnelInPlaceReply.decode(response))
+            case .failure(let error):
+                print("[VPNManager][\(operation)] \(error.localizedDescription)")
+                completion(nil)
+            }
         }
     }
 
@@ -1678,6 +1807,13 @@ class VPNManager: ObservableObject {
         // race any deliberate configuration/restart by starting the old profile
         // before or immediately after stopVPNTunnel(). Disable it transactionally
         // first; the rebuilt configuration below restores the full policy.
+        //
+        // The stop below opens a window with no routes, so a tunnel that holds
+        // the traffic never gets here to be recovered or reconfigured
+        // (vpnRunningTunnelDecision, owner rule 2026-12-16). What still does:
+        // a tunnel that is connecting, stopping or up only to provide, one of
+        // another instance (another sign-in), and one that rejected this app's
+        // rpc sync (replaceRejectedTunnel).
         tunnelManager.isOnDemandEnabled = false
         let operation = "start.prepareExistingProfile.disableOnDemand"
         saveVpnManager(
@@ -2296,61 +2432,90 @@ class VPNManager: ObservableObject {
                 identity: Self.installedTunnelIdentity($0)
             )
         }
-        if let adoptionIndex = vpnRunningTunnelAdoptionIndex(
+        // a tunnel that holds the traffic is never stopped to recover or
+        // reconfigure it (owner 2026-12-16, vpnRunningTunnelDecision)
+        if !adoptionCandidates.contains(where: {
+            vpnTunnelHoldsTraffic(connectionState: $0.connectionState, capturesTraffic: desiredState.capturesTraffic)
+        }) {
+            // the rejected tunnel no longer holds the traffic
+            syncRejectedTunnelHeld = false
+        }
+        let decision = vpnRunningTunnelDecision(
             reset: reset,
+            syncRejected: syncRejectedTunnelHeld,
+            capturesTraffic: desiredState.capturesTraffic,
+            connectEnabled: desiredState.connectEnabled,
             candidates: adoptionCandidates,
             desiredIdentity: desiredIdentity
-        ),
-           let rpcSession {
-            let adoptedManager = managers[adoptionIndex]
-            self.ensureAutomaticRecoveryPolicy(
-                adoptedManager,
-                operation: "start.adopt.enableAutomaticRecovery"
-            ) { [weak self] error in
-                DispatchQueue.main.async {
-                    guard let self,
-                          tunnelInstance == self.tunnelInstance else {
-                        return
-                    }
-                    if let error {
-                        self.retryStartOrReport(
-                            error,
-                            operation: "start.adopt.enableAutomaticRecovery",
-                            index: adoptionIndex,
-                            reset: reset,
-                            shouldRun: shouldRun,
-                            managerCount: n,
-                            tunnelInstance: tunnelInstance,
-                            completion: completion
-                        )
-                        return
-                    }
-
-                    #if DEBUG
-                    print("[VPNManager]adopt running tunnel profile=\(adoptionIndex) count=\(n)")
-                    #endif
-                    self.applyRpcSession(
-                        rpcSession,
-                        device: device,
-                        tunnelInstance: tunnelInstance
-                    )
-                    device.sync()
-                    self.finishAcceptedTunnelTransition(
-                        expectedStarted: true,
-                        operation: "start.adopt.health",
-                        manager: adoptedManager,
-                        device: device,
-                        index: adoptionIndex,
-                        reset: reset,
-                        shouldRun: shouldRun,
-                        managerCount: n,
-                        tunnelInstance: tunnelInstance,
-                        inspectRpcSyncError: true,
-                        completion: completion
-                    )
-                }
+        )
+        switch decision {
+        case .adopt(let adoptionIndex):
+            if let rpcSession {
+                // a reset that adopts a tunnel holding the traffic is the
+                // app's recovery of it, which the health check does in place:
+                // its wait is an ordinary adoption's
+                let holdsTraffic = vpnTunnelHoldsTraffic(
+                    connectionState: adoptionCandidates[adoptionIndex].connectionState,
+                    capturesTraffic: desiredState.capturesTraffic
+                )
+                adoptRunningTunnel(
+                    managers[adoptionIndex],
+                    index: adoptionIndex,
+                    rpcSession: rpcSession,
+                    reset: reset,
+                    transitionReset: reset && !holdsTraffic,
+                    shouldRun: shouldRun,
+                    managerCount: n,
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
             }
+        case .reconfigureInPlace(let heldIndex):
+            if let rpcSession, let desiredIdentity {
+                reconfigureHeldTunnelInPlace(
+                    managers[heldIndex],
+                    index: heldIndex,
+                    rpcSession: rpcSession,
+                    installedIdentity: adoptionCandidates[heldIndex].identity,
+                    desiredIdentity: desiredIdentity,
+                    restartSession: false,
+                    reset: reset,
+                    shouldRun: shouldRun,
+                    managerCount: n,
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+        case .restartSessionInPlace(let heldIndex):
+            if let rpcSession, let desiredIdentity {
+                reconfigureHeldTunnelInPlace(
+                    managers[heldIndex],
+                    index: heldIndex,
+                    rpcSession: rpcSession,
+                    installedIdentity: adoptionCandidates[heldIndex].identity,
+                    desiredIdentity: desiredIdentity,
+                    restartSession: true,
+                    reset: reset,
+                    shouldRun: shouldRun,
+                    managerCount: n,
+                    tunnelInstance: tunnelInstance,
+                    completion: completion
+                )
+                return
+            }
+        case .keep(let heldIndex):
+            print("[VPNManager]keeping running tunnel profile=\(heldIndex): it holds the traffic, and nothing can be done to it now (starting, rejected, or no session)")
+            failVpnUpdate(
+                makeVPNManagerError("The running tunnel is kept as it is, holding the traffic", code: 18),
+                operation: "start.keepHeldTunnel",
+                tunnelInstance: tunnelInstance,
+                completion: completion
+            )
             return
+        case .restart:
+            break
         }
 
         #if DEBUG
@@ -2466,35 +2631,12 @@ class VPNManager: ObservableObject {
                     return
                 }
 
-                tunnelProtocol.providerConfiguration = [
-                    "by_jwt": byJwt,
-                    // self-signed server cert + private key the extension presents
-                    "rpc_server_pem": rpcSession.serverPem,
-                    // client cert (public only) the extension pins for mTLS;
-                    // the client private key stays in the app
-                    "rpc_client_pem": rpcSession.clientCertPem,
-                    // host:port the extension listens on and the app dials
-                    "rpc_listen_hostport": rpcSession.hostPort,
-                    "network_space": networkSpaceJson,
-                    "instance_id": instanceId,
-                ]
-                #if os(macOS)
-                // the identity the app's provider presents while the VPN
-                // is off, so the tunnel's client presents the same keys
-                // (sdk client_identity.go); none yet keeps the tunnel's own
-                if let identityJson = self.appProviderHost?.clientIdentityJson, !identityJson.isEmpty {
-                    tunnelProtocol.providerConfiguration?[AppProviderHost.clientIdentityConfigurationKey] = identityJson
-                }
-                #endif
-                #if DIRECT_DOWNLOAD
-                // the SYSTEM extension runs as root and cannot read the
-                // shared intent in the App Group; the profile carries it
-                // (this path only runs when the app wants the tunnel up)
-                if let configuration = tunnelProtocol.providerConfiguration,
-                   let intent = TunnelIntentStore.providerConfigurationEntry(for: configuration) {
-                    tunnelProtocol.providerConfiguration?[TunnelIntentStore.providerConfigurationKey] = intent
-                }
-                #endif
+                tunnelProtocol.providerConfiguration = self.tunnelProviderConfiguration(
+                    byJwt: byJwt,
+                    rpcSession: rpcSession,
+                    networkSpaceJson: networkSpaceJson,
+                    instanceId: instanceId
+                )
 
                 tunnelManager.protocolConfiguration = tunnelProtocol
 
@@ -2647,6 +2789,304 @@ class VPNManager: ObservableObject {
         }
     }
 
+    /// Adopts the running tunnel of `adoptedManager`, which serves this app's
+    /// rpc session: its automatic recovery policy ensured, the session applied
+    /// and synced, and its health watched. `reset` is the start's, for its
+    /// retries; `transitionReset` decides the health wait's recovery
+    /// (finishAcceptedTunnelTransition).
+    private func adoptRunningTunnel(
+        _ adoptedManager: NETunnelProviderManager,
+        index adoptionIndex: Int,
+        rpcSession: RpcSession,
+        reset: Bool,
+        transitionReset: Bool,
+        shouldRun: Bool,
+        managerCount n: Int,
+        tunnelInstance: Int,
+        completion: ((Error?) -> Void)?
+    ) {
+        let device = self.device
+        self.ensureAutomaticRecoveryPolicy(
+            adoptedManager,
+            operation: "start.adopt.enableAutomaticRecovery"
+        ) { [weak self] error in
+            DispatchQueue.main.async {
+                guard let self,
+                      tunnelInstance == self.tunnelInstance else {
+                    return
+                }
+                if let error {
+                    self.retryStartOrReport(
+                        error,
+                        operation: "start.adopt.enableAutomaticRecovery",
+                        index: adoptionIndex,
+                        reset: reset,
+                        shouldRun: shouldRun,
+                        managerCount: n,
+                        tunnelInstance: tunnelInstance,
+                        completion: completion
+                    )
+                    return
+                }
+
+                #if DEBUG
+                print("[VPNManager]adopt running tunnel profile=\(adoptionIndex) count=\(n)")
+                #endif
+                self.applyRpcSession(
+                    rpcSession,
+                    device: device,
+                    tunnelInstance: tunnelInstance
+                )
+                device.sync()
+                self.finishAcceptedTunnelTransition(
+                    expectedStarted: true,
+                    operation: "start.adopt.health",
+                    manager: adoptedManager,
+                    device: device,
+                    index: adoptionIndex,
+                    reset: transitionReset,
+                    shouldRun: shouldRun,
+                    managerCount: n,
+                    tunnelInstance: tunnelInstance,
+                    inspectRpcSyncError: true,
+                    completion: completion
+                )
+            }
+        }
+    }
+
+    /**
+     * Reconfigures a running tunnel that holds the traffic without stopping it
+     * (owner 2026-12-16, "Restarts the app starts on its own keep traffic
+     * held"). Until 2026-12-16 the start stopped it, with Connect On Demand
+     * turned off first, and installed the new configuration: the traffic left
+     * in the clear until the new start had applied its settings.
+     *
+     * - The same device (VPNRunningTunnelDecision.reconfigureInPlace): the
+     *   extension is handed this app's rpc session when the profile's differs
+     *   (TunnelRpcSessionRequest) and must take it. One that has no session
+     *   to take it (it logged out) gets the session restart below instead.
+     * - Another device session (`restartSession`,
+     *   VPNRunningTunnelDecision.restartSessionInPlace: another sign-in's
+     *   tunnel): the extension is handed this device's whole provider
+     *   configuration (TunnelSessionRestartRequest) and starts that session in
+     *   place over the old one, with its routes kept.
+     *
+     * Then the new configuration and the automatic recovery policy are saved
+     * in the running profile, which NetworkExtension applies at the tunnel's
+     * next start, not by stopping it, and the tunnel is adopted. Saved after
+     * the extension took the session, so a profile never names a session its
+     * running extension does not serve. A failure at any step fails the start
+     * and leaves the tunnel running and holding the traffic; a later reconcile
+     * tries again, and the user's disconnect stops it.
+     */
+    private func reconfigureHeldTunnelInPlace(
+        _ tunnelManager: NETunnelProviderManager,
+        index heldIndex: Int,
+        rpcSession: RpcSession,
+        installedIdentity: VPNTunnelConfigurationIdentity?,
+        desiredIdentity: VPNTunnelConfigurationIdentity,
+        restartSession: Bool,
+        reset: Bool,
+        shouldRun: Bool,
+        managerCount n: Int,
+        tunnelInstance: Int,
+        completion: ((Error?) -> Void)?
+    ) {
+        let device = self.device
+        let byJwt = device.getClientJwt()
+        guard !byJwt.isEmpty,
+              let tunnelProtocol = tunnelManager.protocolConfiguration as? NETunnelProviderProtocol else {
+            failVpnUpdate(
+                makeVPNManagerError("The running tunnel's profile cannot be reconfigured in place", code: 19),
+                operation: "start.reconfigureInPlace",
+                tunnelInstance: tunnelInstance,
+                completion: completion
+            )
+            return
+        }
+        let providerConfiguration = tunnelProviderConfiguration(
+            byJwt: byJwt,
+            rpcSession: rpcSession,
+            networkSpaceJson: desiredIdentity.networkSpaceJson,
+            instanceId: desiredIdentity.instanceId
+        )
+        print("[VPNManager]reconfigure running tunnel in place profile=\(heldIndex) session=\(restartSession) \(tunnelIdentityMatchSummary(installed: installedIdentity, desired: desiredIdentity))")
+
+        let saveAndAdopt = { [weak self] in
+            guard let manager = self, tunnelInstance == manager.tunnelInstance else { return }
+            tunnelProtocol.providerConfiguration = providerConfiguration
+            tunnelManager.protocolConfiguration = tunnelProtocol
+            Self.applyAutomaticRecoveryPolicy(to: tunnelManager)
+            // the restart credential the extension reads at a later start,
+            // seeded as an install seeds it
+            let instanceId = desiredIdentity.instanceId
+            TunnelKeychain.perform({
+                SharedTunnelJwtStore.save(byJwt: byJwt, instanceId: instanceId)
+            }) { [weak self] seeded in
+                guard let self, tunnelInstance == self.tunnelInstance else { return }
+                if !seeded {
+                    print("[VPNManager]could not seed shared tunnel JWT")
+                }
+                self.saveVpnManager(
+                    tunnelManager,
+                    operation: "start.reconfigureInPlace.saveToPreferences",
+                    lateCompletion: { [weak self] error in
+                        DispatchQueue.main.async {
+                            self?.reconcileAfterLatePreferenceWrite(
+                                operation: "start.reconfigureInPlace.saveToPreferences",
+                                error: error
+                            )
+                        }
+                    }
+                ) { [weak self] error in
+                    DispatchQueue.main.async {
+                        guard let self, tunnelInstance == self.tunnelInstance else { return }
+                        if let error {
+                            self.failVpnUpdate(
+                                error,
+                                operation: "start.reconfigureInPlace.saveToPreferences",
+                                tunnelInstance: tunnelInstance,
+                                completion: completion
+                            )
+                            return
+                        }
+                        self.adoptRunningTunnel(
+                            tunnelManager,
+                            index: heldIndex,
+                            rpcSession: rpcSession,
+                            reset: reset,
+                            transitionReset: false,
+                            shouldRun: shouldRun,
+                            managerCount: n,
+                            tunnelInstance: tunnelInstance,
+                            completion: completion
+                        )
+                    }
+                }
+            }
+        }
+
+        let keepHeld = { [weak self] (operation: String, reply: TunnelInPlaceReply?) in
+            guard let self, tunnelInstance == self.tunnelInstance else { return }
+            self.failVpnUpdate(
+                makeVPNManagerError(
+                    "The running tunnel did not take the change (\(reply?.rawValue ?? "no reply")); it is kept as it is, holding the traffic",
+                    code: 20
+                ),
+                operation: operation,
+                tunnelInstance: tunnelInstance,
+                completion: completion
+            )
+        }
+
+        // the whole session, over the old one, in the running extension
+        let restartSessionThenSave = { [weak self] in
+            guard let self, tunnelInstance == self.tunnelInstance else { return }
+            let request = TunnelSessionRestartRequest(
+                providerConfiguration: providerConfiguration.compactMapValues { $0 as? String }
+            )
+            // the new session reads the restart credential as a start does
+            let instanceId = desiredIdentity.instanceId
+            TunnelKeychain.perform({
+                SharedTunnelJwtStore.save(byJwt: byJwt, instanceId: instanceId)
+            }) { [weak self] _ in
+                guard let self, tunnelInstance == self.tunnelInstance else { return }
+                self.sendInPlaceMessage(
+                    request.encode(),
+                    to: tunnelManager,
+                    operation: "start.reconfigureInPlace.sessionRestart",
+                    timeout: self.settings.sessionRestartMessageTimeout
+                ) { reply in
+                    guard reply == .restarted else {
+                        keepHeld("start.reconfigureInPlace.sessionRestart", reply)
+                        return
+                    }
+                    saveAndAdopt()
+                }
+            }
+        }
+
+        if restartSession {
+            restartSessionThenSave()
+            return
+        }
+        let rpcSessionChanged = installedIdentity.map {
+            $0.rpcListenHostPort != desiredIdentity.rpcListenHostPort ||
+                $0.rpcServerPem != desiredIdentity.rpcServerPem ||
+                $0.rpcClientPem != desiredIdentity.rpcClientPem
+        } ?? true
+        guard rpcSessionChanged else {
+            saveAndAdopt()
+            return
+        }
+        let request = TunnelRpcSessionRequest(
+            instanceId: desiredIdentity.instanceId,
+            serverPem: rpcSession.serverPem,
+            clientCertPem: rpcSession.clientCertPem,
+            hostPort: rpcSession.hostPort
+        )
+        sendInPlaceMessage(
+            request.encode(),
+            to: tunnelManager,
+            operation: "start.reconfigureInPlace.rpcSession"
+        ) { [weak self] reply in
+            guard let self, tunnelInstance == self.tunnelInstance else { return }
+            switch reply {
+            case .rekeyed:
+                saveAndAdopt()
+            case .noSession where self.desiredState.connectEnabled:
+                // it logged out of its session: the whole session, in place
+                // (only for a connect, which the new session captures for:
+                // vpnRunningTunnelDecision)
+                restartSessionThenSave()
+            default:
+                keepHeld("start.reconfigureInPlace.rpcSession", reply)
+            }
+        }
+    }
+
+    /// The profile's provider configuration for this app's session, which the
+    /// extension reads at each start (PacketTunnelProvider
+    /// .startTunnelHoldingClientLease): a new profile's, and a running one's
+    /// reconfigured in place (reconfigureHeldTunnelInPlace).
+    private func tunnelProviderConfiguration(
+        byJwt: String,
+        rpcSession: RpcSession,
+        networkSpaceJson: String,
+        instanceId: String
+    ) -> [String: Any] {
+        var configuration: [String: Any] = [
+            "by_jwt": byJwt,
+            // self-signed server cert + private key the extension presents
+            "rpc_server_pem": rpcSession.serverPem,
+            // client cert (public only) the extension pins for mTLS;
+            // the client private key stays in the app
+            "rpc_client_pem": rpcSession.clientCertPem,
+            // host:port the extension listens on and the app dials
+            "rpc_listen_hostport": rpcSession.hostPort,
+            "network_space": networkSpaceJson,
+            "instance_id": instanceId,
+        ]
+        #if os(macOS)
+        // the identity the app's provider presents while the VPN
+        // is off, so the tunnel's client presents the same keys
+        // (sdk client_identity.go); none yet keeps the tunnel's own
+        if let identityJson = self.appProviderHost?.clientIdentityJson, !identityJson.isEmpty {
+            configuration[AppProviderHost.clientIdentityConfigurationKey] = identityJson
+        }
+        #endif
+        #if DIRECT_DOWNLOAD
+        // the SYSTEM extension runs as root and cannot read the
+        // shared intent in the App Group; the profile carries it
+        // (this path only runs when the app wants the tunnel up)
+        if let intent = TunnelIntentStore.providerConfigurationEntry(for: configuration) {
+            configuration[TunnelIntentStore.providerConfigurationKey] = intent
+        }
+        #endif
+        return configuration
+    }
+
     private func stopVpnTunnel(
         index: Int,
         reset: Bool,
@@ -2655,6 +3095,9 @@ class VPNManager: ObservableObject {
     ) {
         self.tunnelInstance += 1
         let tunnelInstance = self.tunnelInstance
+        // the next connect is another session
+        lastInPlaceReconnectAt = nil
+        syncRejectedTunnelHeld = false
 
         loadAllVpnManagers(operation: "stop.loadAllFromPreferences") { [weak self] result in
             DispatchQueue.main.async {

@@ -21,7 +21,10 @@
 //  never sets includeAllNetworks or enforceRoutes, so a socket bound to the
 //  physical interface keeps that interface's scoped route and leaves outside
 //  the tunnel; the split tunnel's relays rely on the same rule
-//  (SplitTunnelProxyProvider.swift). Names resolve outside the tunnel too:
+//  (SplitTunnelProxyProvider.swift). The rule that connected traffic is held
+//  until a provider answers (owner 2026-12-16) keeps it so: a tunnel that holds
+//  the traffic is recovered in place, not with either setting
+//  (vpnTunnelHoldsTraffic). Names resolve outside the tunnel too:
 //  the sdk resolves the network space's domains (api.bringyour.com and the
 //  rest of bringyour.com) through its own DoH (InternalDohDomains), whose
 //  sockets are bound the same way, and dials the answer by address.

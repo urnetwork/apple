@@ -100,6 +100,14 @@ final class TunnelProviderSessionOwner<Value> {
         return currentTicket == ticket
     }
 
+    /// A start has reserved the slot and not published its session yet, or a
+    /// logout is clearing it.
+    var startupInFlight: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return (currentTicket != nil && value == nil) || !logouts.isEmpty
+    }
+
     func snapshot(ticket: Ticket? = nil) -> Snapshot? {
         lock.lock()
         defer { lock.unlock() }
@@ -1454,6 +1462,202 @@ func tunnelWakeAction(
     if pathRecoveryAlreadyRequested { return .coveredByPathRecovery }
     if afterGrace && providerCount <= 0 { return .recoverTransport }
     return .probeExisting
+}
+
+/// What the extension does when the app asks it to reconnect in place
+/// (TunnelReconnectRequest): the app's health check found the tunnel unhealthy
+/// past its grace, and while the tunnel holds the device's traffic the app no
+/// longer stops it to recover (connect CODESTYLE.md, "Connected apps hold
+/// traffic until a provider is available"). Everything here happens inside the
+/// running process. The tunnel's network settings, and so its routes, stay as
+/// they are, and the device's traffic waits in the tunnel meanwhile.
+struct TunnelAppReconnectPlan: Equatable {
+    /// Open the device rpc listener again: the app could not reach it.
+    var reopenRpc = false
+    /// Rebuild the intended destination's missing consumer, as a wake does.
+    var restoreDestination = false
+    /// Kick the transports: every platform transport dials again.
+    var kickTransports = false
+    /// Build the destination's connection again: it has no provider.
+    var rebuildConnection = false
+}
+
+/// The plan for an app reconnect from the extension's own state, since the
+/// app sees the tunnel only through the rpc. A destination with providers is
+/// left alone: rebuilding it would drop flows that work. With no connect
+/// intended and no destination (the kill switch with no connection), there is
+/// no connection to rebuild: the tunnel blocks by design. A session whose
+/// start is still running (a connecting tunnel, `sessionStarted` false) has
+/// no rpc or destination to touch yet, and only its transports are kicked,
+/// which a stalled sign-in dials over; the start itself is never abandoned.
+func tunnelAppReconnectPlan(
+    sessionStarted: Bool = true,
+    rpcUnreachable: Bool,
+    connectIntended: Bool,
+    destinationPresent: Bool,
+    consumerPresent: Bool,
+    providerCount: Int
+) -> TunnelAppReconnectPlan {
+    var plan = TunnelAppReconnectPlan()
+    guard sessionStarted else {
+        plan.kickTransports = true
+        return plan
+    }
+    plan.reopenRpc = rpcUnreachable
+    if connectIntended && (!destinationPresent || !consumerPresent) {
+        plan.restoreDestination = true
+    } else if destinationPresent && providerCount <= 0 {
+        plan.kickTransports = true
+        plan.rebuildConnection = true
+    }
+    return plan
+}
+
+/// Whether the extension serves a device rpc session the app hands it in
+/// place (TunnelRpcSessionRequest). Only for the tunnel's own instance, and
+/// never one that weakens the rpc: the server key and the pinned client
+/// certificate are both required (an empty one would listen unencrypted or
+/// without mutual TLS), and the listener stays on IPv4 loopback, as the app's
+/// own session check requires (RpcSession.validationError).
+func tunnelRpcSessionRequestIsServed(
+    configuredInstanceId: String?,
+    requestInstanceId: String,
+    serverPem: String,
+    clientCertPem: String,
+    hostPort: String
+) -> Bool {
+    guard let configuredInstanceId, !configuredInstanceId.isEmpty,
+          configuredInstanceId == requestInstanceId,
+          !serverPem.isEmpty, !clientCertPem.isEmpty else {
+        return false
+    }
+    let loopback = "127.0.0.1:"
+    guard hostPort.hasPrefix(loopback),
+          let port = Int(hostPort.dropFirst(loopback.count)),
+          (1...65_535).contains(port) else {
+        return false
+    }
+    return true
+}
+
+/// Whether the extension starts, in place, the session of a provider
+/// configuration the app hands it (TunnelSessionRestartRequest): every key a
+/// start reads is there, and its rpc session passes the same check as an
+/// in-place rpc session (tunnelRpcSessionRequestIsServed), for its own
+/// instance. The start checks the credentials themselves, as it does for the
+/// profile's.
+func tunnelSessionRestartConfigurationIsServed(_ configuration: [String: String]) -> Bool {
+    guard let instanceId = configuration["instance_id"], !instanceId.isEmpty,
+          let byJwt = configuration["by_jwt"], !byJwt.isEmpty,
+          let networkSpace = configuration["network_space"], !networkSpace.isEmpty else {
+        return false
+    }
+    return tunnelRpcSessionRequestIsServed(
+        configuredInstanceId: instanceId,
+        requestInstanceId: instanceId,
+        serverPem: configuration["rpc_server_pem"] ?? "",
+        clientCertPem: configuration["rpc_client_pem"] ?? "",
+        hostPort: configuration["rpc_listen_hostport"] ?? ""
+    )
+}
+
+/// The addresses and DNS servers of the last network settings plan that
+/// captured, which a later start applies before its device exists
+/// (tunnelEarlyCaptureApplies, Capture at Connect, owner 2026-12-16). The IPv4
+/// address is the device's: chosen at device creation to avoid the local
+/// networks, so not known before it.
+struct TunnelEarlyCaptureInputs: Codable, Equatable {
+    var ipv4Address: String
+    var ipv6Address: String
+    var ipv6PrefixLength: Int
+    var dnsServers: [String]
+}
+
+/// Where this process keeps the last capture plan's inputs: its own defaults
+/// (the system extension runs as root, with its own).
+enum TunnelEarlyCaptureStore {
+    static let key = "network.ur.tunnel-early-capture"
+
+    static func load(from defaults: UserDefaults = .standard) -> TunnelEarlyCaptureInputs? {
+        guard let data = defaults.data(forKey: key) else {
+            return nil
+        }
+        return try? JSONDecoder().decode(TunnelEarlyCaptureInputs.self, from: data)
+    }
+
+    /// Writes only a change: plans are made on every readiness change.
+    static func save(_ inputs: TunnelEarlyCaptureInputs, to defaults: UserDefaults = .standard) {
+        guard load(from: defaults) != inputs,
+              let data = try? JSONEncoder().encode(inputs) else {
+            return
+        }
+        defaults.set(data, forKey: key)
+    }
+}
+
+/// The interface names a tunnel takes, which are never the local networks the
+/// tunnel's IPv4 subnet must avoid: connect's own list
+/// (control_family.go controlFamilyTunnelInterfacePrefixes), and loopback.
+let tunnelNonLocalInterfacePrefixes = ["utun", "tun", "tap", "urnet", "URnetwork", "ipsec", "ppp", "wg", "lo"]
+
+/// Whether the tunnel's IPv4 subnet (its /24, as the settings builder
+/// assigns it) overlaps none of the device's local IPv4 networks
+/// (`localNetworks`, "a.b.c.d/len"). The device picks its address to avoid
+/// them when it is created; an early plan from the last start's address must
+/// not take a local subnet the device has moved onto since, or that subnet's
+/// hosts would be cut off until the device's own plan replaced it.
+func tunnelEarlyCaptureSubnetIsFree(ipv4Address: String, localNetworks: [String]) -> Bool {
+    func parse(_ text: Substring) -> UInt32? {
+        let parts = text.split(separator: ".")
+        guard parts.count == 4 else { return nil }
+        var value: UInt32 = 0
+        for part in parts {
+            guard let byte = UInt8(part) else { return nil }
+            value = value << 8 | UInt32(byte)
+        }
+        return value
+    }
+    guard let address = parse(Substring(ipv4Address)) else {
+        return false
+    }
+    let tunnelMask: UInt32 = 0xFFFF_FF00
+    let tunnelNetwork = address & tunnelMask
+    for network in localNetworks {
+        let pieces = network.split(separator: "/")
+        guard pieces.count == 2, let base = parse(pieces[0]),
+              let length = Int(pieces[1]), (0...32).contains(length) else {
+            continue
+        }
+        let mask: UInt32 = length == 0 ? 0 : UInt32.max << UInt32(32 - length)
+        // two prefixes overlap when the shorter one contains the other's base
+        let shared = mask & tunnelMask
+        if base & shared == tunnelNetwork & shared {
+            return false
+        }
+    }
+    return true
+}
+
+/// Whether a start applies the early capture plan: routes before the device
+/// is built and before the start's network work, so a connect's traffic waits
+/// in the tunnel for the seconds the start takes instead of taking the
+/// ordinary route (Capture at Connect, owner 2026-12-16). Only a start for a
+/// connect this device intends (the shared intent, for its own instance): a
+/// tunnel started only to provide takes no traffic, and the kill switch is the
+/// device's to decide, from its state. Never over settings this process has
+/// applied already (an in-place session restart keeps them), never without a
+/// last capture plan to take the addresses from, and never on a subnet that
+/// is local now. The device's own plan replaces it once the device is up.
+func tunnelEarlyCaptureApplies(
+    connectIntended: Bool,
+    settingsAlreadyApplied: Bool,
+    inputs: TunnelEarlyCaptureInputs?,
+    localIpv4Networks: [String]
+) -> Bool {
+    guard connectIntended, !settingsAlreadyApplied, let inputs else {
+        return false
+    }
+    return tunnelEarlyCaptureSubnetIsFree(ipv4Address: inputs.ipv4Address, localNetworks: localIpv4Networks)
 }
 
 // No synthetic fallback without the SDK's factual current interceptor. Local

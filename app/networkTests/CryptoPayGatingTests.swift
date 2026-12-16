@@ -44,6 +44,7 @@ struct CryptoPayGatingTests {
         "CryptoTermNotice",
         "CryptoPaymentInProgressRow",
         "CryptoPaymentQrCode",
+        "RefundCodeView",
         "cryptoInvoiceStore",
     ]
 
@@ -207,6 +208,70 @@ struct CryptoPayGatingTests {
         #expect(account.contains("cryptoInvoiceStore.resume()"))
     }
 
+    /// The refund code: the app tells the server it shows the code
+    /// (SetShowsRefundCode) in exactly one place, the store every invoice view
+    /// is driven by, before any start, and only the direct-download build
+    /// makes that store (MainView). Every invoice it starts shows in
+    /// CryptoInvoiceView, which shows the code, and the success view after a
+    /// paid one shows it again.
+    @Test func theAppSaysItShowsTheRefundCodeOnlyWhereItShowsIt() throws {
+        var setters: [String] = []
+        var stores: [String] = []
+        for (path, source) in try Self.swiftFiles() {
+            for line in Self.lines(source) {
+                let code = Self.code(line.text)
+                if Self.names(code, "setShowsRefundCode") {
+                    setters.append("\(path): \(code.trimmingCharacters(in: .whitespaces))")
+                }
+                if code.contains("CryptoInvoiceStore(device:") || code.contains("SdkCryptoInvoiceController(device:") {
+                    stores.append(path)
+                    if path != "Shared/Billing/CryptoPaymentSdk.swift" {
+                        #expect(line.directOnly, "\(path):\(line.number) makes a crypto invoice store in the App Store build")
+                    }
+                }
+            }
+        }
+        #expect(setters.sorted() == [
+            "Shared/Billing/CryptoInvoiceStore.swift: controller.setShowsRefundCode(true)",
+            "Shared/Billing/CryptoInvoiceStore.swift: func setShowsRefundCode(_ showsRefundCode: Bool)",
+            "Shared/Billing/CryptoPaymentSdk.swift: controller?.setShowsRefundCode(showsRefundCode)",
+            "Shared/Billing/CryptoPaymentSdk.swift: func setShowsRefundCode(_ showsRefundCode: Bool) {",
+        ], "\(setters)")
+        #expect(stores.sorted() == ["Main/MainView.swift", "Shared/Billing/CryptoPaymentSdk.swift"], "\(stores)")
+
+        // set in the store's init, before anything can start an invoice
+        let store = try Self.source("Shared/Billing/CryptoInvoiceStore.swift")
+        let initStart = try #require(store.range(of: "        recordEvent: @escaping @MainActor (CryptoPurchaseEvent) -> Void\n    ) {"))
+        let setter = try #require(store.range(of: "controller.setShowsRefundCode(true)"))
+        let firstStart = try #require(store.range(of: "controller.startInvoice("))
+        #expect(initStart.upperBound < setter.lowerBound && setter.upperBound < firstStart.lowerBound)
+        #expect(store[initStart.upperBound..<setter.lowerBound].contains("\n    }\n") == false, "the setter is in the init")
+
+        // the invoice view shows the code; so does the success view after it
+        let invoiceView = try Self.source("Shared/Views/CryptoPay/CryptoInvoiceView.swift")
+        #expect(invoiceView.contains("RefundCodeView(code: code"))
+        #expect(invoiceView.components(separatedBy: "refundCode(display)").count - 1 == 3, "the code shows in review, before the first poll and with the payment details")
+        let success = try Self.source("Shared/Views/PurchaseSuccessView.swift")
+        let successCode = try #require(success.range(of: "RefundCodeView(code: refundCode, onCard: true)"))
+        let close = try #require(success.range(of: "text: \"Close\""))
+        #expect(successCode.upperBound < close.lowerBound, "the code shows above Close")
+        for surface in [
+            "Shared/Views/UpgradeSubscriptionSheet.swift",
+            "Shared/Views/Introduction/OnboardingOfferSheet.swift",
+            "Shared/Views/Introduction/IntroductionView.swift",
+        ] {
+            let source = try Self.source(surface)
+            #expect(source.contains("refundCode: successRefundCode,"), "\(surface) shows the paid invoice's code")
+            #expect(source.contains("return cryptoInvoiceStore.successRefundCode"), "\(surface) reads the store's kept code")
+        }
+
+        // the code reaches no event, log or server: only the views and the
+        // store name it
+        for (path, source) in try Self.swiftFiles() where path.contains("ClientEvents") || path.contains("Log") {
+            #expect(!source.contains("refundCode") && !source.contains("RefundCode"), "\(path) names the refund code")
+        }
+    }
+
     // MARK: the copy
 
     private static func catalogStrings() throws -> [String: Any] {
@@ -273,6 +338,9 @@ struct CryptoPayGatingTests {
         ("Payment in progress", nil),
         ("Does not renew. Pay again when it ends.", nil),
         ("We're confirming your purchase. Your plan will update automatically.", nil),
+        ("Your refund code", nil),
+        ("Keep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account.", nil),
+        ("Save as a text file", nil),
     ]
 
     /// Product names the store keeps untranslated.

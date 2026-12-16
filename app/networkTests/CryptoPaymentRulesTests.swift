@@ -582,6 +582,73 @@ struct CryptoPaymentRulesTests {
         #expect(!display.showsPayAnotherWay)
     }
 
+    // MARK: the refund code
+
+    static let refundCode = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G"
+
+    /// `snapshot` with the refund code the server answered.
+    static func withRefundCode(_ snapshot: CryptoInvoiceSnapshot, _ code: String = refundCode) -> CryptoInvoiceSnapshot {
+        var next = snapshot
+        next.refundCode = code
+        return next
+    }
+
+    @Test func theRefundCodeShowsInEveryStateWhileTheInvoiceIsOpenAndOncePaid() {
+        var states: [CryptoInvoiceSnapshot] = []
+        for status in ["pending", "seen", "confirming", "expired", "review", ""] {
+            var snapshot = Self.openXmr()
+            snapshot.status = status
+            states.append(snapshot)
+        }
+        var expiredQuote = Self.openXmr(secondsLeft: 0)
+        expiredQuote.status = "pending"
+        states.append(expiredQuote)
+        var paid = Self.openXmr()
+        paid.phaseName = "paid"
+        paid.status = "paid"
+        states.append(paid)
+        for snapshot in states {
+            let display = CryptoInvoiceDisplay(Self.withRefundCode(snapshot), catalog: Self.catalog)
+            #expect(display.refundCode == Self.refundCode, "\(snapshot.phaseName)/\(snapshot.status)")
+            // and nothing without one
+            #expect(CryptoInvoiceDisplay(snapshot, catalog: Self.catalog).refundCode == nil, "\(snapshot.phaseName)/\(snapshot.status)")
+        }
+    }
+
+    @Test func noRefundCodeWhileStartingFailedOrUnknown() {
+        var starting = CryptoInvoiceSnapshot()
+        starting.phaseName = "starting"
+        starting.asset = "xmr"
+        var failed = Self.openXmr()
+        failed.phaseName = "failed"
+        failed.errorCode = "start_failed"
+        var unknown = Self.openXmr()
+        unknown.status = "unknown"
+        var none = CryptoInvoiceSnapshot()
+        none.phaseName = "none"
+        for snapshot in [starting, failed, unknown, none] {
+            #expect(CryptoInvoiceDisplay(Self.withRefundCode(snapshot), catalog: Self.catalog).refundCode == nil, "\(snapshot.phaseName)/\(snapshot.status)")
+            #expect(CryptoRefundCode.shown(Self.withRefundCode(snapshot)) == nil)
+        }
+    }
+
+    @Test func aBlankRefundCodeIsNone() {
+        #expect(CryptoRefundCode.shown(Self.withRefundCode(Self.openXmr(), "  \n")) == nil)
+        #expect(CryptoRefundCode.shown(Self.withRefundCode(Self.openXmr(), " \(Self.refundCode) ")) == Self.refundCode)
+    }
+
+    @Test func theSavedFileIsTheCodeAfterItsLabelThenWhyToKeepIt() {
+        #expect(CryptoRefundCode.fileName == "URnetwork-refund-code.txt")
+        let text = CryptoRefundCode.fileText(
+            code: Self.refundCode,
+            label: "Your refund code",
+            why: "Keep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account."
+        )
+        #expect(text == "Your refund code: REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G\n\nKeep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account.\n")
+        // in the app's language, as given
+        #expect(CryptoRefundCode.fileText(code: "C", label: "Dein Rückerstattungscode", why: "Bewahre ihn auf.") == "Dein Rückerstattungscode: C\n\nBewahre ihn auf.\n")
+    }
+
     // MARK: the invoice: per coin
 
     @Test func usdcShowsItsMemoTheAddressForItsNetworkWarningAndStepsWaitingToPaid() {

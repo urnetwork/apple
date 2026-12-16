@@ -302,6 +302,7 @@ extension CryptoInvoiceSnapshot {
         confirmations = state.confirmations
         confirmationsRequired = state.confirmationsRequired
         balanceCode = state.balanceCode
+        refundCode = state.refundCode
         refreshing = state.refreshing
         errorCode = state.errorCode
         errorMessage = state.errorMessage
@@ -400,6 +401,10 @@ final class SdkCryptoInvoiceController: CryptoInvoiceControlling {
         controller?.dismiss()
     }
 
+    func setShowsRefundCode(_ showsRefundCode: Bool) {
+        controller?.setShowsRefundCode(showsRefundCode)
+    }
+
     var paymentMethod: String {
         controller?.getPaymentMethod() ?? PaymentMethod.card.rawValue
     }
@@ -440,7 +445,8 @@ extension CryptoInvoiceStore {
 
     /// The purchase events with the method's store (CONTRACT §6.1), in USD,
     /// as one purchase attempt (ClientEvents.startPurchase). A coin's purchase
-    /// names no store record: its link to the account is kept 30 days only.
+    /// names no store record, and never its refund code: the payment is
+    /// unlinked from its account once it is credited and final.
     static func recordWithClientEvents(_ event: CryptoPurchaseEvent) {
         let events = ClientEvents.shared
         let store = event.method.eventStore

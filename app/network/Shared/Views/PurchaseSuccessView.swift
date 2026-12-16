@@ -24,6 +24,12 @@ import URnetworkSdk
  * - `.confirmed`: the server confirmed the entitlement — the original premium
  *   copy. Also the default, for flows that confirm before presenting. Not for
  *   balance codes, data or a gift year of Pro (BalanceCodeRedeemedView).
+ *
+ * After a paid crypto invoice (the direct-download build) it shows the
+ * payment's refund code again above Close (RefundCodeView), as ur.io's
+ * success view does: the payment is unlinked from its account once it is
+ * credited and final on its chain, so the code is then the only way to a
+ * refund. Nothing closes this view on its own; Close does.
  */
 enum PurchaseConfirmationPhase {
     case confirming
@@ -45,6 +51,9 @@ struct PurchaseSuccessView: View {
     var confirmingMessage: String? = nil
     /// The signed-in network's name, for the account the plan is on.
     let networkName: String?
+    /// A paid crypto invoice's refund code (CryptoInvoiceStore.successRefundCode),
+    /// "" for none: every store purchase, and a paid invoice without one.
+    var refundCode: String = ""
     var dismiss: () -> Void
 
     /// The account the purchase is for (SdkPlanAccountName), "" to show none.
@@ -167,7 +176,15 @@ struct PurchaseSuccessView: View {
                         }
                     }
 
-                    Spacer().frame(height: phase == .confirmed ? 64 : 24)
+                    #if DIRECT_DOWNLOAD
+                    if !refundCode.isEmpty {
+                        Spacer().frame(height: 24)
+
+                        RefundCodeView(code: refundCode, onCard: true)
+                    }
+                    #endif
+
+                    Spacer().frame(height: phase == .confirmed && refundCode.isEmpty ? 64 : 24)
 
                     UrButton(
                         text: "Close",

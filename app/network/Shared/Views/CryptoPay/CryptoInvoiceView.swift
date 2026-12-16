@@ -8,9 +8,11 @@
 //  wallet" (only for a URI the SDK's check passes), the exact amount and the
 //  address with Copy, the memo (when the SDK shows one: only USDC's) and the
 //  coin's network-only warning, the countdown with "Refresh quote", the status
-//  steps, the wallets that work (and the shielded-address note for Zcash),
-//  "Pay another way" and Close. The network line, the warning and TAO's note
-//  are the SDK's (CryptoAssetLinesFor), looked up by CryptoPayCopy.line.
+//  steps, the wallets that work (and the shielded-address note for Zcash), the
+//  refund code with Copy and Save (RefundCodeView: from the moment the invoice
+//  has one, in every state while it is open), "Pay another way" and Close.
+//  The network line, the warning and TAO's note are the SDK's
+//  (CryptoAssetLinesFor), looked up by CryptoPayCopy.line.
 //
 //  Bitcoin, which the server sees only once mined, has a 3-hour confirmation
 //  grace (mmm/BTCPAY.md §16.8). Its note under the countdown says a payment
@@ -146,6 +148,8 @@ struct CryptoInvoiceView: View {
 
             Spacer().frame(height: 24)
 
+            refundCode(display)
+
             closeButton
         } else if display.isFailed {
             Text("Something went wrong. Please try again later.")
@@ -165,6 +169,8 @@ struct CryptoInvoiceView: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
             .padding(.vertical, 24)
+
+            refundCode(display)
 
             closeButton
         } else {
@@ -306,10 +312,21 @@ struct CryptoInvoiceView: View {
 
         Spacer().frame(height: 16)
 
+        refundCode(display)
+
         if display.showsPayAnotherWay {
             payAnotherWayButton
         } else {
             closeButton
+        }
+    }
+
+    /// The invoice's refund code (CryptoInvoiceDisplay.refundCode), after the
+    /// steps and the wallets and before Pay another way or Close, as on ur.io.
+    @ViewBuilder
+    private func refundCode(_ display: CryptoInvoiceDisplay) -> some View {
+        if let code = display.refundCode {
+            RefundCodeView(code: code, copyToPasteboard: copyToPasteboard)
         }
     }
 

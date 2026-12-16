@@ -57,6 +57,16 @@ struct OnboardingOfferSheet: View {
         return subscriptionStore.purchaseConfirmingMessage
     }
 
+    /// A paid crypto invoice's refund code, which the success view shows
+    /// again (the direct-download build); "" for every other success.
+    private var successRefundCode: String {
+        #if DIRECT_DOWNLOAD
+        return cryptoInvoiceStore.successRefundCode
+        #else
+        return ""
+        #endif
+    }
+
     /// The crypto invoice shows over the offer (the direct-download build).
     private var showsCryptoInvoice: Bool {
         #if DIRECT_DOWNLOAD
@@ -156,6 +166,7 @@ struct OnboardingOfferSheet: View {
                     confirmingTitle: subscriptionStore.purchaseConfirmingTitle,
                     confirmingMessage: confirmingMessage,
                     networkName: deviceManager.parsedJwt?.networkName,
+                    refundCode: successRefundCode,
                     dismiss: close
                 )
                 .transition(.opacity)

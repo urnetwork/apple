@@ -37,6 +37,10 @@ protocol CryptoInvoiceControlling: AnyObject {
     func requote()
     /// "Pay another way" / close for good.
     func dismiss()
+    /// Whether the app shows the buyer an invoice's refund code (the SDK's
+    /// SetShowsRefundCode): set before StartInvoice, for the invoices started
+    /// from then on.
+    func setShowsRefundCode(_ showsRefundCode: Bool)
     /// The last method chosen on this device.
     var paymentMethod: String { get }
     func setPaymentMethod(_ method: String)
@@ -93,6 +97,12 @@ final class CryptoInvoiceStore: ObservableObject {
     /// The invoice was paid: the surface shows the success state a card
     /// purchase shows, until it resets (the sheet closed).
     @Published private(set) var purchaseSucceeded = false
+    /// The paid invoice's refund code, kept for the success state that
+    /// follows it (PurchaseSuccessView) until that state resets: read when the
+    /// invoice turned paid, or the code shown for it before. "" for a paid
+    /// invoice without one. In memory only; the SDK's saved invoice is the
+    /// one copy on disk.
+    @Published private(set) var paidRefundCode = ""
     private(set) var paidWhere: PaidWhere = .invoice
     /// Bumped once per paid invoice: MainView starts the confirmation poll
     /// (the balance refresh a card purchase starts).
@@ -123,6 +133,9 @@ final class CryptoInvoiceStore: ObservableObject {
     private var pendingStart: (method: PaymentMethod, plan: String)?
     private var startedIntents: Set<String> = []
     private var paidIntents: Set<String> = []
+    /// The refund code last shown for an invoice, by its id: a paid state may
+    /// no longer carry it (the server leaves it out once credited).
+    private var shownRefundCode: (intentId: String, code: String)?
 
     init(
         controller: CryptoInvoiceControlling,
@@ -132,6 +145,14 @@ final class CryptoInvoiceStore: ObservableObject {
         self.controller = controller
         self.catalog = catalog
         self.recordEvent = recordEvent
+        // every invoice this store starts shows in CryptoInvoiceView, which
+        // shows its refund code from the moment it exists, and the success
+        // state after it shows the code again (RefundCodeView). So the SDK
+        // tells the server (shows_refund_code), which then unlinks each
+        // payment from its account once it is credited and final on its
+        // chain: the code is then the only way to a refund. Set before any
+        // start. Only the direct-download build creates a store.
+        controller.setShowsRefundCode(true)
         rememberedMethod = controller.paymentMethod
         snapshot = controller.state
         noteTabCoin(rememberedMethod)
@@ -223,6 +244,9 @@ final class CryptoInvoiceStore: ObservableObject {
         if purchaseSucceeded {
             purchaseSucceeded = false
         }
+        if !paidRefundCode.isEmpty {
+            paidRefundCode = ""
+        }
         pendingStart = (method, plan)
         isPresented = true
         controller.startInvoice(asset: asset, plan: plan, itemId: "", storefrontCountry: storefrontCountry ?? "")
@@ -284,10 +308,20 @@ final class CryptoInvoiceStore: ObservableObject {
         refresh()
     }
 
-    /// The surface closed: its success state describes one purchase.
+    /// The refund code the success state shows: the paid invoice's while
+    /// the success state is up, else "".
+    var successRefundCode: String {
+        purchaseSucceeded ? paidRefundCode : ""
+    }
+
+    /// The surface closed: its success state describes one purchase (and its
+    /// refund code goes with it).
     func resetPurchaseState() {
         if purchaseSucceeded {
             purchaseSucceeded = false
+        }
+        if !paidRefundCode.isEmpty {
+            paidRefundCode = ""
         }
         if refusal != nil {
             refusal = nil
@@ -342,6 +376,10 @@ final class CryptoInvoiceStore: ObservableObject {
         if next != snapshot {
             snapshot = next
         }
+        let liveRefundCode = CryptoRefundCode.trimmed(next.refundCode)
+        if !liveRefundCode.isEmpty, !next.intentId.isEmpty {
+            shownRefundCode = (next.intentId, liveRefundCode)
+        }
 
         if let pending = pendingStart {
             switch next.phase {
@@ -370,6 +408,15 @@ final class CryptoInvoiceStore: ObservableObject {
             }
             paidWhere = isPresented || isVisible(.invoice) ? .invoice : .accountRow
             isPresented = false
+            // the code for the success state: the paid state's, else the one
+            // shown for this invoice before it was credited
+            if !liveRefundCode.isEmpty {
+                paidRefundCode = liveRefundCode
+            } else if let shown = shownRefundCode, shown.intentId == next.intentId {
+                paidRefundCode = shown.code
+            } else {
+                paidRefundCode = ""
+            }
             purchaseSucceeded = true
             paidSequence += 1
         }

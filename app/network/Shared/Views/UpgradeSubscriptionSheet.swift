@@ -146,6 +146,16 @@ struct UpgradeSubscriptionSheet: View {
         #endif
     }
 
+    /// A paid crypto invoice's refund code, which the success view shows
+    /// again (the direct-download build); "" for every other success.
+    private var successRefundCode: String {
+        #if DIRECT_DOWNLOAD
+        return cryptoInvoiceStore.successRefundCode
+        #else
+        return ""
+        #endif
+    }
+
     /// The method row (the direct-download build): Card, and the coins the
     /// server lists for the plan a coin buys here.
     private var methodRow: PaymentMethodRowState {
@@ -198,6 +208,7 @@ struct UpgradeSubscriptionSheet: View {
                     confirmingTitle: purchaseConfirmingTitle,
                     confirmingMessage: confirmingMessage,
                     networkName: networkName,
+                    refundCode: successRefundCode,
                     dismiss: close
                 )
                 .transition(.opacity)

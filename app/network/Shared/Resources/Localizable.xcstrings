@@ -161488,6 +161488,185 @@
         }
       }
     },
+    "Keep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account." : {
+      "comment" : "Crypto invoice and the success view after a crypto payment: the line under the refund code that says why to keep it. Once the payment is credited and final on its chain, the server unlinks it from the account, so support can no longer find it by the account, and the code is the only way to claim a refund. Also the last line of the text file Save writes. The same words as ur.io's (buyData.refundCodeWhy); owner wording 2026-12-16.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احتفظ به. فهو الطريقة الوحيدة لاسترداد المبلغ: بعد أن تصبح دفعتك نهائية، لا تعود مرتبطة بحسابك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uschovejte si ho. Je to jediný způsob, jak získat peníze zpět: jakmile je vaše platba konečná, není propojena s vaším účtem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewahre ihn auf. Nur mit ihm bekommst du eine Rückerstattung: Sobald deine Zahlung endgültig ist, ist sie nicht mit deinem Konto verknüpft."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατήστε τον. Είναι ο μόνος τρόπος για να λάβετε επιστροφή χρημάτων: μόλις η πληρωμή σας γίνει οριστική, δεν συνδέεται με τον λογαριασμό σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it. It's the only way to get a refund: once your payment is final, it isn't linked to your account."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdalo. Es la única forma de obtener un reembolso: una vez que tu pago es definitivo, no está vinculado a tu cuenta."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdalo. Es la única forma de obtener un reembolso: una vez que tu pago es definitivo, no está vinculado a tu cuenta."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guárdalo. Es la única forma de obtener un reembolso: una vez que tu pago es definitivo, no está vinculado a tu cuenta."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آن را نگه دارید. این تنها راه دریافت استرداد وجه است: وقتی پرداخت شما نهایی شد، به حساب شما پیوند ندارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservez-le. C’est le seul moyen d’obtenir un remboursement : une fois votre paiement définitif, il n’est pas lié à votre compte."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שמרו אותו. זו הדרך היחידה לקבל החזר: ברגע שהתשלום שלכם סופי, הוא אינו מקושר לחשבון שלכם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे संभालकर रखें। रिफ़ंड पाने का यही एकमात्र तरीका है: आपका भुगतान अंतिम हो जाने के बाद वह आपके खाते से जुड़ा नहीं रहता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan kode ini. Hanya dengan kode ini Anda bisa mendapatkan pengembalian dana: setelah pembayaran Anda final, pembayaran itu tidak terhubung ke akun Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conservalo. È l’unico modo per ottenere un rimborso: una volta che il pagamento è definitivo, non è collegato al tuo account."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大切に保管してください。返金を受ける方法はこのコードしかありません。支払いが確定すると、アカウントには紐付けられません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꼭 보관해 두세요. 환불을 받을 수 있는 방법은 이 코드뿐입니다. 결제가 확정되면 계정에 연결되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar hem goed. Het is de enige manier om je geld terug te krijgen: zodra je betaling definitief is, is die niet aan je account gekoppeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zachowaj go. To jedyny sposób na uzyskanie zwrotu: gdy Twoja płatność stanie się ostateczna, nie jest powiązana z Twoim kontem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde-o. É a única forma de obter um reembolso: quando o seu pagamento for definitivo, deixa de estar associado à sua conta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde-o. É a única forma de receber um reembolso: quando o seu pagamento se torna definitivo, ele deixa de estar vinculado à sua conta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde-o. É a única forma de obter um reembolso: quando o seu pagamento for definitivo, deixa de estar associado à sua conta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохраните его. Это единственный способ получить возврат средств: когда платёж станет окончательным, он не будет привязан к вашему аккаунту."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara den. Det är det enda sättet att få pengarna tillbaka: när din betalning är slutgiltig är den inte kopplad till ditt konto."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โปรดเก็บรักษาไว้ เพราะเป็นวิธีเดียวที่จะได้รับเงินคืน เมื่อการชำระเงินของคุณได้รับการยืนยันขั้นสุดท้ายแล้ว จะไม่เชื่อมกับบัญชีของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saklayın. İade almanın tek yolu budur: ödemeniz kesinleştiğinde hesabınıza bağlı olmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збережіть його. Це єдиний спосіб отримати повернення коштів: щойно платіж стане остаточним, він не буде прив’язаний до вашого облікового запису."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy giữ mã này. Đây là cách duy nhất để được hoàn tiền: khi khoản thanh toán của bạn đã được xác nhận cuối cùng, nó không còn liên kết với tài khoản của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请妥善保存。这是获得退款的唯一方式：付款最终确认后，它不会关联您的账户。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請妥善保存。這是取得退款的唯一方法：付款最終確認後，它不會連結你的帳戶。"
+          }
+        }
+      }
+    },
     "Keep key" : {
       "comment" : "Key screen, the button that finishes the check and keeps the key on the device.",
       "extractionState" : "stale",
@@ -244635,6 +244814,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "慳 %lld%%"
+          }
+        }
+      }
+    },
+    "Save as a text file" : {
+      "comment" : "Crypto invoice and the success view after a crypto payment: the button under the refund code that saves it as a small text file (URnetwork-refund-code.txt, written on the device: the code after its label, then why to keep it). Nothing is sent anywhere. The same words as ur.io's (buyData.refundCodeSave).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حفظ كملف نصي"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložit jako textový soubor"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Textdatei speichern"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθήκευση ως αρχείο κειμένου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as a text file"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como archivo de texto"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como archivo de texto"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como archivo de texto"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذخیره به‌صورت فایل متنی"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer en fichier texte"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שמירה כקובץ טקסט"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टेक्स्ट फ़ाइल के रूप में सहेजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan sebagai file teks"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva come file di testo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テキストファイルとして保存"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트 파일로 저장"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslaan als tekstbestand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz jako plik tekstowy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como ficheiro de texto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvar como arquivo de texto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar como ficheiro de texto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить как текстовый файл"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara som textfil"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกเป็นไฟล์ข้อความ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin dosyası olarak kaydet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зберегти як текстовий файл"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu thành tệp văn bản"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存为文本文件"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存為文字檔"
           }
         }
       }
@@ -371066,6 +371424,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的推薦連結"
+          }
+        }
+      }
+    },
+    "Your refund code" : {
+      "comment" : "Crypto invoice and the success view after a crypto payment: the heading above the payment's refund code (REFUND- and groups of four letters and digits), the value the buyer presents to claim a refund. The app tells the server it shows this code, and the server then unlinks the payment from the account once it is credited and final on its chain, so the code is the only way to a refund. Also the first line of the text file Save writes (\"Your refund code: REFUND-…\"). The same words as ur.io's refund code (buyData.refundCodeLabel).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رمز الاسترداد الخاص بك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš kód pro vrácení peněz"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Rückerstattungscode"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο κωδικός επιστροφής χρημάτων σας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your refund code"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código de reembolso"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código de reembolso"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu código de reembolso"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کد استرداد وجه شما"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre code de remboursement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קוד ההחזר שלכם"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका रिफ़ंड कोड"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kode pengembalian dana Anda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo codice di rimborso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返金コード"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "환불 코드"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je terugbetalingscode"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój kod zwrotu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu código de reembolso"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu código de reembolso"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu código de reembolso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш код возврата"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din återbetalningskod"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รหัสคืนเงินของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İade kodunuz"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш код повернення коштів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã hoàn tiền của bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的退款码"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的退款碼"
           }
         }
       }

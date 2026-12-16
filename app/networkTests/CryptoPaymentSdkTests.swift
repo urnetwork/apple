@@ -487,6 +487,7 @@ struct CryptoPaymentSdkTests {
         state.confirmations = 2
         state.confirmationsRequired = 3
         state.balanceCode = "code"
+        state.refundCode = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G"
         state.refreshing = true
         state.errorCode = "asset_unavailable"
         state.errorMessage = "off"
@@ -517,6 +518,7 @@ struct CryptoPaymentSdkTests {
         expected.confirmations = 2
         expected.confirmationsRequired = 3
         expected.balanceCode = "code"
+        expected.refundCode = "REFUND-K7Q4-M2XD-3PLF-Z6WN-5RTB-2HJV-YC4A-QE5G"
         expected.refreshing = true
         expected.errorCode = "asset_unavailable"
         expected.errorMessage = "off"

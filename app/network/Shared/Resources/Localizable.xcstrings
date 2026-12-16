@@ -5208,8 +5208,187 @@
         }
       }
     },
+    "%@ left. Free data refreshes in %@." : {
+      "comment" : "Body of the low-data notification only (its title is data_low_title). The banner keeps data_low_body, with its Get Pro line; the notification states only the balance and the refresh time, with no Pro line (owner decision 12, 2026-12-16). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. It can show on a lock screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتبقي: %1$@. تتجدد البيانات المجانية بعد %2$@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbývá %1$@. Data zdarma se obnoví za %2$@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %1$@ übrig. Kostenlose Daten werden in %2$@ erneuert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απομένουν %1$@. Τα δωρεάν δεδομένα ανανεώνονται σε %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ left. Free data refreshes in %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$@. Los datos gratis se renuevan en %2$@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$@. Los datos gratis se renuevan en %2$@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$@. Los datos gratis se renuevan en %2$@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ باقی مانده است. دادهٔ رایگان %2$@ دیگر تجدید می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste %1$@. Les données gratuites seront renouvelées dans %2$@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותרו %1$@. הנתונים החינמיים יתחדשו בעוד %2$@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ बचा है। निःशुल्क डेटा %2$@ में रीफ़्रेश होगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersisa %1$@. Data gratis diperbarui dalam %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restano %1$@. I dati gratuiti si rinnovano tra %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り %1$@。無料データはあと %2$@ で更新されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 남았습니다. 무료 데이터는 %2$@ 후에 갱신됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog %1$@ over. Gratis data wordt over %2$@ vernieuwd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostało %1$@. Darmowe dane odnowią się za %2$@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %1$@. Os dados grátis são renovados em %2$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %1$@. Os dados grátis são renovados em %2$@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %1$@. Os dados gratuitos são renovados dentro de %2$@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %1$@. Бесплатные данные обновятся через %2$@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kvar. Gratis data förnyas om %2$@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เหลือ %1$@ ข้อมูลฟรีจะรีเฟรชในอีก %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kaldı. Ücretsiz veri %2$@ sonra yenilenir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося %1$@. Безкоштовні дані оновляться через %2$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn %1$@. Dữ liệu miễn phí sẽ được làm mới sau %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余 %1$@。免费数据将在 %2$@ 后更新。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚餘 %1$@。免費數據將於 %2$@ 後更新。"
+          }
+        }
+      }
+    },
     "%@ left. Free data refreshes in %@. UR Pro adds 10 TiB a month." : {
-      "comment" : "Body of the low-data banner (data_low_title) and of its notification. {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.",
+      "comment" : "Body of the low-data banner (data_low_title), whose action is Get Pro. The notification has its own body without the Pro line (data_low_notification_body). {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -30155,7 +30334,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Région de connexion, un réglage pour les personnes en Chine continentale. Choisis la Chine, et l'app trouve nos serveurs via des résolveurs locaux quand les résolveurs habituels sont bloqués."
+            "value" : "Région de connexion, un réglage pour les personnes en Chine continentale. Une fois la Chine choisie, l'app trouve nos serveurs via des résolveurs locaux quand les résolveurs habituels sont bloqués."
           }
         },
         "he" : {
@@ -31410,7 +31589,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une notification après 14 et 30 jours sans connexion, puis plus rien jusqu'à ta prochaine connexion."
+            "value" : "Une notification après 14 et 30 jours sans connexion, puis plus rien jusqu'à votre prochaine connexion."
           }
         },
         "he" : {
@@ -85010,7 +85189,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depuis ta dernière connexion, les connexions sur %@ sont plus fiables."
+            "value" : "Depuis votre dernière connexion, les connexions sur %@ sont plus fiables."
           }
         },
         "he" : {
@@ -157368,6 +157547,364 @@
         }
       }
     },
+    "Invite a friend: you each get 3 GiB more a day once they've used the app on 2 days." : {
+      "comment" : "Referral sheet: the line under the heading that says what a referral gives. 3 GiB is the extra free data each side gets every day (pro.yml referral.bonus_per_referral and referred_bonus); it starts once the invited friend has used the app on 2 different days (the referral claim rule). Keep GiB as it is. Never mention earning or money.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ادعُ صديقًا: يحصل كلٌّ منكما على 3 GiB إضافية يوميًا بعد أن يستخدم صديقك التطبيق في يومين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozvěte přítele: jakmile aplikaci použije ve 2 dnech, oba dostanete o 3 GiB denně více."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade einen Freund ein: Ihr bekommt beide 3 GiB mehr pro Tag, sobald er die App an 2 Tagen genutzt hat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσκαλέστε έναν φίλο: μόλις χρησιμοποιήσει την εφαρμογή σε 2 ημέρες, παίρνετε και οι δύο 3 GiB επιπλέον την ημέρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a friend: you each get 3 GiB more a day once they've used the app on 2 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita a un amigo: ambos reciben 3 GiB más al día cuando haya usado la app en 2 días."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita a un amigo: ambos reciben 3 GiB más al día cuando haya usado la app en 2 días."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita a un amigo: ambos reciben 3 GiB más al día cuando haya usado la app en 2 días."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک دوست را دعوت کنید: وقتی دوستتان در 2 روز از برنامه استفاده کند، هر دوی شما روزانه 3 GiB بیشتر می‌گیرید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitez un ami : vous recevez chacun 3 GiB de plus par jour dès qu'il a utilisé l'app 2 jours."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הזמינו חבר: אחרי שהחבר ישתמש באפליקציה ב-2 ימים, כל אחד מכם יקבל 3 GiB נוספים ביום."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी दोस्त को आमंत्रित करें: जब वे 2 दिन ऐप इस्तेमाल कर लें, तो आप दोनों को हर दिन 3 GiB ज़्यादा मिलेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undang teman: kalian masing-masing mendapat 3 GiB lebih banyak per hari setelah teman kalian memakai aplikasi pada 2 hari."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita un amico: ricevete entrambi 3 GiB in più al giorno dopo che avrà usato l'app in 2 giorni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "友達を招待：友達がアプリを2日間使うと、お二人とも1日あたり3 GiB多くもらえます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구 초대: 친구가 앱을 2일 동안 사용하면 두 분 모두 하루에 3 GiB를 더 받습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nodig een vriend uit: jullie krijgen allebei 3 GiB extra per dag zodra die de app op 2 dagen heeft gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaproś znajomego: gdy skorzysta z aplikacji przez 2 dni, każde z was dostanie 3 GiB więcej dziennie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convide um amigo: cada um recebe mais 3 GiB por dia depois de ele usar a app em 2 dias."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convide um amigo: vocês dois recebem 3 GiB a mais por dia depois que ele usar o app em 2 dias."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convide um amigo: cada um recebe mais 3 GiB por dia depois de ele usar a app em 2 dias."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пригласите друга: вы оба будете получать на 3 GiB больше в день, когда он воспользуется приложением в 2 разных дня."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bjud in en vän: ni får båda 3 GiB mer om dagen när vännen har använt appen 2 dagar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชวนเพื่อน: เมื่อเพื่อนใช้แอปครบ 2 วัน คุณทั้งคู่จะได้รับเพิ่มวันละ 3 GiB"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir arkadaşınızı davet edin: Arkadaşınız uygulamayı 2 gün kullandıktan sonra ikiniz de günde 3 GiB daha fazla alırsınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросіть друга: ви обоє отримуватимете на 3 GiB більше на день, коли він скористається застосунком у 2 різні дні."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mời một người bạn: khi bạn ấy đã dùng ứng dụng trong 2 ngày, cả hai sẽ nhận thêm 3 GiB mỗi ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邀请好友：好友使用应用满 2 天后，你们每人每天多得 3 GiB。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邀請朋友：朋友使用應用程式滿 2 天後，你們每人每天可多獲 3 GiB。"
+          }
+        }
+      }
+    },
+    "Invite friends" : {
+      "comment" : "Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دعوة الأصدقاء"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozvat přátele"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freunde einladen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πρόσκληση φίλων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite friends"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a amigos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a amigos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitar a amigos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دعوت از دوستان"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviter des amis"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הזמנת חברים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोस्तों को आमंत्रित करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undang teman"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invita amici"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "友達を招待"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "친구 초대"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrienden uitnodigen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaproś znajomych"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convidar amigos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convidar amigos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convidar amigos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пригласить друзей"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bjud in vänner"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ชวนเพื่อน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arkadaşlarını davet et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросити друзів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mời bạn bè"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邀请好友"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邀請朋友"
+          }
+        }
+      }
+    },
     "iOS" : {
       "comment" : "Sessions screen (Account > Sessions), row line 1: the device type of a session signed in from the iOS app, before its app version. The operating system's name, unchanged in every language.",
       "localizations" : {
@@ -177265,185 +177802,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更多幣種：%@"
-          }
-        }
-      }
-    },
-    "More connections help our community stay anonymous (and help you earn!)" : {
-      "comment" : "Refer overlay",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المزيد من الاتصالات يساعد مجتمعنا على البقاء مجهول الهوية (ويساعدك على كسب المال!)"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Více připojení pomáhá naší komunitě zůstat anonymní (a pomáhá vám vydělávat!)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mehr Verbindungen helfen unserer Community, anonym zu bleiben (und helfen dir, Geld zu verdienen!)"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Περισσότερες συνδέσεις βοηθούν την κοινότητά μας να παραμένει ανώνυμη (και σας βοηθούν να κερδίσετε χρήματα!)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More connections help our community stay anonymous (and help you earn!)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más conexiones ayudan a nuestra comunidad a mantenerse anónima (¡y te ayudan a ganar dinero!)"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más conexiones ayudan a nuestra comunidad a mantenerse anónima (¡y te ayudan a ganar dinero!)"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Más conexiones ayudan a nuestra comunidad a mantenerse anónima (¡y te ayudan a ganar dinero!)"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اتصال‌های بیشتر به ناشناس ماندن جامعهٔ ما کمک می‌کنند (و به کسب درآمد شما هم!)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus de connexions aident notre communauté à rester anonyme (et vous aident à gagner de l'argent !)"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "יותר חיבורים עוזרים לקהילה שלנו להישאר אנונימית (ועוזרים לך להרוויח!)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अधिक कनेक्शन हमारे समुदाय को गुमनाम रहने में मदद करते हैं (और आपको पैसे कमाने में मदद करते हैं!)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lebih banyak koneksi membantu komunitas kami tetap anonim (dan membantu Anda menghasilkan!)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Più connessioni aiutano la nostra community a rimanere anonima (e aiutano te a guadagnare!)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "より多くの接続はコミュニティの匿名性を保つのに役立ちます（そしてあなたの収益にも！）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "더 많은 연결은 우리 커뮤니티가 익명성을 유지하는 데 도움이 됩니다 (그리고 당신의 수익에도 도움이 됩니다!)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meer verbindingen helpen onze community anoniem te blijven (en helpen je verdienen!)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Więcej połączeń pomaga naszej społeczności zachować anonimowość (i pomaga ci zarabiać!)"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais conexões ajudam nossa comunidade a permanecer anônima (e ajudam você a ganhar!)"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais conexões ajudam nossa comunidade a permanecer anônima (e ajudam você a ganhar!)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mais ligações ajudam a nossa comunidade a permanecer anónima (e ajudam-no a ganhar!)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Больше подключений помогает нашему сообществу оставаться анонимным (и помогает вам зарабатывать!)"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fler anslutningar hjälper vår community att förbli anonym (och hjälper dig att tjäna!)"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การเชื่อมต่อที่เยอะขึ้น จะช่วยขับเคลื่อนชุมชนของพวกเราให้มีความเป็นส่วนตัวมากขึ้น (และยังทำให้คุณมีรายได้ด้วย!)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha fazla bağlantı, topluluğumuzun anonim kalmasına yardımcı olur (ve kazanmanıza da yardımcı olur!)"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Більше підключень допомагає нашій спільноті залишатися анонімною (і допомагає вам заробляти!)"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nhiều kết nối hơn giúp cộng đồng của chúng ta ẩn danh (và giúp bạn kiếm tiền!)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更多连接可以帮助我们的社区保持匿名（并帮助您赚钱！）"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "更多連接有助我們的社區保持匿名（並幫助你賺取！）"
           }
         }
       }
@@ -214984,7 +215342,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Chiffrement post-quantique est disponible dans l'app. Active-le dans les options de connexion de l'écran Connecte pour sceller ta session entre ton appareil et le fournisseur."
+            "value" : "Le Chiffrement post-quantique est disponible dans l'app. Il s'active dans les options de connexion de l'écran Connecte et scelle la session entre l'appareil et le fournisseur."
           }
         },
         "he" : {
@@ -215163,7 +215521,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Chiffrement post-quantique est prêt. Active-le dans les options de connexion de l'écran Connecte."
+            "value" : "Le Chiffrement post-quantique est prêt. Activez-le dans les options de connexion de l'écran Connecte."
           }
         },
         "he" : {
@@ -230518,185 +230876,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推薦朋友，雙方都獲得免費流量"
-          }
-        }
-      }
-    },
-    "Refer and earn" : {
-      "comment" : "Account Screen",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الإحالة والربح"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doporuč a získej"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Werben und verdienen"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Παραπομπή και κέρδη"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Refer and earn"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendar y ganar"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendar y ganar"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recomendar y ganar"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دعوت کنید و درآمد کسب کنید"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Parrainer et gagner"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "המלץ והרווח"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "रेफ़र करें और कमाएँ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Referensikan dan dapatkan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invita e guadagna"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "紹介して稼ぐ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "추천하고 수익 얻기"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwijs door en verdien"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poleć i zarabiaj"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indique e ganhe"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indique e ganhe"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indique e ganhe"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Приглашайте и зарабатывайте"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tipsa och tjäna"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "แนะนำและรับรางวัล"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Davet et ve kazan"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Рекомендуйте та заробляйте"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giới thiệu và kiếm tiền"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推荐并赚取"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "推薦並賺取"
           }
         }
       }
@@ -287319,185 +287498,6 @@
         }
       }
     },
-    "The new Connection region setting helps you connect from mainland China." : {
-      "comment" : "Local reminder notification, after 14 or 30 days without a connection, for a device whose region is mainland China, once the Connection region setting reached its platform. 'Connection region' is the setting's name in the app (keep it identical to the app's label).",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يساعدك إعداد «منطقة الاتصال» الجديد على الاتصال من البر الرئيسي للصين."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nové nastavení Oblast připojení vám pomůže připojit se z pevninské Číny."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die neue Einstellung „Verbindungsregion“ hilft dir, dich aus Festlandchina zu verbinden."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η νέα ρύθμιση Περιοχή σύνδεσης σε βοηθά να συνδέεσαι από την ηπειρωτική Κίνα."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The new Connection region setting helps you connect from mainland China."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El nuevo ajuste Región de conexión te ayuda a conectarte desde China continental."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La nueva configuración Región de conexión te ayuda a conectarte desde China continental."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La nueva configuración Región de conexión te ayuda a conectarte desde China continental."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تنظیم جدید «منطقهٔ اتصال» به شما کمک می‌کند از سرزمین اصلی چین وصل شوید."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le nouveau réglage Région de connexion t'aide à te connecter depuis la Chine continentale."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ההגדרה החדשה ״אזור החיבור״ עוזרת לכם להתחבר מסין היבשתית."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "नई “कनेक्शन क्षेत्र” सेटिंग मुख्य भूमि चीन से कनेक्ट करने में आपकी मदद करती है।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pengaturan “Wilayah koneksi” yang baru membantumu terhubung dari Tiongkok daratan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La nuova impostazione Regione di connessione ti aiuta a connetterti dalla Cina continentale."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新しい「接続地域」設定で、中国本土から接続しやすくなりました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "새 '연결 지역' 설정이 중국 본토에서의 연결을 도와줍니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De nieuwe instelling Verbindingsregio helpt je om verbinding te maken vanuit het vasteland van China."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nowe ustawienie Region połączenia pomaga łączyć się z Chin kontynentalnych."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A nova definição Região de ligação ajuda-o a ligar-se a partir da China continental."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A nova configuração Região de conexão ajuda você a se conectar a partir da China continental."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A nova definição Região de ligação ajuda-o a ligar-se a partir da China continental."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Новая настройка «Регион подключения» помогает подключаться из материкового Китая."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den nya inställningen Anslutningsregion hjälper dig att ansluta från Fastlandskina."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การตั้งค่า “ภูมิภาคการเชื่อมต่อ” ใหม่ช่วยให้คุณเชื่อมต่อจากจีนแผ่นดินใหญ่ได้"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yeni Bağlantı bölgesi ayarı, Çin anakarasından bağlanmanıza yardımcı olur."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нове налаштування «Регіон підключення» допомагає підключатися з материкового Китаю."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cài đặt “Khu vực kết nối” mới giúp bạn kết nối từ Trung Quốc đại lục."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新的“连接地区”设置可帮助你在中国大陆连接。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "新的「連線地區」設定可幫助你在中國內地連線。"
-          }
-        }
-      }
-    },
     "The one the user actually feels" : {
       "comment" : "Developer tools screen: explanatory subtext under the 'worst loss' control.",
       "localizations" : {
@@ -314859,6 +314859,185 @@
         }
       }
     },
+    "Trouble connecting before? Try the new Connection region setting in Custom DNS." : {
+      "comment" : "Local reminder notification, after 14 or 30 days without a connection, for a device in a region the Connection region setting is for (the sdk decides), once that setting reached its platform. It shows on the lock screen: never name a country, a place, or anything being blocked. 'Connection region' is the setting's name in the app (keep it identical to the app's label); 'Custom DNS' is the title of the screen that holds the setting (keep it identical to custom_dns).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل واجهت صعوبة في الاتصال من قبل؟ جرّب إعداد «منطقة الاتصال» الجديد في «DNS مخصص»."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Měli jste dříve potíže s připojením? Vyzkoušejte nové nastavení Oblast připojení v části Vlastní DNS."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hattest du bisher Probleme beim Verbinden? Probier die neue Einstellung „Verbindungsregion“ unter „Eigenes DNS“ aus."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Είχες πρόβλημα σύνδεσης στο παρελθόν; Δοκίμασε τη νέα ρύθμιση Περιοχή σύνδεσης στο Προσαρμοσμένο DNS."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trouble connecting before? Try the new Connection region setting in Custom DNS."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tenías problemas para conectarte? Prueba el nuevo ajuste Región de conexión en DNS personalizado."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tenías problemas para conectarte? Prueba la nueva configuración Región de conexión en DNS personalizado."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tenías problemas para conectarte? Prueba la nueva configuración Región de conexión en DNS personalizado."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قبلاً در اتصال مشکل داشتید؟ تنظیم جدید «منطقهٔ اتصال» را در «DNS سفارشی» امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous aviez du mal à vous connecter ? Essayez le nouveau réglage Région de connexion dans DNS personnalisé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היו לכם קשיים בהתחברות בעבר? נסו את ההגדרה החדשה ״אזור החיבור״ ב״DNS מותאם אישית״."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले कनेक्ट करने में दिक्कत हुई थी? “कस्टम DNS” में नई “कनेक्शन क्षेत्र” सेटिंग आज़माएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebelumnya sulit terhubung? Coba pengaturan “Wilayah koneksi” yang baru di “DNS khusus”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avevi problemi a connetterti? Prova la nuova impostazione Regione di connessione in DNS personalizzato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これまで接続しづらかった場合は、「カスタムDNS」にある新しい「接続地域」設定をお試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전에 연결이 잘 안 되셨나요? '사용자 지정 DNS'에서 새 '연결 지역' 설정을 사용해 보세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Had je eerder moeite met verbinden? Probeer de nieuwe instelling Verbindingsregio onder Aangepaste DNS."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wcześniej były problemy z połączeniem? Wypróbuj nowe ustawienie Region połączenia w sekcji Własny DNS."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teve dificuldades em ligar-se antes? Experimente a nova definição Região de ligação em DNS personalizado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teve problemas para se conectar antes? Experimente a nova configuração Região de conexão em DNS personalizado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teve dificuldades em ligar-se antes? Experimente a nova definição Região de ligação em DNS personalizado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раньше не удавалось подключиться? Попробуйте новую настройку «Регион подключения» в разделе «Пользовательский DNS»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hade du problem att ansluta tidigare? Testa den nya inställningen Anslutningsregion under Anpassad DNS."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เคยเชื่อมต่อไม่ได้มาก่อนใช่ไหม ลองใช้การตั้งค่า “ภูมิภาคการเชื่อมต่อ” ใหม่ใน “DNS ที่กำหนดเอง”"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha önce bağlanmakta sorun mu yaşadınız? Özel DNS bölümündeki yeni Bağlantı bölgesi ayarını deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раніше не вдавалося підключитися? Спробуйте нове налаштування «Регіон підключення» в розділі «Власний DNS»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trước đây khó kết nối? Hãy thử cài đặt “Khu vực kết nối” mới trong “DNS tùy chỉnh”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前连接不上？试试“自定义 DNS”中新的“连接地区”设置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前連線有困難？試試「自訂 DNS」中新的「連線地區」設定。"
+          }
+        }
+      }
+    },
     "Trusted by over 100,000 private networks" : {
       "comment" : "Used in Shared/Views/Introduction/IntroductionView.swift.",
       "localizations" : {
@@ -326740,7 +326919,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork est prêt quand tu en as besoin. Un appui suffit pour te connecter."
+            "value" : "URnetwork est prêt quand vous en avez besoin. Un appui suffit pour vous connecter."
           }
         },
         "he" : {
@@ -349187,7 +349366,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui a changé depuis ta dernière connexion"
+            "value" : "Ce qui a changé depuis la dernière connexion"
           }
         },
         "he" : {
@@ -351735,7 +351914,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pourquoi as-tu arrêté ?"
+            "value" : "Pourquoi avez-vous arrêté ?"
           }
         },
         "he" : {
@@ -363574,7 +363753,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta connexion est prête. Un appui suffit pour te connecter."
+            "value" : "Votre connexion est prête. Un appui suffit pour vous connecter."
           }
         },
         "he" : {

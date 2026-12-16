@@ -2,7 +2,7 @@
 //  ReferralsView.swift
 //  URnetwork
 //
-//  Account › Referrals ("Refer and earn"). Everything about referring lives
+//  Account › Referrals ("Invite friends"). Everything about referring lives
 //  here, top to bottom: the gold king-frog panel (the code, share, the
 //  progress toward the code's cap and the crown once a friend has joined), the
 //  totals (friends joined, points from referrals), and the referral network

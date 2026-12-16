@@ -252,7 +252,7 @@ enum TunnelReengageReminders {
             )
         case SdkReengageHighlightConnectionRegion:
             return NSString.localizedUserNotificationString(
-                forKey: "The new Connection region setting helps you connect from mainland China.",
+                forKey: "Trouble connecting before? Try the new Connection region setting in Custom DNS.",
                 arguments: nil
             )
         case SdkReengageHighlightPostQuantum:

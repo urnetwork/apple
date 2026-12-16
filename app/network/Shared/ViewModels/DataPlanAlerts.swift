@@ -140,11 +140,21 @@ enum DataPlanAlertNotice {
         String(localized: "Most of today's free data is used")
     }
 
+    /// The banner's body, with its Get Pro line:
     /// "{remaining} left. Free data refreshes in {time}. UR Pro adds 10 TiB a month."
     static func lowDataBody(availableByteCount: Int, now: Date = Date()) -> String {
         let remaining = formatBalanceBytes(availableByteCount)
         let time = freeRefreshCountdownLabel(now: now)
         return String(localized: "\(remaining) left. Free data refreshes in \(time). UR Pro adds 10 TiB a month.")
+    }
+
+    /// The notification's body: the balance and the refresh only, "{remaining}
+    /// left. Free data refreshes in {time}." Get Pro is the banner's, which the
+    /// tap opens (owner decision 12, 2026-12-16).
+    static func lowDataNotificationBody(availableByteCount: Int, now: Date = Date()) -> String {
+        let remaining = formatBalanceBytes(availableByteCount)
+        let time = freeRefreshCountdownLabel(now: now)
+        return String(localized: "\(remaining) left. Free data refreshes in \(time).")
     }
 
     static func proEndingTitle(_ end: Date) -> String {
@@ -171,7 +181,7 @@ enum DataPlanAlertNotice {
             return
         }
         let title = lowDataTitle
-        let body = lowDataBody(availableByteCount: availableByteCount, now: now)
+        let body = lowDataNotificationBody(availableByteCount: availableByteCount, now: now)
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             guard permitted(settings.authorizationStatus) else {

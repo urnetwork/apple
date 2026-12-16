@@ -3,7 +3,9 @@
 //  URnetwork
 //
 //  The welcome offer on its own, reached from an onboarding email's offer link
-//  while the offer is active: the same page as the last onboarding step, with
+//  while the offer is active, or when the free plan's data runs out (surface
+//  out_of_data, OutOfDataUpsellPresenter): the same page as the last
+//  onboarding step, with
 //  the purchase wired to the build's SubscriptionStore (the session's StoreKit
 //  manager on the App Store, Stripe on the direct download) and the success
 //  screen once the server confirms Pro.
@@ -29,6 +31,11 @@ struct OnboardingOfferSheet: View {
     @EnvironmentObject var cryptoInvoiceStore: CryptoInvoiceStore
     #endif
 
+    /// The surface on the events: the email link's, or out_of_data.
+    var surface: String = SdkOfferSurfaceEmailLink
+    /// The free plan's data ran out: the page says so, and sends the
+    /// upsell's events (upsell.out_of_data.shown and .tapped, offer welcome).
+    var outOfDataUpsell: Bool = false
     let dismiss: () -> Void
 
     /// The store's purchase, or (the direct-download build) a crypto invoice, went through.
@@ -114,6 +121,9 @@ struct OnboardingOfferSheet: View {
     /// (the trial on the App Store), through the store, then the usual
     /// confirmation poll.
     private func startTrial() {
+        if outOfDataUpsell {
+            ClientEvents.shared.outOfDataUpsellTapped(.welcome)
+        }
         let subscriptionStore = self.subscriptionStore
         let purchase = OnboardingPurchase.forSelection(.yearly, offer: presentation.offer)
         Task {
@@ -171,7 +181,8 @@ struct OnboardingOfferSheet: View {
                     purchaseError: failureMessage,
                     retryOffered: subscriptionStore.purchaseRetryPlan != nil,
                     standalone: true,
-                    surface: SdkOfferSurfaceEmailLink,
+                    surface: surface,
+                    outOfDataHeader: outOfDataUpsell,
                     experimentId: subscriptionBalanceViewModel.offerExperimentId,
                     experimentVariant: subscriptionBalanceViewModel.offerExperimentVariant,
                     methodRow: methodRow,
@@ -181,6 +192,9 @@ struct OnboardingOfferSheet: View {
                         #endif
                     },
                     payWithCoin: { method in
+                        if outOfDataUpsell {
+                            ClientEvents.shared.outOfDataUpsellTapped(.welcome)
+                        }
                         #if DIRECT_DOWNLOAD
                         // the offer's year with a coin: the invoice, never the
                         // store, and the VPN stays up (the wallet pays outside
@@ -200,6 +214,9 @@ struct OnboardingOfferSheet: View {
         .environmentObject(IntroConnectorState())
         .animation(.easeIn(duration: 0.25), value: succeeded)
         .onAppear {
+            if outOfDataUpsell {
+                ClientEvents.shared.outOfDataUpsellShown(.welcome)
+            }
             // the plans the offer renders from; on the direct download this
             // is what loads the Stripe prices if nothing has yet
             subscriptionStore.retryLoadPlansIfNeeded(storefrontCountry: subscriptionBalanceViewModel.storefrontCountry)

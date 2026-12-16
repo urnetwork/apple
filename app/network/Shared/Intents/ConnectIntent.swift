@@ -47,10 +47,16 @@ struct ConnectIntent: AppIntent {
         // opens, where the connect view offers the upgrade
         let admission = await Self.admit(device: device)
         if admission == StartGateValues.blocked {
+            // the out-of-data title (SPEC P17): the day's free data on a plan
+            // known to be free, else the data limit (a plan not read yet is
+            // never called free)
+            let dialog: IntentDialog = WidgetSnapshotStore.loadBalance()?.isPro == false
+                ? "You've used today's free data"
+                : "Data limit reached"
             if #available(iOS 18.2, macOS 15.2, *) {
-                return .result(opensIntent: OpenURnetworkIntent(), dialog: "Insufficient balance")
+                return .result(opensIntent: OpenURnetworkIntent(), dialog: dialog)
             }
-            return .result(dialog: "Insufficient balance")
+            return .result(dialog: dialog)
         }
 
         if let location = device.getConnectLocation() {

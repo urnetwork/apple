@@ -41,6 +41,10 @@ import URnetworkSdk
         @State private var isProviderTableVisible: Bool = false
 
         @ObservedObject private var providerListStore: ProviderListStore
+        // the data and plan alerts' banner: the Pro end it reads, and its
+        // dismissals (SPEC D4)
+        @ObservedObject private var dataPlanAlerts = DataPlanAlertsModel.shared
+        @ObservedObject private var dataPlanAlertsPreference = DataPlanAlertsPreference.shared
 
         @State var displayReconnectTunnel: Bool = false
         @State private var presentedStatsSheet: ConnectStatsSheet? = nil
@@ -219,7 +223,22 @@ import URnetworkSdk
                                 retryPlan: {
                                     Task { await subscriptionBalanceViewModel.fetchSubscriptionBalance() }
                                 },
-                                postQuantumUnavailable: connectViewModel.postQuantumUnavailable
+                                postQuantumUnavailable: connectViewModel.postQuantumUnavailable,
+                                dataPlanAlert: dataPlanAlerts.alert(
+                                    shownPlan: deviceManager.shownPlan,
+                                    startBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
+                                    availableByteCount: subscriptionBalanceViewModel.availableByteCount,
+                                    preference: dataPlanAlertsPreference
+                                ),
+                                dataPlanAlertAction: { alert in
+                                    DataPlanAlertActions.perform(alert, connectViewModel: connectViewModel)
+                                },
+                                dismissDataPlanAlert: { kind in
+                                    dataPlanAlertsPreference.dismissToday(kind)
+                                },
+                                openOutOfDataUpsell: {
+                                    connectViewModel.openOutOfDataUpsell(.outOfData)
+                                }
                             )
                             
                         }
@@ -491,6 +510,7 @@ import URnetworkSdk
                             openedByStartConnectBlock: connectViewModel.upgradeOpenedByStartConnectBlock,
                             isPro: isPro
                         ),
+                        outOfDataUpsell: connectViewModel.upgradeIsOutOfDataUpsell,
                         paywallEntry: connectViewModel.upgradeSheetEntry,
                         networkName: deviceManager.parsedJwt?.networkName,
                         dismiss: {

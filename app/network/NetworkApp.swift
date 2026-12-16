@@ -386,6 +386,12 @@ struct NetworkApp: App {
             AppExitDiagnostics.shared.start(crashReportStore: crashReportStore)
         }
         #endif
+        // the app's own API calls leave outside the tunnel in every state,
+        // before the device manager's space dials (SPEC P20, ApiEgress.swift);
+        // hosted unit tests keep the routing table
+        if startupMode.allowsStartupInitialization && !hostsUnitTests {
+            ApiEgressBinding.shared.start()
+        }
         let deviceManager = DeviceManager(startupMode: startupMode, automaticallyInitialize: !hostsUnitTests)
         _deviceManager = StateObject(wrappedValue: deviceManager)
         #if os(macOS)
@@ -441,10 +447,13 @@ struct NetworkApp: App {
             // and drops the trial reminder: both local notification families
             // go at sign-out
             TrialReminderNotice.withdraw()
+            // and the Pro-ending notification the data and plan alerts keep
+            DataPlanAlertsModel.shared.signedOut()
         }
-        // a Mac App Store purchase can't go through with the kill switch on
-        // (ConnectViewModel.purchaseAroundConnection): it reads the setting
-        // the settings toggle writes
+        // a Mac App Store purchase, and Buy data's page, can't go through with
+        // the kill switch on (ConnectViewModel.purchaseAroundConnection,
+        // buyDataAroundConnection): they read the setting the settings toggle
+        // writes
         connectViewModel.killSwitchOn = { [weak deviceManager] in
             deviceManager?.routeLocal == false
         }

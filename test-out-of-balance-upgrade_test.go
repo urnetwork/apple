@@ -8,9 +8,10 @@ import (
 	"testing"
 )
 
-// Out of balance, the connect controls are "Insufficient balance", then the
-// upgrade, on every app (owner, 2026-12-08: a clear upgrade action, never a
-// Connect out of balance). This app drew the upgrade only on the live contract
+// Out of balance, the connect controls are the out-of-data action (Get Pro,
+// or on Pro the data packs; SPEC P17, never "Insufficient balance"), on every
+// app (owner, 2026-12-08: a clear upgrade action, never a Connect out of
+// balance). This app drew the upgrade only on the live contract
 // status, which the device clears with the user's Disconnect, so a disconnected
 // account out of balance saw an enabled Connect. The sdk decides it now: the
 // connect snapshot's main control is the upgrade with nothing connected, out
@@ -171,10 +172,11 @@ func TestOutOfBalanceUpgradeIsTheSnapshots(t *testing.T) {
 		"let outOfBalanceUpgrade: Bool",
 		"gateActive: outOfBalanceUpgrade,",
 		"if actionButtons.upgrade {",
-		"text: \"Insufficient balance\",",
+		"text: OutOfDataUpsell.action(isPro: isPro, distribution: BillingDistribution.current).title,",
 		"promptMoreDataFlow()")
 	upgradeScanNone(t, "ConnectActions", actions,
-		"contractStatus?.insufficientBalance", "insufficientBalanceGateActive(", "let contractStatus:")
+		"contractStatus?.insufficientBalance", "insufficientBalanceGateActive(", "let contractStatus:",
+		"\"Insufficient balance\"")
 
 	for _, view := range []string{"Main/Connect/ConnectView-iOS.swift", "Main/Connect/ConnectView-macOS.swift"} {
 		source := upgradeScanSwift(t, view)

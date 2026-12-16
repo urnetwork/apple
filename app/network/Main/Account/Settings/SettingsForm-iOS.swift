@@ -419,14 +419,15 @@ struct SettingsForm_iOS: View {
                 
                 /**
                  * Cloud proxies: the app has no protocol switch, so WireGuard,
-                 * SOCKS and HTTPS proxies are created on ur.io
+                 * OpenVPN, SOCKS and HTTPS profiles for a TV, a console or a
+                 * router are created on ur.io (SPEC D7)
                  */
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Use WireGuard / SOCKS / HTTPS proxy")
+                        Text("Use on a TV, console or router")
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
-                        Text("Opens ur.io in your browser. SOCKS and WireGuard need Pro.")
+                        Text("Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.")
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
@@ -486,6 +487,12 @@ struct SettingsForm_iOS: View {
 
                 // the free trial's reminder, on by default
                 TrialReminderToggle()
+
+                /**
+                 * The data and plan alerts' notifications, on by default
+                 * (DataPlanAlertsToggle)
+                 */
+                DataPlanAlertsToggle()
 
                 /**
                  * The reminders after 14 and 30 days without a connection

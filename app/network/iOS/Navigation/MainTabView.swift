@@ -270,8 +270,23 @@ struct MainTabView: View {
                 OnboardingOfferSheet(dismiss: { presentOnboardingOffer = false })
             }
         }
-        // little data left (the sdk's LowDataWarningForBalance)
-        .modifier(LowDataWarningAlert(openUpgrade: { openUpgradeSheet(.outOfData) }))
+        // little data left (the sdk's LowDataWarningForBalance): Get Pro is
+        // the out-of-data upsell's Pro offer
+        .modifier(LowDataWarningAlert(openUpgrade: { connectViewModel.openOutOfDataUpsell(.lowData) }))
+        // the data running out: Pro first on the free plan (the welcome
+        // offer, else the trial), data packs on Pro; the Pro end the connect
+        // screen's banner reads; and the Pro-ending Renew for a store
+        // subscription with renewal off, which opens Account, whose plan card
+        // shows Manage subscription (SPEC D2 to D4)
+        .modifier(OutOfDataUpsellPresenter(
+            api: api,
+            urApiService: urApiService,
+            openUpgradeSheet: { entry, outOfData in
+                selectedTab = 0
+                connectViewModel.presentUpgradeSheet(entry, outOfDataUpsell: outOfData)
+            },
+            openAccount: { selectedTab = 1 }
+        ))
         .onAppear {
             setPresentationActive(presentationActive)
             withAnimation(.easeOut(duration: 1.0)) {

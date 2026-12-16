@@ -5208,6 +5208,185 @@
         }
       }
     },
+    "%@ left. Free data refreshes in %@. UR Pro adds 10 TiB a month." : {
+      "comment" : "Body of the low-data banner (data_low_title) and of its notification. {remaining} is the free data left today, preformatted with its unit (e.g. 1.2 GiB); {time} is the time left until the free data is granted again at 00:00 UTC, as a compact duration (e.g. 5h 12m), as in insufficient_balance_refreshes_in. Keep UR Pro and TiB as they are.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المتبقي: %1$@. تتجدد البيانات المجانية بعد %2$@. يضيف UR Pro مساحة 10 TiB شهريًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbývá %1$@. Data zdarma se obnoví za %2$@. UR Pro přidává 10 TiB měsíčně."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %1$@ übrig. Kostenlose Daten werden in %2$@ erneuert. UR Pro bietet zusätzlich 10 TiB pro Monat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απομένουν %1$@. Τα δωρεάν δεδομένα ανανεώνονται σε %2$@. Το UR Pro προσθέτει 10 TiB τον μήνα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ left. Free data refreshes in %2$@. UR Pro adds 10 TiB a month."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$@. Los datos gratis se renuevan en %2$@. UR Pro añade 10 TiB al mes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$@. Los datos gratis se renuevan en %2$@. UR Pro agrega 10 TiB al mes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quedan %1$@. Los datos gratis se renuevan en %2$@. UR Pro agrega 10 TiB al mes."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ باقی مانده است. دادهٔ رایگان %2$@ دیگر تجدید می‌شود. UR Pro ماهانه 10 TiB اضافه می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste %1$@. Les données gratuites seront renouvelées dans %2$@. UR Pro ajoute 10 TiB par mois."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נותרו %1$@. הנתונים החינמיים יתחדשו בעוד %2$@. UR Pro מוסיף 10 TiB בחודש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ बचा है। निःशुल्क डेटा %2$@ में रीफ़्रेश होगा। UR Pro हर महीने 10 TiB जोड़ता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersisa %1$@. Data gratis diperbarui dalam %2$@. UR Pro menambahkan 10 TiB per bulan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restano %1$@. I dati gratuiti si rinnovano tra %2$@. UR Pro aggiunge 10 TiB al mese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残り %1$@。無料データはあと %2$@ で更新されます。UR Pro なら毎月 10 TiB が追加されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 남았습니다. 무료 데이터는 %2$@ 후에 갱신됩니다. UR Pro는 매달 10 TiB를 추가로 제공합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog %1$@ over. Gratis data wordt over %2$@ vernieuwd. UR Pro voegt 10 TiB per maand toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozostało %1$@. Darmowe dane odnowią się za %2$@. UR Pro dodaje 10 TiB miesięcznie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %1$@. Os dados grátis são renovados em %2$@. O UR Pro acrescenta 10 TiB por mês."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %1$@. Os dados grátis são renovados em %2$@. O UR Pro adiciona 10 TiB por mês."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restam %1$@. Os dados gratuitos são renovados dentro de %2$@. O UR Pro acrescenta 10 TiB por mês."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Осталось %1$@. Бесплатные данные обновятся через %2$@. UR Pro добавляет 10 TiB в месяц."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kvar. Gratis data förnyas om %2$@. UR Pro lägger till 10 TiB i månaden."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เหลือ %1$@ ข้อมูลฟรีจะรีเฟรชในอีก %2$@ UR Pro เพิ่ม 10 TiB ต่อเดือน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ kaldı. Ücretsiz veri %2$@ sonra yenilenir. UR Pro ayda 10 TiB ekler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося %1$@. Безкоштовні дані оновляться через %2$@. UR Pro додає 10 TiB на місяць."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn %1$@. Dữ liệu miễn phí sẽ được làm mới sau %2$@. UR Pro bổ sung 10 TiB mỗi tháng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "剩余 %1$@。免费数据将在 %2$@ 后更新。UR Pro 每月额外提供 10 TiB。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚餘 %1$@。免費數據將於 %2$@ 後更新。UR Pro 每月額外提供 10 TiB。"
+          }
+        }
+      }
+    },
     "%@ Malware Blocking" : {
       "comment" : "DNS settings: the name of an adblock provider's preset in \"Block malware\", which blocks malware and doesn't block ads. Shown alone as the preset's label on the DNS screen, and inserted as is wherever the selected preset is named, as in \"DNS: Quad9 Malware Blocking\" and \"Quad9 Malware Blocking isn't answering\", so it reads as a short name that works on its own and inside a sentence. {provider} is the adblock provider's short name, inserted as is (for example Quad9); keep it first, so the presets of a group stay in alphabetical order.",
       "localizations" : {
@@ -59633,6 +59812,185 @@
         }
       }
     },
+    "Buy data" : {
+      "comment" : "Button on the out-of-data screen for a Pro account (out_of_data_pro_body): opens ur.io's data packs (https://ur.io/buy-data) in the browser. Never shown in App Store or Google Play builds, which show only Redeem a data code. Same words as the browser extension's extension_buy_data. Short.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شراء بيانات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koupit data"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten kaufen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αγορά δεδομένων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar datos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar datos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar datos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خرید داده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acheter des données"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קנה נתונים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा खरीदें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beli data"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acquista dati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データを購入"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 구매"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data kopen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kup dane"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar dados"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar dados"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprar dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купить данные"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Köp data"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซื้อข้อมูล"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri satın al"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купити дані"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mua dữ liệu"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买数据"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購買數據"
+          }
+        }
+      }
+    },
     "By default you get 10 GiB/month. Here's how you can earn extra bandwidth:" : {
       "comment" : "Used in Shared/Views/Introduction/IntroductionUsageBar.swift.",
       "localizations" : {
@@ -100529,6 +100887,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "數據"
+          }
+        }
+      }
+    },
+    "Data and plan alerts" : {
+      "comment" : "Settings switch (on by default) for the local notifications about data and the plan: today's free data nearly used, and a year of Pro about to end. It controls only the notifications, not the in-app banners. Same words as the Android notification channel (notification_channel_data_plan_alerts).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنبيهات البيانات والخطة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornění na data a plán"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinweise zu Daten und Plan"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ειδοποιήσεις δεδομένων και προγράμματος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data and plan alerts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de datos y plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de datos y plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de datos y plan"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هشدارهای داده و طرح"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertes données et plan"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התראות על נתונים ותוכנית"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डेटा और योजना अलर्ट"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peringatan data dan paket"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisi su dati e piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "データとプランのお知らせ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 및 플랜 알림"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meldingen over data en plan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alerty o danych i planie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de dados e plano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de dados e plano"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alertas de dados e plano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления о данных и тарифе"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aviseringar om data och plan"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การแจ้งเตือนข้อมูลและแพ็กเกจ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veri ve plan uyarıları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сповіщення про дані й план"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cảnh báo dữ liệu và gói"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数据和计划提醒"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "數據和計劃提示"
           }
         }
       }
@@ -157192,6 +157729,185 @@
         }
       }
     },
+    "It doesn't renew on its own. Renew to keep Pro." : {
+      "comment" : "Body of the Pro-ending banner (pro_ending_title), beside its Renew button (crypto_term_renew). 'It' is the year of Pro, which does not renew automatically. Keep Pro as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يتجدد تلقائيًا. جدّد للاحتفاظ بـ Pro."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neobnovuje se automaticky. Prodlužte ho, abyste si Pro ponechali."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es verlängert sich nicht von selbst. Verlängere, um Pro zu behalten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ανανεώνεται αυτόματα. Ανανεώστε για να κρατήσετε το Pro."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It doesn't renew on its own. Renew to keep Pro."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se renueva solo. Renueva para seguir con Pro."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se renueva solo. Renueva para seguir con Pro."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se renueva solo. Renueva para seguir con Pro."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به‌طور خودکار تمدید نمی‌شود. برای حفظ Pro آن را تمدید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle ne se renouvelle pas toute seule. Renouvelez pour garder Pro."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היא לא מתחדשת מעצמה. חדש כדי להישאר עם Pro."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अपने-आप नवीनीकृत नहीं होता। Pro बनाए रखने के लिए नवीनीकरण करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak diperpanjang otomatis. Perpanjang untuk tetap memakai Pro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non si rinnova da solo. Rinnova per mantenere Pro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動では更新されません。Pro を続けるには更新してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동으로 갱신되지 않습니다. Pro를 계속 이용하려면 갱신하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het wordt niet automatisch verlengd. Verleng om Pro te houden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie odnawia się automatycznie. Odnów, aby zachować Pro."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é renovado automaticamente. Renove para manter o Pro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele não é renovado automaticamente. Renove para continuar com o Pro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é renovado automaticamente. Renove para manter o Pro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Он не продлевается автоматически. Продлите, чтобы сохранить Pro."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det förnyas inte av sig självt. Förnya för att behålla Pro."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ต่ออายุเอง ต่ออายุเพื่อใช้ Pro ต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kendiliğinden yenilenmez. Pro'yu korumak için yenileyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Він не продовжується автоматично. Продовжте, щоб зберегти Pro."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gói này không tự gia hạn. Hãy gia hạn để tiếp tục dùng Pro."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不会自动续订。续订即可保留 Pro。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它不會自動續訂。續訂即可保留 Pro。"
+          }
+        }
+      }
+    },
     "It stays on this device and comes back when you sign in to this network again. If you lose this device before saving it, your SN25α can't be reached." : {
       "comment" : "Sign out, the confirmation while the Bittensor key's recovery phrase isn't saved: what happens to the key. It is the key.",
       "localizations" : {
@@ -175658,6 +176374,185 @@
         }
       }
     },
+    "Most of today's free data is used" : {
+      "comment" : "Banner title for a free account when no more than 20% of today's free daily data is left, and the title of its optional local notification (at most once a day). Its action is Get Pro. Free accounts only.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استُخدم معظم بيانات اليوم المجانية"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Většina dnešních dat zdarma je využita"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die meisten kostenlosen Daten für heute sind verbraucht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα περισσότερα σημερινά δωρεάν δεδομένα έχουν χρησιμοποιηθεί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most of today's free data is used"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se ha usado la mayor parte de los datos gratis de hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se usó la mayor parte de los datos gratis de hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se usó la mayor parte de los datos gratis de hoy"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بیشتر دادهٔ رایگان امروز مصرف شده است"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plupart de vos données gratuites du jour sont utilisées"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רוב הנתונים החינמיים של היום נוצלו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज का ज़्यादातर मुफ़्त डेटा इस्तेमाल हो चुका है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebagian besar data gratis hari ini sudah terpakai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gran parte dei dati gratuiti di oggi è stata usata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の無料データの大半を使用しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 무료 데이터를 대부분 사용했습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het grootste deel van de gratis data van vandaag is gebruikt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Większość dzisiejszych darmowych danych została wykorzystana"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A maior parte dos dados gratuitos de hoje já foi utilizada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A maior parte dos dados grátis de hoje já foi usada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A maior parte dos dados gratuitos de hoje já foi utilizada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Большая часть бесплатных данных на сегодня израсходована"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det mesta av dagens gratisdata är använt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ข้อมูลฟรีของวันนี้ไปเป็นส่วนใหญ่แล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü ücretsiz verinizin çoğu kullanıldı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більшість безкоштовних даних на сьогодні використано"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần lớn dữ liệu miễn phí hôm nay đã được dùng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天的免费数据已用掉大部分"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日的免費數據已用掉大部分"
+          }
+        }
+      }
+    },
     "Most Popular" : {
       "comment" : "Used in Shared/Views/ProductOptionCard.swift.",
       "extractionState" : "stale",
@@ -191420,6 +192315,185 @@
         }
       }
     },
+    "Notify me when today's free data is nearly used, or when a year of Pro is about to end." : {
+      "comment" : "Under the Data and plan alerts switch (settings_data_plan_alerts) in Settings: what the notifications are. The switch controls only the notifications; the banners show either way. Keep Pro as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أعلمني عندما تقترب بيانات اليوم المجانية من النفاد، أو عندما توشك سنة Pro على الانتهاء."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upozornit mě, když jsou dnešní data zdarma téměř vyčerpaná nebo když se blíží konec roku Pro."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benachrichtige mich, wenn die kostenlosen Daten für heute fast verbraucht sind oder ein Jahr Pro bald endet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ειδοποίησέ με όταν τα σημερινά δωρεάν δεδομένα έχουν σχεδόν εξαντληθεί ή όταν ένας χρόνος Pro πλησιάζει στο τέλος του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify me when today's free data is nearly used, or when a year of Pro is about to end."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme cuando los datos gratis de hoy estén a punto de agotarse o cuando un año de Pro esté a punto de terminar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme cuando los datos gratis de hoy estén por agotarse o cuando un año de Pro esté por terminar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisarme cuando los datos gratis de hoy estén por agotarse o cuando un año de Pro esté por terminar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وقتی دادهٔ رایگان امروز تقریباً تمام شده یا یک سال Pro رو به پایان است، به من اطلاع بده."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "M’avertir quand les données gratuites du jour sont presque épuisées, ou quand une année Pro arrive à sa fin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודיעו לי כשהנתונים החינמיים של היום כמעט נגמרו, או כששנת Pro עומדת להסתיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आज का मुफ़्त डेटा लगभग खत्म हो जाए, या Pro का एक साल खत्म होने वाला हो, तो मुझे सूचित करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beri tahu saya saat data gratis hari ini hampir habis, atau saat satu tahun Pro akan berakhir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvisami quando i dati gratuiti di oggi stanno per finire o quando un anno di Pro sta per scadere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の無料データが残りわずかになったときや、Pro の1年間が終わりに近づいたときに通知します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 무료 데이터가 거의 소진되었거나 Pro 1년 이용 기간이 곧 끝날 때 알려 줍니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat het me weten als de gratis data van vandaag bijna op is of als een jaar Pro bijna afloopt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiadamiaj mnie, gdy dzisiejsze darmowe dane są prawie wykorzystane albo gdy rok Pro dobiega końca."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisar-me quando os dados gratuitos de hoje estiverem quase esgotados ou quando um ano de Pro estiver a terminar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me avisar quando os dados grátis de hoje estiverem quase no fim ou quando um ano de Pro estiver para terminar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avisar-me quando os dados gratuitos de hoje estiverem quase esgotados ou quando um ano de Pro estiver a terminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщать, когда бесплатные данные на сегодня почти израсходованы или когда год Pro подходит к концу."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddela mig när dagens gratisdata nästan är slut, eller när ett år med Pro snart tar slut."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แจ้งเตือนฉันเมื่อข้อมูลฟรีของวันนี้ใกล้หมด หรือเมื่อ Pro 1 ปีใกล้สิ้นสุด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü ücretsiz veri neredeyse bittiğinde veya bir Pro yılı sona ermek üzereyken bana bildir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомляти, коли безкоштовні дані на сьогодні майже використано або коли рік Pro добігає кінця."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thông báo cho tôi khi dữ liệu miễn phí hôm nay sắp hết, hoặc khi một năm Pro sắp kết thúc."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在今天的免费数据即将用完，或一年的 Pro 即将结束时通知我。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在今日的免費數據即將用完，或一年的 Pro 即將結束時通知我。"
+          }
+        }
+      }
+    },
     "Notify when a device joins" : {
       "comment" : "Hotspot proxy screen: the switch that turns on a notification each time a device starts using the proxy. Off until the owner turns it on.",
       "localizations" : {
@@ -197510,7 +198584,8 @@
       }
     },
     "Opens ur.io in your browser. SOCKS and WireGuard need Pro." : {
-      "comment" : "Muted note under the Use WireGuard / SOCKS / HTTPS proxy settings row: the row leaves the app for ur.io, and SOCKS and WireGuard proxies are part of the Pro plan (HTTPS is not).",
+      "comment" : "Retired (2026-12-15): the row became \"Use on a TV, console or router\" (use_on_tv_console_router_note). Was: Muted note under the Use WireGuard / SOCKS / HTTPS proxy settings row: the row leaves the app for ur.io, and SOCKS and WireGuard proxies are part of the Pro plan (HTTPS is not).",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -197684,6 +198759,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在瀏覽器中開啟 ur.io。SOCKS 和 WireGuard 需要 Pro。"
+          }
+        }
+      }
+    },
+    "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't." : {
+      "comment" : "Muted note under the Use on a TV, console or router settings row (use_on_tv_console_router): the row leaves the app for ur.io, and WireGuard, OpenVPN and SOCKS proxies are part of the Pro plan (HTTPS is not). Replaces use_wireguard_socks_https_proxy_note. Keep WireGuard, OpenVPN, SOCKS, HTTPS and Pro as they are.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح ur.io في متصفحك. يتطلب WireGuard وOpenVPN وSOCKS اشتراك Pro، ولا يتطلبه HTTPS."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevře ur.io v prohlížeči. WireGuard, OpenVPN a SOCKS vyžadují Pro, HTTPS ne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet ur.io in deinem Browser. WireGuard, OpenVPN und SOCKS erfordern Pro, HTTPS nicht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ανοίγει το ur.io στο πρόγραμμα περιήγησης. Τα WireGuard, OpenVPN και SOCKS απαιτούν Pro· το HTTPS όχι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre ur.io en tu navegador. WireGuard, OpenVPN y SOCKS requieren Pro; HTTPS no."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre ur.io en tu navegador. WireGuard, OpenVPN y SOCKS requieren Pro; HTTPS no."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre ur.io en tu navegador. WireGuard, OpenVPN y SOCKS requieren Pro; HTTPS no."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سایت ur.io را در مرورگر شما باز می‌کند. برای WireGuard، OpenVPN و SOCKS به Pro نیاز دارید، اما برای HTTPS نه."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre ur.io dans votre navigateur. WireGuard, OpenVPN et SOCKS nécessitent Pro ; HTTPS non."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פותח את ur.io בדפדפן שלך. WireGuard, OpenVPN ו-SOCKS דורשים Pro; HTTPS לא."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके ब्राउज़र में ur.io खोलता है। WireGuard, OpenVPN और SOCKS के लिए Pro ज़रूरी है; HTTPS के लिए नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka ur.io di browser Anda. WireGuard, OpenVPN, dan SOCKS memerlukan Pro; HTTPS tidak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre ur.io nel browser. WireGuard, OpenVPN e SOCKS richiedono Pro; HTTPS no."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザで ur.io を開きます。WireGuard、OpenVPN、SOCKS には Pro が必要です。HTTPS には不要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브라우저에서 ur.io를 엽니다. WireGuard, OpenVPN, SOCKS는 Pro가 필요하며 HTTPS는 필요하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opent ur.io in je browser. Voor WireGuard, OpenVPN en SOCKS heb je Pro nodig, voor HTTPS niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera ur.io w przeglądarce. WireGuard, OpenVPN i SOCKS wymagają Pro, HTTPS nie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o ur.io no seu navegador. WireGuard, OpenVPN e SOCKS requerem Pro; HTTPS não."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o ur.io no seu navegador. WireGuard, OpenVPN e SOCKS exigem Pro; HTTPS não."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o ur.io no seu navegador. WireGuard, OpenVPN e SOCKS requerem Pro; HTTPS não."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает ur.io в браузере. Для WireGuard, OpenVPN и SOCKS нужен Pro, для HTTPS — нет."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar ur.io i webbläsaren. WireGuard, OpenVPN och SOCKS kräver Pro, men inte HTTPS."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิด ur.io ในเบราว์เซอร์ของคุณ WireGuard, OpenVPN และ SOCKS ต้องใช้ Pro ส่วน HTTPS ไม่ต้อง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ur.io'yu tarayıcınızda açar. WireGuard, OpenVPN ve SOCKS için Pro gerekir; HTTPS için gerekmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває ur.io у браузері. Для WireGuard, OpenVPN і SOCKS потрібен Pro, для HTTPS — ні."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở ur.io trong trình duyệt của bạn. WireGuard, OpenVPN và SOCKS cần gói Pro; HTTPS thì không."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在浏览器中打开 ur.io。WireGuard、OpenVPN 和 SOCKS 需要 Pro；HTTPS 不需要。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在瀏覽器中開啟 ur.io。WireGuard、OpenVPN 和 SOCKS 需要 Pro；HTTPS 不需要。"
           }
         }
       }
@@ -282843,6 +284097,185 @@
         }
       }
     },
+    "The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device." : {
+      "comment" : "Shown instead of disconnecting when \"Buy data\" (out_of_data_buy_data) is tapped at the data limit and the app's kill switch is on: disconnecting would still block traffic, so the page could not load. The app opens nothing. Mobile only (desktop lifts the kill switch on a user Disconnect). Keep ur.io/buy-data verbatim. Name the kill switch and Settings as the kill_switch and settings keys do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«مفتاح الإيقاف» مفعّل، لذا لا يمكن تحميل هذه الصفحة هنا. عطّله من الإعدادات، أو افتح ur.io/buy-data على جهاز آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch je zapnutý, takže se tato stránka tady nenačte. Vypněte ho v Nastavení, nebo otevřete ur.io/buy-data na jiném zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Kill switch ist an, daher kann diese Seite hier nicht laden. Schalte ihn in den Einstellungen aus oder öffne ur.io/buy-data auf einem anderen Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το Kill switch είναι ενεργό, οπότε αυτή η σελίδα δεν μπορεί να φορτώσει εδώ. Απενεργοποιήστε το στις Ρυθμίσεις ή ανοίξτε το ur.io/buy-data σε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The kill switch is on, so this page can't load here. Turn it off in Settings, or open ur.io/buy-data on another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Kill switch está activado, así que esta página no puede cargarse aquí. Desactívalo en Ajustes o abre ur.io/buy-data en otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Kill switch está activado, así que esta página no puede cargarse aquí. Desactívalo en Ajustes o abre ur.io/buy-data en otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Kill switch está activado, así que esta página no puede cargarse aquí. Desactívalo en Ajustes o abre ur.io/buy-data en otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلید قطع اضطراری روشن است، بنابراین این صفحه اینجا بارگیری نمی‌شود. آن را در تنظیمات خاموش کنید، یا ur.io/buy-data را در دستگاه دیگری باز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Kill switch est activé, donc cette page ne peut pas se charger ici. Désactivez-le dans Paramètres, ou ouvrez ur.io/buy-data sur un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הקיל סוויץ' פעיל, ולכן הדף הזה לא יכול להיטען כאן. כבו אותו בהגדרות, או פתחו את ur.io/buy-data במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किल स्विच चालू है, इसलिए यह पेज यहाँ लोड नहीं हो सकता। इसे सेटिंग में बंद करें, या किसी दूसरे डिवाइस पर ur.io/buy-data खोलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch aktif, jadi halaman ini tidak dapat dimuat di sini. Matikan di Pengaturan, atau buka ur.io/buy-data di perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il Kill switch è attivo, quindi questa pagina non può caricarsi qui. Disattivalo in Impostazioni oppure apri ur.io/buy-data su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キルスイッチがオンのため、このページはここでは読み込めません。設定でオフにするか、別のデバイスで ur.io/buy-data を開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "킬 스위치가 켜져 있어 이 페이지를 여기에서 불러올 수 없습니다. 설정에서 끄거나 다른 기기에서 ur.io/buy-data를 여세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Kill switch staat aan, dus deze pagina kan hier niet laden. Zet hem uit in Instellingen, of open ur.io/buy-data op een ander apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch jest włączony, więc ta strona nie może się tu załadować. Wyłącz go w Ustawieniach albo otwórz ur.io/buy-data na innym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Kill switch está ativado, por isso esta página não pode carregar aqui. Desative-o nas Definições ou abra ur.io/buy-data noutro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Kill switch está ativado, então esta página não pode carregar aqui. Desative-o em Configurações ou abra ur.io/buy-data em outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Kill switch está ativado, por isso esta página não pode carregar aqui. Desative-o nas Definições ou abra ur.io/buy-data noutro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch включён, поэтому эта страница не может загрузиться здесь. Выключите его в разделе «Настройки» или откройте ur.io/buy-data на другом устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch är på, så den här sidan kan inte läsas in här. Stäng av den i Inställningar eller öppna ur.io/buy-data på en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สวิตช์หยุดการเชื่อมต่อเปิดอยู่ จึงโหลดหน้านี้ที่นี่ไม่ได้ ปิดได้ในการตั้งค่า หรือเปิด ur.io/buy-data บนอุปกรณ์อื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch açık, bu yüzden bu sayfa burada yüklenemiyor. Ayarlar'dan kapatın veya ur.io/buy-data adresini başka bir cihazda açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch увімкнено, тому ця сторінка не може завантажитися тут. Вимкніть його в розділі «Налаштування» або відкрийте ur.io/buy-data на іншому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kill switch đang bật nên trang này không thể tải ở đây. Hãy tắt nó trong Cài đặt hoặc mở ur.io/buy-data trên thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断网保护已开启，因此无法在这里加载此页面。请在“设置”中将其关闭，或在其他设备上打开 ur.io/buy-data。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斷線開關已開啟，因此無法在這裡載入此頁面。請在「設定」中將其關閉，或在其他裝置上開啟 ur.io/buy-data。"
+          }
+        }
+      }
+    },
     "The last claim didn't go through. URnetwork tries again later." : {
       "comment" : "Earnings, the settlement v2 tile and the claim sheet: the last claim transaction failed, and URnetwork will try again by itself.",
       "localizations" : {
@@ -318260,6 +319693,185 @@
         }
       }
     },
+    "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles." : {
+      "comment" : "Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف UR Pro مساحة 10 TiB شهريًا، وفئة الجودة من المزوّدين، وملفات تعريف WireGuard وOpenVPN وSOCKS."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro přidává 10 TiB měsíčně, kvalitní úroveň poskytovatelů a profily WireGuard, OpenVPN a SOCKS."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro bietet zusätzlich 10 TiB pro Monat, die Qualitätsstufe der Provider sowie WireGuard-, OpenVPN- und SOCKS-Profile."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το UR Pro προσθέτει 10 TiB τον μήνα, τη βαθμίδα ποιότητας των παρόχων και προφίλ WireGuard, OpenVPN και SOCKS."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores y perfiles de WireGuard, OpenVPN y SOCKS."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro agrega 10 TiB al mes, el nivel de calidad de proveedores y perfiles de WireGuard, OpenVPN y SOCKS."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro agrega 10 TiB al mes, el nivel de calidad de proveedores y perfiles de WireGuard, OpenVPN y SOCKS."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro ماهانه 10 TiB، سطح کیفیت ارائه‌دهندگان و پروفایل‌های WireGuard، OpenVPN و SOCKS را اضافه می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro ajoute 10 TiB par mois, le niveau qualité des fournisseurs et des profils WireGuard, OpenVPN et SOCKS."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro מוסיף 10 TiB בחודש, את דרג האיכות של הספקים ופרופילים של WireGuard, OpenVPN ו-SOCKS."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro हर महीने 10 TiB, प्रदाताओं का गुणवत्ता स्तर, और WireGuard, OpenVPN व SOCKS प्रोफ़ाइल जोड़ता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro menambahkan 10 TiB per bulan, tingkat kualitas penyedia, serta profil WireGuard, OpenVPN, dan SOCKS."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro aggiunge 10 TiB al mese, il livello qualità dei provider e profili WireGuard, OpenVPN e SOCKS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro では、毎月 10 TiB、品質ティアのプロバイダー、WireGuard・OpenVPN・SOCKS プロファイルが追加されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro는 매달 10 TiB, 품질 등급 제공자, WireGuard·OpenVPN·SOCKS 프로필을 추가로 제공합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro voegt 10 TiB per maand toe, de kwaliteitsklasse van providers en WireGuard-, OpenVPN- en SOCKS-profielen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro dodaje 10 TiB miesięcznie, poziom jakości dostawców oraz profile WireGuard, OpenVPN i SOCKS."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O UR Pro acrescenta 10 TiB por mês, o nível de qualidade de fornecedores e perfis WireGuard, OpenVPN e SOCKS."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O UR Pro adiciona 10 TiB por mês, o nível de qualidade de provedores e perfis WireGuard, OpenVPN e SOCKS."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O UR Pro acrescenta 10 TiB por mês, o nível de qualidade de fornecedores e perfis WireGuard, OpenVPN e SOCKS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro добавляет 10 TiB в месяц, уровень качества провайдеров и профили WireGuard, OpenVPN и SOCKS."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro lägger till 10 TiB i månaden, kvalitetsnivån bland leverantörerna och profiler för WireGuard, OpenVPN och SOCKS."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro เพิ่ม 10 TiB ต่อเดือน ระดับคุณภาพของผู้ให้บริการ และโปรไฟล์ WireGuard, OpenVPN และ SOCKS"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro; ayda 10 TiB, sağlayıcıların kalite kademesini ve WireGuard, OpenVPN ve SOCKS profillerini ekler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro додає 10 TiB на місяць, рівень якості провайдерів і профілі WireGuard, OpenVPN та SOCKS."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro bổ sung 10 TiB mỗi tháng, bậc chất lượng của nhà cung cấp và hồ sơ WireGuard, OpenVPN và SOCKS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro 额外提供每月 10 TiB、质量层级的提供者，以及 WireGuard、OpenVPN 和 SOCKS 配置文件。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro 額外提供每月 10 TiB、質素層級的供應商，以及 WireGuard、OpenVPN 和 SOCKS 設定檔。"
+          }
+        }
+      }
+    },
     "UR Pro renews then. You can cancel anytime before then." : {
       "comment" : "Body of the trial reminder notification (title: trial_reminder_title, \"Your free trial ends {date}\"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.",
       "localizations" : {
@@ -327266,6 +328878,185 @@
         }
       }
     },
+    "Use on a TV, console or router" : {
+      "comment" : "Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدمه على تلفاز أو جهاز ألعاب أو راوتر"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít na televizi, konzoli nebo routeru"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Fernseher, Konsole oder Router nutzen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρήση σε τηλεόραση, κονσόλα ή δρομολογητή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use on a TV, console or router"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar en un televisor, una consola o un router"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar en una TV, consola o router"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar en una TV, consola o router"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استفاده روی تلویزیون، کنسول یا روتر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser sur une TV, une console ou un routeur"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שימוש בטלוויזיה, בקונסולה או בנתב"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV, कंसोल या राउटर पर इस्तेमाल करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan di TV, konsol, atau router"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa su TV, console o router"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テレビ・ゲーム機・ルーターで使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV, 게임 콘솔 또는 라우터에서 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruiken op een tv, console of router"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj na telewizorze, konsoli lub routerze"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar numa TV, consola ou router"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar em uma TV, console ou roteador"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar numa TV, consola ou router"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать на телевизоре, консоли или роутере"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd på en tv, konsol eller router"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้บนทีวี คอนโซล หรือเราเตอร์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TV, konsol veya yönlendiricide kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовувати на телевізорі, консолі чи роутері"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng trên TV, máy chơi game hoặc router"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在电视、游戏机或路由器上使用"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在電視、遊戲機或路由器上使用"
+          }
+        }
+      }
+    },
     "Use recommended settings" : {
       "comment" : "dns settings",
       "extractionState" : "stale",
@@ -328158,185 +329949,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 VLESS"
-          }
-        }
-      }
-    },
-    "Use WireGuard / SOCKS / HTTPS proxy" : {
-      "comment" : "Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, SOCKS or HTTPS proxy. The app itself has no protocol switch.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استخدام وكيل WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Použít proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WireGuard- / SOCKS- / HTTPS-Proxy verwenden"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Χρήση διακομιστή μεσολάβησης WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use WireGuard / SOCKS / HTTPS proxy"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استفاده از پراکسی WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser un proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "שימוש בפרוקסי WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WireGuard / SOCKS / HTTPS प्रॉक्सी का उपयोग करें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gunakan proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usa un proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WireGuard / SOCKS / HTTPS プロキシを使う"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WireGuard / SOCKS / HTTPS 프록시 사용"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WireGuard- / SOCKS- / HTTPS-proxy gebruiken"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Użyj proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilizar proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utilizar proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Использовать прокси WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Använd WireGuard- / SOCKS- / HTTPS-proxy"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ใช้พร็อกซี WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WireGuard / SOCKS / HTTPS proxy kullan"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Використовувати проксі WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dùng proxy WireGuard / SOCKS / HTTPS"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 WireGuard / SOCKS / HTTPS 代理"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "使用 WireGuard / SOCKS / HTTPS 代理"
           }
         }
       }
@@ -348296,6 +349908,185 @@
         }
       }
     },
+    "You'll be disconnected so the page can load." : {
+      "comment" : "Shown when \"Buy data\" (out_of_data_buy_data) disconnects a tunnel that is holding traffic at the data limit before opening ur.io/buy-data (off-store builds). At the data limit a running tunnel holds all traffic, so the page could not load without disconnecting first. Not shown when the app is not connected. Short, one line.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُقطع اتصالك حتى تتمكن الصفحة من التحميل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Připojení se přeruší, aby se stránka mohla načíst."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Verbindung wird getrennt, damit die Seite laden kann."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα αποσυνδεθείτε για να μπορέσει να φορτώσει η σελίδα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You'll be disconnected so the page can load."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerrará la conexión para que la página pueda cargarse."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerrará la conexión para que la página pueda cargarse."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cerrará la conexión para que la página pueda cargarse."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اتصال شما قطع می‌شود تا صفحه بتواند بارگیری شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion sera coupée pour que la page puisse se charger."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "החיבור ינותק כדי שהדף יוכל להיטען."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पेज लोड हो सके, इसके लिए आपका कनेक्शन डिस्कनेक्ट कर दिया जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koneksi Anda akan diputus agar halaman dapat dimuat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connessione verrà interrotta per consentire il caricamento della pagina."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ページを読み込めるように、接続を切断します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지를 불러올 수 있도록 연결이 해제됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De verbinding wordt verbroken zodat de pagina kan laden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połączenie zostanie przerwane, aby strona mogła się załadować."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligação será interrompida para que a página possa carregar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conexão será interrompida para que a página possa carregar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ligação será interrompida para que a página possa carregar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение будет разорвано, чтобы страница могла загрузиться."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kopplas från så att sidan kan läsas in."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระบบจะตัดการเชื่อมต่อเพื่อให้หน้าเว็บโหลดได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sayfanın yüklenebilmesi için bağlantınız kesilecek."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключення буде розірвано, щоб сторінка могла завантажитися."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn sẽ bị ngắt kết nối để trang có thể tải."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将断开连接，以便页面可以加载。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將斷開連接，讓頁面可以載入。"
+          }
+        }
+      }
+    },
     "You'll be reconnected when data is available again." : {
       "comment" : "Out-of-balance notice, while a connect the user asked for is waiting on the balance: the app retries that connect by itself once data is available again (reserved data returned, the free refresh or an upgrade). Shown with a Cancel action when the connect has not started yet.",
       "localizations" : {
@@ -348476,7 +350267,8 @@
       }
     },
     "You’ll unlock even faster speeds, and first dibs on new features like robust anti-censorship measures and data control." : {
-      "comment" : "Used in Shared/Views/UpgradeSubscriptionSheet.swift.",
+      "comment" : "Retired on apple (2026-12-15): it carried the speed claim D6 removed, and no Swift code uses it. Was: Used in Shared/Views/UpgradeSubscriptionSheet.swift.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -350261,6 +352053,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已儲存復原短語。金鑰會儲存在這部裝置上，用於轉換為 TAO 及一鍵取得前 200 名席位，然後會設定支付。"
+          }
+        }
+      }
+    },
+    "You've used today's free data" : {
+      "comment" : "Title of the out-of-data screen or sheet when a free account has used today's free daily data (the moment a connection is refused for no balance). Under it the app shows UR Pro: the welcome offer if the network has one, else the regular free trial. Free accounts are not shown data packs here. 'Today' is the UTC day the free data is granted for.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد استخدمت بيانات اليوم المجانية"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Využili jste dnešní data zdarma"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast die kostenlosen Daten für heute verbraucht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρησιμοποιήσατε τα σημερινά δωρεάν δεδομένα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've used today's free data"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has usado los datos gratis de hoy"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usaste los datos gratis de hoy"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usaste los datos gratis de hoy"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دادهٔ رایگان امروز را مصرف کرده‌اید"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez utilisé vos données gratuites du jour"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השתמשת בנתונים החינמיים של היום"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने आज का मुफ़्त डेटा इस्तेमाल कर लिया है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda sudah memakai data gratis hari ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai usato i dati gratuiti di oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の無料データを使い切りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘의 무료 데이터를 모두 사용했습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt de gratis data van vandaag gebruikt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dzisiejsze darmowe dane zostały wykorzystane"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já usou os dados gratuitos de hoje"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você usou os dados grátis de hoje"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já usou os dados gratuitos de hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы израсходовали бесплатные данные на сегодня"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har använt dagens gratisdata"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณใช้ข้อมูลฟรีของวันนี้หมดแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü ücretsiz verinizi kullandınız"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви використали безкоштовні дані на сьогодні"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã dùng hết dữ liệu miễn phí hôm nay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已用完今天的免费数据"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已用完今日的免費數據"
+          }
+        }
+      }
+    },
+    "You've used your plan's data. A data pack keeps you connected and stays valid for a year." : {
+      "comment" : "Body of the out-of-data screen or sheet for a Pro account whose plan data is used up (its title is data_limit_reached). Above Buy data (out_of_data_buy_data; never in App Store or Google Play builds) and Redeem a data code. A data pack is data bought on ur.io; it stays valid for a year.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لقد استخدمت بيانات خطتك. تبقيك حزمة البيانات متصلًا، وتظل صالحة لمدة عام."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Využili jste data svého plánu. Datový balíček vás udrží připojené a platí jeden rok."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast die Daten deines Plans verbraucht. Mit einem Datenpaket bleibst du verbunden, und es ist ein Jahr lang gültig."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρησιμοποιήσατε τα δεδομένα του προγράμματός σας. Ένα πακέτο δεδομένων σάς κρατά συνδεδεμένους και ισχύει για ένα έτος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've used your plan's data. A data pack keeps you connected and stays valid for a year."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has usado los datos de tu plan. Un paquete de datos te mantiene conectado y es válido durante un año."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usaste los datos de tu plan. Un paquete de datos te mantiene conectado y es válido por un año."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usaste los datos de tu plan. Un paquete de datos te mantiene conectado y es válido por un año."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دادهٔ طرح خود را مصرف کرده‌اید. یک بستهٔ داده شما را متصل نگه می‌دارد و یک سال اعتبار دارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez utilisé les données de votre plan. Un pack de données vous garde connecté et reste valable un an."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השתמשת בנתונים של התוכנית שלך. חבילת נתונים שומרת אותך מחובר ונשארת בתוקף למשך שנה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपने अपनी योजना का डेटा इस्तेमाल कर लिया है। डेटा पैक से आप कनेक्ट रहते हैं, और यह एक साल तक मान्य रहता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda sudah memakai seluruh data paket Anda. Paket data membuat Anda tetap terhubung dan berlaku selama satu tahun."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai usato i dati del tuo piano. Un pacchetto dati ti mantiene connesso ed è valido per un anno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランのデータを使い切りました。データパックがあれば接続を続けられ、1年間有効です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플랜 데이터를 모두 사용했습니다. 데이터 팩으로 계속 연결할 수 있으며, 1년 동안 유효합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt de data van je plan gebruikt. Met een databundel blijf je verbonden, en die blijft een jaar geldig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dane z Twojego planu zostały wykorzystane. Pakiet danych utrzyma połączenie i jest ważny przez rok."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já usou os dados do seu plano. Um pacote de dados mantém-no ligado e é válido durante um ano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você usou os dados do seu plano. Um pacote de dados mantém você conectado e vale por um ano."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já usou os dados do seu plano. Um pacote de dados mantém-no ligado e é válido durante um ano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы израсходовали данные своего тарифа. Пакет данных поможет оставаться на связи и действует в течение года."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har använt din plans data. Ett datapaket håller dig ansluten och gäller i ett år."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณใช้ข้อมูลในแพ็กเกจหมดแล้ว แพ็กข้อมูลช่วยให้คุณเชื่อมต่อต่อไปได้ และใช้ได้นาน 1 ปี"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planınızın verisini kullandınız. Bir veri paketiyle bağlı kalırsınız ve paket bir yıl geçerlidir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви використали дані свого плану. Пакет даних допоможе залишатися на зв’язку і діє протягом року."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã dùng hết dữ liệu trong gói của mình. Gói dữ liệu giúp bạn tiếp tục kết nối và có hiệu lực trong một năm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已用完计划内的数据。数据包可让你保持连接，有效期为一年。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已用完計劃內的數據。數據包可讓你保持連線，有效期為一年。"
           }
         }
       }
@@ -362831,6 +364981,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的 UR Pro 訂閱將於 %@ 續訂。"
+          }
+        }
+      }
+    },
+    "Your year of Pro ends %@" : {
+      "comment" : "Banner title, from 14 days before the end, for a year of Pro that does not renew on its own (paid with crypto or USDC on Solana, a gift, granted manually, or any Pro with auto-renew off), and the title of its one local notification at the 14-day mark. Its action is Renew (crypto_term_renew). {date} is the end date, formatted by the app in the reader's locale (e.g. Dec 29, 2026). Keep Pro as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنتهي سنة Pro الخاصة بك في %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš rok Pro končí %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Jahr Pro endet am %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο χρόνος σας με Pro λήγει στις %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your year of Pro ends %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu año de Pro termina el %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu año de Pro termina el %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu año de Pro termina el %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سال Pro شما در %@ به پایان می‌رسد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre année Pro se termine le %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שנת ה-Pro שלך מסתיימת ב-%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका Pro का साल %@ को खत्म होगा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahun Pro Anda berakhir pada %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo anno di Pro termina il %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro の1年間は %@ に終了します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 1년 이용 기간이 %@에 끝납니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je jaar Pro eindigt op %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój rok Pro kończy się %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu ano de Pro termina a %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu ano de Pro termina em %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu ano de Pro termina a %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш год Pro заканчивается %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt år med Pro tar slut %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 1 ปีของคุณจะสิ้นสุดในวันที่ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro yılınız %@ tarihinde sona eriyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш рік Pro закінчується %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Năm Pro của bạn kết thúc vào %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的一年 Pro 将于 %@ 结束"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的一年 Pro 將於 %@ 結束"
           }
         }
       }

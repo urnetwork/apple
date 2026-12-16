@@ -312,7 +312,8 @@ class ConnectViewModel: ObservableObject {
     @Published private(set) var contractStatus: SdkContractStatus? = nil
 
     /**
-     * The connect controls are the upgrade, "Insufficient balance", as the
+     * The connect controls are the upgrade (the out-of-data action, Get Pro
+     * or on Pro the data packs, OutOfDataUpsell.action), as the
      * sdk's snapshot decides (owner, 2026-12-08: never a Connect out of
      * balance): its main control's upgrade with nothing connected (the start
      * gate's out of balance, or its last balance read with nothing left), or
@@ -342,9 +343,15 @@ class ConnectViewModel: ObservableObject {
         didSet {
             if !isPresentedUpgradeSheet {
                 upgradeOpenedByStartConnectBlock = false
+                upgradeIsOutOfDataUpsell = false
             }
         }
     }
+
+    /// The upgrade sheet is the free plan's out-of-data upsell with the
+    /// regular trial (OutOfDataUpsellPresenter): it says the data ran out and
+    /// sends the upsell's events. Cleared when the sheet closes.
+    @Published private(set) var upgradeIsOutOfDataUpsell = false
 
     /// The upgrade sheet was opened by a start connect refused for the
     /// balance (admitConnect), not by Get Pro or a link: the sheet then says
@@ -357,10 +364,55 @@ class ConnectViewModel: ObservableObject {
     /// presentation (presentUpgradeSheet).
     @Published private(set) var upgradeSheetEntry: PaywallEntry? = .other
 
-    /// Opens the upgrade sheet from `entry` (nil: no paywall impression).
-    func presentUpgradeSheet(_ entry: PaywallEntry?) {
+    /// Opens the upgrade sheet from `entry` (nil: no paywall impression);
+    /// `outOfDataUpsell` when it is the free plan's out-of-data upsell.
+    func presentUpgradeSheet(_ entry: PaywallEntry?, outOfDataUpsell: Bool = false) {
         upgradeSheetEntry = entry
+        upgradeIsOutOfDataUpsell = outOfDataUpsell
         isPresentedUpgradeSheet = true
+    }
+
+    /**
+     * The out-of-data upsell (owner 2026-12-15, SPEC D2 and D3): Pro first on
+     * the free plan (the welcome offer, else the regular trial), data packs on
+     * Pro. The signed-in screens route it (OutOfDataUpsellPresenter, which
+     * registers while it shows): the ask waits here until one takes it.
+     * Without one (no signed-in screen, the tests) it opens the upgrade sheet
+     * as before.
+     */
+    @Published private(set) var outOfDataUpsellRequest: OutOfDataUpsellRequest?
+    private var outOfDataUpsellPresenters = 0
+
+    func openOutOfDataUpsell(_ reason: OutOfDataUpsellReason) {
+        guard 0 < outOfDataUpsellPresenters else {
+            presentUpgradeSheet(.outOfData)
+            return
+        }
+        outOfDataUpsellRequest = OutOfDataUpsellRequest(reason: reason)
+    }
+
+    /// The waiting ask, taken once by the presenter that routes it. Routed
+    /// to a sheet other than the upgrade sheet (the welcome offer, data
+    /// packs), the refused start's mark is not the upgrade sheet's to show
+    /// later (upgradeShowsFreeRefresh).
+    func takeOutOfDataUpsellRequest() -> OutOfDataUpsellRequest? {
+        let request = outOfDataUpsellRequest
+        outOfDataUpsellRequest = nil
+        return request
+    }
+
+    func outOfDataUpsellRoutedAwayFromUpgradeSheet() {
+        if !isPresentedUpgradeSheet {
+            upgradeOpenedByStartConnectBlock = false
+        }
+    }
+
+    func outOfDataUpsellPresenterAppeared() {
+        outOfDataUpsellPresenters += 1
+    }
+
+    func outOfDataUpsellPresenterDisappeared() {
+        outOfDataUpsellPresenters = max(0, outOfDataUpsellPresenters - 1)
     }
     
     private var api: SdkApi?
@@ -931,7 +983,9 @@ class ConnectViewModel: ObservableObject {
                 self.publishBalanceRecoveryState()
             }
             self?.upgradeOpenedByStartConnectBlock = true
-            self?.presentUpgradeSheet(.outOfData)
+            // Pro first on the free plan, data packs on Pro
+            // (OutOfDataUpsellPresenter)
+            self?.openOutOfDataUpsell(.outOfData)
             onUpgrade?()
         }
         if startConnectTask != nil {
@@ -1126,6 +1180,74 @@ class ConnectViewModel: ObservableObject {
         await purchase()
         if dropped {
             restoreConnect(onDevice: purchaseDevice)
+        }
+    }
+
+    /// What a Buy data tap would do now (buyDataStep): the data pack sheet's
+    /// line says so before the tap.
+    var buyDataNextStep: BuyDataStep {
+        buyDataStep(
+            connectionStatus: connectionStatus,
+            tunnelRunning: tunnelConnected,
+            killSwitchOn: killSwitchOn()
+        )
+    }
+
+    /**
+     * Buy data on the direct download (SPEC D3 addenda), by buyDataNextStep:
+     * a requested connection is dropped first, the way the Mac App Store
+     * purchase drops it (purchaseAroundConnection), and `open` runs once the
+     * disconnect has reached the sdk, so the page loads outside the tunnel.
+     * The data pack sheet says so before the tap
+     * (out_of_data_buy_data_disconnect_note), so nothing asks again. Nothing
+     * reconnects after it: the purchase happens in the browser, with no end
+     * the app sees, and the data shows at the next balance read. With the
+     * kill switch in the way nothing is dropped and `open` never runs; the
+     * sheet says why (out_of_data_buy_data_kill_switch_note). With no
+     * connection requested `open` runs at once. Returns what it did.
+     */
+    @discardableResult
+    func buyDataAroundConnection(open: () -> Void) async -> BuyDataStep {
+        let step = buyDataNextStep
+        switch step {
+        case .killSwitchBlocks:
+            return step
+        case .disconnectThenOpen:
+            disconnect()
+        case .open:
+            break
+        }
+        // a disconnect, this one or one the user just made, reaches the sdk
+        // before the page opens, waited for at most buyDataDisconnectWait
+        // (SPEC P3): then the page opens anyway
+        if hasPendingConnectCommands {
+            _ = await connectCommandsSettled(within: buyDataDisconnectWait)
+        }
+        open()
+        return step
+    }
+
+    /// The longest buyDataAroundConnection waits for the disconnect
+    /// (OutOfDataUpsell.buyDataDisconnectWait); a test shortens it.
+    var buyDataDisconnectWait: TimeInterval = OutOfDataUpsell.buyDataDisconnectWait
+
+    /// connectCommandsSettled, or `seconds`, whichever is first: true when
+    /// the commands settled.
+    func connectCommandsSettled(within seconds: TimeInterval) async -> Bool {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            let done = DeadlineFlag()
+            Task { @MainActor in
+                await self.connectCommandsSettled()
+                if done.take() {
+                    continuation.resume(returning: true)
+                }
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+                if done.take() {
+                    continuation.resume(returning: false)
+                }
+            }
         }
     }
 

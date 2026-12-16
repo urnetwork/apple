@@ -10,7 +10,9 @@
 //  plan is one tap away underneath. No countdown, no second offer on decline.
 //
 //  Also presented on its own from an email's offer link (`standalone`), with
-//  a close control instead of the onboarding chrome.
+//  a close control instead of the onboarding chrome, and when the free plan's
+//  data runs out (surface out_of_data, OutOfDataUpsell), under a line that
+//  says so.
 //
 
 import SwiftUI
@@ -41,6 +43,9 @@ struct IntroductionOfferView: View {
     var standalone: Bool = false
     /// The surface named on the events.
     var surface: String = SdkOfferSurfaceFinalScreen
+    /// The free plan's data ran out (OutOfDataUpsell): what happened and what
+    /// Pro adds, above the offer.
+    var outOfDataHeader: Bool = false
     var experimentId: String = ""
     var experimentVariant: String = ""
     /// The method row above the button (the direct-download build, crypto-pay
@@ -161,6 +166,12 @@ struct IntroductionOfferView: View {
                     }
 
                     Spacer().frame(height: 16)
+
+                    if outOfDataHeader {
+                        OutOfDataFreeHeader()
+
+                        Spacer().frame(height: 24)
+                    }
 
                     if let offer = presentation.offer {
                         Text("Welcome offer")
@@ -310,9 +321,10 @@ struct IntroductionOfferView: View {
             guard shownAt == nil else { return }
             shownAt = Date()
             // the onboarding's last page, or the same page an email's offer
-            // link opens on its own (OnboardingOfferSheet)
+            // link or the free data running out opens on its own
+            // (OnboardingOfferSheet)
             ClientEvents.shared.paywallShown(
-                entry: surface == SdkOfferSurfaceEmailLink ? .emailLink : .onboardingOffer,
+                entry: Self.paywallEntry(surface: surface),
                 offer: presentation.offer != nil
             )
             let price = presentation.firstYearPrice ?? presentation.yearly
@@ -325,6 +337,18 @@ struct IntroductionOfferView: View {
                 currency: presentation.yearly.currencyCode,
                 expiresInSeconds: presentation.offer.map { Int64($0.expiresAt.timeIntervalSinceNow) } ?? 0
             )
+        }
+    }
+
+    /// The paywall.shown entry point for the surface the page shows on.
+    static func paywallEntry(surface: String) -> PaywallEntry {
+        switch surface {
+        case SdkOfferSurfaceEmailLink:
+            return .emailLink
+        case OutOfDataUpsell.offerSurface:
+            return .outOfData
+        default:
+            return .onboardingOffer
         }
     }
 }

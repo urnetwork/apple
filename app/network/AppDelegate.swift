@@ -63,6 +63,11 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
             Task { @MainActor in
                 TrialReminderTaps.shared.tapped()
             }
+        } else if response.notification.request.identifier == DataPlanAlertNotice.proEndingIdentifier {
+            // a year of Pro that does not renew ends soon: Account, with the plan
+            Task { @MainActor in
+                ProEndingRenewTaps.shared.tapped()
+            }
         } else if let link = Self.hotspotProxyLink(response.notification) {
             // posted by the tunnel extension on iPhone and iPad, by the app on
             // the Mac: the devices screen, on the device
@@ -85,7 +90,14 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        // the Pro-ending notification is scheduled 14 days ahead like the
+        // trial reminder, and shows the same way when the app is in front;
+        // so does the low-data alert, whose day is used once it is posted
+        // (SPEC P11). The sdk's own low-data warning, which shares its
+        // identifier, shows in the app instead (LowDataWarningAlert).
         let shown = TrialReminderNotice.isReminder(notification)
+            || notification.request.identifier == DataPlanAlertNotice.proEndingIdentifier
+            || DataPlanAlertNotice.isLowDataAlert(notification.request.content.userInfo)
             || Self.hotspotProxyLink(notification) != nil
         completionHandler(shown ? [.banner, .list] : [])
     }

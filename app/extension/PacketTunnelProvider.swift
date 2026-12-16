@@ -390,6 +390,22 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     // the app asks for this immediately before it reads this process's log
     // files for a diagnostic export
     private let flushLogsProviderMessage = "flush-logs"
+    // NetworkExtension takes one settings apply at a time: the session's
+    // applies and the start's early capture wait here in order, on the main
+    // queue (applyToNetworkExtension)
+    private var networkExtensionApplies: [(plan: TunnelNetworkSettingsPlan, completion: (Error?) -> Void)] = []
+    private var networkExtensionApplyOutstanding = false
+    // settings this process has applied since its last stop
+    // (tunnelSettingsLock): an in-place session restart keeps them, and the
+    // start's early capture never goes over them
+    private var tunnelSettingsAppliedSinceStop = false
+    // the provider configuration the current session started with
+    // (lifecycleLock): the profile's, or the one an in-place session restart
+    // handed over (startSession)
+    private var sessionProviderConfiguration: [String: Any]?
+    // set by stopTunnel (lifecycleLock): no in-place session restart is
+    // started in a provider NetworkExtension is stopping
+    private var providerStopping = false
 
 
     override init() {
@@ -477,6 +493,22 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
 
     override func startTunnel(options: [String : NSObject]? = nil, completionHandler: @escaping ((any Error)?) -> Void) {
+        startSession(
+            providerConfiguration: (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration,
+            options: options,
+            completionHandler: completionHandler
+        )
+    }
+
+    /// A session start with `providerConfiguration`: NetworkExtension's start,
+    /// with the profile's, or the app's in-place session restart
+    /// (restartSessionInPlace), with the configuration it hands over while
+    /// the tunnel keeps running and holding the traffic.
+    private func startSession(
+        providerConfiguration: [String: Any]?,
+        options: [String : NSObject]?,
+        completionHandler: @escaping ((any Error)?) -> Void
+    ) {
         #if os(macOS)
         // One client per install (sdk client_lease.go, docs/MACOS-APP-PROVIDER.md):
         // the app runs the provider while the VPN is off, so this process
@@ -485,12 +517,16 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         // is bound to this process's device below and ends only when that
         // device's close has completed. A start without a usable instance
         // goes on to fail on the body's own checks, holding nothing.
-        guard let configuredInstanceId = (protocolConfiguration as? NETunnelProviderProtocol)?
-                .providerConfiguration?["instance_id"] as? String,
+        guard let configuredInstanceId = providerConfiguration?["instance_id"] as? String,
               !configuredInstanceId.isEmpty,
               let leaseInstanceId = SdkParseId(configuredInstanceId, nil),
               let lease = TunnelClientLeases.lease(instanceId: leaseInstanceId) else {
-            startTunnelHoldingClientLease(options: options, hold: nil, completionHandler: completionHandler)
+            startTunnelHoldingClientLease(
+                providerConfiguration: providerConfiguration,
+                options: options,
+                hold: nil,
+                completionHandler: completionHandler
+            )
             return
         }
         lifecycleLock.lock()
@@ -514,14 +550,23 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 completionHandler(TunnelLocalAuthIdentityError.superseded)
                 return
             }
-            self.startTunnelHoldingClientLease(options: options, hold: hold) { error in
+            self.startTunnelHoldingClientLease(
+                providerConfiguration: providerConfiguration,
+                options: options,
+                hold: hold
+            ) { error in
                 // a no-op once the hold is bound to the device
                 hold.end()
                 completionHandler(error)
             }
         }
         #else
-        startTunnelHoldingClientLease(options: options, hold: nil, completionHandler: completionHandler)
+        startTunnelHoldingClientLease(
+            providerConfiguration: providerConfiguration,
+            options: options,
+            hold: nil,
+            completionHandler: completionHandler
+        )
         #endif
     }
 
@@ -529,6 +574,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     /// the device this start builds; nil on iOS, where the extension is the
     /// only process that runs the client.
     private func startTunnelHoldingClientLease(
+        providerConfiguration: [String: Any]?,
         options: [String : NSObject]?,
         hold: SdkClientLeaseHold?,
         completionHandler: @escaping ((any Error)?) -> Void
@@ -557,7 +603,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
 
-        guard let providerConfiguration = (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration else {
+        guard let providerConfiguration else {
             logger.error( "[PacketTunnelProvider]start failed - no providerConfiguration")
             completionHandler(NSError(domain: "network.ur.extension", code: 1, userInfo: [NSLocalizedDescriptionKey: "No provider configuration"]))
             return
@@ -627,6 +673,22 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             "rpc_listen_hostport": rpcListenHostPort,
             "instance_id": instanceId.string(),
         ]
+        lifecycleLock.lock()
+        sessionProviderConfiguration = providerConfiguration
+        lifecycleLock.unlock()
+
+        // Capture at Connect (owner 2026-12-16): the routes go in now, after
+        // the start's own checks and before the device is built or any network
+        // work (sign-in, the platform dial), so a connect's traffic waits in
+        // the tunnel for the seconds this start takes instead of taking the
+        // ordinary route. This process's own sockets never enter its tunnel,
+        // so the start's work is unaffected. The device's plan replaces these
+        // settings once it is up (tunnelEarlyCaptureApplies)
+        applyEarlyCaptureIfIntended(
+            configuredInstanceId: configuredInstanceId,
+            clientJwt: byJwt,
+            networkSpaceJson: networkSpaceJson
+        )
 
 
         // Reservation and old bookkeeping retirement share one admission.
@@ -2014,6 +2076,17 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         // encrypted tunnel packet still fits H3's single-DATAGRAM lane.
         let tunnelMtu = SdkGetDefaultTunnelMtu()
 
+        // the addresses the next start's early capture takes
+        // (TunnelEarlyCaptureStore)
+        if capture {
+            TunnelEarlyCaptureStore.save(TunnelEarlyCaptureInputs(
+                ipv4Address: tunnelLocalAddress,
+                ipv6Address: tunnelLocalAddressIpv6,
+                ipv6PrefixLength: tunnelLocalPrefixLengthIpv6,
+                dnsServers: dnsServers
+            ))
+        }
+
         let build = tunnelNetworkSettings(
             capture: capture,
             ipv4Address: tunnelLocalAddress,
@@ -2197,10 +2270,156 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 return
             }
 
-            self.setTunnelNetworkSettings(plan.settings) { [weak self] error in
+            self.applyToNetworkExtension(plan) { [weak self] error in
                 self?.finishTunnelSettingsApply(plan, generation: generation, error: error)
             }
         }
+    }
+
+    /// The one call to NetworkExtension's settings apply, one at a time and in
+    /// order: a second apply must not start before the first has called back,
+    /// and the start's early capture is outside the session's own
+    /// serialization (applyEarlyCaptureIfIntended). Main queue; `completion`
+    /// runs on the main queue.
+    private func applyToNetworkExtension(
+        _ plan: TunnelNetworkSettingsPlan,
+        completion: @escaping (Error?) -> Void
+    ) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        networkExtensionApplies.append((plan, completion))
+        applyNextToNetworkExtension()
+    }
+
+    private func applyNextToNetworkExtension() {
+        guard !networkExtensionApplyOutstanding, !networkExtensionApplies.isEmpty else {
+            return
+        }
+        let (plan, completion) = networkExtensionApplies.removeFirst()
+        networkExtensionApplyOutstanding = true
+        self.setTunnelNetworkSettings(plan.settings) { [weak self] error in
+            DispatchQueue.main.async {
+                guard let self else {
+                    completion(error)
+                    return
+                }
+                self.networkExtensionApplyOutstanding = false
+                if error == nil {
+                    self.tunnelSettingsLock.lock()
+                    self.tunnelSettingsAppliedSinceStop = true
+                    self.tunnelSettingsLock.unlock()
+                }
+                completion(error)
+                self.applyNextToNetworkExtension()
+            }
+        }
+    }
+
+    /**
+     * Capture at Connect (connect CODESTYLE.md, "Connected apps hold traffic
+     * until a provider is available"; owner 2026-12-16). Before this, a start
+     * applied its routes only after it had built its device, waited for sign-in
+     * to settle, restored the destination and opened the rpc, and the device's
+     * traffic took the ordinary route meanwhile: a second or two, longer on a
+     * slow network. This applies a capture plan at the start's beginning, from
+     * the last capture plan's addresses, with the sdk's local destinations
+     * excluded as in every capture plan (tunnelEarlyCaptureApplies decides
+     * when). The device's traffic waits in the tunnel until reads begin; DNS
+     * goes to the tunnel's resolver stand-ins, so no query leaves either. The
+     * device's own plan replaces these settings once it is up.
+     *
+     * Not on a process's first capture ever (no addresses yet), not for a
+     * start that only provides, not for the kill switch with no connection
+     * (the device decides it), and not over settings already applied.
+     */
+    private func applyEarlyCaptureIfIntended(
+        configuredInstanceId: String,
+        clientJwt: String,
+        networkSpaceJson: String
+    ) {
+        let owner = TunnelIntentOwner.make(
+            instanceId: configuredInstanceId, clientJwt: clientJwt, networkSpaceJson: networkSpaceJson
+        )
+        let intent = try? loadSharedIntentChecked()
+        let connectIntended = intent.map { $0.connect && $0.applies(to: owner) } ?? false
+        tunnelSettingsLock.lock()
+        let settingsAlreadyApplied = tunnelSettingsAppliedSinceStop
+        tunnelSettingsLock.unlock()
+        let inputs = TunnelEarlyCaptureStore.load()
+        guard tunnelEarlyCaptureApplies(
+            connectIntended: connectIntended,
+            settingsAlreadyApplied: settingsAlreadyApplied,
+            inputs: inputs,
+            localIpv4Networks: Self.localIpv4Networks()
+        ), let inputs else {
+            logger.info("[PacketTunnelProvider][\(self.lifecycleId)] early capture skipped connect=\(connectIntended) applied=\(settingsAlreadyApplied) inputs=\(inputs != nil)")
+            return
+        }
+        let plan = makeEarlyCaptureSettingsPlan(inputs)
+        DispatchQueue.main.async { [weak self] in
+            self?.applyToNetworkExtension(plan) { [weak self] error in
+                guard let self else { return }
+                if let error {
+                    self.logger.error("[PacketTunnelProvider][\(self.lifecycleId)] early capture failed: \(error.localizedDescription, privacy: .public)")
+                } else {
+                    self.logger.info("[PacketTunnelProvider][\(self.lifecycleId)] early capture applied")
+                }
+            }
+        }
+    }
+
+    /// The early capture's settings (applyEarlyCaptureIfIntended): a capture
+    /// plan from the last capture plan's addresses and DNS, built by the same
+    /// builder as every plan.
+    private func makeEarlyCaptureSettingsPlan(_ inputs: TunnelEarlyCaptureInputs) -> TunnelNetworkSettingsPlan {
+        let excludedRoutesIpv4 = sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv4())
+        let excludedRoutesIpv6 = sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv6())
+        let tunnelMtu = SdkGetDefaultTunnelMtu()
+        let earlyBuild = tunnelNetworkSettings(
+            capture: true,
+            ipv4Address: inputs.ipv4Address,
+            ipv6Address: inputs.ipv6Address,
+            ipv6PrefixLength: inputs.ipv6PrefixLength,
+            excludedRoutesIpv4: excludedRoutesIpv4,
+            excludedRoutesIpv6: excludedRoutesIpv6,
+            dnsServers: inputs.dnsServers,
+            mtu: tunnelMtu
+        )
+        return TunnelNetworkSettingsPlan(
+            settings: earlyBuild.settings,
+            signature: "early|" + tunnelNetworkSettingsSignature(
+                ipv4Address: inputs.ipv4Address,
+                ipv6Address: inputs.ipv6Address,
+                dnsServers: inputs.dnsServers,
+                mtu: tunnelMtu
+            )
+        )
+    }
+
+    /// The device's IPv4 networks now, "a.b.c.d/len", without tunnels and
+    /// loopback (tunnelNonLocalInterfacePrefixes).
+    private static func localIpv4Networks() -> [String] {
+        var head: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&head) == 0, let first = head else {
+            return []
+        }
+        defer { freeifaddrs(head) }
+        var networks: [String] = []
+        for entry in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let interface = entry.pointee
+            guard let address = interface.ifa_addr, let netmask = interface.ifa_netmask,
+                  address.pointee.sa_family == UInt8(AF_INET) else {
+                continue
+            }
+            let name = String(cString: interface.ifa_name)
+            guard !tunnelNonLocalInterfacePrefixes.contains(where: { name.hasPrefix($0) }) else {
+                continue
+            }
+            let ipv4 = address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { UInt32(bigEndian: $0.pointee.sin_addr.s_addr) }
+            let mask = netmask.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { UInt32(bigEndian: $0.pointee.sin_addr.s_addr) }
+            let text = [24, 16, 8, 0].map { String((ipv4 >> UInt32($0)) & 0xFF) }.joined(separator: ".")
+            networks.append("\(text)/\(mask.nonzeroBitCount)")
+        }
+        return networks
     }
 
     private func finishTunnelSettingsApply(
@@ -2554,7 +2773,12 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         logger.info("[PacketTunnelProvider][\(self.lifecycleId)] stop reason=\(String(describing: reason))")
         lifecycleLock.lock()
         stopGeneration &+= 1
+        providerStopping = true
         lifecycleLock.unlock()
+        // NetworkExtension takes the settings away with the stop
+        tunnelSettingsLock.lock()
+        tunnelSettingsAppliedSinceStop = false
+        tunnelSettingsLock.unlock()
         let reasonKind: TunnelStopReasonKind
         switch reason {
         case .userInitiated, .providerDisabled, .configurationDisabled, .configurationRemoved:
@@ -2661,7 +2885,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     /// see TunnelIntentStore.providerConfigurationKey.
     private func loadSharedIntentChecked() throws -> TunnelIntent? {
         #if DIRECT_DOWNLOAD
-        guard let configuration = (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration else {
+        // the configuration the session started with: an in-place session
+        // restart's carries the new account's intent before the profile does
+        lifecycleLock.lock()
+        let sessionConfiguration = sessionProviderConfiguration
+        lifecycleLock.unlock()
+        guard let configuration = sessionConfiguration
+                ?? (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration else {
             return nil
         }
         return try TunnelIntentStore.load(fromProviderConfiguration: configuration)
@@ -2724,6 +2954,23 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
 
+        if let request = TunnelReconnectRequest.decode(messageData) {
+            completionHandler?(reconnectInPlace(request).encode())
+            return
+        }
+
+        if let request = TunnelRpcSessionRequest.decode(messageData) {
+            completionHandler?(serveRpcSessionInPlace(request).encode())
+            return
+        }
+
+        if let request = TunnelSessionRestartRequest.decode(messageData) {
+            restartSessionInPlace(request) { reply in
+                completionHandler?(reply.encode())
+            }
+            return
+        }
+
         #if os(macOS)
         if String(data: messageData, encoding: .utf8) == TunnelClientLeases.clientIdentityProviderMessage {
             // the app adopts the identity this client presents, so its own
@@ -2781,6 +3028,191 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         if let handler = completionHandler {
             handler(messageData)
         }
+    }
+
+    /**
+     * The app's reconnect in place (TunnelReconnectRequest; connect
+     * CODESTYLE.md, "Connected apps hold traffic until a provider is
+     * available", owner 2026-12-16). The app found this tunnel unhealthy past
+     * its grace. While the tunnel holds the device's traffic the app no longer
+     * stops it to recover: a stop takes the routes, and the traffic would leave
+     * in the clear until the next start. The recovery happens here instead,
+     * with the network settings and routes left as they are
+     * (tunnelAppReconnectPlan): the rpc listener is opened again, a missing
+     * consumer is rebuilt, or a connection with no provider is kicked and built
+     * again. The traffic waits in the tunnel meanwhile, as it does while a
+     * window forms.
+     *
+     * The device work runs on the transport kick queue, in order, since the
+     * sdk builds a connection under its state lock; the reply says only that it
+     * started.
+     */
+    private func reconnectInPlace(_ request: TunnelReconnectRequest) -> TunnelInPlaceReply {
+        guard let provider = providerSessions.snapshot(),
+              !provider.value.device.getDone() else {
+            logger.info("[PacketTunnelProvider][\(self.lifecycleId)] app reconnect in place: no running session")
+            return .noSession
+        }
+        let device = provider.value.device
+        let state = recoverySession.snapshot()
+        let sessionStarted = provider.value.started && state != nil
+        let plan = tunnelAppReconnectPlan(
+            sessionStarted: sessionStarted,
+            rpcUnreachable: request.rpcUnreachable,
+            connectIntended: state?.connectIntended ?? false,
+            destinationPresent: device.getConnectLocation() != nil,
+            consumerPresent: device.getConnectEnabled(),
+            providerCount: Int(device.getWindowStatus()?.providerStateAdded ?? 0)
+        )
+        logger.info(
+            "[PacketTunnelProvider][\(self.lifecycleId)] app reconnect in place started=\(sessionStarted) rpc=\(plan.reopenRpc) destination=\(plan.restoreDestination) kick=\(plan.kickTransports) connection=\(plan.rebuildConnection)"
+        )
+        let ticket = provider.ticket
+        // the session this request was for, still running
+        let currentDevice = { [weak self, weak device] () -> SdkDeviceLocal? in
+            guard let self, let device,
+                  self.providerSessions.snapshot(ticket: ticket)?.value.device === device,
+                  !device.getDone() else { return nil }
+            return device
+        }
+        if plan.reopenRpc,
+           let configuration = provider.value.configuration,
+           let serverPem = configuration["rpc_server_pem"],
+           let clientCertPem = configuration["rpc_client_pem"],
+           let hostPort = configuration["rpc_listen_hostport"] {
+            transportKickQueue.async { [weak self] in
+                guard let self, let device = currentDevice() else { return }
+                // the same session on a new listener: setting an unchanged
+                // session alone keeps the old one (sdk SetRpcServer)
+                device.closeRpcServer()
+                do {
+                    try device.setRpcServer(serverPem, clientCertPem: clientCertPem, hostPort: hostPort)
+                    self.recordRecoveryStage("rpc", "retry")
+                } catch {
+                    self.recordRecoveryStage("rpc", "failed")
+                }
+            }
+        }
+        if plan.restoreDestination, let state {
+            provider.value.destinationRecovery?.request(state.destinationTicket, reason: .path)
+        }
+        if plan.kickTransports {
+            DispatchQueue.main.async { [weak self] in
+                self?.kickTransports(reason: "app-reconnect")
+            }
+        }
+        if plan.rebuildConnection, let location = device.getConnectLocation() {
+            transportKickQueue.async { [weak self] in
+                guard let self, let device = currentDevice() else { return }
+                do {
+                    try device.reconnectChecked(location)
+                    self.recordRecoveryStage("destination", "retry")
+                } catch {
+                    self.recordRecoveryStage("destination", "failed")
+                }
+            }
+        }
+        return .reconnecting
+    }
+
+    /**
+     * The app's in-place session restart (TunnelSessionRestartRequest; owner
+     * 2026-12-16, "Restarts the app starts on its own keep traffic held"): the
+     * tunnel holds the device's traffic for a session the app can no longer
+     * use (another sign-in's device, or one this extension has logged out
+     * of), and the app hands over its own provider configuration. The session
+     * starts here over the old one, as NetworkExtension's start does (the old
+     * device is retired and closed first, then the new one is built and
+     * signed in), with this process's network settings left in place: no
+     * settings are taken away, the new session's plan replaces them, and the
+     * device's traffic waits in the tunnel meanwhile. Until then the app
+     * stopped the tunnel and installed the profile again, and the traffic
+     * left in the clear until the new start had applied its settings.
+     *
+     * Refused while a start is in flight (a connecting tunnel's own start is
+     * never superseded: NetworkExtension waits on its completion) and once
+     * NetworkExtension is stopping this provider. The reply comes when the
+     * new session has started or failed; a failed one leaves no session and
+     * the tunnel holding the traffic, as a failed recovery does, until the
+     * user disconnects.
+     */
+    private func restartSessionInPlace(
+        _ request: TunnelSessionRestartRequest,
+        reply: @escaping (TunnelInPlaceReply) -> Void
+    ) {
+        guard tunnelSessionRestartConfigurationIsServed(request.providerConfiguration) else {
+            logger.error("[PacketTunnelProvider][\(self.lifecycleId)] app session restart refused")
+            reply(.refused)
+            return
+        }
+        lifecycleLock.lock()
+        let stopping = providerStopping
+        lifecycleLock.unlock()
+        let startInFlight = providerSessions.startupInFlight
+            || providerSessions.snapshot().map { !$0.value.started } ?? false
+        guard !stopping, !startInFlight else {
+            logger.info("[PacketTunnelProvider][\(self.lifecycleId)] app session restart deferred stopping=\(stopping) starting=\(startInFlight)")
+            reply(.busy)
+            return
+        }
+        logger.info("[PacketTunnelProvider][\(self.lifecycleId)] app session restart in place")
+        let configuration: [String: Any] = request.providerConfiguration
+        startSession(
+            providerConfiguration: configuration,
+            options: TunnelIntentStore.startOptions(source: TunnelIntentStore.sourceApp)
+        ) { [weak self] error in
+            if let error {
+                self?.logger.error("[PacketTunnelProvider]app session restart failed: \(error.localizedDescription, privacy: .public)")
+                reply(.refused)
+            } else {
+                reply(.restarted)
+            }
+        }
+    }
+
+    /**
+     * A device rpc session the app hands this tunnel in place
+     * (TunnelRpcSessionRequest): the app no longer holds the session the
+     * profile carried. Serving the new one in the running device spares a
+     * restart, which would send the device's traffic out in the clear until
+     * the tunnel was up again. Only for this tunnel's own instance, and never
+     * a session that weakens the rpc (tunnelRpcSessionRequestIsServed). The
+     * app saves the same session in the profile next, for later starts.
+     */
+    private func serveRpcSessionInPlace(_ request: TunnelRpcSessionRequest) -> TunnelInPlaceReply {
+        guard let provider = providerSessions.snapshot(),
+              provider.value.started,
+              !provider.value.device.getDone(),
+              var configuration = provider.value.configuration else {
+            return .noSession
+        }
+        guard tunnelRpcSessionRequestIsServed(
+            configuredInstanceId: configuration["instance_id"],
+            requestInstanceId: request.instanceId,
+            serverPem: request.serverPem,
+            clientCertPem: request.clientCertPem,
+            hostPort: request.hostPort
+        ) else {
+            logger.error("[PacketTunnelProvider][\(self.lifecycleId)] app rpc session refused")
+            return .refused
+        }
+        do {
+            try provider.value.device.setRpcServer(
+                request.serverPem,
+                clientCertPem: request.clientCertPem,
+                hostPort: request.hostPort
+            )
+        } catch {
+            recordRecoveryStage("rpc", "failed")
+            return .refused
+        }
+        configuration["rpc_server_pem"] = request.serverPem
+        configuration["rpc_client_pem"] = request.clientCertPem
+        configuration["rpc_listen_hostport"] = request.hostPort
+        _ = providerSessions.update(provider.ticket) { $0.configuration = configuration }
+        recordRecoveryStage("rpc", "completed")
+        logger.info("[PacketTunnelProvider][\(self.lifecycleId)] app rpc session served in place")
+        return .rekeyed
     }
 
 

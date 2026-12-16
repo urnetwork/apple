@@ -34,6 +34,10 @@ struct VPNReconciliationSupportTests {
         #expect(!state.shouldRun)
     }
 
+    // The profile's recovery, which stops and starts the tunnel, is now only
+    // for a tunnel that does not hold the traffic (vpnUnhealthyTunnelAction,
+    // owner rule 2026-12-16): one that does is reconnected inside the running
+    // extension (HoldTrafficWhileConnectedTests).
     @Test func firstHealthFailureRestartsCurrentProfileInPlace() {
         #expect(
             vpnTunnelRecoveryAction(index: 0, reset: false, managerCount: 1)
@@ -88,6 +92,10 @@ struct VPNReconciliationSupportTests {
         ))
     }
 
+    // A restart of a running profile stops it first; since 2026-12-16 the start
+    // never restarts one that holds the traffic (vpnRunningTunnelDecision,
+    // HoldTrafficWhileConnectedTests), so this is a reasserting tunnel that
+    // does not (up only to provide).
     @Test func activeExistingProfileStopsBeforeRecoveryRestart() {
         #expect(vpnTunnelNeedsStopBeforeConfiguration(
             profileExists: true,
@@ -312,8 +320,11 @@ struct VPNReconciliationSupportTests {
         }
     }
 
-    // The same session in balance is restarted as before, once its window has
-    // given up: the rule took nothing away from a tunnel the balance has no part in.
+    // The same session in balance goes to the app's recovery as before, once its
+    // window has given up: the rule took nothing away from a tunnel the balance
+    // has no part in. Since 2026-12-16 that recovery is an in-place reconnect,
+    // not a restart, while the tunnel holds the traffic
+    // (vpnUnhealthyTunnelAction, HoldTrafficWhileConnectedTests).
     @Test func theSameSessionInBalanceStillGoesToARestart() {
         for state in [VPNTunnelConnectionState.connected, .reasserting] {
             #expect(!vpnTunnelHealthIsSatisfied(
@@ -422,7 +433,9 @@ struct VPNReconciliationSupportTests {
 
     // The session as the app reads it, every health check for ten minutes: the
     // notice once, no disconnect, no restart; then the balance back and a restart
-    // allowed again if the tunnel is still dead.
+    // allowed again if the tunnel is still dead. ("restarts" counts the app's
+    // recovery; since 2026-12-16 a tunnel that holds the traffic is recovered in
+    // place, never stopped: vpnUnhealthyTunnelAction.)
     @Test func theNoticeStaysAndNothingRestartsForTheWholeHold() {
         var notices: [InsufficientBalanceNoticeAction] = []
         var disconnects = 0
@@ -914,6 +927,10 @@ struct VPNReconciliationSupportTests {
         ) == 1)
     }
 
+    // The adoption index alone still skips a running tunnel on a reset. The
+    // start decides on top of it (vpnRunningTunnelDecision): since 2026-12-16 a
+    // reset adopts a tunnel that holds the traffic instead of restarting it
+    // (HoldTrafficWhileConnectedTests.aResetAdoptsATunnelThatHoldsTheTraffic).
     @Test func runningTunnelAdoptionDoesNotBypassExplicitReset() {
         let identity = testTunnelIdentity()
         let candidates = [

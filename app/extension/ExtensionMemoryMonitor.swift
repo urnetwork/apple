@@ -3,6 +3,16 @@ import Foundation
 import OSLog
 import URnetworkExtensionSdk
 
+/// The extension's TASK_VM_INFO.phys_footprint for the SDK's memory brake
+/// (sdk memory_brake.go), which reads it a few times a second on its own
+/// goroutine and decides there: one task_info call, no Go statistics and no
+/// log line. -1 when the read fails, which the brake skips.
+final class ExtensionPhysicalFootprintSource: NSObject, SdkPhysicalFootprintSourceProtocol {
+    func physicalFootprintByteCount() -> Int64 {
+        ExtensionMemoryFootprint.capture().currentByteCount ?? -1
+    }
+}
+
 /// Samples the two memory gauges that matter for the packet tunnel:
 /// Go's soft-limit accounting and the kernel's physical-footprint ledger.
 /// OSLog also retains the kernel lifetime peak and available-memory result
@@ -50,10 +60,26 @@ final class ExtensionMemoryMonitor {
         }
     }
 
-    private func sampleOnQueue(event: String) {
+    /// The first sample of an admitted memory-pressure warning's pair
+    /// (SdkAdmitExtensionMemoryPressureSample). Its line carries
+    /// pressure_skipped, the warnings before it that went unsampled.
+    func samplePressure(event: String, pressureSkippedCount: Int64) {
+        queue.sync {
+            sampleOnQueue(event: event, pressureSkippedCount: pressureSkippedCount)
+        }
+    }
+
+    private func sampleOnQueue(event: String, pressureSkippedCount: Int64? = nil) {
         let footprint = ExtensionMemoryFootprint.capture()
-        let line = footprint.logLine(event: event) { event, currentByteCount in
-            SdkRecordExtensionMemorySample(event, currentByteCount)
+        var line = footprint.logLine(event: event) { event, currentByteCount in
+            guard let pressureSkippedCount else {
+                return SdkRecordExtensionMemorySample(event, currentByteCount)
+            }
+            return SdkRecordExtensionMemoryPressureSample(event, currentByteCount, pressureSkippedCount)
+        }
+        if footprint.currentByteCount == nil, let pressureSkippedCount {
+            // the SDK formats the count only beside a footprint it can pair
+            line += " pressure_skipped=\(pressureSkippedCount)"
         }
         logger.info("\(line, privacy: .public)")
     }

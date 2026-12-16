@@ -442,9 +442,24 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 }
                 let event = DispatchSource.MemoryPressureEvent(rawValue: source.data)
                 if event.contains(.warning) || event.contains(.critical) {
-                    self.memoryMonitor?.sample(event: "pressure-before-free")
+                    // iOS sends tens of warnings a second near the warning
+                    // line, and each sample stops the Go world and writes two
+                    // log lines. One before/after pair is taken per interval
+                    // (sdk memory_pressure_sample.go, 5 s); its before line
+                    // counts the warnings in between. FreeMemory coalesces
+                    // its own releases.
+                    let pressureSkippedCount = SdkAdmitExtensionMemoryPressureSample()
+                    let sampled = 0 <= pressureSkippedCount
+                    if sampled {
+                        self.memoryMonitor?.samplePressure(
+                            event: "pressure-before-free",
+                            pressureSkippedCount: pressureSkippedCount
+                        )
+                    }
                     SdkFreeMemory()
-                    self.memoryMonitor?.sample(event: "pressure-after-free")
+                    if sampled {
+                        self.memoryMonitor?.sample(event: "pressure-after-free")
+                    }
                 }
             }
             memoryPressureSource.activate()
@@ -893,7 +908,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                         // the per-device memory target (split dns 2 : client 9 :
                         // platform carriers 5 : provider 4 inside the sdk, with the
                         // provider share backing the client pair while providing is
-                        // off), set explicitly where the device is created: 32 MiB on
+                        // off), set explicitly where the device is created: 28 MiB on
                         // iOS, 128/256 MiB on macOS (see TunnelDeviceMemoryTarget). The
                         // process-level SdkSetMemoryLimit above sizes the shared
                         // message pools and go soft limit
@@ -986,6 +1001,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         self.completeTunnelSettingsTransition(publicationSettings, errorDescription: "Tunnel network settings session was superseded")
         self.reasserting = true
         memoryMonitor?.sample(event: "device-created")
+        // The SDK's memory brake samples the footprint from here a few times
+        // a second; the SDK's iOS defaults engage it, other platforms ignore
+        // the source (sdk memory_brake.go)
+        device.setPhysicalFootprintSource(ExtensionPhysicalFootprintSource())
         // The hotspot proxy (sdk hotspot): the devices on this device's
         // Personal Hotspot or Internet Sharing use the tunnel through an HTTP
         // or SOCKS5 proxy here. The sdk keeps it off until the owner turns it

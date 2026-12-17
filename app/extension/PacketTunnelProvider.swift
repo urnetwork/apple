@@ -1068,7 +1068,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                         // the per-device memory target (split dns 2 : client 9 :
                         // platform carriers 5 : provider 4 inside the sdk, with the
                         // provider share backing the client pair while providing is
-                        // off), set explicitly where the device is created: 28 MiB on
+                        // off), set explicitly where the device is created: 32 MiB on
                         // iOS, 128/256 MiB on macOS (see TunnelDeviceMemoryTarget). The
                         // process-level SdkSetMemoryLimit above sizes the shared
                         // message pools and go soft limit

@@ -121,9 +121,12 @@ struct ExtensionMemoryFootprint {
 //              The budget is therefore at least three times the target:
 //              384 MiB = 3 * 128 MiB.
 //
-// iOS uses a 28-MiB admission target inside an unchanged 32-MiB Go soft limit
-// (owner, 2026-12-15: "28/32"), so the collector has 4 MiB above admission
-// instead of none. The sdk sizes the app's provider bound from the same 28 MiB
+// iOS uses a 32-MiB admission target inside the same 32-MiB Go soft limit
+// (owner, 2026-12-17: back to 32/32 from the 28/32 of 2026-12-15, "With the
+// other fixes I think 32/32 might be stable now"). The sdk's iOS memory policy
+// keeps its 14-MiB runtime reserve inside the soft limit, so the device's
+// admission ledger holds at most 18 MiB at 32 as it did at 28. The sdk sizes
+// the app's provider bound from the same 32 MiB
 // (advanced_provider_settings.go), so the two move together. Its mobile
 // returned pools are separately capped at 0.75 MiB, and overlapping admission
 // children spend a shared root. These values do not establish total footprint:
@@ -139,7 +142,7 @@ struct ExtensionMemoryFootprint {
 // a Mac whose memory cannot be read takes the base pair: an unknown host is not
 // a large host.
 enum TunnelDeviceMemoryTarget {
-    static let iosByteCount: Int64 = 28 * 1024 * 1024
+    static let iosByteCount: Int64 = 32 * 1024 * 1024
     static let macosByteCount: Int64 = 128 * 1024 * 1024
     static let macosLargeHostByteCount: Int64 = 256 * 1024 * 1024
 

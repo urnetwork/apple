@@ -231,7 +231,11 @@ struct AccountRootView: View {
                                             do {
                                                 openURL(try await stripeSubscriptionStore.customerPortalURL())
                                             } catch {
-                                                snackbarManager.showSnackbar(message: String(localized: "Couldn't open the subscription portal. Please try again."))
+                                                // busy, or sign in again for a portal
+                                                // refused before it was sent (its
+                                                // network credential dropped), by the
+                                                // sdk's kind; else the row's own line
+                                                snackbarManager.showSnackbar(message: StripeBillingError.failureText(error, failed: String(localized: "Couldn't open the subscription portal. Please try again.")))
                                             }
                                         }
                                     case .manageOnWeb:
@@ -247,7 +251,11 @@ struct AccountRootView: View {
                                                 }
                                                 openURL(url)
                                             } catch {
-                                                snackbarManager.showSnackbar(message: String(localized: "Couldn't open the subscription portal. Please try again."))
+                                                // the code's create needs the network
+                                                // credential too: busy or sign in again
+                                                // by the sdk's kind of its error, else
+                                                // the row's own line
+                                                snackbarManager.showSnackbar(message: apiFailureText(error, failed: String(localized: "Couldn't open the subscription portal. Please try again.")))
                                             }
                                         }
                                     }

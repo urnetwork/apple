@@ -342,9 +342,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             guard attempt == self.attempt else { return }
             refuse(code: code, message: message)
         } catch {
-            // no answer from the server
+            // no answer from the server: busy, or sign in again for a session
+            // refused before it was sent, by the sdk's kind; else the sheet's
+            // own line
             guard attempt == self.attempt else { return }
-            fail(message: nil, errorClass: "transport")
+            fail(message: StripeBillingError.failureText(error, failed: Self.screenLine), errorClass: "transport")
         }
     }
 

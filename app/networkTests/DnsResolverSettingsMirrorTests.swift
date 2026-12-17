@@ -122,15 +122,36 @@ struct DnsResolverSettingsMirrorTests {
 
     /// "I turned everything off" -- an emptied form is a real value and has to
     /// come back as one, or the seed skips it and the extension's resolver
-    /// stands.
-    @Test func settingsWithNothingEnabledRoundTripAsAValue() throws {
+    /// stands. Settings that name no resolver answer no lookup (connected with
+    /// nothing loading, factury alert 237), so the sdk reads them back as
+    /// URnetwork's default: a value, never nil, and never the empty form.
+    @Test func settingsWithNothingEnabledReadBackAsTheDefault() throws {
         try withLocalState { localState in
             try localState.setDnsResolverSettings(configured.toCustomSdk(base: nil))
             try localState.setDnsResolverSettings(DnsSettings().toCustomSdk(base: nil))
 
             let read = try #require(localState.getDnsResolverSettings())
-            #expect(DnsSettings(read) == DnsSettings())
+            let defaults = try #require(SdkGetDefaultDnsResolverSettings())
+            #expect(read.presetId == SdkDnsPresetIdDefault)
+            #expect(DnsSettings(read) == DnsSettings(defaults))
         }
+    }
+
+    /// Custom's Update stays off while its draft names no resolver: a toggle
+    /// on with a server in its list (`DnsResolverSettingsHasResolver`). A
+    /// toggle with no server, or a server whose toggle is off, asks no one.
+    @Test func onlyADraftThatNamesAResolverCanBeSaved() {
+        #expect(!DnsSettings().hasResolver)
+
+        var router = DnsSettings()
+        router.enableLocalDns = true
+        #expect(!router.hasResolver)
+        router.localDnsIpv4 = ["192.0.2.1"]
+        #expect(router.hasResolver)
+        router.enableLocalDns = false
+        #expect(!router.hasResolver)
+
+        #expect(configured.hasResolver)
     }
 
     /// Writing nil is the delete branch. DnsSettingsStore.persist must never

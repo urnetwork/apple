@@ -13,13 +13,16 @@ struct NetworkReliabilityView: View {
     
     @EnvironmentObject var themeManager: ThemeManager
     
-    var reliabilityWindow: SdkReliabilityWindow?
+    /// A reading of the network's reliability window
+    /// (NetworkReliabilityReading), made off the main actor: this view reads
+    /// no sdk object, since a SwiftUI view is rebuilt on the main actor with
+    /// every change of the screens that hold it.
+    var reliabilityWindow: NetworkReliabilityReading?
     
     let reliabilityWeights: [Double]
     let clientCounts: [Int]
-//    let totalClientCounts: EnumeratedSequence<[Int]>
     let mean: Double
-    let countryMultipliers: [SdkCountryMultiplier]
+    let countryMultipliers: [NetworkReliabilityCountry]
     let reliabilityAverage: EnumeratedSequence<[Double]>
 
     /// How the window's buckets draw (sdk ReliabilityChart): the stretches each
@@ -30,45 +33,22 @@ struct NetworkReliabilityView: View {
     let showExcusedLegend: Bool
     
     
-    init(reliabilityWindow: SdkReliabilityWindow?) {
+    init(reliabilityWindow: NetworkReliabilityReading?) {
         
         mean = reliabilityWindow?.meanReliabilityWeight ?? 0
-        
-        if let reliabilityWeightsList = reliabilityWindow?.reliabilityWeights {
-            
-            /**
-             * Populate average weights array
-             */
-            var averageWeightsArr: [Double] = []
-            
-            for _ in 0..<reliabilityWeightsList.len() {
-                averageWeightsArr.append(mean)
-            }
-            
-            reliabilityAverage = averageWeightsArr.enumerated()
-            
-            reliabilityWeights = floatListToArray(reliabilityWeightsList)
-        } else {
-            reliabilityAverage = [Double]().enumerated()
-            reliabilityWeights = []
-        }
-        
-        
-        if let clientCountsList = reliabilityWindow?.clientCounts {
-            clientCounts = intListToArray(clientCountsList)
-        } else {
-            clientCounts = []
-        }
+        reliabilityWeights = reliabilityWindow?.reliabilityWeights ?? []
+        // the average line: the mean at each point
+        reliabilityAverage = Array(repeating: mean, count: reliabilityWeights.count).enumerated()
+        clientCounts = reliabilityWindow?.clientCounts ?? []
 
-        let chart = SdkReliabilityChartOf(reliabilityWindow)
-        drawRuns = reliabilityChartRanges(chart?.drawRuns)
-        showExcusedLegend = chart?.showExcusedLegend ?? false
+        drawRuns = reliabilityWindow?.drawRuns ?? []
+        showExcusedLegend = reliabilityWindow?.showExcusedLegend ?? false
         // a band fills the gap in the lines, from the last drawn bucket before
         // it to the first after it, and spans at least 1/120 of the axis, so it
         // shows when the buckets are a fraction of a point apart
-        let lastIndex = max((reliabilityWindow?.reliabilityWeights?.len() ?? 0) - 1, 0)
+        let lastIndex = max(reliabilityWeights.count - 1, 0)
         let minimumBandSpan = Double(lastIndex) / 120
-        excusedBands = reliabilityChartRanges(chart?.excusedRuns).map { run in
+        excusedBands = (reliabilityWindow?.excusedRuns ?? []).map { run in
             let gapStart = Double(max(run.lowerBound - 1, 0))
             let gapEnd = Double(min(run.upperBound, lastIndex))
             let span = max(gapEnd - gapStart, minimumBandSpan)
@@ -76,33 +56,7 @@ struct NetworkReliabilityView: View {
             return start...(start + span)
         }
         
-//        if let totalCountList = reliabilityWindow?.totalClientCounts {
-//            totalClientCounts = intListToArray(totalCountList).enumerated()
-//        } else {
-//            totalClientCounts = [Int]().enumerated()
-//        }
-        
-        if let countryMultipliers = reliabilityWindow?.countryMultipliers {
-            
-            let n = countryMultipliers.len()
-            var arr: [SdkCountryMultiplier] = []
-            
-            for i in 0..<n {
-                
-                guard let cm = countryMultipliers.get(i) else { continue }
-                
-                if (cm.reliabilityMultiplier > 1.0) {
-                    arr.append(cm)
-                }
-                
-            }
-            
-            self.countryMultipliers = arr
-            
-            
-        } else {
-            self.countryMultipliers = []
-        }
+        countryMultipliers = reliabilityWindow?.countryMultipliers ?? []
         
         self.reliabilityWindow = reliabilityWindow
         
@@ -221,26 +175,11 @@ struct NetworkReliabilityView: View {
     }
 }
 
-/// The runs of a reliability chart (sdk ReliabilityChartRunList) as ranges of
-/// bucket indexes.
-private func reliabilityChartRanges(_ runs: SdkReliabilityChartRunList?) -> [Range<Int>] {
-    guard let runs else {
-        return []
-    }
-    var ranges: [Range<Int>] = []
-    for i in 0..<runs.len() {
-        if let run = runs.get(i), run.startIndex < run.endIndex {
-            ranges.append(run.startIndex..<run.endIndex)
-        }
-    }
-    return ranges
-}
-
 struct CountryMultiplierList: View {
     
     @EnvironmentObject var themeManager: ThemeManager
     
-    var countryMultipliers: [SdkCountryMultiplier]
+    var countryMultipliers: [NetworkReliabilityCountry]
     
     let highlightThreshold = 2.0
     
@@ -285,6 +224,6 @@ struct CountryMultiplierList: View {
 
 #Preview {
     NetworkReliabilityView(
-        reliabilityWindow: SdkReliabilityWindow()
+        reliabilityWindow: nil
     )
 }

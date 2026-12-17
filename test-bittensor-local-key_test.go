@@ -346,11 +346,20 @@ func TestBittensorKeyCardLeadsAndBackUpFirstOpensTheKey(t *testing.T) {
 	for _, line := range []string{
 		"if response.notification.request.identifier == BittensorKeyReminderNotice.identifier {",
 		"BittensorKeyReminderTaps.shared.tapped()",
-		"completionHandler([])",
 	} {
 		if !strings.Contains(delegate, line) {
 			t.Errorf("the reminder's tap lost %s", line)
 		}
+	}
+	// with the app in front the reminder shows nothing: willPresent shows only
+	// the notices it names (518c4241 replaced its completionHandler([]) with
+	// that list), and the key reminder is not one of them
+	willPresent := strings.Index(delegate, "willPresent notification: UNNotification,")
+	presented := strings.Index(delegate, "completionHandler(shown ? [.banner, .list] : [])")
+	if willPresent < 0 || presented < willPresent {
+		t.Error("willPresent no longer shows only the notices it names")
+	} else if strings.Contains(delegate[willPresent:presented], "BittensorKeyReminderNotice") {
+		t.Error("the key reminder shows as a banner with the app in front")
 	}
 	if got := strings.Count(delegate, "UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared"); got != 2 {
 		t.Errorf("%d platforms set the notification delegate, want 2", got)

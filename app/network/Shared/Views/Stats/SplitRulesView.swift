@@ -309,9 +309,12 @@ struct SplitRulesView: View {
     }
 
     private func openEditor(_ action: BlockActionItem) {
+        // the action's exact values, then "*.<base>" for each of its sites as
+        // an explicit, unselected choice: a rule holds exactly what is picked
+        let actionCandidates = orderedUnion(action.hostValues, blockActionsStore.wildcardChoices(action.hostValues))
         if let rule = blockActionsStore.splitRule(overrideId: action.overrideId) {
             // edit the rule that decided this action
-            let candidates = orderedUnion(rule.hosts, action.hostValues)
+            let candidates = orderedUnion(rule.hosts, actionCandidates)
             editorTarget = EditorTarget(
                 id: action.id,
                 candidates: candidates,
@@ -325,7 +328,7 @@ struct SplitRulesView: View {
             // everything just makes the user uncheck the rest
             editorTarget = EditorTarget(
                 id: action.id,
-                candidates: action.hostValues,
+                candidates: actionCandidates,
                 selected: [],
                 ruleId: nil,
                 mode: .excluded
@@ -341,7 +344,7 @@ struct SplitRulesView: View {
     private func openRouteLocalEditor(_ action: BlockActionItem) {
         editorTarget = EditorTarget(
             id: action.id,
-            candidates: action.hostValues,
+            candidates: orderedUnion(action.hostValues, blockActionsStore.wildcardChoices(action.hostValues)),
             selected: Set(action.hostValues),
             ruleId: nil,
             mode: .excluded,
@@ -506,8 +509,9 @@ private struct SplitRulesTopOffsetKey: PreferenceKey {
     }
 }
 
-// A split rule (override) row: all of the rule's host base names and exact ips as
-// green chips (the whole rule is "active"), with the mode state chip trailing.
+// A split rule (override) row: all of the rule's values as green chips (the whole
+// rule is "active"), each exactly as it matches -- an exact host as itself, "*."
+// only for a wildcard the user typed -- with the mode state chip trailing.
 struct SplitRuleRowView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -545,7 +549,7 @@ struct SplitRuleRowView: View {
 }
 
 // A block-action row. Chips, in order: the exact hosts/ips an override matched
-// (green), then the remaining hosts collapsed to base names (white outline), then a
+// (green), then the remaining hosts, each as itself (white outline), then a
 // single "X IPs" pill for the remaining ips. The block/route state chips trail.
 // A safety-rule row adds a "Safety rule" chip (tap for the detail) and, when a
 // local rule can make the traffic work, a "Route locally" shortcut.
@@ -572,7 +576,7 @@ struct BlockActionRowView: View {
                     ForEach(action.matchedIps, id: \.self) { ip in
                         RuleChip(text: ip, style: .matched)
                     }
-                    // white: the rest of the hosts as collapsed base names
+                    // white: the rest of the hosts, each as itself
                     ForEach(action.hostBaseNames, id: \.self) { name in
                         RuleChip(text: name, style: .normal)
                     }
@@ -883,18 +887,24 @@ struct SplitRuleEditorView: View {
         addedHosts + candidates
     }
 
+    /// Checked against the values the rule will hold, the selected ones: an
+    /// unselected candidate, such as an offered "*.<base>" choice, neither
+    /// covers a typed host nor makes it a duplicate.
     private var validation: SplitRuleHostValidation {
-        SplitRuleHostInput.validate(newHost, existing: editableCandidates)
+        SplitRuleHostInput.validate(newHost, existing: editableCandidates.filter { selection.contains($0) })
     }
 
     /// Adds the typed host and selects it: a value typed by hand is one the
     /// user wants in the rule, so making them tick it as well is a step that
-    /// only ever costs them the rule silently doing nothing.
+    /// only ever costs them the rule silently doing nothing. A value already
+    /// listed is selected where it is.
     private func addTypedHost() {
         guard let host = validation.normalized else {
             return
         }
-        addedHosts.insert(host, at: 0)
+        if !editableCandidates.contains(host) {
+            addedHosts.insert(host, at: 0)
+        }
         selection.insert(host)
         newHost = ""
     }

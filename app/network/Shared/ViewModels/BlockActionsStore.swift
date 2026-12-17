@@ -59,8 +59,9 @@ struct SplitRuleItem: Identifiable, Equatable {
     let id: String
     // the raw host values (host names and ips mixed), for the editor
     let hosts: [String]
-    // the rule's host names collapsed to base names (SDK CollapseHostNames), and its
-    // exact ip values — both rendered as green chips in the row
+    // the rule's host names exactly as they match (SDK CollapseHostNames: an exact
+    // host as itself, "*." only for a wildcard the user typed), and its exact ip
+    // values — both rendered as green chips in the row
     let hostBaseNames: [String]
     let ipValues: [String]
     let mode: SplitRuleMode
@@ -846,14 +847,27 @@ class BlockActionsStore: ObservableObject {
     }
 
     /**
-     * collapse host names to base names through the shared SDK logic
-     * (SdkCollapseHostNames), so every platform collapses identically
+     * the display form of host names through the shared SDK logic
+     * (SdkCollapseHostNames), so every platform shows them identically: exact
+     * hosts as themselves, "*." only for a wildcard the user typed
      */
     private func collapseHosts(_ hosts: [String]) -> [String] {
         if hosts.isEmpty {
             return []
         }
         return stringListToArray(SdkCollapseHostNamesList(arrayToStringList(hosts)))
+    }
+
+    /**
+     * the "*.<base>" wildcards a rule editor opened from activity offers next
+     * to the activity's exact values (SdkHostWildcardChoices), so covering a
+     * site's future subdomains is an explicit choice
+     */
+    func wildcardChoices(_ hostValues: [String]) -> [String] {
+        if hostValues.isEmpty {
+            return []
+        }
+        return stringListToArray(SdkHostWildcardChoicesList(arrayToStringList(hostValues)))
     }
 }
 

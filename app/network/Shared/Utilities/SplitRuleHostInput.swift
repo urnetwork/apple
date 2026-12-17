@@ -198,9 +198,8 @@ enum SplitRuleHostInput {
 
     /// True when `wildcard` already matches everything `candidate` would.
     /// Only the wildcard forms can cover another value; two exact values
-    /// never cover each other. Adding both is not harmful, but the rule row
-    /// collapses them into one chip, so the user would see one value where
-    /// they deliberately typed two.
+    /// never cover each other. Adding both is not harmful, but the second
+    /// value would change nothing the rule matches.
     static func covers(_ wildcard: String, _ candidate: String) -> Bool {
         if let base = wildcard.dropPrefixIfPresent("**.") {
             return candidate == base || candidate.hasSuffix("." + base)

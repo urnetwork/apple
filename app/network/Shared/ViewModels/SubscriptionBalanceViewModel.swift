@@ -58,8 +58,26 @@ class SubscriptionBalanceViewModel: ObservableObject {
     @Published private(set) var purchaseConfirmationTimedOut: Bool = false
     
     private var active = false
-    /// A balance was applied this session (applyBalance).
-    private var balanceLoaded = false
+    /// A balance was applied this session (applyBalance): the figures show it
+    /// from then on, through a later failed read too.
+    @Published private(set) var balanceLoaded = false
+
+    /**
+     * The balance figures' state: the usage bar's split and its Daily Data
+     * Balance. The balance once a read loaded it, a spinner while the first
+     * read is on its way, and the failure with a retry once a read failed, or
+     * ran past the sdk controller's deadline, with none loaded. The figures
+     * used to print "0 B" before the server answered, and a read whose answer
+     * never came back kept them there (monitor alert 213); the sdk now fails
+     * such a read at its deadline (SubscriptionBalanceViewController).
+     */
+    var balanceFiguresLoad: SectionLoad {
+        SectionLoad.of(
+            hasData: balanceLoaded,
+            settled: balanceLoaded,
+            failed: errorFetchingSubscriptionBalance
+        )
+    }
     
     @Published private(set) var usedBalanceByteCount: Int = 0
     @Published private(set) var pendingByteCount: Int = 0

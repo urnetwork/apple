@@ -309,8 +309,21 @@ struct AccountRootView: View {
                             referralLine: referralLinkViewModel.referralBonusLine,
                             dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
                             openReferrals: { openReferrals(isGuest: isGuest) },
-                            openDataInfo: { isPresentedDataInfo = true }
+                            openDataInfo: { isPresentedDataInfo = true },
+                            figuresLoad: subscriptionBalanceViewModel.balanceFiguresLoad
                         )
+
+                        // the figures' failed read, when the plan row above
+                        // does not show its retry already (monitor alert 213)
+                        if UsageBar.figuresOfferRetry(
+                            figuresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
+                            planLoad: shownPlan.load,
+                            planShowsGuest: isGuest
+                        ) {
+                            SectionLoadFailedView(retry: {
+                                Task { await subscriptionBalanceViewModel.fetchSubscriptionBalance() }
+                            })
+                        }
                         
                         /**
                          * "Redeem Balance Code" gets its OWN row, as a full-width tap

@@ -47,7 +47,8 @@ struct IntroductionUsageBar: View {
                         usedByteCount: subscriptionBalanceViewModel.usedBalanceByteCount,
                         meanReliabilityWeight: meanReliabilityWeight,
                         dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
-                        showReferrals: false
+                        showReferrals: false,
+                        figuresLoad: subscriptionBalanceViewModel.balanceFiguresLoad
                     )
 
                     if subscriptionBalanceViewModel.startBalanceByteCount > 0 {

@@ -31,7 +31,7 @@ struct EarningsView: View {
 
     let navigate: (AccountNavigationPath) -> Void
     @ObservedObject var accountPointsStore: AccountPointsStore
-    let networkReliabilityWindow: SdkReliabilityWindow?
+    let networkReliabilityWindow: NetworkReliabilityReading?
     let fetchNetworkReliability: () async -> Void
     @ObservedObject var viewModel: EarningsViewModel
     /// the jwt's claim or the server's: a guest gets no key
@@ -59,7 +59,7 @@ struct EarningsView: View {
     init(
         navigate: @escaping (AccountNavigationPath) -> Void,
         accountPointsStore: AccountPointsStore,
-        networkReliabilityWindow: SdkReliabilityWindow?,
+        networkReliabilityWindow: NetworkReliabilityReading?,
         fetchNetworkReliability: @escaping () async -> Void,
         viewModel: EarningsViewModel,
         consentClient: NetworkConsentClient,

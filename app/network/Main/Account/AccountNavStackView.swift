@@ -32,7 +32,7 @@ struct AccountNavStackView: View {
     let urApiService: UrApiServiceProtocol
     let device: SdkDeviceRemote
     let logout: () -> Void
-    let networkReliabilityWindow: SdkReliabilityWindow?
+    let networkReliabilityWindow: NetworkReliabilityReading?
     let fetchNetworkReliability: () async -> Void
     let isPro: Bool
     // Get Pro on an Account screen (the device list's Pro features notice):
@@ -52,7 +52,7 @@ struct AccountNavStackView: View {
         logout: @escaping () -> Void,
         networkUserViewModel: NetworkUserViewModel,
         referralLinkViewModel: ReferralLinkViewModel,
-        networkReliabilityWindow: SdkReliabilityWindow?,
+        networkReliabilityWindow: NetworkReliabilityReading?,
         fetchNetworkReliability: @escaping () async -> Void,
         isPro: Bool,
         openUpgradeSheet: @escaping () -> Void

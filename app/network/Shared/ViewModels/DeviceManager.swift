@@ -1633,12 +1633,29 @@ class DeviceManager: ObservableObject {
     /// "Send feedback with logs": the extension uploads while the device rpc
     /// reaches it, else this process does (FeedbackLogUpload). Either one
     /// reads the log files from disk before it returns, so this runs off the
-    /// main actor.
-    func uploadLogs(feedbackId: String) {
+    /// main actor. `finished` gets how the upload ended, on the main actor.
+    /// The app's log gets a line of the process that took it and one of how
+    /// it ended, beside the feedback's id (the uploads mask the id, as they
+    /// mask every id).
+    func uploadLogs(feedbackId: String, finished: @escaping @MainActor (FeedbackLogUpload.Status) -> Void = { _ in }) {
         let steps = FeedbackLogUpload.Steps.live(device: device, api: api)
         Task.detached(priority: .utility) {
-            let outcome = await FeedbackLogUpload.upload(feedbackId: feedbackId, steps: steps)
+            let outcome = await FeedbackLogUpload.upload(feedbackId: feedbackId, steps: steps) { status in
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs=\(status.logName)")
+                Task { @MainActor in
+                    finished(status)
+                }
+            }
             print("[FeedbackLogUpload]\(outcome)")
+            switch outcome {
+            case .extensionProcess:
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs upload taken by the extension")
+            case .appProcess:
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs upload taken by the app")
+            case .failed(let reason):
+                // its status line, logs=failed, is already written
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs upload not started: \(reason)")
+            }
         }
     }
     

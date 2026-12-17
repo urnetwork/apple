@@ -104,6 +104,13 @@ struct FeedbackView: View {
                             },
                             enabled: !viewModel.isSending && viewModel.canSend
                         )
+
+                        // the last feedback sent: its id to copy, and how its
+                        // logs' upload went
+                        if let sent = viewModel.sentFeedback {
+                            Spacer().frame(height: 16)
+                            FeedbackSentConfirmation(sent: sent)
+                        }
                     }
                     .padding()
                     .tabletReadableColumn()
@@ -145,8 +152,14 @@ struct FeedbackView: View {
             
             viewModel.setStarCount(0)
             
-            if viewModel.attachLogs, let feedbackIdStr = result.feedbackId?.idStr {
-                deviceManager.uploadLogs(feedbackId: feedbackIdStr)
+            let feedbackIdStr = result.feedbackId?.idStr ?? ""
+            let uploadsLogs = viewModel.attachLogs && !feedbackIdStr.isEmpty
+            viewModel.feedbackSent(feedbackId: feedbackIdStr, logsAttached: uploadsLogs)
+            if uploadsLogs {
+                let viewModel = self.viewModel
+                deviceManager.uploadLogs(feedbackId: feedbackIdStr) { status in
+                    viewModel.logsUploadFinished(feedbackId: feedbackIdStr, status: status)
+                }
             }
 
         case .failure:

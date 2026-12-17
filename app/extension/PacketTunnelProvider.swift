@@ -486,6 +486,17 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             memoryPressureSource.activate()
         }
 
+        // the memory report "send feedback with logs" carries first (sdk
+        // memory_report.go): before the monitor's first sample, so it counts
+        // every event of the process, and after the log directory and the Go
+        // limit are set, which it reads. iOS only, where jetsam kills the
+        // extension near its limit; the sdk's other calls do nothing without
+        // it. (The direct-download system extension writes its logs as root,
+        // and the app's mirror reads only what root lets every user read.)
+        #if os(iOS)
+        SdkStartExtensionMemoryReport(ExtensionMemoryReportHost.shared)
+        #endif
+
         memoryMonitor = ExtensionMemoryMonitor(logger: logger)
         memoryMonitor?.start()
     }
@@ -1154,6 +1165,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         // a second; the SDK's iOS defaults engage it, other platforms ignore
         // the source (sdk memory_brake.go)
         device.setPhysicalFootprintSource(ExtensionPhysicalFootprintSource())
+        // the session the memory report describes: this device's profile,
+        // ledgers, brake and windows (the sdk holds it weakly)
+        SdkSetExtensionMemoryReportDevice(device)
         // The hotspot proxy (sdk hotspot): the devices on this device's
         // Personal Hotspot or Internet Sharing use the tunnel through an HTTP
         // or SOCKS5 proxy here. The sdk keeps it off until the owner turns it
@@ -1638,6 +1652,19 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             let writePathLine = { (diagnostic: TunnelPathDiagnostic) in
                 if let line = pathLineFilter.admit(diagnostic.line) {
                     self.diagnosticLog.write(tag: TunnelDiagnosticLog.pathTag, line: line)
+                }
+                // a network switch in the memory report: the kinds of
+                // interface the settled path uses changed, every time, past
+                // the path lines' bound too. The sample and the report's
+                // write go off this queue, so they never hold up the
+                // switch's recovery.
+                let network = ExtensionMemoryReportHostInfo.network(
+                    interfaceNames: diagnostic.interfaceTypes.map(tunnelInterfaceTypeName)
+                )
+                if ExtensionMemoryReportHost.shared.state.setNetwork(network) {
+                    DispatchQueue.global(qos: .utility).async { [weak self] in
+                        self?.memoryMonitor?.sample(event: "network-changed")
+                    }
                 }
             }
 #if os(iOS)
@@ -2880,6 +2907,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             reasonKind = .other
         }
         let reasonClass = tunnelStopReasonClass(reasonKind)
+        // the memory report's last stop, with NetworkExtension's own code
+        ExtensionMemoryReportHost.shared.state.setLastStopReason("\(reasonClass) (\(reason.rawValue))")
         var retiringProvider: ProviderSession?
         var retiringState: RecoverySession.Snapshot?
         finishTunnelStop(
@@ -3025,7 +3054,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             // flushes on a 30s ticker, and the zip is assembled in the app
             // process -- so without this the last seconds of extension logs,
             // the ones describing whatever the user is reporting, are still in
-            // this process's memory when the app reads the files.
+            // this process's memory when the app reads the files. The memory
+            // report is written now too, so the app's read has this moment's
+            // (sdk memory_report.go).
+            SdkWriteExtensionMemoryReport("flush-logs")
             SdkFlushGlog()
             completionHandler?(Data("ok".utf8))
             return

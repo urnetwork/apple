@@ -50,14 +50,17 @@ struct FeedbackLogUploadTests {
         hasDevice: Bool,
         rpcAnswers: Bool,
         hasApi: Bool,
-        appZipBuilds: Bool = true
+        appZipBuilds: Bool = true,
+        extensionStatus: FeedbackLogUpload.Status = .uploaded,
+        appStatus: FeedbackLogUpload.Status = .uploaded
     ) -> FeedbackLogUpload.Steps {
         FeedbackLogUpload.Steps(
-            uploadThroughExtension: hasDevice ? { feedbackId in
+            uploadThroughExtension: hasDevice ? { feedbackId, finished in
                 recorder.record("extension \(feedbackId)")
                 if !rpcAnswers {
                     throw RpcUnavailable()
                 }
+                finished(extensionStatus)
             } : nil,
             requestExtensionFlush: {
                 recorder.record("flush")
@@ -65,13 +68,32 @@ struct FeedbackLogUploadTests {
             prepareAppLogRoot: {
                 recorder.record("prepare")
             },
-            uploadFromApp: hasApi ? { feedbackId in
+            uploadFromApp: hasApi ? { feedbackId, finished in
                 recorder.record("app \(feedbackId)")
                 if !appZipBuilds {
                     throw ZipUnavailable()
                 }
+                finished(appStatus)
             } : nil
         )
+    }
+
+    /// Every status an upload reported, in order.
+    private final class StatusRecorder: @unchecked Sendable {
+        private let lock = NSLock()
+        private var statuses: [FeedbackLogUpload.Status] = []
+
+        func record(_ status: FeedbackLogUpload.Status) {
+            lock.lock()
+            defer { lock.unlock() }
+            statuses.append(status)
+        }
+
+        var recorded: [FeedbackLogUpload.Status] {
+            lock.lock()
+            defer { lock.unlock() }
+            return statuses
+        }
     }
 
     /// The tunnel is up: the extension uploads, from outside the tunnel, and
@@ -135,6 +157,87 @@ struct FeedbackLogUploadTests {
         #expect(nothing == .failed("extension: no device; app: no api"))
     }
 
+    // MARK: how the upload ended
+
+    /// The process that took the upload reports how it ended, once: the
+    /// extension's answer while the tunnel is up, the app's while it is down.
+    @Test func theProcessThatTookTheUploadReportsHowItEnded() async {
+        let extensionStatuses = StatusRecorder()
+        _ = await FeedbackLogUpload.upload(
+            feedbackId: "feedback-up",
+            steps: Self.steps(recorder: StepRecorder(), hasDevice: true, rpcAnswers: true, hasApi: true, extensionStatus: .rateLimited),
+            finished: extensionStatuses.record
+        )
+        #expect(extensionStatuses.recorded == [.rateLimited])
+
+        let appStatuses = StatusRecorder()
+        _ = await FeedbackLogUpload.upload(
+            feedbackId: "feedback-down",
+            steps: Self.steps(recorder: StepRecorder(), hasDevice: true, rpcAnswers: false, hasApi: true, appStatus: .uploaded),
+            finished: appStatuses.record
+        )
+        #expect(appStatuses.recorded == [.uploaded])
+    }
+
+    /// An upload neither process could start ends failed at once.
+    @Test func anUploadNeitherProcessCanStartEndsFailed() async {
+        let zipFailed = StatusRecorder()
+        _ = await FeedbackLogUpload.upload(
+            feedbackId: "feedback-failed",
+            steps: Self.steps(recorder: StepRecorder(), hasDevice: true, rpcAnswers: false, hasApi: true, appZipBuilds: false),
+            finished: zipFailed.record
+        )
+        #expect(zipFailed.recorded == [.failed])
+
+        let nothing = StatusRecorder()
+        _ = await FeedbackLogUpload.upload(
+            feedbackId: "feedback-nothing",
+            steps: Self.steps(recorder: StepRecorder(), hasDevice: false, rpcAnswers: false, hasApi: false),
+            finished: nothing.record
+        )
+        #expect(nothing.recorded == [.failed])
+    }
+
+    /// The sdk decides the outcome of the server's answer, and the status is
+    /// its: the rate limit refusal is rate limited, another refusal failed.
+    @Test func theStatusIsTheSdksOutcome() {
+        let rateLimited = SdkUploadLogsResult()
+        let rateLimitError = SdkUploadLogsError()
+        rateLimitError.message = "Rate limited. One log upload per network per 5m0s."
+        rateLimited.error = rateLimitError
+        #expect(FeedbackLogUpload.Status(sdkOutcome: SdkFeedbackLogUploadOutcomeFor(rateLimited, "")) == .rateLimited)
+
+        let tooLarge = SdkUploadLogsResult()
+        let tooLargeError = SdkUploadLogsError()
+        tooLargeError.message = "Log file exceeds the maximum upload size 100mb."
+        tooLarge.error = tooLargeError
+        #expect(FeedbackLogUpload.Status(sdkOutcome: SdkFeedbackLogUploadOutcomeFor(tooLarge, "")) == .failed)
+
+        #expect(FeedbackLogUpload.Status(sdkOutcome: SdkFeedbackLogUploadOutcomeFor(SdkUploadLogsResult(), "")) == .uploaded)
+        #expect(FeedbackLogUpload.Status(sdkOutcome: SdkFeedbackLogUploadOutcomeFor(nil, "connection refused")) == .failed)
+        #expect(FeedbackLogUpload.Status(sdkOutcome: SdkFeedbackLogUploadOutcomeUnconfirmed) == .unconfirmed)
+        #expect(FeedbackLogUpload.Status(sdkOutcome: "a later outcome") == .failed)
+    }
+
+    /// The screen's confirmation holds the sent feedback's id and follows its
+    /// logs' upload; an earlier feedback's answer never changes a later one's.
+    @MainActor
+    @Test func theConfirmationFollowsTheSentFeedbacksUpload() {
+        let viewModel = FeedbackView.ViewModel(urApiService: MockUrApiService())
+        #expect(viewModel.sentFeedback == nil)
+
+        viewModel.feedbackSent(feedbackId: "feedback-1", logsAttached: true)
+        #expect(viewModel.sentFeedback == FeedbackView.SentFeedback(feedbackId: "feedback-1", logs: .uploading))
+        viewModel.feedbackSent(feedbackId: "feedback-2", logsAttached: true)
+        viewModel.logsUploadFinished(feedbackId: "feedback-1", status: .uploaded)
+        #expect(viewModel.sentFeedback == FeedbackView.SentFeedback(feedbackId: "feedback-2", logs: .uploading))
+        viewModel.logsUploadFinished(feedbackId: "feedback-2", status: .rateLimited)
+        #expect(viewModel.sentFeedback == FeedbackView.SentFeedback(feedbackId: "feedback-2", logs: .rateLimited))
+
+        viewModel.feedbackSent(feedbackId: "feedback-3", logsAttached: false)
+        #expect(viewModel.sentFeedback == FeedbackView.SentFeedback(feedbackId: "feedback-3", logs: nil))
+    }
+
     /// The real steps ask only what exists.
     @Test func theLiveStepsAskOnlyWhatExists() {
         let steps = FeedbackLogUpload.Steps.live(device: nil, api: nil)
@@ -161,6 +264,10 @@ struct FeedbackLogUploadTests {
 
         let feedbackView = try Self.source("network/Main/Feedback/FeedbackView.swift")
         #expect(feedbackView.contains("deviceManager.uploadLogs(feedbackId: feedbackIdStr)"))
+        // the confirmation shows the id and follows the upload
+        #expect(feedbackView.contains("viewModel.feedbackSent(feedbackId: feedbackIdStr, logsAttached: uploadsLogs)"))
+        #expect(feedbackView.contains("viewModel.logsUploadFinished(feedbackId: feedbackIdStr, status: status)"))
+        #expect(feedbackView.contains("FeedbackSentConfirmation(sent: sent)"))
     }
 
     // MARK: what the upload holds, through the real sdk

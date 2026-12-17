@@ -9,6 +9,14 @@ import Foundation
 import URnetworkSdk
 
 extension FeedbackView {
+
+    /// The last feedback this screen sent: its id, which the screen shows to
+    /// copy (owner 2026-12-17), and how its logs' upload went, nil when it
+    /// went without logs.
+    struct SentFeedback: Equatable {
+        let feedbackId: String
+        var logs: FeedbackLogUpload.Status?
+    }
     
     @MainActor
     class ViewModel: ObservableObject {
@@ -17,6 +25,8 @@ extension FeedbackView {
         @Published private(set) var isSending: Bool = false
         @Published private(set) var starCount: Int? = nil
         @Published var attachLogs: Bool = false
+        /// The confirmation the screen shows after a send (SentFeedback).
+        @Published private(set) var sentFeedback: SentFeedback?
         /// The reason an email's one-tap answer carried, for the feedback event
         /// and sent with the feedback as its email reason; cleared once sent
         /// unless a newer link set another (SdkFeedbackEmailReasonAfterSend).
@@ -40,6 +50,20 @@ extension FeedbackView {
         
         func setStarCount(_ starCount: Int) {
             self.starCount = starCount
+        }
+
+        /// A feedback was sent: its confirmation, with its logs uploading
+        /// when they went with it. A line in the app's log names it.
+        func feedbackSent(feedbackId: String, logsAttached: Bool) {
+            sentFeedback = SentFeedback(feedbackId: feedbackId, logs: logsAttached ? .uploading : nil)
+            SdkLogAppInfo("feedback", "sent feedback_id=\(feedbackId) logs=\(logsAttached ? "attached" : "none")")
+        }
+
+        /// How the logs of the feedback with `feedbackId` went. A later send's
+        /// confirmation is not changed by an earlier upload's answer.
+        func logsUploadFinished(feedbackId: String, status: FeedbackLogUpload.Status) {
+            guard sentFeedback?.feedbackId == feedbackId else { return }
+            sentFeedback?.logs = status
         }
 
         /// Starts the screen from an email's one-tap answer: the rating as stars,

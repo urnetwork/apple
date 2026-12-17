@@ -34,7 +34,16 @@
 //  MetricKit reported it, one sanitized line per record (AppExitDiagnostics).
 //  The sdk's upload takes that file by name and plans it first, so the cap
 //  never leaves it out; with the direct-download build's tunnel up it is left
-//  out with the app's other logs.
+//  out with the app's other logs. The packet tunnel extension's memory report
+//  (sdk memory_report.go) rides the same way: Logs/extension/memory-report.txt
+//  leads the zip, with the reports beside it, and the extension writes it
+//  fresh before either upload reads it.
+//
+//  How the upload ended (Status) comes back from whichever process took it,
+//  in the sdk's words (SdkFeedbackLogUploadOutcomeFor): uploaded, refused for
+//  the server's rate limit, failed, or unconfirmed when the extension took it
+//  and its answer was lost. The feedback screen shows it beside the feedback's
+//  id, and the app's log gets a line of each.
 //
 
 import Foundation
@@ -52,12 +61,46 @@ enum FeedbackLogUpload {
         case failed(String)
     }
 
+    /// How the upload ended, as the sdk words the answer
+    /// (SdkFeedbackLogUploadOutcomeFor); uploading until it comes.
+    enum Status: Equatable {
+        case uploading
+        case uploaded
+        /// the server takes one upload per network per 5 minutes
+        case rateLimited
+        case failed
+        /// the extension took it, and its answer was lost
+        case unconfirmed
+
+        /// The status of the sdk's outcome; one it does not know is failed.
+        init(sdkOutcome: String) {
+            switch sdkOutcome {
+            case SdkFeedbackLogUploadOutcomeUploaded: self = .uploaded
+            case SdkFeedbackLogUploadOutcomeRateLimited: self = .rateLimited
+            case SdkFeedbackLogUploadOutcomeUnconfirmed: self = .unconfirmed
+            default: self = .failed
+            }
+        }
+
+        /// The word the app's log line uses.
+        var logName: String {
+            switch self {
+            case .uploading: return "uploading"
+            case .uploaded: return "uploaded"
+            case .rateLimited: return "rate-limited"
+            case .failed: return "failed"
+            case .unconfirmed: return "unconfirmed"
+            }
+        }
+    }
+
     /// What an upload needs from the two processes. The real ones are `live`;
-    /// tests pass their own to check the order.
+    /// tests pass their own to check the order. An upload step that starts
+    /// calls its second argument once with how the upload ended.
     struct Steps {
         /// Asks the extension over the device rpc, and throws when the rpc
         /// cannot carry the request. nil without a device.
-        var uploadThroughExtension: ((String) throws -> Void)?
+        var uploadThroughExtension: ((String, @escaping (Status) -> Void) throws -> Void)?
         /// Asks a running tunnel to flush its glog, and returns at once when no
         /// tunnel runs.
         var requestExtensionFlush: () async -> Void
@@ -66,17 +109,22 @@ enum FeedbackLogUpload {
         var prepareAppLogRoot: () -> Void
         /// Uploads from this process through its api, and throws when the zip
         /// cannot be built. nil without an api.
-        var uploadFromApp: ((String) throws -> Void)?
+        var uploadFromApp: ((String, @escaping (Status) -> Void) throws -> Void)?
     }
 
     /// Starts the upload in one process: the extension when the rpc can ask
     /// it, else the app. Both read the log files from disk before they return,
-    /// so call this off the main actor.
-    static func upload(feedbackId: String, steps: Steps) async -> Outcome {
+    /// so call this off the main actor. `finished` gets how the upload ended,
+    /// once, later; at once with failed when neither process could start it.
+    static func upload(
+        feedbackId: String,
+        steps: Steps,
+        finished: @escaping (Status) -> Void = { _ in }
+    ) async -> Outcome {
         var extensionError: String?
         if let uploadThroughExtension = steps.uploadThroughExtension {
             do {
-                try uploadThroughExtension(feedbackId)
+                try uploadThroughExtension(feedbackId, finished)
                 return .extensionProcess
             } catch {
                 extensionError = error.localizedDescription
@@ -84,6 +132,7 @@ enum FeedbackLogUpload {
         }
 
         guard let uploadFromApp = steps.uploadFromApp else {
+            finished(.failed)
             return .failed(failureReason(extensionError: extensionError, appError: "no api"))
         }
         // the newest extension lines are still in a running tunnel's memory,
@@ -91,9 +140,10 @@ enum FeedbackLogUpload {
         await steps.requestExtensionFlush()
         steps.prepareAppLogRoot()
         do {
-            try uploadFromApp(feedbackId)
+            try uploadFromApp(feedbackId, finished)
             return .appProcess
         } catch {
+            finished(.failed)
             return .failed(failureReason(extensionError: extensionError, appError: error.localizedDescription))
         }
     }
@@ -110,8 +160,9 @@ extension FeedbackLogUpload.Steps {
     static func live(device: SdkDeviceRemote?, api: SdkApi?) -> Self {
         Self(
             uploadThroughExtension: device.map { device in
-                { feedbackId in
-                    try device.uploadLogs(feedbackId, callback: nil)
+                { feedbackId, finished in
+                    // the extension reports how its upload ended over the rpc
+                    try device.uploadLogs(feedbackId, callback: FeedbackLogUploadResult(process: "extension", finished: finished))
                 }
             },
             requestExtensionFlush: {
@@ -123,25 +174,36 @@ extension FeedbackLogUpload.Steps {
                 #endif
             },
             uploadFromApp: api.map { api in
-                { feedbackId in
-                    try api.uploadLogs(feedbackId, callback: FeedbackLogUploadResult())
+                { feedbackId, finished in
+                    try api.uploadLogs(feedbackId, callback: FeedbackLogUploadResult(process: "app", finished: finished))
                 }
             }
         )
     }
 }
 
-/// Logs how the app's own upload ended: the server answers a refusal (the rate
-/// limit, the size cap) in the result rather than as an error.
+/// How one process's upload ended, in the sdk's words: the server answers a
+/// refusal (the rate limit, the size cap) in the result rather than as an
+/// error.
 private class FeedbackLogUploadResult: NSObject, SdkUploadLogsCallbackProtocol {
 
+    private let process: String
+    private let finished: (FeedbackLogUpload.Status) -> Void
+
+    init(process: String, finished: @escaping (FeedbackLogUpload.Status) -> Void) {
+        self.process = process
+        self.finished = finished
+    }
+
     func result(_ result: SdkUploadLogsResult?, err: Error?) {
+        let outcome = SdkFeedbackLogUploadOutcomeFor(result, err?.localizedDescription ?? "")
         if let err {
-            print("[FeedbackLogUpload]app upload failed: \(err.localizedDescription)")
+            print("[FeedbackLogUpload]\(process) upload \(outcome): \(err.localizedDescription)")
         } else if let message = result?.error?.message {
-            print("[FeedbackLogUpload]app upload refused: \(message)")
+            print("[FeedbackLogUpload]\(process) upload \(outcome): \(message)")
         } else {
-            print("[FeedbackLogUpload]app upload done")
+            print("[FeedbackLogUpload]\(process) upload \(outcome)")
         }
+        finished(FeedbackLogUpload.Status(sdkOutcome: outcome))
     }
 }

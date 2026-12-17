@@ -52,6 +52,11 @@ struct SettingsForm_iOS: View {
             form
                 .productUpdatesPromptLanding(proxy: proxy, surface: $productUpdatesSurface)
         }
+        // a load of the network user that failed (at start, or since) is
+        // tried again each time Settings shows
+        .onAppear {
+            networkUserViewModel?.loadIfNeeded()
+        }
     }
 
     private var form: some View {
@@ -173,6 +178,22 @@ struct SettingsForm_iOS: View {
                         viewModel.presentAddAuthSheet = true
                     }) {
                         Text("Add sign-in method")
+                    }
+                } else if let networkUserViewModel,
+                          let loadFailure = networkUserViewModel.loadFailure,
+                          !networkUserViewModel.isFetchingNetworkUser {
+                    // the load failed: say so in its kind's words, never a
+                    // spinner that never ends (support 10280)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(verbatim: NetworkUserViewModel.loadFailureText(loadFailure))
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(action: {
+                            networkUserViewModel.loadIfNeeded()
+                        }) {
+                            Text("Try again")
+                        }
                     }
                 } else {
                     HStack {

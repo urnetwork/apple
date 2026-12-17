@@ -101,6 +101,20 @@ struct SettingsView: View {
                     accountPreferencesViewModel.clearSaveErrorMessage()
                 }
             }
+            // a seedphrase or a sign-in method's remove that failed says so
+            // (it said nothing before), in the app's words by the sdk's kind
+            .onChange(of: viewModel.seedphraseError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.seedphraseError = nil
+                }
+            }
+            .onChange(of: viewModel.removeAuthError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.removeAuthError = nil
+                }
+            }
             .confirmationDialog(
                 "Are you sure you want to delete your account?",
                 isPresented: $viewModel.isPresentedDeleteAccountConfirmation,
@@ -233,6 +247,20 @@ struct SettingsView: View {
                 if let newValue {
                     snackbarManager.showSnackbar(message: newValue)
                     accountPreferencesViewModel.clearSaveErrorMessage()
+                }
+            }
+            // a seedphrase or a sign-in method's remove that failed says so
+            // (it said nothing before), in the app's words by the sdk's kind
+            .onChange(of: viewModel.seedphraseError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.seedphraseError = nil
+                }
+            }
+            .onChange(of: viewModel.removeAuthError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.removeAuthError = nil
                 }
             }
             .confirmationDialog(

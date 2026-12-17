@@ -100,10 +100,11 @@ final class SignInRefusalTests: XCTestCase {
         XCTAssertEqual(addAuthFailureText(UrApiService.addAuthRefusal(Self.addError("")), generic: Self.signInLine), Self.signInLine)
     }
 
-    // anything that is not a refusal keeps its own description
-    func testAnAddFailureThatIsNotARefusalKeepsItsDescription() {
+    // a request that failed is worded by the sdk's kind of its error, never
+    // its own text (owner decision 5); a wallet's mismatch keeps its words
+    func testAnAddFailureThatIsNotARefusalIsWordedByItsKind() {
         let failed = NSError(domain: "synthetic", code: 1, userInfo: [NSLocalizedDescriptionKey: "The request failed."])
-        XCTAssertEqual(addAuthFailureText(failed, generic: Self.signInLine), "The request failed.")
+        XCTAssertEqual(addAuthFailureText(failed, generic: Self.signInLine), "We couldn't add the sign-in method. Try again.")
         let mismatch = WalletSignatureMismatchError(message: "This signature isn't from the address you entered.")
         XCTAssertEqual(addAuthFailureText(mismatch, generic: Self.signInLine), "This signature isn't from the address you entered.")
     }

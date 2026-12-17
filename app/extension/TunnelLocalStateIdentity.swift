@@ -1660,11 +1660,18 @@ func tunnelEarlyCaptureApplies(
     return tunnelEarlyCaptureSubnetIsFree(ipv4Address: inputs.ipv4Address, localNetworks: localIpv4Networks)
 }
 
-// No synthetic fallback without the SDK's factual current interceptor. Local
-// mode leaves DNS to the existing OS configuration instead of claiming a mask
-// that the extension cannot answer.
-func tunnelOwnedDnsServers(interceptorPresent: Bool, advertised: [String]) -> [String] {
-    interceptorPresent ? advertised : []
+// The tunnel claims DNS only when the sdk says a query to its stand-ins is
+// answered or held (SdkDeviceLocal.getTunnelDnsClaimed): while the
+// interceptor runs, and while the kill switch holds traffic with no exit, when
+// a query waits in the tunnel like every other packet. Local mode leaves DNS
+// to the existing OS configuration instead of claiming a mask that the
+// extension cannot answer. Before, only the interceptor claimed it, so with
+// the kill switch on and no exit the tunnel captured everything but left the
+// system on the local network's resolver, outside the tunnel, and every
+// lookup went to the local network in the clear (sdk
+// TestTunnelDnsClaimedWhileTheKillSwitchHoldsTraffic).
+func tunnelOwnedDnsServers(dnsClaimed: Bool, advertised: [String]) -> [String] {
+    dnsClaimed ? advertised : []
 }
 
 // The SDK close join cancels immediately in the common case. The short bound

@@ -207,6 +207,7 @@ import URnetworkSdk
                                 allowDirect: $deviceManager.allowDirect,
                                 postQuantumEncryption: $deviceManager.postQuantumEncryption,
                                 dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
+                                balanceFiguresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
                                 openStatsSheet: { sheet in
                                     presentedStatsSheet = sheet
                                 },

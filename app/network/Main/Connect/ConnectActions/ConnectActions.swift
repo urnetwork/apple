@@ -137,6 +137,10 @@ struct ConnectActions: View {
     @Binding var allowDirect: Bool
     @Binding var postQuantumEncryption: Bool
     let dailyBalanceByteCount: Int
+    // the usage bar's figures' state
+    // (SubscriptionBalanceViewModel.balanceFiguresLoad): a spinner, or the
+    // failure with retryPlan, before a balance loaded, never "0 B"
+    var balanceFiguresLoad: SectionLoad = .loaded
     let openStatsSheet: (ConnectStatsSheet) -> Void
     // which part of the drawer this host shows
     var part: ConnectActionsPart = .drawer
@@ -966,8 +970,19 @@ struct ConnectActions: View {
                 referralLine: referralLine,
                 dailyBalanceByteCount: dailyBalanceByteCount,
                 openReferrals: openReferrals,
-                openDataInfo: openDataInfo
+                openDataInfo: openDataInfo,
+                figuresLoad: balanceFiguresLoad
             )
+
+            // the figures' failed read, when the plan above does not show
+            // its retry already (monitor alert 213)
+            if UsageBar.figuresOfferRetry(
+                figuresLoad: balanceFiguresLoad,
+                planLoad: shownPlan.load,
+                planShowsGuest: false
+            ) {
+                SectionLoadFailedView(retry: retryPlan)
+            }
             
         }
         .padding()

@@ -49,6 +49,33 @@ final class ExtensionMemoryReportHost: NSObject, SdkExtensionMemoryReportHostPro
     }
 }
 
+/// The extension's side of the sdk's startup trace
+/// (SdkSetExtensionStartupTraceHost, sdk startup_trace.go): the footprint,
+/// which the trace reads every 50 ms in the seconds after a tunnel start, and
+/// os_log for the trace's [memory] lines (startup-trace, startup-census,
+/// repeat-start). Notice, os_log's default level: `log stream` and a device's
+/// live syslog show it without asking for more, and the lines outlive a
+/// process killed before glog writes its files. One task_info call, or one
+/// log call; it never calls into the sdk.
+final class ExtensionStartupTraceHost: NSObject, SdkExtensionStartupTraceHostProtocol {
+    private let logger: Logger
+
+    init(logger: Logger) {
+        self.logger = logger
+    }
+
+    func physicalFootprintByteCount() -> Int64 {
+        ExtensionMemoryFootprint.capture().currentByteCount ?? -1
+    }
+
+    func memoryLogLine(_ line: String?) {
+        guard let line else {
+            return
+        }
+        logger.notice("\(line, privacy: .public)")
+    }
+}
+
 /// Samples the two memory gauges that matter for the packet tunnel:
 /// Go's soft-limit accounting and the kernel's physical-footprint ledger.
 /// OSLog also retains the kernel lifetime peak and available-memory result

@@ -84,15 +84,22 @@ enum StripePaySheetOutcome: Equatable {
     case failed(message: String?)
 }
 
-/// What the web view does with a navigation the checkout page starts.
+/// What the web view does with a navigation the checkout page starts, by the
+/// sdk's pay web view rules (SdkPayWebViewNavigationFor, sdk pay_web_view.go).
 enum StripeCheckoutNavigation: Equatable {
-    /// A urnetwork:// return: never a real navigation, the page is handing control back.
+    /// A urnetwork:// return from the pay pages' own document: never a real
+    /// navigation, the page is handing control back.
     case handBack(BillingDeepLink)
-    /// A target=_blank link (Stripe's terms/privacy): the default browser.
+    /// A target=_blank link (Stripe's terms/privacy), or a link the user
+    /// followed off the pay pages: the default browser.
     case openInBrowser
-    /// Anything else loads in the web view (a new window a 3D Secure
-    /// challenge asks for goes on to the window it opens, newWindow).
+    /// The pay pages, Stripe, and a payment step's own pages load in the web
+    /// view (a new window a 3D Secure challenge asks for goes on to the
+    /// window it opens, newWindow).
     case load
+    /// Cancelled and opened nowhere: a return from any other document, and
+    /// any scheme but https (file, data, javascript, another app's link).
+    case refuse
 }
 
 /// Where a new window the checkout page asks for opens.
@@ -269,6 +276,25 @@ enum StripeCheckoutLinks {
 
     // MARK: the pay page's message
 
+    /// The origin a frame's WebKit security origin names, the way the sdk
+    /// reads one: `https://ur.io`, with `:port` when it is not the scheme's
+    /// own (0); "" for a frame with none (a blank or opaque page).
+    static func origin(protocol scheme: String, host: String, port: Int) -> String {
+        guard !scheme.isEmpty, !host.isEmpty else {
+            return ""
+        }
+        return port == 0 ? "\(scheme)://\(host)" : "\(scheme)://\(host):\(port)"
+    }
+
+    /// A `urpay` message counts only from the checkout page's top document on
+    /// the pay pages' origin (SdkIsPayWebViewMessageSource), checked for each
+    /// message: the handler is reachable from every frame, so a frame on the
+    /// page (Stripe's, a bank's 3D Secure frame) or another page the web view
+    /// reached could post to it.
+    static func payMessageCounts(isMainFrame: Bool, origin: String) -> Bool {
+        isMainFrame && SdkIsPayWebViewMessageSource(origin)
+    }
+
     /// The outcome a `{type: "ur-pay", status}` message carries. The body is the
     /// script message's body: the object itself, or its JSON text (the desktop
     /// bridges stringify it). Anything else, or another message type, is nil.
@@ -297,21 +323,52 @@ enum StripeCheckoutLinks {
 
     /// What to do with a navigation the checkout page starts. `targetsNewWindow`
     /// is a navigation with no target frame (target=_blank / window.open);
-    /// `linkActivated` and `fromSubframe` say who asked (newWindow).
-    static func navigation(for url: URL, targetsNewWindow: Bool, linkActivated: Bool = true, fromSubframe: Bool = false) -> StripeCheckoutNavigation {
+    /// `linkActivated` and `fromSubframe` say who asked (newWindow);
+    /// `targetsMainFrame` is a navigation of the top document. `document` is
+    /// the origin of the frame that started it when that is the top
+    /// document (origin(protocol:host:port:)), else "". The sdk decides
+    /// (SdkPayWebViewNavigationFor): a return hands back only from the pay
+    /// pages' own document, the pay pages and Stripe load, a link the user
+    /// follows off them opens in the browser, a payment step's redirects and
+    /// a frame's own navigations keep loading, and no other scheme loads.
+    static func navigation(for url: URL, targetsNewWindow: Bool, linkActivated: Bool = true, fromSubframe: Bool = false, targetsMainFrame: Bool = true, document: String = "") -> StripeCheckoutNavigation {
         if isReturnURL(url) {
-            // a return we cannot read still never loads: the scheme is ours
+            // a return never loads: from the pay pages' document it hands
+            // back (one we cannot read too, the scheme is ours), from
+            // anywhere else it is refused
+            guard SdkPayWebViewNavigationFor(url.absoluteString, document, false) == SdkPayWebViewNavigationHandBack else {
+                return .refuse
+            }
             return .handBack(parseReturn(url) ?? .checkoutFailed(code: nil, message: nil))
         }
         if targetsNewWindow {
             // a challenge's window goes on to the web view's window request
             // (a form posted to a new window asks here first), which opens it
-            if newWindow(for: url, linkActivated: linkActivated, fromSubframe: fromSubframe) == .challengeWindow {
+            switch newWindow(for: url, linkActivated: linkActivated, fromSubframe: fromSubframe) {
+            case .challengeWindow:
                 return .load
+            case .browser:
+                return .openInBrowser
+            case .nothing:
+                return .refuse
             }
-            return .openInBrowser
         }
-        return .load
+        // a link the user followed in, or into, the top document
+        switch SdkPayWebViewNavigationFor(url.absoluteString, document, linkActivated && targetsMainFrame) {
+        case SdkPayWebViewNavigationLoad:
+            return .load
+        case SdkPayWebViewNavigationSystemBrowser:
+            return .openInBrowser
+        default:
+            return .refuse
+        }
+    }
+
+    /// The default browser takes only a web or mail link from the checkout
+    /// pages (SdkIsPayWebViewSystemBrowserUri), never another scheme a page
+    /// names.
+    static func browserTakes(_ url: URL) -> Bool {
+        SdkIsPayWebViewSystemBrowserUri(url.absoluteString)
     }
 
     // MARK: new windows

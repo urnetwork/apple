@@ -218,19 +218,67 @@ struct StripeCheckoutLinksTests {
 
     // MARK: navigation
 
+    private static let payPage = "https://ur.io"
+
     @Test func theWebViewHandsBackReturnsOpensNewWindowsInTheBrowserAndLoadsTheRest() {
-        #expect(StripeCheckoutLinks.navigation(for: URL(string: "urnetwork://pay/done")!, targetsNewWindow: false)
+        #expect(StripeCheckoutLinks.navigation(for: URL(string: "urnetwork://pay/done")!, targetsNewWindow: false, document: Self.payPage)
             == .handBack(.payDone))
         // a return is never a real navigation, even when it targets a new window
-        #expect(StripeCheckoutLinks.navigation(for: URL(string: "urnetwork://checkout?status=complete")!, targetsNewWindow: true)
+        #expect(StripeCheckoutLinks.navigation(for: URL(string: "urnetwork://checkout?status=complete")!, targetsNewWindow: true, document: Self.payPage)
             == .handBack(.checkoutComplete(sessionId: nil)))
         // an unreadable return still never loads
-        #expect(StripeCheckoutLinks.navigation(for: URL(string: "urnetwork://pay/elsewhere")!, targetsNewWindow: false)
+        #expect(StripeCheckoutLinks.navigation(for: URL(string: "urnetwork://pay/elsewhere")!, targetsNewWindow: false, document: Self.payPage)
             == .handBack(.checkoutFailed(code: nil, message: nil)))
         #expect(StripeCheckoutLinks.navigation(for: URL(string: "https://stripe.com/legal")!, targetsNewWindow: true)
             == .openInBrowser)
         #expect(StripeCheckoutLinks.navigation(for: URL(string: "https://js.stripe.com/v3/")!, targetsNewWindow: false)
             == .load)
+    }
+
+    /// A return counts only from the pay pages' own top document: never from
+    /// a frame on the page (its document is ""), a bank's page, or any other
+    /// page the web view reached (sdk pay_web_view.go).
+    @Test func aReturnFromAnyOtherDocumentIsRefused() {
+        for document in ["", "https://js.stripe.com", "https://acs.bank.example", "https://ur.io.attacker.example", "http://ur.io", "https://ur.io:8443"] {
+            for targetsNewWindow in [false, true] {
+                #expect(StripeCheckoutLinks.navigation(for: URL(string: "urnetwork://pay/done")!, targetsNewWindow: targetsNewWindow, document: document)
+                    == .refuse, "\(document)")
+            }
+        }
+    }
+
+    /// A link the user follows off the pay pages opens in the browser; a
+    /// payment step's own pages keep loading; no other scheme loads.
+    @Test func theWebViewLoadsOnlyThePayFlow() {
+        #expect(StripeCheckoutLinks.navigation(for: URL(string: "https://attacker.example/")!, targetsNewWindow: false, linkActivated: true, document: Self.payPage)
+            == .openInBrowser)
+        #expect(StripeCheckoutLinks.navigation(for: URL(string: "https://bank.example/authorize")!, targetsNewWindow: false, linkActivated: false, document: Self.payPage)
+            == .load)
+        #expect(StripeCheckoutLinks.navigation(for: URL(string: "https://bank.example/approve")!, targetsNewWindow: false, linkActivated: true, document: "https://bank.example")
+            == .load)
+        // a frame's own link stays in the frame
+        #expect(StripeCheckoutLinks.navigation(for: Self.bank, targetsNewWindow: false, linkActivated: true, fromSubframe: true, targetsMainFrame: false)
+            == .load)
+        for url in ["file:///etc/hosts", "data:text/html,x", "bankid:///?autostarttoken=x", "http://acs.bank.example/otp"] {
+            #expect(StripeCheckoutLinks.navigation(for: URL(string: url)!, targetsNewWindow: false, linkActivated: false, document: Self.payPage)
+                == .refuse, "\(url)")
+        }
+        // a window on another app's scheme opens nowhere
+        #expect(StripeCheckoutLinks.navigation(for: URL(string: "bankid:///?autostarttoken=x")!, targetsNewWindow: true, linkActivated: false, fromSubframe: true)
+            == .refuse)
+    }
+
+    /// A `urpay` message counts only from the top document on the pay
+    /// pages' origin.
+    @Test func thePayMessageCountsOnlyFromThePayPagesTopDocument() {
+        #expect(StripeCheckoutLinks.origin(protocol: "https", host: "ur.io", port: 0) == "https://ur.io")
+        #expect(StripeCheckoutLinks.origin(protocol: "https", host: "ur.io", port: 8443) == "https://ur.io:8443")
+        #expect(StripeCheckoutLinks.origin(protocol: "", host: "", port: 0) == "")
+        #expect(StripeCheckoutLinks.payMessageCounts(isMainFrame: true, origin: "https://ur.io"))
+        #expect(!StripeCheckoutLinks.payMessageCounts(isMainFrame: false, origin: "https://ur.io"))
+        for origin in ["", "https://js.stripe.com", "https://acs.bank.example", "http://ur.io", "https://ur.io:8443", "https://ur.io.attacker.example"] {
+            #expect(!StripeCheckoutLinks.payMessageCounts(isMainFrame: true, origin: origin), "\(origin)")
+        }
     }
 
     // MARK: a 3D Secure challenge's window

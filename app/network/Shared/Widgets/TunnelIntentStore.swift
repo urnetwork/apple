@@ -124,6 +124,14 @@ struct TunnelIntent: Codable, Equatable {
         if let owner, let currentOwner { return owner.matches(currentOwner) }
         return owner == nil && !connect
     }
+
+    /// A stop iOS or macOS made outside URnetwork (Settings, the system's
+    /// VPN control, another VPN), as the packet tunnel extension records it
+    /// (`TunnelIntentStore.sourceSystem`). System stop always wins (owner
+    /// 2026-12-17): the VPN stays stopped until the user connects again.
+    var isSystemStop: Bool {
+        !connect && source == TunnelIntentStore.sourceSystem
+    }
 }
 
 enum TunnelIntentStore {
@@ -250,6 +258,31 @@ enum TunnelIntentStore {
             return "unknown"
         }
         return source
+    }
+
+    // MARK: System stop
+
+    /**
+     * Whether a start of the packet tunnel is held by a system stop (owner
+     * 2026-12-17, "System stop always wins"; alert 243): NetworkExtension
+     * started it on its own (`startSource` is `sourceSystem`: VPN On Demand,
+     * or the switch in Settings) while the newest shared intent is a stop the
+     * system made (`TunnelIntent.isSystemStop`) for this owner. Such a start
+     * comes up carrying no traffic and running nothing, so a stopped VPN that
+     * iOS starts again before the app has turned Connect On Demand off never
+     * takes the device's traffic, kill switch or not, and never provides. A
+     * URnetwork start names its source (the app, the control, the widget) and
+     * follows a connect, which is never held.
+     */
+    static func systemStopHoldsStart(
+        startSource: String,
+        intent: TunnelIntent?,
+        owner: TunnelIntentOwner?
+    ) -> Bool {
+        guard startSource == sourceSystem, let intent else {
+            return false
+        }
+        return intent.isSystemStop && intent.applies(to: owner)
     }
 
     // MARK: Provider configuration (direct-download system extension)

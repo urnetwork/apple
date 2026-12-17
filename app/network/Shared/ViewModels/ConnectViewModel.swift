@@ -151,6 +151,19 @@ private class KillSwitchNoticeListener: NSObject, SdkKillSwitchNoticeListenerPro
     }
 }
 
+private class SystemStopNoticeListener: NSObject, SdkSystemStopNoticeListenerProtocol {
+
+    private let callback: () -> Void
+
+    init(callback: @escaping () -> Void) {
+        self.callback = callback
+    }
+
+    func systemStopNoticeChanged() {
+        callback()
+    }
+}
+
 #if os(macOS)
 /// The device's notice listener (Device.getPostQuantumUnavailable): called
 /// on an sdk thread with the new notice on every change, and by a
@@ -280,6 +293,15 @@ class ConnectViewModel: ObservableObject {
      * with no controller.
      */
     @Published private(set) var killSwitchNoticeVisible: Bool = false
+
+    /**
+     * The system stopped the VPN (Settings, Control Center, another VPN) and
+     * the network is disconnected: the connect screen says why, until the
+     * user connects (the sdk's rule,
+     * ConnectViewController.getSystemStopNoticeVisible, over the app's
+     * VPNSystemStop). False otherwise, and with no controller.
+     */
+    @Published private(set) var systemStopNoticeVisible: Bool = false
 
     #if os(macOS)
     /**
@@ -425,6 +447,8 @@ class ConnectViewModel: ObservableObject {
     private var selectedLocationListenerSub: SdkSubProtocol?
     private var postQuantumUnavailableListenerSub: SdkSubProtocol?
     private var killSwitchNoticeListenerSub: SdkSubProtocol?
+    private var systemStopNoticeListenerSub: SdkSubProtocol?
+    private var systemStopObserver: NSObjectProtocol?
     private var tunnelListenerSub: SdkSubProtocol?
     private var contractListenerSub: SdkSubProtocol?
     private var clientLimitListenerSub: SdkSubProtocol?
@@ -588,12 +612,14 @@ class ConnectViewModel: ObservableObject {
         self.addSelectedLocationListener()
         self.addPostQuantumUnavailableListener()
         self.addKillSwitchNoticeListener()
+        self.addSystemStopNoticeListener()
 
         self.updateConnectionStatus()
         // the listener only reports changes: a notice the controller already
         // holds shows now
         self.updatePostQuantumUnavailable()
         self.updateKillSwitchNotice()
+        self.updateSystemStopNotice()
 
         // if a user was connected and quit the app, it will reconnect this location
         self.selectedProvider = device.getConnectLocation()
@@ -712,6 +738,10 @@ class ConnectViewModel: ObservableObject {
         selectedLocationListenerSub?.close()
         postQuantumUnavailableListenerSub?.close()
         killSwitchNoticeListenerSub?.close()
+        systemStopNoticeListenerSub?.close()
+        if let systemStopObserver {
+            NotificationCenter.default.removeObserver(systemStopObserver)
+        }
         // the device's take its state lock: closed on the command queue, and
         // their reports until then change nothing (deviceListenerGeneration)
         closeOnCommandQueue([tunnelListenerSub, contractListenerSub, clientLimitListenerSub, deviceLinkListenerSub, connectLocationStateSub, windowStatusListenerSub])
@@ -722,9 +752,12 @@ class ConnectViewModel: ObservableObject {
         selectedLocationListenerSub = nil
         postQuantumUnavailableListenerSub = nil
         killSwitchNoticeListenerSub = nil
+        systemStopNoticeListenerSub = nil
+        systemStopObserver = nil
         // the notices are the retired controller's
         postQuantumUnavailable = nil
         killSwitchNoticeVisible = false
+        systemStopNoticeVisible = false
         tunnelListenerSub = nil
         contractListenerSub = nil
         clientLimitListenerSub = nil
@@ -2041,6 +2074,45 @@ extension ConnectViewModel {
         let visible = connectViewController?.getKillSwitchNoticeVisible() ?? false
         if visible != killSwitchNoticeVisible {
             killSwitchNoticeVisible = visible
+        }
+    }
+}
+
+// MARK: system stop notice
+extension ConnectViewModel {
+
+    /// The controller's notice listener, and the app's system stop
+    /// (VPNSystemStop) handed to the controller now and at each change: the
+    /// controller decides the system stop notice from it, and hides the kill
+    /// switch notice while it holds.
+    private func addSystemStopNoticeListener() {
+        let listener = SystemStopNoticeListener { [weak self] in
+            DispatchQueue.main.async {
+                self?.updateSystemStopNotice()
+            }
+        }
+        systemStopNoticeListenerSub = connectViewController?.add(listener)
+        connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)
+        systemStopObserver = NotificationCenter.default.addObserver(
+            forName: VPNSystemStop.changedNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)
+                self.updateSystemStopNotice()
+                self.updateKillSwitchNotice()
+            }
+        }
+    }
+
+    /// Reads the sdk's flag. The controller's getter takes only its own state
+    /// lock, never the device's, so it is read on the main actor.
+    func updateSystemStopNotice() {
+        let visible = connectViewController?.getSystemStopNoticeVisible() ?? false
+        if visible != systemStopNoticeVisible {
+            systemStopNoticeVisible = visible
         }
     }
 }

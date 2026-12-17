@@ -236,6 +236,9 @@ struct ConnectView_iOS: View {
                 VStack(alignment: .trailing, spacing: 0) {
                     SlowInternetPillOverlay(spacingBelow: 8)
                     KillSwitchNoticeOverlay(visible: connectViewModel.killSwitchNoticeVisible)
+                    // after a stop from Settings or Control Center, in the
+                    // kill switch notice's spot (the sdk shows one at a time)
+                    SystemStopNoticeOverlay(visible: connectViewModel.systemStopNoticeVisible)
                 }
                 .padding(.top, 8)
                 .padding(.trailing, 16)

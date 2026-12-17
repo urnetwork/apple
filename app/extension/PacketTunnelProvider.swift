@@ -406,6 +406,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     // set by stopTunnel (lifecycleLock): no in-place session restart is
     // started in a provider NetworkExtension is stopping
     private var providerStopping = false
+    // (lifecycleLock) this start is held by a system stop
+    // (startHeldBySystemStop): it carries no traffic and runs no device
+    // until the app restarts the session in place or stops it
+    private var heldBySystemStop = false
 
 
     override init() {
@@ -493,11 +497,88 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
 
     override func startTunnel(options: [String : NSObject]? = nil, completionHandler: @escaping ((any Error)?) -> Void) {
+        let providerConfiguration = (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration
+        #if !DIRECT_DOWNLOAD
+        // the system extension cannot read the shared intent, and records no
+        // system stop (recordSharedIntentForStop)
+        if TunnelIntentStore.systemStopHoldsStart(
+            startSource: TunnelIntentStore.startSource(options: options),
+            intent: TunnelIntentStore.load(),
+            owner: providerConfiguration.flatMap(TunnelIntentOwner.fromProviderConfiguration)
+        ) {
+            startHeldBySystemStop(completionHandler: completionHandler)
+            return
+        }
+        #endif
         startSession(
-            providerConfiguration: (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration,
+            providerConfiguration: providerConfiguration,
             options: options,
             completionHandler: completionHandler
         )
+    }
+
+    /**
+     * A start iOS made on its own after a system stop
+     * (TunnelIntentStore.systemStopHoldsStart; owner 2026-12-17, "System stop
+     * always wins"; alert 243): VPN On Demand, still on in the profile until
+     * the app turns it off, starting the tunnel the user stopped in Settings
+     * or Control Center. It used to start the whole session, which read the
+     * stop as a disconnect and came up with no destination: connected for
+     * iOS, disconnected in the app, the traffic taken by the kill switch with
+     * nowhere to go, and providing too.
+     *
+     * Now the start comes up as a tunnel that takes no traffic, with no
+     * device: the plan of a tunnel up only to provide (the one settings
+     * builder, capture off: its addresses, no route, no DNS), with the last
+     * capture's addresses (TunnelEarlyCaptureStore). The device's traffic
+     * stays on its own network, nothing provides, and iOS has no failed start
+     * to retry. The app, at its next reconcile, stops the tunnel with Connect
+     * On Demand off (VPNManager.stopForSystemStop); a request from the app
+     * for a session it holds ends the start (handleAppMessage), and an
+     * in-place session restart starts the session. With no addresses kept
+     * (the tunnel never captured) the start fails instead.
+     */
+    private func startHeldBySystemStop(completionHandler: @escaping ((any Error)?) -> Void) {
+        lifecycleLock.lock()
+        heldBySystemStop = true
+        lifecycleLock.unlock()
+        logger.info("[PacketTunnelProvider][\(self.lifecycleId)] start held by a system stop: no routes, no device")
+        diagnosticLog.write(
+            tag: TunnelDiagnosticLog.tunnelTag,
+            line: "start source=\(TunnelIntentStore.sourceSystem) held=system-stop"
+        )
+        let heldError = NSError(domain: "network.ur.extension", code: 12, userInfo: [NSLocalizedDescriptionKey: "The VPN was stopped outside the app"])
+        guard let inputs = TunnelEarlyCaptureStore.load() else {
+            completionHandler(heldError)
+            return
+        }
+        let build = tunnelNetworkSettings(
+            capture: false,
+            ipv4Address: inputs.ipv4Address,
+            ipv6Address: inputs.ipv6Address,
+            ipv6PrefixLength: inputs.ipv6PrefixLength,
+            excludedRoutesIpv4: [],
+            excludedRoutesIpv6: [],
+            dnsServers: [],
+            mtu: SdkGetDefaultTunnelMtu()
+        )
+        let plan = TunnelNetworkSettingsPlan(settings: build.settings, signature: "held|system-stop")
+        DispatchQueue.main.async { [weak self] in
+            guard let self else {
+                completionHandler(heldError)
+                return
+            }
+            self.applyToNetworkExtension(plan) { error in
+                completionHandler(error)
+            }
+        }
+    }
+
+    /// Whether this start is held by a system stop (startHeldBySystemStop).
+    private var startIsHeldBySystemStop: Bool {
+        lifecycleLock.lock()
+        defer { lifecycleLock.unlock() }
+        return heldBySystemStop
     }
 
     /// A session start with `providerConfiguration`: NetworkExtension's start,
@@ -2955,6 +3036,15 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         }
 
         if let request = TunnelReconnectRequest.decode(messageData) {
+            if startIsHeldBySystemStop {
+                // the app took this start for its session (the user connected
+                // before the app stopped it): nothing runs here to reconnect,
+                // so the start ends and the app's reconcile starts the tunnel
+                logger.info("[PacketTunnelProvider][\(self.lifecycleId)] app reconnect in place: held by a system stop, ending the start")
+                completionHandler?(TunnelInPlaceReply.noSession.encode())
+                cancelTunnelWithError(nil)
+                return
+            }
             completionHandler?(reconnectInPlace(request).encode())
             return
         }
@@ -3165,6 +3255,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 self?.logger.error("[PacketTunnelProvider]app session restart failed: \(error.localizedDescription, privacy: .public)")
                 reply(.refused)
             } else {
+                // the app's session runs here now: a start a system stop
+                // held (startHeldBySystemStop) is held no longer
+                if let self {
+                    self.lifecycleLock.lock()
+                    self.heldBySystemStop = false
+                    self.lifecycleLock.unlock()
+                }
                 reply(.restarted)
             }
         }

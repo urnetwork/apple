@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import URnetworkSdk
 
 /// A sign-out's VPN cleanup: the running tunnels' providers are told first, so
 /// an extension can close its device and log out before its profile goes,
@@ -59,26 +60,43 @@ struct VPNDesiredState {
     var connectEnabled = false
     var routeLocal = true
     var providePaused = false
+    /// The system stopped the VPN and the user has not connected since
+    /// (VPNSystemStop): nothing keeps the tunnel wanted.
+    var systemStopped = false
 
+    /// The sdk's rule for every app (VpnServiceRequired): provide, a connect
+    /// or the kill switch, and none of them after a system stop until the
+    /// user connects again (owner 2026-12-17, "System stop always wins").
     var shouldRun: Bool {
         #if os(macOS)
         // the app provides while the VPN is off and hands the provider to the
         // tunnel when it connects (AppProviderHost, apple#174), so providing
         // alone does not keep the tunnel up
-        connectEnabled || !routeLocal
+        SdkVpnServiceRequired(false, connectEnabled, routeLocal, systemStopped)
         #else
         // the extension is iOS's only background runtime: providing needs it
-        provideEnabled || connectEnabled || !routeLocal
+        SdkVpnServiceRequired(provideEnabled, connectEnabled, routeLocal, systemStopped)
         #endif
     }
 
     /// Whether the tunnel takes the device's traffic: a connection, or the
     /// kill switch (route local off), as the sdk decides it for the tunnel's
     /// routes (DeviceLocal.TunnelCapturesTraffic). A tunnel up only to provide
-    /// takes none, and is restarted as before.
+    /// takes none, and is restarted as before. After a system stop the kill
+    /// switch holds nothing until the user connects.
     var capturesTraffic: Bool {
-        connectEnabled || !routeLocal
+        !systemStopped && (connectEnabled || !routeLocal)
     }
+}
+
+/// Whether a stopped profile is stopped as the app wants it: after a system
+/// stop, only with Connect On Demand off, or iOS starts the tunnel again under
+/// its connect-any rule (owner 2026-12-17, "System stop always wins"; alert
+/// 243). A profile the app's own stop left is already off; one a stop from
+/// Settings or Control Center left keeps On Demand, and the app's stop path
+/// turns it off.
+func vpnStoppedProfileMatches(systemStopped: Bool, onDemandEnabled: Bool) -> Bool {
+    !(systemStopped && onDemandEnabled)
 }
 
 /**

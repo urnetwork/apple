@@ -258,6 +258,13 @@ import URnetworkSdk
                             .padding(.top, 8)
                             .padding(.trailing, 16)
                     }
+                    // the system stop notice (owner, 2026-12-17) in the same
+                    // spot: the sdk shows one of the two at a time
+                    .overlay(alignment: .topTrailing) {
+                        SystemStopNoticeHost(visible: connectViewModel.systemStopNoticeVisible)
+                            .padding(.top, 8)
+                            .padding(.trailing, 16)
+                    }
 
                     Divider()
 

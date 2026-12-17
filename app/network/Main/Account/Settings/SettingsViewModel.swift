@@ -60,6 +60,34 @@ struct DeleteAccountSubscription: Equatable {
     }
 }
 
+/// The page that cancels a store's subscription, the sdk's
+/// AccountDeletionViewController.CancelPage: the page to open, or the line
+/// that says why there is none. The Stripe billing portal needs the network
+/// credential; when the server rejected it, or the api no longer holds it, the
+/// controller answers sign_in_again, which no retry fixes, so the line says to
+/// sign in again, as the apps say for not_sent (owner 2026-12-17).
+enum SubscriptionCancelPage: Equatable {
+    case opened(URL)
+    case failed(String)
+
+    /// The controller's answer: its url, or "" with an
+    /// SdkAccountDeletionCancelPageError* id.
+    static func of(url: String, errorId: String) -> SubscriptionCancelPage {
+        if errorId == SdkAccountDeletionCancelPageErrorNone, !url.isEmpty, let page = URL(string: url) {
+            return .opened(page)
+        }
+        if errorId == SdkAccountDeletionCancelPageErrorSignInAgain {
+            return .failed(String(localized: "Sign in again, then try once more."))
+        }
+        return unavailable
+    }
+
+    /// No page could be made: tapping again may work.
+    static var unavailable: SubscriptionCancelPage {
+        .failed(String(localized: "Couldn't open the subscription portal. Please try again."))
+    }
+}
+
 /// Delete account's warning about store subscriptions, the sdk's
 /// AccountDeletionSnapshot. A subscription keeps billing after its account is
 /// deleted, so the deletion's confirmation names each one that will bill the
@@ -399,15 +427,15 @@ extension SettingsView {
         
         /// The page that cancels the store's subscription, the controller's
         /// CancelPage: the store's page, or a Stripe billing portal made now,
-        /// which expires minutes later, so the caller opens it at once. Nil
-        /// when none could be made.
-        func cancelPage(_ store: String) async -> URL? {
+        /// which expires minutes later, so the caller opens it at once; or
+        /// the line that says why none could be made (SubscriptionCancelPage).
+        func cancelPage(_ store: String) async -> SubscriptionCancelPage {
             guard let controller = accountDeletionController else {
-                return nil
+                return .unavailable
             }
             return await withCheckedContinuation { continuation in
                 controller.cancelPage(store, callback: AccountDeletionCancelPageAnswer { url, errorId in
-                    continuation.resume(returning: errorId == SdkAccountDeletionCancelPageErrorNone ? URL(string: url) : nil)
+                    continuation.resume(returning: SubscriptionCancelPage.of(url: url, errorId: errorId))
                 })
             }
         }

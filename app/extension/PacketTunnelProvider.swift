@@ -486,6 +486,14 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             memoryPressureSource.activate()
         }
 
+        // the sdk's startup trace (sdk startup_trace.go) reads the footprint
+        // through this host and writes its [memory] lines to os_log, which a
+        // live capture reads and which outlive a process killed in its first
+        // seconds. Before the memory report, which writes the repeat-start
+        // line when the previous process died within 10 s of its start, and
+        // before the monitor's start-requested sample, which starts a trace.
+        SdkSetExtensionStartupTraceHost(ExtensionStartupTraceHost(logger: logger))
+
         // the memory report "send feedback with logs" carries first (sdk
         // memory_report.go): before the monitor's first sample, so it counts
         // every event of the process, and after the log directory and the Go

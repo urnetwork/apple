@@ -355,7 +355,12 @@ struct DeviceLogoutEffects {
         DeviceLogoutEffects(
             // on the keychain queue, ahead of every keychain call the next
             // sign-in makes (TunnelKeychain)
-            clearTunnelCredential: { TunnelKeychain.enqueue { SharedTunnelJwtStore.clear() } },
+            clearTunnelCredential: {
+                TunnelKeychain.enqueue {
+                    SharedTunnelJwtStore.clear()
+                    TunnelProfileSecretStore.clear()
+                }
+            },
             removeProfiles: { manager, completion in
                 if let manager {
                     manager.stopVpnTunnelOnLogout(completion: completion)
@@ -1316,6 +1321,10 @@ class DeviceManager: ObservableObject {
             if !built.tunnelClientJwt.isEmpty, let instanceId = built.instanceId, !instanceId.isEmpty {
                 VPNManager.seedCurrentTunnelJwtIfMissing(built.tunnelClientJwt, instanceId: instanceId)
             }
+            // the secrets a profile of an earlier build carries in a file
+            // every local user can read, kept and taken out of it
+            // (TunnelProfileSecrets.swift)
+            VPNManager.removeProfileSecrets()
             if let vpnFollow = follow.vpnFollow, let vpnStarted = built.vpnStarted {
                 vpnManagerInitializationInvocationCount += 1
                 self.vpnManager = VPNManager(device: device, follow: vpnFollow, started: vpnStarted)

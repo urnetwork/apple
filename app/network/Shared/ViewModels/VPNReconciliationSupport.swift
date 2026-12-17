@@ -403,9 +403,6 @@ struct VPNManagerSettings: Equatable {
     /// Removing every profile stops after this many removals (a count) even
     /// when the preference set never reads empty.
     var maximumProfilesToRemove = 32
-    /// A profile JWT save that finished after a newer rotation re-converges
-    /// the profile at most this many more times (a count); 0 never retries.
-    var profileJwtConvergeAttempts = 3
 }
 
 /// Whether the session is out of balance, kept across the readings that cannot
@@ -558,14 +555,38 @@ func vpnTunnelHealthAuditDelay(
 
 struct VPNTunnelConfigurationIdentity: Equatable {
     let rpcListenHostPort: String
-    let rpcServerPem: String
+    // the digest of the server cert + key the extension presents: the profile
+    // carries no key (TunnelProfileSecrets.swift)
+    let rpcServerPemSha256: String
     let rpcClientPem: String
+    // the network space a profile is made from: empty for an installed
+    // profile, which carries only its digest (TunnelProfileSecrets.swift)
     let networkSpaceJson: String
+    // what sessions are told apart by
+    let networkSpaceSha256: String
     // DeviceRemote and DeviceLocal must use the same instance ID: the SDK
     // rejects an RPC sync before applying state when they differ. Cold-launch
     // bootstrap recovers the provider-owned value before DeviceRemote exists;
     // normal adoption therefore requires exact equality.
     let instanceId: String
+
+    /// `networkSpaceSha256`: an installed profile's digest; nil digests
+    /// `networkSpaceJson`.
+    init(
+        rpcListenHostPort: String,
+        rpcServerPemSha256: String,
+        rpcClientPem: String,
+        networkSpaceJson: String,
+        networkSpaceSha256: String? = nil,
+        instanceId: String
+    ) {
+        self.rpcListenHostPort = rpcListenHostPort
+        self.rpcServerPemSha256 = rpcServerPemSha256
+        self.rpcClientPem = rpcClientPem
+        self.networkSpaceJson = networkSpaceJson
+        self.networkSpaceSha256 = networkSpaceSha256 ?? TunnelProfileSecrets.sha256(networkSpaceJson)
+        self.instanceId = instanceId
+    }
 }
 
 func vpnTunnelConfigurationMatchesForAdoption(
@@ -594,9 +615,9 @@ func vpnTunnelConfigurationMatchesForBootstrap(
     }
     return installedIdentity.rpcListenHostPort ==
             desiredIdentity.rpcListenHostPort &&
-        installedIdentity.rpcServerPem == desiredIdentity.rpcServerPem &&
+        installedIdentity.rpcServerPemSha256 == desiredIdentity.rpcServerPemSha256 &&
         installedIdentity.rpcClientPem == desiredIdentity.rpcClientPem &&
-        installedIdentity.networkSpaceJson == desiredIdentity.networkSpaceJson
+        installedIdentity.networkSpaceSha256 == desiredIdentity.networkSpaceSha256
 }
 
 private func vpnTunnelAdoptionPriority(

@@ -74,7 +74,22 @@ struct TunnelIntentOwner: Codable, Equatable {
         )
     }
 
+    /// The profile key the app writes the owner under: the profile no longer
+    /// carries the sign-in token it is read from (TunnelProfileSecrets.swift).
+    static let providerConfigurationKey = "tunnel_owner"
+
+    /// The JSON the app writes under `providerConfigurationKey`.
+    func providerConfigurationEntry() -> String? {
+        guard let data = try? JSONEncoder().encode(self) else { return nil }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// The owner of a profile: the one the app wrote, else the one read from
+    /// the sign-in token a profile of an earlier build carries.
     static func fromProviderConfiguration(_ configuration: [String: Any]) -> TunnelIntentOwner? {
+        if let entry = configuration[providerConfigurationKey] as? String {
+            return try? JSONDecoder().decode(TunnelIntentOwner.self, from: Data(entry.utf8))
+        }
         guard let instanceId = configuration["instance_id"] as? String,
               let clientJwt = configuration["by_jwt"] as? String,
               let networkSpaceJson = configuration["network_space"] as? String else { return nil }

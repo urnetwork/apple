@@ -313,14 +313,14 @@ struct HoldTrafficWhileConnectedTests {
         let identity = testIdentity()
         let otherRpc = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: "127.0.0.1:12001",
-            rpcServerPem: "server-b",
+            rpcServerPemSha256: "server-b",
             rpcClientPem: "client-b",
             networkSpaceJson: identity.networkSpaceJson,
             instanceId: identity.instanceId
         )
         let otherSpace = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: identity.rpcListenHostPort,
-            rpcServerPem: identity.rpcServerPem,
+            rpcServerPemSha256: identity.rpcServerPemSha256,
             rpcClientPem: identity.rpcClientPem,
             networkSpaceJson: "{\"env\":\"test\",\"store\":\"b\"}",
             instanceId: identity.instanceId
@@ -343,7 +343,7 @@ struct HoldTrafficWhileConnectedTests {
         let identity = testIdentity()
         let otherInstance = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: identity.rpcListenHostPort,
-            rpcServerPem: identity.rpcServerPem,
+            rpcServerPemSha256: identity.rpcServerPemSha256,
             rpcClientPem: identity.rpcClientPem,
             networkSpaceJson: identity.networkSpaceJson,
             instanceId: "instance-b"
@@ -406,7 +406,7 @@ struct HoldTrafficWhileConnectedTests {
         let identity = testIdentity()
         let otherRpc = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: "127.0.0.1:12001",
-            rpcServerPem: "server-b",
+            rpcServerPemSha256: "server-b",
             rpcClientPem: "client-b",
             networkSpaceJson: identity.networkSpaceJson,
             instanceId: identity.instanceId
@@ -756,7 +756,7 @@ struct HoldTrafficWhileConnectedTests {
     private func testIdentity() -> VPNTunnelConfigurationIdentity {
         VPNTunnelConfigurationIdentity(
             rpcListenHostPort: "127.0.0.1:12000",
-            rpcServerPem: "server",
+            rpcServerPemSha256: "server",
             rpcClientPem: "client",
             networkSpaceJson: "{\"env\":\"test\"}",
             instanceId: "instance"

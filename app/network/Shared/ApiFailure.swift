@@ -50,6 +50,21 @@ struct ApiFailure: Equatable {
     /// screen needs, or a refusal without words.
     static let failed = ApiFailure(kind: SdkApiErrorKindFailed)
 
+    /// Whether `code` is one of the sdk's kinds of a failed call
+    /// (SdkApiErrorKind*), which no refusal code of the server shares. A
+    /// state that carries a failed call as its code (the crypto invoice's
+    /// errorCode) holds one of these, and the call's own text beside it,
+    /// which is never shown.
+    static func isKind(_ code: String) -> Bool {
+        [
+            SdkApiErrorKindOutcomeUnknown,
+            SdkApiErrorKindInProgress,
+            SdkApiErrorKindNotSent,
+            SdkApiErrorKindRetryShortly,
+            SdkApiErrorKindFailed,
+        ].contains(code)
+    }
+
     /// the call may or may not have taken effect: re-check before saying it
     /// failed
     var outcomeUnknown: Bool {

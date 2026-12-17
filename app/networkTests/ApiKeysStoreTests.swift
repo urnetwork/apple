@@ -404,6 +404,18 @@ struct ApiKeysStoreTests {
         #expect(!String(describing: store.snapshot).contains(Self.secret))
     }
 
+    // the form keeps the sdk's kind of the create's error, so a create whose
+    // outcome is unknown says its key may exist, and the list loads to show it
+    @Test func aCreateWhoseOutcomeIsUnknownKeepsItsKind() throws {
+        let (store, client, hops) = try showing()
+        store.startCreate()
+        store.create(name: "build bot")
+        try client.answerCreate(.failure(ApiKeysRequestFailed(kind: SdkApiErrorKindOutcomeUnknown)))
+        hops.run()
+        #expect(store.createStep == .naming(failed: true, failureKind: SdkApiErrorKindOutcomeUnknown))
+        #expect(client.log == ["create build bot", "fetch"])
+    }
+
     // the name stays for another try; a failure may still have created a
     // key, so the list loads
     @Test func aFailedCreateSaysSoOnTheNameForm() throws {

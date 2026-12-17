@@ -92,13 +92,14 @@ final class AddAuthBittensorFlow: ObservableObject {
 
     /// What a refused add shows: a signature pasted from `walletId` that is
     /// not from the entered address (the server's signature_mismatch), in that
-    /// wallet's words; a browser-bridge signature and every other refusal show
-    /// the error as before.
+    /// wallet's words; a browser-bridge signature and every other refusal in
+    /// the server's words (addAuthFailureText); a request that failed by the
+    /// sdk's kind of its error, never its own text.
     static func failureText(_ error: Error, walletId: String, platform: String) -> String {
         if error is WalletSignatureMismatchError,
            let text = BittensorWallet.signatureMismatchText(walletId: walletId, platform: platform) {
             return text
         }
-        return error.localizedDescription
+        return addAuthFailureText(error, generic: String(localized: "We couldn't add the sign-in method. Try again."))
     }
 }

@@ -15,6 +15,7 @@
 //  (WalletSignatureMismatchError).
 //
 
+import AuthenticationServices
 import Foundation
 import URnetworkSdk
 
@@ -70,14 +71,22 @@ func signInFailureText(
 }
 
 /// The add sign-in method sheet's line for a failed AddAuth: the server's
-/// words for a refusal it worded, `generic` for a refusal without them, and
-/// the error's own description for anything else (a wallet signature from
-/// another account, a request that failed).
+/// words for a refusal it worded, `generic` for a refusal without them; a
+/// wallet signature from another account, and Apple's own sign-in failure,
+/// keep their words; and a request that failed is worded by the sdk's kind
+/// of its error, never its own text (owner 2026-12-15, decision 5).
 func addAuthFailureText(_ error: Error, generic: String) -> String {
-    guard error is SignInRefusedError else {
+    if error is SignInRefusedError {
+        return SignInRefusedError.text(for: error) ?? generic
+    }
+    if error is WalletSignatureMismatchError || (error as NSError).domain == ASAuthorizationError.errorDomain {
         return error.localizedDescription
     }
-    return SignInRefusedError.text(for: error) ?? generic
+    return apiFailureText(
+        error,
+        failed: String(localized: "We couldn't add the sign-in method. Try again."),
+        outcomeUnknown: String(localized: "We couldn't confirm the change to your sign-in methods. Check the list before trying again.")
+    )
 }
 
 extension BrowserSso.Failure {

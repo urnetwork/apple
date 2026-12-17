@@ -28,17 +28,33 @@ struct AuthCodeCreate: View {
         Button(
             action: {
                 Task {
-                    try await viewModel.createAuthCode()
+                    await viewModel.createAuthCode()
                     if viewModel.authCode != nil {
                         viewModel.isPresented = true
+                    } else if viewModel.failureText != nil {
+                        viewModel.isFailurePresented = true
                     }
                 }
             }
         ) {
-            
-            Text("Create")
+            if viewModel.isLoading {
+                ProgressView()
+            } else {
+                Text("Create")
+            }
         }
         .disabled(viewModel.isLoading)
+        .alert(
+            "Auth code",
+            isPresented: $viewModel.isFailurePresented,
+            presenting: viewModel.failureText
+        ) { _ in
+            Button("Close", role: .cancel) {
+                viewModel.isFailurePresented = false
+            }
+        } message: { failureText in
+            Text(verbatim: failureText)
+        }
         .confirmationDialog(
             "Auth Code Create",
             isPresented: $viewModel.isPresented,

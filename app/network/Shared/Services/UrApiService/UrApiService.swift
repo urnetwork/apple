@@ -538,7 +538,9 @@ extension UrApiService {
                 }
 
                 if let errMsg = result.error?.message {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                    // a refusal the server answered: a screen shows its words
+                    // only when a person can read them (apiFailureText)
+                    continuation.resume(throwing: ApiRefusedError(message: errMsg))
                     return
                 }
 
@@ -567,7 +569,9 @@ extension UrApiService {
                 }
 
                 if let errMsg = result.error?.message {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                    // a refusal the server answered: a screen shows its words
+                    // only when a person can read them (apiFailureText)
+                    continuation.resume(throwing: ApiRefusedError(message: errMsg))
                     return
                 }
 
@@ -732,7 +736,9 @@ extension UrApiService {
                 }
 
                 if let errMsg = result.error?.message {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                    // a refusal the server answered: a screen shows its words
+                    // only when a person can read them (apiFailureText)
+                    continuation.resume(throwing: ApiRefusedError(message: errMsg))
                     return
                 }
 

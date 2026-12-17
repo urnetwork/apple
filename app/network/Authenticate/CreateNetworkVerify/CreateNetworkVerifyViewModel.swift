@@ -212,7 +212,7 @@ extension CreateNetworkVerifyView {
                                 // the sdk's kind for the refusal, which the
                                 // screen words itself (verifyFailureText)
                                 continuation.resume(throwing: VerifyRefusedError(
-                                    kind: SdkVerifyRefusalKindFor("", true, resultError.code, resultError.message)
+                                    kind: SdkVerifyRefusalKindForError(nil, true, resultError.code, resultError.message)
                                 ))
                             }
 
@@ -262,24 +262,35 @@ extension CreateNetworkVerifyView {
     }
 }
 
-/// A refused verify code, as the sdk's kind (SdkVerifyRefusalKindFor).
+/// A refused verify code, as the sdk's kind (SdkVerifyRefusalKindForError).
 struct VerifyRefusedError: Error {
     let kind: String
 }
 
 /// The verify step's line for a failed verify, by the sdk's kind
-/// (SdkVerifyRefusalKindFor, owner 2026-12-08): the account's cap of active
-/// sessions, a refused code's translated line, else this screen's line. Never
-/// the server's English, which every other sign-in step shows when it has
-/// words.
+/// (SdkVerifyRefusalKindForError, owner 2026-12-08): the account's cap of
+/// active sessions, a refused code's translated line, and for a code that was
+/// not checked why (monitor alert 202, the lines ur.io's verify screen uses):
+/// too many tries (a 429), no answer, or a busy server (a 503); else this
+/// screen's line. Never the server's English, which every other sign-in step
+/// shows when it has words. `error` is the call's error as the sdk handed it
+/// over, which the sdk reads by its type.
 func verifyFailureText(_ error: Error) -> String {
     if let message = SessionLimitReachedError.message(for: error) {
         return message
     }
     let kind = (error as? VerifyRefusedError)?.kind
-        ?? SdkVerifyRefusalKindFor(error.localizedDescription, false, "", "")
-    if kind == SdkVerifyRefusalKindCode {
+        ?? SdkVerifyRefusalKindForError(error, false, "", "")
+    switch kind {
+    case SdkVerifyRefusalKindCode:
         return String(localized: "There was a problem authenticating your verification code.")
+    case SdkVerifyRefusalKindTooManyTries:
+        return String(localized: "Too many tries. Please try again later.")
+    case SdkVerifyRefusalKindUnreachable:
+        return String(localized: "Could not connect. Check your internet connection and try again.")
+    case SdkVerifyRefusalKindBusy:
+        return String(localized: "The service is busy right now. Try again in a moment.")
+    default:
+        return "There was an error authenticating, please try again later."
     }
-    return "There was an error authenticating, please try again later."
 }

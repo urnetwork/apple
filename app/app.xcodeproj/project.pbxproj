@@ -72,6 +72,7 @@
 		D196DD2D2E5CD6AD00083E0C /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
 		D196DD2E2E5CD6C700083E0C /* libresolv.9.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = D10517532E5CD4C0002D73A5 /* libresolv.9.tbd */; };
 		D1A60C0D2F0E000100000002 /* extension/TunnelDiagnosticLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A60C0D2F0E000100000001 /* extension/TunnelDiagnosticLog.swift */; };
+		F1E0A0012F12000100000002 /* extension/ExtensionMemoryReportHostInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E0A0012F12000100000001 /* extension/ExtensionMemoryReportHostInfo.swift */; };
 		D1B95A8C2CEBE76400542E0E /* URnetworkVPN.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D1B95A812CEBE76400542E0E /* URnetworkVPN.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D3A7E1112F10000100000011 /* network/Shared/TransportDelay/TransportDelayAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1012F10000100000001 /* network/Shared/TransportDelay/TransportDelayAttributes.swift */; };
 		D3A7E1122F10000100000012 /* network/Shared/TransportDelay/TransportDelayFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1022F10000100000002 /* network/Shared/TransportDelay/TransportDelayFormat.swift */; };
@@ -226,6 +227,7 @@
 		D10517542E5CD4CD002D73A5 /* libresolv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.tbd; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk/usr/lib/libresolv.tbd; sourceTree = DEVELOPER_DIR; };
 		D1880DF52D36F732001DE81F /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		D1A60C0D2F0E000100000001 /* extension/TunnelDiagnosticLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/TunnelDiagnosticLog.swift; sourceTree = SOURCE_ROOT; };
+		F1E0A0012F12000100000001 /* extension/ExtensionMemoryReportHostInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = extension/ExtensionMemoryReportHostInfo.swift; sourceTree = SOURCE_ROOT; };
 		D1B95A4F2CEBDD6900542E0E /* URnetwork.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = URnetwork.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1B95A602CEBDD6A00542E0E /* networkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = networkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1B95A6A2CEBDD6A00542E0E /* networkUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = networkUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -431,6 +433,7 @@
 				B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */,
 				B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */,
 				D1A60C0D2F0E000100000001 /* extension/TunnelDiagnosticLog.swift */,
+				F1E0A0012F12000100000001 /* extension/ExtensionMemoryReportHostInfo.swift */,
 				B17E00062F00000100000006 /* network/Shared/DiagnosticsLogContract.swift */,
 				B17E010E2F0000010000A00F /* network/Shared/Widgets/TunnelIntentStore.swift */,
 				B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */,
@@ -1022,6 +1025,7 @@
 				B17E01412F0000010000A041 /* extension/TunnelLocalStateIdentity.swift in Sources */,
 				B17E01432F0000010000A043 /* extension/TunnelIpv6Routes.swift in Sources */,
 				D1A60C0D2F0E000100000002 /* extension/TunnelDiagnosticLog.swift in Sources */,
+				F1E0A0012F12000100000002 /* extension/ExtensionMemoryReportHostInfo.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -401,14 +401,16 @@ struct SettingsView: View {
 
     /// Opens the page that cancels the store's subscription, the sdk's (the
     /// store's page, or a Stripe billing portal made now); one that could not
-    /// be made says so.
+    /// be made says why (sign in again when the network credential stops the
+    /// portal).
     private func openCancelPage(_ store: String) {
         Task {
-            guard let url = await viewModel.cancelPage(store) else {
-                snackbarManager.showSnackbar(message: String(localized: "Couldn't open the subscription portal. Please try again."))
-                return
+            switch await viewModel.cancelPage(store) {
+            case .opened(let url):
+                openURL(url)
+            case .failed(let line):
+                snackbarManager.showSnackbar(message: line)
             }
-            openURL(url)
         }
     }
 

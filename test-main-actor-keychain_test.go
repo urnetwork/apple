@@ -12,7 +12,8 @@ import (
 )
 
 // The tunnel's credentials in the app's keychain, the rpc session
-// (RpcSessionStore) and the shared restart credential (SharedTunnelJwtStore),
+// (RpcSessionStore), the shared restart credential (SharedTunnelJwtStore) and
+// the secrets the tunnel profile no longer carries (TunnelProfileSecretStore),
 // are read and written on one serial keychain queue, never on the main actor
 // (factury crash/ios ROOT-CAUSES I2, the residual). A keychain call is an xpc
 // round trip to securityd, which can block for seconds: securityd busy, a read
@@ -295,11 +296,14 @@ func keychainIoEnclosingFunc(code string, offset int) string {
 var keychainIoStores = []string{
 	"enum RpcSessionStore {",
 	"enum SharedTunnelJwtStore {",
+	// the secrets the tunnel profile no longer carries (2026-12-17,
+	// TunnelProfileSecrets.swift)
+	"enum TunnelProfileSecretStore {",
 }
 
 // A call into a store. encode, decode and freshest touch no keychain; any
 // other function, a new one too, is keychain i/o.
-var keychainIoStoreCall = regexp.MustCompile(`\b(RpcSessionStore|SharedTunnelJwtStore)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
+var keychainIoStoreCall = regexp.MustCompile(`\b(RpcSessionStore|SharedTunnelJwtStore|TunnelProfileSecretStore)\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(`)
 
 var keychainIoPureStoreFuncs = map[string]bool{
 	"encode":   true,
@@ -522,11 +526,25 @@ func TestTheKeychainQueueIsSerialAndAnswersOnTheMainActor(t *testing.T) {
 	if !strings.Contains(code[call[0]:call[1]], "DispatchQueue.main.async {") {
 		t.Fatal("an answer from the keychain queue does not land on the main actor")
 	}
-	// the stores' keychain functions take no main actor isolation
+	// the stores' keychain functions take no main actor isolation, in
+	// whichever source declares them
+	storesFound := map[string]bool{}
+	for _, rel := range keychainIoAppSources(t) {
+		source := keychainIoCode(keychainIoRead(t, rel))
+		for _, store := range keychainIoStores {
+			body, ok := keychainIoFindBody(source, store)
+			if !ok {
+				continue
+			}
+			storesFound[store] = true
+			if strings.Contains(source[body[0]:body[1]], "@MainActor") {
+				t.Fatalf("%s isolates a function to the main actor", store)
+			}
+		}
+	}
 	for _, store := range keychainIoStores {
-		body := keychainIoBody(t, keychainIoTunnel, code, store)
-		if strings.Contains(code[body[0]:body[1]], "@MainActor") {
-			t.Fatalf("%s isolates a function to the main actor", store)
+		if !storesFound[store] {
+			t.Fatalf("no app source declares %q; update this contract", store)
 		}
 	}
 }

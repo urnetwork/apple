@@ -676,7 +676,7 @@ struct VPNReconciliationSupportTests {
         let identity = testTunnelIdentity()
         let otherIdentity = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: identity.rpcListenHostPort,
-            rpcServerPem: identity.rpcServerPem,
+            rpcServerPemSha256: identity.rpcServerPemSha256,
             rpcClientPem: identity.rpcClientPem,
             networkSpaceJson: "{\"env\":\"other\"}",
             instanceId: identity.instanceId
@@ -693,7 +693,7 @@ struct VPNReconciliationSupportTests {
         let identity = testTunnelIdentity()
         let relaunchedAppIdentity = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: identity.rpcListenHostPort,
-            rpcServerPem: identity.rpcServerPem,
+            rpcServerPemSha256: identity.rpcServerPemSha256,
             rpcClientPem: identity.rpcClientPem,
             networkSpaceJson: identity.networkSpaceJson,
             instanceId: "new-app-process-instance"
@@ -710,7 +710,7 @@ struct VPNReconciliationSupportTests {
         let identity = testTunnelIdentity()
         let bootstrapIdentity = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: identity.rpcListenHostPort,
-            rpcServerPem: identity.rpcServerPem,
+            rpcServerPemSha256: identity.rpcServerPemSha256,
             rpcClientPem: identity.rpcClientPem,
             networkSpaceJson: identity.networkSpaceJson,
             instanceId: ""
@@ -731,7 +731,7 @@ struct VPNReconciliationSupportTests {
         let runningIdentity = testTunnelIdentity()
         let driftedLocalIdentity = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: runningIdentity.rpcListenHostPort,
-            rpcServerPem: runningIdentity.rpcServerPem,
+            rpcServerPemSha256: runningIdentity.rpcServerPemSha256,
             rpcClientPem: runningIdentity.rpcClientPem,
             networkSpaceJson: runningIdentity.networkSpaceJson,
             instanceId: "instance-created-by-old-jwt-refresh"
@@ -757,7 +757,7 @@ struct VPNReconciliationSupportTests {
         )
         let relaunchedIdentity = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: driftedLocalIdentity.rpcListenHostPort,
-            rpcServerPem: driftedLocalIdentity.rpcServerPem,
+            rpcServerPemSha256: driftedLocalIdentity.rpcServerPemSha256,
             rpcClientPem: driftedLocalIdentity.rpcClientPem,
             networkSpaceJson: driftedLocalIdentity.networkSpaceJson,
             instanceId: recoveredIdentity.instanceId
@@ -775,7 +775,7 @@ struct VPNReconciliationSupportTests {
         let identity = testTunnelIdentity()
         let bootstrapIdentity = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: "127.0.0.1:12099",
-            rpcServerPem: identity.rpcServerPem,
+            rpcServerPemSha256: identity.rpcServerPemSha256,
             rpcClientPem: identity.rpcClientPem,
             networkSpaceJson: identity.networkSpaceJson,
             instanceId: ""
@@ -905,7 +905,7 @@ struct VPNReconciliationSupportTests {
         let identity = testTunnelIdentity()
         let mismatchedIdentity = VPNTunnelConfigurationIdentity(
             rpcListenHostPort: identity.rpcListenHostPort,
-            rpcServerPem: identity.rpcServerPem,
+            rpcServerPemSha256: identity.rpcServerPemSha256,
             rpcClientPem: identity.rpcClientPem,
             networkSpaceJson: "{\"env\":\"other\"}",
             instanceId: identity.instanceId
@@ -1193,7 +1193,7 @@ struct VPNReconciliationSupportTests {
     private func testTunnelIdentity() -> VPNTunnelConfigurationIdentity {
         VPNTunnelConfigurationIdentity(
             rpcListenHostPort: "127.0.0.1:12000",
-            rpcServerPem: "server",
+            rpcServerPemSha256: "server",
             rpcClientPem: "client",
             networkSpaceJson: "{\"env\":\"test\"}",
             instanceId: "instance"

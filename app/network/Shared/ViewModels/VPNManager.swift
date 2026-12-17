@@ -1884,17 +1884,18 @@ class VPNManager: ObservableObject {
               let configuration = tunnelProtocol.providerConfiguration,
               let rpcListenHostPort =
                 configuration["rpc_listen_hostport"] as? String,
-              let rpcServerPem = configuration["rpc_server_pem"] as? String,
+              let rpcServerPemSha256 = TunnelProfileSecrets.rpcServerPemSha256(profile: configuration),
               let rpcClientPem = configuration["rpc_client_pem"] as? String,
-              let networkSpaceJson = configuration["network_space"] as? String,
+              let networkSpaceSha256 = TunnelProfileSecrets.networkSpaceSha256(profile: configuration),
               let instanceId = configuration["instance_id"] as? String else {
             return nil
         }
         return VPNTunnelConfigurationIdentity(
             rpcListenHostPort: rpcListenHostPort,
-            rpcServerPem: rpcServerPem,
+            rpcServerPemSha256: rpcServerPemSha256,
             rpcClientPem: rpcClientPem,
-            networkSpaceJson: networkSpaceJson,
+            networkSpaceJson: "",
+            networkSpaceSha256: networkSpaceSha256,
             instanceId: instanceId
         )
     }
@@ -1927,7 +1928,7 @@ class VPNManager: ObservableObject {
 
             let desiredIdentity = VPNTunnelConfigurationIdentity(
                 rpcListenHostPort: rpcSession.hostPort,
-                rpcServerPem: rpcSession.serverPem,
+                rpcServerPemSha256: TunnelProfileSecrets.sha256(rpcSession.serverPem),
                 rpcClientPem: rpcSession.clientCertPem,
                 networkSpaceJson: networkSpaceJson,
                 instanceId: ""
@@ -1949,11 +1950,12 @@ class VPNManager: ObservableObject {
         }
     }
 
-    // Keep the profile snapshot current as a fallback for upgrades from builds
-    // without the shared Keychain handoff. Saving preferences does not restart
-    // the active packet tunnel; it only changes what a later OS relaunch reads.
-    // The keychain write runs on the keychain queue (TunnelKeychain), and the
-    // profiles follow once it lands.
+    // Keep the restart credential the extension starts from current: the
+    // shared history (SharedTunnelJwtStore), and the sign-in token kept with
+    // the profile's secrets (TunnelProfileSecretStore), which the profile
+    // carried until 2026-12-17 (TunnelProfileSecrets.swift). Neither restarts
+    // the active packet tunnel; they only change what a later start reads.
+    // The keychain writes run on the keychain queue (TunnelKeychain).
     static func persistRefreshedTunnelJwt(
         _ byJwt: String,
         instanceId: String
@@ -1965,7 +1967,7 @@ class VPNManager: ObservableObject {
                 print("[VPNManager]failed to persist refreshed shared tunnel JWT")
                 return
             }
-            updateTunnelProfileJwt(instanceId: instanceId)
+            updateTunnelSecretsJwt(instanceId: instanceId)
         }
     }
 
@@ -2000,105 +2002,25 @@ class VPNManager: ObservableObject {
                 print("[VPNManager]failed to seed shared tunnel JWT")
                 return
             }
-            updateTunnelProfileJwt(instanceId: instanceId)
+            updateTunnelSecretsJwt(instanceId: instanceId)
         }
     }
 
-    /// Points the installed profiles of `instanceId` at the freshest shared
-    /// credential. The credential is read on the keychain queue (TunnelKeychain)
-    /// before the profiles load, again before any of them changes, and once
-    /// more after each save, which converges again while a newer rotation
-    /// overtook it.
-    private static func updateTunnelProfileJwt(
-        instanceId: String,
-        attempt: Int = 0,
-        settings: VPNManagerSettings = VPNManagerSettings()
-    ) {
-        TunnelKeychain.perform({
-            SharedTunnelJwtStore.load(expectedInstanceId: instanceId)
-        }) { byJwt in
-            guard let byJwt else {
-                print("[VPNManager]no exact-instance JWT available for profile refresh")
+    /// Points the secrets kept for `instanceId` at the freshest shared
+    /// credential, on the keychain queue, where one read and one write follow
+    /// each other with no other keychain call between them: a superseded
+    /// rotation cannot overwrite a newer one. The direct-download app keeps no
+    /// secrets (its system extension does, and keeps its own rotations).
+    private static func updateTunnelSecretsJwt(instanceId: String) {
+        #if !DIRECT_DOWNLOAD
+        TunnelKeychain.enqueue {
+            guard let byJwt = SharedTunnelJwtStore.load(expectedInstanceId: instanceId) else {
+                print("[VPNManager]no exact-instance JWT available for the tunnel secrets")
                 return
             }
-            performVPNOperation(
-                operation: "jwtRefresh.loadAllFromPreferences",
-                timeout: settings.bootstrapLookupTimeout
-            ) { resolve in
-                VPNProfileSet.shared.load { result in
-                    resolve(result)
-                }
-            } completion: { (result: Result<[NETunnelProviderManager], Error>) in
-                guard case .success(let managers) = result else {
-                    if case .failure(let error) = result {
-                        print("[VPNManager]could not load profiles for JWT refresh: \(error.localizedDescription)")
-                    }
-                    return
-                }
-
-                let staleManagers = managers.filter { manager in
-                    guard let tunnelProtocol =
-                            manager.protocolConfiguration as? NETunnelProviderProtocol,
-                          tunnelProtocol.providerBundleIdentifier == TunnelProviderIdentity.bundleIdentifier,
-                          let configuration = tunnelProtocol.providerConfiguration else {
-                        return false
-                    }
-                    return configuration["instance_id"] as? String == instanceId &&
-                        configuration["by_jwt"] as? String != byJwt
-                }
-                guard !staleManagers.isEmpty else {
-                    return
-                }
-                // Superseded rotations must never overwrite a newer one.
-                TunnelKeychain.perform({
-                    SharedTunnelJwtStore.load(expectedInstanceId: instanceId)
-                }) { freshestByJwt in
-                    guard freshestByJwt == byJwt else {
-                        return
-                    }
-                    for manager in staleManagers {
-                        guard let tunnelProtocol =
-                                manager.protocolConfiguration as? NETunnelProviderProtocol,
-                              var configuration = tunnelProtocol.providerConfiguration else {
-                            continue
-                        }
-                        configuration["by_jwt"] = byJwt
-                        tunnelProtocol.providerConfiguration = configuration
-                        manager.protocolConfiguration = tunnelProtocol
-                        performVPNOperation(
-                            operation: "jwtRefresh.saveToPreferences",
-                            timeout: settings.tunnelCheckTimeout
-                        ) { resolve in
-                            VPNProfileSystem.saveToPreferences(manager) { error in
-                                if let error {
-                                    resolve(.failure(error))
-                                } else {
-                                    resolve(.success(()))
-                                }
-                            }
-                        } completion: { (saveResult: Result<Void, Error>) in
-                            if case .failure(let error) = saveResult {
-                                print("[VPNManager]could not update profile JWT: \(error.localizedDescription)")
-                            }
-                            // A stale save can finish after a newer rotation. Re-read
-                            // the immutable Keychain history after every completion
-                            // and converge the profile again if ordering changed.
-                            TunnelKeychain.perform({
-                                SharedTunnelJwtStore.load(expectedInstanceId: instanceId)
-                            }) { freshestByJwt in
-                                if freshestByJwt != byJwt, attempt < settings.profileJwtConvergeAttempts {
-                                    updateTunnelProfileJwt(
-                                        instanceId: instanceId,
-                                        attempt: attempt + 1,
-                                        settings: settings
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            TunnelProfileSecretStore.saveByJwt(byJwt, instanceId: instanceId)
         }
+        #endif
     }
 
     private func desiredTunnelIdentity(
@@ -2116,7 +2038,7 @@ class VPNManager: ObservableObject {
         let instanceId = device.getInstanceId()?.string() ?? ""
         return VPNTunnelConfigurationIdentity(
             rpcListenHostPort: rpcSession.hostPort,
-            rpcServerPem: rpcSession.serverPem,
+            rpcServerPemSha256: TunnelProfileSecrets.sha256(rpcSession.serverPem),
             rpcClientPem: rpcSession.clientCertPem,
             networkSpaceJson: networkSpaceJson,
             instanceId: instanceId
@@ -2135,9 +2057,9 @@ class VPNManager: ObservableObject {
         }
         let rpcMatches =
             installed.rpcListenHostPort == desired.rpcListenHostPort &&
-            installed.rpcServerPem == desired.rpcServerPem &&
+            installed.rpcServerPemSha256 == desired.rpcServerPemSha256 &&
             installed.rpcClientPem == desired.rpcClientPem
-        return "rpc=\(rpcMatches) network=\(installed.networkSpaceJson == desired.networkSpaceJson) instance=\(installed.instanceId == desired.instanceId)"
+        return "rpc=\(rpcMatches) network=\(installed.networkSpaceSha256 == desired.networkSpaceSha256) instance=\(installed.instanceId == desired.instanceId)"
     }
 
     // applyRpcSession resets the app device's rpc transport to dial the
@@ -2631,103 +2553,122 @@ class VPNManager: ObservableObject {
                     return
                 }
 
-                tunnelProtocol.providerConfiguration = self.tunnelProviderConfiguration(
+                let providerConfiguration = self.tunnelProviderConfiguration(
                     byJwt: byJwt,
                     rpcSession: rpcSession,
                     networkSpaceJson: networkSpaceJson,
                     instanceId: instanceId
                 )
+                tunnelProtocol.providerConfiguration = providerConfiguration.profile
 
                 tunnelManager.protocolConfiguration = tunnelProtocol
 
                 tunnelManager.localizedDescription = "URnetwork [\(networkSpace.getHostName()) \(networkSpace.getEnvName())]"
                 Self.applyAutomaticRecoveryPolicy(to: tunnelManager)
 
-                self.saveVpnManager(
-                    tunnelManager,
-                    operation: "start.saveToPreferences",
-                    lateCompletion: { [weak self] error in
-                        DispatchQueue.main.async {
-                            self?.reconcileAfterLatePreferenceWrite(
-                                operation: "start.saveToPreferences",
-                                error: error
-                            )
-                        }
+                // the secrets the profile does not carry, kept before it is
+                // saved (TunnelProfileSecrets.swift)
+                self.keepTunnelSecrets(providerConfiguration.secrets) { kept in
+                    guard tunnelInstance == self.tunnelInstance else { return }
+                    guard kept else {
+                        self.failVpnUpdate(
+                            makeVPNManagerError("Could not keep the tunnel's credentials in the keychain", code: 22),
+                            operation: "start.keepTunnelSecrets",
+                            tunnelInstance: tunnelInstance,
+                            completion: completion
+                        )
+                        return
                     }
-                ) { [weak self] error in
-                    DispatchQueue.main.async {
-                        if error == nil, index >= n {
-                            // a profile saved for the first time, from an
-                            // object the shared set does not hold
-                            VPNProfileSet.shared.invalidate()
-                        }
-                        guard let self = self, tunnelInstance == self.tunnelInstance else { return }
-                        if let error {
-                            self.retryStartOrReport(
-                                error,
-                                operation: "start.saveToPreferences",
-                                index: index,
-                                reset: reset,
-                                shouldRun: shouldRun,
-                                managerCount: n,
-                                tunnelInstance: tunnelInstance,
-                                completion: completion
-                            )
-                            return
-                        }
 
-                        self.loadVpnManager(
-                            tunnelManager,
-                            operation: "start.loadFromPreferences"
-                        ) { [weak self] error in
+                    self.saveVpnManager(
+                        tunnelManager,
+                        operation: "start.saveToPreferences",
+                        lateCompletion: { [weak self] error in
                             DispatchQueue.main.async {
-                                guard let self = self, tunnelInstance == self.tunnelInstance else { return }
-                                if let error {
-                                    self.retryStartOrReport(
-                                        error,
-                                        operation: "start.loadFromPreferences",
-                                        index: index,
-                                        reset: reset,
-                                        shouldRun: shouldRun,
-                                        managerCount: n,
-                                        tunnelInstance: tunnelInstance,
-                                        completion: completion
-                                    )
-                                    return
-                                }
+                                self?.reconcileAfterLatePreferenceWrite(
+                                    operation: "start.saveToPreferences",
+                                    error: error
+                                )
+                            }
+                        }
+                    ) { [weak self] error in
+                        DispatchQueue.main.async {
+                            if error == nil, index >= n {
+                                // a profile saved for the first time, from an
+                                // object the shared set does not hold
+                                VPNProfileSet.shared.invalidate()
+                            }
+                            guard let self = self, tunnelInstance == self.tunnelInstance else { return }
+                            if let error {
+                                self.retryStartOrReport(
+                                    error,
+                                    operation: "start.saveToPreferences",
+                                    index: index,
+                                    reset: reset,
+                                    shouldRun: shouldRun,
+                                    managerCount: n,
+                                    tunnelInstance: tunnelInstance,
+                                    completion: completion
+                                )
+                                return
+                            }
 
-                                do {
-                                    try VPNProfileSystem.startVPNTunnel(tunnelManager)
-                                    self.startBackoff?.started(Self.nowUnixMilli())
-                                    self.clearVpnError()
-                                    // point the app's rpc transport at the extension's listener
-                                    // (pinning the matching client cert) and watch for a
-                                    // successful connection
-                                    self.applyRpcSession(rpcSession, device: device, tunnelInstance: tunnelInstance)
-                                    device.sync()
-                                    self.finishAcceptedTunnelTransition(
-                                        expectedStarted: true,
-                                        operation: "start.health",
-                                        manager: tunnelManager,
-                                        device: device,
-                                        index: index,
-                                        reset: reset,
-                                        shouldRun: shouldRun,
-                                        managerCount: n,
-                                        tunnelInstance: tunnelInstance,
-                                        completion: completion
-                                    )
-                                } catch {
-                                    self.retryStartOrReport(
-                                        error,
-                                        operation: "start.startVPNTunnel",
-                                        index: index,
-                                        reset: reset,
-                                        shouldRun: shouldRun,
-                                        managerCount: n,
-                                        tunnelInstance: tunnelInstance,
-                                        completion: completion
-                                    )
+                            self.loadVpnManager(
+                                tunnelManager,
+                                operation: "start.loadFromPreferences"
+                            ) { [weak self] error in
+                                DispatchQueue.main.async {
+                                    guard let self = self, tunnelInstance == self.tunnelInstance else { return }
+                                    if let error {
+                                        self.retryStartOrReport(
+                                            error,
+                                            operation: "start.loadFromPreferences",
+                                            index: index,
+                                            reset: reset,
+                                            shouldRun: shouldRun,
+                                            managerCount: n,
+                                            tunnelInstance: tunnelInstance,
+                                            completion: completion
+                                        )
+                                        return
+                                    }
+
+                                    do {
+                                        try VPNProfileSystem.startVPNTunnel(
+                                            tunnelManager,
+                                            handover: Self.tunnelStartHandover(providerConfiguration.secrets)
+                                        )
+                                        self.startBackoff?.started(Self.nowUnixMilli())
+                                        self.clearVpnError()
+                                        // point the app's rpc transport at the extension's listener
+                                        // (pinning the matching client cert) and watch for a
+                                        // successful connection
+                                        self.applyRpcSession(rpcSession, device: device, tunnelInstance: tunnelInstance)
+                                        device.sync()
+                                        self.finishAcceptedTunnelTransition(
+                                            expectedStarted: true,
+                                            operation: "start.health",
+                                            manager: tunnelManager,
+                                            device: device,
+                                            index: index,
+                                            reset: reset,
+                                            shouldRun: shouldRun,
+                                            managerCount: n,
+                                            tunnelInstance: tunnelInstance,
+                                            completion: completion
+                                        )
+                                    } catch {
+                                        self.retryStartOrReport(
+                                            error,
+                                            operation: "start.startVPNTunnel",
+                                            index: index,
+                                            reset: reset,
+                                            shouldRun: shouldRun,
+                                            managerCount: n,
+                                            tunnelInstance: tunnelInstance,
+                                            completion: completion
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -2915,7 +2856,7 @@ class VPNManager: ObservableObject {
 
         let saveAndAdopt = { [weak self] in
             guard let manager = self, tunnelInstance == manager.tunnelInstance else { return }
-            tunnelProtocol.providerConfiguration = providerConfiguration
+            tunnelProtocol.providerConfiguration = providerConfiguration.profile
             tunnelManager.protocolConfiguration = tunnelProtocol
             Self.applyAutomaticRecoveryPolicy(to: tunnelManager)
             // the restart credential the extension reads at a later start,
@@ -2928,40 +2869,55 @@ class VPNManager: ObservableObject {
                 if !seeded {
                     print("[VPNManager]could not seed shared tunnel JWT")
                 }
-                self.saveVpnManager(
-                    tunnelManager,
-                    operation: "start.reconfigureInPlace.saveToPreferences",
-                    lateCompletion: { [weak self] error in
-                        DispatchQueue.main.async {
-                            self?.reconcileAfterLatePreferenceWrite(
-                                operation: "start.reconfigureInPlace.saveToPreferences",
-                                error: error
-                            )
-                        }
-                    }
-                ) { [weak self] error in
-                    DispatchQueue.main.async {
-                        guard let self, tunnelInstance == self.tunnelInstance else { return }
-                        if let error {
-                            self.failVpnUpdate(
-                                error,
-                                operation: "start.reconfigureInPlace.saveToPreferences",
-                                tunnelInstance: tunnelInstance,
-                                completion: completion
-                            )
-                            return
-                        }
-                        self.adoptRunningTunnel(
-                            tunnelManager,
-                            index: heldIndex,
-                            rpcSession: rpcSession,
-                            reset: reset,
-                            transitionReset: false,
-                            shouldRun: shouldRun,
-                            managerCount: n,
+                // the secrets the profile does not carry, kept before it is
+                // saved (TunnelProfileSecrets.swift)
+                self.keepTunnelSecrets(providerConfiguration.secrets) { [weak self] kept in
+                    guard let self, tunnelInstance == self.tunnelInstance else { return }
+                    guard kept else {
+                        self.failVpnUpdate(
+                            makeVPNManagerError("Could not keep the tunnel's credentials in the keychain", code: 22),
+                            operation: "start.reconfigureInPlace.keepTunnelSecrets",
                             tunnelInstance: tunnelInstance,
                             completion: completion
                         )
+                        return
+                    }
+
+                    self.saveVpnManager(
+                        tunnelManager,
+                        operation: "start.reconfigureInPlace.saveToPreferences",
+                        lateCompletion: { [weak self] error in
+                            DispatchQueue.main.async {
+                                self?.reconcileAfterLatePreferenceWrite(
+                                    operation: "start.reconfigureInPlace.saveToPreferences",
+                                    error: error
+                                )
+                            }
+                        }
+                    ) { [weak self] error in
+                        DispatchQueue.main.async {
+                            guard let self, tunnelInstance == self.tunnelInstance else { return }
+                            if let error {
+                                self.failVpnUpdate(
+                                    error,
+                                    operation: "start.reconfigureInPlace.saveToPreferences",
+                                    tunnelInstance: tunnelInstance,
+                                    completion: completion
+                                )
+                                return
+                            }
+                            self.adoptRunningTunnel(
+                                tunnelManager,
+                                index: heldIndex,
+                                rpcSession: rpcSession,
+                                reset: reset,
+                                transitionReset: false,
+                                shouldRun: shouldRun,
+                                managerCount: n,
+                                tunnelInstance: tunnelInstance,
+                                completion: completion
+                            )
+                        }
                     }
                 }
             }
@@ -2984,7 +2940,9 @@ class VPNManager: ObservableObject {
         let restartSessionThenSave = { [weak self] in
             guard let self, tunnelInstance == self.tunnelInstance else { return }
             let request = TunnelSessionRestartRequest(
-                providerConfiguration: providerConfiguration.compactMapValues { $0 as? String }
+                // what a start reads, the secrets with it: a message to the
+                // running extension, which NetworkExtension does not keep
+                providerConfiguration: providerConfiguration.start.compactMapValues { $0 as? String }
             )
             // the new session reads the restart credential as a start does
             let instanceId = desiredIdentity.instanceId
@@ -3013,7 +2971,7 @@ class VPNManager: ObservableObject {
         }
         let rpcSessionChanged = installedIdentity.map {
             $0.rpcListenHostPort != desiredIdentity.rpcListenHostPort ||
-                $0.rpcServerPem != desiredIdentity.rpcServerPem ||
+                $0.rpcServerPemSha256 != desiredIdentity.rpcServerPemSha256 ||
                 $0.rpcClientPem != desiredIdentity.rpcClientPem
         } ?? true
         guard rpcSessionChanged else {
@@ -3046,45 +3004,190 @@ class VPNManager: ObservableObject {
         }
     }
 
-    /// The profile's provider configuration for this app's session, which the
-    /// extension reads at each start (PacketTunnelProvider
+    /// The provider configuration of this app's session, which the extension
+    /// reads at each start (PacketTunnelProvider
     /// .startTunnelHoldingClientLease): a new profile's, and a running one's
-    /// reconfigured in place (reconfigureHeldTunnelInPlace).
+    /// reconfigured in place (reconfigureHeldTunnelInPlace). Split in two
+    /// (TunnelProfileSecrets.swift): the profile carries nothing secret, since
+    /// macOS keeps profiles in a file every local user can read, and the
+    /// secrets (the sign-in token, the rpc server's key, the provider's
+    /// identity) are kept before the profile is saved (keepTunnelSecrets).
     private func tunnelProviderConfiguration(
         byJwt: String,
         rpcSession: RpcSession,
         networkSpaceJson: String,
         instanceId: String
-    ) -> [String: Any] {
-        var configuration: [String: Any] = [
-            "by_jwt": byJwt,
-            // self-signed server cert + private key the extension presents
-            "rpc_server_pem": rpcSession.serverPem,
-            // client cert (public only) the extension pins for mTLS;
-            // the client private key stays in the app
-            "rpc_client_pem": rpcSession.clientCertPem,
-            // host:port the extension listens on and the app dials
-            "rpc_listen_hostport": rpcSession.hostPort,
-            "network_space": networkSpaceJson,
-            "instance_id": instanceId,
-        ]
+    ) -> TunnelProviderConfiguration {
+        var clientIdentityJson: String?
         #if os(macOS)
         // the identity the app's provider presents while the VPN
         // is off, so the tunnel's client presents the same keys
         // (sdk client_identity.go); none yet keeps the tunnel's own
         if let identityJson = self.appProviderHost?.clientIdentityJson, !identityJson.isEmpty {
-            configuration[AppProviderHost.clientIdentityConfigurationKey] = identityJson
+            clientIdentityJson = identityJson
         }
         #endif
+        let secrets = TunnelProfileSecrets(
+            instanceId: instanceId,
+            byJwt: byJwt,
+            // self-signed server cert + private key the extension presents
+            rpcServerPem: rpcSession.serverPem,
+            clientIdentityJson: clientIdentityJson,
+            networkSpaceJson: networkSpaceJson
+        )
+        var profile: [String: Any] = [
+            // the server cert + key and the network space by their digests,
+            // which tell sessions apart
+            TunnelProfileSecrets.rpcServerPemSha256Key: secrets.rpcServerPemSha256,
+            TunnelProfileSecrets.networkSpaceSha256Key: secrets.networkSpaceSha256,
+            // client cert (public only) the extension pins for mTLS;
+            // the client private key stays in the app
+            "rpc_client_pem": rpcSession.clientCertPem,
+            // host:port the extension listens on and the app dials
+            "rpc_listen_hostport": rpcSession.hostPort,
+            "instance_id": instanceId,
+        ]
+        // the account the controls record their intents for, read from the
+        // sign-in token here, since the profile does not carry it
+        if let owner = TunnelIntentOwner.make(
+            instanceId: instanceId,
+            clientJwt: byJwt,
+            networkSpaceJson: networkSpaceJson
+        ), let ownerEntry = owner.providerConfigurationEntry() {
+            profile[TunnelIntentOwner.providerConfigurationKey] = ownerEntry
+        }
         #if DIRECT_DOWNLOAD
         // the SYSTEM extension runs as root and cannot read the
         // shared intent in the App Group; the profile carries it
         // (this path only runs when the app wants the tunnel up)
-        if let intent = TunnelIntentStore.providerConfigurationEntry(for: configuration) {
-            configuration[TunnelIntentStore.providerConfigurationKey] = intent
+        if let intent = TunnelIntentStore.providerConfigurationEntry(for: profile) {
+            profile[TunnelIntentStore.providerConfigurationKey] = intent
         }
         #endif
-        return configuration
+        return TunnelProviderConfiguration(profile: profile, secrets: secrets)
+    }
+
+    /// Keeps `secrets` before a profile without them is saved, in the keychain
+    /// the extension reads them from at a start: on the keychain queue
+    /// (TunnelProfileSecretStore), then `then` on the main actor with whether
+    /// they were kept. A profile is never saved with them instead. The
+    /// direct-download app keeps nothing here: it hands them to its system
+    /// extension in the start options and the in-place session restart, and
+    /// the system extension keeps them.
+    private func keepTunnelSecrets(
+        _ secrets: TunnelProfileSecrets,
+        then apply: @escaping @MainActor (Bool) -> Void
+    ) {
+        #if DIRECT_DOWNLOAD
+        apply(true)
+        #else
+        TunnelKeychain.perform({
+            TunnelProfileSecretStore.save(secrets)
+        }, then: apply)
+        #endif
+    }
+
+    /// The start options that hand the session's secrets to the tunnel. Only
+    /// the direct-download system extension needs them, which reads no user
+    /// keychain and keeps them for the starts the system makes without the
+    /// app; the app extension reads them from the keychain.
+    private static func tunnelStartHandover(_ secrets: TunnelProfileSecrets) -> [String: NSObject] {
+        #if DIRECT_DOWNLOAD
+        return secrets.startOptions()
+        #else
+        return [:]
+        #endif
+    }
+
+    /// Takes the secrets out of every installed profile of this app, once
+    /// they are kept (TunnelProfileSecrets.swift): profiles saved by a build
+    /// before 2026-12-17 carry the sign-in token, the rpc server's key and the
+    /// provider's identity in a file every local user can read. Each profile's
+    /// secrets are kept first, unless its instance has some already, which
+    /// this build kept for the app's current session; a profile whose secrets
+    /// could not be kept is left as it is, and the next launch tries again.
+    /// The direct-download system extension keeps the secrets of a profile it
+    /// starts from, and the app hands them over again at its next start.
+    /// Saving a profile does not restart its running tunnel.
+    static func removeProfileSecrets(
+        settings: VPNManagerSettings = VPNManagerSettings()
+    ) {
+        performVPNOperation(
+            operation: "profileSecrets.loadAllFromPreferences",
+            timeout: settings.bootstrapLookupTimeout
+        ) { resolve in
+            VPNProfileSet.shared.load { result in
+                resolve(result)
+            }
+        } completion: { (result: Result<[NETunnelProviderManager], Error>) in
+            guard case .success(let managers) = result else {
+                if case .failure(let error) = result {
+                    print("[VPNManager]could not load profiles to remove their secrets: \(error.localizedDescription)")
+                }
+                return
+            }
+            for manager in managers {
+                guard let tunnelProtocol =
+                        manager.protocolConfiguration as? NETunnelProviderProtocol,
+                      tunnelProtocol.providerBundleIdentifier == TunnelProviderIdentity.bundleIdentifier,
+                      let configuration = tunnelProtocol.providerConfiguration,
+                      TunnelProfileSecrets.carriesSecrets(configuration) else {
+                    continue
+                }
+                let removeSecrets = { @MainActor (kept: Bool) in
+                    guard kept else {
+                        print("[VPNManager]could not keep a profile's secrets; the profile keeps them until the next launch")
+                        return
+                    }
+                    // the profile as it is now: a start may have saved a new
+                    // one, without secrets, meanwhile
+                    guard let tunnelProtocol =
+                            manager.protocolConfiguration as? NETunnelProviderProtocol,
+                          let configuration = tunnelProtocol.providerConfiguration,
+                          TunnelProfileSecrets.carriesSecrets(configuration) else {
+                        return
+                    }
+                    var profile = TunnelProfileSecrets.profileConfiguration(configuration)
+                    if profile[TunnelIntentOwner.providerConfigurationKey] == nil,
+                       let owner = TunnelIntentOwner.fromProviderConfiguration(configuration),
+                       let ownerEntry = owner.providerConfigurationEntry() {
+                        profile[TunnelIntentOwner.providerConfigurationKey] = ownerEntry
+                    }
+                    tunnelProtocol.providerConfiguration = profile
+                    manager.protocolConfiguration = tunnelProtocol
+                    performVPNOperation(
+                        operation: "profileSecrets.saveToPreferences",
+                        timeout: settings.tunnelCheckTimeout
+                    ) { resolve in
+                        VPNProfileSystem.saveToPreferences(manager) { error in
+                            if let error {
+                                resolve(.failure(error))
+                            } else {
+                                resolve(.success(()))
+                            }
+                        }
+                    } completion: { (saveResult: Result<Void, Error>) in
+                        if case .failure(let error) = saveResult {
+                            print("[VPNManager]could not remove a profile's secrets: \(error.localizedDescription)")
+                        } else {
+                            print("[VPNManager]removed a profile's secrets")
+                        }
+                    }
+                }
+                #if DIRECT_DOWNLOAD
+                removeSecrets(true)
+                #else
+                guard let secrets = TunnelProfileSecrets.from(configuration: configuration) else {
+                    // incomplete: nothing a start could use, so nothing to keep
+                    removeSecrets(true)
+                    continue
+                }
+                TunnelKeychain.perform({
+                    TunnelProfileSecretStore.saveIfMissing(secrets)
+                }, then: removeSecrets)
+                #endif
+            }
+        }
     }
 
     private func stopVpnTunnel(

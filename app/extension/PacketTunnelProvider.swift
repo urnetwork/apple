@@ -57,11 +57,10 @@ private enum SharedTunnelJwtStore {
     static func load(expectedInstanceId: String, configuredByJwt: String) -> String? {
         #if DIRECT_DOWNLOAD
         // Root boundary (system extension): never read the user's keychain.
-        // The profile's by_jwt is the credential; the app keeps it fresh
-        // (VPNManager.updateTunnelProfileJwt).
-        // TODO(hardware): confirm a JWT the extension rotated itself survives
-        // a sysext restart through the SDK's own local state, since the
-        // keychain history is not written in this build.
+        // The configured by_jwt is the credential: the one the app handed
+        // over, or the newest this extension rotated itself, kept in the
+        // System keychain (TunnelProfileSecretStore); the SDK's local state
+        // prefers a fresher one it stored.
         return nil
         #else
         let dates = jwtDates(configuredByJwt)
@@ -83,7 +82,9 @@ private enum SharedTunnelJwtStore {
     @discardableResult
     static func save(byJwt: String, instanceId: String) -> Bool {
         #if DIRECT_DOWNLOAD
-        // nothing to persist and not a failure: see load
+        // no shared history (see load): the system extension's own secrets
+        // keep the newest token for its next start (TunnelProfileSecretStore)
+        TunnelProfileSecretStore.keepByJwt(byJwt, instanceId: instanceId)
         return true
         #else
         let dates = jwtDates(byJwt)
@@ -494,7 +495,12 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
     override func startTunnel(options: [String : NSObject]? = nil, completionHandler: @escaping ((any Error)?) -> Void) {
         startSession(
-            providerConfiguration: (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration,
+            // the profile's, with the secrets it does not carry
+            // (TunnelProfileSecrets.swift)
+            providerConfiguration: TunnelProfileSecretStore.startConfiguration(
+                (protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration,
+                options: options
+            ),
             options: options,
             completionHandler: completionHandler
         )
@@ -3015,6 +3021,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     TunnelReengageRecorder.signedOut()
                     #endif
                     SharedTunnelJwtStore.clear()
+                    TunnelProfileSecretStore.clear()
                     try provider?.localState.logout()
                 })
                 completionHandler?(Data("ok".utf8))
@@ -3156,7 +3163,12 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
         logger.info("[PacketTunnelProvider][\(self.lifecycleId)] app session restart in place")
-        let configuration: [String: Any] = request.providerConfiguration
+        // it carries the secrets: the system extension keeps them for its
+        // later starts (TunnelProfileSecretStore)
+        let configuration = TunnelProfileSecretStore.startConfiguration(
+            request.providerConfiguration,
+            options: nil
+        ) ?? request.providerConfiguration
         startSession(
             providerConfiguration: configuration,
             options: TunnelIntentStore.startOptions(source: TunnelIntentStore.sourceApp)
@@ -3210,6 +3222,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         configuration["rpc_client_pem"] = request.clientCertPem
         configuration["rpc_listen_hostport"] = request.hostPort
         _ = providerSessions.update(provider.ticket) { $0.configuration = configuration }
+        // the profile the app saves next does not carry the server's key
+        TunnelProfileSecretStore.keepRpcServerPem(request.serverPem, instanceId: request.instanceId)
         recordRecoveryStage("rpc", "completed")
         logger.info("[PacketTunnelProvider][\(self.lifecycleId)] app rpc session served in place")
         return .rekeyed

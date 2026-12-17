@@ -3134,7 +3134,7 @@ class VPNManager: ObservableObject {
                       TunnelProfileSecrets.carriesSecrets(configuration) else {
                     continue
                 }
-                let removeSecrets = { @MainActor (kept: Bool) in
+                let removeSecrets: @MainActor (Bool) -> Void = { kept in
                     guard kept else {
                         print("[VPNManager]could not keep a profile's secrets; the profile keeps them until the next launch")
                         return

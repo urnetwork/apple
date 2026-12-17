@@ -390,7 +390,9 @@ struct DnsSettingsView: View {
                         action: {
                             updateCustom()
                         },
-                        enabled: customEditable && customDirty
+                        // and never with no resolver: such settings would
+                        // answer no lookup
+                        enabled: customEditable && customDirty && draft.hasResolver
                     )
                 }
                 .padding()

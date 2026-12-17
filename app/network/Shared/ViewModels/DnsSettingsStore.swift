@@ -113,6 +113,18 @@ struct DnsSettings: Equatable {
         return settings
     }
 
+    /// Whether Custom's editor can save this value: it names a resolver, a
+    /// toggle on with a server in its list (`DnsResolverSettingsHasResolver`).
+    /// A value with none answers no lookup, connected with nothing loading,
+    /// and the sdk would apply URnetwork's default in its place, so Update
+    /// stays off. Only the toggles and lists count, as custom settings.
+    var hasResolver: Bool {
+        guard let settings = toCustomSdk(base: nil) else {
+            return false
+        }
+        return SdkDnsResolverSettingsHasResolver(settings)
+    }
+
     /// Whether `other` is this value but for Fast DNS on connect, which the
     /// dns screen's own toggle changes.
     func equalsIgnoringFastDns(_ other: DnsSettings) -> Bool {
@@ -627,7 +639,9 @@ class DnsSettingsStore: ObservableObject {
      * `DeviceManager.initDevice` reads as "leave the extension's resolver
      * alone". A device that reports no settings therefore mirrors nothing,
      * while settings with everything turned off are a real value -- the user
-     * emptied the form -- and are mirrored as one.
+     * emptied the form -- and are mirrored as one. The sdk reads such
+     * settings back as URnetwork's default: they name no resolver, which
+     * answers no lookup.
      */
     private func persist(_ sdkSettings: SdkDnsResolverSettings) {
         do {

@@ -361,7 +361,66 @@ struct KillSwitchNoticeOverlay: View {
         KillSwitchNoticeHost(visible: visible && !cantReachPrompt.visible)
     }
 }
+
+/// The connect screen's system stop notice, in the kill switch notice's spot
+/// (SystemStopNotice): the sdk hides the kill switch notice while it shows.
+/// Hidden while the can't-reach banner shows, as the pill is.
+struct SystemStopNoticeOverlay: View {
+    @ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared
+    /// The sdk's flag (ConnectViewModel.systemStopNoticeVisible).
+    let visible: Bool
+
+    var body: some View {
+        SystemStopNoticeHost(visible: visible && !cantReachPrompt.visible)
+    }
+}
 #endif
+
+/// The connect screen's system stop notice (owner, 2026-12-17: "System stop
+/// always wins"): the VPN was turned off outside the app, in Settings, in
+/// Control Center or by another VPN, and it stays off, kill switch and
+/// provide included, until the user connects in the app. The sdk decides
+/// when (ConnectViewController.getSystemStopNoticeVisible, the rule every
+/// app uses: a system stop holds and the network is disconnected); this only
+/// draws it, in the kill switch notice's readout.
+struct SystemStopNotice: View {
+    // the pill's label size, scaled with Dynamic Type
+    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14
+
+    var body: some View {
+        Text("VPN turned off outside the app")
+            .font(.system(size: labelSize, weight: .semibold))
+            .foregroundColor(.urAmber)
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .frame(minHeight: 30)
+            .background(ThemePalette.noticeBoxColor)
+            .overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("VPN turned off outside the app. Connect to turn it back on."))
+    }
+}
+
+/// The system stop notice's presence, as the kill switch notice's.
+struct SystemStopNoticeHost: View {
+    let visible: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            if visible {
+                SystemStopNotice()
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
+            }
+        }
+        .animation(
+            .easeOut(duration: visible ? TunnelMotion.fadeInDuration : TunnelMotion.fadeOutDuration),
+            value: visible
+        )
+    }
+}
 
 /// The connect screen's kill switch notice (owner, 2026-12-07): "Kill switch
 /// is on", while the kill switch is on and the network is disconnected. The

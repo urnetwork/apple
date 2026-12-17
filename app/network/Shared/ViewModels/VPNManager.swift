@@ -293,6 +293,7 @@ class VPNManager: ObservableObject {
         // the device's state as start read it, with the reports its
         // listeners made since over it
         self.desiredState = follow.attach(self, started: started)
+        followSystemStop()
 
         // Force one initial application: a newly created manager also installs
         // the per-session RPC material, even if an old tunnel is still up.
@@ -313,7 +314,31 @@ class VPNManager: ObservableObject {
     /// changes nothing but reconciles in the same main-queue turn.
     func deviceReported(_ update: (inout VPNDesiredState) -> Void) {
         update(&desiredState)
+        followSystemStop()
         requestVpnServiceUpdate()
+    }
+
+    /// The system stop (VPNSystemStop) over the device's connect request: a
+    /// connect after the stop's disconnect clears it. Until then the desired
+    /// state wants no tunnel (VPNDesiredState.shouldRun).
+    private func followSystemStop() {
+        desiredState.systemStopped = VPNSystemStop.shared.connectChanged(desiredState.connectEnabled)
+    }
+
+    /**
+     * A system stop the app just took (TunnelIntentAdoption): the stop path
+     * runs now, forced, so it turns Connect On Demand off on the profile even
+     * though the tunnel is already stopped. Without it iOS started the tunnel
+     * again under the connect-any rule, with no destination (alert 243), and
+     * a stopped tunnel counted as stopped whatever its On Demand. Connect On
+     * Demand comes back with the user's next connect, whose start applies it.
+     */
+    private func stopForSystemStop(_ adopted: TunnelIntent?) {
+        guard let adopted, adopted.isSystemStop else {
+            return
+        }
+        print("[VPNManager] system stop: the tunnel stays stopped, Connect On Demand off")
+        requestVpnServiceUpdate(force: true, coalesceBurst: false)
     }
     
     #if os(iOS)
@@ -553,7 +578,7 @@ class VPNManager: ObservableObject {
         // a connect or disconnect made outside the app (Control Center, the
         // widget, Settings) since the app last decided wins over the app's
         // saved state; apply it to the device before deriving what to run
-        TunnelIntentAdoption.adoptPending(
+        let adopted = TunnelIntentAdoption.adoptPending(
             localState: device.getNetworkSpace()?.getAsyncLocalState()?.getLocalState(),
             device: device
         )
@@ -563,6 +588,8 @@ class VPNManager: ObservableObject {
             routeLocal: device.getRouteLocal(),
             providePaused: device.getProvidePaused()
         )
+        followSystemStop()
+        stopForSystemStop(adopted)
     }
 
     func applicationDidBecomeActive() {
@@ -1033,9 +1060,13 @@ class VPNManager: ObservableObject {
 
     private func liveTunnelStateMatches(expectedStarted: Bool) -> Bool {
         if !expectedStarted {
+            let systemStopped = desiredState.systemStopped
             return observedVpnManagers.allSatisfy {
                 vpnTunnelConnectionIsStopped(
                     Self.tunnelConnectionState($0.connection.status)
+                ) && vpnStoppedProfileMatches(
+                    systemStopped: systemStopped,
+                    onDemandEnabled: $0.isOnDemandEnabled
                 )
             }
         }
@@ -1106,11 +1137,14 @@ class VPNManager: ObservableObject {
         // here as a status change; fold the shared intent in before the
         // desired state is compared to it (only a pending outside intent
         // costs the device round trips of a full refresh)
-        if TunnelIntentAdoption.adoptPending(
+        let adopted = TunnelIntentAdoption.adoptPending(
             localState: device.getNetworkSpace()?.getAsyncLocalState()?.getLocalState(),
             device: device
-        ) != nil {
+        )
+        if adopted != nil {
             refreshDesiredStateFromDevice()
+            // a stop from Settings or Control Center: Connect On Demand off
+            stopForSystemStop(adopted)
         }
         let shouldRun = desiredState.shouldRun
         let snapshot = tunnelHealthSnapshot(

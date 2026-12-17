@@ -1275,7 +1275,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                     connectIntended: state.connectIntended || device.getConnectLocation() != nil,
                     consumerPresent: device.getConnectEnabled(), providerCount: providerCount
                 )
-                let dnsOwned = device.getTunnelDnsInterceptorActive()
+                let dnsOwned = device.getTunnelDnsClaimed()
                 let level = TunnelReadinessOwner.State(readiness: next, dnsOwned: dnsOwned)
                 guard let ticket = state.readiness.begin(level) else {
                     // the level is already applied, but a failed recovery may
@@ -2506,7 +2506,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             }
         }
         return tunnelOwnedDnsServers(
-            interceptorPresent: device.getTunnelDnsInterceptorActive(),
+            dnsClaimed: device.getTunnelDnsClaimed(),
             advertised: servers
         )
     }

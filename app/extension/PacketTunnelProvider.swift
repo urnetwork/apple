@@ -411,6 +411,15 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     // (startHeldBySystemStop): it carries no traffic and runs no device
     // until the app restarts the session in place or stops it
     private var heldBySystemStop = false
+    // (lifecycleLock) this start holds for a connect the start gate is
+    // deciding (startHeldForConnect): a capture plan, no device, until the
+    // app restarts the session in place or stops it, or the expiry cancels it
+    private var heldForConnect = false
+    private var heldForConnectExpiry: DispatchWorkItem?
+    // the running session's connect hold (TunnelConnectHold), and its expiry
+    // (lifecycleLock)
+    private let connectHold = TunnelConnectHold()
+    private var connectHoldExpiry: DispatchWorkItem?
 
 
     override init() {
@@ -530,16 +539,88 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
         #endif
+        // the profile's, with the secrets it does not carry
+        // (TunnelProfileSecrets.swift)
+        let startConfiguration = TunnelProfileSecretStore.startConfiguration(
+            providerConfiguration,
+            options: options
+        )
+        if TunnelIntentStore.startHoldsForConnect(options: options) {
+            startHeldForConnect(completionHandler: completionHandler)
+            return
+        }
         startSession(
-            // the profile's, with the secrets it does not carry
-            // (TunnelProfileSecrets.swift)
-            providerConfiguration: TunnelProfileSecretStore.startConfiguration(
-                providerConfiguration,
-                options: options
-            ),
+            providerConfiguration: startConfiguration,
             options: options,
             completionHandler: completionHandler
         )
+    }
+
+    /**
+     * A start the app makes only to hold the device's traffic while the sdk's
+     * start gate reads a stale balance for the user's connect
+     * (TunnelIntentStore.connectHoldOptionKey; owner 2026-12-18, "Fix all
+     * closable"). Until then nothing started while the gate read, for up to
+     * 5 s, and the traffic took the ordinary route.
+     *
+     * It comes up as a capture plan and nothing else: the early capture's
+     * addresses (tunnelEarlyCaptureInputs: the last capture's, or the sdk's
+     * defaults), the default routes with the local destinations excluded, and
+     * the DNS stand-ins. No device, no client lease, no sign-in, no providing,
+     * no destination: the gate decides before anything connects, and the
+     * traffic waits in the tunnel, unread. An admitted connect starts the
+     * session in place over it (restartSessionInPlace), its routes kept; a
+     * refused one is stopped by the app, and the device is as it was before
+     * the connect. A hold no app comes back for ends at
+     * tunnelConnectHoldLimit and follows the kill switch, which was off (with
+     * it on, the tunnel was up already and nothing is held this way).
+     */
+    private func startHeldForConnect(completionHandler: @escaping ((any Error)?) -> Void) {
+        let expiry = DispatchWorkItem { [weak self] in
+            guard let self, self.startIsHeldForConnect else { return }
+            self.logger.info("[PacketTunnelProvider][\(self.lifecycleId)] connect hold start expired: no app came back")
+            self.cancelTunnelWithError(nil)
+        }
+        lifecycleLock.lock()
+        heldForConnect = true
+        heldForConnectExpiry?.cancel()
+        heldForConnectExpiry = expiry
+        lifecycleLock.unlock()
+        logger.info("[PacketTunnelProvider][\(self.lifecycleId)] start held for a connect: capture only, no device")
+        diagnosticLog.write(
+            tag: TunnelDiagnosticLog.tunnelTag,
+            line: "start source=\(TunnelIntentStore.sourceApp) held=connect-gate"
+        )
+        let plan = makeEarlyCaptureSettingsPlan(earlyCaptureInputs())
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + tunnelConnectHoldLimit, execute: expiry)
+        DispatchQueue.main.async { [weak self] in
+            guard let self else {
+                completionHandler(TunnelLocalAuthIdentityError.superseded)
+                return
+            }
+            self.applyToNetworkExtension(plan) { error in
+                completionHandler(error)
+            }
+        }
+    }
+
+    /// Whether this start holds for a connect and runs no session yet
+    /// (startHeldForConnect).
+    private var startIsHeldForConnect: Bool {
+        lifecycleLock.lock()
+        defer { lifecycleLock.unlock() }
+        return heldForConnect
+    }
+
+    /// The hold start ran its session (restartSessionInPlace) or stopped: it
+    /// holds for a connect no longer.
+    private func endHeldForConnect() {
+        lifecycleLock.lock()
+        heldForConnect = false
+        let expiry = heldForConnectExpiry
+        heldForConnectExpiry = nil
+        lifecycleLock.unlock()
+        expiry?.cancel()
     }
 
     /**
@@ -615,6 +696,25 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         options: [String : NSObject]?,
         completionHandler: @escaping ((any Error)?) -> Void
     ) {
+        // Capture at Connect (owner 2026-12-16): the routes go in first,
+        // before the client lease (macOS), the device and any network work
+        // (sign-in, the platform dial), so a connect's traffic waits in the
+        // tunnel for the seconds this start takes instead of taking the
+        // ordinary route. The early capture reads only the provider
+        // configuration, this process's own defaults and the interfaces, and
+        // makes one settings call: nothing the lease guards (the client, its
+        // keys, its local state), so it is safe while the app's provider still
+        // holds the lease. That provider's sockets are bound to the physical
+        // interface from the moment the tunnel is connecting (ApiEgress.swift),
+        // so its close is not held by these routes. Before 2026-12-18 it came
+        // after the lease, up to 20 s on macOS. This process's own sockets
+        // never enter its tunnel, so the start's work is unaffected. The
+        // device's plan replaces these settings once it is up
+        // (tunnelEarlyCaptureApplies)
+        if let providerConfiguration {
+            applyEarlyCaptureIfIntended(providerConfiguration: providerConfiguration)
+        }
+
         #if os(macOS)
         // One client per install (sdk client_lease.go, docs/MACOS-APP-PROVIDER.md):
         // the app runs the provider while the VPN is off, so this process
@@ -783,18 +883,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         sessionProviderConfiguration = providerConfiguration
         lifecycleLock.unlock()
 
-        // Capture at Connect (owner 2026-12-16): the routes go in now, after
-        // the start's own checks and before the device is built or any network
-        // work (sign-in, the platform dial), so a connect's traffic waits in
-        // the tunnel for the seconds this start takes instead of taking the
-        // ordinary route. This process's own sockets never enter its tunnel,
-        // so the start's work is unaffected. The device's plan replaces these
-        // settings once it is up (tunnelEarlyCaptureApplies)
-        applyEarlyCaptureIfIntended(
-            configuredInstanceId: configuredInstanceId,
-            clientJwt: byJwt,
-            networkSpaceJson: networkSpaceJson
-        )
+        // the early capture went in at the start's beginning, before the
+        // client lease (startSession)
 
 
         // Reservation and old bookkeeping retirement share one admission.
@@ -1384,9 +1474,15 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 guard let state = self.recoverySession.snapshot(ticket: sessionTicket),
                       self.device === device, !device.getDone(),
                       self.isPacketReadActive(generation: packetReadGeneration) else { return }
+                let destinationPresent = device.getConnectLocation() != nil
+                if destinationPresent && self.connectHold.end() {
+                    // the connect's destination is in the device, which holds
+                    // the traffic from here: the plan below is its own
+                    self.recordRecoveryStage("connect-hold", "destination")
+                }
                 let providerCount = device.getWindowStatus()?.providerStateAdded ?? 0
                 let next = tunnelReadiness(
-                    connectIntended: state.connectIntended || device.getConnectLocation() != nil,
+                    connectIntended: state.connectIntended || destinationPresent,
                     consumerPresent: device.getConnectEnabled(), providerCount: providerCount
                 )
                 let dnsOwned = device.getTunnelDnsClaimed()
@@ -2180,7 +2276,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         // this process, as android's escape mode does. A connect intended, a
         // destination or the kill switch takes the traffic as before.
         let connectIntended = recoverySession.snapshot()?.connectIntended ?? false
-        let capture = device.tunnelCapturesTraffic(connectIntended)
+        // a connect hold (TunnelConnectHold) captures too, before the
+        // connect's destination is in the device
+        let connectHeld = connectHold.isHolding
+        let capture = device.tunnelCapturesTraffic(connectIntended) || connectHeld
 
         // The local destinations bypass the tunnel in every mode that
         // captures: the sdk's one list for every platform (sdk
@@ -2194,8 +2293,15 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         // DNS from the SDK device: the dns settings' unencrypted local servers
         // when set, otherwise the distinct plain-DNS UpgradeMux mask (see
         // `tunnelDnsServers`), on both families. A tunnel that takes no
-        // traffic claims no DNS either.
-        let dnsServers = capture ? self.tunnelDnsServers(device: device) : []
+        // traffic claims no DNS either. A connect hold the device claims no
+        // DNS for takes the stand-ins, so no query leaves on the local
+        // network's resolver while it holds (tunnelPlanDnsServers)
+        let dnsServers = tunnelPlanDnsServers(
+            capture: capture,
+            connectHeld: connectHeld,
+            deviceServers: capture ? self.tunnelDnsServers(device: device) : [],
+            standIns: Self.tunnelDnsStandIns()
+        )
 
         // The interface MTU (connect.DefaultTunnelMtu): 1280, the IPv6 minimum
         // link MTU, which the OS requires before it assigns an IPv6 address.
@@ -2447,40 +2553,43 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
      * applied its routes only after it had built its device, waited for sign-in
      * to settle, restored the destination and opened the rpc, and the device's
      * traffic took the ordinary route meanwhile: a second or two, longer on a
-     * slow network. This applies a capture plan at the start's beginning, from
-     * the last capture plan's addresses, with the sdk's local destinations
-     * excluded as in every capture plan (tunnelEarlyCaptureApplies decides
-     * when). The device's traffic waits in the tunnel until reads begin; DNS
-     * goes to the tunnel's resolver stand-ins, so no query leaves either. The
-     * device's own plan replaces these settings once it is up.
+     * slow network. This applies a capture plan at the start's beginning
+     * (startSession: before the client lease on macOS), with the sdk's local
+     * destinations excluded as in every capture plan (tunnelEarlyCaptureApplies
+     * decides when). The device's traffic waits in the tunnel until reads
+     * begin; DNS goes to the tunnel's resolver stand-ins, so no query leaves
+     * either. The device's own plan replaces these settings once it is up.
      *
-     * Not on a process's first capture ever (no addresses yet), not for a
-     * start that only provides, not for the kill switch with no connection
-     * (the device decides it), and not over settings already applied.
+     * Its addresses are the last capture plan's, or, on a process's first
+     * capture or when that plan's subnet is local now, the sdk's defaults
+     * (tunnelEarlyCaptureInputs; owner 2026-12-18). Until then such a start
+     * captured nothing until its device was up. Not for a start that only
+     * provides, not for the kill switch with no connection (the device decides
+     * it), and not over settings already applied. It reads only
+     * `providerConfiguration` (whose connect it is), the shared intent, this
+     * process's defaults and the interfaces: no client, so no lease.
      */
-    private func applyEarlyCaptureIfIntended(
-        configuredInstanceId: String,
-        clientJwt: String,
-        networkSpaceJson: String
-    ) {
-        let owner = TunnelIntentOwner.make(
-            instanceId: configuredInstanceId, clientJwt: clientJwt, networkSpaceJson: networkSpaceJson
-        )
-        let intent = try? loadSharedIntentChecked()
+    private func applyEarlyCaptureIfIntended(providerConfiguration: [String: Any]) {
+        let owner = TunnelIntentOwner.fromProviderConfiguration(providerConfiguration)
+        #if DIRECT_DOWNLOAD
+        // the configuration this start was handed carries the intent (the
+        // session's, set after the lease, is not this start's yet)
+        let intent = try? TunnelIntentStore.load(fromProviderConfiguration: providerConfiguration)
+        #else
+        let intent = try? TunnelIntentStore.loadChecked()
+        #endif
         let connectIntended = intent.map { $0.connect && $0.applies(to: owner) } ?? false
         tunnelSettingsLock.lock()
         let settingsAlreadyApplied = tunnelSettingsAppliedSinceStop
         tunnelSettingsLock.unlock()
-        let inputs = TunnelEarlyCaptureStore.load()
         guard tunnelEarlyCaptureApplies(
             connectIntended: connectIntended,
-            settingsAlreadyApplied: settingsAlreadyApplied,
-            inputs: inputs,
-            localIpv4Networks: Self.localIpv4Networks()
-        ), let inputs else {
-            logger.info("[PacketTunnelProvider][\(self.lifecycleId)] early capture skipped connect=\(connectIntended) applied=\(settingsAlreadyApplied) inputs=\(inputs != nil)")
+            settingsAlreadyApplied: settingsAlreadyApplied
+        ) else {
+            logger.info("[PacketTunnelProvider][\(self.lifecycleId)] early capture skipped connect=\(connectIntended) applied=\(settingsAlreadyApplied)")
             return
         }
+        let inputs = earlyCaptureInputs()
         let plan = makeEarlyCaptureSettingsPlan(inputs)
         DispatchQueue.main.async { [weak self] in
             self?.applyToNetworkExtension(plan) { [weak self] error in
@@ -2494,9 +2603,27 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         }
     }
 
-    /// The early capture's settings (applyEarlyCaptureIfIntended): a capture
-    /// plan from the last capture plan's addresses and DNS, built by the same
-    /// builder as every plan.
+    /// The early capture's addresses and DNS (tunnelEarlyCaptureInputs): the
+    /// last capture plan's, else the sdk's defaults, never on a local subnet.
+    private func earlyCaptureInputs() -> TunnelEarlyCaptureInputs {
+        tunnelEarlyCaptureInputs(
+            saved: TunnelEarlyCaptureStore.load(),
+            localIpv4Networks: Self.localIpv4Networks(),
+            ipv6PrefixLength: SdkGetTunnelLocalPrefixLengthIpv6(),
+            defaultDnsServers: Self.tunnelDnsStandIns()
+        )
+    }
+
+    /// The sdk's DNS stand-ins, IPv4 then IPv6 (the order of the device's own
+    /// list, tunnelDnsServers): public addresses the default routes take, which
+    /// the device's UpgradeMux answers and a held tunnel drops.
+    private static func tunnelDnsStandIns() -> [String] {
+        [SdkGetDefaultTunnelDnsAddressIpv4(), SdkGetDefaultTunnelDnsAddressIpv6()]
+    }
+
+    /// The early capture's settings (applyEarlyCaptureIfIntended,
+    /// startHeldForConnect): a capture plan from earlyCaptureInputs' addresses
+    /// and DNS, built by the same builder as every plan.
     private func makeEarlyCaptureSettingsPlan(_ inputs: TunnelEarlyCaptureInputs) -> TunnelNetworkSettingsPlan {
         let excludedRoutesIpv4 = sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv4())
         let excludedRoutesIpv6 = sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv6())
@@ -2906,6 +3033,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         tunnelSettingsLock.lock()
         tunnelSettingsAppliedSinceStop = false
         tunnelSettingsLock.unlock()
+        // and every hold with them
+        endHeldForConnect()
+        if connectHold.end() {
+            cancelConnectHoldExpiry()
+        }
         let reasonKind: TunnelStopReasonKind
         switch reason {
         case .userInitiated, .providerDisabled, .configurationDisabled, .configurationRemoved:
@@ -3086,7 +3218,19 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             return
         }
 
+        if let request = TunnelConnectHoldRequest.decode(messageData) {
+            completionHandler?(connectHoldInPlace(request).encode())
+            return
+        }
+
         if let request = TunnelReconnectRequest.decode(messageData) {
+            if startIsHeldForConnect {
+                // a start holding for a connect runs nothing to reconnect: it
+                // holds until the app restarts the session in place or stops
+                // it, or its expiry
+                completionHandler?(TunnelInPlaceReply.noSession.encode())
+                return
+            }
             if startIsHeldBySystemStop {
                 // the app took this start for its session (the user connected
                 // before the app stopped it): nothing runs here to reconnect,
@@ -3169,6 +3313,90 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
         if let handler = completionHandler {
             handler(messageData)
+        }
+    }
+
+    /**
+     * The app's connect hold (TunnelConnectHoldRequest, TunnelConnectHold;
+     * owner 2026-12-18, "Fix all closable"): the user connected while this
+     * session runs only to provide (iOS), so it takes none of the traffic. A
+     * hold captures now, in place: the session's plan with its default routes
+     * and the DNS stand-ins, applied through the session's own serialized
+     * settings, and the packets read are dropped until the connect's
+     * destination is in the device (reconcileReadiness ends it there). A
+     * release applies the device's own plan again: the session goes back to
+     * taking none of the traffic. A start that holds for a connect
+     * (startHeldForConnect) holds already. The hold expires at
+     * tunnelConnectHoldLimit, so an app that died while it waited does not
+     * leave the traffic held.
+     */
+    private func connectHoldInPlace(_ request: TunnelConnectHoldRequest) -> TunnelInPlaceReply {
+        if startIsHeldForConnect {
+            return request.hold ? .held : .noSession
+        }
+        let provider = providerSessions.snapshot()
+        let sessionStarted = provider.map { $0.value.started && !$0.value.device.getDone() } ?? false
+        let destinationPresent = sessionStarted && provider?.value.device.getConnectLocation() != nil
+        switch tunnelConnectHoldStep(
+            hold: request.hold,
+            sessionStarted: sessionStarted,
+            destinationPresent: destinationPresent
+        ) {
+        case .noSession:
+            logger.info("[PacketTunnelProvider][\(self.lifecycleId)] connect hold hold=\(request.hold): no running session")
+            return .noSession
+        case .destinationPresent:
+            return .released
+        case .begin:
+            let generation = connectHold.begin()
+            scheduleConnectHoldExpiry(generation)
+            logger.info("[PacketTunnelProvider][\(self.lifecycleId)] connect hold: capturing, packets held")
+            recordRecoveryStage("connect-hold", "held")
+            reapplySessionSettings()
+            return .held
+        case .end:
+            if connectHold.end() {
+                cancelConnectHoldExpiry()
+                logger.info("[PacketTunnelProvider][\(self.lifecycleId)] connect hold released")
+                recordRecoveryStage("connect-hold", "released")
+                reapplySessionSettings()
+            }
+            return .released
+        }
+    }
+
+    /// Ends the connect hold `generation` began at tunnelConnectHoldLimit,
+    /// unless it ended or was renewed.
+    private func scheduleConnectHoldExpiry(_ generation: UInt64) {
+        let expiry = DispatchWorkItem { [weak self] in
+            guard let self, self.connectHold.expire(generation) else { return }
+            self.logger.info("[PacketTunnelProvider][\(self.lifecycleId)] connect hold expired: no app came back")
+            self.recordRecoveryStage("connect-hold", "expired")
+            self.reapplySessionSettings()
+        }
+        lifecycleLock.lock()
+        let previous = connectHoldExpiry
+        connectHoldExpiry = expiry
+        lifecycleLock.unlock()
+        previous?.cancel()
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + tunnelConnectHoldLimit, execute: expiry)
+    }
+
+    private func cancelConnectHoldExpiry() {
+        lifecycleLock.lock()
+        let expiry = connectHoldExpiry
+        connectHoldExpiry = nil
+        lifecycleLock.unlock()
+        expiry?.cancel()
+    }
+
+    /// The running session's plan again, now (the connect hold changed what
+    /// it captures): through the session's own serialized settings apply.
+    private func reapplySessionSettings() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let provider = self.providerSessions.snapshot(),
+                  provider.value.started, !provider.value.device.getDone() else { return }
+            self.applyTunnelNetworkSettings(device: provider.value.device, providerTicket: provider.ticket)
         }
     }
 
@@ -3304,20 +3532,33 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             request.providerConfiguration,
             options: nil
         ) ?? request.providerConfiguration
+        // the session of a connect the start gate admitted, over a start that
+        // held for it (startHeldForConnect): its plans hold the traffic too
+        // until the connect's destination is in its device, so the capture
+        // never lapses on the way (TunnelConnectHold)
+        let convertsConnectHold = startIsHeldForConnect
+        if convertsConnectHold {
+            scheduleConnectHoldExpiry(connectHold.begin())
+        }
         startSession(
             providerConfiguration: configuration,
             options: TunnelIntentStore.startOptions(source: TunnelIntentStore.sourceApp)
         ) { [weak self] error in
             if let error {
                 self?.logger.error("[PacketTunnelProvider]app session restart failed: \(error.localizedDescription, privacy: .public)")
+                if convertsConnectHold, let self, self.connectHold.end() {
+                    self.cancelConnectHoldExpiry()
+                }
                 reply(.refused)
             } else {
                 // the app's session runs here now: a start a system stop
-                // held (startHeldBySystemStop) is held no longer
+                // held (startHeldBySystemStop) is held no longer, nor one
+                // that held for a connect (startHeldForConnect)
                 if let self {
                     self.lifecycleLock.lock()
                     self.heldBySystemStop = false
                     self.lifecycleLock.unlock()
+                    self.endHeldForConnect()
                 }
                 reply(.restarted)
             }
@@ -3388,6 +3629,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         guard isPacketReadActive(generation: origin.generation) else { return }
 
         self.packetFlow.readPackets { packets, protocols in
+            // a connect hold (TunnelConnectHold): the packets are dropped,
+            // since with no destination the device would send them out
+            // through its local nat, the ordinary route
+            if self.connectHold.isHolding {
+                self.readToDevice(origin)
+                return
+            }
             origin.withActiveDevice(self.packetReads) { device in
                 TunnelPacketBatchCodec.encode(packets) { packetBatchBytes in
                     autoreleasepool {

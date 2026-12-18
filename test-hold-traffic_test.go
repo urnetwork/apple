@@ -229,12 +229,23 @@ func TestHoldTrafficExtensionReconnectsInPlace(t *testing.T) {
 
 func TestHoldTrafficStartCapturesFirst(t *testing.T) {
 	provider := holdTrafficCode(holdTrafficRead(t, "app/extension/PacketTunnelProvider.swift"))
+	// first in the session's start: before the client lease on macOS, which
+	// waits up to 20 s for the app's provider (owner 2026-12-18)
+	session := holdTrafficSection(t, "PacketTunnelProvider", provider,
+		"private func startSession(", "private func startTunnelHoldingClientLease(")
+	holdTrafficInOrder(t, "startSession", session,
+		"applyEarlyCaptureIfIntended(providerConfiguration: providerConfiguration)",
+		"#if os(macOS)",
+		"lease.acquire(",
+		"self.startTunnelHoldingClientLease(")
 	start := holdTrafficSection(t, "PacketTunnelProvider", provider,
 		"private func startTunnelHoldingClientLease(", "let documentsPath = FileManager.default.urls(")
+	if strings.Contains(start, "applyEarlyCaptureIfIntended(") {
+		t.Error("the early capture waits for the client lease again")
+	}
 	holdTrafficInOrder(t, "startTunnelHoldingClientLease", start,
 		`guard let configuredByJwt = providerConfiguration["by_jwt"] as? String else {`,
 		`guard let rpcListenHostPort = providerConfiguration["rpc_listen_hostport"] as? String else {`,
-		"applyEarlyCaptureIfIntended(",
 		"switch providerSessions.beginStartup(")
 	if strings.Count(provider, ".setTunnelNetworkSettings(") != 1 {
 		t.Error("the provider applies settings outside NetworkExtension's one serialized call")
@@ -252,6 +263,7 @@ func TestHoldTrafficStartCapturesFirst(t *testing.T) {
 	holdTrafficInOrder(t, "applyEarlyCaptureIfIntended", early,
 		"let connectIntended = intent.map { $0.connect && $0.applies(to: owner) } ?? false",
 		"guard tunnelEarlyCaptureApplies(",
+		"let inputs = earlyCaptureInputs()",
 		"self?.applyToNetworkExtension(plan)",
 		"let earlyBuild = tunnelNetworkSettings( capture: true,")
 	plan := holdTrafficSection(t, "PacketTunnelProvider", provider,

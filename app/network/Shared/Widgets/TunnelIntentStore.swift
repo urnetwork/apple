@@ -275,6 +275,32 @@ enum TunnelIntentStore {
         return source
     }
 
+    // MARK: Connect hold start
+
+    /**
+     * The start option of a tunnel the app starts only to hold the device's
+     * traffic while the sdk's start gate reads a stale balance for the user's
+     * connect (owner 2026-12-18, "Fix all closable"; connect CODESTYLE.md,
+     * "Capture starts at Connect"). Such a start comes up as a capture plan
+     * with no device (PacketTunnelProvider.startHeldForConnect): the traffic
+     * waits in the tunnel, nothing is signed in, provided or connected. An
+     * admitted connect starts the session in place over it
+     * (TunnelSessionRestartRequest), its routes kept; a refused one is stopped,
+     * and the device is as it was before the connect. Never set by a start the
+     * system makes (VPN On Demand), so a hold never restarts by itself.
+     */
+    static let connectHoldOptionKey = "network.ur.connect-hold"
+
+    /// The hold start's option, which the app merges into its start options.
+    static func connectHoldStartOptions() -> [String: NSObject] {
+        [connectHoldOptionKey: NSNumber(value: true)]
+    }
+
+    /// Whether a start holds for a connect (`connectHoldOptionKey`).
+    static func startHoldsForConnect(options: [String: NSObject]?) -> Bool {
+        (options?[connectHoldOptionKey] as? NSNumber)?.boolValue == true
+    }
+
     // MARK: System stop
 
     /**

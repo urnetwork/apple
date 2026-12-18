@@ -142,7 +142,7 @@ class VPNManager: ObservableObject {
     /// asked for the identity the tunnel profile carries.
     weak var appProviderHost: AppProviderHost? {
         didSet {
-            appProviderHost?.setTunnelWanted(desiredState.shouldRun)
+            appProviderHost?.setTunnelWanted(desiredState.deviceShouldRun)
             appProviderHost?.setRpcSession(rpcSessions.session)
         }
     }
@@ -223,6 +223,21 @@ class VPNManager: ObservableObject {
     // until the user disconnects or it stops holding
     // (vpnRunningTunnelDecision)
     private var syncRejectedTunnelHeld = false
+    // the running tunnel is this app's hold start (VPNDesiredState.holdOnly,
+    // TunnelIntentStore.connectHoldOptionKey): no session runs in it, so it is
+    // never adopted; an admitted connect starts the session in place over it
+    // (vpnRunningTunnelDecision), a refused one stops it
+    private var holdStartRunning = false
+    // the running session asked to hold a connect in place
+    // (TunnelConnectHoldRequest): released when the connect does not come
+    private var inSessionHoldManager: NETunnelProviderManager?
+    // ends an admitted connect's hold if the device never reports the connect
+    // (VPNManagerSettings.connectHoldAdmitGrace)
+    private var connectHoldGraceWork: DispatchWorkItem?
+    // the connect hold made the tunnel run (VPNDesiredState.holdOnly): its
+    // end reconciles forced, since shouldRun reads the same for the connect
+    // that follows and an unforced reconcile would not start its session
+    private var connectHoldMadeTunnelRun = false
 
 //    private var tunnelStarted: Bool = false
     private var tunnelInstance: Int = 0
@@ -341,6 +356,145 @@ class VPNManager: ObservableObject {
         requestVpnServiceUpdate(force: true, coalesceBurst: false)
     }
     
+    /**
+     * Holds the user's traffic for a connect the sdk's start gate is deciding
+     * (owner 2026-12-18, "Fix all closable"; connect CODESTYLE.md, "Capture
+     * starts at Connect"). The gate reads a stale balance for up to 5 s before
+     * it answers, and until now nothing started meanwhile: the traffic took
+     * the ordinary route. `event` comes from the connect view model
+     * (ConnectViewModel.admitConnect):
+     * - waiting: the traffic is held until the answer. A session that captures
+     *   (a connection, the kill switch) holds it already; one up only to
+     *   provide (iOS) is asked to hold in place (TunnelConnectHoldRequest);
+     *   with no tunnel up a hold start is started (VPNDesiredState.holdOnly),
+     *   a capture plan with no device.
+     * - admittedAtOnce: no wait, but a session up only to provide is asked to
+     *   hold at once, so its capture does not wait on the sdk's connect round
+     *   trips (which, under Auto providing, set the provide mode first).
+     * - answered: admitted, the hold stays until the device reports the
+     *   connect (deviceReported), which starts the session in place over a
+     *   hold start; refused, the hold ends: a hold start is stopped and a
+     *   session goes back to taking no traffic, as before the connect. That
+     *   is not the user's Disconnect: no intent is recorded and the kill
+     *   switch is not touched.
+     */
+    func connectGateHold(_ event: ConnectGateHoldEvent) {
+        guard !isClosed else {
+            return
+        }
+        switch event {
+        case .admittedAtOnce:
+            guard !desiredState.connectEnabled else {
+                return
+            }
+            if holdRunningSession() {
+                scheduleConnectHoldGrace()
+            }
+        case .waiting:
+            print("[VPNManager] connect hold: the start gate reads the balance")
+            desiredState.connectHold = true
+            connectHoldMadeTunnelRun = connectHoldMadeTunnelRun || desiredState.holdOnly
+            holdRunningSession()
+            requestVpnServiceUpdate(coalesceBurst: false)
+        case .answered(let admitted):
+            if admitted && !desiredState.connectEnabled {
+                // the connect command follows: held until the device reports
+                // it, within the grace
+                scheduleConnectHoldGrace()
+                return
+            }
+            endConnectHold()
+        }
+    }
+
+    /// Asks a running session that takes none of the traffic (up only to
+    /// provide) to hold the connect in place; returns whether it asked.
+    @discardableResult
+    private func holdRunningSession() -> Bool {
+        guard inSessionHoldManager == nil else {
+            return true
+        }
+        let running = observedVpnManagers.first {
+            vpnRunningSessionNeedsConnectHold(
+                deviceShouldRun: desiredState.deviceShouldRun,
+                deviceCapturesTraffic: desiredState.deviceCapturesTraffic,
+                connectionState: Self.tunnelConnectionState($0.connection.status)
+            )
+        }
+        guard let running else {
+            return false
+        }
+        inSessionHoldManager = running
+        sendInPlaceMessage(
+            TunnelConnectHoldRequest(hold: true).encode(),
+            to: running,
+            operation: "connectHold.hold"
+        ) { reply in
+            print("[VPNManager][connectHold.hold] reply=\(reply?.rawValue ?? "none")")
+        }
+        return true
+    }
+
+    private func scheduleConnectHoldGrace() {
+        connectHoldGraceWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.connectHoldGraceWork = nil
+            print("[VPNManager] connect hold: no connect within the grace")
+            self.endConnectHold()
+        }
+        connectHoldGraceWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + settings.connectHoldAdmitGrace, execute: work)
+    }
+
+    /// The device reports the connect a hold was for: the hold ends, the
+    /// session the device runs holds from here. Returns whether the reconcile
+    /// that follows is forced (endConnectHold).
+    private func endConnectHoldIfConnected() -> Bool {
+        guard desiredState.connectEnabled,
+              desiredState.connectHold || inSessionHoldManager != nil
+                || connectHoldGraceWork != nil || connectHoldMadeTunnelRun else {
+            return false
+        }
+        return endConnectHold(reconcile: false)
+    }
+
+    /// Ends a connect hold. A session asked to hold is released unless the
+    /// connect came (its device holds then, and ends the hold itself); a hold
+    /// start is stopped by the reconcile (shouldRun false), or, with the
+    /// connect, has its session started in place. Returns whether that
+    /// reconcile is forced: whenever the hold made the tunnel run, since the
+    /// connect's shouldRun reads the same as the hold's (a hold start runs, or
+    /// none could be made: no profile yet, a failed start).
+    @discardableResult
+    private func endConnectHold(reconcile: Bool = true) -> Bool {
+        connectHoldGraceWork?.cancel()
+        connectHoldGraceWork = nil
+        let held = desiredState.connectHold
+        let force = holdStartRunning || connectHoldMadeTunnelRun
+        connectHoldMadeTunnelRun = false
+        desiredState.connectHold = false
+        if let manager = inSessionHoldManager {
+            inSessionHoldManager = nil
+            if !desiredState.connectEnabled {
+                sendInPlaceMessage(
+                    TunnelConnectHoldRequest(hold: false).encode(),
+                    to: manager,
+                    operation: "connectHold.release"
+                ) { reply in
+                    print("[VPNManager][connectHold.release] reply=\(reply?.rawValue ?? "none")")
+                }
+            }
+        }
+        if held {
+            print("[VPNManager] connect hold ended connect=\(desiredState.connectEnabled) holdStart=\(holdStartRunning)")
+        }
+        if reconcile && (held || force) {
+            requestVpnServiceUpdate(force: force, coalesceBurst: false)
+        }
+        return force
+    }
+
     #if os(iOS)
     func scheduleBackgroundUpdate() {
        let request = BGAppRefreshTaskRequest(identifier: "network.ur.update-tunnel")
@@ -456,6 +610,8 @@ class VPNManager: ObservableObject {
         vpnStatusObservers = []
         observedVpnManagers = []
 
+        connectHoldGraceWork?.cancel()
+        connectHoldGraceWork = nil
         reconcileScheduled = false
         reconcileScheduleGeneration &+= 1
         reconcileInFlight = false
@@ -582,12 +738,15 @@ class VPNManager: ObservableObject {
             localState: device.getNetworkSpace()?.getAsyncLocalState()?.getLocalState(),
             device: device
         )
+        // a connect hold is not the device's state: it is kept
+        let connectHold = desiredState.connectHold
         desiredState = VPNDesiredState(
             provideEnabled: device.getProvideEnabled(),
             connectEnabled: device.getConnectEnabled(),
             routeLocal: device.getRouteLocal(),
             providePaused: device.getProvidePaused()
         )
+        desiredState.connectHold = connectHold
         followSystemStop()
         stopForSystemStop(adopted)
     }
@@ -645,6 +804,13 @@ class VPNManager: ObservableObject {
             return
         }
 
+        // the device reports the connect a hold was for: the hold ends, and
+        // the reconcile is forced when the hold made the tunnel run, so a hold
+        // start's session starts in place (endConnectHold)
+        let endedHoldForces = endConnectHoldIfConnected()
+        let force = force || endedHoldForces
+        let coalesceBurst = coalesceBurst && !endedHoldForces
+
         // This is the only side effect of providePaused. It does not require a
         // NetworkExtension preferences transaction or an extension restart.
         setIdleTimerDisabled(desiredState.shouldRun && !desiredState.providePaused)
@@ -659,8 +825,10 @@ class VPNManager: ObservableObject {
         publishTunnelStartFailing()
         #if os(macOS)
         // the app's provider gives the client up as soon as the tunnel is
-        // wanted, before the tunnel asks for it
-        appProviderHost?.setTunnelWanted(shouldRun)
+        // wanted, before the tunnel asks for it; a hold start runs no session
+        // and takes no client, so a connect the gate is deciding does not
+        // hand it over
+        appProviderHost?.setTunnelWanted(desiredState.deviceShouldRun)
         #endif
         if reconcileInFlight, activeShouldRun == shouldRun, !force {
             // A listener echoed the state already being applied. If an opposite
@@ -1035,6 +1203,23 @@ class VPNManager: ObservableObject {
         }
     }
 
+    /// A hold start's profile (startHoldStart): enabled, with Connect On Demand
+    /// off and no rules, so the system never starts a hold again by itself; the
+    /// session started in place over it applies the automatic recovery policy
+    /// when it is saved (reconfigureHeldTunnelInPlace).
+    private static func applyHoldStartPolicy(
+        to manager: NETunnelProviderManager
+    ) {
+        manager.isEnabled = true
+        manager.isOnDemandEnabled = false
+        manager.onDemandRules = nil
+        if let tunnelProtocol =
+                manager.protocolConfiguration as? NETunnelProviderProtocol {
+            tunnelProtocol.disconnectOnSleep = false
+            manager.protocolConfiguration = tunnelProtocol
+        }
+    }
+
     /// Connect On Demand as the auto-connect offer reads it (Reengagement):
     /// a profile carries the automatic recovery policy. Every start and
     /// adoption applies it while the tunnel should run.
@@ -1123,6 +1308,12 @@ class VPNManager: ObservableObject {
             break
         }
         publishTunnelStartFailing()
+        if holdStartRunning, !desiredState.holdOnly, state == .connected {
+            // a hold start whose connect was answered while it started: its
+            // session starts in place now that it is up, or a refused one
+            // stops (vpnRunningTunnelDecision)
+            requestVpnServiceUpdate(force: true, coalesceBurst: false)
+        }
         // the quick connect control and the widgets read NEVPNStatus when
         // rendered but are not told when it changes; every transition seen
         // here re-renders them -- but only when the state they DRAW changed.
@@ -2396,11 +2587,22 @@ class VPNManager: ObservableObject {
             // the rejected tunnel no longer holds the traffic
             syncRejectedTunnelHeld = false
         }
+        // a hold start (owner 2026-12-18): this start's tunnel runs only to
+        // hold a connect the start gate is deciding (VPNDesiredState.holdOnly)
+        let holdStart = desiredState.holdOnly
+        if holdStartRunning && !adoptionCandidates.contains(where: {
+            vpnTunnelHoldsTraffic(connectionState: $0.connectionState, capturesTraffic: true)
+        }) {
+            // the hold start is not up any more
+            holdStartRunning = false
+        }
         let decision = vpnRunningTunnelDecision(
             reset: reset,
             syncRejected: syncRejectedTunnelHeld,
             capturesTraffic: desiredState.capturesTraffic,
             connectEnabled: desiredState.connectEnabled,
+            heldStart: holdStartRunning,
+            holdOnly: holdStart,
             candidates: adoptionCandidates,
             desiredIdentity: desiredIdentity
         )
@@ -2461,6 +2663,14 @@ class VPNManager: ObservableObject {
                 )
                 return
             }
+        case .keepHold(let heldIndex):
+            // the hold start holds the traffic while the gate decides, or its
+            // start is in flight; a connect admitted meanwhile starts its
+            // session once it is up (vpnStatusDidChange)
+            print("[VPNManager]keeping the connect hold start profile=\(heldIndex)")
+            clearVpnError()
+            completion?(nil)
+            return
         case .keep(let heldIndex):
             print("[VPNManager]keeping running tunnel profile=\(heldIndex): it holds the traffic, and nothing can be done to it now (starting, rejected, or no session)")
             failVpnUpdate(
@@ -2485,6 +2695,16 @@ class VPNManager: ObservableObject {
         }.joined(separator: ",")
         print("[VPNManager]no running tunnel adoption reset=\(reset) profiles=\(n) [\(candidateSummary)]")
         #endif
+
+        if holdStart && index >= n {
+            // no profile yet: saving one asks the user to allow the VPN, a
+            // prompt a connect the gate may refuse must not raise. Nothing is
+            // held; the admitted connect installs the profile as before
+            print("[VPNManager]connect hold: no VPN profile installed yet, nothing to hold with")
+            clearVpnError()
+            completion?(nil)
+            return
+        }
 
         let tunnelManager: NETunnelProviderManager
         if index < n {
@@ -2598,7 +2818,13 @@ class VPNManager: ObservableObject {
                 tunnelManager.protocolConfiguration = tunnelProtocol
 
                 tunnelManager.localizedDescription = "URnetwork [\(networkSpace.getHostName()) \(networkSpace.getEnvName())]"
-                Self.applyAutomaticRecoveryPolicy(to: tunnelManager)
+                if holdStart {
+                    // enabled, with Connect On Demand off: a hold the app does
+                    // not come back for is never started again by the system
+                    Self.applyHoldStartPolicy(to: tunnelManager)
+                } else {
+                    Self.applyAutomaticRecoveryPolicy(to: tunnelManager)
+                }
 
                 // the secrets the profile does not carry, kept before it is
                 // saved (TunnelProfileSecrets.swift)
@@ -2667,11 +2893,25 @@ class VPNManager: ObservableObject {
                                         return
                                     }
 
+                                    if holdStart {
+                                        self.startHoldStart(
+                                            tunnelManager,
+                                            secrets: providerConfiguration.secrets,
+                                            index: index,
+                                            reset: reset,
+                                            shouldRun: shouldRun,
+                                            managerCount: n,
+                                            tunnelInstance: tunnelInstance,
+                                            completion: completion
+                                        )
+                                        return
+                                    }
                                     do {
                                         try VPNProfileSystem.startVPNTunnel(
                                             tunnelManager,
                                             handover: Self.tunnelStartHandover(providerConfiguration.secrets)
                                         )
+                                        self.holdStartRunning = false
                                         self.startBackoff?.started(Self.nowUnixMilli())
                                         self.clearVpnError()
                                         // point the app's rpc transport at the extension's listener
@@ -2761,6 +3001,63 @@ class VPNManager: ObservableObject {
                 }
                 startTunnel()
             }
+        }
+    }
+
+    /**
+     * Starts the profile as a hold start (TunnelIntentStore
+     * .connectHoldOptionKey; owner 2026-12-18): a capture plan with no device
+     * while the start gate decides the user's connect
+     * (PacketTunnelProvider.startHeldForConnect). It is not a session: no
+     * backoff run (the backoff judges sessions), no rpc session applied and
+     * no health watched, since nothing in it answers. A connect admitted
+     * meanwhile starts the session in place over it once it is up
+     * (vpnStatusDidChange, vpnRunningTunnelDecision); a refused one stops it.
+     */
+    private func startHoldStart(
+        _ tunnelManager: NETunnelProviderManager,
+        secrets: TunnelProfileSecrets,
+        index: Int,
+        reset: Bool,
+        shouldRun: Bool,
+        managerCount n: Int,
+        tunnelInstance: Int,
+        completion: ((Error?) -> Void)?
+    ) {
+        guard desiredState.shouldRun else {
+            // the gate refused while the profile was prepared: nothing to
+            // hold, and no tunnel brought up only to come down (the stop the
+            // refusal asked for follows)
+            clearVpnError()
+            completion?(nil)
+            return
+        }
+        do {
+            try VPNProfileSystem.startVPNTunnel(
+                tunnelManager,
+                handover: Self.tunnelStartHandover(secrets)
+                    .merging(TunnelIntentStore.connectHoldStartOptions()) { handover, _ in handover }
+            )
+        } catch {
+            retryStartOrReport(
+                error,
+                operation: "start.holdStart",
+                index: index,
+                reset: reset,
+                shouldRun: shouldRun,
+                managerCount: n,
+                tunnelInstance: tunnelInstance,
+                completion: completion
+            )
+            return
+        }
+        holdStartRunning = true
+        clearVpnError()
+        print("[VPNManager]connect hold start: capturing while the start gate decides")
+        completion?(nil)
+        if !desiredState.holdOnly {
+            // the gate answered while this started: its session, or its stop
+            requestVpnServiceUpdate(force: true, coalesceBurst: false)
         }
     }
 
@@ -2994,6 +3291,8 @@ class VPNManager: ObservableObject {
                         keepHeld("start.reconfigureInPlace.sessionRestart", reply)
                         return
                     }
+                    // a hold start runs its session now
+                    self.holdStartRunning = false
                     saveAndAdopt()
                 }
             }
@@ -3235,6 +3534,8 @@ class VPNManager: ObservableObject {
         // the next connect is another session
         lastInPlaceReconnectAt = nil
         syncRejectedTunnelHeld = false
+        // a hold start stops with it
+        holdStartRunning = false
 
         loadAllVpnManagers(operation: "stop.loadAllFromPreferences") { [weak self] result in
             DispatchQueue.main.async {

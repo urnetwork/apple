@@ -503,6 +503,13 @@ class ConnectViewModel: ObservableObject {
     // a start waiting on the sdk's balance read; a repeated tap does not
     // stack, and a disconnect or sign out cancels it
     private(set) var startConnectTask: Task<Void, Never>?
+    // the vpn manager's connect hold (VPNManager.connectGateHold): told of an
+    // admitted connect, a start that waits on the gate, and how the wait
+    // ended, so the traffic is held while the gate reads (owner 2026-12-18).
+    // NetworkApp wires it; replaced in tests
+    var connectGateHold: @MainActor (ConnectGateHoldEvent) -> Void = { _ in }
+    // a start's wait was told to the hold, and its end not yet
+    private var connectGateHoldWaiting = false
 
     // a store's purchase goes with the connection dropped: on the Mac App Store
     // build only (BillingDistribution.purchaseDropsConnection, and the A6 note on
@@ -1036,6 +1043,9 @@ class ConnectViewModel: ObservableObject {
         }
         switch admission {
         case StartGateValues.admitted:
+            // a session up only to provide captures now, not after the
+            // sdk's connect round trips
+            connectGateHold(.admittedAtOnce)
             apply(true)
             return
         case StartGateValues.blocked:
@@ -1044,32 +1054,51 @@ class ConnectViewModel: ObservableObject {
         default:
             break
         }
+        // the gate reads a stale balance first, for up to 5 s: the traffic is
+        // held meanwhile (owner 2026-12-18; VPNManager.connectGateHold), and
+        // a refusal returns the device to its state before the tap
+        connectGateHoldWaiting = true
+        connectGateHold(.waiting)
         startConnectTask = Task { @MainActor [weak self] in
             let answered = await answer.value()
             // a disconnect or sign out while the balance was read cancelled
-            // this start, and a newer start may own the task slot by now
+            // this start (and ended its hold), and a newer start may own the
+            // task slot by now
             guard let self, !Task.isCancelled else {
                 return
             }
             self.startConnectTask = nil
             switch answered {
             case StartGateValues.admitted:
+                self.endConnectGateHold(admitted: true)
                 apply(true)
             case StartGateValues.blocked:
+                self.endConnectGateHold(admitted: false)
                 apply(false)
             default:
                 // ended unanswered: back to what the sdk reports
-                break
+                self.endConnectGateHold(admitted: false)
             }
             self.publishConnectionStatus()
         }
         publishConnectionStatus()
     }
 
+    /// Tells the hold how a start's wait on the gate ended, once.
+    private func endConnectGateHold(admitted: Bool) {
+        guard connectGateHoldWaiting else {
+            return
+        }
+        connectGateHoldWaiting = false
+        connectGateHold(.answered(admitted: admitted))
+    }
+
     /// A start still waiting on its balance never connects.
     private func cancelStartConnect() {
         startConnectTask?.cancel()
         startConnectTask = nil
+        // its hold ends: a disconnect or sign out is no admission
+        endConnectGateHold(admitted: false)
         // the sdk's read goes on for the balance, and starts nothing
         startGate()?.cancelStartWait()
     }

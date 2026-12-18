@@ -44,8 +44,12 @@ struct ConnectIntent: AppIntent {
         }
 
         // a start: out of balance the sdk's start gate refuses it and the app
-        // opens, where the connect view offers the upgrade
-        let admission = await Self.admit(device: device)
+        // opens, where the connect view offers the upgrade. While it reads a
+        // stale balance the vpn manager holds the traffic (owner 2026-12-18)
+        let holdingVpnManager = await deviceManager.vpnManager
+        let admission = await Self.admit(device: device) { event in
+            await holdingVpnManager?.connectGateHold(event)
+        }
         if admission == StartGateValues.blocked {
             // the out-of-data title (SPEC P17): the day's free data on a plan
             // known to be free, else the data limit (a plan not read yet is
@@ -85,8 +89,12 @@ struct ConnectIntent: AppIntent {
     /// Asks the sdk's start gate of the device's network space for a start
     /// from Shortcuts or Siri, told what the intent reads (the device's
     /// contract status and the App Group balance; the plan stays the app's),
-    /// and waits for its answer while it reads a stale balance.
-    private static func admit(device: SdkDeviceRemote) async -> String {
+    /// and waits for its answer while it reads a stale balance, with the
+    /// traffic held meanwhile (`hold`, VPNManager.connectGateHold).
+    private static func admit(
+        device: SdkDeviceRemote,
+        hold: (ConnectGateHoldEvent) async -> Void
+    ) async -> String {
         guard let gate = device.getNetworkSpace()?.getConnectStartGate() else {
             return StartGateValues.admitted
         }
@@ -104,9 +112,15 @@ struct ConnectIntent: AppIntent {
             answer.resume(answered)
         }
         if admission != StartGateValues.waiting {
+            if admission == StartGateValues.admitted {
+                await hold(.admittedAtOnce)
+            }
             return admission
         }
-        return await answer.value()
+        await hold(.waiting)
+        let answered = await answer.value()
+        await hold(.answered(admitted: answered == StartGateValues.admitted))
+        return answered
     }
     
 }

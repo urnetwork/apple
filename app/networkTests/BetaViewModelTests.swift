@@ -14,11 +14,13 @@ struct BetaViewModelTests {
     private final class FakeCalls: EarlyAccessCalling {
         var requestResult: EarlyAccessCallResult = .done
         var leaveResult: EarlyAccessCallResult = .done
+        var onRequest: (() -> Void)?
         var requests: [String] = []
         var leaves: [String] = []
 
         func request(program: String) async -> EarlyAccessCallResult {
             requests.append(program)
+            onRequest?()
             return requestResult
         }
 
@@ -142,5 +144,42 @@ struct BetaViewModelTests {
         model.linkTapped(BetaLink(platform: .android, url: URL(string: "https://example.com/play")!))
         model.linkTapped(BetaLink(platform: .web, url: BetaCard.webAppURL))
         #expect(recorder.events == [BetaEvents.linkTapped(.ios)!, BetaEvents.linkTapped(.android)!])
+    }
+
+    @Test func replacingTheDeviceInvalidatesTheAnswerAndLeaveConfirmation() async {
+        let calls = FakeCalls()
+        let recorder = Recorder()
+        var current = true
+        calls.onRequest = { current = false }
+        let model = BetaViewModel(
+            calls: calls,
+            readPlan: { recorder.planReads += 1 },
+            isCurrent: { current },
+            send: { recorder.events.append($0) }
+        )
+        await model.request()
+        await model.leave(from: Self.member)
+        model.cardShown(Self.waiting)
+        #expect(model.shownCard(Self.member) == .hidden)
+        #expect(!model.inFlight)
+        #expect(calls.requests == ["sidecar"])
+        #expect(calls.leaves.isEmpty)
+        #expect(recorder.events.isEmpty)
+        #expect(recorder.planReads == 0)
+    }
+
+    @Test func aGuestRefusalEndsAfterTheSignInMethodAndFreshPlan() async {
+        let calls = FakeCalls()
+        calls.requestResult = .guest
+        let recorder = Recorder()
+        let model = Self.model(calls, recorder)
+        await model.request()
+        #expect(model.refusedAsGuest)
+        await model.signInMethodAdded()
+        #expect(recorder.planReads == 1)
+        #expect(!model.refusedAsGuest)
+        #expect(model.shownCard(.request(dailyAdmit: 0)) == .request(dailyAdmit: 0))
+        #expect(model.shownCard(.guest) == .guest)
+        #expect(recorder.events.isEmpty)
     }
 }

@@ -19,6 +19,7 @@ struct AccountRootView: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
+    @ObservedObject private var betaChannel = BetaChannelGate.shared
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var stripeSubscriptionStore: StripeSubscriptionStore
     #if DIRECT_DOWNLOAD
@@ -388,6 +389,15 @@ struct AccountRootView: View {
                      * Navigation items
                      */
                     VStack(spacing: 0) {
+                        if betaChannel.showsBeta && subscriptionBalanceViewModel.earlyAccess != nil {
+                            AccountNavLink(
+                                name: "Beta",
+                                iconPath: "ur.symbols.user.circle",
+                                action: { navigate(.beta) },
+                                isSelected: selection == .beta
+                            )
+                        }
+
                         AccountNavLink(
                             name: "Profile",
                             iconPath: "ur.symbols.user.circle",
@@ -639,6 +649,7 @@ struct AccountRootView: View {
 //        .frame(maxWidth: 600)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
+            betaChannel.resolve()
             // the plan shows: the trial's details are read again too
             subscriptionBalanceViewModel.refreshSubscriptionState()
             Task {

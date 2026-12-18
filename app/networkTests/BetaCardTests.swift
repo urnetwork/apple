@@ -98,7 +98,22 @@ struct BetaCardTests {
             Issue.record("expected the waiting card")
             return
         }
+        #expect(waiting.paused)
         #expect(waiting.pause == nil)
+    }
+
+    @Test func snapshotGuestWinsOverAnOldMembership() {
+        let old = EarlyAccessState(membership: .admitted, guest: true)
+        #expect(BetaCard.card(showsBeta: true, isGuest: false, state: old) == .guest)
+    }
+
+    @Test func aPlaceAboveTheWaitingCountIsNeverDisplayed() {
+        let state = EarlyAccessState(membership: .waitlisted, position: 3, waiting: 2)
+        guard case .waiting(let card) = BetaCard.card(showsBeta: true, isGuest: false, state: state) else {
+            Issue.record("expected the waiting card")
+            return
+        }
+        #expect(card.place == nil)
     }
 
     @Test func aMemberGetsTheLinksForOtherDevices() {

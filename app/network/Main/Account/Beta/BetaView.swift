@@ -66,6 +66,7 @@ struct BetaView: View {
             viewModel.cardShown(shown)
         }
         .onChange(of: shown) { next in
+            viewModel.confirmingLeave = false
             viewModel.cardShown(next)
         }
         .onDisappear {
@@ -85,7 +86,9 @@ struct BetaView: View {
         }
         // a guest adds a sign-in method to this network first (Q18)
         .signedInSheet(isPresented: $isPresentedCreateAccount) {
-            GuestConversionSheet(urApiService: urApiService)
+            GuestConversionSheet(urApiService: urApiService) {
+                Task { await viewModel.signInMethodAdded() }
+            }
         }
     }
 
@@ -133,7 +136,7 @@ struct BetaView: View {
             title("You're on the waitlist")
             if let pause = waiting.pause {
                 bodyText("We've paused adding people to the beta \(pauseReasonLine(pause)). You stay on the waitlist, and adding starts again once that's done.")
-            } else {
+            } else if !waiting.paused {
                 bodyText("We add people every day. When you're in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot.")
             }
             facts(requestTime: waiting.requestTime)

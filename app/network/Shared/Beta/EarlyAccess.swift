@@ -52,6 +52,7 @@ struct EarlyAccessLinks: Equatable {
  */
 struct EarlyAccessState: Equatable {
     var membership: EarlyAccessMembership
+    var guest = false
     /// When the account asked; absent before it asked.
     var requestTime: Date? = nil
     /// 1 plus the waitlisted rows ahead, and the rows waitlisted: sent only
@@ -62,9 +63,7 @@ struct EarlyAccessState: Equatable {
     var paused: Bool = false
     var pauseReason: EarlyAccessPauseReason? = nil
     var links: EarlyAccessLinks = .none
-    /// People admitted a day, for "How people get in". The plan field of the
-    /// beta handoff's §4.1 does not carry it, so it is shown only when a
-    /// later plan read does; the app never types the number itself.
+    /// The plan's daily_admit, including zero. Never estimate a personal date.
     var dailyAdmit: Int? = nil
 }
 

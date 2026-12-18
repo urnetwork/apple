@@ -42,6 +42,7 @@ struct BetaWaiting: Equatable {
     let place: BetaPlace?
     /// Adding is paused for a reason this build can name; a pause with an
     /// unknown reason shows as waiting, since no approved line covers it.
+    var paused = false
     let pause: EarlyAccessPauseReason?
     let dailyAdmit: Int?
 }
@@ -98,7 +99,7 @@ enum BetaCard: Equatable {
      */
     static func card(showsBeta: Bool, isGuest: Bool, state: EarlyAccessState?) -> BetaCard {
         guard showsBeta, let state else { return .hidden }
-        if isGuest {
+        if isGuest || state.guest {
             return .guest
         }
         switch state.membership {
@@ -106,12 +107,13 @@ enum BetaCard: Equatable {
             return .request(dailyAdmit: state.dailyAdmit)
         case .waitlisted:
             var place: BetaPlace? = nil
-            if let position = state.position, let waiting = state.waiting, position >= 1, waiting >= 1 {
+            if let position = state.position, let waiting = state.waiting, position >= 1, position <= waiting {
                 place = BetaPlace(position: position, waiting: waiting)
             }
             return .waiting(BetaWaiting(
                 requestTime: state.requestTime,
                 place: place,
+                paused: state.paused,
                 pause: state.paused ? state.pauseReason : nil,
                 dailyAdmit: state.dailyAdmit
             ))

@@ -26,6 +26,7 @@ enum EarlyAccessCallResult: Equatable {
 
 /// The beta's two calls, POST /early-access/request and /early-access/leave
 /// with `{program}`, through the sdk.
+@MainActor
 protocol EarlyAccessCalling {
     func request(program: String) async -> EarlyAccessCallResult
     func leave(program: String) async -> EarlyAccessCallResult
@@ -43,6 +44,7 @@ final class BetaViewModel: ObservableObject {
     /// Leave's confirmation shows.
     @Published var confirmingLeave: Bool = false
 
+    private let isCurrent: () -> Bool
     private let calls: EarlyAccessCalling
     private let readPlan: () async -> Void
     private let send: (BetaEvents.Event) -> Void
@@ -52,9 +54,11 @@ final class BetaViewModel: ObservableObject {
     init(
         calls: EarlyAccessCalling,
         readPlan: @escaping () async -> Void,
+        isCurrent: @escaping () -> Bool = { true },
         send: @escaping (BetaEvents.Event) -> Void
     ) {
         self.calls = calls
+        self.isCurrent = isCurrent
         self.readPlan = readPlan
         self.send = send
     }
@@ -62,16 +66,26 @@ final class BetaViewModel: ObservableObject {
     /// The card the screen draws: the guest line once the server refused the
     /// account as a guest, whatever the plan read last said.
     func shownCard(_ card: BetaCard) -> BetaCard {
+        guard isCurrent() else { return .hidden }
         if refusedAsGuest && card != .hidden {
             return .guest
         }
         return card
     }
 
+    /// The conversion sheet has already started a balance read. A fresh plan
+    /// decides what the converted account sees, including another refusal.
+    func signInMethodAdded() async {
+        guard isCurrent(), refusedAsGuest else { return }
+        await readPlan()
+        guard isCurrent() else { return }
+        refusedAsGuest = false
+    }
+
     /// The screen shows `card`: one impression per appearance, and none for
     /// nothing shown.
     func cardShown(_ card: BetaCard) {
-        guard card.shows, !cardShownSent else { return }
+        guard isCurrent(), card.shows, !cardShownSent else { return }
         cardShownSent = true
         send(BetaEvents.cardShown())
     }
@@ -83,10 +97,14 @@ final class BetaViewModel: ObservableObject {
 
     /// Request beta: one tap; the account is the request (nothing is typed).
     func request() async {
-        guard !inFlight else { return }
+        guard isCurrent(), !inFlight else { return }
         inFlight = true
         failed = false
         let result = await calls.request(program: EarlyAccessProgram.sidecar)
+        guard isCurrent() else {
+            inFlight = false
+            return
+        }
         switch result {
         case .done:
             send(BetaEvents.requested())
@@ -102,7 +120,7 @@ final class BetaViewModel: ObservableObject {
     /// Leave, after its confirmation: from the waitlist or from the beta,
     /// as the card was when the person confirmed.
     func leave(from card: BetaCard) async {
-        guard !inFlight else { return }
+        guard isCurrent(), !inFlight else { return }
         let from: BetaEvents.LeftFrom
         switch card {
         case .waiting:
@@ -117,6 +135,10 @@ final class BetaViewModel: ObservableObject {
         failed = false
         confirmingLeave = false
         let result = await calls.leave(program: EarlyAccessProgram.sidecar)
+        guard isCurrent() else {
+            inFlight = false
+            return
+        }
         switch result {
         case .done:
             send(BetaEvents.left(from: from))
@@ -131,6 +153,7 @@ final class BetaViewModel: ObservableObject {
 
     /// A member's link was opened.
     func linkTapped(_ link: BetaLink) {
+        guard isCurrent() else { return }
         if let event = BetaEvents.linkTapped(link.platform) {
             send(event)
         }

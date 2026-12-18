@@ -1639,26 +1639,192 @@ func tunnelEarlyCaptureSubnetIsFree(ipv4Address: String, localNetworks: [String]
 }
 
 /// Whether a start applies the early capture plan: routes before the device
-/// is built and before the start's network work, so a connect's traffic waits
-/// in the tunnel for the seconds the start takes instead of taking the
-/// ordinary route (Capture at Connect, owner 2026-12-16). Only a start for a
-/// connect this device intends (the shared intent, for its own instance): a
-/// tunnel started only to provide takes no traffic, and the kill switch is the
-/// device's to decide, from its state. Never over settings this process has
-/// applied already (an in-place session restart keeps them), never without a
-/// last capture plan to take the addresses from, and never on a subnet that
-/// is local now. The device's own plan replaces it once the device is up.
+/// is built and before the start's network work (on macOS before the client
+/// lease too), so a connect's traffic waits in the tunnel for the seconds the
+/// start takes instead of taking the ordinary route (Capture at Connect, owner
+/// 2026-12-16). Only a start for a connect this device intends (the shared
+/// intent, for its own instance): a tunnel started only to provide takes no
+/// traffic, and the kill switch is the device's to decide, from its state.
+/// Never over settings this process has applied already (an in-place session
+/// restart keeps them). The addresses are tunnelEarlyCaptureInputs': the last
+/// capture plan's, or the sdk's defaults when there is none or its subnet is
+/// local now. The device's own plan replaces it once the device is up.
 func tunnelEarlyCaptureApplies(
     connectIntended: Bool,
-    settingsAlreadyApplied: Bool,
-    inputs: TunnelEarlyCaptureInputs?,
-    localIpv4Networks: [String]
+    settingsAlreadyApplied: Bool
 ) -> Bool {
-    guard connectIntended, !settingsAlreadyApplied, let inputs else {
-        return false
-    }
-    return tunnelEarlyCaptureSubnetIsFree(ipv4Address: inputs.ipv4Address, localNetworks: localIpv4Networks)
+    connectIntended && !settingsAlreadyApplied
 }
+
+/// The host of every tunnel IPv4 address (connect tun.go
+/// tunnelLocalIpv4Host).
+let tunnelDefaultIpv4Host = 150
+
+/// The IPv6 address every device gives its tunnel (connect tun.go
+/// TunnelLocalAddressIpv6, sdk tunnel_address_ipv6.go). The sdk exports it
+/// only through a device, which an early capture does not have yet
+/// (test-hold-traffic_test.go reads it from connect).
+let tunnelDefaultIpv6Address = "fd00:7572:6e65::2"
+
+/**
+ * The IPv4 address a device gives its tunnel, by connect's own rule (tun.go
+ * TunnelLocalIpv4): host 150 of the smallest 10.a.b.0/24 that overlaps none of
+ * `localNetworks` ("a.b.c.d/len"), else 10.0.0.150. The sdk exports the rule
+ * only through a device, which an early capture does not have yet. The
+ * device reads the interfaces again when it is built, its own tunnel's
+ * included, so its address can differ from this one; its plan then replaces
+ * the early one.
+ */
+func tunnelDefaultIpv4Address(localNetworks: [String]) -> String {
+    for a in 0..<256 {
+        for b in 0..<256 {
+            let address = "10.\(a).\(b).\(tunnelDefaultIpv4Host)"
+            if tunnelEarlyCaptureSubnetIsFree(ipv4Address: address, localNetworks: localNetworks) {
+                return address
+            }
+        }
+    }
+    return "10.0.0.\(tunnelDefaultIpv4Host)"
+}
+
+/**
+ * The addresses and DNS servers of a start's early capture, and of a start that
+ * holds a connect the start gate is deciding (owner 2026-12-18, "Fix all
+ * closable"). The last capture plan's (`saved`), so the device's own plan
+ * usually changes nothing; with none saved (the process never captured), the
+ * sdk's defaults: connect's tunnel address rule, the fixed IPv6 address, and
+ * the DNS stand-ins (`defaultDnsServers`, sdk GetDefaultTunnelDnsAddressIpv4
+ * and Ipv6), which the tunnel's default routes take. A saved address whose
+ * subnet is local now moves by the same rule, so the local network's hosts
+ * stay reachable; a saved plan with no DNS takes the stand-ins, so no query
+ * leaves on the local network's resolver while the start holds. Before
+ * 2026-12-18 such a start captured nothing until its device was up.
+ */
+func tunnelEarlyCaptureInputs(
+    saved: TunnelEarlyCaptureInputs?,
+    localIpv4Networks: [String],
+    ipv6PrefixLength: Int,
+    defaultDnsServers: [String]
+) -> TunnelEarlyCaptureInputs {
+    guard var inputs = saved else {
+        return TunnelEarlyCaptureInputs(
+            ipv4Address: tunnelDefaultIpv4Address(localNetworks: localIpv4Networks),
+            ipv6Address: tunnelDefaultIpv6Address,
+            ipv6PrefixLength: ipv6PrefixLength,
+            dnsServers: defaultDnsServers
+        )
+    }
+    if !tunnelEarlyCaptureSubnetIsFree(ipv4Address: inputs.ipv4Address, localNetworks: localIpv4Networks) {
+        inputs.ipv4Address = tunnelDefaultIpv4Address(localNetworks: localIpv4Networks)
+    }
+    if inputs.dnsServers.isEmpty {
+        inputs.dnsServers = defaultDnsServers
+    }
+    return inputs
+}
+
+/**
+ * A running session's connect hold (owner 2026-12-18, "Fix all closable";
+ * connect CODESTYLE.md, "Capture starts at Connect"). The app asks for it when
+ * the user connects while the tunnel runs only to provide (iOS): while the sdk's
+ * start gate reads a stale balance, and at once for a connect the gate admits,
+ * so the capture never waits on the sdk's connect round trips. While it holds,
+ * the session's plan captures (its default routes, and the DNS stand-ins when
+ * the device claims none), and the packets the tunnel reads are dropped: with
+ * no destination the device would send them out through its local nat, the
+ * ordinary route. It ends when the device has a destination (the connect),
+ * when the app releases it (the gate refused, or the wait ended), at its
+ * expiry (an app that never came back), and with the session. Safe for
+ * concurrent use: the packet reads check it per batch.
+ */
+final class TunnelConnectHold: @unchecked Sendable {
+    private let stateLock = NSLock()
+    private var generation: UInt64 = 0
+    private var holding = false
+
+    var isHolding: Bool {
+        stateLock.withLock { holding }
+    }
+
+    /// Holds, or renews the hold; returns the generation its expiry ends.
+    func begin() -> UInt64 {
+        stateLock.withLock {
+            generation &+= 1
+            holding = true
+            return generation
+        }
+    }
+
+    /// Ends the hold; returns whether it held.
+    @discardableResult
+    func end() -> Bool {
+        stateLock.withLock {
+            let held = holding
+            holding = false
+            generation &+= 1
+            return held
+        }
+    }
+
+    /// Ends the hold `generation` began, unless it ended or a newer one began;
+    /// returns whether it ended it.
+    func expire(_ generation: UInt64) -> Bool {
+        stateLock.withLock {
+            guard holding, self.generation == generation else {
+                return false
+            }
+            holding = false
+            return true
+        }
+    }
+}
+
+/// What a running session does with the app's connect hold request
+/// (TunnelConnectHoldRequest).
+enum TunnelConnectHoldStep: Equatable {
+    /// Hold: capture, the DNS stand-ins, packets dropped.
+    case begin
+    /// Release: the device's own plan again.
+    case end
+    /// The device has its destination already: it holds by itself.
+    case destinationPresent
+    /// No session runs to hold in.
+    case noSession
+}
+
+func tunnelConnectHoldStep(hold: Bool, sessionStarted: Bool, destinationPresent: Bool) -> TunnelConnectHoldStep {
+    guard sessionStarted else {
+        return .noSession
+    }
+    guard hold else {
+        return .end
+    }
+    return destinationPresent ? .destinationPresent : .begin
+}
+
+/// The DNS servers of a session's plan: the device's (tunnelOwnedDnsServers),
+/// none when the plan does not capture, and the stand-ins while a connect hold
+/// captures with none claimed.
+func tunnelPlanDnsServers(
+    capture: Bool,
+    connectHeld: Bool,
+    deviceServers: [String],
+    standIns: [String]
+) -> [String] {
+    guard capture else {
+        return []
+    }
+    if connectHeld && deviceServers.isEmpty {
+        return standIns
+    }
+    return deviceServers
+}
+
+/// How long a connect hold lasts with no answer from the app: the start gate
+/// reads for at most 5 s, so only an app that died while it waited leaves a
+/// hold this long. Then it follows the kill switch, as a hold no app comes back
+/// for does (connect CODESTYLE.md, 2 minutes).
+let tunnelConnectHoldLimit: TimeInterval = 120
 
 // The tunnel claims DNS only when the sdk says a query to its stand-ins is
 // answered or held (SdkDeviceLocal.getTunnelDnsClaimed): while the

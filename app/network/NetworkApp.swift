@@ -457,6 +457,11 @@ struct NetworkApp: App {
         connectViewModel.killSwitchOn = { [weak deviceManager] in
             deviceManager?.routeLocal == false
         }
+        // a connect the start gate reads a stale balance for holds the
+        // traffic meanwhile, through the vpn manager (owner 2026-12-18)
+        connectViewModel.connectGateHold = { [weak deviceManager] event in
+            deviceManager?.vpnManager?.connectGateHold(event)
+        }
         #if os(macOS)
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel

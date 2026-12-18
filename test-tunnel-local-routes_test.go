@@ -565,7 +565,11 @@ func TestTunnelLocalRoutesComeFromTheSdk(t *testing.T) {
 		"let capture = device.tunnelCapturesTraffic(connectIntended)",
 		"let excludedRoutesIpv4 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv4()) : []",
 		"let excludedRoutesIpv6 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv6()) : []",
-		"let dnsServers = capture ? self.tunnelDnsServers(device: device) : []",
+		// the device's DNS only when the plan captures; the stand-ins while a
+		// connect hold captures with none claimed (owner 2026-12-18,
+		// tunnelPlanDnsServers, ConnectStartHoldTests)
+		"let dnsServers = tunnelPlanDnsServers(",
+		"deviceServers: capture ? self.tunnelDnsServers(device: device) : [],",
 		"capture: capture,",
 		"excludedRoutesIpv4: excludedRoutesIpv4,",
 		"excludedRoutesIpv6: excludedRoutesIpv6,",

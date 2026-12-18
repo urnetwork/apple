@@ -539,21 +539,14 @@ struct HoldTrafficWhileConnectedTests {
     // MARK: Capture at Connect (the extension's early capture)
 
     @Test func aConnectsStartCapturesBeforeItsDevice() {
-        let inputs = TunnelEarlyCaptureInputs(
-            ipv4Address: "10.7.9.150", ipv6Address: "fd00:7572:6e65::2",
-            ipv6PrefixLength: 64, dnsServers: ["192.0.2.53"]
-        )
-        let local = ["192.168.1.20/24", "172.16.0.3/16"]
-        #expect(tunnelEarlyCaptureApplies(connectIntended: true, settingsAlreadyApplied: false, inputs: inputs, localIpv4Networks: local))
+        #expect(tunnelEarlyCaptureApplies(connectIntended: true, settingsAlreadyApplied: false))
         // a start that only provides, or the kill switch the device decides
-        #expect(!tunnelEarlyCaptureApplies(connectIntended: false, settingsAlreadyApplied: false, inputs: inputs, localIpv4Networks: local))
+        #expect(!tunnelEarlyCaptureApplies(connectIntended: false, settingsAlreadyApplied: false))
         // an in-place session restart keeps the settings already there
-        #expect(!tunnelEarlyCaptureApplies(connectIntended: true, settingsAlreadyApplied: true, inputs: inputs, localIpv4Networks: local))
-        // no capture plan yet to take the addresses from
-        #expect(!tunnelEarlyCaptureApplies(connectIntended: true, settingsAlreadyApplied: false, inputs: nil, localIpv4Networks: local))
-        // the last address's subnet is local now
-        #expect(!tunnelEarlyCaptureApplies(connectIntended: true, settingsAlreadyApplied: false, inputs: inputs, localIpv4Networks: ["10.7.9.20/24"]))
-        #expect(!tunnelEarlyCaptureApplies(connectIntended: true, settingsAlreadyApplied: false, inputs: inputs, localIpv4Networks: ["10.0.0.4/8"]))
+        #expect(!tunnelEarlyCaptureApplies(connectIntended: true, settingsAlreadyApplied: true))
+        // with no capture plan yet, or one on a subnet that is local now, the
+        // start captures with the sdk's defaults since 2026-12-18
+        // (ConnectStartHoldTests)
     }
 
     @Test func theEarlySubnetAvoidsTheLocalNetworks() {
@@ -707,11 +700,20 @@ struct HoldTrafficWhileConnectedTests {
 
     @Test func theStartCapturesBeforeItsDeviceAndNetworkWork() throws {
         let provider = try Self.source("extension/PacketTunnelProvider.swift")
+        // first in the session's start, before the client lease (macOS) and
+        // the start that builds the device (owner 2026-12-18)
+        let session = try Self.section(provider, from: "private func startSession(", to: "private func startTunnelHoldingClientLease(")
+        try Self.expectInOrder(session, [
+            "applyEarlyCaptureIfIntended(providerConfiguration: providerConfiguration)",
+            "#if os(macOS)",
+            "lease.acquire(",
+            "self.startTunnelHoldingClientLease(",
+        ])
         let start = try Self.section(provider, from: "private func startTunnelHoldingClientLease(", to: "let documentsPath = FileManager.default.urls(")
+        #expect(!start.contains("applyEarlyCaptureIfIntended("))
         try Self.expectInOrder(start, [
             "guard let configuredByJwt = providerConfiguration[\"by_jwt\"] as? String else {",
             "guard let rpcListenHostPort = providerConfiguration[\"rpc_listen_hostport\"] as? String else {",
-            "applyEarlyCaptureIfIntended(",
             "switch providerSessions.beginStartup(",
         ])
         // every settings apply, the early one included, is NetworkExtension's
@@ -733,7 +735,11 @@ struct HoldTrafficWhileConnectedTests {
         try Self.expectInOrder(early, [
             "let connectIntended = intent.map { $0.connect && $0.applies(to: owner) } ?? false",
             "guard tunnelEarlyCaptureApplies(",
+            "let inputs = earlyCaptureInputs()",
             "self?.applyToNetworkExtension(plan)",
+            "tunnelEarlyCaptureInputs(",
+            "saved: TunnelEarlyCaptureStore.load(),",
+            "defaultDnsServers: Self.tunnelDnsStandIns()",
             "capture: true,",
         ])
     }

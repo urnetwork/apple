@@ -45,6 +45,9 @@ struct BetaWaiting: Equatable {
     var paused = false
     let pause: EarlyAccessPauseReason?
     let dailyAdmit: Int?
+
+    /// Preserve the place and the pause at zero, with no daily selection claim.
+    var dailySelections: Bool { dailyAdmit != 0 }
 }
 
 /// A member's row for another device: its name, its how-to and its button
@@ -136,6 +139,12 @@ enum BetaCard: Equatable {
         }
         rows.append(BetaLink(platform: .web, url: webAppURL))
         return rows
+    }
+
+    /// A positive count is required for the daily admissions sentence.
+    var ruleCount: Int? {
+        guard case .request(let count) = self, let count, count > 0 else { return nil }
+        return count
     }
 
     /// Whether Account › Beta's row shows.

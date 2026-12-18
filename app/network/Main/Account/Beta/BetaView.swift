@@ -44,8 +44,8 @@ struct BetaView: View {
                     EmptyView()
                 case .guest:
                     guestCard
-                case .request(let dailyAdmit):
-                    requestCard(dailyAdmit: dailyAdmit)
+                case .request:
+                    requestCard(dailyAdmit: shown.ruleCount)
                 case .waiting(let waiting):
                     waitingCard(waiting)
                 case .member(let member):
@@ -136,12 +136,12 @@ struct BetaView: View {
             title("You're on the waitlist")
             if let pause = waiting.pause {
                 bodyText("We've paused adding people to the beta \(pauseReasonLine(pause)). You stay on the waitlist, and adding starts again once that's done.")
-            } else if !waiting.paused {
+            } else if !waiting.paused && waiting.dailySelections {
                 bodyText("We add people every day. When you're in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot.")
             }
             facts(requestTime: waiting.requestTime)
             if let place = waiting.place {
-                placeBox(place)
+                placeBox(place, dailySelections: waiting.dailySelections)
             }
             Button {
                 viewModel.confirmingLeave = true
@@ -222,7 +222,7 @@ struct BetaView: View {
 
     /// The two figures, the bar from the front of the line to the newest
     /// request with this account's marker, and the note (handoff §5).
-    private func placeBox(_ place: BetaPlace) -> some View {
+    private func placeBox(_ place: BetaPlace, dailySelections: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 16) {
                 figure(place.position, label: "Your place in line", own: true)
@@ -254,7 +254,9 @@ struct BetaView: View {
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textFaintColor)
             .accessibilityHidden(true)
-            muted("Your place moves up as people ahead of you get in. Each day a few people are picked at random, so you could get in sooner.")
+            if dailySelections {
+                muted("Your place moves up as people ahead of you get in. Each day a few people are picked at random, so you could get in sooner.")
+            }
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)

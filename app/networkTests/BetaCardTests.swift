@@ -161,4 +161,27 @@ struct BetaCardTests {
         // ur.io/app is no beta link: the schema's platforms are ios, android and desktop
         #expect(BetaEvents.linkTapped(.web) == nil)
     }
+
+    @Test func zeroKeepsTheWaitlistWithoutClaimingDailySelections() {
+        for count in [nil, 0, 25] as [Int?] {
+            let request = BetaCard.request(dailyAdmit: count)
+            #expect(request.ruleCount == (count == 25 ? 25 : nil))
+            let state = EarlyAccessState(
+                membership: .waitlisted,
+                position: 3,
+                waiting: 20,
+                paused: true,
+                pauseReason: .fixing,
+                dailyAdmit: count
+            )
+            guard case .waiting(let waiting) = BetaCard.card(showsBeta: true, isGuest: false, state: state) else {
+                Issue.record("expected the waiting card")
+                return
+            }
+            #expect(waiting.dailyAdmit == count)
+            #expect(waiting.dailySelections == (count != 0))
+            #expect(waiting.place == BetaPlace(position: 3, waiting: 20))
+            #expect(waiting.pause == .fixing)
+        }
+    }
 }

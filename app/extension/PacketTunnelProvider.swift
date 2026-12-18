@@ -436,8 +436,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         // the memory limit in the PacketTunnelProvider is 50mib on iOS
         // see https://forums.developer.apple.com/forums/thread/73148?page=2
         //
-        // SdkSetMemoryLimit sizes the global message pools (packet 12 :
-        // large-object 2, of 34 parts) + the go soft limit; the per-device
+        // SdkSetMemoryLimit sizes the global message pools (their free lists
+        // retain at most a sixteenth of it) + the go soft limit; the per-device
         // memory target is set separately at device creation and must fit
         // inside this budget twice over (TunnelDeviceMemoryTarget). iOS holds a
         // 32-MiB Go soft limit for the constrained extension; macOS, which reports

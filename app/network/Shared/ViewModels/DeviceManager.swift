@@ -1862,6 +1862,11 @@ private struct NetworkSpacePreparation: @unchecked Sendable {
         // extension ever writes it (EXTENDER.md K5). Set before the manager is
         // built, since a space opens its store at construction.
         URnetworkSdk.SdkSetExtenderStoreReadOnly(true)
+        // the sign-in token and device keys stay out of backups (SdkStorageBackup)
+        let backup = SdkStorageBackup.exclude(directoryPath: storagePath)
+        if 0 < backup.failedCount {
+            print("[DeviceManager]storage backup exclusion: \(backup.failedCount) items not marked, \(backup.markedCount) marked")
+        }
         let networkSpaceManager = URnetworkSdk.SdkNewNetworkSpaceManager(storagePath)
         // Migration of the legacy bundled key, creation of the bundled space and
         // the choice of which space to bind, in that order (see

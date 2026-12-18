@@ -146,10 +146,12 @@ func (self *tunnelStatusBuild) sources() []string {
 		"app/network/Shared/TunnelProviderIdentity.swift",
 		"app/network/Shared/TunnelStatusObserver.swift",
 		"app/network/Shared/VPNProfileSet.swift",
+		// the provider's storage is marked excluded from backup (2026-12-18)
+		"app/network/Shared/SdkStorageBackup.swift",
 	} {
 		source := filepath.Join(self.root, path)
 		if _, err := os.Stat(source); err != nil {
-			if os.IsNotExist(err) && (strings.HasSuffix(path, "TunnelStatusObserver.swift") || strings.HasSuffix(path, "VPNProfileSet.swift")) {
+			if os.IsNotExist(err) && (strings.HasSuffix(path, "TunnelStatusObserver.swift") || strings.HasSuffix(path, "VPNProfileSet.swift") || strings.HasSuffix(path, "SdkStorageBackup.swift")) {
 				continue
 			}
 			self.t.Fatal(err)
@@ -421,13 +423,19 @@ func TestTunnelStatusObserverNativeSdkTypes(t *testing.T) {
 		filepath.Join(build.root, "app/network/Shared/TunnelProviderIdentity.swift"),
 		filepath.Join(build.fixtures, "Support.swift"),
 	}
+	hostSources := []string{filepath.Join(build.root, "app/network/Shared/AppProvider/AppProviderHost.swift")}
+	// the provider's storage is marked excluded from backup (2026-12-18)
+	backup := filepath.Join(build.root, "app/network/Shared/SdkStorageBackup.swift")
+	if _, err := os.Stat(backup); err == nil {
+		hostSources = append(hostSources, backup)
+	}
 	for _, platform := range []struct {
 		sdk     string
 		target  string
 		sources []string
 	}{
 		{sdk: "macosx", target: "arm64-apple-macos13.5",
-			sources: append([]string{filepath.Join(build.root, "app/network/Shared/AppProvider/AppProviderHost.swift")}, sources...)},
+			sources: append(hostSources, sources...)},
 		{sdk: "iphoneos", target: "arm64-apple-ios16.0", sources: sources},
 	} {
 		sdkPath := strings.TrimSpace(build.mustRun("/usr/bin/xcrun", "--sdk", platform.sdk, "--show-sdk-path"))

@@ -855,6 +855,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             for: .documentDirectory,
             in: .userDomainMask
         )[0].path()
+        // the sign-in token and device keys stay out of backups (SdkStorageBackup)
+        let backup = SdkStorageBackup.exclude(directoryPath: documentsPath)
+        if 0 < backup.failedCount {
+            logger.error("[PacketTunnelProvider]storage backup exclusion: \(backup.failedCount) items not marked, \(backup.markedCount) marked")
+        }
         let networkSpaceManager = SdkNewNetworkSpaceManager(documentsPath)
         // Import, auth reads and selection can fail before a device owns
         // this manager. Release those workers on every early return.

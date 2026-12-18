@@ -349,6 +349,11 @@ final class AppProviderHost {
             print("[AppProviderHost]storage unavailable: \(error.localizedDescription)")
             return nil
         }
+        // the provider's sign-in and device keys stay out of backups (SdkStorageBackup)
+        let backup = SdkStorageBackup.exclude(directoryPath: directory.path)
+        if 0 < backup.failedCount {
+            print("[AppProviderHost]storage backup exclusion: \(backup.failedCount) items not marked, \(backup.markedCount) marked")
+        }
         return directory.path
     }
 

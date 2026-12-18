@@ -69,9 +69,6 @@ struct BetaView: View {
             viewModel.confirmingLeave = false
             viewModel.cardShown(next)
         }
-        .onDisappear {
-            viewModel.cardHidden()
-        }
         .alert(leaveConfirmation(shown), isPresented: $viewModel.confirmingLeave) {
             Button(leaveTitle(shown), role: .destructive) {
                 Task {

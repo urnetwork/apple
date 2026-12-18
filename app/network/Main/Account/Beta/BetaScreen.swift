@@ -57,14 +57,21 @@ struct BetaScreen: View {
 
     var body: some View {
         let card = Self.card(device: device, deviceManager: deviceManager, balance: balance, gate: gate)
-        if card.shows {
-            BetaView(
-                viewModel: actions,
-                card: card,
-                networkName: networkName,
-                urApiService: urApiService
-            )
-            .navigationTitle("Beta")
+        // A refresh clears the old links before the next plan arrives.
+        // Keep the visit alive while the card itself is briefly absent.
+        ZStack {
+            if card.shows {
+                BetaView(
+                    viewModel: actions,
+                    card: card,
+                    networkName: networkName,
+                    urApiService: urApiService
+                )
+                .navigationTitle("Beta")
+            }
+        }
+        .onDisappear {
+            actions.cardHidden()
         }
     }
 }

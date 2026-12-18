@@ -31,12 +31,21 @@ struct BetaScreen: View {
                 guard let device else { return false }
                 return deviceManager?.device === device
             },
+            currentCard: { [weak deviceManager, weak balance, weak device] in
+                guard let device, let deviceManager, let balance else { return .hidden }
+                return Self.card(device: device, deviceManager: deviceManager, balance: balance, gate: .shared)
+            },
             send: { ClientEvents.shared.add($0.sdkEvent()) }
         ))
     }
 
-    var body: some View {
-        let card = BetaCard.card(
+    private static func card(
+        device: SdkDeviceRemote,
+        deviceManager: DeviceManager,
+        balance: SubscriptionBalanceViewModel,
+        gate: BetaChannelGate
+    ) -> BetaCard {
+        BetaCard.card(
             showsBeta: gate.showsBeta && deviceManager.device === device,
             isGuest: GuestAccount.isGuest(
                 guestModeClaim: deviceManager.parsedJwt?.guestMode,
@@ -44,6 +53,10 @@ struct BetaScreen: View {
             ),
             state: balance.earlyAccess
         )
+    }
+
+    var body: some View {
+        let card = Self.card(device: device, deviceManager: deviceManager, balance: balance, gate: gate)
         if card.shows {
             BetaView(
                 viewModel: actions,

@@ -313,8 +313,7 @@ struct BetaView: View {
             UrButton(
                 text: linkOpenTitle(link.platform),
                 action: {
-                    viewModel.linkTapped(link)
-                    openURL(link.url)
+                    viewModel.openLink(link) { openURL($0) }
                 },
                 style: link.platform == .web ? .outlineSecondary : .primary,
                 isFullWidth: false

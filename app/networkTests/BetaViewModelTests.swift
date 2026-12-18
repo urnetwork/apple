@@ -139,11 +139,43 @@ struct BetaViewModelTests {
 
     @Test func aLinkTapSendsItsPlatform() {
         let recorder = Recorder()
-        let model = Self.model(FakeCalls(), recorder)
-        model.linkTapped(BetaLink(platform: .ios, url: URL(string: "https://example.com/tf")!))
-        model.linkTapped(BetaLink(platform: .android, url: URL(string: "https://example.com/play")!))
-        model.linkTapped(BetaLink(platform: .web, url: BetaCard.webAppURL))
+        let links = [
+            BetaLink(platform: .ios, url: URL(string: "https://example.com/tf")!),
+            BetaLink(platform: .android, url: URL(string: "https://example.com/play")!),
+            BetaLink(platform: .web, url: BetaCard.webAppURL)
+        ]
+        let model = BetaViewModel(
+            calls: FakeCalls(), readPlan: {},
+            currentCard: { .member(BetaMember(links: links)) },
+            send: { recorder.events.append($0) }
+        )
+        var opened: [URL] = []
+        for link in links {
+            model.openLink(link) { opened.append($0) }
+        }
+        #expect(opened == links.map { $0.url })
         #expect(recorder.events == [BetaEvents.linkTapped(.ios)!, BetaEvents.linkTapped(.android)!])
+    }
+
+    @Test func aRetiredSignInOrAnOldMemberLinkCannotNavigate() {
+        let link = BetaLink(platform: .ios, url: URL(string: "https://example.com/tf")!)
+        var current = false
+        var card = BetaCard.member(BetaMember(links: [link]))
+        let recorder = Recorder()
+        let model = BetaViewModel(
+            calls: FakeCalls(), readPlan: {}, isCurrent: { current },
+            currentCard: { card }, send: { recorder.events.append($0) }
+        )
+        var opened: [URL] = []
+        model.openLink(link) { opened.append($0) }
+        current = true
+        let other = BetaLink(platform: .ios, url: URL(string: "https://example.com/new")!)
+        for next in [BetaCard.hidden, .guest, Self.waiting, Self.member, .member(BetaMember(links: [other]))] {
+            card = next
+            model.openLink(link) { opened.append($0) }
+        }
+        #expect(opened.isEmpty)
+        #expect(recorder.events.isEmpty)
     }
 
     @Test func replacingTheDeviceInvalidatesTheAnswerAndLeaveConfirmation() async {

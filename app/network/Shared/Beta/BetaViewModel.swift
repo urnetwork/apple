@@ -45,6 +45,7 @@ final class BetaViewModel: ObservableObject {
     @Published var confirmingLeave: Bool = false
 
     private let isCurrent: () -> Bool
+    private let currentCard: () -> BetaCard
     private let calls: EarlyAccessCalling
     private let readPlan: () async -> Void
     private let send: (BetaEvents.Event) -> Void
@@ -55,10 +56,12 @@ final class BetaViewModel: ObservableObject {
         calls: EarlyAccessCalling,
         readPlan: @escaping () async -> Void,
         isCurrent: @escaping () -> Bool = { true },
+        currentCard: @escaping () -> BetaCard = { .hidden },
         send: @escaping (BetaEvents.Event) -> Void
     ) {
         self.calls = calls
         self.isCurrent = isCurrent
+        self.currentCard = currentCard
         self.readPlan = readPlan
         self.send = send
     }
@@ -151,11 +154,15 @@ final class BetaViewModel: ObservableObject {
         inFlight = false
     }
 
-    /// A member's link was opened.
-    func linkTapped(_ link: BetaLink) {
-        guard isCurrent() else { return }
+    /// A button may still be visible while a sign-in or plan is changing.
+    /// Keep the navigation itself behind the same check as the event.
+    func openLink(_ link: BetaLink, open: (URL) -> Void) {
+        guard isCurrent(), !inFlight,
+              case let .member(member) = shownCard(currentCard()),
+              member.links.contains(link) else { return }
         if let event = BetaEvents.linkTapped(link.platform) {
             send(event)
         }
+        open(link.url)
     }
 }

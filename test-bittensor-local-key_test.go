@@ -343,14 +343,11 @@ func TestBittensorKeyCardLeadsAndBackUpFirstOpensTheKey(t *testing.T) {
 		t.Error("SettingsView declares the router Back up first calls for some builds only")
 	}
 	delegate := bittensorKeyRead(t, "app/network/AppDelegate.swift")
-	for _, line := range []string{
-		"if response.notification.request.identifier == BittensorKeyReminderNotice.identifier {",
-		"BittensorKeyReminderTaps.shared.tapped()",
-		"completionHandler([])",
-	} {
-		if !strings.Contains(delegate, line) {
-			t.Errorf("the reminder's tap lost %s", line)
-		}
+	if !bittensorKeyReminderRouted(t, delegate) {
+		t.Error("the payout reminder must open the Key screen on a tap and finish the response once")
+	}
+	if !bittensorKeyReminderSilent(t, delegate) {
+		t.Error("only trial, plan and hotspot notices may show a foreground banner and list entry")
 	}
 	if got := strings.Count(delegate, "UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared"); got != 2 {
 		t.Errorf("%d platforms set the notification delegate, want 2", got)
@@ -358,6 +355,66 @@ func TestBittensorKeyCardLeadsAndBackUpFirstOpensTheKey(t *testing.T) {
 	app := bittensorKeyRead(t, "app/network/NetworkApp.swift")
 	if got := strings.Count(app, "if pending, BittensorKeyReminderTaps.shared.consume() {\n                        deepLinkRouter.openEarningsKeyScreen()"); got != 2 {
 		t.Errorf("%d windows take the reminder's tap, want 2", got)
+	}
+}
+
+// The tap and foreground presentation are different delegate callbacks. A
+// payout reminder takes its own route when opened, but stays quiet in front.
+func bittensorKeyReminderRouted(t *testing.T, delegate string) bool {
+	t.Helper()
+	response := bittensorKeyBlock(t, delegate, strings.Index(delegate, "didReceive response: UNNotificationResponse,"))
+	const branch = "if response.notification.request.identifier == BittensorKeyReminderNotice.identifier {"
+	start := strings.Index(response, branch)
+	if start < 0 {
+		return false
+	}
+	tap := bittensorKeyBlock(t, response, start)
+	return strings.Join(strings.Fields(tap), " ") == "{ Task { @MainActor in BittensorKeyReminderTaps.shared.tapped() } }" &&
+		strings.Count(response, "completionHandler(") == 1 &&
+		strings.HasSuffix(strings.Join(strings.Fields(response), " "), " completionHandler() }")
+}
+
+func bittensorKeyReminderSilent(t *testing.T, delegate string) bool {
+	t.Helper()
+	present := bittensorKeyBlock(t, delegate, strings.Index(delegate, "willPresent notification: UNNotification,"))
+	var code []string
+	for _, line := range strings.Split(present, "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(line), "//") {
+			code = append(code, strings.Fields(line)...)
+		}
+	}
+	// Check the whole predicate. A conditional with an extra payout branch
+	// still has the same empty fallback but would show the reminder in front.
+	return strings.Join(code, " ") == "{ let shown = TrialReminderNotice.isReminder(notification)"+
+		" || notification.request.identifier == DataPlanAlertNotice.proEndingIdentifier"+
+		" || DataPlanAlertNotice.isLowDataAlert(notification.request.content.userInfo)"+
+		" || Self.hotspotProxyLink(notification) != nil"+
+		" completionHandler(shown ? [.banner, .list] : []) }"
+}
+
+func TestBittensorKeyReminderRejectsMisdirectedTapsAndForegroundBanners(t *testing.T) {
+	delegate := bittensorKeyRead(t, "app/network/AppDelegate.swift")
+	for _, change := range []struct {
+		name, old, replacement string
+	}{
+		{"wrong recipient", "BittensorKeyReminderTaps.shared.tapped()", "TrialReminderTaps.shared.tapped()"},
+		{"wrong identifier", "response.notification.request.identifier == BittensorKeyReminderNotice.identifier", "true"},
+		{"missing completion", "completionHandler()", ""},
+		{"duplicate completion", "completionHandler()", "completionHandler()\n        completionHandler()"},
+		{"always shown", "shown ? [.banner, .list] : []", "[.banner, .list]"},
+		{"always hidden", "shown ? [.banner, .list] : []", "[]"},
+		{"also shows payout", "let shown = ", "let shown = notification.request.identifier == BittensorKeyReminderNotice.identifier || "},
+		{"no hotspot banner", "Self.hotspotProxyLink(notification) != nil", "false"},
+	} {
+		t.Run(change.name, func(t *testing.T) {
+			planted := strings.Replace(delegate, change.old, change.replacement, 1)
+			if planted == delegate {
+				t.Fatal("control did not change the delegate")
+			}
+			if bittensorKeyReminderRouted(t, planted) && bittensorKeyReminderSilent(t, planted) {
+				t.Error("accepted a changed reminder route or presentation")
+			}
+		})
 	}
 }
 

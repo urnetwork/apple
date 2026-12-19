@@ -462,7 +462,8 @@ class ConnectViewModel: ObservableObject {
     private var devicePostQuantumUnavailableRevision = 0
     #endif
     // the window's last diagnosis (WindowStatus.stallReason), for the sdk's
-    // can't-reach rule on a signed-in connect (makeWindowStatusListener)
+    // can't-reach and device clock rules on a signed-in connect
+    // (makeWindowStatusListener)
     private var windowStallReason = ""
     // the device listeners' generation: closeListeners advances it, so a
     // report or a read for a retired listener changes nothing
@@ -780,12 +781,12 @@ class ConnectViewModel: ObservableObject {
         #endif
     }
 
-    /// Another device's window starts from no diagnosis, and the prompt this
-    /// one's raised goes with it. The same device's, presented again, goes on
-    /// from its last.
+    /// Another device's window starts from no diagnosis and no clock measure,
+    /// and the prompt or device clock message this one's raised goes with it.
+    /// The same device's, presented again, goes on from its last.
     private func endWindowDiagnosis(unlessOf device: SdkDeviceRemote?) {
         if self.device == nil || self.device !== device {
-            applyWindowDiagnosis("")
+            applyWindowDiagnosis(WindowReport())
         }
     }
 
@@ -1524,12 +1525,14 @@ class ConnectViewModel: ObservableObject {
         }
     }
 
-    /// Connected, URnetwork was reached: the can't-reach prompt is over.
+    /// Connected, URnetwork was reached: the can't-reach prompt is over. The
+    /// device clock message's banner shows only while connected.
     private func noteReach() {
         CantReachUrnetworkPrompt.shared.noteConnection(
             connected: connectionStatus == .connected,
             stallReason: windowStallReason
         )
+        DeviceClockMessage.shared.noteConnection(connected: connectionStatus == .connected)
     }
     
     private func addSelectedLocationListener() {
@@ -1609,16 +1612,19 @@ extension ConnectViewModel {
      * unreachable offers the connection region picker, as a failed api call
      * does (reportUrnetworkReachability) and as Windows did alone: the sdk's
      * one rule (CantReachOnStall) decides, once per turn (support inbox 7956,
-     * 7973). It never changes the region.
+     * 7973). It never changes the region. A diagnosis that turns to the device
+     * clock being wrong shows the device clock message in its place, and the
+     * report's device clock measure its banner while connected
+     * (DeviceClockMessage).
      */
     func makeWindowStatusListener() -> CantReachWindowStatusListener {
         let generation = deviceListenerGeneration
         return CantReachWindowStatusListener { [weak self] windowStatus in
-            let stallReason = windowStatus?.stallReason ?? ""
+            let report = WindowReport(windowStatus)
             DispatchQueue.main.async {
                 guard let self, self.deviceListenerGeneration == generation else { return }
                 self.windowStatusRevision += 1
-                self.applyWindowDiagnosis(stallReason)
+                self.applyWindowDiagnosis(report)
             }
         }
     }
@@ -1631,24 +1637,25 @@ extension ConnectViewModel {
         guard let device else { return }
         let generation = deviceListenerGeneration
         let revision = windowStatusRevision
-        let read = WindowStallReasonReadWork(device: device)
+        let read = WindowReportReadWork(device: device)
         connectCommandQueue.async { [weak self] in
-            let stallReason = read.run()
+            let report = read.run()
             DispatchQueue.main.async {
                 guard let self, self.deviceListenerGeneration == generation, self.windowStatusRevision == revision else {
                     return
                 }
-                self.applyWindowDiagnosis(stallReason)
+                self.applyWindowDiagnosis(report)
             }
         }
     }
 
-    private func applyWindowDiagnosis(_ stallReason: String) {
+    private func applyWindowDiagnosis(_ report: WindowReport) {
         CantReachUrnetworkPrompt.shared.reportStall(
             previousStallReason: windowStallReason,
-            stallReason: stallReason
+            stallReason: report.stallReason
         )
-        windowStallReason = stallReason
+        DeviceClockMessage.shared.report(previousStallReason: windowStallReason, report)
+        windowStallReason = report.stallReason
         noteReach()
     }
 
@@ -1829,13 +1836,13 @@ extension ConnectViewModel {
     }
 }
 
-/// The device's window diagnosis read, handed to the command queue as the
-/// client limit's is.
-private struct WindowStallReasonReadWork: @unchecked Sendable {
+/// The device's window report read (its diagnosis and device clock measure),
+/// handed to the command queue as the client limit's is.
+private struct WindowReportReadWork: @unchecked Sendable {
     let device: SdkDeviceRemote
 
-    func run() -> String {
-        device.getWindowStatus()?.stallReason ?? ""
+    func run() -> WindowReport {
+        WindowReport(device.getWindowStatus())
     }
 }
 

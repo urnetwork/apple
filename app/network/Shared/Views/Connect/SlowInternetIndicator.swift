@@ -337,28 +337,36 @@ struct SlowInternetNotifyToggle: View {
 }
 
 /// The connect screen's pill, top right (apple/DELAY.md §5.2). Hidden while
-/// the can't-reach banner shows: the banner is the more severe state and
-/// sits at the top too.
+/// the can't-reach banner, or the device clock message in its place, shows:
+/// the banner is the more severe state and sits at the top too.
 struct SlowInternetPillOverlay: View {
     @ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared
+    @ObservedObject private var deviceClock = DeviceClockMessage.shared
     /// The room under the pill while it shows (SlowInternetPillHost).
     var spacingBelow: CGFloat = 0
 
     var body: some View {
-        SlowInternetPillHost(hidden: cantReachPrompt.visible, spacingBelow: spacingBelow)
+        SlowInternetPillHost(
+            hidden: cantReachPrompt.visible || deviceClock.state.style == .prominent,
+            spacingBelow: spacingBelow
+        )
     }
 }
 
 /// The connect screen's kill switch notice, top right under the slow internet
-/// pill (KillSwitchNotice). Hidden while the can't-reach banner shows, as the
-/// pill is: the banner is the more severe state and sits at the top too.
+/// pill (KillSwitchNotice). Hidden while the can't-reach banner (or the device
+/// clock message) shows, as the pill is: the banner is the more severe state
+/// and sits at the top too.
 struct KillSwitchNoticeOverlay: View {
     @ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared
+    @ObservedObject private var deviceClock = DeviceClockMessage.shared
     /// The sdk's flag (ConnectViewModel.killSwitchNoticeVisible).
     let visible: Bool
 
     var body: some View {
-        KillSwitchNoticeHost(visible: visible && !cantReachPrompt.visible)
+        KillSwitchNoticeHost(
+            visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent
+        )
     }
 }
 
@@ -367,11 +375,14 @@ struct KillSwitchNoticeOverlay: View {
 /// Hidden while the can't-reach banner shows, as the pill is.
 struct SystemStopNoticeOverlay: View {
     @ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared
+    @ObservedObject private var deviceClock = DeviceClockMessage.shared
     /// The sdk's flag (ConnectViewModel.systemStopNoticeVisible).
     let visible: Bool
 
     var body: some View {
-        SystemStopNoticeHost(visible: visible && !cantReachPrompt.visible)
+        SystemStopNoticeHost(
+            visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent
+        )
     }
 }
 #endif

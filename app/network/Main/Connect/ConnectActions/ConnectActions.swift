@@ -366,6 +366,14 @@ struct ConnectActions: View {
      */
     @ViewBuilder
     private var actionButtonsSection: some View {
+        /**
+         * Connected on a device whose clock the sdk measures wrong: the
+         * device clock message, quieter than the prominent one a stall shows
+         * (DeviceClockMessage). Above the buttons and the fold, so the
+         * collapsed drawer shows it.
+         */
+        DeviceClockConnectedBanner()
+
         if actionButtons.upgrade {
             /**
              * out of balance

@@ -164,6 +164,15 @@ final class AddAuthParityTests: XCTestCase {
         addAuthBittensorArgs(Self.proof(purpose: purpose))
     }
 
+    // MARK: - Solana challenge
+
+    // the challenge AddAuth takes: the sdk's add purpose, never a sign-in's
+    func testSolanaAddAsksForTheAddChallenge() {
+        let args = addAuthSolanaChallengeArgs()
+        XCTAssertEqual(args.blockchain, "solana")
+        XCTAssertEqual(args.purpose, SdkBittensorWalletPurposeAdd)
+    }
+
     // MARK: - the flow
 
     // macOS Talisman: the bridge in the browser, back on the redirect link

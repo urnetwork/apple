@@ -94,6 +94,18 @@ func addAuthButtonArgs(_ method: AddAuthSheetMethod, email: String, password: St
     }
 }
 
+/// The /auth/wallet-challenge request for adding a Solana wallet. It asks
+/// with the sdk's add purpose (the add purpose of every chain) on the
+/// signed-in api: the server issues an add challenge only to the network whose
+/// credential asks for it, and AddAuth takes no other challenge. Sign-in and
+/// network create keep the sign-in challenge (LoginInitialViewModel).
+func addAuthSolanaChallengeArgs() -> SdkAuthWalletChallengeArgs {
+    let args = SdkAuthWalletChallengeArgs()
+    args.blockchain = "solana"
+    args.purpose = SdkBittensorWalletPurposeAdd
+    return args
+}
+
 /// The AddAuth request for a Bittensor wallet proof, or nil when the proof
 /// was not made for adding a sign-in method. Only a proof from the sheet's own
 /// session (purpose "add") is added: a sign-in proof (login, create) or a

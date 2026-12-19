@@ -649,11 +649,10 @@ struct AddAuthSheet: View {
         addError = nil
         walletStep = .connecting
         
-        // Fetch the challenge first before connecting
+        // Fetch the challenge first before connecting: an add challenge, on
+        // the signed-in api, whose credential names the network it is for
         do {
-            let challengeArgs = SdkAuthWalletChallengeArgs()
-            challengeArgs.blockchain = "solana"
-            let challengeResult = try await api.authWalletChallenge(challengeArgs)
+            let challengeResult = try await api.authWalletChallenge(addAuthSolanaChallengeArgs())
             self.walletChallengeMessage = challengeResult.messageTemplate
         } catch {
             addError = "Failed to get wallet challenge: \(error.localizedDescription)"

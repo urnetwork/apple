@@ -149,6 +149,22 @@ func vpnRunningSessionNeedsConnectHold(
     return connectionState == .connected || connectionState == .reasserting
 }
 
+/// Whether adopting a running tunnel asks the sdk for a new rpc session
+/// (DeviceRemote.Sync). On a live session that closes it and dials again: the
+/// extension serves a new one, every listener is added again and every value
+/// sent again. A reconcile adopts the tunnel each time its health is checked
+/// and no provider is found yet, so the session the app already has is kept.
+/// With none the sync ends the sdk's wait between dials, and one that the
+/// extension replaced, or from before the app came back to the front, which
+/// may have died while the app was suspended, is made again.
+func vpnAdoptionNeedsRpcSync(
+    rpcConnected: Bool,
+    sessionReplaced: Bool,
+    sessionPredatesActivation: Bool
+) -> Bool {
+    !rpcConnected || sessionReplaced || sessionPredatesActivation
+}
+
 /// Whether a stopped profile is stopped as the app wants it: after a system
 /// stop, only with Connect On Demand off, or iOS starts the tunnel again under
 /// its connect-any rule (owner 2026-12-17, "System stop always wins"; alert
@@ -465,6 +481,11 @@ struct VPNManagerSettings: Equatable {
     /// ends on the first healthy read. Must be positive: 0 would poll on every
     /// main-queue turn.
     var healthPollInterval: TimeInterval = 0.250
+    /// The same once the RPC is up, for the health check no caller waits on
+    /// (vpnHealthPollDelay): each read of it then asks the extension for five
+    /// values, while its window forms and for as long as no provider is
+    /// found. Must be positive, as above.
+    var linkedHealthPollInterval: TimeInterval = 1
     /// How long the app keeps waiting on a tunnel that is recovering on its
     /// own (`vpnTunnelRecoveryInProgress`) before recovering it anyway. A
     /// window that never formed latches `failed` after its own silent rebuild
@@ -624,6 +645,25 @@ func vpnTunnelRecoveryInProgress(
     case .invalid, .disconnected, .connecting, .disconnecting:
         return false
     }
+}
+
+/// How long until the health check after a start reads the tunnel again.
+/// Before the RPC is up a read asks the extension nothing. Once it is, the
+/// reads are `linkedHealthPollInterval` apart, except that one always lands on
+/// `deadline`, where the check decides on recovery.
+func vpnHealthPollDelay(
+    rpcConnected: Bool,
+    now: Date,
+    deadline: Date,
+    settings: VPNManagerSettings
+) -> TimeInterval {
+    guard rpcConnected else {
+        return settings.healthPollInterval
+    }
+    let remaining = deadline.timeIntervalSince(now)
+    return 0 < remaining
+        ? min(settings.linkedHealthPollInterval, remaining)
+        : settings.linkedHealthPollInterval
 }
 
 /// Returns when a live status change deserves a health audit. Transitional

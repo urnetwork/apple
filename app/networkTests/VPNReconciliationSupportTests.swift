@@ -1210,6 +1210,78 @@ struct VPNReconciliationSupportTests {
             port: 12000
         )
     }
+
+    // MARK: work repeated while a connection forms
+
+    /// Each read of the health check asks the extension for five values once
+    /// the rpc is up, so they are apart then; before it, they ask it nothing.
+    @Test func theHealthCheckReadsTheExtensionApart() {
+        let settings = VPNManagerSettings()
+        let now = Date(timeIntervalSinceReferenceDate: 0)
+        let deadline = now.addingTimeInterval(settings.tunnelCheckTimeout)
+        #expect(vpnHealthPollDelay(
+            rpcConnected: false, now: now, deadline: deadline, settings: settings
+        ) == settings.healthPollInterval)
+
+        var at = now
+        var readCount = 0
+        while at < deadline {
+            at = at.addingTimeInterval(vpnHealthPollDelay(
+                rpcConnected: true, now: at, deadline: deadline, settings: settings
+            ))
+            readCount += 1
+        }
+        #expect(at == deadline)
+        #expect(readCount == Int(settings.tunnelCheckTimeout / settings.linkedHealthPollInterval))
+    }
+
+    /// A reconcile with no provider found yet adopts the running tunnel again.
+    /// Each adoption synced the live rpc session, which closed it and dialed a
+    /// new one; that one's start checked the tunnel again, and the next
+    /// reconcile followed, until a provider was found.
+    @Test func adoptingTheTunnelKeepsALiveRpcSession() {
+        var connectCount = 1
+        // the check after a session comes up, the reconcile it forces while no
+        // provider is found, and the adoption
+        for _ in 0..<10 where connectCount < 5 {
+            if vpnAdoptionNeedsRpcSync(
+                rpcConnected: true, sessionReplaced: false, sessionPredatesActivation: false
+            ) {
+                connectCount += 1
+            }
+        }
+        #expect(connectCount == 1)
+    }
+
+    /// With no session the sync dials at once. One the extension replaced, or
+    /// from before the app came back to the front, is made again.
+    @Test func anAdoptionSyncsASessionThatIsMissingOrMayBeDead() {
+        #expect(vpnAdoptionNeedsRpcSync(
+            rpcConnected: false, sessionReplaced: false, sessionPredatesActivation: false
+        ))
+        #expect(vpnAdoptionNeedsRpcSync(
+            rpcConnected: true, sessionReplaced: true, sessionPredatesActivation: false
+        ))
+        #expect(vpnAdoptionNeedsRpcSync(
+            rpcConnected: true, sessionReplaced: false, sessionPredatesActivation: true
+        ))
+    }
+
+    /// The recovery decision is not later for it: a read lands on the
+    /// deadline, and a check past it keeps its pace rather than spinning.
+    @Test func theHealthCheckStillReadsAtItsDeadline() {
+        let settings = VPNManagerSettings()
+        let now = Date(timeIntervalSinceReferenceDate: 0)
+        #expect(vpnHealthPollDelay(
+            rpcConnected: true, now: now, deadline: now.addingTimeInterval(0.25), settings: settings
+        ) == 0.25)
+        #expect(vpnHealthPollDelay(
+            rpcConnected: true, now: now, deadline: now, settings: settings
+        ) == settings.linkedHealthPollInterval)
+        #expect(vpnHealthPollDelay(
+            rpcConnected: true, now: now, deadline: now.addingTimeInterval(-30), settings: settings
+        ) == settings.linkedHealthPollInterval)
+    }
 }
 
 private final class LockedCounter: @unchecked Sendable {

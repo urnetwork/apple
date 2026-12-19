@@ -300253,6 +300253,364 @@
         }
       }
     },
+    "This device's clock is %@ ahead. Turn on setting the date and time automatically, then connect again." : {
+      "comment" : "Shown when URnetwork measured this device's clock more than 5 minutes ahead of the real time (sdk WindowStatus.DeviceClockWrong with a positive DeviceClockSkewMillis): as a banner while connected, and in place of the \"Can't reach URnetwork\" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far ahead, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute (\"8 hours\", \"1 hour 12 minutes\"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ساعة هذا الجهاز متقدمة بمقدار %@. فعّل ضبط التاريخ والوقت تلقائيًا، ثم اتصل مجددًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodiny tohoto zařízení jdou napřed, rozdíl je %@. Zapněte automatické nastavení data a času a pak se znovu připojte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Uhr dieses Geräts geht %@ vor. Schalte die automatische Einstellung von Datum und Uhrzeit ein und verbinde dich dann erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το ρολόι αυτής της συσκευής πάει μπροστά κατά %@. Ενεργοποιήστε την αυτόματη ρύθμιση ημερομηνίας και ώρας και, στη συνέχεια, συνδεθείτε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device's clock is %@ ahead. Turn on setting the date and time automatically, then connect again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de este dispositivo va %@ adelantado. Activa el ajuste automático de la fecha y la hora y luego vuelve a conectarte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de este dispositivo va %@ adelantado. Activa la configuración automática de fecha y hora y luego vuelve a conectarte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de este dispositivo va %@ adelantado. Activa la configuración automática de fecha y hora y luego vuelve a conectarte."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ساعت این دستگاه %@ جلو است. تنظیم خودکار تاریخ و زمان را روشن کنید، سپس دوباره متصل شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’horloge de cet appareil avance de %@. Activez le réglage automatique de la date et de l’heure, puis reconnectez-vous."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השעון של המכשיר הזה מקדים ב-%@. הפעילו את ההגדרה האוטומטית של התאריך והשעה, ואז התחברו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस की घड़ी %@ आगे है। तारीख और समय अपने-आप सेट होने की सेटिंग चालू करें, फिर दोबारा कनेक्ट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jam perangkat ini lebih cepat %@. Aktifkan pengaturan tanggal dan waktu otomatis, lalu hubungkan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’orologio di questo dispositivo è avanti di %@. Attiva l’impostazione automatica di data e ora, poi riconnettiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスの時計が %@ 進んでいます。日付と時刻の自動設定をオンにしてから、もう一度接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 시계가 %@ 빠릅니다. 날짜 및 시간 자동 설정을 켠 다음 다시 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De klok van dit apparaat loopt %@ voor. Zet het automatisch instellen van datum en tijd aan en maak daarna opnieuw verbinding."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegar tego urządzenia spieszy się – różnica to %@. Włącz automatyczne ustawianie daty i godziny, a potem połącz się ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio deste dispositivo está %@ adiantado. Ative o ajuste automático de data e hora e depois conecte-se de novo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio deste dispositivo está %@ adiantado. Ative o ajuste automático de data e hora e depois conecte-se de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio deste dispositivo está %@ adiantado. Ative a definição automática da data e hora e, depois, volte a ligar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы этого устройства спешат, разница — %@. Включите автоматическую установку даты и времени, затем подключитесь снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enhetens klocka går %@ före. Slå på automatisk inställning av datum och tid och anslut sedan igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นาฬิกาของอุปกรณ์นี้เร็วไป %@ เปิดการตั้งวันที่และเวลาอัตโนมัติ แล้วเชื่อมต่ออีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın saati %@ ileride. Tarih ve saatin otomatik olarak ayarlanmasını açın, ardından yeniden bağlanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Годинник цього пристрою поспішає, різниця — %@. Увімкніть автоматичне встановлення дати й часу, а потім підключіться знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đồng hồ của thiết bị này đang nhanh %@. Hãy bật cài đặt ngày và giờ tự động, rồi kết nối lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备的时钟快了 %@。请开启自动设置日期和时间，然后重新连接。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置的時鐘快了 %@。請開啟自動設定日期和時間，然後重新連線。"
+          }
+        }
+      }
+    },
+    "This device's clock is %@ behind. Turn on setting the date and time automatically, then connect again." : {
+      "comment" : "Shown when URnetwork measured this device's clock more than 5 minutes behind the real time (sdk WindowStatus.DeviceClockWrong with a negative DeviceClockSkewMillis): as a banner while connected, and in place of the \"Can't reach URnetwork\" prompt when the connection stalls with device-clock-wrong. Where the platform allows, tapping it opens the system's date and time settings. {duration} is how far behind, written by the platform's own duration formatter in the UI language, in full words, rounded to the minute (\"8 hours\", \"1 hour 12 minutes\"), and inserted as it comes: a translation places it where it needs no case ending (ru, uk, pl and cs give the difference as its own phrase).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ساعة هذا الجهاز متأخرة بمقدار %@. فعّل ضبط التاريخ والوقت تلقائيًا، ثم اتصل مجددًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hodiny tohoto zařízení jdou pozadu, rozdíl je %@. Zapněte automatické nastavení data a času a pak se znovu připojte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Uhr dieses Geräts geht %@ nach. Schalte die automatische Einstellung von Datum und Uhrzeit ein und verbinde dich dann erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το ρολόι αυτής της συσκευής πάει πίσω κατά %@. Ενεργοποιήστε την αυτόματη ρύθμιση ημερομηνίας και ώρας και, στη συνέχεια, συνδεθείτε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device's clock is %@ behind. Turn on setting the date and time automatically, then connect again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de este dispositivo va %@ atrasado. Activa el ajuste automático de la fecha y la hora y luego vuelve a conectarte."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de este dispositivo va %@ atrasado. Activa la configuración automática de fecha y hora y luego vuelve a conectarte."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El reloj de este dispositivo va %@ atrasado. Activa la configuración automática de fecha y hora y luego vuelve a conectarte."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ساعت این دستگاه %@ عقب است. تنظیم خودکار تاریخ و زمان را روشن کنید، سپس دوباره متصل شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’horloge de cet appareil retarde de %@. Activez le réglage automatique de la date et de l’heure, puis reconnectez-vous."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "השעון של המכשיר הזה מאחר ב-%@. הפעילו את ההגדרה האוטומטית של התאריך והשעה, ואז התחברו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस की घड़ी %@ पीछे है। तारीख और समय अपने-आप सेट होने की सेटिंग चालू करें, फिर दोबारा कनेक्ट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jam perangkat ini lebih lambat %@. Aktifkan pengaturan tanggal dan waktu otomatis, lalu hubungkan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’orologio di questo dispositivo è indietro di %@. Attiva l’impostazione automatica di data e ora, poi riconnettiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスの時計が %@ 遅れています。日付と時刻の自動設定をオンにしてから、もう一度接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 시계가 %@ 느립니다. 날짜 및 시간 자동 설정을 켠 다음 다시 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De klok van dit apparaat loopt %@ achter. Zet het automatisch instellen van datum en tijd aan en maak daarna opnieuw verbinding."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zegar tego urządzenia spóźnia się – różnica to %@. Włącz automatyczne ustawianie daty i godziny, a potem połącz się ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio deste dispositivo está %@ atrasado. Ative o ajuste automático de data e hora e depois conecte-se de novo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio deste dispositivo está %@ atrasado. Ative o ajuste automático de data e hora e depois conecte-se de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O relógio deste dispositivo está %@ atrasado. Ative a definição automática da data e hora e, depois, volte a ligar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часы этого устройства отстают, разница — %@. Включите автоматическую установку даты и времени, затем подключитесь снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enhetens klocka går %@ efter. Slå på automatisk inställning av datum och tid och anslut sedan igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นาฬิกาของอุปกรณ์นี้ช้าไป %@ เปิดการตั้งวันที่และเวลาอัตโนมัติ แล้วเชื่อมต่ออีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın saati %@ geride. Tarih ve saatin otomatik olarak ayarlanmasını açın, ardından yeniden bağlanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Годинник цього пристрою відстає, різниця — %@. Увімкніть автоматичне встановлення дати й часу, а потім підключіться знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đồng hồ của thiết bị này đang chậm %@. Hãy bật cài đặt ngày và giờ tự động, rồi kết nối lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备的时钟慢了 %@。请开启自动设置日期和时间，然后重新连接。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置的時鐘慢了 %@。請開啟自動設定日期和時間，然後重新連線。"
+          }
+        }
+      }
+    },
     "This discounted gift can't be redeemed by an account that already got the welcome offer. Share it with someone else." : {
       "comment" : "Shown when a code from a discounted gift pack (2 or more gift years bought in one order, at the lower per-gift price) is redeemed on an account that already got the welcome offer (the discounted first year of Pro for new members; use the words of welcome_offer_eyebrow). The server refuses it and nothing was used up: the code can still be redeemed by someone else. In the redeem flow of the apps and ur.io. Share = pass the code on to someone else.",
       "localizations" : {

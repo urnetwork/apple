@@ -201,17 +201,27 @@ struct CantReachUrnetworkBanner: View {
     }
 }
 
-/// The signed-in app's can't-reach prompt, shown over the main view.
+/// The signed-in app's can't-reach prompt, shown over the main view. The
+/// device clock message takes its place while a window's diagnosis says the
+/// clock is wrong (DeviceClockMessage): no connection region helps that.
 struct CantReachUrnetworkOverlay: View {
 
     @EnvironmentObject var deviceManager: DeviceManager
     @ObservedObject var prompt: CantReachUrnetworkPrompt = .shared
+    @ObservedObject var deviceClock: DeviceClockMessage = .shared
     @StateObject private var store = ConnectionRegionStore()
     @State private var presentPicker = false
 
     var body: some View {
         VStack {
-            if prompt.visible {
+            if deviceClock.state.style == .prominent {
+                DeviceClockMessageBanner(
+                    style: .prominent,
+                    skewMillis: deviceClock.state.skewMillis,
+                    dismiss: deviceClock.dismiss
+                )
+                .padding()
+            } else if prompt.visible {
                 CantReachUrnetworkBanner(
                     open: {
                         prompt.dismiss()

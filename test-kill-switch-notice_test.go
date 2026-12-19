@@ -323,11 +323,13 @@ func TestKillSwitchNoticeStacksUnderTheSlowInternetPill(t *testing.T) {
 	killSwitchNoticeInOrder(t, "SlowInternetPillOverlay", indicator,
 		"struct SlowInternetPillOverlay: View {",
 		"var spacingBelow: CGFloat = 0",
-		"SlowInternetPillHost(hidden: cantReachPrompt.visible, spacingBelow: spacingBelow)")
+		// hidden under the can't-reach banner, or the device clock message
+		// in its place (test-device-clock-message_test.go)
+		"SlowInternetPillHost( hidden: cantReachPrompt.visible || deviceClock.state.style == .prominent, spacingBelow: spacingBelow )")
 	killSwitchNoticeInOrder(t, "KillSwitchNoticeOverlay", indicator,
 		"struct KillSwitchNoticeOverlay: View {",
 		"@ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared",
-		"KillSwitchNoticeHost(visible: visible && !cantReachPrompt.visible)")
+		"KillSwitchNoticeHost( visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent )")
 }
 
 // The notice is the pill's container: a black rectangle with square corners

@@ -186,6 +186,18 @@ struct AccountNavStackView: View {
     private func destination(_ path: AccountNavigationPath, networkName: String) -> some View {
         switch path {
 
+        case .beta:
+            BetaScreen(
+                api: api,
+                device: device,
+                deviceManager: deviceManager,
+                balance: subscriptionBalanceViewModel,
+                urApiService: urApiService,
+                networkName: networkName
+            )
+            .id(ObjectIdentifier(device))
+            .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+
         case .profile:
             ProfileView(
                 api: api,

@@ -75,6 +75,14 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// A balance read succeeded this session, so `isGuest` is the server's
     /// answer and not the default (GuestAccount.isGuestKnown).
     @Published private(set) var isGuestKnown: Bool = false
+    @Published private(set) var earlyAccess: EarlyAccessState?
+
+    /// Discard the previous place and links immediately. RefreshThen waits
+    /// for a read started after the tap, even during another balance read.
+    func refreshEarlyAccess() async {
+        earlyAccess = nil
+        _ = await balanceController.refresh()
+    }
 
     private let refreshJwt: () -> Void
     /// Reports a loaded balance's Pro to the sdk's decision (DeviceManager's
@@ -316,6 +324,9 @@ class SubscriptionBalanceViewModel: ObservableObject {
 
     /// Reads the tier, the offer and the assignments off a balance result.
     func applyPlanData(_ result: SdkSubscriptionBalanceResult) {
+        earlyAccess = EarlyAccessState.read(
+            SdkNewEarlyAccessSnapshot(EarlyAccessProgram.sidecar, result, result.guest)
+        )
         if let tier = result.priceTier {
             let next = PlanTier(
                 name: tier.name,

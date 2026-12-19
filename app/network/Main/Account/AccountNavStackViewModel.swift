@@ -23,6 +23,7 @@ enum AccountNavigationPaths {
 }
 
 enum AccountNavigationPath: Hashable {
+    case beta
     case profile
     case sessions
     case apiKeys

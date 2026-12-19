@@ -1739,8 +1739,14 @@ class VPNManager: ObservableObject {
             }
         }
 
+        let pollDelay = vpnHealthPollDelay(
+            rpcConnected: snapshot.rpcConnected,
+            now: now,
+            deadline: nextDeadline,
+            settings: settings
+        )
         DispatchQueue.main.asyncAfter(
-            deadline: .now() + self.settings.healthPollInterval
+            deadline: .now() + pollDelay
         ) { [weak self] in
             self?.waitForRecoverableTunnelHealth(
                 expectedStarted: expectedStarted,

@@ -481,6 +481,11 @@ struct VPNManagerSettings: Equatable {
     /// ends on the first healthy read. Must be positive: 0 would poll on every
     /// main-queue turn.
     var healthPollInterval: TimeInterval = 0.250
+    /// The same once the RPC is up, for the health check no caller waits on
+    /// (vpnHealthPollDelay): each read of it then asks the extension for five
+    /// values, while its window forms and for as long as no provider is
+    /// found. Must be positive, as above.
+    var linkedHealthPollInterval: TimeInterval = 1
     /// How long the app keeps waiting on a tunnel that is recovering on its
     /// own (`vpnTunnelRecoveryInProgress`) before recovering it anyway. A
     /// window that never formed latches `failed` after its own silent rebuild
@@ -640,6 +645,25 @@ func vpnTunnelRecoveryInProgress(
     case .invalid, .disconnected, .connecting, .disconnecting:
         return false
     }
+}
+
+/// How long until the health check after a start reads the tunnel again.
+/// Before the RPC is up a read asks the extension nothing. Once it is, the
+/// reads are `linkedHealthPollInterval` apart, except that one always lands on
+/// `deadline`, where the check decides on recovery.
+func vpnHealthPollDelay(
+    rpcConnected: Bool,
+    now: Date,
+    deadline: Date,
+    settings: VPNManagerSettings
+) -> TimeInterval {
+    guard rpcConnected else {
+        return settings.healthPollInterval
+    }
+    let remaining = deadline.timeIntervalSince(now)
+    return 0 < remaining
+        ? min(settings.linkedHealthPollInterval, remaining)
+        : settings.linkedHealthPollInterval
 }
 
 /// Returns when a live status change deserves a health audit. Transitional

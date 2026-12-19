@@ -165,3 +165,17 @@ func TestAdoptingTheTunnelKeepsALiveRpcSession(t *testing.T) {
 		changeStormsBlock(t, ruleRel, changeStormsCode(t, ruleRel), "func vpnAdoptionNeedsRpcSync("),
 		"!rpcConnected || sessionReplaced || sessionPredatesActivation")
 }
+
+// The health check after a start read five values over the rpc every 250 ms,
+// while the window formed and for as long as no provider was found.
+// VPNReconciliationSupportTests.theHealthCheck... run the delay.
+func TestHealthCheckReadsTheExtensionApart(t *testing.T) {
+	const rel = "network/Shared/ViewModels/VPNManager.swift"
+	check := changeStormsBlock(t, rel, changeStormsCode(t, rel), "private func waitForRecoverableTunnelHealth(")
+	changeStormsInOrder(t, rel, check,
+		"let pollDelay = vpnHealthPollDelay(",
+		"rpcConnected: snapshot.rpcConnected,",
+		"deadline: nextDeadline,",
+		"deadline: .now() + pollDelay")
+	changeStormsNone(t, rel+"'s health check", check, "healthPollInterval")
+}

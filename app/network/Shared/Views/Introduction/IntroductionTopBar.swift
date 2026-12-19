@@ -108,10 +108,9 @@ struct IntroductionTopBar: View {
 
             HStack(spacing: 10) {
                 if step > 1 {
-                    // the connector lands here from page 1's route line
-                    Color.clear
-                        .frame(width: introductionHeaderConnectorSize, height: introductionHeaderConnectorSize)
-                        .introConnectorHeaderSlot()
+                    // the connector lands here from page 1's route line, and
+                    // the bar draws it from then on, so it moves with the bar
+                    IntroConnectorHeaderSlot()
                 }
                 IntroductionStepBubbles(step: step)
             }

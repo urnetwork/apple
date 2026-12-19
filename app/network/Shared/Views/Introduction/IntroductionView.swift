@@ -315,8 +315,10 @@ struct IntroductionView: View {
     @State var balanceCodeRedeemed: Bool = false
     @State var redeemedBalanceCode = RedeemedBalanceCode(addedByteCount: 0)
     @State private var routeState = IntroductionRouteState()
-    // the connector mark that flies from page 1's route line into the header
-    @StateObject private var introConnector = IntroConnectorState()
+    // the connector mark that flies from page 1's route line into the header.
+    // Held, not observed: its slots report their frames on every scroll step,
+    // and only the mark's own views draw from it, never this whole flow.
+    @State private var introConnector = IntroConnectorState()
     // the step the last route change skipped from, so it is not also counted as completed
     @State private var skippedStep: IntroStep? = nil
     @State private var introOfferShownReported = false

@@ -2,11 +2,12 @@
 //  IntroConnector.swift
 //  URnetwork
 //
-//  The connector mark of the onboarding flow lives in one place and moves:
-//  large in page 1's route line, small next to the step bubbles on every
-//  later page. The two slots report their frames here; the host draws the
-//  mark and flies it between them, so the pages after the first give the
-//  icon's vertical room back to their content.
+//  The connector mark of the onboarding flow: large in page 1's route line,
+//  small next to the step bubbles on every later page, so the pages after
+//  the first give the icon's vertical room back to their content. The two
+//  slots report their frames here. At rest the slot that holds the mark
+//  draws it, so it moves with its page; the host draws it only while it
+//  flies between the slots (IntroConnectorFlight.swift).
 //
 
 import SwiftUI
@@ -23,8 +24,8 @@ final class IntroConnectorState: ObservableObject {
     @Published var headerFrame: CGRect? = nil
     /// true once the flow has left page 1
     @Published var inHeader = false
-    /// true while the host draws the mark; page 1's route draws its own otherwise, under the traveller
-    @Published var floating = false
+    /// what draws the mark: the route slot, the header slot, or the host while it flies between them
+    @Published var flight = IntroConnectorFlight()
 }
 
 private struct IntroConnectorKey: EnvironmentKey {
@@ -91,38 +92,102 @@ struct IntroConnectorMark: View {
             .resizable()
             .scaledToFit()
             .background(Color.urBlack)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A slot's own mark, drawn while the slot holds it.
+struct IntroConnectorSlotMark: View {
+
+    @ObservedObject var state: IntroConnectorState
+    let holder: IntroConnectorHolder
+
+    var body: some View {
+        if state.flight.holder == holder {
+            IntroConnectorMark()
+        }
     }
 }
 
 /**
- * The flying mark, drawn over the intro pages by the host. Parked (and
- * hidden) on the route slot while page 1 shows; on leaving page 1 it appears
- * there and flies into the header; on coming back it flies down and hands
- * the mark back to the route.
+ * The top bar's slot beside the step bubbles. It draws the mark itself
+ * whenever the mark is not flying, so the mark is part of the bar: it moves
+ * with the bar as the page slides in or out and as the page scrolls.
+ */
+struct IntroConnectorHeaderSlot: View {
+
+    @Environment(\.introConnector) private var state
+
+    var body: some View {
+        ZStack {
+            if let state {
+                IntroConnectorSlotMark(state: state, holder: .header)
+            } else {
+                // outside the onboarding host nothing flies
+                IntroConnectorMark()
+            }
+        }
+        .frame(width: introductionHeaderConnectorSize, height: introductionHeaderConnectorSize)
+        .introConnectorHeaderSlot()
+    }
+}
+
+/// The host's mark at the flight's animated progress, between the two slots' latest frames.
+private struct IntroConnectorFlightEffect: ViewModifier, Animatable {
+
+    var progress: Double
+    let route: CGRect
+    let header: CGRect
+    let origin: CGPoint
+
+    var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let frame = introConnectorFlightFrame(route: route, header: header, progress: progress)
+        return content
+            .frame(width: frame.width, height: frame.height)
+            .offset(x: frame.minX - origin.x, y: frame.minY - origin.y)
+    }
+}
+
+/**
+ * The flying mark, drawn over the intro pages by the host only while it
+ * flies: from page 1's route up into the header on leaving page 1, and back
+ * down on returning to it. At rest the slots draw the mark.
  */
 struct FloatingIntroConnector: View {
+
+    private static let flightSeconds: TimeInterval = 0.52
 
     @ObservedObject var state: IntroConnectorState
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var frame: CGRect = .zero
+
+    // the progress the mark is drawn at between the slots, which a flight
+    // animates: 0 on the route slot, 1 on the header slot
+    @State private var progress: Double = 0
 
     // the overlay's own window-space origin, subtracted from the window-space
     // slot frames so the mark lands on the slot whatever inset the host has
     @State private var origin: CGPoint = .zero
-    // true once the mark has settled on the header slot; from then on a slot
-    // that moves (the page scrolls) is followed by a snap, not a new flight
-    @State private var settledInHeader = false
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
-                if state.floating {
-                    IntroConnectorMark()
-                        .frame(width: frame.width, height: frame.height)
-                        .offset(x: frame.minX - origin.x, y: frame.minY - origin.y)
-                        .allowsHitTesting(false)
-                }
+                // always in the hierarchy, hidden at rest: a mark inserted in
+                // the same update that animates it is drawn at the end of its
+                // flight at once, with no flight
+                IntroConnectorMark()
+                    .modifier(IntroConnectorFlightEffect(
+                        progress: progress,
+                        route: state.heroFrame ?? .zero,
+                        header: state.headerFrame ?? .zero,
+                        origin: origin
+                    ))
+                    .opacity(state.flight.holder == .host ? 1 : 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .onAppear { origin = proxy.frame(in: .global).origin }
@@ -132,60 +197,35 @@ struct FloatingIntroConnector: View {
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
-        .onChange(of: state.inHeader) { inHeader in
-            retarget(inHeader: inHeader)
-        }
-        .onChange(of: state.headerFrame) { target in
-            guard state.inHeader, let target else { return }
-            if settledInHeader {
-                // the header slot moved with its page; keep the mark on it
-                frame = target
-            } else {
-                retarget(inHeader: true)
-            }
-        }
-        .onChange(of: state.heroFrame) { hero in
-            // stay parked on the route slot while page 1 draws its own mark
-            if !state.floating, let hero {
-                frame = hero
-            }
-        }
+        .accessibilityHidden(true)
+        .onAppear { show() }
+        .onChange(of: state.inHeader) { _ in show() }
+        .onChange(of: state.heroFrame != nil) { _ in show() }
+        .onChange(of: state.headerFrame != nil) { _ in show() }
     }
 
-    private func retarget(inHeader: Bool) {
-        if inHeader {
-            guard let target = state.headerFrame else { return }
-            if !state.floating {
-                if let hero = state.heroFrame {
-                    frame = hero
-                }
-                state.floating = true
-            }
-            fly(to: target) {
-                settledInHeader = true
-            }
-        } else if state.floating {
-            settledInHeader = false
-            guard let target = state.heroFrame else { return }
-            fly(to: target) {
-                state.floating = false
-            }
-        }
-    }
-
-    private func fly(to target: CGRect, completion: (() -> Void)? = nil) {
-        if reduceMotion {
-            frame = target
-            completion?()
+    // A slot that moves at rest changes nothing here: its own mark moves with it.
+    private func show() {
+        var next = state.flight
+        let started = next.show(
+            inHeader: state.inHeader,
+            routeKnown: state.heroFrame != nil,
+            headerKnown: state.headerFrame != nil,
+            animate: !reduceMotion
+        )
+        guard next != state.flight else { return }
+        // who draws the mark changes at once; only the progress animates
+        state.flight = next
+        guard let started else {
+            progress = next.progress
             return
         }
-        withAnimation(.easeInOut(duration: 0.52)) {
-            frame = target
+        withAnimation(.easeInOut(duration: Self.flightSeconds)) {
+            progress = next.progress
         }
-        if let completion {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.56) {
-                completion()
-            }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.flightSeconds + 0.04) {
+            // landed: the slot draws the mark again
+            state.flight.land(started)
         }
     }
 }

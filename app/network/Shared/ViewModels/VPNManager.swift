@@ -204,6 +204,10 @@ class VPNManager: ObservableObject {
 
     // per-session rpc transport (client/server self-signed material + listen port)
     private var rpcRemoteChangeSub: SdkSubProtocol?
+    /// No rpc session has come up since the app last came to the front: the
+    /// one it has may have died while the app was suspended
+    /// (vpnAdoptionNeedsRpcSync).
+    private var rpcSessionPredatesActivation = false
     private var rpcConnectTimeoutWork: DispatchWorkItem?
     // the session in use and how it is saved; its keychain calls run on the
     // keychain queue (TunnelKeychain)
@@ -754,6 +758,7 @@ class VPNManager: ObservableObject {
     func applicationDidBecomeActive() {
         applicationIsActive = true
         applicationBecameActiveAt = Date()
+        rpcSessionPredatesActivation = true
         let action = vpnForegroundRetryAction(
             isClosed: isClosed,
             reconcileInFlight: reconcileInFlight,
@@ -2347,6 +2352,7 @@ class VPNManager: ObservableObject {
                 guard let self = self, tunnelInstance == self.tunnelInstance else { return }
                 print("[VPNManager][rpc] connected=\(remoteConnected)")
                 if remoteConnected {
+                    self.rpcSessionPredatesActivation = false
                     confirmSession(nil)
                     // RPC is necessary but not sufficient: give the provider
                     // window a moment to become ready, then verify all layers.
@@ -2622,6 +2628,7 @@ class VPNManager: ObservableObject {
                     rpcSession: rpcSession,
                     reset: reset,
                     transitionReset: reset && !holdsTraffic,
+                    sessionReplaced: false,
                     shouldRun: shouldRun,
                     managerCount: n,
                     tunnelInstance: tunnelInstance,
@@ -3063,15 +3070,18 @@ class VPNManager: ObservableObject {
 
     /// Adopts the running tunnel of `adoptedManager`, which serves this app's
     /// rpc session: its automatic recovery policy ensured, the session applied
-    /// and synced, and its health watched. `reset` is the start's, for its
-    /// retries; `transitionReset` decides the health wait's recovery
-    /// (finishAcceptedTunnelTransition).
+    /// and, when it needs it, synced (vpnAdoptionNeedsRpcSync), and its health
+    /// watched. `reset` is the start's, for its retries; `transitionReset`
+    /// decides the health wait's recovery (finishAcceptedTunnelTransition);
+    /// `sessionReplaced`, the extension was just handed another rpc session
+    /// or started its own over.
     private func adoptRunningTunnel(
         _ adoptedManager: NETunnelProviderManager,
         index adoptionIndex: Int,
         rpcSession: RpcSession,
         reset: Bool,
         transitionReset: Bool,
+        sessionReplaced: Bool,
         shouldRun: Bool,
         managerCount n: Int,
         tunnelInstance: Int,
@@ -3109,7 +3119,17 @@ class VPNManager: ObservableObject {
                     device: device,
                     tunnelInstance: tunnelInstance
                 )
-                device.sync()
+                // a live session is kept: synced, it closed and came back,
+                // and its return checks the tunnel's health again, which with
+                // no provider yet led back here, about once a second
+                if vpnAdoptionNeedsRpcSync(
+                    rpcConnected: device.getConnected(),
+                    sessionReplaced: sessionReplaced,
+                    sessionPredatesActivation: self.rpcSessionPredatesActivation
+                ) {
+                    self.rpcSessionPredatesActivation = false
+                    device.sync()
+                }
                 self.finishAcceptedTunnelTransition(
                     expectedStarted: true,
                     operation: "start.adopt.health",
@@ -3243,6 +3263,7 @@ class VPNManager: ObservableObject {
                                 rpcSession: rpcSession,
                                 reset: reset,
                                 transitionReset: false,
+                                sessionReplaced: true,
                                 shouldRun: shouldRun,
                                 managerCount: n,
                                 tunnelInstance: tunnelInstance,

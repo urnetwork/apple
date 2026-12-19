@@ -1210,6 +1210,40 @@ struct VPNReconciliationSupportTests {
             port: 12000
         )
     }
+
+    // MARK: work repeated while a connection forms
+
+    /// A reconcile with no provider found yet adopts the running tunnel again.
+    /// Each adoption synced the live rpc session, which closed it and dialed a
+    /// new one; that one's start checked the tunnel again, and the next
+    /// reconcile followed, until a provider was found.
+    @Test func adoptingTheTunnelKeepsALiveRpcSession() {
+        var connectCount = 1
+        // the check after a session comes up, the reconcile it forces while no
+        // provider is found, and the adoption
+        for _ in 0..<10 where connectCount < 5 {
+            if vpnAdoptionNeedsRpcSync(
+                rpcConnected: true, sessionReplaced: false, sessionPredatesActivation: false
+            ) {
+                connectCount += 1
+            }
+        }
+        #expect(connectCount == 1)
+    }
+
+    /// With no session the sync dials at once. One the extension replaced, or
+    /// from before the app came back to the front, is made again.
+    @Test func anAdoptionSyncsASessionThatIsMissingOrMayBeDead() {
+        #expect(vpnAdoptionNeedsRpcSync(
+            rpcConnected: false, sessionReplaced: false, sessionPredatesActivation: false
+        ))
+        #expect(vpnAdoptionNeedsRpcSync(
+            rpcConnected: true, sessionReplaced: true, sessionPredatesActivation: false
+        ))
+        #expect(vpnAdoptionNeedsRpcSync(
+            rpcConnected: true, sessionReplaced: false, sessionPredatesActivation: true
+        ))
+    }
 }
 
 private final class LockedCounter: @unchecked Sendable {

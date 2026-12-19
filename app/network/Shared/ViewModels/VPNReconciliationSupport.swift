@@ -149,6 +149,22 @@ func vpnRunningSessionNeedsConnectHold(
     return connectionState == .connected || connectionState == .reasserting
 }
 
+/// Whether adopting a running tunnel asks the sdk for a new rpc session
+/// (DeviceRemote.Sync). On a live session that closes it and dials again: the
+/// extension serves a new one, every listener is added again and every value
+/// sent again. A reconcile adopts the tunnel each time its health is checked
+/// and no provider is found yet, so the session the app already has is kept.
+/// With none the sync ends the sdk's wait between dials, and one that the
+/// extension replaced, or from before the app came back to the front, which
+/// may have died while the app was suspended, is made again.
+func vpnAdoptionNeedsRpcSync(
+    rpcConnected: Bool,
+    sessionReplaced: Bool,
+    sessionPredatesActivation: Bool
+) -> Bool {
+    !rpcConnected || sessionReplaced || sessionPredatesActivation
+}
+
 /// Whether a stopped profile is stopped as the app wants it: after a system
 /// stop, only with Connect On Demand off, or iOS starts the tunnel again under
 /// its connect-any rule (owner 2026-12-17, "System stop always wins"; alert

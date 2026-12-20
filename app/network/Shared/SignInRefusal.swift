@@ -54,11 +54,33 @@ func signInErrorWords(for error: Error) -> String? {
     return words.isEmpty ? nil : words
 }
 
+/// The line for a failed sign-in call by the sdk's kind of its error
+/// (SdkSignInFailureKindForError), whose text is never shown: too many tries
+/// for the api's attempt limit or the edge's own (a 429), could not connect
+/// for no answer, busy for a 503; nil for any other failure, which keeps the
+/// screen's own line. The api's attempt limit read as the generic line, so a
+/// person tried again on every device and each try was refused and counted
+/// again (support inbox 10236). No line tells whether an account exists.
+/// `error` is the call's error as the sdk handed it over.
+func signInCallFailureText(for error: Error) -> String? {
+    switch SdkSignInFailureKindForError(error) {
+    case SdkSignInFailureKindTooManyTries:
+        return String(localized: "Too many tries. Please try again later.")
+    case SdkSignInFailureKindUnreachable:
+        return String(localized: "Could not connect. Check your internet connection and try again.")
+    case SdkSignInFailureKindBusy:
+        return String(localized: "The service is busy right now. Try again in a moment.")
+    default:
+        return nil
+    }
+}
+
 /// A sign-in screen's line for a failed sign-in, on every path (password,
 /// code, recovery phrase, create network, verify, single sign-on):
 /// `failureMessage` (a wallet's words for a signature from another account),
 /// the account's cap of active sessions, the server's words for a refusal it
-/// worded (signInErrorWords), else the screen's `generic` line.
+/// worded (signInErrorWords), the line for a failed call's kind
+/// (signInCallFailureText), else the screen's `generic` line.
 func signInFailureText(
     _ error: Error,
     failureMessage: String? = nil,
@@ -67,6 +89,7 @@ func signInFailureText(
     failureMessage
         ?? SessionLimitReachedError.message(for: error)
         ?? signInErrorWords(for: error)
+        ?? signInCallFailureText(for: error)
         ?? generic
 }
 

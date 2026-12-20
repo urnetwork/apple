@@ -106,7 +106,9 @@ struct ResetPasswordView: View {
             
         case .failure(let error):
             print("error sending reset link: \(error.localizedDescription)")
-            viewModel.setErrorMessage("There was an error sending a password reset link to \(userAuth).")
+            // the call's kind when it says more (too many tries for the edge's
+            // 429), else this screen's line
+            viewModel.setErrorMessage(signInCallFailureText(for: error) ?? "There was an error sending a password reset link to \(userAuth).")
             
             break
         }

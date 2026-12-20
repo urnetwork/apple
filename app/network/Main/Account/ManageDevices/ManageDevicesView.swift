@@ -9,7 +9,9 @@
 //  Settings, and in a sheet (ManageDevicesSheet) from the client limit notice,
 //  the Pro features notice and a sign-in the limit refused. While the
 //  network's hosted proxies hold SOCKS or WireGuard without Pro, the list
-//  says so above its rows (ProFeaturesPrompt).
+//  says so above its rows (ProFeaturesPrompt), and while a hosted proxy's try
+//  to send email over SMTP port 25 left the network a warning, the list says
+//  that too (HostedSmtpWarningNotice).
 //
 
 import SwiftUI
@@ -114,6 +116,14 @@ struct ManageDevicesView: View {
                 }
             }
 
+            // a hosted proxy tried to send email: said here while the sdk
+            // shows the warning
+            if let warning = state.smtpWarning {
+                Section {
+                    smtpWarningNotice(warning)
+                }
+            }
+
             if store.connecting {
                 Section {
                     HStack(spacing: 8) {
@@ -202,6 +212,32 @@ struct ManageDevicesView: View {
                     accessibilityIdentifier: "acceptance.manageDevices.proFeatures.upgrade"
                 )
             }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 4)
+    }
+
+    /// The SMTP warning's words, with no action: the user stops the app or
+    /// tool that sent the email.
+    private func smtpWarningNotice(_ warning: HostedSmtpWarningNotice) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                Text(warning.title)
+                    .font(themeManager.currentTheme.bodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .accessibilityIdentifier("acceptance.manageDevices.smtpWarning.title")
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+            }
+            Text(warning.body)
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                .accessibilityIdentifier("acceptance.manageDevices.smtpWarning.notice")
+            Text(warning.repeatBody)
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .accessibilityIdentifier("acceptance.manageDevices.smtpWarning.repeat")
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 4)

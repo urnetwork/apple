@@ -54,6 +54,10 @@ struct ManageDevicesState: Equatable {
     /// the network's hosted proxies hold SOCKS or WireGuard without Pro: what
     /// the list says above its rows; nil for nothing, and before the first load
     var proFeaturesPrompt: ProFeaturesPrompt? = nil
+    /// a hosted proxy of the network tried to send email over SMTP port 25:
+    /// the warning the list says above its rows; nil for none, and before the
+    /// first load
+    var smtpWarning: HostedSmtpWarningNotice? = nil
 
     var signInRequired: Bool {
         errorId == SdkManageDevicesErrorSignInRequired
@@ -271,5 +275,49 @@ extension ManageDevicesState {
         errorId = snapshot.errorId
         connectingThisDevice = snapshot.connectingThisDevice
         proFeaturesPrompt = ProFeaturesPrompt(snapshot.proFeatures?.prompt ?? "")
+        smtpWarning = HostedSmtpWarningNotice(snapshot.smtpWarning)
+    }
+}
+
+/// The warning of a hosted proxy that tried to send email over SMTP port 25
+/// (the sdk's ManageDevicesSnapshot.smtpWarning, hosted_smtp_warning.go): the
+/// traffic was blocked and the network warned, not suspended; another try
+/// from a day after the warning until 30 days after it suspends the network.
+/// The sdk decides when it shows; this holds its times, in unix milliseconds,
+/// and the words.
+struct HostedSmtpWarningNotice: Equatable {
+    var warnTime: Int64
+    var repeatBanStartTime: Int64
+    var repeatBanEndTime: Int64
+
+    /// Nil when the sdk shows none.
+    init?(_ warning: SdkHostedSmtpWarning?) {
+        guard let warning, warning.show else {
+            return nil
+        }
+        warnTime = warning.warnTime
+        repeatBanStartTime = warning.repeatBanStartTime
+        repeatBanEndTime = warning.repeatBanEndTime
+    }
+
+    var title: String {
+        String(localized: "A hosted proxy tried to send email")
+    }
+
+    var body: String {
+        let warn = Self.formatted(warnTime)
+        let start = Self.formatted(repeatBanStartTime)
+        return String(localized: "On \(warn), a hosted proxy on this network tried to send email over SMTP port 25. It was blocked, and your network is not suspended. Sending email through hosted proxies isn't allowed. Find the app or tool that did it and stop it before \(start).")
+    }
+
+    var repeatBody: String {
+        let start = Self.formatted(repeatBanStartTime)
+        let end = Self.formatted(repeatBanEndTime)
+        return String(localized: "If a hosted proxy on this network tries again between \(start) and \(end), the network will be suspended.")
+    }
+
+    /// The date and time, in the user's locale and time zone.
+    private static func formatted(_ unixMillis: Int64) -> String {
+        Date(timeIntervalSince1970: TimeInterval(unixMillis) / 1000).formatted(date: .abbreviated, time: .shortened)
     }
 }

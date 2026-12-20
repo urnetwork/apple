@@ -122,6 +122,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     override init() {
         SdkSetMemoryLimit(48 * 1024 * 1024)
+        // the location searches find a country by the name the list shows
+        SdkSetCountryNamer(LocationListCountryNamer())
     }
     
     // the supported orientations are the Info.plist's: all of them, on
@@ -160,6 +162,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     override init() {
         SdkSetMemoryLimit(64 * 1024 * 1024)
+        // the location searches find a country by the name the list shows
+        SdkSetCountryNamer(LocationListCountryNamer())
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {

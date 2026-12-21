@@ -10,7 +10,8 @@ import Testing
 /// tunnel reads at runtime through SdkGetTunnelExcludedRoutesIpv4 and
 /// SdkGetTunnelExcludedRoutesIpv6. This bundle does not link the sdk, so the
 /// tests read this copy; the Go root test test-tunnel-local-routes_test.go
-/// keeps it equal to the sdk's list.
+/// keeps it equal to the sdk's list, and so does build.sh, with the sdk's
+/// tools/localroutescopy.
 enum TunnelRouteFixtures {
     static let sdkExcludedRoutesIpv4 = [
         "10.0.0.0/8",

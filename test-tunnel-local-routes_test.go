@@ -19,7 +19,8 @@
 // of the apple sources, such as a pre-fix export. URNETWORK_SDK_SOURCE names
 // the sdk directory when it is not beside this repository; without one the
 // tests build from this file's copy of the sdk's list, which
-// TestTunnelLocalRoutesFixturesAgreeWithTheSdk holds to the sdk.
+// TestTunnelLocalRoutesFixturesAgreeWithTheSdk holds to the sdk, and so do
+// build.sh and the nightly, with the sdk's tools/localroutescopy.
 package main
 
 import (

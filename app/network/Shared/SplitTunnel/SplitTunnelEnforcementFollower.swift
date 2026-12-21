@@ -90,13 +90,23 @@ final class SplitTunnelEnforcementFollower: ObservableObject {
             device: device,
             adapter: adapter
         )
+        let workQueue = self.workQueue
         workQueue.async {
             let enforcement = work.run()
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.generation == generation else {
-                    // a newer device took over meanwhile: close this one
+                    // a newer device took over meanwhile: close this one,
+                    // off the main actor like every close
                     if let enforcement, let device = work.device {
-                        SplitTunnelEnforcementWork.close(enforcement, on: device)
+                        let retired = SplitTunnelEnforcementWork(
+                            previousDevice: device,
+                            previousEnforcement: enforcement,
+                            device: nil,
+                            adapter: work.adapter
+                        )
+                        workQueue.async {
+                            _ = retired.run()
+                        }
                     }
                     return
                 }

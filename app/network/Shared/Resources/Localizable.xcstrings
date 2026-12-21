@@ -332591,181 +332591,181 @@
         }
       }
     },
-    "URnetwork's own blocker. It works with any DNS choice and checks each name first." : {
-      "comment" : "Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked.",
+    "URnetwork's own blocker. It works with any DNS choice and checks each name first. Sites your split rules send outside the VPN are not checked." : {
+      "comment" : "Connect drawer and DNS settings: line under the URnetwork ad blocker toggle. It can stay on with any DNS choice, an adblock provider that blocks ads included, and it checks each name before the chosen DNS is asked. The last sentence: a site a split rule sends outside the VPN (bypass, route locally) skips the blocker, as if URnetwork were off.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مانع URnetwork الخاص. يعمل مع أي خيار DNS ويتحقق من كل اسم أولًا."
+            "value" : "مانع URnetwork الخاص. يعمل مع أي خيار DNS ويتحقق من كل اسم أولًا. لا تُفحص المواقع التي ترسلها قواعد التقسيم خارج VPN."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vlastní blokátor URnetwork. Funguje s jakoukoli volbou DNS a každý název kontroluje jako první."
+            "value" : "Vlastní blokátor URnetwork. Funguje s jakoukoli volbou DNS a každý název kontroluje jako první. Weby, které pravidla rozdělení posílají mimo VPN, se nekontrolují."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der eigene Blocker von URnetwork. Er funktioniert mit jeder DNS-Auswahl und prüft jeden Namen zuerst."
+            "value" : "Der eigene Blocker von URnetwork. Er funktioniert mit jeder DNS-Auswahl und prüft jeden Namen zuerst. Websites, die deine Split-Regeln außerhalb des VPN leiten, werden nicht geprüft."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ο δικός αποκλειστής του URnetwork. Λειτουργεί με οποιαδήποτε επιλογή DNS και ελέγχει πρώτος κάθε όνομα."
+            "value" : "Ο δικός αποκλειστής του URnetwork. Λειτουργεί με οποιαδήποτε επιλογή DNS και ελέγχει πρώτος κάθε όνομα. Οι ιστότοποι που οι κανόνες διαχωρισμού στέλνουν εκτός VPN δεν ελέγχονται."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork's own blocker. It works with any DNS choice and checks each name first."
+            "value" : "URnetwork's own blocker. It works with any DNS choice and checks each name first. Sites your split rules send outside the VPN are not checked."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero."
+            "value" : "El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero. Los sitios que tus reglas de división envían fuera de la VPN no se revisan."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero."
+            "value" : "El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero. Los sitios que tus reglas de división envían fuera de la VPN no se revisan."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero."
+            "value" : "El bloqueador propio de URnetwork. Funciona con cualquier DNS que elijas y revisa cada nombre primero. Los sitios que tus reglas de división envían fuera de la VPN no se revisan."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مسدودکنندهٔ اختصاصی URnetwork. با هر انتخاب DNS کار می‌کند و هر نام دامنه را اول خودش بررسی می‌کند."
+            "value" : "مسدودکنندهٔ اختصاصی URnetwork. با هر انتخاب DNS کار می‌کند و هر نام دامنه را اول خودش بررسی می‌کند. سایت‌هایی که قوانین تونل تفکیکی شما خارج از VPN می‌فرستند بررسی نمی‌شوند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le bloqueur intégré d'URnetwork. Il fonctionne avec n'importe quel choix de DNS et vérifie chaque nom en premier."
+            "value" : "Le bloqueur intégré d'URnetwork. Il fonctionne avec n'importe quel choix de DNS et vérifie chaque nom en premier. Les sites que vos règles de séparation font passer hors du VPN ne sont pas vérifiés."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "החוסם של URnetwork עצמו. הוא עובד עם כל בחירת DNS ובודק כל שם ראשון."
+            "value" : "החוסם של URnetwork עצמו. הוא עובד עם כל בחירת DNS ובודק כל שם ראשון. אתרים שכללי הפיצול שולחים מחוץ ל-VPN אינם נבדקים."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork का अपना ब्लॉकर। यह किसी भी DNS के साथ काम करता है और हर नाम को सबसे पहले जाँचता है।"
+            "value" : "URnetwork का अपना ब्लॉकर। यह किसी भी DNS के साथ काम करता है और हर नाम को सबसे पहले जाँचता है। जिन साइटों को आपके स्प्लिट नियम VPN के बाहर भेजते हैं, उनकी जाँच नहीं होती।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pemblokir milik URnetwork sendiri. Berfungsi dengan pilihan DNS apa pun dan memeriksa setiap nama lebih dulu."
+            "value" : "Pemblokir milik URnetwork sendiri. Berfungsi dengan pilihan DNS apa pun dan memeriksa setiap nama lebih dulu. Situs yang dikirim aturan pemisahan Anda ke luar VPN tidak diperiksa."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il blocco integrato di URnetwork. Funziona con qualsiasi DNS scelto e controlla per primo ogni nome."
+            "value" : "Il blocco integrato di URnetwork. Funziona con qualsiasi DNS scelto e controlla per primo ogni nome. I siti che le tue regole di suddivisione mandano fuori dalla VPN non vengono controllati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork独自のブロッカーです。どのDNSを選んでも動作し、各名前を最初にチェックします。"
+            "value" : "URnetwork独自のブロッカーです。どのDNSを選んでも動作し、各名前を最初にチェックします。分割ルールでVPNの外に送るサイトはチェックされません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork 자체 차단기입니다. 어떤 DNS를 선택해도 작동하며 각 이름을 가장 먼저 확인합니다."
+            "value" : "URnetwork 자체 차단기입니다. 어떤 DNS를 선택해도 작동하며 각 이름을 가장 먼저 확인합니다. 분할 규칙으로 VPN 밖으로 보내는 사이트는 확인하지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De eigen blokker van URnetwork. Werkt met elke DNS-keuze en controleert elke naam als eerste."
+            "value" : "De eigen blokker van URnetwork. Werkt met elke DNS-keuze en controleert elke naam als eerste. Sites die je splitsregels buiten de VPN om sturen, worden niet gecontroleerd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Własna blokada URnetwork. Działa z każdym wybranym DNS i sprawdza każdą nazwę jako pierwsza."
+            "value" : "Własna blokada URnetwork. Działa z każdym wybranym DNS i sprawdza każdą nazwę jako pierwsza. Witryny, które reguły podziału kierują poza VPN, nie są sprawdzane."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro."
+            "value" : "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro. Os sites que as regras de divisão enviam para fora da VPN não são verificados."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro."
+            "value" : "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro. Os sites que as regras de divisão enviam para fora da VPN não são verificados."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro."
+            "value" : "O bloqueador da própria URnetwork. Funciona com qualquer escolha de DNS e verifica cada nome primeiro. Os sites que as regras de divisão enviam para fora da VPN não são verificados."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Собственный блокировщик URnetwork. Работает с любым выбранным DNS и проверяет каждое имя первым."
+            "value" : "Собственный блокировщик URnetwork. Работает с любым выбранным DNS и проверяет каждое имя первым. Сайты, которые ваши правила разделения направляют вне VPN, не проверяются."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetworks egen blockerare. Den fungerar med alla DNS-val och kontrollerar varje namn först."
+            "value" : "URnetworks egen blockerare. Den fungerar med alla DNS-val och kontrollerar varje namn först. Webbplatser som dina delningsregler skickar utanför VPN kontrolleras inte."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตัวบล็อกของ URnetwork เอง ใช้ได้กับ DNS ทุกตัวที่เลือก และตรวจสอบทุกชื่อก่อน"
+            "value" : "ตัวบล็อกของ URnetwork เอง ใช้ได้กับ DNS ทุกตัวที่เลือก และตรวจสอบทุกชื่อก่อน เว็บไซต์ที่กฎแยกเส้นทางส่งออกนอก VPN จะไม่ถูกตรวจสอบ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork'ün kendi engelleyicisi. Her DNS seçimiyle çalışır ve her alan adını ilk önce kontrol eder."
+            "value" : "URnetwork'ün kendi engelleyicisi. Her DNS seçimiyle çalışır ve her alan adını ilk önce kontrol eder. Bölünmüş tünel kurallarınızın VPN dışına gönderdiği siteler kontrol edilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Власний блокувальник URnetwork. Працює з будь-яким вибраним DNS і перевіряє кожне ім'я першим."
+            "value" : "Власний блокувальник URnetwork. Працює з будь-яким вибраним DNS і перевіряє кожне ім'я першим. Сайти, які ваші правила розділення спрямовують поза VPN, не перевіряються."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trình chặn riêng của URnetwork. Hoạt động với mọi lựa chọn DNS và kiểm tra từng tên trước tiên."
+            "value" : "Trình chặn riêng của URnetwork. Hoạt động với mọi lựa chọn DNS và kiểm tra từng tên trước tiên. Các trang mà quy tắc tách luồng của bạn gửi ra ngoài VPN sẽ không được kiểm tra."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork 自有的拦截器。适用于任何 DNS 选择，并会最先检查每个域名。"
+            "value" : "URnetwork 自有的拦截器。适用于任何 DNS 选择，并会最先检查每个域名。通过分流规则绕过 VPN 的网站不会被检查。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "URnetwork 自家的攔截器。適用於任何 DNS 選擇，並會最先檢查每個網域名稱。"
+            "value" : "URnetwork 自家的攔截器。適用於任何 DNS 選擇，並會最先檢查每個網域名稱。透過分流規則繞過 VPN 的網站不會被檢查。"
           }
         }
       }

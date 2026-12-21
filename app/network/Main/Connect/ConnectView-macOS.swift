@@ -412,8 +412,10 @@ import URnetworkSdk
                 proFeaturesNoticeStore.refresh()
                 if opensUpgradeAfterManageDevices {
                     opensUpgradeAfterManageDevices = false
-                    // the device list's Get Pro: Pro raises the client limit
-                    connectViewModel.presentUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit))
+                    // the device list's Get Pro is its Pro features notice's:
+                    // SOCKS, WireGuard and OpenVPN proxies, however the list
+                    // opened (it was tagged client_limit)
+                    connectViewModel.presentUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol))
                 }
             }) {
                 if let device = deviceManager.device {
@@ -472,6 +474,19 @@ import URnetworkSdk
                         monthlyProduct: subscriptionManager.monthlySubscription,
                         yearlyProduct: subscriptionManager.yearlySubscription,
                         yearlyTrialDays: subscriptionManager.yearlyTrialDays,
+                        // an active welcome offer through the store's offer
+                        // path (the App Store offer code), as on the
+                        // onboarding surfaces; without it the sheet dropped
+                        // the offer
+                        redeemOffer: WelcomeOfferSurface.sheetRedeemsOffer(distribution: .current)
+                            ? { offer in
+                                Task {
+                                    await subscriptionStore.redeemOffer(offer, onSuccess: {
+                                        subscriptionBalanceViewModel.startPolling()
+                                    })
+                                }
+                            }
+                            : nil,
                         purchaseUnavailable: { subscriptionManager.reportProductsUnavailable() },
                         presentationOverride: subscriptionStore.presentation(
                             tier: subscriptionBalanceViewModel.priceTier,

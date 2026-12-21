@@ -164,19 +164,47 @@ enum DeviceClockMessageText {
         Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
     }
 
-    /// |skewMillis| by DateComponentsFormatter in full words, to the minute,
-    /// the units that are zero left out ("8 hours", "1 hour, 12 minutes").
-    /// The sdk rounds the skew to the minute, so there are no seconds.
+    /// |skewMillis| by DateComponentsFormatter in full words, at most its two
+    /// largest units that are not zero ("8 hours", "1 hour, 12 minutes",
+    /// "55 years, 11 months", "2 days, 3 minutes"; owner 2026-12-19, "Two
+    /// largest units"). The sdk rounds the skew to the minute, so there are
+    /// no seconds.
     static func duration(skewMillis: Int64, locale: Locale = DeviceClockMessageText.messageLocale) -> String {
         let formatter = DateComponentsFormatter()
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = locale
+        // whole days and hours, whatever daylight saving does in between
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? calendar.timeZone
         formatter.calendar = calendar
         formatter.unitsStyle = .full
         formatter.allowedUnits = [.year, .month, .day, .hour, .minute]
+        formatter.maximumUnitCount = 2
         let seconds = TimeInterval(skewMillis.magnitude) / 1000
+        // the formatter rounds the last unit it shows (55 years, 11 months and
+        // 16 days read "55 years, 12 months", and 1 day, 23 hours and 45
+        // minutes "1 day, 24 hours"), so the units under the two largest go
+        // first and the two show as they are
+        let now = Date()
+        var components = calendar.dateComponents(Set(durationUnits), from: now, to: now.addingTimeInterval(seconds))
+        var shown = 0
+        for unit in durationUnits {
+            guard let value = components.value(for: unit), value != 0 else {
+                continue
+            }
+            if shown < 2 {
+                shown += 1
+            } else {
+                components.setValue(0, for: unit)
+            }
+        }
+        if let text = formatter.string(from: components), !text.isEmpty {
+            return text
+        }
         return formatter.string(from: seconds) ?? ""
     }
+
+    /// The duration's units, largest first.
+    private static let durationUnits: [Calendar.Component] = [.year, .month, .day, .hour, .minute]
 
     /// The message: "ahead" when the skew is positive (the device's clock is
     /// ahead of URnetwork's), "behind" when negative.

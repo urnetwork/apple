@@ -153,8 +153,16 @@ struct DeviceClockMessageTextTests {
         #expect(DeviceClockMessageText.duration(skewMillis: hour, locale: english) == "1 hour")
         #expect(DeviceClockMessageText.duration(skewMillis: 8 * hour, locale: english) == "8 hours")
         #expect(DeviceClockMessageText.duration(skewMillis: hour + 12 * minute, locale: english) == "1 hour, 12 minutes")
-        // to the minute, however far
-        #expect(DeviceClockMessageText.duration(skewMillis: 2 * 24 * hour + 5 * hour + 3 * minute, locale: english) == "2 days, 5 hours, 3 minutes")
+        // at most the two largest units that are not zero (owner 2026-12-19,
+        // "Two largest units")
+        #expect(DeviceClockMessageText.duration(skewMillis: 2 * 24 * hour + 5 * hour + 3 * minute, locale: english) == "2 days, 5 hours")
+        #expect(DeviceClockMessageText.duration(skewMillis: 2 * 24 * hour + 3 * minute, locale: english) == "2 days, 3 minutes")
+    }
+
+    @Test func theTwoUnitsShowAsTheyAreNeverRoundedUp() {
+        // the formatter alone rounds the last unit it shows: "1 day, 24 hours"
+        #expect(DeviceClockMessageText.duration(skewMillis: 24 * hour + 23 * hour + 45 * minute, locale: english) == "1 day, 23 hours")
+        #expect(DeviceClockMessageText.duration(skewMillis: 2 * hour + 59 * minute, locale: english) == "2 hours, 59 minutes")
     }
 
     @Test func theDurationIsTheMagnitude() {
@@ -164,8 +172,10 @@ struct DeviceClockMessageTextTests {
 
     @Test func aClockYearsOffReadsInYears() {
         // a clock reset to 1970 on a device whose clock battery ran out
+        // 56 × 365 days is 55 years, 11 months and about two weeks in any
+        // 56 years: the owner's example, not "55 years, 12 months"
         let years = DeviceClockMessageText.duration(skewMillis: -56 * 365 * 24 * hour, locale: english)
-        #expect(years.contains("years"), "\(years)")
+        #expect(years == "55 years, 11 months", "\(years)")
     }
 
     @Test func theDurationIsInTheGivenLanguage() {

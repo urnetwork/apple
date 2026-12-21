@@ -29,7 +29,8 @@ struct PlanPresentationTests {
         let presentation = Self.standard()
         #expect(presentation.yearlyTitle == "$39.99/year")
         #expect(presentation.yearlyLines == ["≈ $3.34/month · billed once a year", "Includes 14 day free trial"])
-        #expect(presentation.yearlyPill == "Save 33%")
+        // no saving on the card, though the SDK computes one (owner: no "Save 33%")
+        #expect(!(presentation.yearlyLines + [presentation.yearlyTitle]).contains { $0.contains("Save") || $0.contains("%") })
         #expect(presentation.monthlyTitle == "$4.99/month")
         #expect(presentation.monthlyLines == ["Billed monthly · cancel anytime"])
         #expect(presentation.ctaTitle(for: .yearly) == "Start free trial")
@@ -107,7 +108,8 @@ struct PlanPresentationTests {
         #expect(presentation.firstYearPrice?.display == "€30.74")
         #expect(presentation.yearlyTitle == "€30.74 for your first year")
         #expect(presentation.monthlyTitle == "$4.99/month")
-        #expect(presentation.yearlyPill == "Best value")
+        // and no "Best value" in its place
+        #expect(!presentation.yearlyLines.contains { $0.contains("Best value") })
     }
 
     // MARK: free trial eligibility (support inbox 790, 837, 858)

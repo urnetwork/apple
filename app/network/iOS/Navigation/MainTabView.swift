@@ -149,8 +149,10 @@ struct MainTabView: View {
                 networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
                 fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                 isPro: isPro,
-                // the device list's Get Pro: Pro raises the client limit
-                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
+                // the device list's Get Pro is its Pro features notice's:
+                // SOCKS, WireGuard and OpenVPN proxies (it was tagged
+                // client_limit)
+                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol)) }
             )
             .background(themeManager.currentTheme.backgroundColor)
             .tabItem {

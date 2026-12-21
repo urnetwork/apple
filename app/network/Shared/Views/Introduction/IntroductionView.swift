@@ -703,7 +703,7 @@ struct IntroductionView: View {
                     Text("Encryption for everyday use.")
                         .font(themeManager.currentTheme.bodyFontLarge)
                     
-                    // room for the plan box's halo and pill, and air between it and the tagline
+                    // room for the plan box's halo, and air between it and the tagline
                     Spacer().frame(height: 52)
                     
                     /**

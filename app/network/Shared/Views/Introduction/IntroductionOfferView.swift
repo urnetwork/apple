@@ -4,10 +4,11 @@
 //
 //  The last onboarding page, reached by everyone who is not in the holdout,
 //  Skip included: the welcome offer, once, as an honest soft paywall. The
-//  headline states the offer (25% off the first year), the card leads with
-//  the amount billed, the deadline is a static date, the trial timeline says
-//  when the charge happens, one primary button starts the trial, and the free
-//  plan is one tap away underneath. No countdown, no second offer on decline.
+//  headline states the offer (25% off the first year), the line under it what
+//  Pro adds, the card leads with the amount billed (no badge), the deadline
+//  is a static date, the trial timeline says when the charge happens, one
+//  primary button starts the trial, and the free plan is one tap away
+//  underneath. No countdown, no second offer on decline.
 //
 //  Also presented on its own from an email's offer link (`standalone`), with
 //  a close control instead of the onboarding chrome, and when the free plan's
@@ -194,7 +195,15 @@ struct IntroductionOfferView: View {
                             .font(themeManager.currentTheme.titleFont)
                     }
 
-                    // room for the card's halo and pill
+                    // what Pro adds, as on every Get Pro sheet; the
+                    // out-of-data header above already says it
+                    if !outOfDataHeader {
+                        Spacer().frame(height: 8)
+
+                        ProBenefitsText()
+                    }
+
+                    // room for the card's halo
                     Spacer().frame(height: 40)
 
                     ProductOptionCard(
@@ -204,7 +213,6 @@ struct IntroductionOfferView: View {
                         isSelected: true,
                         reservedLineCount: offerCardReservedLineCount,
                         bestValue: true,
-                        pill: presentation.yearlyPill,
                         deadline: presentation.availableUntilLine()
                     )
 

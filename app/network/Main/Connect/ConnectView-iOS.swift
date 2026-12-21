@@ -294,8 +294,10 @@ struct ConnectView_iOS: View {
             proFeaturesNoticeStore.refresh()
             if opensUpgradeAfterManageDevices {
                 opensUpgradeAfterManageDevices = false
-                // the device list's Get Pro: Pro raises the client limit
-                openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit))
+                // the device list's Get Pro is its Pro features notice's:
+                // SOCKS, WireGuard and OpenVPN proxies, however the list
+                // opened (it was tagged client_limit)
+                openUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol))
             }
         }) {
             if let device = deviceManager.device {
@@ -351,6 +353,24 @@ struct ConnectView_iOS: View {
                         monthlyProduct: subscriptionManager.monthlySubscription,
                         yearlyProduct: subscriptionManager.yearlySubscription,
                         yearlyTrialDays: subscriptionManager.yearlyTrialDays,
+                        // an active welcome offer through the App Store offer
+                        // code, as on the onboarding surfaces
+                        // (StoreKitSubscriptionStore.redeemOffer); without it
+                        // the sheet dropped the offer
+                        redeemOffer: WelcomeOfferSurface.sheetRedeemsOffer(distribution: .current)
+                            ? { offer in
+                                Task {
+                                    await subscriptionManager.redeemOffer(
+                                        code: offer.appleOfferCode,
+                                        expiresAt: offer.expiresAt,
+                                        yearly: subscriptionManager.yearlySubscription,
+                                        onSuccess: {
+                                            subscriptionBalanceViewModel.startPolling()
+                                        }
+                                    )
+                                }
+                            }
+                            : nil,
                         purchaseUnavailable: { subscriptionManager.reportProductsUnavailable() },
                         purchase: { product in
 

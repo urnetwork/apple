@@ -48,8 +48,8 @@ func storeYearlyTrialDays(for yearly: Product?) async -> Int? {
 #endif
 
 /// The one plan picker every plan surface shows: onboarding, the upgrade sheet and anything
-/// else that sells Pro. Yearly is selected by default in the Pro-gold dress with the pill and
-/// the free trial; monthly sits below it, quiet, with no trial. The button and the terms line
+/// else that sells Pro. Yearly is selected by default in the Pro-gold dress with the free
+/// trial, and no badge; monthly sits below it, quiet, with no trial. The button and the terms line
 /// follow the selection: the trial starts on yearly, monthly just subscribes. The layout is
 /// the same before, during and after the store answers (see PlanPresentation); a tap on a plan
 /// whose product is missing is the caller's to report.
@@ -140,7 +140,6 @@ struct SubscriptionPlanPicker: View {
                 isSelected: selectedPaymentOption == .yearly,
                 reservedLineCount: yearlyReservedLineCount,
                 bestValue: true,
-                pill: presentation.yearlyPill,
                 deadline: presentation.availableUntilLine()
             )
 

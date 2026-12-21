@@ -7,9 +7,11 @@
 //  have loaded. The presentation is a pure value so the strings can be tested
 //  without the store: the yearly plan leads with the amount billed, a
 //  subordinate per-month equivalent (ceiling-rounded, never on the regional
-//  tier), the saving against twelve monthly payments, and the trial; the
-//  monthly plan says it is billed monthly; the offer replaces the yearly
-//  headline with the first-year amount and adds the renewal line.
+//  tier), and the trial; the monthly plan says it is billed monthly; the
+//  offer replaces the yearly headline with the first-year amount and adds the
+//  renewal line. No card shows a saving or a badge: the owner removed the
+//  yearly card's "Save 33%" and its "Best value" fallback from every plan
+//  surface (plan_save_percent and best_value are no longer looked up).
 //
 
 import Foundation
@@ -114,6 +116,8 @@ func planFreeTrialDays(introOffer: PlanIntroOffer?, isEligible: Bool?) -> Int? {
 struct PlanEquivalent: Equatable {
     var monthlyEquivalent: Decimal
     var showEquivalent: Bool
+    /// The SDK's saving against twelve monthly payments. No surface shows it:
+    /// the "Save 33%" badge is gone from every plan card (owner).
     var savingPercent: Int
 }
 
@@ -201,14 +205,6 @@ struct PlanPresentation: Equatable {
             lines.append(String(format: String(localized: "Includes %lld day free trial"), trialDays))
         }
         return lines
-    }
-
-    /// The pill on the yearly card: the saving when there is one, else "Best value".
-    var yearlyPill: String {
-        if let equivalent, equivalent.savingPercent > 0 {
-            return String(format: String(localized: "Save %lld%%"), equivalent.savingPercent)
-        }
-        return String(localized: "Best value")
     }
 
     // MARK: monthly card

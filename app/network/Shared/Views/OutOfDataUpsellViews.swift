@@ -16,8 +16,8 @@ import URnetworkSdk
 
 // MARK: - the free plan's out-of-data header
 
-/// "You've used today's free data", and what Pro adds: no price, so the
-/// billed amount below stays the paywall's most prominent price.
+/// "You've used today's free data", and what Pro adds (ProBenefitsText): no
+/// price, so the billed amount below stays the paywall's most prominent price.
 struct OutOfDataFreeHeader: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -30,12 +30,27 @@ struct OutOfDataFreeHeader: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("acceptance.outOfData.freeTitle")
-            Text("UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles.")
-                .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(themeManager.currentTheme.textMutedColor)
-                .fixedSize(horizontal: false, vertical: true)
+            ProBenefitsText()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// What UR Pro adds over the free plan, in the one approved sentence
+/// (localizations key out_of_data_free_body): under the title of every Get
+/// Pro sheet and offer page, and in the out-of-data header above. No price,
+/// so the billed amount stays the paywall's most prominent price.
+struct ProBenefitsText: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+
+    var body: some View {
+        Text("UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles.")
+            .font(themeManager.currentTheme.secondaryBodyFont)
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityIdentifier("acceptance.getPro.benefits")
     }
 }
 

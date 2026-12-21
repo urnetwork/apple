@@ -126,14 +126,34 @@ enum WelcomeOfferSurface {
     }
 
     /**
+     * Whether an upgrade sheet (Get Pro from Connect and Account) takes the
+     * store's welcome-offer path, UpgradeSubscriptionSheet.redeemOffer, as the
+     * onboarding surfaces do. On the App Store only the offer code's redeem
+     * sheet applies the offer, and without the path the sheet dropped an
+     * active offer: a user holding one who tapped Get Pro bought at the full
+     * price. The direct-download build's yearly purchase gets the Stripe
+     * coupon by itself (purchaseGetsOffer), so its sheets keep the plain
+     * purchase they always made.
+     */
+    static func sheetRedeemsOffer(distribution: BillingDistribution) -> Bool {
+        switch distribution {
+        case .appStore:
+            return true
+        case .direct:
+            return false
+        }
+    }
+
+    /**
      * What an upgrade sheet shows: the presentation as computed, without the
      * welcome offer when a tap on the yearly plan would not get it. The upgrade
      * sheets from Connect and Account showed "$29.99 for your first year" but
      * bought the yearly product outright at $39.99, because only the onboarding
-     * surfaces pass the offer code's redeem path. Without the offer the yearly
-     * card, the button and the terms come from the product the tap buys (the
-     * StoreKit price in the storefront's currency and format), and the trial
-     * line still follows StoreKit's eligibility.
+     * surfaces passed the offer code's redeem path (they pass it now:
+     * sheetRedeemsOffer). Without the offer the yearly card, the button and the
+     * terms come from the product the tap buys (the StoreKit price in the
+     * storefront's currency and format), and the trial line still follows
+     * StoreKit's eligibility.
      */
     static func sheetPresentation(
         _ presentation: PlanPresentation,

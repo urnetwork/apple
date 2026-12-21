@@ -80,6 +80,7 @@ func (self *profileBoundaryBuild) arguments() []string {
 		filepath.Join(self.root, "app/network/Shared/SplitTunnel/SplitTunnelProxyController.swift"),
 		filepath.Join(self.root, "app/network/Shared/SplitTunnel/SplitTunnelProxyPlan.swift"),
 		filepath.Join(self.root, "app/network/Shared/SplitTunnel/SplitTunnelProxyConfiguration.swift"),
+		filepath.Join(self.root, "app/network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift"),
 		filepath.Join(self.root, "app/network/Shared/SystemExtension/SystemExtensionActivation.swift"),
 		filepath.Join(self.fixtures, "Support.swift")}
 }

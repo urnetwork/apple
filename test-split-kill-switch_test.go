@@ -41,6 +41,7 @@ func TestSplitTunnelProxyRunsUnderTheKillSwitch(t *testing.T) {
 		"-swift-version", "5", "-module-cache-path", filepath.Join(temporary, "module-cache"),
 		filepath.Join(root, "app/network/Shared/SplitTunnel/SplitTunnelProxyPlan.swift"),
 		filepath.Join(root, "app/network/Shared/SplitTunnel/SplitTunnelProxyConfiguration.swift"),
+		filepath.Join(root, "app/network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift"),
 		filepath.Join(root, "app/network/Shared/SystemExtension/SystemExtensionActivation.swift"),
 		filepath.Join(root, "tests/native/split-kill-switch/main.swift"),
 		"-o", binary,

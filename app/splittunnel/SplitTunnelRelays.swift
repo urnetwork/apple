@@ -359,6 +359,8 @@ final class SplitTunnelUDPRelay: SplitTunnelRelay {
 
     private let flow: NEAppProxyUDPFlow
     private let interface: NWInterface?
+    /// the local destinations when the flow was taken
+    private let destination: SplitTunnelDestination
     private let queue: DispatchQueue
     private let logger: Logger
 
@@ -373,11 +375,13 @@ final class SplitTunnelUDPRelay: SplitTunnelRelay {
     init(
         flow: NEAppProxyUDPFlow,
         interface: NWInterface?,
+        destination: SplitTunnelDestination,
         queue: DispatchQueue,
         logger: Logger
     ) {
         self.flow = flow
         self.interface = interface
+        self.destination = destination
         self.queue = queue
         self.logger = logger
     }
@@ -463,7 +467,7 @@ final class SplitTunnelUDPRelay: SplitTunnelRelay {
         // a destination the tunnel does not capture (a LAN peer) keeps the
         // route the system would give it; only tunneled ones are pinned to
         // the physical interface
-        let tunneled = SplitTunnelProxyProvider.destinationTunneled(endpoint) ?? false
+        let tunneled = SplitTunnelProxyProvider.destinationTunneled(endpoint, destination: destination) ?? false
         let connection = NWConnection(
             to: endpoint,
             using: SplitTunnelRelayParameters.udp(interface: tunneled ? interface : nil)

@@ -74,7 +74,9 @@ final class SplitTunnelProxyController: ObservableObject {
         connectEnabled: false,
         killSwitchOn: false,
         extensionState: .idle,
-        observed: nil
+        observed: nil,
+        localRoutesIpv4: SplitTunnelLocalRoutes.ipv4,
+        localRoutesIpv6: SplitTunnelLocalRoutes.ipv6
     )
     private var manager: NETransparentProxyManager?
     /// The last step failed. Cleared by a change the user makes (the list,

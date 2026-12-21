@@ -14,6 +14,11 @@ final class SystemExtensionActivator: ObservableObject {
     }
 }
 
+enum SplitTunnelLocalRoutes {
+    static let ipv4: [String] = []
+    static let ipv6: [String] = []
+}
+
 enum TunnelProviderIdentity {
     static let splitTunnelBundleIdentifier = "example.synthetic.split-tunnel"
 }

@@ -22,6 +22,11 @@ enum TunnelIntentStore {
     }
 }
 
+enum SplitTunnelLocalRoutes {
+    static let ipv4: [String] = []
+    static let ipv6: [String] = []
+}
+
 enum TunnelProviderIdentity {
     static let splitTunnelBundleIdentifier = "com.example.fixture.splittunnel"
 }
@@ -40,6 +45,7 @@ final class SystemExtensionActivator: ObservableObject {
 final class DeviceManager: ObservableObject {
     @Published var device: SdkDeviceRemote?
     @Published var parsedJwt: String? = "fixture-account"
+    @Published var routeLocal: Bool = true
     init(device: SdkDeviceRemote? = nil) { self.device = device }
 }
 

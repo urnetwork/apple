@@ -83,69 +83,77 @@ struct SplitTunnelAppMatcher: Equatable {
 }
 
 /// Whether a destination is one the packet tunnel captures. Everything else
-/// already leaves the Mac without the tunnel (the sdk's local destinations,
-/// the private networks, the shared address space, link-local, multicast and
-/// broadcast, are excluded routes, `excludeLocalNetworks` keeps on-link
-/// subnets local, loopback never routes), so the proxy declines it and the
-/// routing table decides, as it would without the proxy. Forcing such a flow
-/// out of the primary interface could only break it: a LAN on another
-/// interface, or 100.64.0.0/10 behind another VPN's more specific route.
-enum SplitTunnelDestination {
+/// already leaves the Mac without the tunnel: the sdk's local destinations
+/// (sdk tunnel_local_routes.go, GetTunnelExcludedRoutesIpv4/Ipv6: the private
+/// networks, the shared address space, link-local, multicast and broadcast)
+/// are the tunnel's excluded routes, `excludeLocalNetworks` keeps on-link
+/// subnets local, and loopback and the unspecified addresses never route. So
+/// the proxy declines such a flow and the routing table decides, as it would
+/// without the proxy. Forcing it out of the primary interface could only
+/// break it: a LAN on another interface, or 100.64.0.0/10 behind another
+/// VPN's more specific route.
+///
+/// The local destinations are the sdk's list, which the app hands the
+/// extension in its configuration (the extension links no sdk); this file
+/// keeps no copy of it.
+struct SplitTunnelDestination: Equatable {
+
+    private let localIpv4: [SplitTunnelPrefix]
+    private let localIpv6: [SplitTunnelPrefix]
+
+    /// `localRoutesIpv4` and `localRoutesIpv6` are "address/length"
+    /// prefixes; an entry that is not one is skipped.
+    init(localRoutesIpv4: [String], localRoutesIpv6: [String]) {
+        localIpv4 = localRoutesIpv4.compactMap { SplitTunnelPrefix($0, byteCount: 4) }
+        localIpv6 = localRoutesIpv6.compactMap { SplitTunnelPrefix($0, byteCount: 16) }
+    }
+
+    /// No local destinations: the configuration came from a build that did
+    /// not send them, so the proxy cannot tell the LAN from the internet.
+    var isEmpty: Bool {
+        localIpv4.isEmpty && localIpv6.isEmpty
+    }
 
     /// An address literal (a scoped IPv6 literal included) or a name. A name
-    /// is tunneled unless it is local: localhost, or a multicast DNS name.
-    static func isTunneled(host: String) -> Bool {
+    /// is tunneled unless it is local (`isLocalName`).
+    func isTunneled(host: String) -> Bool {
         // a scoped IPv6 literal (fe80::1%en0) is link-local by construction
         let address = host.split(separator: "%", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? host
-        if let bytes = ipv4Bytes(address) {
+        if let bytes = Self.ipv4Bytes(address) {
             return isTunneled(ipv4: bytes)
         }
-        if let bytes = ipv6Bytes(address) {
+        if let bytes = Self.ipv6Bytes(address) {
             return isTunneled(ipv6: bytes)
         }
+        return !Self.isLocalName(host)
+    }
+
+    /// localhost, or a multicast DNS name: resolved on the device or the
+    /// link, never through a resolver. The empty name too.
+    static func isLocalName(_ host: String) -> Bool {
         let name = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
         if name.isEmpty || name == "localhost" || name.hasSuffix(".localhost") {
-            return false
+            return true
         }
-        // multicast DNS names resolve on the local link
-        if name == "local" || name.hasSuffix(".local") {
-            return false
-        }
-        return true
+        return name == "local" || name.hasSuffix(".local")
     }
 
     /// The 4 bytes of an IPv4 address in network order; any other count is
     /// not an address the tunnel captures.
-    static func isTunneled(ipv4 bytes: [UInt8]) -> Bool {
+    func isTunneled(ipv4 bytes: [UInt8]) -> Bool {
         guard bytes.count == 4 else {
             return false
         }
-        switch bytes[0] {
-        case 0, 10, 127:
-            // "this network", private, loopback
+        // "this network" and loopback never route
+        if bytes[0] == 0 || bytes[0] == 127 {
             return false
-        case 100 where bytes[1] & 0xc0 == 64:
-            // 100.64.0.0/10, shared address space (carrier NAT, overlay VPNs)
-            return false
-        case 169 where bytes[1] == 254:
-            // link-local
-            return false
-        case 172 where bytes[1] & 0xf0 == 16:
-            // 172.16.0.0/12
-            return false
-        case 192 where bytes[1] == 168:
-            return false
-        case 224...255:
-            // multicast, reserved and the limited broadcast address
-            return false
-        default:
-            return true
         }
+        return !localIpv4.contains { $0.contains(bytes) }
     }
 
     /// The 16 bytes of an IPv6 address in network order; an IPv4-mapped
     /// address is classified as its IPv4 address.
-    static func isTunneled(ipv6 bytes: [UInt8]) -> Bool {
+    func isTunneled(ipv6 bytes: [UInt8]) -> Bool {
         guard bytes.count == 16 else {
             return false
         }
@@ -157,23 +165,11 @@ enum SplitTunnelDestination {
             // unspecified, loopback
             return false
         }
-        if bytes[0] == 0xfe && bytes[1] & 0xc0 == 0x80 {
-            // fe80::/10 link-local
-            return false
-        }
-        if bytes[0] & 0xfe == 0xfc {
-            // fc00::/7 unique local
-            return false
-        }
-        if bytes[0] == 0xff {
-            // multicast
-            return false
-        }
-        return true
+        return !localIpv6.contains { $0.contains(bytes) }
     }
 
     /// The bytes of a dotted IPv4 literal; nil for anything else.
-    private static func ipv4Bytes(_ address: String) -> [UInt8]? {
+    static func ipv4Bytes(_ address: String) -> [UInt8]? {
         var addr = in_addr()
         guard inet_pton(AF_INET, address, &addr) == 1 else {
             return nil
@@ -182,12 +178,52 @@ enum SplitTunnelDestination {
     }
 
     /// The bytes of an IPv6 literal without a zone; nil for anything else.
-    private static func ipv6Bytes(_ address: String) -> [UInt8]? {
+    static func ipv6Bytes(_ address: String) -> [UInt8]? {
         var addr = in6_addr()
         guard inet_pton(AF_INET6, address, &addr) == 1 else {
             return nil
         }
         return withUnsafeBytes(of: &addr) { Array($0) }
+    }
+}
+
+/// One "address/length" prefix of the sdk's local destinations.
+struct SplitTunnelPrefix: Equatable {
+    let bytes: [UInt8]
+    let length: Int
+
+    /// nil unless `value` is an address of `byteCount` bytes and a length
+    /// that fits it.
+    init?(_ value: String, byteCount: Int) {
+        let parts = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, let length = Int(parts[1]), 0 <= length, length <= byteCount * 8 else {
+            return nil
+        }
+        let address = String(parts[0])
+        let bytes = byteCount == 4 ? SplitTunnelDestination.ipv4Bytes(address) : SplitTunnelDestination.ipv6Bytes(address)
+        guard let bytes, bytes.count == byteCount else {
+            return nil
+        }
+        self.bytes = bytes
+        self.length = length
+    }
+
+    /// Whether the address bytes fall inside the prefix.
+    func contains(_ address: [UInt8]) -> Bool {
+        guard address.count == bytes.count else {
+            return false
+        }
+        var remaining = length
+        for i in 0..<bytes.count where 0 < remaining {
+            let bits = min(8, remaining)
+            let mask = UInt8(truncatingIfNeeded: 0xff << (8 - bits))
+            if address[i] & mask != bytes[i] & mask {
+                return false
+            }
+            remaining -= bits
+        }
+        return true
     }
 }
 
@@ -273,7 +309,7 @@ enum SplitTunnelDialName {
             }
         }
         // a local name resolves on the link, never through a resolver
-        guard SplitTunnelDestination.isTunneled(host: name) else {
+        guard !SplitTunnelDestination.isLocalName(name) else {
             return nil
         }
         return name

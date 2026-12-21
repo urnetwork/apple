@@ -59,11 +59,23 @@ struct SplitTunnelFlowDecisionTests {
 
     // MARK: destinations
 
+    /// The sdk's local destinations (sdk tunnel_local_routes.go), as the app
+    /// hands them to the extension.
+    private let destination = SplitTunnelDestination(
+        localRoutesIpv4: SdkTunnelLocalRoutesFixture.ipv4,
+        localRoutesIpv6: SdkTunnelLocalRoutesFixture.ipv6
+    )
+
+    @Test func withoutTheSdksListNothingIsLocal() {
+        #expect(SplitTunnelDestination(localRoutesIpv4: [], localRoutesIpv6: []).isEmpty)
+        #expect(!destination.isEmpty)
+    }
+
     @Test func publicAddressesAreTunneled() {
         // documentation addresses (RFC 5737, RFC 3849), and one of them behind
         // the NAT64 prefix (RFC 6052)
         for host in ["192.0.2.1", "198.51.100.7", "203.0.113.46", "2001:db8::1", "2001:db8:85a3::8a2e:370:7334", "64:ff9b::c000:201"] {
-            #expect(SplitTunnelDestination.isTunneled(host: host), "\(host)")
+            #expect(destination.isTunneled(host: host), "\(host)")
         }
     }
 
@@ -75,46 +87,46 @@ struct SplitTunnelFlowDecisionTests {
             "127.0.0.1", "0.0.0.0", "169.254.10.20",
             // shared address space (carrier NAT, overlay VPNs on their own utun)
             "100.64.0.1", "100.127.255.254",
-            // multicast, reserved, limited broadcast
-            "224.0.0.251", "239.255.255.250", "240.0.0.1", "255.255.255.255",
+            // multicast, limited broadcast
+            "224.0.0.251", "239.255.255.250", "255.255.255.255",
             // IPv6 loopback, unspecified, link-local, unique local, multicast
             "::1", "::", "fe80::1", "fe80::1%en0", "fd12:3456:789a::1", "ff02::fb",
             // an IPv4 private address written as IPv6
             "::ffff:192.168.1.1",
         ] {
-            #expect(!SplitTunnelDestination.isTunneled(host: host), "\(host)")
+            #expect(!destination.isTunneled(host: host), "\(host)")
         }
     }
 
     @Test func theRangeEdgesAreExact() {
-        #expect(SplitTunnelDestination.isTunneled(host: "172.15.255.255"))
-        #expect(SplitTunnelDestination.isTunneled(host: "172.32.0.0"))
-        #expect(SplitTunnelDestination.isTunneled(host: "100.63.255.255"))
-        #expect(SplitTunnelDestination.isTunneled(host: "100.128.0.0"))
-        #expect(SplitTunnelDestination.isTunneled(host: "169.253.255.255"))
-        #expect(SplitTunnelDestination.isTunneled(host: "223.255.255.255"))
-        #expect(SplitTunnelDestination.isTunneled(host: "::ffff:203.0.113.1"))
-        #expect(SplitTunnelDestination.isTunneled(host: "fec0::1"))
-        #expect(SplitTunnelDestination.isTunneled(host: "fe00::1"))
+        #expect(destination.isTunneled(host: "172.15.255.255"))
+        #expect(destination.isTunneled(host: "172.32.0.0"))
+        #expect(destination.isTunneled(host: "100.63.255.255"))
+        #expect(destination.isTunneled(host: "100.128.0.0"))
+        #expect(destination.isTunneled(host: "169.253.255.255"))
+        #expect(destination.isTunneled(host: "223.255.255.255"))
+        #expect(destination.isTunneled(host: "::ffff:203.0.113.1"))
+        #expect(destination.isTunneled(host: "fec0::1"))
+        #expect(destination.isTunneled(host: "fe00::1"))
     }
 
     @Test func localNamesAreNotTunneledOtherNamesAre() {
-        #expect(!SplitTunnelDestination.isTunneled(host: "localhost"))
-        #expect(!SplitTunnelDestination.isTunneled(host: "printer.local"))
-        #expect(!SplitTunnelDestination.isTunneled(host: "printer.local."))
-        #expect(!SplitTunnelDestination.isTunneled(host: ""))
-        #expect(SplitTunnelDestination.isTunneled(host: "bank.example.com"))
+        #expect(!destination.isTunneled(host: "localhost"))
+        #expect(!destination.isTunneled(host: "printer.local"))
+        #expect(!destination.isTunneled(host: "printer.local."))
+        #expect(!destination.isTunneled(host: ""))
+        #expect(destination.isTunneled(host: "bank.example.com"))
     }
 
     @Test func theAddressBytesTheExtensionReadsClassifyTheSameWay() {
         // the provider classifies Network.framework's raw address bytes
-        #expect(SplitTunnelDestination.isTunneled(ipv4: [203, 0, 113, 1]))
-        #expect(!SplitTunnelDestination.isTunneled(ipv4: [192, 168, 0, 1]))
-        #expect(!SplitTunnelDestination.isTunneled(ipv4: [1, 2, 3]))
+        #expect(destination.isTunneled(ipv4: [203, 0, 113, 1]))
+        #expect(!destination.isTunneled(ipv4: [192, 168, 0, 1]))
+        #expect(!destination.isTunneled(ipv4: [1, 2, 3]))
         var loopback = [UInt8](repeating: 0, count: 16)
         loopback[15] = 1
-        #expect(!SplitTunnelDestination.isTunneled(ipv6: loopback))
-        #expect(SplitTunnelDestination.isTunneled(ipv6: [0x20, 0x01, 0x0d, 0xb8] + [UInt8](repeating: 0, count: 11) + [0x88]))
+        #expect(!destination.isTunneled(ipv6: loopback))
+        #expect(destination.isTunneled(ipv6: [0x20, 0x01, 0x0d, 0xb8] + [UInt8](repeating: 0, count: 11) + [0x88]))
     }
 
     // MARK: the verdict
@@ -180,4 +192,14 @@ struct SplitTunnelFlowDecisionTests {
         #expect(SplitTunnelFlowFailure.from(posixErrorCode: ECONNRESET) == .peerReset)
         #expect(SplitTunnelFlowFailure.from(posixErrorCode: EINVAL) == .aborted)
     }
+}
+
+/// The sdk's GetTunnelExcludedRoutesIpv4/Ipv6, in the sdk's order (the root
+/// test test-tunnel-local-routes_test.go holds its copy to the sdk).
+enum SdkTunnelLocalRoutesFixture {
+    static let ipv4 = [
+        "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
+        "169.254.0.0/16", "224.0.0.0/4", "255.255.255.255/32",
+    ]
+    static let ipv6 = ["fe80::/10", "fc00::/7", "ff00::/8"]
 }

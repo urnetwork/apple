@@ -58,6 +58,10 @@ struct SplitTunnelProxyInputs: Equatable {
     var extensionState: SystemExtensionActivationState
     /// nil until the configurations have been loaded
     var observed: SplitTunnelProxyObserved?
+    /// The sdk's local destinations (SdkGetTunnelExcludedRoutesIpv4/Ipv6),
+    /// sent with the list (SplitTunnelProxyConfiguration).
+    var localRoutesIpv4: [String] = []
+    var localRoutesIpv6: [String] = []
 
     /// The packet tunnel captures traffic (the sdk's
     /// DeviceLocal.TunnelCapturesTraffic for the inputs the app has), so the
@@ -133,7 +137,11 @@ enum SplitTunnelProxyPlan {
             break
         }
         if let wanted = inputs.wantedApps {
-            let configuration = SplitTunnelProxyConfiguration(excludedApps: wanted)
+            let configuration = SplitTunnelProxyConfiguration(
+                excludedApps: wanted,
+                localRoutesIpv4: inputs.localRoutesIpv4,
+                localRoutesIpv6: inputs.localRoutesIpv6
+            )
             if !observed.isInstalled || observed.configuration != configuration || !observed.isEnabled {
                 return .save(configuration)
             }

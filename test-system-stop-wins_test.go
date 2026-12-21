@@ -268,63 +268,60 @@ func TestOnDemandStartAfterSystemStopCarriesNoTraffic(t *testing.T) {
 }
 
 // The connect screen says why it is disconnected: the sdk's notice, from the
-// app's stop, in the kill switch notice's spot on iOS and macOS.
+// app's stop, the system_stop pill of the connect screen's pill stack, in the
+// kill switch notice's box on iOS and macOS. The app hands the controller its
+// stop at setup and at each change; the stack follows the controller's
+// notices, and the app keeps no flag of its own.
 func TestSystemStopNoticeFollowsTheSdkFlag(t *testing.T) {
 	model := systemStopRead(t, "app/network/Shared/ViewModels/ConnectViewModel.swift")
-	systemStopInOrder(t, "SystemStopNoticeListener", model,
-		"private class SystemStopNoticeListener: NSObject, SdkSystemStopNoticeListenerProtocol {",
-		"func systemStopNoticeChanged() {", "callback()")
-	if !strings.Contains(model, "@Published private(set) var systemStopNoticeVisible: Bool = false") {
-		t.Error("ConnectViewModel.systemStopNoticeVisible is not published, off until the sdk says")
-	}
 	setup := systemStopSection(t, "ConnectViewModel", model,
 		"func setup(api: SdkApi?, device: SdkDeviceRemote, connectViewController: SdkConnectViewController?) {",
 		"self.selectedProvider = device.getConnectLocation()")
 	systemStopInOrder(t, "setup", setup,
 		"self.connectViewController = connectViewController",
-		"self.addSystemStopNoticeListener()",
-		"self.updateConnectionStatus()",
-		"self.updateSystemStopNotice()")
+		"self.followVpnSystemStop()",
+		"self.openConnectPillStack()")
 
-	add := systemStopSection(t, "ConnectViewModel", model,
-		"private func addSystemStopNoticeListener() {", "func updateSystemStopNotice() {")
-	systemStopInOrder(t, "addSystemStopNoticeListener", add,
-		"let listener = SystemStopNoticeListener { [weak self] in",
-		"self?.updateSystemStopNotice()",
-		"systemStopNoticeListenerSub = connectViewController?.add(listener)",
+	follow := systemStopSection(t, "ConnectViewModel", model,
+		"private func followVpnSystemStop() {", "#if os(macOS)")
+	systemStopInOrder(t, "followVpnSystemStop", follow,
 		"connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)",
 		"forName: VPNSystemStop.changedNotification",
-		"self.connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)",
-		"self.updateSystemStopNotice()",
-		"self.updateKillSwitchNotice()")
-	update := systemStopSection(t, "ConnectViewModel", model,
-		"func updateSystemStopNotice() {", "systemStopNoticeVisible = visible } }")
-	systemStopInOrder(t, "updateSystemStopNotice", update,
-		"let visible = connectViewController?.getSystemStopNoticeVisible() ?? false",
-		"systemStopNoticeVisible = visible")
+		"self.connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)")
+	for _, own := range []string{"systemStopNoticeVisible", "getSystemStopNoticeVisible", "SdkSystemStopNoticeListenerProtocol"} {
+		if strings.Contains(model, own) {
+			t.Errorf("ConnectViewModel keeps %q: the notice is the pill stack's", own)
+		}
+	}
 
 	closeListeners := systemStopSection(t, "ConnectViewModel", model,
 		"private func closeListeners() {", "#if os(macOS)")
 	systemStopInOrder(t, "closeListeners", closeListeners,
-		"systemStopNoticeListenerSub?.close()",
+		"connectPillStackListenerSub?.close()",
 		"NotificationCenter.default.removeObserver(systemStopObserver)",
-		"systemStopNoticeListenerSub = nil",
-		"systemStopNoticeVisible = false")
+		"systemStopObserver = nil",
+		"connectPillStack = ConnectPillStack()")
 
 	ios := systemStopRead(t, "app/network/Main/Connect/ConnectView-iOS.swift")
-	systemStopInOrder(t, "ConnectView-iOS", ios,
-		"KillSwitchNoticeOverlay(visible: connectViewModel.killSwitchNoticeVisible)",
-		"SystemStopNoticeOverlay(visible: connectViewModel.systemStopNoticeVisible)")
 	mac := systemStopRead(t, "app/network/Main/Connect/ConnectView-macOS.swift")
-	systemStopInOrder(t, "ConnectView-macOS", mac,
-		"KillSwitchNoticeHost(visible: connectViewModel.killSwitchNoticeVisible)",
-		"SystemStopNoticeHost(visible: connectViewModel.systemStopNoticeVisible)")
+	for where, view := range map[string]string{"ConnectView-iOS": ios, "ConnectView-macOS": mac} {
+		if !strings.Contains(view, "stack: connectViewModel.connectPillStack,") {
+			t.Errorf("%s does not draw the pill stack", where)
+		}
+		if strings.Contains(view, "SystemStopNotice") {
+			t.Errorf("%s draws a system stop notice of its own", where)
+		}
+	}
 
-	views := systemStopRead(t, "app/network/Shared/Views/Connect/SlowInternetIndicator.swift")
-	notice := systemStopSection(t, "SlowInternetIndicator", views,
-		"struct SystemStopNotice: View {", "struct SystemStopNoticeHost: View {")
-	systemStopInOrder(t, "SystemStopNotice", notice,
-		"Text(\"VPN turned off outside the app\")",
+	views := systemStopRead(t, "app/network/Shared/Views/Connect/ConnectPillStack.swift")
+	systemStopInOrder(t, "ConnectPillText", views,
+		"enum ConnectPillText {",
+		`case "system_stop_notice_outside_app": return String(localized: "VPN turned off outside the app")`,
+		`case "system_stop_notice_outside_app_accessibility": return String(localized: "VPN turned off outside the app. Connect to turn it back on.")`)
+	notice := systemStopSection(t, "ConnectPillStack", views,
+		"struct ConnectPillNotice: View {", "struct ConnectPillIcon: View {")
+	systemStopInOrder(t, "ConnectPillNotice", notice,
+		"Text(label)",
 		".background(ThemePalette.noticeBoxColor)",
-		".accessibilityLabel(Text(\"VPN turned off outside the app. Connect to turn it back on.\"))")
+		".accessibilityLabel(Text(accessibilityLabel))")
 }

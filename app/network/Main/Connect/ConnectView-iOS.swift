@@ -230,15 +230,19 @@ struct ConnectView_iOS: View {
             // below the top safe area (apple/DELAY.md §5.2), at the top right
             // of the connect pane in every arrangement; it observes the
             // transport delay itself, so a reading re-renders only the pill.
-            // The kill switch notice stacks 8 pt under it, and takes its spot
-            // while the pill is not up (owner, 2026-12-07)
+            // The sdk's pill stack (the mode pill, the system stop and kill
+            // switch notices, post-quantum) stacks 6 pt under it on the same
+            // right edge, and takes its spot while the pill is not up (owner,
+            // 2026-12-21)
             .overlay(alignment: .topTrailing) {
                 VStack(alignment: .trailing, spacing: 0) {
-                    SlowInternetPillOverlay(spacingBelow: 8)
-                    KillSwitchNoticeOverlay(visible: connectViewModel.killSwitchNoticeVisible)
-                    // after a stop from Settings or Control Center, in the
-                    // kill switch notice's spot (the sdk shows one at a time)
-                    SystemStopNoticeOverlay(visible: connectViewModel.systemStopNoticeVisible)
+                    SlowInternetPillOverlay(spacingBelow: 6)
+                    ConnectPillStackOverlay(
+                        stack: connectViewModel.connectPillStack,
+                        toggleMode: {
+                            connectViewModel.toggleConnectPillMode(applyingTo: deviceManager)
+                        }
+                    )
                 }
                 .padding(.top, 8)
                 .padding(.trailing, 16)
@@ -555,6 +559,15 @@ struct ConnectView_iOS: View {
 
                 }
                 .frame(width: slot.size.width, height: slot.size.height)
+                // the mode switch's toast (the pill stack's), near the bottom
+                // of the connect screen, 12 pt above the location row: the
+                // collapsed drawer's top in the phone layout, which covers
+                // it once dragged up, else the foot of the connect pane
+                .overlay(alignment: .bottom) {
+                    ConnectPillToast(stack: connectViewModel.connectPillStack)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, (arrangement == .drawer ? max(0, slot.size.height - drawerTop) : 0) + 12)
+                }
                 .onAppear {
                     
                     connectViewModel.updateGrid()

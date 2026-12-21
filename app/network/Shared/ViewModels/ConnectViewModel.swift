@@ -138,29 +138,18 @@ private class PostQuantumUnavailableListener: NSObject, SdkPostQuantumUnavailabl
     }
 }
 
-private class KillSwitchNoticeListener: NSObject, SdkKillSwitchNoticeListenerProtocol {
+/// The pill stack's listener: each change of its snapshot, with the snapshot,
+/// on one of the controller's goroutines.
+private class ConnectPillStackListener: NSObject, SdkConnectPillStackListenerProtocol {
 
-    private let callback: () -> Void
+    private let callback: (SdkConnectPillStackSnapshot?) -> Void
 
-    init(callback: @escaping () -> Void) {
+    init(callback: @escaping (SdkConnectPillStackSnapshot?) -> Void) {
         self.callback = callback
     }
 
-    func killSwitchNoticeChanged() {
-        callback()
-    }
-}
-
-private class SystemStopNoticeListener: NSObject, SdkSystemStopNoticeListenerProtocol {
-
-    private let callback: () -> Void
-
-    init(callback: @escaping () -> Void) {
-        self.callback = callback
-    }
-
-    func systemStopNoticeChanged() {
-        callback()
+    func connectPillStackChanged(_ snapshot: SdkConnectPillStackSnapshot?) {
+        callback(snapshot)
     }
 }
 
@@ -287,21 +276,15 @@ class ConnectViewModel: ObservableObject {
     @Published private(set) var postQuantumUnavailable: PostQuantumUnavailableNotice? = nil
 
     /**
-     * The kill switch is on and the network is disconnected: the connect
-     * screen shows the kill switch notice (the sdk's rule,
-     * ConnectViewController.getKillSwitchNoticeVisible). False otherwise, and
-     * with no controller.
+     * The connect screen's pill stack, top right (the sdk's
+     * ConnectPillStackViewController, opened with the window's controller):
+     * the pills that show, top to bottom, and the mode switch's toast. The
+     * kill switch notice (the kill switch is on and the network is
+     * disconnected) and the system stop notice (the system stopped the VPN,
+     * over the app's VPNSystemStop) are two of its pills, by the sdk's rules.
+     * Empty with no controller.
      */
-    @Published private(set) var killSwitchNoticeVisible: Bool = false
-
-    /**
-     * The system stopped the VPN (Settings, Control Center, another VPN) and
-     * the network is disconnected: the connect screen says why, until the
-     * user connects (the sdk's rule,
-     * ConnectViewController.getSystemStopNoticeVisible, over the app's
-     * VPNSystemStop). False otherwise, and with no controller.
-     */
-    @Published private(set) var systemStopNoticeVisible: Bool = false
+    @Published private(set) var connectPillStack = ConnectPillStack()
 
     #if os(macOS)
     /**
@@ -440,14 +423,18 @@ class ConnectViewModel: ObservableObject {
     private var api: SdkApi?
     var device: SdkDeviceRemote?
     var connectViewController: SdkConnectViewController?
-    
+    // the pill stack's controller, opened with the window's controller and
+    // closed before it (openConnectPillStack), and the plan it is told, kept
+    // for the next one (setConnectPillStackPro)
+    private var connectPillStackViewController: SdkConnectPillStackViewController?
+    private var connectPillStackPro = false
+
     private var gridListenerSub: SdkSubProtocol?
     private var connectionStatusListenerSub: SdkSubProtocol?
     private var snapshotListenerSub: SdkSubProtocol?
     private var selectedLocationListenerSub: SdkSubProtocol?
     private var postQuantumUnavailableListenerSub: SdkSubProtocol?
-    private var killSwitchNoticeListenerSub: SdkSubProtocol?
-    private var systemStopNoticeListenerSub: SdkSubProtocol?
+    private var connectPillStackListenerSub: SdkSubProtocol?
     private var systemStopObserver: NSObjectProtocol?
     private var tunnelListenerSub: SdkSubProtocol?
     private var contractListenerSub: SdkSubProtocol?
@@ -619,15 +606,15 @@ class ConnectViewModel: ObservableObject {
         self.addSnapshotListener()
         self.addSelectedLocationListener()
         self.addPostQuantumUnavailableListener()
-        self.addKillSwitchNoticeListener()
-        self.addSystemStopNoticeListener()
+        // the app's system stop, which the controller's notices follow
+        self.followVpnSystemStop()
+        // and the pill stack, which follows the controller
+        self.openConnectPillStack()
 
         self.updateConnectionStatus()
         // the listener only reports changes: a notice the controller already
         // holds shows now
         self.updatePostQuantumUnavailable()
-        self.updateKillSwitchNotice()
-        self.updateSystemStopNotice()
 
         // if a user was connected and quit the app, it will reconnect this location
         self.selectedProvider = device.getConnectLocation()
@@ -745,8 +732,8 @@ class ConnectViewModel: ObservableObject {
         snapshotListenerSub?.close()
         selectedLocationListenerSub?.close()
         postQuantumUnavailableListenerSub?.close()
-        killSwitchNoticeListenerSub?.close()
-        systemStopNoticeListenerSub?.close()
+        // and the pill stack's, which takes only its own lock
+        connectPillStackListenerSub?.close()
         if let systemStopObserver {
             NotificationCenter.default.removeObserver(systemStopObserver)
         }
@@ -759,13 +746,11 @@ class ConnectViewModel: ObservableObject {
         snapshotListenerSub = nil
         selectedLocationListenerSub = nil
         postQuantumUnavailableListenerSub = nil
-        killSwitchNoticeListenerSub = nil
-        systemStopNoticeListenerSub = nil
+        connectPillStackListenerSub = nil
         systemStopObserver = nil
-        // the notices are the retired controller's
+        // the notices are the retired controller's, and so is the pill stack
         postQuantumUnavailable = nil
-        killSwitchNoticeVisible = false
-        systemStopNoticeVisible = false
+        connectPillStack = ConnectPillStack()
         tunnelListenerSub = nil
         contractListenerSub = nil
         clientLimitListenerSub = nil
@@ -799,10 +784,17 @@ class ConnectViewModel: ObservableObject {
 
     /// The controller closes on the command queue: its close removes its
     /// listener from the device, under the device's state lock, and the
-    /// commands queued against it run first.
+    /// commands queued against it run first. The pill stack's controller,
+    /// which follows it, closes just before it in the same work.
     private func closeConnectViewController() {
-        if let connectViewController {
-            let work = ConnectViewControllerCloseWork(viewController: connectViewController, device: device)
+        let connectPillStackViewController = self.connectPillStackViewController
+        self.connectPillStackViewController = nil
+        if connectViewController != nil || connectPillStackViewController != nil {
+            let work = ConnectViewControllerCloseWork(
+                viewController: connectViewController,
+                pillStackViewController: connectPillStackViewController,
+                device: device
+            )
             connectCommandQueue.async {
                 work.run()
             }
@@ -2092,42 +2084,84 @@ extension ConnectViewModel {
     }
 }
 
-// MARK: kill switch notice
+// MARK: the pill stack
 extension ConnectViewModel {
 
-    private func addKillSwitchNoticeListener() {
-        let listener = KillSwitchNoticeListener { [weak self] in
-            DispatchQueue.main.async {
-                self?.updateKillSwitchNotice()
-            }
+    /// The connect screen's pill stack (ConnectPillStackViewController),
+    /// opened on the device with the window's controller, which it follows
+    /// (its connection status, kill switch and system stop notices), with the
+    /// device's profile (the mode, post-quantum encryption). It is told the
+    /// platform and the plan, then listened to, and its snapshot read: the
+    /// listener reports only changes. Its open makes the device calls the
+    /// connect controller's open makes, here as there on the main actor once
+    /// the queued commands have run (DeferredWindowSetup).
+    private func openConnectPillStack() {
+        guard let device, let connectViewController,
+              let controller = device.openConnectPillStackViewController(connectViewController) else {
+            return
         }
-        killSwitchNoticeListenerSub = connectViewController?.add(listener)
+        connectPillStackViewController = controller
+        #if os(macOS)
+        controller.setPlatform(SdkSplitPlatformMacos)
+        #else
+        controller.setPlatform(SdkSplitPlatformIos)
+        #endif
+        controller.setAccountPro(connectPillStackPro)
+        connectPillStackListenerSub = controller.add(ConnectPillStackListener { [weak self] snapshot in
+            // read on the controller's goroutine, shown on the main actor
+            let stack = snapshot.map { ConnectPillStack($0) }
+            DispatchQueue.main.async {
+                self?.showConnectPillStack(stack, from: controller)
+            }
+        })
+        showConnectPillStack(controller.getSnapshot().map { ConnectPillStack($0) }, from: controller)
     }
 
-    /// Reads the sdk's flag. The controller's getter takes only its own state
-    /// lock, never the device's, so it is read on the main actor.
-    func updateKillSwitchNotice() {
-        let visible = connectViewController?.getKillSwitchNoticeVisible() ?? false
-        if visible != killSwitchNoticeVisible {
-            killSwitchNoticeVisible = visible
+    /// The open controller's snapshot, the newest only: the reports of its
+    /// goroutines can land out of order, and the read at the open can land
+    /// after a report, so a lower Version than the one shown is dropped.
+    private func showConnectPillStack(_ stack: ConnectPillStack?, from controller: SdkConnectPillStackViewController) {
+        guard let stack, controller === connectPillStackViewController, connectPillStack.version < stack.version else {
+            return
         }
+        connectPillStack = stack
+    }
+
+    /// The plan, as the device manager decides it (isPro, the sdk's
+    /// SubscriptionProTracker), at each change: the stack shows the mode pill
+    /// for UR Pro only. NetworkApp hands it over; it is kept for the next
+    /// controller.
+    func setConnectPillStackPro(_ pro: Bool) {
+        connectPillStackPro = pro
+        connectPillStackViewController?.setAccountPro(pro)
+    }
+
+    /**
+     * A tap on the mode pill: the sdk switches the mode between Auto and
+     * Speed and shows its toast (ToggleMode), and answers the window type.
+     * It is applied through the connect drawer's own setter
+     * (DeviceManager.selectedWindowType), as a pick in the drawer would be:
+     * the drawer stays the profile's one writer, and its own state matches.
+     * The pill follows the device's profile once it changes. Nothing while
+     * the pill does not show.
+     */
+    func toggleConnectPillMode(applyingTo deviceManager: DeviceManager) {
+        guard let controller = connectPillStackViewController,
+              let windowType = ConnectPillStack.windowType(controller.toggleMode()) else {
+            return
+        }
+        deviceManager.selectedWindowType = windowType
     }
 }
 
-// MARK: system stop notice
+// MARK: the system stop
 extension ConnectViewModel {
 
-    /// The controller's notice listener, and the app's system stop
-    /// (VPNSystemStop) handed to the controller now and at each change: the
-    /// controller decides the system stop notice from it, and hides the kill
-    /// switch notice while it holds.
-    private func addSystemStopNoticeListener() {
-        let listener = SystemStopNoticeListener { [weak self] in
-            DispatchQueue.main.async {
-                self?.updateSystemStopNotice()
-            }
-        }
-        systemStopNoticeListenerSub = connectViewController?.add(listener)
+    /// The app's system stop (VPNSystemStop), handed to the controller now and
+    /// at each change: the controller decides the system stop notice from it,
+    /// and hides the kill switch notice while it holds. The pill stack follows
+    /// both notices.
+    private func followVpnSystemStop() {
         connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)
         systemStopObserver = NotificationCenter.default.addObserver(
             forName: VPNSystemStop.changedNotification,
@@ -2137,18 +2171,7 @@ extension ConnectViewModel {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)
-                self.updateSystemStopNotice()
-                self.updateKillSwitchNotice()
             }
-        }
-    }
-
-    /// Reads the sdk's flag. The controller's getter takes only its own state
-    /// lock, never the device's, so it is read on the main actor.
-    func updateSystemStopNotice() {
-        let visible = connectViewController?.getSystemStopNoticeVisible() ?? false
-        if visible != systemStopNoticeVisible {
-            systemStopNoticeVisible = visible
         }
     }
 }
@@ -2513,16 +2536,28 @@ private struct ConnectCommandWork: @unchecked Sendable {
 // here changes after the hand off. The device's subs close through
 // closeOnDeviceWorkQueue (DeviceStores).
 
-/// A presented controller to close, with the device that opened it.
+/// A presented controller to close, with the device that opened it, and the
+/// pill stack's controller opened with it, which follows it and so closes
+/// first.
 private struct ConnectViewControllerCloseWork: @unchecked Sendable {
-    let viewController: SdkConnectViewController
+    let viewController: SdkConnectViewController?
+    let pillStackViewController: SdkConnectPillStackViewController?
     let device: SdkDeviceRemote?
 
     func run() {
-        if let device {
-            device.close(viewController)
-        } else {
-            viewController.close()
+        if let pillStackViewController {
+            if let device {
+                device.close(pillStackViewController)
+            } else {
+                pillStackViewController.close()
+            }
+        }
+        if let viewController {
+            if let device {
+                device.close(viewController)
+            } else {
+                viewController.close()
+            }
         }
     }
 }

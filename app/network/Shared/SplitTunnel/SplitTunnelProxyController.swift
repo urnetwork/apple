@@ -4,9 +4,9 @@
 //
 //  macOS only: keeps the split tunnel system extension and its transparent
 //  proxy configuration in step with the excluded apps and the user's connect
-//  intent. Three inputs feed it -- the excluded apps BlockActionsStore can
-//  vouch for, the device's connect intent, the activation state of the
-//  extension -- and one loop acts on them: SplitTunnelProxyPlan names the
+//  intent. Four inputs feed it -- the excluded apps BlockActionsStore can
+//  vouch for, the device's connect intent, the kill switch, the activation
+//  state of the extension -- and one loop acts on them: SplitTunnelProxyPlan names the
 //  next step, this performs it against SystemExtensions and
 //  NETransparentProxyManager, observes, and asks again.
 //
@@ -14,8 +14,9 @@
 //  app is excluded and at every launch after that, which is also how an
 //  updated app replaces the installed copy; the user approves it once in
 //  System Settings. Saving the configuration the first time asks the user
-//  to allow URnetwork's proxy configuration. The proxy runs while the user
-//  wants the VPN connected, is stopped otherwise and when the app quits, and
+//  to allow URnetwork's proxy configuration. The proxy runs while the packet
+//  tunnel captures -- the user wants the VPN connected, or the kill switch
+//  holds the tunnel up -- is stopped otherwise and when the app quits, and
 //  the configuration is removed once no app is excluded and at logout.
 //
 //  All state changes on the main queue; framework callbacks hop onto it.
@@ -71,6 +72,7 @@ final class SplitTunnelProxyController: ObservableObject {
     private var inputs = SplitTunnelProxyInputs(
         wantedApps: nil,
         connectEnabled: false,
+        killSwitchOn: false,
         extensionState: .idle,
         observed: nil
     )
@@ -120,6 +122,15 @@ final class SplitTunnelProxyController: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] device in
                 self?.setDevice(device)
+            }
+            .store(in: &cancellables)
+        // the kill switch is route local off
+        deviceManager.$routeLocal
+            .map { !$0 }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] killSwitchOn in
+                self?.setKillSwitchOn(killSwitchOn)
             }
             .store(in: &cancellables)
         // logout: the next account's rules are its own
@@ -206,6 +217,15 @@ final class SplitTunnelProxyController: ObservableObject {
             return
         }
         inputs.connectEnabled = connectEnabled
+        reconcile()
+    }
+
+    /// The kill switch; like connect, it leaves the failure latch alone.
+    private func setKillSwitchOn(_ killSwitchOn: Bool) {
+        guard inputs.killSwitchOn != killSwitchOn else {
+            return
+        }
+        inputs.killSwitchOn = killSwitchOn
         reconcile()
     }
 

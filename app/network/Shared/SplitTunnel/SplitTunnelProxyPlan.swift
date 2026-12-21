@@ -3,19 +3,23 @@
 //  URnetwork
 //
 //  The pure half of driving the macOS split tunnel: given what the app
-//  wants, whether the user wants the VPN connected, the system extension's
-//  activation state and the transparent proxy configuration the system
-//  holds, the one next step that moves the system toward it. The controller
+//  wants, whether the packet tunnel captures (the VPN wanted connected, or
+//  the kill switch on), the system extension's activation state and the
+//  transparent proxy configuration the system holds, the one next step that
+//  moves the system toward it. The controller
 //  (SplitTunnelProxyController.swift, macOS only) performs the step, observes
 //  again, and asks for the next one until there is none, so every path --
 //  launch, an edit, connect, disconnect, an approval arriving late -- goes
 //  through the same convergent loop.
 //
-//  The proxy runs only while the user wants the VPN connected: with the VPN
-//  off every flow already goes direct, and relaying the excluded apps
-//  through the extension would only cost them. It is a no-op the other way
-//  too -- a proxy that failed to start leaves the excluded apps in the
-//  tunnel, never the reverse.
+//  The proxy runs while the packet tunnel captures traffic: while the user
+//  wants the VPN connected, and while the kill switch holds the tunnel up
+//  with no connection. Excluded apps leave outside the tunnel in both, so the
+//  kill switch protects only the traffic bound for the VPN (owner
+//  2026-12-21: "kill switch ON lets EXCLUDED apps/hosts OUT"). With neither,
+//  every flow already goes direct, and relaying the excluded apps through the
+//  extension would only cost them. A proxy that failed to start leaves the
+//  excluded apps in the tunnel, never the reverse.
 //
 //  No NetworkExtension import, so it compiles into every build and the unit
 //  tests drive it on the iOS simulator.
@@ -48,9 +52,19 @@ struct SplitTunnelProxyInputs: Equatable {
     /// the installed configuration's own list stands.
     var wantedApps: [String]?
     var connectEnabled: Bool
+    /// The kill switch (route local off) holds the tunnel up, capturing,
+    /// while the VPN is disconnected.
+    var killSwitchOn: Bool
     var extensionState: SystemExtensionActivationState
     /// nil until the configurations have been loaded
     var observed: SplitTunnelProxyObserved?
+
+    /// The packet tunnel captures traffic (the sdk's
+    /// DeviceLocal.TunnelCapturesTraffic for the inputs the app has), so the
+    /// excluded apps need the proxy to get out.
+    var tunnelCaptures: Bool {
+        connectEnabled || killSwitchOn
+    }
 }
 
 /// The one next step toward what the app wants.
@@ -82,7 +96,8 @@ enum SplitTunnelProxyStatus: Equatable {
     case needsApproval
     /// the extension or the configuration could not be installed or started
     case failed
-    /// configured; the excluded apps bypass the VPN while it is connected
+    /// configured; the excluded apps bypass the VPN while the tunnel
+    /// captures (connected, or held by the kill switch)
     case ready
     /// the proxy is running
     case active
@@ -123,10 +138,10 @@ enum SplitTunnelProxyPlan {
                 return .save(configuration)
             }
         }
-        if inputs.connectEnabled && observed.isEnabled && !observed.isRunning {
+        if inputs.tunnelCaptures && observed.isEnabled && !observed.isRunning {
             return .start
         }
-        if !inputs.connectEnabled && observed.isRunning {
+        if !inputs.tunnelCaptures && observed.isRunning {
             return .stop
         }
         return .none

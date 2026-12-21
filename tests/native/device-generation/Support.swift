@@ -37,6 +37,7 @@ enum TunnelIntentStore {
 final class DeviceManager: ObservableObject {
     @Published var device: SdkDeviceRemote?
     @Published var parsedJwt: String?
+    @Published var routeLocal: Bool = true
 }
 
 final class BlockActionsStore: ObservableObject {

@@ -13,15 +13,22 @@
 //
 //  The excluded apps arrive in NETunnelProviderProtocol.providerConfiguration
 //  when the proxy starts and as a provider message when the list changes
-//  (SplitTunnelProxyConfiguration). The app starts the proxy while the user
-//  wants the VPN connected and stops it otherwise
+//  (SplitTunnelProxyConfiguration). The app starts and stops the proxy
 //  (SplitTunnelProxyController.swift).
 //
 //  The relays bypass the tunnel by binding: the packet tunnel installs
 //  default routes but does not set includeAllNetworks, so a socket bound to
 //  the physical interface keeps that interface's scoped route. DNS is not
-//  proxied -- the system resolves names before the flow reaches here (and
-//  through the tunnel's resolver), so a relay always dials an address.
+//  proxied -- the system resolves names before the flow reaches here, through
+//  the tunnel's resolver -- but a TCP flow the app opened by name is dialed by
+//  that name, resolved on the physical interface, so the excluded app gets
+//  the native network's answer (SplitTunnelDialName; owner 2026-12-21:
+//  bypassed apps use native DNS). UDP and flows opened to an address dial the
+//  address.
+//
+//  The app runs the proxy while the packet tunnel captures: connected, or
+//  disconnected with the kill switch on, which lets the excluded apps out
+//  (SplitTunnelProxyPlan).
 //
 //  Built on the macOS 15 flow API (Network.framework endpoints); the target's
 //  deployment target is 15.0 and the app offers excluded apps only there.

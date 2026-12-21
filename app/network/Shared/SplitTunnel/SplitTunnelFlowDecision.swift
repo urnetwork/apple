@@ -232,6 +232,54 @@ enum SplitTunnelFlowDecision {
     }
 }
 
+/// The name a relay dials instead of the flow's address, so an excluded app
+/// gets the native network's answer for it (owner 2026-12-21: bypassed apps
+/// use NATIVE DNS). The system resolves a connect-by-name before the proxy
+/// sees the flow, through the tunnel's resolver, which answers for the exit's
+/// region; the relay resolves the name again on the physical interface it
+/// leaves from, so the excluded app reaches the server its own network would
+/// pick. A flow opened to an address, or a name that is not a DNS name, keeps
+/// its address.
+enum SplitTunnelDialName {
+
+    /// The longest DNS name (RFC 1035), dots included.
+    static let maximumNameLength = 253
+    static let maximumLabelLength = 63
+
+    /// NEAppProxyFlow.remoteHostname, lowercased without a trailing dot, when
+    /// it is a DNS name; nil for none, an address literal or anything else.
+    static func name(remoteHostname: String?) -> String? {
+        guard var name = remoteHostname?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() else {
+            return nil
+        }
+        if name.hasSuffix(".") {
+            name.removeLast()
+        }
+        guard !name.isEmpty, name.count <= maximumNameLength else {
+            return nil
+        }
+        // an address literal is already what the flow dials
+        let address = name.split(separator: "%", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? name
+        var ipv4 = in_addr()
+        var ipv6 = in6_addr()
+        if inet_pton(AF_INET, address, &ipv4) == 1 || inet_pton(AF_INET6, address, &ipv6) == 1 {
+            return nil
+        }
+        let labels = name.split(separator: ".", omittingEmptySubsequences: false)
+        for label in labels {
+            guard !label.isEmpty, label.count <= maximumLabelLength,
+                  label.unicodeScalars.allSatisfy({ $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "-" || $0 == "_") }) else {
+                return nil
+            }
+        }
+        // a local name resolves on the link, never through a resolver
+        guard SplitTunnelDestination.isTunneled(host: name) else {
+            return nil
+        }
+        return name
+    }
+}
+
 /// Why a relayed flow could not reach its destination, in the terms the
 /// source app understands (NEAppProxyFlowError codes in the extension).
 enum SplitTunnelFlowFailure: Equatable {

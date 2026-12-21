@@ -13,8 +13,8 @@ import URnetworkSdk
             HardwareNoVPNLaunchContract.current = mode
             let controller = SplitTunnelProxyController()
             let device = DeviceManager(device: SdkDeviceRemote(connectEnabled: true))
-            let rules = BlockActionsStore(apps: ["com.example.excluded"])
-            controller.setup(deviceManager: device, blockActionsStore: rules)
+            controller.setup(deviceManager: device)
+            controller.setExcludedApps(["com.example.excluded"])
             controller.retry()
             // Load is invoked synchronously before retry returns. The callback
             // may publish asynchronously, but cannot hide a framework call.
@@ -31,11 +31,11 @@ import URnetworkSdk
         HardwareNoVPNLaunchContract.current = .production
         let controller = SplitTunnelProxyController()
         let device = DeviceManager(device: SdkDeviceRemote(connectEnabled: true))
-        let rules = BlockActionsStore(apps: ["com.example.excluded"])
         ProfileCalls.holdSave = true
         await withCheckedContinuation { continuation in
             ProfileCalls.saveEntered = { continuation.resume() }
-            controller.setup(deviceManager: device, blockActionsStore: rules)
+            controller.setup(deviceManager: device)
+            controller.setExcludedApps(["com.example.excluded"])
         }
         Checks.expect(ProfileCalls.events == ["load-transparent", "make:NETransparentProxyManager", "save"],
                       "production setup did not reach exactly one held save: \(ProfileCalls.events)")

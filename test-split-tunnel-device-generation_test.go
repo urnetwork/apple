@@ -109,6 +109,7 @@ func buildDeviceGenerationHarness(root string, fixtures string, temporary string
 	sourcePaths := []string{
 		filepath.Join(root, "app/network/Shared/VPNProfileSystem.swift"),
 		filepath.Join(root, "app/network/Shared/SplitTunnel/SplitTunnelProxyConfiguration.swift"),
+		filepath.Join(root, "app/network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift"),
 		filepath.Join(root, "app/network/Shared/SplitTunnel/SplitTunnelProxyPlan.swift"),
 		filepath.Join(root, "app/network/Shared/SystemExtension/SystemExtensionActivation.swift"),
 		filepath.Join(fixtures, "Support.swift"), filepath.Join(fixtures, "ControllerMain.swift"),

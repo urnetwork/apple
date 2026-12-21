@@ -443,19 +443,20 @@ private struct TransportSettingsEntry: View {
 
 /**
  * The split-rule count. Extracted so it — not the chart-bearing
- * ConnectStatsSections — carries the blockActionsStore subscription, keeping the
- * traffic-frequency block-action/stats publishes from re-rendering the three
- * transfer charts on every routing decision.
+ * ConnectStatsSections — carries the rule stores' subscriptions, keeping
+ * their publishes from re-rendering the three transfer charts.
  */
 private struct SplitRuleCountLabel: View {
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var blockActionsStore: BlockActionsStore
+    @EnvironmentObject var splitRulesStore: SplitRulesStore
+    @EnvironmentObject var appSplitStore: AppSplitStore
 
     var body: some View {
         // real plural rules live in Localizable.xcstrings ("%lld split rules");
         // never inflect in the interpolation, it is untranslatable. The macOS
-        // excluded apps are split rules too (app rules)
-        Text("\(blockActionsStore.splitRules.count + blockActionsStore.appRules.count) split rules")
+        // app rules are split rules too (the sdk's app rule count, 0 where the
+        // platform has none)
+        Text("\(splitRulesStore.rules.count + appSplitStore.ruleCount) split rules")
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textColor)
     }
@@ -480,6 +481,8 @@ struct ConnectStatsSheets: ViewModifier {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var blockActionsStore: BlockActionsStore
+    @EnvironmentObject var splitRulesStore: SplitRulesStore
+    @EnvironmentObject var appSplitStore: AppSplitStore
     @EnvironmentObject var dnsSettingsStore: DnsSettingsStore
     @EnvironmentObject var transportSettingsStore: TransportSettingsStore
     @EnvironmentObject var snackbarManager: UrSnackbarManager
@@ -520,6 +523,8 @@ struct ConnectStatsSheets: ViewModifier {
                 .environmentObject(ThemeManager.sheet)
                 .environmentObject(deviceManager)
                 .environmentObject(blockActionsStore)
+                .environmentObject(splitRulesStore)
+                .environmentObject(appSplitStore)
                 .environmentObject(dnsSettingsStore)
                 .environmentObject(transportSettingsStore)
                 .environmentObject(snackbarManager)

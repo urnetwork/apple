@@ -2102,6 +2102,16 @@ private struct DeviceBringUp: @unchecked Sendable {
             return .failed("[DeviceManager] stage=construction result=retired")
         }
 
+        // the split rules into the sdk's one model before the device reads
+        // them (sdk split_tunnel_migration.go): idempotent, and it never
+        // changes what a rule means. Apple's rules already are the model, so
+        // there is nothing to import; a failure leaves the rules as stored
+        do {
+            try localState.migrateSplitTunnelRules(SplitTunnelPlatform.capabilities(), legacyBypassAppIds: nil)
+        } catch {
+            print("[DeviceManager] split tunnel rule migration failed: \(error.localizedDescription)")
+        }
+
         var newDeviceError: NSError?
 
         let newDevice = SdkNewDeviceRemoteWithDefaults(
@@ -2220,19 +2230,12 @@ private struct DeviceBringUp: @unchecked Sendable {
             device.setProviderTransportSettings(providerTransportSettings)
         }
 
-        // split rules ("block action overrides") cross the same way, mirrored
-        // by BlockActionsStore. One consequence beyond the transport settings
-        // above: without the seed the remote rebuilds its "full" list from
-        // nothing, so an edit made while the tunnel was down does not merely
-        // fail to save -- it replaces the extension's saved rules on the next
-        // connect. Nothing stored means never edited, and a store that cannot
-        // be read reports the same way, so both leave the extension's rules
-        // alone; an empty list is a real value -- the last rule was deleted --
-        // and is seeded as one. This must stay before the publish, which is
-        // what drives BlockActionsStore.setup.
-        if let blockActionOverrides = localState.getBlockActionOverrides() {
-            device.setBlockActionOverrides(blockActionOverrides)
-        }
+        // the split rules ("block action overrides") need no seed here: the
+        // sdk's DeviceRemote queues the app's saved copy itself at
+        // construction and saves every whole list it learns (sdk
+        // device_remote_saved_settings.go), and the split rule screens write
+        // one rule at a time, so an edit made while the tunnel is down joins
+        // the extension's rules instead of replacing them
 
         // the dns resolver settings cross the same way, mirrored by
         // DnsSettingsStore. The editor opens on whatever the device reports, so

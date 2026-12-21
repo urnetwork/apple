@@ -137,6 +137,10 @@ enum DnsPresetKey {
     static let lookupSourceLocal = "dns_lookup_source_local"
     static let lookupSourceFallback = "fast_dns_on_connect"
     static let lookupSourceBlocker = "dns_builtin_blocker_label"
+    // a name a host bypass rule decides, answered by the device's own
+    // resolver (sdk DnsLookupSourceNative; owner 2026-12-21: bypassed hosts
+    // use native DNS)
+    static let lookupSourceNative = "bypass_vpn"
 }
 
 /// The help page of the dns providers on ur.io, behind "Learn more". The
@@ -480,6 +484,8 @@ func dnsLookupSourceText(_ sourceKey: String, provider: String, country: String)
         label = "Fast DNS on connect"
     case DnsPresetKey.lookupSourceBlocker:
         label = "URnetwork ad blocker"
+    case DnsPresetKey.lookupSourceNative:
+        label = "Bypass VPN"
     default:
         if let pickLabel = dnsPickLabel(sourceKey, country: country) {
             label = pickLabel

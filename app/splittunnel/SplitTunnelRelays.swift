@@ -94,13 +94,18 @@ enum SplitTunnelRelayParameters {
 }
 
 /// One TCP flow, relayed as a byte stream; the flow is opened only once the
-/// remote accepted.
+/// remote accepted. A flow the app opened by name is dialed by that name on
+/// the physical interface, so the name gets the native network's answer
+/// (SplitTunnelDialName); if the native resolver cannot answer it, the relay
+/// dials the address the tunnel's resolver gave instead.
 final class SplitTunnelTCPRelay: SplitTunnelRelay {
 
     private static let readSize = 128 * 1024
 
     private let flow: NEAppProxyTCPFlow
-    private let connection: NWConnection
+    private var connection: NWConnection
+    /// the flow's address, while the connection dials its name
+    private var addressEndpoint: Network.NWEndpoint?
     private let interface: NWInterface?
     private let queue: DispatchQueue
     private let logger: Logger
@@ -126,19 +131,55 @@ final class SplitTunnelTCPRelay: SplitTunnelRelay {
         self.interface = interface
         self.queue = queue
         self.logger = logger
-        self.connection = NWConnection(to: remoteEndpoint, using: SplitTunnelRelayParameters.tcp(interface: interface))
+        if let named = Self.namedEndpoint(remoteEndpoint, remoteHostname: flow.remoteHostname) {
+            self.addressEndpoint = remoteEndpoint
+            self.connection = NWConnection(to: named, using: SplitTunnelRelayParameters.tcp(interface: interface))
+        } else {
+            self.addressEndpoint = nil
+            self.connection = NWConnection(to: remoteEndpoint, using: SplitTunnelRelayParameters.tcp(interface: interface))
+        }
+    }
+
+    /// The flow's name at the flow's port, when the app opened it by a DNS
+    /// name; nil otherwise.
+    static func namedEndpoint(_ remoteEndpoint: Network.NWEndpoint, remoteHostname: String?) -> Network.NWEndpoint? {
+        guard case .hostPort(_, let port) = remoteEndpoint,
+              let name = SplitTunnelDialName.name(remoteHostname: remoteHostname) else {
+            return nil
+        }
+        return .hostPort(host: .name(name, nil), port: port)
     }
 
     /// Connects to the remote; the flow opens when the connection is ready.
     func start(signingIdentifier: String, onFinish: @escaping () -> Void) {
         self.signingIdentifier = signingIdentifier
         self.onFinish = onFinish
+        startConnection()
+    }
+
+    /// Starts the current connection. The flow is opened only once the
+    /// remote accepted, so a refused or unreachable destination reaches the
+    /// app as its own connect failing.
+    private func startConnection() {
         connection.stateUpdateHandler = { [weak self] state in
             self?.connectionStateChanged(state)
         }
-        // the flow is opened only once the remote accepted, so a refused or
-        // unreachable destination reaches the app as its own connect failing
         connection.start(queue: queue)
+    }
+
+    /// The native resolver could not answer the name: dial the flow's address
+    /// instead, once. Before the flow opens, so nothing has been relayed.
+    private func dialAddressInstead() -> Bool {
+        guard !opened, !finished, let addressEndpoint else {
+            return false
+        }
+        self.addressEndpoint = nil
+        logger.debug("[SplitTunnelProxy]tcp relay: the native resolver did not answer; dialing the address")
+        connection.stateUpdateHandler = nil
+        connection.cancel()
+        connection = NWConnection(to: addressEndpoint, using: SplitTunnelRelayParameters.tcp(interface: interface))
+        startConnection()
+        return true
     }
 
     /// Closes the connection and the flow now.
@@ -175,6 +216,9 @@ final class SplitTunnelTCPRelay: SplitTunnelRelay {
                 }
             }
         case .waiting(let error), .failed(let error):
+            if case .dns = error, dialAddressInstead() {
+                return
+            }
             // waiting means no viable path; a transparent relay fails fast
             // instead of holding the app's connect open
             finish(error: error)
@@ -315,6 +359,8 @@ final class SplitTunnelUDPRelay: SplitTunnelRelay {
 
     private let flow: NEAppProxyUDPFlow
     private let interface: NWInterface?
+    /// the local destinations when the flow was taken
+    private let destination: SplitTunnelDestination
     private let queue: DispatchQueue
     private let logger: Logger
 
@@ -329,11 +375,13 @@ final class SplitTunnelUDPRelay: SplitTunnelRelay {
     init(
         flow: NEAppProxyUDPFlow,
         interface: NWInterface?,
+        destination: SplitTunnelDestination,
         queue: DispatchQueue,
         logger: Logger
     ) {
         self.flow = flow
         self.interface = interface
+        self.destination = destination
         self.queue = queue
         self.logger = logger
     }
@@ -419,7 +467,7 @@ final class SplitTunnelUDPRelay: SplitTunnelRelay {
         // a destination the tunnel does not capture (a LAN peer) keeps the
         // route the system would give it; only tunneled ones are pinned to
         // the physical interface
-        let tunneled = SplitTunnelProxyProvider.destinationTunneled(endpoint) ?? false
+        let tunneled = SplitTunnelProxyProvider.destinationTunneled(endpoint, destination: destination) ?? false
         let connection = NWConnection(
             to: endpoint,
             using: SplitTunnelRelayParameters.udp(interface: tunneled ? interface : nil)

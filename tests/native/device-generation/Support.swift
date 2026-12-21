@@ -14,6 +14,11 @@ final class SystemExtensionActivator: ObservableObject {
     }
 }
 
+enum SplitTunnelLocalRoutes {
+    static let ipv4: [String] = []
+    static let ipv6: [String] = []
+}
+
 enum TunnelProviderIdentity {
     static let splitTunnelBundleIdentifier = "example.synthetic.split-tunnel"
 }
@@ -37,8 +42,6 @@ enum TunnelIntentStore {
 final class DeviceManager: ObservableObject {
     @Published var device: SdkDeviceRemote?
     @Published var parsedJwt: String?
+    @Published var routeLocal: Bool = true
 }
 
-final class BlockActionsStore: ObservableObject {
-    @Published var authoritativeExcludedApps: [String]?
-}

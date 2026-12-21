@@ -326139,6 +326139,185 @@
         }
       }
     },
+    "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies." : {
+      "comment" : "The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف UR Pro مساحة 10 TiB شهريًا، وفئة الجودة من المزوّدين، وملفات تعريف WireGuard وOpenVPN وSOCKS، والمزيد من الوكلاء المستضافين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro přidává 10 TiB měsíčně, kvalitní úroveň poskytovatelů, profily WireGuard, OpenVPN a SOCKS a více hostovaných proxy."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro bietet zusätzlich 10 TiB pro Monat, die Qualitätsstufe der Provider, WireGuard-, OpenVPN- und SOCKS-Profile sowie mehr gehostete Proxys."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το UR Pro προσθέτει 10 TiB τον μήνα, τη βαθμίδα ποιότητας των παρόχων, προφίλ WireGuard, OpenVPN και SOCKS, και περισσότερους φιλοξενούμενους διακομιστές μεσολάβησης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro añade 10 TiB al mes, el nivel de calidad de proveedores, perfiles de WireGuard, OpenVPN y SOCKS, y más proxies alojados."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro agrega 10 TiB al mes, el nivel de calidad de proveedores, perfiles de WireGuard, OpenVPN y SOCKS, y más proxies alojados."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro agrega 10 TiB al mes, el nivel de calidad de proveedores, perfiles de WireGuard, OpenVPN y SOCKS, y más proxies alojados."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro ماهانه 10 TiB، سطح کیفیت ارائه‌دهندگان، پروفایل‌های WireGuard، OpenVPN و SOCKS و پروکسی‌های میزبانی‌شدهٔ بیشتری اضافه می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro ajoute 10 TiB par mois, le niveau qualité des fournisseurs, des profils WireGuard, OpenVPN et SOCKS, et davantage de proxys hébergés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro מוסיף 10 TiB בחודש, את דרג האיכות של הספקים, פרופילים של WireGuard, OpenVPN ו-SOCKS, ויותר שרתי פרוקסי מתארחים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro हर महीने 10 TiB, प्रदाताओं का गुणवत्ता स्तर, WireGuard, OpenVPN और SOCKS प्रोफ़ाइल, और ज़्यादा होस्ट की गई प्रॉक्सी जोड़ता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro menambahkan 10 TiB per bulan, tingkat kualitas penyedia, profil WireGuard, OpenVPN, dan SOCKS, serta lebih banyak proxy terhosting."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro aggiunge 10 TiB al mese, il livello qualità dei provider, profili WireGuard, OpenVPN e SOCKS e più proxy ospitati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro では、毎月 10 TiB、品質ティアのプロバイダー、WireGuard・OpenVPN・SOCKS プロファイル、より多くのホスト型プロキシが追加されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro는 매달 10 TiB, 품질 등급 제공자, WireGuard·OpenVPN·SOCKS 프로필, 더 많은 호스팅 프록시를 추가로 제공합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro voegt 10 TiB per maand toe, de kwaliteitsklasse van providers, WireGuard-, OpenVPN- en SOCKS-profielen en meer gehoste proxy's."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro dodaje 10 TiB miesięcznie, poziom jakości dostawców, profile WireGuard, OpenVPN i SOCKS oraz więcej hostowanych serwerów proxy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O UR Pro acrescenta 10 TiB por mês, o nível de qualidade de fornecedores, perfis WireGuard, OpenVPN e SOCKS, e mais proxies alojados."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O UR Pro adiciona 10 TiB por mês, o nível de qualidade de provedores, perfis WireGuard, OpenVPN e SOCKS, e mais proxies hospedados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O UR Pro acrescenta 10 TiB por mês, o nível de qualidade de fornecedores, perfis WireGuard, OpenVPN e SOCKS, e mais proxies alojados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro добавляет 10 TiB в месяц, уровень качества провайдеров, профили WireGuard, OpenVPN и SOCKS и больше размещённых прокси."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro lägger till 10 TiB i månaden, kvalitetsnivån bland leverantörerna, profiler för WireGuard, OpenVPN och SOCKS samt fler värdbaserade proxyservrar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro เพิ่ม 10 TiB ต่อเดือน ระดับคุณภาพของผู้ให้บริการ โปรไฟล์ WireGuard, OpenVPN และ SOCKS และพร็อกซีที่โฮสต์ไว้ได้มากขึ้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro; ayda 10 TiB, sağlayıcıların kalite kademesini, WireGuard, OpenVPN ve SOCKS profillerini ve daha fazla barındırılan proxy ekler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro додає 10 TiB на місяць, рівень якості провайдерів, профілі WireGuard, OpenVPN та SOCKS і більше розміщених проксі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro bổ sung 10 TiB mỗi tháng, bậc chất lượng của nhà cung cấp, hồ sơ WireGuard, OpenVPN và SOCKS, cùng nhiều proxy được lưu trữ hơn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro 额外提供每月 10 TiB、质量层级的提供者、WireGuard、OpenVPN 和 SOCKS 配置文件，以及更多托管代理。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UR Pro 額外提供每月 10 TiB、質素層級的供應商、WireGuard、OpenVPN 和 SOCKS 設定檔，以及更多託管代理。"
+          }
+        }
+      }
+    },
     "UR Pro renews then. You can cancel anytime before then." : {
       "comment" : "Body of the trial reminder notification (title: trial_reminder_title, \"Your free trial ends {date}\"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.",
       "localizations" : {

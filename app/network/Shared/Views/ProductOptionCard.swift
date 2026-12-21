@@ -6,7 +6,9 @@
 import SwiftUI
 
 /// One plan card: the radio dot, the price line and the lines under it, centered
-/// vertically next to the dot; the recommended plan wears the gold dress and the pill.
+/// vertically next to the dot; the recommended plan wears the gold dress. No card
+/// carries a badge: the yearly card's "Save 33%" pill, and its "Best value"
+/// fallback, were removed (owner).
 struct ProductOptionCard: View {
     
     @EnvironmentObject var themeManager: ThemeManager
@@ -21,10 +23,8 @@ struct ProductOptionCard: View {
     /// plan cards are equal height at any text size, with the visible lines centered
     /// in that space, level with the radio dot.
     var reservedLineCount: Int = 0
-    /// The recommended plan: the Pro-gold dress and the pill.
+    /// The recommended plan: the Pro-gold dress.
     var bestValue: Bool = false
-    /// The pill's text on the recommended plan ("Save 33%", "Best value").
-    var pill: String = String(localized: "Best value")
     /// The line under the trial line on the offer card: the static deadline.
     var deadline: String? = nil
     /// False greys the card out and ignores taps (the direct-download build's
@@ -122,13 +122,6 @@ struct ProductOptionCard: View {
             .animation(.easeInOut, value: isSelected)
             
         }
-        .overlay(alignment: .topTrailing) {
-            if bestValue {
-                BestValuePill(text: pill)
-                    .padding(.horizontal, 8) // inset from edges
-                    .offset(y: -16)
-            }
-        }
         .opacity(isEnabled ? 1 : 0.4)
         .contentShape(Rectangle())
         .onTapGesture {
@@ -163,8 +156,7 @@ private struct OptionalGoldDress: ViewModifier {
             lines: ["≈ $3.34/month · billed once a year", "Includes 14 day free trial"],
             select: {},
             isSelected: true,
-            bestValue: true,
-            pill: "Save 33%"
+            bestValue: true
         )
         ProductOptionCard(title: "$4.99/month", lines: ["Billed monthly · cancel anytime"], select: {}, isSelected: false, reservedLineCount: 2)
     }

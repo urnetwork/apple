@@ -306,18 +306,21 @@ struct UpgradeSubscriptionSheet: View {
                                     Spacer()
                                 }
 
-                                // the free plan's data ran out: what happened and
-                                // what Pro adds, never a price
-                                if outOfDataUpsell {
-                                    Spacer().frame(height: 8)
+                                // what Pro adds, under the title of every Get Pro
+                                // sheet, never a price; when the free plan's data
+                                // ran out, the out-of-data header says so above it
+                                Spacer().frame(height: 8)
 
+                                if outOfDataUpsell {
                                     OutOfDataFreeHeader()
+                                } else {
+                                    ProBenefitsText()
                                 }
 
-                                // No explainer under the title: the screen is the title and
-                                // the two plan options. A blocked connect is the exception:
-                                // upgrading must not read as the only way back, so it says
-                                // when the free data refreshes and offers to wait for it.
+                                // Then the two plan options. A blocked connect also
+                                // says more: upgrading must not read as the only way
+                                // back, so it says when the free data refreshes and
+                                // offers to wait for it.
                                 if showsFreeRefresh {
                                     Spacer().frame(height: 8)
 
@@ -425,7 +428,7 @@ struct UpgradeSubscriptionSheet: View {
                                     Spacer().frame(height: 18)
                                 }
 
-                                // room for the plan box's halo and pill
+                                // room for the plan box's halo
                                 Spacer().frame(height: 16)
 
                                 SubscriptionPlanPicker(

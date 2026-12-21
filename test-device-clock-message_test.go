@@ -253,8 +253,10 @@ func TestConnectedDeviceClockBannerInTheConnectDrawer(t *testing.T) {
 
 // The two strings, word for word as the store's device_clock_ahead and
 // device_clock_behind, which apple looks up by their English with %@: the
-// duration is the platform's formatter's, in full words to the minute, of
-// the skew's magnitude; "behind" for a negative skew.
+// duration is the platform's formatter's, in full words, at most its two
+// largest units down to the minute (owner 2026-12-19, "Two largest units":
+// "8 hours", "1 hour, 12 minutes", "55 years, 11 months"), of the skew's
+// magnitude; "behind" for a negative skew.
 func TestDeviceClockMessageWordsAreTheStores(t *testing.T) {
 	const ahead = "This device's clock is %@ ahead. Turn on setting the date and time automatically, then connect again."
 	const behind = "This device's clock is %@ behind. Turn on setting the date and time automatically, then connect again."
@@ -270,14 +272,21 @@ func TestDeviceClockMessageWordsAreTheStores(t *testing.T) {
 		"calendar.locale = locale",
 		"formatter.unitsStyle = .full",
 		"formatter.allowedUnits = [.year, .month, .day, .hour, .minute]",
+		"formatter.maximumUnitCount = 2",
 		"TimeInterval(skewMillis.magnitude) / 1000",
+		// the formatter rounds the last unit it shows ("55 years, 12
+		// months"): the units under the two largest go first
+		"calendar.dateComponents(Set(durationUnits), from: now, to: now.addingTimeInterval(seconds))",
+		"if shown < 2 {",
+		"components.setValue(0, for: unit)",
+		"formatter.string(from: components)",
 		"static func message(skewMillis: Int64, locale: Locale = DeviceClockMessageText.messageLocale) -> String {",
 		"let duration = Self.duration(skewMillis: skewMillis, locale: locale)",
 		"if skewMillis < 0 {",
 		"return "+swiftCall(behind),
 		"return "+swiftCall(ahead))
-	if strings.Contains(text, ".second") || strings.Contains(text, "maximumUnitCount") {
-		t.Error("the duration is to the minute, in every unit down to it")
+	if strings.Contains(text, ".second") {
+		t.Error("the duration is to the minute at the finest, never in seconds")
 	}
 
 	// the catalog, generated from the store, has both, translated

@@ -214,7 +214,7 @@ struct ConnectStatsSections: View {
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
             }
-            Text("URnetwork's own blocker. It works with any DNS choice and checks each name first.")
+            Text("URnetwork's own blocker. It works with any DNS choice and checks each name first. Sites your split rules send outside the VPN are not checked.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .fixedSize(horizontal: false, vertical: true)

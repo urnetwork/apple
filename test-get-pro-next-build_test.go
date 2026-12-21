@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -207,11 +208,31 @@ const getProNextBenefits = "UR Pro adds 10 TiB a month, the quality tier of prov
 // presentation's pill are gone from the app; the yearly card leads with the
 // amount billed and its per-month equivalent is the line under it.
 func TestNoPlanCardCarriesASavingBadge(t *testing.T) {
-	for rel, code := range getProNextAllSwift(t) {
-		for _, banned := range []string{`"Save %lld%%"`, `"Best value"`, "BestValuePill", "yearlyPill", " pill: "} {
+	sources := getProNextAllSwift(t)
+	for rel, code := range sources {
+		for _, banned := range []string{`"Save %lld%%"`, `"Best value"`, "BestValuePill", "yearlyPill"} {
 			if strings.Contains(code, banned) {
 				t.Errorf("%s still has %s: the owner removed the yearly badge from every plan surface", rel, banned)
 			}
+		}
+	}
+	// the badge's " pill: " argument, on the surfaces that could draw a plan
+	// card: these, and any view that builds the card or the plan picker (the
+	// connect screen's pill stack has pills of its own)
+	surfaces := []string{"Shared/Views/ProductOptionCard.swift", "Shared/Views/SubscriptionPlanPicker.swift",
+		"Shared/Views/PlanPresentation.swift", "Shared/Views/UpgradeSubscriptionSheet.swift",
+		"Shared/Views/OutOfDataUpsellViews.swift", "Shared/Views/Introduction/IntroductionOfferView.swift"}
+	for rel, code := range sources {
+		if !slices.Contains(surfaces, rel) && (strings.Contains(code, "ProductOptionCard(") || strings.Contains(code, "SubscriptionPlanPicker(")) {
+			surfaces = append(surfaces, rel)
+		}
+	}
+	for _, rel := range surfaces {
+		code, ok := sources[rel]
+		if !ok {
+			t.Errorf("plan surface %s is gone: update this test", rel)
+		} else if strings.Contains(code, " pill: ") {
+			t.Errorf("%s still has %q: the owner removed the yearly badge from every plan surface", rel, " pill: ")
 		}
 	}
 	presentation := getProNextSwift(t, "Shared/Views/PlanPresentation.swift")

@@ -9,6 +9,16 @@ import (
 	"testing"
 )
 
+// This checkout's apple directory.
+func releaseSignatureRoot(t *testing.T) string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the release signature test source")
+	}
+	return filepath.Dir(source)
+}
+
 // The direct updater's release-signature decision runs on the sdk's check
 // (connect/releasesig, through SdkCheckReleaseSignatures in DirectUpdater).
 // ReleaseSignature and ReleaseSelection are pure, so they compile here with
@@ -17,7 +27,7 @@ func TestReleaseSignatureUsesTheSdkCheck(t *testing.T) {
 	if runtime.GOOS != "darwin" {
 		t.Skip("swiftc runs on macOS")
 	}
-	root := repoRoot(t)
+	root := releaseSignatureRoot(t)
 	updater := filepath.Join(root, "app", "network", "Shared", "Updater")
 	program := filepath.Join(t.TempDir(), "release-signature")
 	build := exec.Command("/usr/bin/swiftc", "-swift-version", "5", "-j", "2", "-num-threads", "2",
@@ -36,7 +46,7 @@ func TestReleaseSignatureUsesTheSdkCheck(t *testing.T) {
 // DirectUpdater fetches all three files and hands them to the sdk; it keeps
 // no Ed25519 check of its own.
 func TestDirectUpdaterAsksTheSdk(t *testing.T) {
-	source, err := os.ReadFile(filepath.Join(repoRoot(t), "app", "network", "Shared", "Updater", "DirectUpdater.swift"))
+	source, err := os.ReadFile(filepath.Join(releaseSignatureRoot(t), "app", "network", "Shared", "Updater", "DirectUpdater.swift"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,7 +55,7 @@ func TestDirectUpdaterAsksTheSdk(t *testing.T) {
 			t.Fatalf("DirectUpdater.swift lacks %q", want)
 		}
 	}
-	signature, err := os.ReadFile(filepath.Join(repoRoot(t), "app", "network", "Shared", "Updater", "ReleaseSignature.swift"))
+	signature, err := os.ReadFile(filepath.Join(releaseSignatureRoot(t), "app", "network", "Shared", "Updater", "ReleaseSignature.swift"))
 	if err != nil {
 		t.Fatal(err)
 	}

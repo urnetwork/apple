@@ -10,10 +10,13 @@ import Testing
  */
 struct BetaChannelTests {
 
+    /// Only the explicit test-channel build enables the switch (QD-1902).
     @Test func theSwitchIsOffByDefault() {
-        // the unit tests build without URNETWORK_TEST_CHANNEL, as the
-        // production build does
+        #if URNETWORK_TEST_CHANNEL
+        #expect(BetaChannel.testChannelBuild == true)
+        #else
         #expect(BetaChannel.testChannelBuild == false)
+        #endif
     }
 
     @Test func theSwitchOffShowsNothingInAnyEnvironment() {

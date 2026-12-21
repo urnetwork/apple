@@ -369426,6 +369426,575 @@
         }
       }
     },
+    "Your free plan connects %lld devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device." : {
+      "comment" : "Body under client_limit_reached at the device-limit gate, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. Also shown when a sign-in on a new device is refused for the same limit. Replaces client_limit_upgrade_message there (English approved by the owner 2026-12-21). {count} is the free plan's connected-device limit (pro.yml concurrent_clients, today 2). UR Pro allows more; Get Pro is the button beside it. Keep UR Pro and URnetwork as they are.",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+            "zero" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تتيح خطتك المجانية توصيل %lld جهاز في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر."
+              }
+            },
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تتيح خطتك المجانية توصيل جهاز واحد في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر."
+              }
+            },
+            "two" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تتيح خطتك المجانية توصيل جهازين في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تتيح خطتك المجانية توصيل %lld أجهزة في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تتيح خطتك المجانية توصيل %lld جهازًا في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تتيح خطتك المجانية توصيل %lld جهاز في الوقت نفسه. قم بالترقية إلى UR Pro لتوصيل المزيد، أو افصل URnetwork على جهاز آخر."
+              }
+            }
+            }
+          }
+        },
+        "cs" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Váš bezplatný tarif umožňuje připojit najednou %lld zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Váš bezplatný tarif umožňuje připojit najednou %lld zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Váš bezplatný tarif umožňuje připojit najednou %lld zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Váš bezplatný tarif umožňuje připojit najednou %lld zařízení. Přejděte na UR Pro a připojte jich víc, nebo odpojte URnetwork na jiném zařízení."
+              }
+            }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Dein kostenloser Tarif verbindet %lld Gerät gleichzeitig. Upgrade auf UR Pro, um mehr zu verbinden, oder trenne URnetwork auf einem anderen Gerät."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Dein kostenloser Tarif verbindet %lld Geräte gleichzeitig. Upgrade auf UR Pro, um mehr zu verbinden, oder trenne URnetwork auf einem anderen Gerät."
+              }
+            }
+            }
+          }
+        },
+        "el" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Το δωρεάν πρόγραμμά σας συνδέει %lld συσκευή ταυτόχρονα. Αναβαθμίστε σε UR Pro για να συνδέσετε περισσότερες ή αποσυνδέστε το URnetwork σε άλλη συσκευή."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Το δωρεάν πρόγραμμά σας συνδέει %lld συσκευές ταυτόχρονα. Αναβαθμίστε σε UR Pro για να συνδέσετε περισσότερες ή αποσυνδέστε το URnetwork σε άλλη συσκευή."
+              }
+            }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Your free plan connects %lld device at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Your free plan connects %lld devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device."
+              }
+            }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Tu plan gratuito conecta %lld dispositivo a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Tu plan gratuito conecta %lld dispositivos a la vez. Pásate a UR Pro para conectar más o desconecta URnetwork en otro dispositivo."
+              }
+            }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Tu plan gratuito conecta %lld dispositivo a la vez. Mejora a UR Pro para conectar más o desconecta URnetwork en otro dispositivo."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Tu plan gratuito conecta %lld dispositivos a la vez. Mejora a UR Pro para conectar más o desconecta URnetwork en otro dispositivo."
+              }
+            }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Tu plan gratuito conecta %lld dispositivo a la vez. Mejora a UR Pro para conectar más o desconecta URnetwork en otro dispositivo."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Tu plan gratuito conecta %lld dispositivos a la vez. Mejora a UR Pro para conectar más o desconecta URnetwork en otro dispositivo."
+              }
+            }
+            }
+          }
+        },
+        "fa" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "طرح رایگان شما %lld دستگاه را به‌طور هم‌زمان متصل می‌کند. برای اتصال دستگاه‌های بیشتر به UR Pro ارتقا دهید، یا اتصال URnetwork را در دستگاه دیگری قطع کنید."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "طرح رایگان شما %lld دستگاه را به‌طور هم‌زمان متصل می‌کند. برای اتصال دستگاه‌های بیشتر به UR Pro ارتقا دهید، یا اتصال URnetwork را در دستگاه دیگری قطع کنید."
+              }
+            }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Votre offre gratuite connecte %lld appareil à la fois. Passez à UR Pro pour en connecter davantage, ou déconnectez URnetwork sur un autre appareil."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Votre offre gratuite connecte %lld appareils à la fois. Passez à UR Pro pour en connecter davantage, ou déconnectez URnetwork sur un autre appareil."
+              }
+            }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "התוכנית החינמית שלך מחברת מכשיר אחד בו־זמנית. שדרג ל-UR Pro כדי לחבר עוד, או נתק את URnetwork במכשיר אחר."
+              }
+            },
+            "two" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "התוכנית החינמית שלך מחברת שני מכשירים בו־זמנית. שדרג ל-UR Pro כדי לחבר עוד, או נתק את URnetwork במכשיר אחר."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "התוכנית החינמית שלך מחברת %lld מכשירים בו־זמנית. שדרג ל-UR Pro כדי לחבר עוד, או נתק את URnetwork במכשיר אחר."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "התוכנית החינמית שלך מחברת %lld מכשירים בו־זמנית. שדרג ל-UR Pro כדי לחבר עוד, או נתק את URnetwork במכשיר אחר."
+              }
+            }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "आपका मुफ़्त प्लान एक साथ %lld डिवाइस कनेक्ट करता है। और डिवाइस कनेक्ट करने के लिए UR Pro में अपग्रेड करें, या किसी दूसरे डिवाइस पर URnetwork डिस्कनेक्ट करें।"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "आपका मुफ़्त प्लान एक साथ %lld डिवाइस कनेक्ट करता है। और डिवाइस कनेक्ट करने के लिए UR Pro में अपग्रेड करें, या किसी दूसरे डिवाइस पर URnetwork डिस्कनेक्ट करें।"
+              }
+            }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Paket gratis Anda menghubungkan %lld perangkat sekaligus. Tingkatkan ke UR Pro untuk menghubungkan lebih banyak, atau putuskan URnetwork di perangkat lain."
+              }
+            }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Il tuo piano gratuito collega %lld dispositivo alla volta. Passa a UR Pro per collegarne di più, oppure disconnetti URnetwork su un altro dispositivo."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Il tuo piano gratuito collega %lld dispositivi alla volta. Passa a UR Pro per collegarne di più, oppure disconnetti URnetwork su un altro dispositivo."
+              }
+            }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "無料プランで同時に接続できるデバイスは %lld 台です。さらに接続するには UR Pro にアップグレードするか、別のデバイスで URnetwork を切断してください。"
+              }
+            }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "무료 요금제는 기기 %lld대를 동시에 연결합니다. 더 많이 연결하려면 UR Pro로 업그레이드하거나 다른 기기에서 URnetwork 연결을 해제하세요."
+              }
+            }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Je gratis abonnement verbindt %lld apparaat tegelijk. Upgrade naar UR Pro om er meer te verbinden, of verbreek URnetwork op een ander apparaat."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Je gratis abonnement verbindt %lld apparaten tegelijk. Upgrade naar UR Pro om er meer te verbinden, of verbreek URnetwork op een ander apparaat."
+              }
+            }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Twój darmowy plan łączy jednocześnie %lld urządzenie. Przejdź na UR Pro, aby połączyć więcej, albo rozłącz URnetwork na innym urządzeniu."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Twój darmowy plan łączy jednocześnie %lld urządzenia. Przejdź na UR Pro, aby połączyć więcej, albo rozłącz URnetwork na innym urządzeniu."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Twój darmowy plan łączy jednocześnie %lld urządzeń. Przejdź na UR Pro, aby połączyć więcej, albo rozłącz URnetwork na innym urządzeniu."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Twój darmowy plan łączy jednocześnie %lld urządzeń. Przejdź na UR Pro, aby połączyć więcej, albo rozłącz URnetwork na innym urządzeniu."
+              }
+            }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Seu plano gratuito conecta %lld dispositivo ao mesmo tempo. Faça upgrade para o UR Pro para conectar mais ou desconecte o URnetwork em outro dispositivo."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Seu plano gratuito conecta %lld dispositivos ao mesmo tempo. Faça upgrade para o UR Pro para conectar mais ou desconecte o URnetwork em outro dispositivo."
+              }
+            }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Seu plano gratuito conecta %lld dispositivo ao mesmo tempo. Faça upgrade para o UR Pro para conectar mais ou desconecte o URnetwork em outro dispositivo."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Seu plano gratuito conecta %lld dispositivos ao mesmo tempo. Faça upgrade para o UR Pro para conectar mais ou desconecte o URnetwork em outro dispositivo."
+              }
+            }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "O seu plano gratuito liga %lld dispositivo ao mesmo tempo. Faça upgrade para o UR Pro para ligar mais, ou desligue o URnetwork noutro dispositivo."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "O seu plano gratuito liga %lld dispositivos ao mesmo tempo. Faça upgrade para o UR Pro para ligar mais, ou desligue o URnetwork noutro dispositivo."
+              }
+            }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Бесплатный тариф позволяет подключать одновременно %lld устройство. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Бесплатный тариф позволяет подключать одновременно %lld устройства. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Бесплатный тариф позволяет подключать одновременно %lld устройств. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Бесплатный тариф позволяет подключать одновременно %lld устройств. Перейдите на UR Pro, чтобы подключить больше, или отключите URnetwork на другом устройстве."
+              }
+            }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Din kostnadsfria plan ansluter %lld enhet samtidigt. Uppgradera till UR Pro för att ansluta fler, eller koppla från URnetwork på en annan enhet."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Din kostnadsfria plan ansluter %lld enheter samtidigt. Uppgradera till UR Pro för att ansluta fler, eller koppla från URnetwork på en annan enhet."
+              }
+            }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "แพ็กเกจฟรีของคุณเชื่อมต่ออุปกรณ์พร้อมกันได้ %lld เครื่อง อัปเกรดเป็น UR Pro เพื่อเชื่อมต่อเพิ่ม หรือยกเลิกการเชื่อมต่อ URnetwork บนอุปกรณ์เครื่องอื่น"
+              }
+            }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Ücretsiz planınızla aynı anda %lld cihaz bağlanabilir. Daha fazlasını bağlamak için UR Pro'ya yükseltin veya başka bir cihazda URnetwork bağlantısını kesin."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Ücretsiz planınızla aynı anda %lld cihaz bağlanabilir. Daha fazlasını bağlamak için UR Pro'ya yükseltin veya başka bir cihazda URnetwork bağlantısını kesin."
+              }
+            }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Безкоштовний тариф дозволяє підключати одночасно %lld пристрій. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Безкоштовний тариф дозволяє підключати одночасно %lld пристрої. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Безкоштовний тариф дозволяє підключати одночасно %lld пристроїв. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Безкоштовний тариф дозволяє підключати одночасно %lld пристроїв. Перейдіть на UR Pro, щоб підключити більше, або від’єднайте URnetwork на іншому пристрої."
+              }
+            }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Gói miễn phí của bạn kết nối %lld thiết bị cùng lúc. Nâng cấp lên UR Pro để kết nối thêm, hoặc ngắt kết nối URnetwork trên một thiết bị khác."
+              }
+            }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "免费套餐可同时连接 %lld 台设备。升级到 UR Pro 以连接更多设备，或在另一台设备上断开 URnetwork。"
+              }
+            }
+            }
+          }
+        },
+        "zh-HK" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "免費計劃可同時連接 %lld 部裝置。升級至 UR Pro 以連接更多裝置，或在另一部裝置上中斷 URnetwork。"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
     "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device." : {
       "comment" : "Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.",
       "localizations" : {

@@ -37,7 +37,9 @@ protocol EarningsClient: AnyObject {
     func validateSs58(_ address: String) -> Bool
     func shortSs58(_ address: String) -> String
     func formatAlpha(rao: Int64) -> String
-    func formatShareBps(_ shareBps: Int64) -> String
+    /// an epoch's share for the history: "0.71%", "<0.01%" for a share under
+    /// one basis point that paid, "0%" for none (SdkFormatEpochShare)
+    func formatEpochShare(_ shareBps: Int64, amountRao: Int64) -> String
 
     // wallet
     /// the challenge the coldkey signs to prove itself (purpose "connect";
@@ -168,8 +170,8 @@ final class EarningsSdkClient: EarningsClient {
         SdkFormatAlpha(rao)
     }
 
-    func formatShareBps(_ shareBps: Int64) -> String {
-        SdkFormatShareBps(shareBps)
+    func formatEpochShare(_ shareBps: Int64, amountRao: Int64) -> String {
+        SdkFormatEpochShare(shareBps, amountRao)
     }
 
     // MARK: wallet
@@ -664,7 +666,8 @@ final class EarningsSdkClient: EarningsClient {
                     startMillis: epoch.startMillis,
                     endMillis: epoch.endMillis,
                     points: epoch.points,
-                    shareBps: epoch.shareBps
+                    shareBps: epoch.shareBps,
+                    amountRao: epoch.amountRao
                 ))
             }
         }
@@ -861,7 +864,7 @@ final class EarningsPreviewClient: EarningsClient {
     func validateSs58(_ address: String) -> Bool { SnAlpha.looksLikeSs58(address) }
     func shortSs58(_ address: String) -> String { SnAlpha.shortSs58(address) }
     func formatAlpha(rao: Int64) -> String { SnAlpha.format(rao: rao) }
-    func formatShareBps(_ shareBps: Int64) -> String { SnAlpha.formatShareBps(shareBps) }
+    func formatEpochShare(_ shareBps: Int64, amountRao: Int64) -> String { SnAlpha.formatEpochShare(shareBps, amountRao: amountRao) }
     func walletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult {
         let result = SdkAuthWalletChallengeResult()
         result.messageTemplate = "Sign in to URnetwork\nChallenge: preview\nTimestamp: 1757340000"

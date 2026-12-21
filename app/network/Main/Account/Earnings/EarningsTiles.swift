@@ -750,7 +750,10 @@ struct SnPayoutLineView: View {
 }
 
 /// One finalized epoch: points and share of the block; the alpha column
-/// only once a wallet is attached.
+/// only once a wallet is attached. The share always reads a figure: a paid
+/// settlement v2 share under 0.01% reads "<0.01%" (the server rounds it to 0
+/// basis points beside its amount), a true zero "0%". A v2 epoch has no v1
+/// claim, so its alpha is the epoch's own amount.
 struct EpochHistoryRow: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -759,7 +762,7 @@ struct EpochHistoryRow: View {
     let claim: SnEpochClaimInfo?
     let showsAlpha: Bool
     let formatAlpha: (Int64) -> String
-    let formatShareBps: (Int64) -> String
+    let formatEpochShare: (Int64, Int64) -> String
 
     var body: some View {
         HStack(alignment: .top) {
@@ -779,7 +782,7 @@ struct EpochHistoryRow: View {
                 Text("\(SnAlpha.formatPoints(epoch.points)) pts")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
-                Text("\(formatShareBps(epoch.shareBps)) of block")
+                Text("\(formatEpochShare(epoch.shareBps, epoch.amountRao)) of block")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 if showsAlpha {
@@ -789,6 +792,11 @@ struct EpochHistoryRow: View {
                                 .font(themeManager.currentTheme.secondaryBodyFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                             ClaimStatusPill(status: claim.status)
+                        } else if 0 < epoch.amountRao {
+                            // a settlement v2 epoch's amount: no v1 claim, claimed through the ledger
+                            Text(verbatim: formatAlpha(epoch.amountRao))
+                                .font(themeManager.currentTheme.secondaryBodyFont)
+                                .foregroundColor(themeManager.currentTheme.textColor)
                         } else {
                             Text(verbatim: "—")
                                 .font(themeManager.currentTheme.secondaryBodyFont)

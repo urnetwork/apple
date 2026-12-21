@@ -4,9 +4,10 @@
 //
 //  macOS only: keeps the split tunnel system extension and its transparent
 //  proxy configuration in step with the excluded apps and the user's connect
-//  intent. Four inputs feed it -- the excluded apps BlockActionsStore can
-//  vouch for, the device's connect intent, the kill switch, the activation
-//  state of the extension -- and one loop acts on them: SplitTunnelProxyPlan names the
+//  intent. Four inputs feed it -- the excluded apps, the bypass apps of the
+//  sdk's split tunnel plan (SplitTunnelEnforcementFollower), the device's
+//  connect intent, the kill switch, the activation state of the extension --
+//  and one loop acts on them: SplitTunnelProxyPlan names the
 //  next step, this performs it against SystemExtensions and
 //  NETransparentProxyManager, observes, and asks again.
 //
@@ -104,9 +105,10 @@ final class SplitTunnelProxyController: ObservableObject {
         }
     }
 
-    /// Once, from the app's root view (the stores are main actor objects).
+    /// Once, from the app's root view (the device manager is a main actor
+    /// object).
     @MainActor
-    func setup(deviceManager: DeviceManager, blockActionsStore: BlockActionsStore) {
+    func setup(deviceManager: DeviceManager) {
         guard !isSetUp,
               Self.isSupported,
               VPNProfileSystem.accessAllowed(mode: HardwareNoVPNLaunchContract.current) else {
@@ -147,13 +149,6 @@ final class SplitTunnelProxyController: ObservableObject {
                 }
             }
             .store(in: &cancellables)
-        blockActionsStore.$authoritativeExcludedApps
-            .compactMap { $0 }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] excludedApps in
-                self?.setWantedApps(excludedApps)
-            }
-            .store(in: &cancellables)
         observeTermination()
         reconcile()
     }
@@ -192,6 +187,16 @@ final class SplitTunnelProxyController: ObservableObject {
     }
 
     // MARK: inputs
+
+    /// The bypass apps of the sdk's split tunnel plan
+    /// (SplitTunnelEnforcementFollower), on the main queue. Nothing until
+    /// set up: a controller the launch policy refused never acts.
+    func setExcludedApps(_ excludedApps: [String]) {
+        guard isSetUp else {
+            return
+        }
+        setWantedApps(excludedApps)
+    }
 
     /// A new list (an empty one at logout) clears the failure latch.
     private func setWantedApps(_ excludedApps: [String]) {

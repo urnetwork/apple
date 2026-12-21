@@ -135,7 +135,7 @@ func TestBlockActionItemHasNoRouteLocalRule(t *testing.T) {
 
 func TestSplitRulesViewOffersTheRowsOffer(t *testing.T) {
 	view := routeLocalOfferRead(t, "Shared/Views/Stats/SplitRulesView.swift")
-	if !strings.Contains(view, "if action.offersRouteLocal, let routeLocal, blockActionsStore.canCreateRule {") {
+	if !strings.Contains(view, "if action.offersRouteLocal, let routeLocal, splitRulesStore.canCreateRule {") {
 		t.Error("the split rules view no longer offers Route locally from the row's offer")
 	}
 	if strings.Contains(view, "routeLocalOverridable") || strings.Contains(view, "isSecurity()") {

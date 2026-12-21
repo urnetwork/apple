@@ -47,9 +47,10 @@ struct SplitTunnelProxyObserved: Equatable {
 
 /// What the plan decides from: what the app wants and what the system holds.
 struct SplitTunnelProxyInputs: Equatable {
-    /// The excluded apps from a rule list this process can vouch for as the
-    /// whole list (see BlockActionsStore); nil until there is one, and then
-    /// the installed configuration's own list stands.
+    /// The excluded apps, the bypass apps of the sdk's split tunnel plan
+    /// (the device's rules, which the sdk's DeviceRemote keeps whole from
+    /// the app's saved copy before it hears the extension's); nil until the
+    /// first plan, and then the installed configuration's own list stands.
     var wantedApps: [String]?
     var connectEnabled: Bool
     /// The kill switch (route local off) holds the tunnel up, capturing,

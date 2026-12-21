@@ -29916,6 +29916,185 @@
         }
       }
     },
+    "A block covers the whole co-associated network cluster, so related traffic is caught together. Other rules apply only to the hosts and addresses they name." : {
+      "comment" : "Split rules screen: note that a block rule covers every host in the same network cluster (related hosts of one site or service), while every other rule applies only to the values it lists.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يشمل الحظر مجموعة الشبكة المرتبطة بالكامل، لذا تُحظر حركة المرور ذات الصلة معًا. أما القواعد الأخرى فتنطبق فقط على المضيفين والعناوين المذكورة فيها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokování platí pro celý propojený síťový cluster, takže související provoz je zachycen společně. Ostatní pravidla platí jen pro hostitele a adresy, které uvádějí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Sperre gilt für den gesamten zusammengehörigen Netzwerk-Cluster, sodass verwandter Datenverkehr gemeinsam erfasst wird. Andere Regeln gelten nur für die Hosts und Adressen, die sie nennen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο αποκλεισμός καλύπτει ολόκληρο το συσχετισμένο σύμπλεγμα δικτύων, ώστε η σχετική κίνηση να καλύπτεται μαζί. Οι άλλοι κανόνες ισχύουν μόνο για τους hosts και τις διευθύνσεις που αναφέρουν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A block covers the whole co-associated network cluster, so related traffic is caught together. Other rules apply only to the hosts and addresses they name."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bloqueo cubre todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto. Las demás reglas se aplican solo a los hosts y direcciones que indican."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bloqueo cubre todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto. Las demás reglas se aplican solo a los hosts y direcciones que indican."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bloqueo cubre todo el clúster de red asociado, así que el tráfico relacionado queda cubierto en conjunto. Las demás reglas se aplican solo a los hosts y direcciones que indican."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسدودسازی کل خوشهٔ شبکه‌ای مرتبط را در بر می‌گیرد، بنابراین ترافیک مرتبط یکجا مسدود می‌شود. قوانین دیگر فقط بر میزبان‌ها و نشانی‌هایی اعمال می‌شوند که نام می‌برند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un blocage couvre tout le groupe de réseaux associés, afin que le trafic lié soit pris en compte ensemble. Les autres règles s’appliquent uniquement aux hôtes et adresses qu’elles indiquent."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חסימה חלה על כל אשכול הרשת המשויך, כך שתעבורה קשורה נתפסת יחד. כללים אחרים חלים רק על המארחים והכתובות שהם מציינים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ब्लॉक पूरे संबद्ध नेटवर्क क्लस्टर पर लागू होता है, इसलिए संबंधित ट्रैफ़िक एक साथ शामिल हो जाता है। अन्य नियम केवल उन्हीं होस्ट और पतों पर लागू होते हैं जिनका वे नाम देते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemblokiran berlaku untuk seluruh klaster jaringan terkait, sehingga lalu lintas yang berhubungan tercakup bersama. Aturan lain hanya berlaku untuk host dan alamat yang disebutkannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un blocco si applica all’intero gruppo di reti associate, così il traffico correlato viene gestito insieme. Le altre regole si applicano solo agli host e agli indirizzi che indicano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロックは関連するネットワーククラスタ全体に適用されるため、関連するトラフィックもまとめて対象になります。その他のルールは、指定したホストとアドレスにのみ適用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차단은 연관된 네트워크 클러스터 전체에 적용되므로 관련 트래픽이 함께 처리됩니다. 다른 규칙은 지정한 호스트와 주소에만 적용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een blokkering geldt voor het hele samenhangende netwerkcluster, zodat gerelateerd verkeer samen wordt meegenomen. Andere regels gelden alleen voor de hosts en adressen die ze noemen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokada obejmuje cały powiązany klaster sieciowy, więc pokrewny ruch jest obejmowany razem. Pozostałe reguły dotyczą tylko hostów i adresów, które wymieniają."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um bloqueio abrange todo o cluster de rede coassociado, para que o tráfego relacionado seja capturado em conjunto. As outras regras se aplicam apenas aos hosts e endereços que indicam."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um bloqueio abrange todo o cluster de rede coassociado, para que o tráfego relacionado seja capturado em conjunto. As outras regras se aplicam apenas aos hosts e endereços que indicam."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um bloqueio abrange todo o cluster de rede coassociado, para que o tráfego relacionado seja abrangido em conjunto. As outras regras aplicam-se apenas aos hosts e endereços que indicam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокировка действует на весь связанный сетевой кластер, поэтому сопутствующий трафик учитывается вместе. Остальные правила применяются только к указанным в них хостам и адресам."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En blockering gäller hela det sammankopplade nätverksklustret, så relaterad trafik fångas upp tillsammans. Andra regler gäller bara de värdar och adresser de anger."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การบล็อกจะครอบคลุมคลัสเตอร์เครือข่ายที่เกี่ยวข้องทั้งหมด ทราฟฟิกที่เกี่ยวข้องจึงถูกจัดการไปพร้อมกัน ส่วนกฎอื่นจะใช้กับโฮสต์และที่อยู่ที่ระบุไว้เท่านั้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engelleme, birbiriyle ilişkili ağ kümesinin tamamını kapsar; böylece ilgili trafik birlikte yakalanır. Diğer kurallar yalnızca belirttikleri ana bilgisayarlara ve adreslere uygulanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокування діє на весь пов’язаний мережевий кластер, тож супутній трафік враховується разом. Інші правила застосовуються лише до вказаних у них хостів і адрес."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lệnh chặn áp dụng cho toàn bộ cụm mạng liên quan, nên lưu lượng liên quan được gộp chung. Các quy tắc khác chỉ áp dụng cho các host và địa chỉ mà chúng nêu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阻止会应用到整个关联网络集群，因此相关流量会被一并处理。其他规则只适用于其中列出的主机和地址。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖會套用至整個關聯網絡叢集，因此相關流量會一併處理。其他規則只適用於其中列出的主機和位址。"
+          }
+        }
+      }
+    },
     "A blocked device that gets a new address can connect again." : {
       "comment" : "Hotspot proxy screen: the muted note under Blocked devices. A block is on the device's address, so a blocked device that the hotspot gives another address (or that changes its hardware address) is not blocked.",
       "localizations" : {
@@ -53910,6 +54089,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "影響範圍"
+          }
+        }
+      }
+    },
+    "Block" : {
+      "comment" : "Split rule editor: title of the mode that blocks the selected hosts.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حظر"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokovat"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sperren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποκλεισμός"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مسدود کردن"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquer"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חסימה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ब्लॉक करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロック"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "차단"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokkeren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokuj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокировать"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockera"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บล็อก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Engelle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокувати"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chặn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阻止"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封鎖"
           }
         }
       }
@@ -78995,6 +79353,7 @@
     },
     "Connect once to load the rules you already have." : {
       "comment" : "Split rules screen: note under the disabled Add a rule button before the app has connected once and loaded the saved rules.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -245535,6 +245894,7 @@
     },
     "Rules apply to the whole co-associated network cluster, so related traffic is caught together." : {
       "comment" : "Split rules screen: note that a rule matches every host in the same network cluster (related hosts of one site or service), whatever the rule's mode.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -250544,6 +250904,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已入選"
+          }
+        }
+      }
+    },
+    "Selected hosts are blocked, with the whole network cluster they belong to." : {
+      "comment" : "Split rule editor: description of the Block mode; a block covers the network cluster the hosts belong to.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحظر المضيفات المحددة مع مجموعة الشبكة التي تنتمي إليها بالكامل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybraní hostitelé jsou blokováni spolu s celým síťovým clusterem, ke kterému patří."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählte Hosts werden gesperrt, zusammen mit dem gesamten Netzwerk-Cluster, zu dem sie gehören."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι επιλεγμένοι hosts αποκλείονται, μαζί με ολόκληρο το σύμπλεγμα δικτύων στο οποίο ανήκουν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected hosts are blocked, with the whole network cluster they belong to."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los hosts seleccionados se bloquean, junto con todo el clúster de red al que pertenecen."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los hosts seleccionados se bloquean, junto con todo el clúster de red al que pertenecen."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los hosts seleccionados se bloquean, junto con todo el clúster de red al que pertenecen."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میزبان‌های انتخاب‌شده همراه با کل خوشهٔ شبکه‌ای که به آن تعلق دارند مسدود می‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les hôtes sélectionnés sont bloqués, avec tout le groupe de réseaux auquel ils appartiennent."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המארחים שנבחרו נחסמים, יחד עם כל אשכול הרשת שאליו הם שייכים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चयनित होस्ट ब्लॉक किए जाते हैं, उस पूरे नेटवर्क क्लस्टर के साथ जिससे वे जुड़े हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host yang dipilih diblokir, bersama seluruh klaster jaringan tempat host itu berada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli host selezionati vengono bloccati, insieme all’intero gruppo di reti a cui appartengono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択したホストは、それが属するネットワーククラスタ全体とともにブロックされます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 호스트는 속한 네트워크 클러스터 전체와 함께 차단됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geselecteerde hosts worden geblokkeerd, samen met het hele netwerkcluster waartoe ze behoren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrane hosty są blokowane razem z całym klastrem sieciowym, do którego należą."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os hosts selecionados são bloqueados, junto com todo o cluster de rede a que pertencem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os hosts selecionados são bloqueados, junto com todo o cluster de rede a que pertencem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os hosts selecionados são bloqueados, juntamente com todo o cluster de rede a que pertencem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранные хосты блокируются вместе со всем сетевым кластером, к которому они относятся."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valda värdar blockeras, tillsammans med hela nätverksklustret de tillhör."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โฮสต์ที่เลือกจะถูกบล็อก พร้อมกับคลัสเตอร์เครือข่ายทั้งหมดที่โฮสต์นั้นอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçilen ana bilgisayarlar, ait oldukları ağ kümesinin tamamıyla birlikte engellenir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрані хости блокуються разом з усім мережевим кластером, до якого вони належать."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các host đã chọn bị chặn, cùng với toàn bộ cụm mạng mà chúng thuộc về."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选主机会被阻止，连同其所属的整个网络集群。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選主機會被封鎖，連同其所屬的整個網絡叢集。"
+          }
+        }
+      }
+    },
+    "Selected hosts are never blocked, even by a safety rule." : {
+      "comment" : "Split rule editor: description of the Allow mode, which a rule made from a blocked connection has; an allow overrides blocks, a safety rule included.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تُحظر المضيفات المحددة أبدًا، حتى بواسطة قاعدة أمان."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybraní hostitelé nejsou nikdy blokováni, ani bezpečnostním pravidlem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgewählte Hosts werden nie gesperrt, auch nicht durch eine Sicherheitsregel."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι επιλεγμένοι hosts δεν αποκλείονται ποτέ, ούτε από κανόνα ασφαλείας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected hosts are never blocked, even by a safety rule."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los hosts seleccionados nunca se bloquean, ni siquiera por una regla de seguridad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los hosts seleccionados nunca se bloquean, ni siquiera por una regla de seguridad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los hosts seleccionados nunca se bloquean, ni siquiera por una regla de seguridad."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "میزبان‌های انتخاب‌شده هرگز مسدود نمی‌شوند، حتی با یک قانون ایمنی."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les hôtes sélectionnés ne sont jamais bloqués, même par une règle de sécurité."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המארחים שנבחרו לעולם אינם נחסמים, גם לא על ידי כלל בטיחות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चयनित होस्ट कभी ब्लॉक नहीं किए जाते, किसी सुरक्षा नियम से भी नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host yang dipilih tidak pernah diblokir, bahkan oleh aturan keamanan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli host selezionati non vengono mai bloccati, nemmeno da una regola di sicurezza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択したホストは、安全ルールによってもブロックされることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 호스트는 안전 규칙으로도 절대 차단되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geselecteerde hosts worden nooit geblokkeerd, ook niet door een veiligheidsregel."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybrane hosty nigdy nie są blokowane, nawet przez regułę bezpieczeństwa."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os hosts selecionados nunca são bloqueados, nem mesmo por uma regra de segurança."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os hosts selecionados nunca são bloqueados, nem mesmo por uma regra de segurança."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os hosts selecionados nunca são bloqueados, nem mesmo por uma regra de segurança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранные хосты никогда не блокируются, даже правилом безопасности."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valda värdar blockeras aldrig, inte ens av en säkerhetsregel."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โฮสต์ที่เลือกจะไม่ถูกบล็อกเลย แม้แต่โดยกฎความปลอดภัย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçilen ana bilgisayarlar, bir güvenlik kuralı tarafından bile asla engellenmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрані хости ніколи не блокуються, навіть правилом безпеки."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các host đã chọn không bao giờ bị chặn, kể cả bởi một quy tắc an toàn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选主机永远不会被阻止，即使是安全规则也不会。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已選主機永遠不會被封鎖，即使是安全規則也不會。"
           }
         }
       }

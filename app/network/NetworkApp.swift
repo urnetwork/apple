@@ -290,6 +290,8 @@ struct NetworkApp: App {
     // the per-app split tunnel (macOS 15+): the system extension and its
     // transparent proxy configuration, kept in step with the excluded apps
     @StateObject private var splitTunnelProxyController = SplitTunnelProxyController()
+    // the sdk's split tunnel plan, applied to the proxy controller
+    @StateObject private var splitTunnelEnforcementFollower = SplitTunnelEnforcementFollower()
 #endif
     
     @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
@@ -311,6 +313,8 @@ struct NetworkApp: App {
     private let windowSetup = DeferredWindowSetup()
     @StateObject var throughputStore: ThroughputStore
     @StateObject var blockActionsStore: BlockActionsStore
+    @StateObject var splitRulesStore: SplitRulesStore
+    @StateObject var appSplitStore: AppSplitStore
     @StateObject var dnsSettingsStore: DnsSettingsStore
     @StateObject var transportSettingsStore: TransportSettingsStore
     @StateObject var networkPeersStore: NetworkPeersStore
@@ -410,6 +414,8 @@ struct NetworkApp: App {
         self.deviceStores = deviceStores
         _throughputStore = StateObject(wrappedValue: deviceStores.throughputStore)
         _blockActionsStore = StateObject(wrappedValue: deviceStores.blockActionsStore)
+        _splitRulesStore = StateObject(wrappedValue: deviceStores.splitRulesStore)
+        _appSplitStore = StateObject(wrappedValue: deviceStores.appSplitStore)
         _dnsSettingsStore = StateObject(wrappedValue: deviceStores.dnsSettingsStore)
         _transportSettingsStore = StateObject(wrappedValue: deviceStores.transportSettingsStore)
         _networkPeersStore = StateObject(wrappedValue: deviceStores.networkPeersStore)
@@ -683,6 +689,8 @@ struct NetworkApp: App {
                 .environmentObject(connectViewModel)
                 .environmentObject(throughputStore)
                 .environmentObject(blockActionsStore)
+                .environmentObject(splitRulesStore)
+                .environmentObject(appSplitStore)
                 .environmentObject(dnsSettingsStore)
                 .environmentObject(transportSettingsStore)
                 .environmentObject(networkPeersStore)
@@ -806,6 +814,8 @@ struct NetworkApp: App {
                 .environmentObject(connectViewModel)
                 .environmentObject(throughputStore)
                 .environmentObject(blockActionsStore)
+                .environmentObject(splitRulesStore)
+                .environmentObject(appSplitStore)
                 .environmentObject(dnsSettingsStore)
                 .environmentObject(transportSettingsStore)
                 .environmentObject(networkPeersStore)
@@ -826,11 +836,12 @@ struct NetworkApp: App {
                     }
                 }
                 .onAppear {
-                    // follows the device and the rule store for the life of
-                    // the process, window shown or not
-                    splitTunnelProxyController.setup(
+                    // follow the device and its rules for the life of the
+                    // process, window shown or not
+                    splitTunnelProxyController.setup(deviceManager: deviceManager)
+                    splitTunnelEnforcementFollower.setup(
                         deviceManager: deviceManager,
-                        blockActionsStore: blockActionsStore
+                        proxyController: splitTunnelProxyController
                     )
                 }
                 .onOpenURL { url in

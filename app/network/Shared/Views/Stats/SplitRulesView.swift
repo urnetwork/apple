@@ -11,14 +11,16 @@ import URnetworkSdk
 /**
  * Live routing decisions with the split rules pinned on top.
  *
- * Tapping a block action opens the rule editor to add the action's
- * host values as a local exception. Tapping an action whose decision
- * came from a rule edits that rule.
+ * The rules, their modes, the editor's checks and the presets are the sdk's
+ * SplitRulesViewController (SplitRulesStore); this draws them. Tapping a
+ * block action opens the rule editor to add the action's host values as a
+ * rule. Tapping an action whose decision came from a rule edits that rule.
  */
 struct SplitRulesView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var blockActionsStore: BlockActionsStore
+    @EnvironmentObject var splitRulesStore: SplitRulesStore
     @Environment(\.presentationActive) private var presentationActive
 
     private struct EditorTarget: Identifiable {
@@ -26,9 +28,10 @@ struct SplitRulesView: View {
         let candidates: [String]
         let selected: Set<String>
         let ruleId: String?
-        let mode: SplitRuleMode
-        /// a new rule from the "Route locally" offer: its rule is the sdk's
-        var routeLocally: Bool = false
+        /// a SdkSplitMode* value
+        let mode: String
+        /// the preset the editor was opened from, "" for none
+        var presetId: String = ""
     }
 
     @State private var editorTarget: EditorTarget? = nil
@@ -84,7 +87,9 @@ struct SplitRulesView: View {
              * Info: how rules apply, and what they match
              */
             VStack(alignment: .leading, spacing: 8) {
-                Text("Rules apply to the whole co-associated network cluster, so related traffic is caught together.")
+                // connect extends a block to the destination's co-associated
+                // cluster; every other rule applies to the values it names
+                Text("A block covers the whole co-associated network cluster, so related traffic is caught together. Other rules apply only to the hosts and addresses they name.")
                 appsLimitText
             }
             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -110,13 +115,13 @@ struct SplitRulesView: View {
 
                 presetRow
 
-                if blockActionsStore.splitRules.isEmpty {
+                if splitRulesStore.rules.isEmpty {
                     Text("Add a host above, or tap traffic below to route it locally or hold it to one provider.")
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textFaintColor)
                         .listRowBackground(Color.clear)
                 } else {
-                    ForEach(blockActionsStore.splitRules) { rule in
+                    ForEach(splitRulesStore.rules) { rule in
                         SplitRuleRowView(rule: rule)
                             .contentShape(Rectangle())
                             .onTapGesture {
@@ -130,7 +135,7 @@ struct SplitRulesView: View {
                             }
                             .contextMenu {
                                 Button(role: .destructive) {
-                                    blockActionsStore.removeRule(id: rule.id)
+                                    splitRulesStore.removeRule(id: rule.id)
                                 } label: {
                                     Label("Remove", systemImage: "trash")
                                 }
@@ -138,10 +143,9 @@ struct SplitRulesView: View {
                             .listRowBackground(Color.clear)
                     }
                     .onDelete { indexSet in
-                        for index in indexSet {
-                            if index < blockActionsStore.splitRules.count {
-                                blockActionsStore.removeRule(id: blockActionsStore.splitRules[index].id)
-                            }
+                        let rules = splitRulesStore.rules
+                        for index in indexSet where index < rules.count {
+                            splitRulesStore.removeRule(id: rules[index].id)
                         }
                     }
                 }
@@ -149,10 +153,11 @@ struct SplitRulesView: View {
             }
 
             /**
-             * Excluded apps (macOS 15+: the split tunnel system extension)
+             * App rules (macOS 15+: the split tunnel system extension), where
+             * the sdk's capabilities give this platform app rules
              */
             #if os(macOS)
-            if #available(macOS 15.0, *) {
+            if #available(macOS 15.0, *), splitRulesStore.hasAppRules {
                 SplitTunnelAppsSection()
             }
             #endif
@@ -275,10 +280,10 @@ struct SplitRulesView: View {
                 initialSelection: target.selected,
                 ruleId: target.ruleId,
                 initialMode: target.mode,
-                routeLocally: target.routeLocally
+                presetId: target.presetId
             )
             .environmentObject(ThemeManager.sheet)
-            .environmentObject(blockActionsStore)
+            .environmentObject(splitRulesStore)
             #if os(macOS)
             .frame(minWidth: 400, minHeight: 380)
             #endif
@@ -311,8 +316,8 @@ struct SplitRulesView: View {
     private func openEditor(_ action: BlockActionItem) {
         // the action's exact values, then "*.<base>" for each of its sites as
         // an explicit, unselected choice: a rule holds exactly what is picked
-        let actionCandidates = orderedUnion(action.hostValues, blockActionsStore.wildcardChoices(action.hostValues))
-        if let rule = blockActionsStore.splitRule(overrideId: action.overrideId) {
+        let actionCandidates = orderedUnion(action.hostValues, splitRulesStore.wildcardChoices(action.hostValues))
+        if let rule = splitRulesStore.rule(id: action.overrideId) {
             // edit the rule that decided this action
             let candidates = orderedUnion(rule.hosts, actionCandidates)
             editorTarget = EditorTarget(
@@ -331,24 +336,26 @@ struct SplitRulesView: View {
                 candidates: actionCandidates,
                 selected: [],
                 ruleId: nil,
-                mode: .excluded
+                mode: SdkSplitModeBypass
             )
         }
     }
 
     /**
-     * "Route locally" on a safety-rule row: the ordinary new-rule editor,
-     * excluded, with the row's hosts and ips preselected since the user
-     * already asked for exactly this cluster
+     * "Route locally" on a safety-rule row: the ordinary new-rule editor, in
+     * bypass, with the row's hosts and ips preselected since the user already
+     * asked for exactly this cluster. The sdk's bypass rule routes the values
+     * locally and allows them, so a safety drop the kill switch blocked
+     * leaves from this device's address (owner 2026-12-08: "User's choice
+     * wins")
      */
     private func openRouteLocalEditor(_ action: BlockActionItem) {
         editorTarget = EditorTarget(
             id: action.id,
-            candidates: orderedUnion(action.hostValues, blockActionsStore.wildcardChoices(action.hostValues)),
+            candidates: orderedUnion(action.hostValues, splitRulesStore.wildcardChoices(action.hostValues)),
             selected: Set(action.hostValues),
             ruleId: nil,
-            mode: .excluded,
-            routeLocally: true
+            mode: SdkSplitModeBypass
         )
     }
 
@@ -367,10 +374,9 @@ struct SplitRulesView: View {
      * Adds a rule for a host that has not been seen in the activity below --
      * the only way to write a rule for traffic that has not happened yet.
      *
-     * Disabled until the store has a list it can vouch for: creating against
-     * a list this process has not seen would replace the extension's saved
-     * rules rather than join them (see `BlockActionsStore.createRule`). That
-     * is one connect away, and the note below says so.
+     * Enabled once the sdk has read the device's rules, connected or not: the
+     * sdk adds one rule at a time to the device's list, so a rule made with
+     * the tunnel down joins the extension's rules on the next connect.
      */
     @ViewBuilder
     private var addRuleRow: some View {
@@ -381,24 +387,24 @@ struct SplitRulesView: View {
                     candidates: [],
                     selected: [],
                     ruleId: nil,
-                    // route-locally is the only mode that always takes effect
-                    // on its own: a merge replaces an existing route override
-                    // when the incoming one is local, so a first hand-written
-                    // rule in another mode could silently do nothing
-                    mode: .excluded
+                    // bypass is the only mode that always takes effect on its
+                    // own: a merge replaces an existing route override when
+                    // the incoming one is local, so a first hand-written rule
+                    // in another mode could silently do nothing
+                    mode: SdkSplitModeBypass
                 )
             }) {
                 HStack(spacing: 8) {
                     Image(systemName: "plus.circle.fill")
                         .foregroundColor(
-                            blockActionsStore.canCreateRule
+                            splitRulesStore.canCreateRule
                                 ? .urGreen
                                 : ThemePalette.faintDecorationColor
                         )
                     Text("Add a rule")
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(
-                            blockActionsStore.canCreateRule
+                            splitRulesStore.canCreateRule
                                 ? themeManager.currentTheme.textColor
                                 : ThemePalette.faintDecorationColor
                         )
@@ -407,61 +413,54 @@ struct SplitRulesView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(!blockActionsStore.canCreateRule)
-
-            if !blockActionsStore.canCreateRule {
-                Text("Connect once to load the rules you already have.")
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(themeManager.currentTheme.textFaintColor)
-            }
+            .disabled(!splitRulesStore.canCreateRule)
         }
         .listRowBackground(Color.clear)
     }
 
     /**
-     * Starts a route-locally rule from a preset: the ranges a service
-     * publishes for use outside a VPN (see `SplitRulePreset`). It opens the
-     * ordinary editor with them selected, so what will bypass the tunnel is on
-     * screen before the rule is created. Gated like "Add a rule", and a preset
-     * one of the rules already holds is shown as added.
+     * Starts a bypass rule from a preset: the ranges a service publishes for
+     * use outside a VPN (the sdk's presets). It opens the ordinary editor with
+     * them selected, so what will bypass the tunnel is on screen before the
+     * rule is created. Gated like "Add a rule", and a preset one of the rules
+     * already holds (the sdk's Applied) is shown as added.
      */
     @ViewBuilder
     private var presetRow: some View {
-        let ruleHosts = blockActionsStore.splitRules.map { $0.hosts }
         Menu {
             Section("Ranges each service publishes for use outside a VPN") {
-                ForEach(SplitRulePreset.all) { preset in
-                    let applied = preset.isApplied(in: ruleHosts)
+                ForEach(splitRulesStore.presets) { preset in
                     Button(action: {
                         editorTarget = EditorTarget(
                             id: Self.presetTargetIdPrefix + preset.id,
                             candidates: preset.hosts,
                             selected: Set(preset.hosts),
                             ruleId: nil,
-                            mode: .excluded
+                            mode: SdkSplitModeBypass,
+                            presetId: preset.id
                         )
                     }) {
-                        if applied {
-                            Label(String(localized: preset.name), systemImage: "checkmark")
+                        if preset.applied {
+                            Label(Self.presetName(preset.id), systemImage: "checkmark")
                         } else {
-                            Text(String(localized: preset.name))
+                            Text(Self.presetName(preset.id))
                         }
                     }
-                    .disabled(applied)
+                    .disabled(preset.applied)
                 }
             }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "list.bullet.circle.fill")
                     .foregroundColor(
-                        blockActionsStore.canCreateRule
+                        splitRulesStore.canCreateRule
                             ? .urGreen
                             : ThemePalette.faintDecorationColor
                     )
                 Text("Start from a preset")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(
-                        blockActionsStore.canCreateRule
+                        splitRulesStore.canCreateRule
                             ? themeManager.currentTheme.textColor
                             : ThemePalette.faintDecorationColor
                     )
@@ -471,7 +470,7 @@ struct SplitRulesView: View {
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
-        .disabled(!blockActionsStore.canCreateRule)
+        .disabled(!splitRulesStore.canCreateRule)
         .listRowBackground(Color.clear)
     }
 
@@ -483,22 +482,31 @@ struct SplitRulesView: View {
     }
 
     /**
-     * Whether the rules can match apps. Per-app VPN (NEAppRule) is MDM-only
-     * on iOS and macOS, but macOS 15 and later run the split tunnel system
-     * extension, a transparent proxy that keeps the apps under Apps off the
-     * VPN; before that, and on iOS, rules match sites and addresses only.
+     * Whether the rules can match apps (the sdk's capabilities, AppsNote).
+     * Per-app VPN (NEAppRule) is MDM-only on iOS and macOS, but macOS 15 and
+     * later run the split tunnel system extension, a transparent proxy that
+     * keeps the apps under Apps off the VPN; before that, and on iOS, rules
+     * match sites and addresses only.
      */
     @ViewBuilder
     private var appsLimitText: some View {
-        #if os(macOS)
-        if #available(macOS 15.0, *) {
+        if splitRulesStore.hasAppRules {
             Text("Split rules match sites and addresses. To keep an app off the VPN on this Mac, add it under Apps. Local network addresses already bypass the VPN.")
         } else {
             Text("Split rules match sites and addresses, not apps: Apple allows per-app VPN only on devices managed by an organization (MDM). To keep an app off the VPN, route the sites it uses locally, or start from a preset. Local network addresses already bypass the VPN.")
         }
-        #else
-        Text("Split rules match sites and addresses, not apps: Apple allows per-app VPN only on devices managed by an organization (MDM). To keep an app off the VPN, route the sites it uses locally, or start from a preset. Local network addresses already bypass the VPN.")
-        #endif
+    }
+
+    /// A preset's name in this app's strings, by the sdk's preset id.
+    static func presetName(_ presetId: String) -> String {
+        switch presetId {
+        case SdkSplitPresetMicrosoftTeams:
+            return String(localized: "Microsoft Teams calls")
+        case SdkSplitPresetGoogleMeet:
+            return String(localized: "Google Meet calls")
+        default:
+            return presetId
+        }
     }
 }
 
@@ -509,42 +517,51 @@ private struct SplitRulesTopOffsetKey: PreferenceKey {
     }
 }
 
-// A split rule (override) row: all of the rule's values as green chips (the whole
-// rule is "active"), each exactly as it matches -- an exact host as itself, "*."
-// only for a wildcard the user typed -- with the mode state chip trailing.
+// A split rule row: all of the rule's values as green chips (the whole rule is
+// "active"), each exactly as it matches (the sdk's display form: an exact host
+// as itself, "*." only for a wildcard the user typed), with the mode's state
+// chip trailing.
 struct SplitRuleRowView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
-    let rule: SplitRuleItem
+    let rule: SplitHostRule
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
 
             ChipFlowLayout(spacing: 6, lineSpacing: 6) {
-                ForEach(rule.hostBaseNames, id: \.self) { name in
-                    RuleChip(text: name, style: .matched)
-                }
-                ForEach(rule.ipValues, id: \.self) { ip in
-                    RuleChip(text: ip, style: .matched)
+                ForEach(rule.hosts, id: \.self) { value in
+                    RuleChip(text: value, style: .matched)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            // an excluded cluster routes locally: the same Local language as
-            // the activity rows. a pinned cluster is in the tunnel like any
-            // other, just held to one exit
-            switch rule.mode {
-            case .excluded:
-                StateChip(text: "Local", color: .urGreen, highlighted: true)
-            case .pinned:
-                StateChip(text: "Pinned", color: .urElectricBlue, highlighted: true, fillLabelColor: ThemePalette.onBlueFillTextColor)
-            case .included:
-                StateChip(text: "Included", color: .urElectricBlue, highlighted: true, fillLabelColor: ThemePalette.onBlueFillTextColor)
-            }
+            modeChip
 
         }
         .padding(.vertical, 4)
+    }
+
+    // a bypassed value routes locally: the same Local language as the
+    // activity rows. A pinned one is in the tunnel like any other, just held
+    // to one exit; block and allow use the activity rows' Blocked and Allowed
+    @ViewBuilder
+    private var modeChip: some View {
+        switch rule.mode {
+        case SdkSplitModeBypass:
+            StateChip(text: "Local", color: .urGreen, highlighted: true)
+        case SdkSplitModePin:
+            StateChip(text: "Pinned", color: .urElectricBlue, highlighted: true, fillLabelColor: ThemePalette.onBlueFillTextColor)
+        case SdkSplitModeTunnel:
+            StateChip(text: "Included", color: .urElectricBlue, highlighted: true, fillLabelColor: ThemePalette.onBlueFillTextColor)
+        case SdkSplitModeBlock:
+            StateChip(text: "Blocked", color: themeManager.currentTheme.dangerColor, highlighted: true)
+        case SdkSplitModeAllow:
+            StateChip(text: "Allowed", color: .urGreen, highlighted: false)
+        default:
+            EmptyView()
+        }
     }
 }
 
@@ -556,7 +573,7 @@ struct SplitRuleRowView: View {
 struct BlockActionRowView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var blockActionsStore: BlockActionsStore
+    @EnvironmentObject var splitRulesStore: SplitRulesStore
 
     let action: BlockActionItem
     var routeLocal: (() -> Void)? = nil
@@ -659,7 +676,7 @@ struct BlockActionRowView: View {
 
             // the activity list only fills while connected, but the create
             // guard is the store's, so the shortcut follows it
-            if action.offersRouteLocal, let routeLocal, blockActionsStore.canCreateRule {
+            if action.offersRouteLocal, let routeLocal, splitRulesStore.canCreateRule {
                 Button(action: routeLocal) {
                     HStack(spacing: 3) {
                         Image(systemName: "arrow.uturn.down")
@@ -849,32 +866,37 @@ struct StateChip: View {
 
 /**
  * Create or edit a split rule: select the host values and what the rule does
- * with them -- route locally (excluded), pin to one provider, or route
- * through the tunnel (included); see `SplitRuleMode`
+ * with them, one of the sdk's editor modes (SplitRulesStore.editorModes):
+ * route locally (bypass), route through the tunnel, keep on one provider
+ * (pin), or block. A rule in another mode (allow) keeps it on offer.
  */
 struct SplitRuleEditorView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var blockActionsStore: BlockActionsStore
+    @EnvironmentObject var splitRulesStore: SplitRulesStore
     @Environment(\.dismiss) private var dismiss
 
     let candidates: [String]
     let ruleId: String?
-    /// opened from the "Route locally" offer: Create makes the sdk's rule
-    let routeLocally: Bool
+    /// opened from a preset: Create makes the sdk's preset rule when the
+    /// preset is kept whole in bypass
+    let presetId: String
 
     @State private var selection: Set<String>
-    @State private var mode: SplitRuleMode
+    /// a SdkSplitMode* value
+    @State private var mode: String
+    private let initialMode: String
     /// Hosts typed here, newest first, ahead of the ones this rule was opened
     /// with. Kept separate from `candidates` so the list is a plain function
     /// of both and there is no state to keep in step.
     @State private var addedHosts: [String] = []
     @State private var newHost: String = ""
 
-    init(candidates: [String], initialSelection: Set<String>, ruleId: String?, initialMode: SplitRuleMode, routeLocally: Bool = false) {
+    init(candidates: [String], initialSelection: Set<String>, ruleId: String?, initialMode: String, presetId: String = "") {
         self.candidates = candidates
         self.ruleId = ruleId
-        self.routeLocally = routeLocally
+        self.presetId = presetId
+        self.initialMode = initialMode
         _selection = State(initialValue: initialSelection)
         _mode = State(initialValue: initialMode)
     }
@@ -887,11 +909,21 @@ struct SplitRuleEditorView: View {
         addedHosts + candidates
     }
 
-    /// Checked against the values the rule will hold, the selected ones: an
-    /// unselected candidate, such as an offered "*.<base>" choice, neither
-    /// covers a typed host nor makes it a duplicate.
-    private var validation: SplitRuleHostValidation {
-        SplitRuleHostInput.validate(newHost, existing: editableCandidates.filter { selection.contains($0) })
+    /// The sdk's editor modes, and the rule's own when the editor does not
+    /// offer it (an allow rule), so editing never changes a mode unasked.
+    private var modes: [String] {
+        let offered = splitRulesStore.editorModes
+        if initialMode.isEmpty || offered.contains(initialMode) {
+            return offered
+        }
+        return offered + [initialMode]
+    }
+
+    /// Checked by the sdk against the values the rule will hold, the selected
+    /// ones: an unselected candidate, such as an offered "*.<base>" choice,
+    /// neither covers a typed host nor makes it a duplicate.
+    private var validation: SplitHostValidationResult {
+        splitRulesStore.validateHost(newHost, existing: editableCandidates.filter { selection.contains($0) })
     }
 
     /// Adds the typed host and selects it: a value typed by hand is one the
@@ -907,6 +939,19 @@ struct SplitRuleEditorView: View {
         }
         selection.insert(host)
         newHost = ""
+    }
+
+    /// Makes or changes the rule. From a preset kept whole in bypass, the
+    /// rule is the sdk's preset rule (its origin names the preset).
+    private func save() {
+        let hosts = editableCandidates.filter { selection.contains($0) }
+        if let ruleId {
+            splitRulesStore.updateHostRule(id: ruleId, hosts: hosts, mode: mode)
+        } else if !presetId.isEmpty && mode == SdkSplitModeBypass && Set(hosts) == Set(candidates) && addedHosts.isEmpty {
+            splitRulesStore.applyPreset(id: presetId)
+        } else {
+            splitRulesStore.createHostRule(hosts: hosts, mode: mode)
+        }
     }
 
     var body: some View {
@@ -930,24 +975,9 @@ struct SplitRuleEditorView: View {
 
             // what the rule does with the selected hosts, one exclusive choice
             VStack(spacing: 0) {
-                modeRow(
-                    .excluded,
-                    title: "Route locally",
-                    description: "Selected hosts bypass the tunnel."
-                )
-                // a site pin is exit STABILITY, not consolidation: the hosts
-                // keep their ordinary grouping and simply hold a benched exit
-                // longer before being re-raced off it (see SplitRuleMode)
-                modeRow(
-                    .pinned,
-                    title: "Keep on one provider",
-                    description: "Selected hosts hold their provider longer instead of being moved at the first sign of trouble, so the site changes IP addresses less often mid-session."
-                )
-                modeRow(
-                    .included,
-                    title: "Route through VPN",
-                    description: "The default: selected hosts use the tunnel with no pin."
-                )
+                ForEach(modes, id: \.self) { rowMode in
+                    modeRow(rowMode)
+                }
             }
             .padding(.horizontal)
 
@@ -988,12 +1018,7 @@ struct SplitRuleEditorView: View {
                 UrButton(
                     text: isEditing ? "Update" : "Create",
                     action: {
-                        let hosts = editableCandidates.filter { selection.contains($0) }
-                        if let ruleId = ruleId {
-                            blockActionsStore.updateRule(id: ruleId, hosts: hosts, mode: mode)
-                        } else {
-                            blockActionsStore.createRule(hosts: hosts, mode: mode, routeLocally: routeLocally)
-                        }
+                        save()
                         dismiss()
                     },
                     enabled: isEditing || !selection.isEmpty
@@ -1001,7 +1026,7 @@ struct SplitRuleEditorView: View {
 
                 if let ruleId = ruleId {
                     Button(action: {
-                        blockActionsStore.removeRule(id: ruleId)
+                        splitRulesStore.removeRule(id: ruleId)
                         dismiss()
                     }) {
                         Text("Remove rule")
@@ -1019,15 +1044,11 @@ struct SplitRuleEditorView: View {
     }
 
     /**
-     * one exclusive mode choice: a radio-style circle with the mode title
-     * and what it does
-     */
-    /**
      * Type a host, a wildcard or an IP range into the rule.
      *
      * The matcher has no error channel -- a value it cannot parse is filed as
-     * an exact host name and simply never matches -- so the grammar is
-     * checked here and the reason is said out loud. See `SplitRuleHostInput`.
+     * an exact host name and simply never matches -- so the sdk checks the
+     * grammar (ValidateSplitRuleHost) and the reason is said out loud.
      */
     @ViewBuilder
     private var hostEntryRow: some View {
@@ -1058,8 +1079,8 @@ struct SplitRuleEditorView: View {
 
             // silent while the field is empty: a rejection reason before
             // anything has been typed reads as an error the user caused
-            if let error = validation.error {
-                Text(SplitRuleHostInput.message(for: error))
+            if let message = Self.hostErrorMessage(validation) {
+                Text(message)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.dangerColor)
             } else if let note = validation.note {
@@ -1071,12 +1092,58 @@ struct SplitRuleEditorView: View {
         .listRowBackground(Color.clear)
     }
 
-    private func modeRow(
-        _ rowMode: SplitRuleMode,
-        title: LocalizedStringKey,
-        description: LocalizedStringKey
-    ) -> some View {
+    /// The reason the sdk refused a value (a SdkSplitHostError* value), for
+    /// the line under the field; nil when accepted or empty.
+    static func hostErrorMessage(_ validation: SplitHostValidationResult) -> String? {
+        switch validation.error {
+        case SdkSplitHostErrorNotAscii:
+            return String(localized: "Use the ASCII form of the name.")
+        case SdkSplitHostErrorBadName:
+            return String(localized: "Enter a host name like example.com.")
+        case SdkSplitHostErrorBadWildcard:
+            return String(localized: "A wildcard needs a name after it, like *.example.com.")
+        case SdkSplitHostErrorBadRange:
+            return String(localized: "Enter an IP range like 10.0.0.0/8.")
+        case SdkSplitHostErrorDuplicate:
+            return String(localized: "Already in this rule.")
+        case SdkSplitHostErrorCovered:
+            return String(format: String(localized: "Already covered by %@ in this rule."), validation.coveredBy)
+        case SdkSplitHostErrorNone:
+            return nil
+        default:
+            // a reason this build has no words for: still refused
+            return String(localized: "Enter a host name like example.com.")
+        }
+    }
+
+    /// A mode's title and what it does with the selected hosts.
+    private static func modeText(_ mode: String) -> (title: LocalizedStringKey, description: LocalizedStringKey) {
+        switch mode {
+        case SdkSplitModeBypass:
+            return ("Route locally", "Selected hosts bypass the tunnel.")
+        case SdkSplitModePin:
+            // a site pin is exit STABILITY, not consolidation: the hosts keep
+            // their ordinary grouping and simply hold a benched exit longer
+            // before being re-raced off it (sdk RouteOverride.Pin)
+            return ("Keep on one provider", "Selected hosts hold their provider longer instead of being moved at the first sign of trouble, so the site changes IP addresses less often mid-session.")
+        case SdkSplitModeTunnel:
+            return ("Route through VPN", "The default: selected hosts use the tunnel with no pin.")
+        case SdkSplitModeBlock:
+            return ("Block", "Selected hosts are blocked, with the whole network cluster they belong to.")
+        case SdkSplitModeAllow:
+            return ("Allow", "Selected hosts are never blocked, even by a safety rule.")
+        default:
+            return (LocalizedStringKey(mode), "")
+        }
+    }
+
+    /**
+     * one exclusive mode choice: a radio-style circle with the mode title
+     * and what it does
+     */
+    private func modeRow(_ rowMode: String) -> some View {
         let selected = mode == rowMode
+        let text = Self.modeText(rowMode)
         return HStack(alignment: .top, spacing: 10) {
 
             Image(systemName: selected ? "circle.inset.filled" : "circle")
@@ -1087,10 +1154,10 @@ struct SplitRuleEditorView: View {
                 )
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(text.title)
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
-                Text(description)
+                Text(text.description)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)

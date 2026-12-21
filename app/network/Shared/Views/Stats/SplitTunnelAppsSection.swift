@@ -2,17 +2,19 @@
 //  SplitTunnelAppsSection.swift
 //  URnetwork
 //
-//  macOS 15 and later: the Apps section of the split rules screen. Apps
-//  picked from /Applications are stored as app rules with the site rules
-//  (BlockActionsStore.addAppRule) and kept off the VPN by the split tunnel
-//  system extension (SplitTunnelProxyController). Edits are gated like the
-//  site rules: only against a rule list the store can vouch for.
+//  macOS 15 and later: the Apps section of the split rules screen. The rows,
+//  the modes this Mac offers (bypass) and whether a rule takes effect are the
+//  sdk's AppSplitViewController (AppSplitStore); apps picked from
+//  /Applications get a bypass rule there, and the split tunnel system
+//  extension keeps them off the VPN (SplitTunnelEnforcementFollower,
+//  SplitTunnelProxyController).
 //
 
 #if os(macOS)
 
 import AppKit
 import SwiftUI
+import URnetworkSdk
 
 /// The split rules screen's Apps section: the status line, the add row and
 /// the excluded apps.
@@ -20,7 +22,7 @@ import SwiftUI
 struct SplitTunnelAppsSection: View {
 
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var blockActionsStore: BlockActionsStore
+    @EnvironmentObject var appSplitStore: AppSplitStore
     @EnvironmentObject var splitTunnelProxyController: SplitTunnelProxyController
 
     /// nil until the first scan of /Applications lands
@@ -44,11 +46,11 @@ struct SplitTunnelAppsSection: View {
 
             addAppRow
 
-            ForEach(blockActionsStore.appRules) { rule in
-                SplitTunnelAppRuleRow(rule: rule, applications: applications ?? [])
+            ForEach(appSplitStore.ruledRows) { row in
+                SplitTunnelAppRuleRow(row: row, applications: applications ?? [])
                     .contextMenu {
                         Button(role: .destructive) {
-                            blockActionsStore.removeRule(id: rule.id)
+                            appSplitStore.setAppMode(appId: row.id, mode: SdkSplitModeDefault)
                         } label: {
                             Label("Remove", systemImage: "trash")
                         }
@@ -56,9 +58,9 @@ struct SplitTunnelAppsSection: View {
                     .listRowBackground(Color.clear)
             }
             .onDelete { indexSet in
-                let rules = blockActionsStore.appRules
-                for index in indexSet where index < rules.count {
-                    blockActionsStore.removeRule(id: rules[index].id)
+                let rows = appSplitStore.ruledRows
+                for index in indexSet where index < rows.count {
+                    appSplitStore.setAppMode(appId: rows[index].id, mode: SdkSplitModeDefault)
                 }
             }
         }
@@ -68,7 +70,7 @@ struct SplitTunnelAppsSection: View {
         .sheetOffTheFold(isPresented: $isPresentingPicker) {
             SplitTunnelAppPickerView(applications: applications)
                 .environmentObject(ThemeManager.sheet)
-                .environmentObject(blockActionsStore)
+                .environmentObject(appSplitStore)
                 .frame(minWidth: 420, minHeight: 460)
         }
     }
@@ -124,14 +126,14 @@ struct SplitTunnelAppsSection: View {
             HStack(spacing: 8) {
                 Image(systemName: "plus.circle.fill")
                     .foregroundColor(
-                        blockActionsStore.canCreateRule
+                        appSplitStore.canAddRule
                             ? .urGreen
                             : ThemePalette.faintDecorationColor
                     )
                 Text("Add an app")
                     .font(themeManager.currentTheme.bodyFont)
                     .foregroundColor(
-                        blockActionsStore.canCreateRule
+                        appSplitStore.canAddRule
                             ? themeManager.currentTheme.textColor
                             : ThemePalette.faintDecorationColor
                     )
@@ -140,57 +142,55 @@ struct SplitTunnelAppsSection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // the note under "Add a rule" says why
-        .disabled(!blockActionsStore.canCreateRule)
+        .disabled(!appSplitStore.canAddRule)
         .listRowBackground(Color.clear)
     }
 
-    /// Reads /Applications off the main actor (a signature read per bundle).
+    /// Reads /Applications off the main actor (a signature read per bundle),
+    /// and gives the sdk the list for the rows' names.
     private func scanApplications() async {
         let scanned = await Task.detached(priority: .userInitiated) {
             InstalledApplicationScanner.scan()
         }.value
         applications = scanned
+        appSplitStore.setInstalledApps(scanned)
     }
 }
 
-/// An excluded app: its icon and name when it is installed, else the
-/// identifier the rule stores; routed locally like a site rule.
+/// An app with a rule: its icon and name when it is installed, else the
+/// identifier the rule stores (the sdk's row name); a bypass reads Local like
+/// a site rule, highlighted while it takes effect.
 @available(macOS 15.0, *)
 private struct SplitTunnelAppRuleRow: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
-    let rule: SplitTunnelAppRule
+    let row: SplitAppItem
     let applications: [InstalledApplication]
 
     var body: some View {
+        let application = InstalledApplicationCatalog.application(for: row.id, in: applications)
         HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(rule.appIds, id: \.self) { appId in
-                    let application = InstalledApplicationCatalog.application(for: appId, in: applications)
-                    HStack(spacing: 8) {
-                        if let application {
-                            Image(nsImage: InstalledApplicationScanner.icon(for: application))
-                                .resizable()
-                                .frame(width: 20, height: 20)
-                        } else {
-                            Image(systemName: "app.dashed")
-                                .frame(width: 20, height: 20)
-                                .foregroundColor(themeManager.currentTheme.textFaintColor)
-                        }
-                        Text(application?.name ?? appId)
-                            .font(themeManager.currentTheme.bodyFont)
-                            .foregroundColor(themeManager.currentTheme.textColor)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
+            HStack(spacing: 8) {
+                if let application {
+                    Image(nsImage: InstalledApplicationScanner.icon(for: application))
+                        .resizable()
+                        .frame(width: 20, height: 20)
+                } else {
+                    Image(systemName: "app.dashed")
+                        .frame(width: 20, height: 20)
+                        .foregroundColor(themeManager.currentTheme.textFaintColor)
                 }
+                Text(row.name)
+                    .font(themeManager.currentTheme.bodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if rule.local {
-                StateChip(text: "Local", color: .urGreen, highlighted: true)
+            if row.mode == SdkSplitModeBypass {
+                StateChip(text: "Local", color: .urGreen, highlighted: row.active)
             }
         }
         .padding(.vertical, 4)
@@ -202,7 +202,7 @@ private struct SplitTunnelAppRuleRow: View {
 struct SplitTunnelAppPickerView: View {
 
     @EnvironmentObject var themeManager: ThemeManager
-    @EnvironmentObject var blockActionsStore: BlockActionsStore
+    @EnvironmentObject var appSplitStore: AppSplitStore
     @Environment(\.dismiss) private var dismiss
 
     /// nil while /Applications is still being read
@@ -260,12 +260,14 @@ struct SplitTunnelAppPickerView: View {
         .background(themeManager.currentTheme.backgroundColor)
     }
 
-    /// One app: picking it excludes it and closes the sheet; an app already
-    /// excluded is checked and cannot be picked again.
+    /// One app: picking it gives it a bypass rule and closes the sheet; an
+    /// app with a rule already is checked and cannot be picked again.
     private func applicationRow(_ application: InstalledApplication) -> some View {
-        let excluded = SplitTunnelAppRules.isExcluded(application.identifier, in: blockActionsStore.appRules)
+        let excluded = appSplitStore.ruledRows.contains {
+            SdkSplitAppIdMatches(SdkSplitAppIdKindAppleSigningId, $0.id, application.identifier)
+        }
         return Button(action: {
-            blockActionsStore.addAppRule(identifier: application.identifier)
+            appSplitStore.setAppMode(appId: application.identifier, mode: SdkSplitModeBypass)
             dismiss()
         }) {
             HStack(spacing: 10) {
@@ -291,7 +293,7 @@ struct SplitTunnelAppPickerView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(excluded || !blockActionsStore.canCreateRule)
+        .disabled(excluded || !appSplitStore.canAddRule)
         .listRowBackground(Color.clear)
     }
 }

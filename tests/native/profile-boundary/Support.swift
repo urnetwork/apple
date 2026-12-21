@@ -49,10 +49,6 @@ final class DeviceManager: ObservableObject {
     init(device: SdkDeviceRemote? = nil) { self.device = device }
 }
 
-final class BlockActionsStore: ObservableObject {
-    @Published var authoritativeExcludedApps: [String]?
-    init(apps: [String]? = nil) { authoritativeExcludedApps = apps }
-}
 
 enum Checks {
     static var failures = 0

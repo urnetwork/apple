@@ -45,6 +45,3 @@ final class DeviceManager: ObservableObject {
     @Published var routeLocal: Bool = true
 }
 
-final class BlockActionsStore: ObservableObject {
-    @Published var authoritativeExcludedApps: [String]?
-}

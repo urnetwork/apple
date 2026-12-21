@@ -40,7 +40,8 @@ struct SplitRulesAppLimitTests {
         let view = try Self.source("network/Shared/Views/Stats/SplitRulesView.swift")
         #expect(view.contains("Text(\"\(Self.limit)\")"))
         #expect(view.contains("Text(\"Start from a preset\")"))
-        #expect(view.contains("ForEach(SplitRulePreset.all)"))
+        // the presets are the sdk's (SplitPresets), named by this app
+        #expect(view.contains("ForEach(splitRulesStore.presets)"))
     }
 
     /// The help text says local network addresses already bypass the VPN;

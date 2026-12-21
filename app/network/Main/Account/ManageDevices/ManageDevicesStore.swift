@@ -279,10 +279,12 @@ extension ManageDevicesState {
     }
 }
 
-/// The warning of a hosted proxy that tried to send email over SMTP port 25
-/// (the sdk's ManageDevicesSnapshot.smtpWarning, hosted_smtp_warning.go): the
-/// traffic was blocked and the network warned, not suspended; another try
-/// from a day after the warning until 30 days after it suspends the network.
+/// The warning of a hosted proxy that hit the port 25 block (the sdk's
+/// ManageDevicesSnapshot.smtpWarning, hosted_smtp_warning.go): the connection
+/// was blocked and the network warned, not suspended; another block from a day
+/// after the warning until 30 days after it suspends the network. The words
+/// state the port rule hosted proxies enforce, not the network's traffic
+/// (owner 2026-12-21).
 /// The sdk decides when it shows; this holds its times, in unix milliseconds,
 /// and the words.
 struct HostedSmtpWarningNotice: Equatable {
@@ -301,19 +303,19 @@ struct HostedSmtpWarningNotice: Equatable {
     }
 
     var title: String {
-        String(localized: "A hosted proxy tried to send email")
+        String(localized: "Port 25 is blocked on hosted proxies")
     }
 
     var body: String {
         let warn = Self.formatted(warnTime)
         let start = Self.formatted(repeatBanStartTime)
-        return String(localized: "On \(warn), a hosted proxy on this network tried to send email over SMTP port 25. It was blocked, and your network is not suspended. Sending email through hosted proxies isn't allowed. Find the app or tool that did it and stop it before \(start).")
+        return String(localized: "Hosted proxies block SMTP port 25, the port mail servers use to deliver to each other. On \(warn), a hosted proxy on this network hit this block. This is a warning: your network is not suspended. The block checks only the port number, and we keep only the time of this warning. To send email through a hosted proxy, use your email provider's submission port (587 or 465) or an email service. Please make that change before \(start).")
     }
 
     var repeatBody: String {
         let start = Self.formatted(repeatBanStartTime)
         let end = Self.formatted(repeatBanEndTime)
-        return String(localized: "If a hosted proxy on this network tries again between \(start) and \(end), the network will be suspended.")
+        return String(localized: "If a hosted proxy on this network hits the block again between \(start) and \(end), the network will be suspended. From \(end), the next one gets a new warning instead.")
     }
 
     /// The date and time, in the user's locale and time zone.

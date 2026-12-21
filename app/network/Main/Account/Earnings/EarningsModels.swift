@@ -99,13 +99,17 @@ struct SnEpochClaimInfo: Identifiable, Equatable {
     var id: Int64 { epoch }
 }
 
-/// One finalized epoch of the account's points history.
+/// One finalized epoch of the account's points history. `amountRao` is a
+/// settlement v2 epoch's amount, 0 for a v1 epoch. The server rounds a v2 share
+/// down to whole basis points, so a share under 0.01% has `shareBps` 0 beside
+/// its amount; it reads "<0.01%" (SnAlpha.formatEpochShare).
 struct AccountEpochInfo: Identifiable, Equatable {
     let epoch: Int64
     let startMillis: Int64
     let endMillis: Int64
     let points: Double
     let shareBps: Int64
+    var amountRao: Int64 = 0
 
     var id: Int64 { epoch }
 }

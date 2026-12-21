@@ -566,7 +566,7 @@ struct EarningsView: View {
                             claim: claimByEpoch[epoch.epoch],
                             showsAlpha: viewModel.hasWallet,
                             formatAlpha: { viewModel.client.formatAlpha(rao: $0) },
-                            formatShareBps: viewModel.client.formatShareBps
+                            formatEpochShare: viewModel.client.formatEpochShare
                         )
                         if epoch.id != viewModel.epochs.last?.id {
                             Divider()

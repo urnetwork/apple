@@ -4,11 +4,14 @@
 //
 //  Formatting for the subnet layer of the Earnings screen. The SDK owns the
 //  canonical formatters (SdkFormatAlpha and friends); these wrap them so the
-//  views read plainly and previews work without a device.
+//  views read plainly and previews work without a device. A nonzero amount
+//  never reads as zero, and an epoch share under 0.01% that paid reads
+//  "<0.01%" (sdk sn_util.go).
 //
 
 import Foundation
 import SwiftUI
+import URnetworkSdk
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
@@ -23,20 +26,27 @@ enum SnAlpha {
     /// 1 α = 1e9 rao
     static let raoPerAlpha: Double = 1_000_000_000
 
-    /// "3.2410 SN25α"
+    /// 1e-4 α, the step of four decimals, in rao
+    private static let alphaStepRao: Int64 = 100_000
+
+    /// "3.2410 SN25α"; "0.00004 SN25α" under 0.0001 α: a nonzero amount never
+    /// reads as zero (SdkFormatAlpha)
     static func format(rao: Int64) -> String {
-        let alpha = Double(rao) / raoPerAlpha
-        return String(format: "%.4f %@", alpha, symbol)
+        SdkFormatAlpha(rao)
     }
 
-    /// "3.2410" (no symbol), for rows that carry the symbol in a header
+    /// "3.2410" (no symbol), for rows that carry the symbol in a header;
+    /// "0.00004" under 0.0001 α (SdkFormatAlphaAmount)
     static func formatAmount(rao: Int64) -> String {
-        String(format: "%.4f", Double(rao) / raoPerAlpha)
+        SdkFormatAlphaAmount(rao)
     }
 
-    /// "0.71%"
-    static func formatShareBps(_ shareBps: Int64) -> String {
-        String(format: "%.2f%%", Double(shareBps) / 100.0)
+    /// An epoch's share for the history (SdkFormatEpochShare): "0.71%";
+    /// "<0.01%" for a share under one basis point that paid an amount, which
+    /// the server rounds to 0 basis points; "0%" for no share, so a true zero
+    /// reads apart from a tiny one.
+    static func formatEpochShare(_ shareBps: Int64, amountRao: Int64) -> String {
+        SdkFormatEpochShare(shareBps, amountRao)
     }
 
     /// "5F3s…kQ9v"
@@ -66,8 +76,12 @@ enum SnAlpha {
     }
 
     /// "3", "1.5" or "0.0420" (no symbol): an estimate, as precise as its size
-    /// needs, for "about 3 SN25α"
+    /// needs, for "about 3 SN25α"; under 0.0001 α a nonzero estimate shows its
+    /// exact digits, as formatAmount does
     static func formatApprox(rao: Int64) -> String {
+        if rao != 0 && -alphaStepRao < rao && rao < alphaStepRao {
+            return formatAmount(rao: rao)
+        }
         let value = Double(rao) / raoPerAlpha
         if 10 <= value {
             return String(format: "%.0f", value)

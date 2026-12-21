@@ -27,7 +27,8 @@ private class SplitTunnelPlanAdapter: NSObject, SdkSplitTunnelAdapterProtocol {
     init(callback: @escaping (SdkSplitTunnelPlan) -> Void) {
         self.callback = callback
     }
-    func applySplitTunnelPlan(_ plan: SdkSplitTunnelPlan?) {
+    // ApplySplitTunnelPlan; Swift's import names it apply(_:)
+    func apply(_ plan: SdkSplitTunnelPlan?) {
         if let plan {
             callback(plan)
         }

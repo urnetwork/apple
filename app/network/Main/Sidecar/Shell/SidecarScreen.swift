@@ -18,9 +18,9 @@ struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
     private let content: (Controller.Screen?, Controller?) -> Content
 
     /// `open` is the sdk's opener, wrapped in the screen's controller; it runs
-    /// off the main actor. The content gets nil for the screen until the controller first answers,
-    /// which it draws as KitShown.loading, and nil for the controller while
-    /// there is none to act on.
+    /// off the main actor. The content gets nil for the screen until the
+    /// controller first answers, which it draws as KitShown.loading, and nil
+    /// for the controller while there is none to act on.
     init(
         open: @escaping (SidecarSource) -> Controller?,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content

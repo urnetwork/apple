@@ -20,6 +20,7 @@ struct AccountRootView: View {
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
     @ObservedObject private var betaChannel = BetaChannelGate.shared
+    @EnvironmentObject var sidecarShell: SidecarShell
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var stripeSubscriptionStore: StripeSubscriptionStore
     #if DIRECT_DOWNLOAD
@@ -389,6 +390,18 @@ struct AccountRootView: View {
                      * Navigation items
                      */
                     VStack(spacing: 0) {
+                        // the sidecar's, while its shell is open
+                        ForEach(sidecarShell.screen.accountRows) { row in
+                            if let known = SidecarAccountRow(rawValue: row.id) {
+                                AccountNavLink(
+                                    sidecarRow: known,
+                                    action: { navigate(.sidecar(known.page)) },
+                                    isSelected: selection == .sidecar(known.page)
+                                )
+                                .disabled(!row.isEnabled)
+                            }
+                        }
+
                         if betaChannel.showsBeta && subscriptionBalanceViewModel.earlyAccess != nil {
                             AccountNavLink(
                                 name: "Beta",
@@ -898,8 +911,10 @@ struct AccountRootView: View {
 
 private struct AccountNavLink: View {
     
-    var name: LocalizedStringKey
-    var iconPath: String
+    var name: LocalizedStringKey = ""
+    var iconPath: String = ""
+    // one of the sidecar's rows, which has its own name, icon and value
+    var sidecarRow: SidecarAccountRow? = nil
     var action: () -> Void
     // the row of the screen shown beside the list
     var isSelected: Bool = false
@@ -916,12 +931,18 @@ private struct AccountNavLink: View {
             VStack(spacing: 0) {
                 HStack {
                     
-                    Image(iconPath)
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    if let sidecarRow {
+                        Image(systemName: sidecarRow.systemImage)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .frame(width: 24)
+                    } else {
+                        Image(iconPath)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
                     
                     Spacer().frame(width: 16)
                     
-                    Text(name)
+                    (sidecarRow.map { Text(verbatim: $0.title) } ?? Text(name))
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     
@@ -930,6 +951,10 @@ private struct AccountNavLink: View {
                     }
                     
                     Spacer()
+                    
+                    if let sidecarRow {
+                        SidecarAccountRowValue(row: sidecarRow)
+                    }
                     
                     Image("ur.symbols.caret.right")
                         .renderingMode(.template)

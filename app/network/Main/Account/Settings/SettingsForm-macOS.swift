@@ -790,6 +790,9 @@ struct SettingsForm_macOS: View {
                     
                     Spacer().frame(height: 32)
                     
+                    // the sidecar's, while its shell is open
+                    SidecarSettingsRows(navigate: navigate)
+                    
                     /**
                      * Developer
                      */

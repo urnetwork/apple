@@ -91,6 +91,12 @@ struct AccountNavStackView: View {
                 stack(networkName: networkName)
             }
         }
+        // a sidecar link that lands on pages of Account, in place of the ones
+        // it showed
+        .onReceive(deepLinkRouter.$pendingAccountLanding) { paths in
+            guard paths != nil, let paths = deepLinkRouter.consumeAccountLanding() else { return }
+            viewModel.land(paths)
+        }
         // an onboarding email's widgets link lands on Account > Widgets, a
         // Top 200 sign link on Account > Sign fleet binding
         .onReceive(deepLinkRouter.$pendingAccountPath) { path in
@@ -372,6 +378,15 @@ struct AccountNavStackView: View {
             LicenseDetailView(entry: entry)
                 .navigationTitle(entry.name)
                 .background(themeManager.currentTheme.backgroundColor)
+
+        case .sidecar(let route):
+
+            SidecarAccountPage(
+                route: route,
+                open: SidecarAccountOpen(page: viewModel.navigate, back: viewModel.back),
+                urApiService: urApiService,
+                device: device
+            )
 
         }
     }

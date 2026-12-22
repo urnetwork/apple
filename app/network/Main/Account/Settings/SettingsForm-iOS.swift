@@ -587,6 +587,9 @@ struct SettingsForm_iOS: View {
                 }
             }
 
+            // the sidecar's, while its shell is open
+            SidecarSettingsRows(navigate: navigate)
+
             Section("Developer") {
                 // the logs "send feedback with logs" uploads, to the share
                 // sheet, and their last lines (LogExport.swift)

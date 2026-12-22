@@ -23,7 +23,12 @@ struct FeedbackView: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
     
-    init(urApiService: UrApiServiceProtocol) {
+    // one of Account's pages while the sidecar's shell is open: the Support
+    // tab then has the conversation
+    private let isPushed: Bool
+    
+    init(urApiService: UrApiServiceProtocol, isPushed: Bool = false) {
+        self.isPushed = isPushed
         _viewModel = StateObject.init(wrappedValue: ViewModel(
             urApiService: urApiService
         ))
@@ -31,7 +36,7 @@ struct FeedbackView: View {
     
     var body: some View {
         
-        NavigationStack {
+        PageStack(isPushed: isPushed) {
          
             GeometryReader { geometry in
                 ScrollView {

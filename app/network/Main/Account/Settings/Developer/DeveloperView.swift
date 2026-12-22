@@ -69,6 +69,7 @@ struct DeveloperView: View {
         Form {
 
             introSection
+            SidecarDeveloperSection()
             diagnosticsSection
             #if os(iOS)
             slowInternetSection

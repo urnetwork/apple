@@ -189,7 +189,7 @@ struct SidecarLifecycleTests {
     @Test func aSidecarThatOpensAfterTheHostIsGoneCloses() {
         let runtime = FakeRuntime()
         let queue = Queue()
-        var host: Host? = Host(runtime: runtime, settings: World.settings(false), post: queue.post)
+        var host: Host? = Host(runtime: runtime, post: queue.post)
         host?.setGateOpen(true)
         host?.setForeground(true)
         host?.setAccount(SidecarAccount(networkId: Self.networkA, deviceClientId: "client-1", device: FakeDevice()))

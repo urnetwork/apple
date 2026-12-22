@@ -97,6 +97,17 @@ final class SidecarShell: ObservableObject {
         holder.controller?.landSurvey()
     }
 
+    /// What a tap on a tab does while another, or the same one, shows.
+    func tap(on tapped: MainNavigationTab, selected: MainNavigationTab, isAtHome: Bool) -> SidecarTabTap {
+        holder.controller?.tap(on: tapped, selected: selected, isAtHome: isAtHome) ?? .open
+    }
+
+    /// The tab to show once the tabs changed: the same one where it is still
+    /// there.
+    func tab(afterGateChange selected: MainNavigationTab) -> MainNavigationTab {
+        holder.controller?.tab(afterGateChange: selected) ?? .connect
+    }
+
     /// The account's place in early access, an SdkSidecarShellBeta… name, as
     /// the plan of `device`'s sign-in says it. The sdk drops it in a build
     /// that isn't a test channel's.

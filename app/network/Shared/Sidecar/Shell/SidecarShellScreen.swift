@@ -106,3 +106,13 @@ struct SidecarShellLanding: Equatable {
     /// where the last screen already shows, it stays
     var isOnce = false
 }
+
+/// What a tap on a tab does, as the sdk's shell says it (SdkSidecarShellTap…).
+enum SidecarTabTap: String {
+    case open
+    /// the tab shows, over its first screen: back to that
+    case popToHome = "pop_to_root"
+    /// Connect shows, at its first screen: its drawer folds
+    case foldDrawer = "fold_drawer"
+    case none
+}

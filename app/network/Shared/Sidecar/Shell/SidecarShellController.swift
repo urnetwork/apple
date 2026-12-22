@@ -81,6 +81,14 @@ final class SidecarShellController: SidecarScreenController {
     func landSurvey() -> SidecarShellLanding? {
         shell.landSurvey().map(SidecarShellLanding.init)
     }
+
+    func tap(on tapped: MainNavigationTab, selected: MainNavigationTab, isAtHome: Bool) -> SidecarTabTap? {
+        SidecarTabTap(rawValue: shell.tabTap(selected.rawValue, tappedTabId: tapped.rawValue, atRoot: isAtHome))
+    }
+
+    func tab(afterGateChange selected: MainNavigationTab) -> MainNavigationTab? {
+        MainNavigationTab(rawValue: shell.tab(afterGateChange: selected.rawValue))
+    }
 }
 
 /// The build's own facts, which the gate is told.

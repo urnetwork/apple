@@ -20,6 +20,10 @@ struct MainNavigationSplitView: View {
     @Environment(\.presentationActive) private var presentationActive
 
     @State private var selectedTab: MainNavigationTab = .connect
+    // where the sidecar's tabs stand, over the tabs: a tab's screens are built
+    // again on each visit
+    @StateObject private var sidecarNavigators = SidecarNavigators()
+    @EnvironmentObject var sidecarShell: SidecarShell
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
     @State private var displayIntroduction: Bool
     // an email's offer link: the welcome offer on its own, while it is active
@@ -101,113 +105,35 @@ struct MainNavigationSplitView: View {
                     if newValue == .connect {
                         selectConnectTab()
                     } else {
-                        selectedTab = newValue
+                        selectTab(newValue)
                     }
                 }
             )) {
                 
-                HStack {
+                // the shipped app's four, or the sidecar's five, as the sdk's
+                // shell says
+                ForEach(sidecarShell.screen.tabs) { tab in
+                    HStack {
 
-                    Image(selectedTab == .connect ? "ur.symbols.tab.connect.fill" : "ur.symbols.tab.connect")
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: iconWidth, height: iconWidth)
+                        tab.id.image(isSelected: selectedTab == tab.id)
+                            .resizable()
+                            .renderingMode(.template)
+                            .frame(width: iconWidth, height: iconWidth)
 
-                    Text("Connect")
-                    
+                        tab.id.title
+
+                    }
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .badge(tab.badge.map { Text(verbatim: $0) })
+                    .tag(tab.id)
                 }
-                .foregroundColor(themeManager.currentTheme.textColor)
-                .tag(MainNavigationTab.connect)
-                
-                HStack {
-                    
-                    Image(selectedTab == .account ? "ur.symbols.tab.account.fill" : "ur.symbols.tab.account")
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: iconWidth, height: iconWidth)
-                                            
-                    Text("Account")
-                    
-                }
-                .foregroundColor(themeManager.currentTheme.textColor)
-                .tag(MainNavigationTab.account)
-                
-                HStack {
-                    
-                    // Image(selectedTab == .leaderboard ? "ur.symbols.tab.account.fill" : "ur.symbols.tab.account")
-                    Image(systemName: "chart.line.uptrend.xyaxis")
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: iconWidth, height: iconWidth)
-                        // .renderingMode(.template)
-                                            
-                    Text("Leaderboard")
-                    
-                }
-                .foregroundColor(themeManager.currentTheme.textColor)
-                .tag(MainNavigationTab.leaderboard)
-                
-                HStack {
-                    
-                    Image(selectedTab == .support ? "ur.symbols.tab.support.fill" : "ur.symbols.tab.support")
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: iconWidth, height: iconWidth)
-                    
-                    Text("Support")
-                    
-                }
-                .foregroundColor(themeManager.currentTheme.textColor)
-                .tag(MainNavigationTab.support)
 
             }
         }
         detail: {
             
-            switch selectedTab {
-            case .connect:
-                ConnectView_macOS(
-                    api: api,
-                    urApiService: urApiService,
-                    providerStore: providerListStore,
-                    promptMoreDataFlow: { displayIntroduction = true },
-                    meanReliabilityWeight: networkReliabilityStore.reliabilityWindow?.meanReliabilityWeight ?? 0,
-                    referralLinkViewModel: referralLinkViewModel,
-                    isPro: isPro
-                )
-            case .account:
-                AccountNavStackView(
-                    api: api,
-                    urApiService: urApiService,
-                    device: device,
-                    earningsSession: earningsSession,
-                    logout: logout,
-                        networkUserViewModel: networkUserViewModel,
-                    referralLinkViewModel: referralLinkViewModel,
-                    networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
-                    fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
-                    isPro: isPro,
-                    // the device list's Get Pro: Pro raises the client limit
-                    openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
-                )
-            case .leaderboard:
-                LeaderboardView(api: urApiService, device: device)
-            case .support:
-                FeedbackView(
-                    urApiService: urApiService
-                )
-                .background(themeManager.currentTheme.backgroundColor)
-                .tabItem {
-                    VStack {
-                        Image(selectedTab == .support ? "ur.symbols.tab.support.fill" : "ur.symbols.tab.support")
-                            .renderingMode(.template)
-                        
-                        Text("Support")
-                            
-                    }
-                    .foregroundColor(themeManager.currentTheme.textColor)
-                }
-            }
+            page
+                .migrationBar()
         }
         // the screens' objects handed to the sheet (signedInSheet), the Pro
         // celebration's included, which this list had left out
@@ -284,7 +210,7 @@ struct MainNavigationSplitView: View {
                     openUpgradeSheet(.emailLink)
                 }
             case .feedback(let rating, let reason, let token):
-                selectedTab = .support
+                deepLinkRouter.open(.survey)
                 deepLinkRouter.prefillFeedback(FeedbackPrefill(rating: rating, reason: reason, token: token))
             }
         }
@@ -324,7 +250,16 @@ struct MainNavigationSplitView: View {
         // the Earnings Top 200 tile's "See the Protocol leaderboard"
         .onReceive(deepLinkRouter.$pendingProtocolLeaderboard) { pending in
             guard pending, deepLinkRouter.consumeProtocolLeaderboard() else { return }
-            selectedTab = .leaderboard
+            deepLinkRouter.open(.leaderboard)
+        }
+        // a link to one of the sidecar's screens
+        .landsSidecarLinks(sidecarNavigators) { tab, _ in
+            selectedTab = tab
+        }
+        .onChange(of: sidecarShell.screen.tabs.map(\.id)) { tabs in
+            if !tabs.contains(selectedTab) {
+                selectedTab = sidecarShell.tab(afterGateChange: selectedTab)
+            }
         }
         // a Stripe checkout handing control back from the browser (the
         // direct-download build's hosted fallback): the store reports a
@@ -409,14 +344,68 @@ struct MainNavigationSplitView: View {
                 selectConnectTab()
                 connectViewModel.connect()
             },
-            openFeedback: {
-                selectedTab = .support
-            },
+            openFeedback: { deepLinkRouter.open(.survey) },
             openProductUpdatesSettings: {
                 selectedTab = .account
                 deepLinkRouter.openProductUpdatesSettings()
             }
         )
+    }
+
+    /// The chosen tab's screens.
+    @ViewBuilder
+    private var page: some View {
+        switch selectedTab {
+        case .connect:
+            ConnectView_macOS(
+                api: api,
+                urApiService: urApiService,
+                providerStore: providerListStore,
+                promptMoreDataFlow: { displayIntroduction = true },
+                meanReliabilityWeight: networkReliabilityStore.reliabilityWindow?.meanReliabilityWeight ?? 0,
+                referralLinkViewModel: referralLinkViewModel,
+                isPro: isPro
+            )
+        case .account:
+            AccountNavStackView(
+                api: api,
+                urApiService: urApiService,
+                device: device,
+                earningsSession: earningsSession,
+                logout: logout,
+                networkUserViewModel: networkUserViewModel,
+                referralLinkViewModel: referralLinkViewModel,
+                networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
+                fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
+                isPro: isPro,
+                // the device list's Get Pro: Pro raises the client limit
+                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
+            )
+        case .leaderboard:
+            LeaderboardView(api: urApiService, device: device)
+        case .burner, .bot, .support:
+            // the tabs change before the selection follows them
+            if let tab = sidecarShell.screen.tabs.first(where: { $0.id == selectedTab }) {
+                SidecarTabPage(
+                    tab: tab,
+                    navigators: sidecarNavigators,
+                    api: api,
+                    urApiService: urApiService,
+                    device: device
+                )
+                .background(themeManager.currentTheme.backgroundColor)
+            }
+        }
+    }
+
+    /// A click on a sidebar item other than Connect's: the tab, and back to
+    /// its first screen where it already shows.
+    private func selectTab(_ tab: MainNavigationTab) {
+        let tap = sidecarShell.tap(on: tab, selected: selectedTab, isAtHome: sidecarNavigators.isAtHome(tab))
+        if tap == .popToHome {
+            sidecarNavigators.popToHome(tab)
+        }
+        selectedTab = tab
     }
 
     /// The connect screen's upgrade sheet, from another section: the connect

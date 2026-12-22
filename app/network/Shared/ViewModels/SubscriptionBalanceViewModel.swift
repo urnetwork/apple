@@ -197,6 +197,9 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// the plan cards' notice in every build: set exactly while the sdk's
     /// subscription state carries one (see PaymentPastDue).
     @Published private(set) var paymentPastDue: PaymentPastDue?
+    /// Another plan beside a crypto payment, for the plan cards' notice in
+    /// every build (see OtherPlan); nil too once the user closed it.
+    @Published private(set) var otherPlan: OtherPlan?
     /// The free trial's status line on the plan cards (TrialStatusLine), while
     /// the network is in a store's free trial.
     @Published private(set) var trialStatus: TrialStatus?
@@ -381,6 +384,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
     private func publishSubscriptionState() {
         let state = subscriptionState.state
         if state.paymentPastDue != paymentPastDue { paymentPastDue = state.paymentPastDue }
+        if state.otherPlan != otherPlan { otherPlan = state.otherPlan }
         if state.trial != trialStatus { trialStatus = state.trial }
     }
 
@@ -388,6 +392,12 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// details again (the trial's end and price, and whether it renews).
     func refreshSubscriptionState() {
         subscriptionState.refresh()
+    }
+
+    /// The user closed the other-plan notice: the sdk keeps it closed, and its
+    /// state comes back without it.
+    func closeOtherPlanNotice() {
+        subscriptionState.closeOtherPlanNotice()
     }
 
     /// The past-due notice's link, with a one-time auth code made for it (see

@@ -109,8 +109,12 @@ struct KitShown: Equatable {
     var stale = KitStale.none
     /// Retry is offered
     var canRetry = false
-    /// when the content was read, nil before one
+    /// a refresh the person asked for runs over what shows
+    var isRefreshing = false
+    /// when the content was last known to be right, nil before that
     var updatedAt: Date?
+    /// the refusal's name, "" for none
+    var errorId = ""
 }
 
 // MARK: layout
@@ -326,6 +330,25 @@ enum KitRules {
         return kept.isEmpty ? nil : kept.joined(separator: " · ")
     }
 
+    /// Each row's place on its card where the rows of one group share a card,
+    /// given each row's group in their order.
+    static func places(groups: [String]) -> [KitPlace] {
+        groups.indices.map { index in
+            let starts = index == 0 || groups[index - 1] != groups[index]
+            let ends = index == groups.count - 1 || groups[index + 1] != groups[index]
+            switch (starts, ends) {
+            case (true, true):
+                return .only
+            case (true, false):
+                return .first
+            case (false, true):
+                return .last
+            case (false, false):
+                return .middle
+            }
+        }
+    }
+
     // MARK: a window of a long list
 
     /// Which end of a window to ask for more at, given the rows in view: the
@@ -342,6 +365,15 @@ enum KitRules {
     /// still when the end moved away without the person having moved.
     static func follows(following: Bool, isAway: Bool, personMoved: Bool) -> Bool {
         !isAway || (following && !personMoved)
+    }
+
+    /// The point of a row and of its viewport that lie on each other while the
+    /// row's top is `top` below the viewport's: scrolling the row to it puts
+    /// the row back where it was. Out of 0 to 1 for a row that is cut.
+    static func anchor(top: Double, height: Double, viewportHeight: Double) -> Double {
+        let room = viewportHeight - height
+        // a row as tall as its viewport lies the same at every point
+        return abs(room) < 1 ? 0 : top / room
     }
 }
 

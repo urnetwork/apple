@@ -12,6 +12,9 @@ enum UrButtonStyle {
     case secondary
     case outlinePrimary
     case outlineSecondary
+    /// deletes, stops or signs out: filled, and outlined
+    case danger
+    case outlineDanger
 }
 
 struct UrButton: View {
@@ -28,6 +31,9 @@ struct UrButton: View {
     var leadingSystemImage: String? = nil
     var isProcessing: Bool = false
     var accessibilityIdentifier: String = ""
+    // a label already in the person's language, drawn as it is in the place
+    // of `text`
+    var words: String? = nil
     
     var body: some View {
         
@@ -86,7 +92,7 @@ struct UrButton: View {
                     .foregroundColor(foregroundColor)
             }
 
-            Text(text)
+            (words.map { Text(verbatim: $0) } ?? Text(text))
                 .foregroundColor(foregroundColor)
                 .font(
                     themeManager.currentTheme.toolbarTitleFont.bold()
@@ -113,7 +119,9 @@ struct UrButton: View {
             // white under the dark appearance; under the light one #F1F3F7
             // with the hairline: white is for other brands' buttons
             return ThemePalette.secondaryButtonColor
-        case .outlinePrimary, .outlineSecondary:
+        case .danger:
+            return themeManager.currentTheme.dangerColor
+        case .outlinePrimary, .outlineSecondary, .outlineDanger:
             return Color.clear
         }
     }
@@ -129,11 +137,15 @@ struct UrButton: View {
             return ThemePalette.inkColor
         case .outlineSecondary:
             return themeManager.currentTheme.textMutedColor
+        case .danger:
+            return themeManager.currentTheme.backgroundColor
+        case .outlineDanger:
+            return themeManager.currentTheme.dangerColor
         }
     }
     
     private var borderWidth: CGFloat {
-        if style == .outlinePrimary || style == .outlineSecondary || style == .secondary {
+        if style == .outlinePrimary || style == .outlineSecondary || style == .outlineDanger || style == .secondary {
             return 1
         } else {
             return 0
@@ -154,6 +166,8 @@ struct UrButton: View {
             ThemePalette.inkColor
         } else if style == .outlineSecondary {
             themeManager.currentTheme.borderEmphasisColor
+        } else if style == .outlineDanger {
+            themeManager.currentTheme.dangerColor
         } else if style == .secondary {
             // the hairline under the light appearance; none under the dark
             ThemePalette.secondaryButtonBorderColor

@@ -253,7 +253,7 @@ struct CreateNetworkView: View {
             break
         case .successWithVerificationRequired(let sendNotice):
             if let userAuth = userAuth {
-                print("navigate to verify with userauth: \(userAuth)")
+                print("CreateNetworkView: navigate to verify")
                 navigate(.verify(userAuth, sendNotice: sendNotice))
             } else {
                 print("CreateNetworkView: successWithVerificationRequired: userAuth is nil")

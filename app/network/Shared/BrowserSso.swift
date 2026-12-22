@@ -186,6 +186,15 @@ enum BrowserSso {
         /// The attempt waited longer than `attemptTimeout`.
         case expired
 
+        /// What a log line says of it: the case, without the provider's own
+        /// message.
+        var logName: String {
+            if case .provider = self {
+                return "provider"
+            }
+            return "\(self)"
+        }
+
         /// A return nobody is waiting for: logged, never shown.
         var isStray: Bool {
             switch self {

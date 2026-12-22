@@ -23,19 +23,13 @@ enum SidecarPane: Equatable {
 protocol SidecarRoute: Hashable {
     var pane: SidecarPane { get }
 
-    /// The screen a link names, or nil for one this area doesn't have.
-    init?(link: SidecarLinkRoute)
+    /// The screen a link names (SidecarShellLanding.screenIds), or nil for one
+    /// this area doesn't have.
+    init?(screenId: String)
 }
 
 extension SidecarRoute {
     var pane: SidecarPane { .detail }
-}
-
-/// A screen as a link names it: the sdk's route id and its parameters
-/// (SidecarShellViewController.Land).
-struct SidecarLinkRoute: Equatable {
-    let id: String
-    var parameters: [String: String] = [:]
 }
 
 /// A path laid out in columns. The routes stay in the path's order, leading
@@ -100,14 +94,18 @@ final class SidecarNavigator<Route: SidecarRoute>: ObservableObject {
         set(Array(path[..<index]))
     }
 
-    /// A link's screens, from the home.
-    func land(_ links: [SidecarLinkRoute]) {
-        // a route this area doesn't have ends the walk, so the person lands
-        // on the last screen it does
+    /// A link's screens, over the home. `isOnce` keeps the path where its last
+    /// screen already shows.
+    func land(_ screenIds: [String], isOnce: Bool = false) {
+        // a screen this area doesn't have ends the walk, so the person lands
+        // on the last one it does
         var next: [Route] = []
-        for link in links {
-            guard let route = Route(link: link) else { break }
+        for screenId in screenIds {
+            guard let route = Route(screenId: screenId) else { break }
             next.append(route)
+        }
+        if isOnce, let last = next.last, path.last == last {
+            return
         }
         set(next)
     }

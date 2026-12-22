@@ -25,12 +25,12 @@ struct SidecarNavigatorTests {
             return .detail
         }
 
-        init?(link: SidecarLinkRoute) {
-            switch (link.id, link.parameters["id"]) {
-            case ("folder", let id?):
-                self = .folder(id)
-            case ("message", let id?):
-                self = .message(id)
+        init?(screenId: String) {
+            switch screenId {
+            case "inbox":
+                self = .folder("in")
+            case "newest":
+                self = .message("7")
             default:
                 return nil
             }
@@ -120,15 +120,23 @@ struct SidecarNavigatorTests {
     @Test func aLinkLandsAsFarAsThisAppHasScreensForIt() {
         let navigator = SidecarNavigator<Route>()
         navigator.set([.message("old")])
-        navigator.land([
-            SidecarLinkRoute(id: "folder", parameters: ["id": "in"]),
-            SidecarLinkRoute(id: "message", parameters: ["id": "7"]),
-        ])
+        navigator.land(["inbox", "newest"])
         #expect(navigator.path == [.folder("in"), .message("7")])
-        navigator.land([SidecarLinkRoute(id: "folder", parameters: ["id": "in"]), SidecarLinkRoute(id: "later")])
+        navigator.land(["inbox", "later"])
         #expect(navigator.path == [.folder("in")])
-        navigator.land([SidecarLinkRoute(id: "folder")])
+        navigator.land(["later"])
         #expect(navigator.path.isEmpty)
+    }
+
+    @Test func aLinkToTheScreenThatShowsKeepsThePlaceUnderIt() {
+        let navigator = SidecarNavigator<Route>()
+        navigator.set([.folder("sent"), .message("7")])
+        navigator.land(["newest"], isOnce: true)
+        #expect(navigator.path == [.folder("sent"), .message("7")])
+        navigator.land(["newest"])
+        #expect(navigator.path == [.message("7")])
+        navigator.land(["inbox"], isOnce: true)
+        #expect(navigator.path == [.folder("in")])
     }
 
     // MARK: window classes

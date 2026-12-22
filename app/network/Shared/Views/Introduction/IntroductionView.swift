@@ -267,12 +267,14 @@ struct IntroductionView: View {
             isGuest: GuestAccount.isGuest(
                 guestModeClaim: deviceManager.parsedJwt?.guestMode,
                 serverGuest: subscriptionBalanceViewModel.isGuest
-            )
+            ),
+            guestCanPay: subscriptionBalanceViewModel.guestCanPay
         )
     }
 
-    /// A legacy guest adds a sign-in method to this network first: the
-    /// upgrade sheet's gate opens the conversion (GuestPurchaseGate).
+    /// Where the server refuses a guest's payment, a legacy guest adds a
+    /// sign-in method to this network first: the upgrade sheet's gate opens the
+    /// conversion (GuestPurchaseGate).
     private func openGuestConversion() {
         close()
         connectViewModel.presentUpgradeSheet(.other)
@@ -733,7 +735,8 @@ struct IntroductionView: View {
                                 }
                             },
                             methodRow: methodRow,
-                            chooseMethod: chooseMethod)
+                            chooseMethod: chooseMethod,
+                            planNote: { subscriptionBalanceViewModel.planNote($0, card: $1) })
 
                             // the terms of use and the privacy policy, linked on every
                             // surface that sells the subscription (as on the upgrade sheet)

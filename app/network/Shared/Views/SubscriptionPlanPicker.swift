@@ -74,6 +74,10 @@ struct SubscriptionPlanPicker: View {
     var methodRow: PaymentMethodRowState = .card
     /// A pick on the method row.
     var chooseMethod: (PaymentMethod) -> Void = { _ in }
+    /// The line under the button for a plan, paid for by card or not, when it
+    /// starts only after the paid time that is left (the sdk's,
+    /// SubscriptionBalanceViewModel.planNote); nil for none.
+    var planNote: (_ plan: PaymentOption, _ card: Bool) -> String? = { _, _ in nil }
 
     /// The yearly card's lines: no renewal or trial line while a coin is the
     /// method (crypto-pay CONTRACT §6.1); the coin's fine print says it.
@@ -180,6 +184,16 @@ struct SubscriptionPlanPicker: View {
                 Text(terms)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
+            }
+
+            if let note = planNote(selectedPaymentOption, !methodRow.selected.isCoin) {
+                Spacer().frame(height: 10)
+
+                Text(verbatim: note)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("acceptance.plans.note")
             }
         }
         #if DIRECT_DOWNLOAD

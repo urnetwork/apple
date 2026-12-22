@@ -135,6 +135,10 @@ struct MainView: View {
         stripe.accountIsPro = { [weak deviceManager] in deviceManager?.isPro ?? false }
         appStore.onPurchaseCredited = { [weak balance] in balance?.purchaseCredited() }
         stripe.onPurchaseCredited = { [weak balance] in balance?.purchaseCredited() }
+        // a sign out of a guest that has paid asks first
+        balance.onAsksBeforeSignOut = { [weak deviceManager] asks in
+            GuestPaidSignOut.shared.read(networkId: deviceManager?.parsedJwt?.networkId?.idStr, asks: asks)
+        }
         balance.purchaseAwaitsCredit = { [weak appStore, weak stripe] in
             (appStore.map { $0.purchaseSuccess && $0.purchaseAwaitsCredit } ?? false)
                 || (stripe.map { $0.purchaseSuccess && $0.purchaseAwaitsCredit } ?? false)
@@ -210,6 +214,13 @@ struct MainView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         )
+        // a guest that has paid adds a sign-in: asked after the payment, at
+        // every start and before a sign out. Inside the objects below, which
+        // it reads and hands on
+        .modifier(GuestPaidSignInPresenter(
+            urApiService: urApiService,
+            welcoming: !welcomeAnimationComplete.wrappedValue
+        ))
         .environmentObject(subscriptionBalanceViewModel)
         .environmentObject(subscriptionManager)
         .environmentObject(stripeSubscriptionStore)

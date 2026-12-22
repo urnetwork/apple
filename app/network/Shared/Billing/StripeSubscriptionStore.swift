@@ -195,10 +195,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         prices?.offerEligible ?? false
     }
 
+    /// Reads the prices each time a surface that sells opens, not only the
+    /// first: the trial they state depends on the account, and it is over once
+    /// there is paid time left (the server's yearly_trial_days). The prices
+    /// known so far stay until the answer, and when it fails.
     func retryLoadPlansIfNeeded(storefrontCountry: String?) {
-        guard prices == nil else {
-            return
-        }
         Task {
             await loadPrices(storefrontCountry: storefrontCountry)
         }
@@ -216,7 +217,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             self.plansLoadFailed = false
         } catch {
             print("[StripeSubscriptionStore] prices failed: \(error)")
-            self.plansLoadFailed = true
+            self.plansLoadFailed = self.prices == nil
         }
     }
 

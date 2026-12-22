@@ -88,10 +88,30 @@ struct StripeSubscriptionStoreTests {
         await store.loadPrices(storefrontCountry: nil)
         #expect(!store.plansLoadFailed)
         #expect(client.calls == ["prices", "prices"])
-        // ...and a store with prices does not
+    }
+
+    /// The trial the prices state is over once there is paid time left, so
+    /// each time the plans open they are read again; a read that fails then
+    /// keeps the prices there are.
+    @Test @MainActor func theOpenedPlansReadThePricesAndTheirTrialAgain() async {
+        let client = FakeClient()
+        client.prices = .success(StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: false, yearlyTrialDays: 14))
+        let store = Self.store(client)
+        await store.loadPrices(storefrontCountry: nil)
+        #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.trialDays == 14)
+
+        client.prices = .success(StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: false, yearlyTrialDays: 0))
         store.retryLoadPlansIfNeeded(storefrontCountry: nil)
         await Self.settle()
         #expect(client.calls == ["prices", "prices"])
+        #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.trialDays == nil)
+
+        client.prices = .failure(StripeBillingError.unavailable)
+        store.retryLoadPlansIfNeeded(storefrontCountry: nil)
+        await Self.settle()
+        #expect(client.calls == ["prices", "prices", "prices"])
+        #expect(!store.plansLoadFailed)
+        #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.yearlyTitle == "$40.00/year")
     }
 
     @Test @MainActor func thePaySheetOpensFirstWithTheSetupIntent() async {

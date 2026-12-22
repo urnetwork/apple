@@ -1,13 +1,16 @@
 import Foundation
 import Testing
+import URnetworkSdk
 @testable import URnetwork
 
 /**
  * Every token refresh signs the jwt without `guest_mode`, so after one refresh
  * a legacy guest network (no login method) no longer carries the claim. The
  * server reports it on the subscription balance (`guest`). A refreshed guest
- * must still be a guest, and must reach the in-place conversion, not the
- * checkout: a plan bought on a guest network is stranded there.
+ * must still be a guest. A server that takes a guest's payment says so
+ * (`guest_can_pay`): the guest pays first and adds a sign-in after (owner,
+ * 2026-12-22). An older one refuses it, so there a guest must reach the
+ * in-place conversion, not the checkout.
  *
  * Until the balance answers, a refreshed guest reads as an account. The
  * checkout does not wait for the answer: a guest that bought from the App
@@ -17,9 +20,47 @@ import Testing
  */
 struct GuestPurchaseGateTests {
 
-    /// The entry once the guest status is known.
+    /// The entry once the guest status is known, on a server that refuses a
+    /// guest's payment.
     private static func knownEntry(isGuest: Bool, signInMethodAdded: Bool = false) -> GuestAccount.PurchaseEntry {
-        GuestAccount.purchaseEntry(isGuest: isGuest, signInMethodAdded: signInMethodAdded)
+        GuestAccount.purchaseEntry(isGuest: isGuest, guestCanPay: false, signInMethodAdded: signInMethodAdded)
+    }
+
+    /// Where the server takes a guest's payment, the checkout opens for a guest.
+    @Test func aGuestWhoCanPayReachesTheCheckout() {
+        #expect(GuestAccount.purchaseEntry(isGuest: true, guestCanPay: true) == .checkout)
+        #expect(GuestAccount.purchaseEntry(isGuest: true, guestCanPay: false) == .addSignInMethod)
+        #expect(GuestAccount.purchaseEntry(isGuest: false, guestCanPay: false) == .checkout)
+    }
+
+    /// The balance says whether it does, and a refusal takes it back.
+    @MainActor
+    @Test func theBalanceSaysWhetherAGuestCanPay() async {
+        let balance = SdkSubscriptionBalanceResult()
+        balance.guest = true
+        let viewModel = SubscriptionBalanceViewModel(
+            urApiService: MockUrApiService(),
+            refreshJwt: {},
+            balanceController: FakeSubscriptionBalanceController(read: { _ in balance })
+        )
+        #expect(!viewModel.guestCanPay)
+        await viewModel.fetchSubscriptionBalance()
+        #expect(viewModel.isGuest)
+        #expect(!viewModel.guestCanPay, "an older server says nothing")
+        balance.guestCanPay = true
+        await viewModel.fetchSubscriptionBalance()
+        #expect(viewModel.guestCanPay)
+        viewModel.serverRefusedGuestPurchase()
+        #expect(!viewModel.guestCanPay)
+        #expect(viewModel.isGuest)
+    }
+
+    /// Every way in passes the server's answer on.
+    @Test func theGatesReadTheServersAnswer() throws {
+        let gate = try Self.source("network/Main/Account/GuestPurchaseGate.swift")
+        #expect(gate.components(separatedBy: "guestCanPay: subscriptionBalanceViewModel.guestCanPay").count == 3)
+        let intro = try Self.source("network/Shared/Views/Introduction/IntroductionView.swift")
+        #expect(intro.contains("guestCanPay: subscriptionBalanceViewModel.guestCanPay"))
     }
 
     @Test func aRefreshedLegacyGuestIsAGuest() {
@@ -64,11 +105,13 @@ struct GuestPurchaseGateTests {
     /// them away.
     @Test func anUnknownGuestStatusReachesTheCheckout() throws {
         let isGuest = GuestAccount.isGuest(guestModeClaim: false, serverGuest: false)
-        #expect(GuestAccount.purchaseEntry(isGuest: isGuest) == .checkout)
+        #expect(GuestAccount.purchaseEntry(isGuest: isGuest, guestCanPay: false) == .checkout)
 
         let gate = try Self.source("network/Main/Account/GuestPurchaseGate.swift")
+        // the gate itself: the conversion it opens does read the account
+        let wrapper = try #require(gate.range(of: "struct GuestPurchaseGate"))
         for wait in ["isGuestKnown", "ProgressView()", "SectionLoadFailedView("] {
-            #expect(!gate.contains(wait), "the gate waits: \(wait)")
+            #expect(!gate[wrapper.lowerBound...].contains(wait), "the gate waits: \(wait)")
         }
         #expect(!(try Self.source("network/Shared/Views/Introduction/IntroductionView.swift")).contains("isGuestKnown"))
     }
@@ -77,17 +120,19 @@ struct GuestPurchaseGateTests {
     /// continues to the checkout, and an answer that arrives while the App
     /// Store takes the payment leaves its screen.
     @Test func anAnswerDuringAPurchaseDoesNotTakeTheCheckoutAway() {
-        #expect(GuestAccount.purchaseEntry(isGuest: true) == .addSignInMethod)
-        #expect(GuestAccount.purchaseEntry(isGuest: true, signInMethodAdded: true) == .checkout)
-        #expect(GuestAccount.purchaseEntry(isGuest: true, purchaseUnderway: true) == .checkout)
+        #expect(GuestAccount.purchaseEntry(isGuest: true, guestCanPay: false) == .addSignInMethod)
+        #expect(GuestAccount.purchaseEntry(isGuest: true, guestCanPay: false, signInMethodAdded: true) == .checkout)
+        #expect(GuestAccount.purchaseEntry(isGuest: true, guestCanPay: false, purchaseUnderway: true) == .checkout)
     }
 
     /// The paid screen of a guest asks for the sign-in method, whichever is
     /// known first; on the upgrade and offer sheets (the gate) and the intro.
     @Test func aGuestThatBoughtAddsItsSignInMethodAfterwards() throws {
-        #expect(GuestAccount.asksForSignIn(purchased: true, isGuest: true))
-        #expect(!GuestAccount.asksForSignIn(purchased: true, isGuest: false))
-        #expect(!GuestAccount.asksForSignIn(purchased: false, isGuest: true))
+        #expect(GuestAccount.asksForSignIn(purchased: true, isGuest: true, guestCanPay: false))
+        #expect(!GuestAccount.asksForSignIn(purchased: true, isGuest: false, guestCanPay: false))
+        #expect(!GuestAccount.asksForSignIn(purchased: false, isGuest: true, guestCanPay: false))
+        // the sdk asks where the server takes the payment, so not twice
+        #expect(!GuestAccount.asksForSignIn(purchased: true, isGuest: true, guestCanPay: true))
 
         let gate = try Self.source("network/Main/Account/GuestPurchaseGate.swift")
         #expect(gate.contains(".modifier(GuestSignInAfterPurchase("))

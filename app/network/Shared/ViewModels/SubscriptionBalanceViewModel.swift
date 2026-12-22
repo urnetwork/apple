@@ -91,6 +91,14 @@ class SubscriptionBalanceViewModel: ObservableObject {
      */
     @Published private(set) var isGuest: Bool = false
 
+    /**
+     * The server takes this network's payment while it is a guest
+     * (`guest_can_pay`), so it pays first and adds a sign-in after
+     * (guestSignInAsked). False until the server says so, and always with an
+     * older one, where a guest adds the sign-in first (GuestAccount).
+     */
+    @Published private(set) var guestCanPay: Bool = false
+
     private let refreshJwt: () -> Void
     /// Reports a loaded balance's Pro to the sdk's decision (DeviceManager's
     /// SubscriptionProTracker), which answers whether to refresh the jwt now.
@@ -200,6 +208,23 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// The free trial's status line on the plan cards (TrialStatusLine), while
     /// the network is in a store's free trial.
     @Published private(set) var trialStatus: TrialStatus?
+    /// A guest that has paid is asked to add a sign-in now, by the sdk: right
+    /// after the payment and at every start until there is one, unless it was
+    /// put off since this start (GuestPaidSignInPresenter).
+    @Published private(set) var guestSignInAsked = false
+    /// Counts what the sdk's subscription state took in. A view that asks it
+    /// (buyProOffer, planNote) is drawn again as it changes.
+    @Published private(set) var subscriptionStateRevision = 0
+    /// Hears whether a sign out would lose what the guest paid for, each time
+    /// the state changes once a balance was read (GuestPaidSignOut). Before
+    /// that it hears nothing: a window opened anew must not take back what the
+    /// one before it read.
+    var onAsksBeforeSignOut: ((Bool) -> Void)? {
+        didSet {
+            tellAsksBeforeSignOut()
+        }
+    }
+    private var subscriptionStateHasBalance = false
 
     /// The sdk's subscription state for this session (SubscriptionState): every
     /// balance read here is fed to it, and the notice and the trial come from it.
@@ -368,6 +393,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// details the trial needs come later, as a change.
     func applySubscriptionState(_ result: SdkSubscriptionBalanceResult) {
         subscriptionState.updateBalance(result)
+        subscriptionStateHasBalance = true
         publishSubscriptionState()
     }
 
@@ -383,6 +409,49 @@ class SubscriptionBalanceViewModel: ObservableObject {
         if state.paymentPastDue != paymentPastDue { paymentPastDue = state.paymentPastDue }
         if state.otherPlan != otherPlan { otherPlan = state.otherPlan }
         if state.trial != trialStatus { trialStatus = state.trial }
+        let asked = state.guestSignIn == SdkGuestSignInAfterPayment
+        if asked != guestSignInAsked { guestSignInAsked = asked }
+        subscriptionStateRevision += 1
+        tellAsksBeforeSignOut()
+    }
+
+    private func tellAsksBeforeSignOut() {
+        guard subscriptionStateHasBalance else {
+            return
+        }
+        onAsksBeforeSignOut?(subscriptionState.asksBeforeSignOut)
+    }
+
+    /// The button that sells Pro beside the plan shown, nil for none.
+    func buyProOffer(_ shownPlan: ShownPlan) -> BuyProOffer? {
+        subscriptionState.buyProOffer(shownPlan: shownPlan.sdkPlan)
+    }
+
+    /// The line under the button that buys a plan, nil for none: a plan bought
+    /// while there is paid time left starts when that ends.
+    func planNote(_ plan: PaymentOption, card: Bool) -> String? {
+        SubscriptionStateText.buyProNote(subscriptionState.planNote(yearly: plan == .yearly, card: card))
+    }
+
+    /// The user put the request to add a sign-in off: it comes back at the next
+    /// start.
+    func putOffGuestSignIn() {
+        subscriptionState.putOffGuestSignIn()
+    }
+
+    /**
+     * The email or phone this network added before without entering its code,
+     * which the request to add a sign-in goes on with; "" for none, also when
+     * the account could not be read (the sign-in methods show then). Read from
+     * the account only where the sdk could name one: a network with something
+     * paid for and no guest any more.
+     */
+    func guestSignInCodeUserAuth() async -> String {
+        guard subscriptionState.asksBeforeSignOut, !isGuest else {
+            return ""
+        }
+        let user = try? await urApiService.networkUser()
+        return subscriptionState.guestSignInCodeUserAuth(user)
     }
 
     /// A screen that shows the plan opened: the sdk reads the subscription's
@@ -509,6 +578,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
         // own, and the raw difference could print "-N B"
         self.usedBalanceByteCount = Int(SdkUsedBalanceByteCount(result))
         self.startBalanceByteCount = Int(result.startBalanceByteCount)
+        self.guestCanPay = result.guestCanPay
         self.isGuest = result.guest
 
         // The server is the source of truth for Pro, and `currentSubscription` is
@@ -683,6 +753,8 @@ class SubscriptionBalanceViewModel: ObservableObject {
      * reflects. GuestPurchaseGate opens the add-sign-in sheet from this.
      */
     func serverRefusedGuestPurchase() {
+        // refused as a guest, whatever the last balance said
+        guestCanPay = false
         isGuest = true
     }
 

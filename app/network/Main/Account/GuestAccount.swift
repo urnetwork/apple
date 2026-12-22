@@ -18,10 +18,14 @@ import Foundation
  * (the server's AddAuth), then re-signs the jwt and refetches the balance. The
  * network, its plan and its balance stay. Nothing logs out.
  *
- * Until a sign-in method exists, a guest the app knows of is not sold a plan:
- * every purchase entry opens the conversion instead (see `purchaseEntry`). A
- * network not known yet to be one buys like any other, and adds the sign-in
- * method right after the payment (see `asksForSignIn`).
+ * A guest pays first and adds a sign-in after (owner, 2026-12-22), as soon as
+ * its server takes a guest's payment (`guest_can_pay`): right after the
+ * payment, and at every start until one is added (GuestPaidSignInPresenter,
+ * the sdk's GuestSignIn). An older server refuses the payment, so there a
+ * guest the app knows of adds the sign-in first: every purchase entry opens
+ * the conversion instead (see `purchaseEntry`). A network not known yet to be
+ * a guest buys like any other, and adds the sign-in method right after the
+ * payment (see `asksForSignIn`).
  */
 enum GuestAccount {
 
@@ -50,7 +54,9 @@ enum GuestAccount {
 
     /**
      * Where a purchase entry (upgrade sheet, welcome offer, intro plan step)
-     * leads. A guest is sent to the conversion. Buying never waits for the
+     * leads. `guestCanPay`: the server takes a guest's payment, so the
+     * checkout opens for a guest too. Without it, as from an older server, a
+     * guest is sent to the conversion. Buying never waits for the
      * server to say whether the network is one: a refreshed guest reads as an
      * account until then, and buys. The server refuses its Stripe or crypto
      * payment and the conversion opens; an App Store purchase it cannot refuse
@@ -64,10 +70,11 @@ enum GuestAccount {
      */
     static func purchaseEntry(
         isGuest: Bool,
+        guestCanPay: Bool,
         purchaseUnderway: Bool = false,
         signInMethodAdded: Bool = false
     ) -> PurchaseEntry {
-        if isGuest && !purchaseUnderway && !signInMethodAdded {
+        if isGuest && !guestCanPay && !purchaseUnderway && !signInMethodAdded {
             return .addSignInMethod
         }
         return .checkout
@@ -76,10 +83,12 @@ enum GuestAccount {
     /**
      * Whether the paid screen opens the conversion by itself: the App Store
      * took the payment and the network turned out to be a guest, which nothing
-     * could sign back in to (support inbox 7334).
+     * could sign back in to (support inbox 7334). For a server that does not
+     * say `guest_can_pay`; with one that does, the sdk decides
+     * (GuestPaidSignInPresenter), so that a guest is asked once.
      */
-    static func asksForSignIn(purchased: Bool, isGuest: Bool) -> Bool {
-        purchased && isGuest
+    static func asksForSignIn(purchased: Bool, isGuest: Bool, guestCanPay: Bool) -> Bool {
+        purchased && isGuest && !guestCanPay
     }
 
     enum ConversionClose: Equatable {

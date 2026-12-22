@@ -196,6 +196,23 @@ struct CryptoInvoiceStoreTests {
         #expect(fresh.methodRow(tabs: tabs).tabChoices["more_coins"] == .eth)
     }
 
+    // A surface opened to pay with crypto starts on a coin: the first tab's
+    // that can be chosen, unless a coin was chosen before.
+    @Test func openingToPayWithCryptoChoosesACoinOnce() {
+        let store = makeStore()
+        let tabs = CryptoPaymentRulesTests.tabs("xmr", "btc")
+        #expect(store.methodRow(tabs: tabs).selected == .card)
+        store.chooseCoin(tabs: tabs)
+        #expect(store.methodRow(tabs: tabs).selected == .xmr)
+        store.choose(.btc)
+        store.chooseCoin(tabs: tabs)
+        #expect(store.methodRow(tabs: tabs).selected == .btc)
+        // no coin to pay with: Card stays
+        store.choose(.card)
+        store.chooseCoin(tabs: CryptoPaymentRulesTests.tabs())
+        #expect(store.methodRow(tabs: tabs).selected == .card)
+    }
+
     // The coin remembered on the device counts as the one chosen in its tab,
     // as a pick does: remembered SOL, a tap on Zcash, then a tap on More
     // coins gets SOL back, where it once fell back to TAO, its first coin.

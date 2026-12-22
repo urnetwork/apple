@@ -53,9 +53,12 @@ struct AddAuthSheet: View {
     // Keyboard state of the code field
     @FocusState private var isCodeFieldFocused: Bool
 
+    /// `codeUserAuth`: an email or phone added before whose code was never
+    /// entered; the sheet opens on its code and sends a new one. "" for none.
     init(
         api: UrApiServiceProtocol,
         networkUserViewModel: NetworkUserViewModel?,
+        codeUserAuth: String = "",
         onAdded: (() -> Void)? = nil,
         onClosedUnverified: (() -> Void)? = nil
     ) {
@@ -63,7 +66,7 @@ struct AddAuthSheet: View {
         self.networkUserViewModel = networkUserViewModel
         self.onAdded = onAdded
         self.onClosedUnverified = onClosedUnverified
-        _verifyModel = StateObject(wrappedValue: AddedSignInVerifyModel(api: api))
+        _verifyModel = StateObject(wrappedValue: AddedSignInVerifyModel(api: api, codeUserAuth: codeUserAuth))
         _bittensorFlow = StateObject(wrappedValue: AddAuthBittensorFlow(api: api))
     }
 
@@ -163,6 +166,9 @@ struct AddAuthSheet: View {
             #endif
             .onReceive(verifyTimer) { _ in
                 verifyModel.tick()
+            }
+            .task {
+                await verifyModel.sendFirstCode()
             }
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

@@ -25,6 +25,8 @@ struct AccountRootView: View {
     /// The direct-download build's crypto invoice: its in-progress row here,
     /// and the upgrade sheet's method row and invoice.
     @EnvironmentObject var cryptoInvoiceStore: CryptoInvoiceStore
+    /// How the change to yearly ended, read as its sheet closes.
+    @State private var changeToYearlyExit = PlanChangeExit.closed
     #endif
 
     /// Who sells Pro in this build: StoreKit on the App Store, Stripe on the
@@ -115,8 +117,14 @@ struct AccountRootView: View {
             serverGuest: subscriptionBalanceViewModel.isGuest
         )
         // Pro, Free, or not known yet: a spinner, or a retry once a read
-        // failed, never Free or Get Pro (support inbox 4074)
+        // failed, never Free (support inbox 4074)
         let shownPlan = deviceManager.shownPlan
+        // the button that sells Pro beside the plan: the sdk's (BuyProOffer),
+        // also over a plan that is not known yet. A guest the server takes no
+        // payment from yet has Create an account alone
+        let buyPro = !isGuest || subscriptionBalanceViewModel.guestCanPay
+            ? subscriptionBalanceViewModel.buyProOffer(shownPlan)
+            : nil
 
         ScrollView {
             
@@ -169,21 +177,30 @@ struct AccountRootView: View {
 
                             Spacer()
 
-                            /**
-                             * Upgrade subscription button, only once the
-                             * server said Free
-                             */
-                            if (shownPlan.offersUpgrade && !isGuest) {
+                            if let buyPro, let label = SubscriptionStateText.buyProLabel(buyPro.labelKey) {
 
                                 Button(action: {
-                                    viewModel.presentUpgradeSheet(.getPro)
+                                    openBuyPro(buyPro)
                                 }) {
-                                    Text("Get Pro")
+                                    Text(verbatim: label)
                                         .font(themeManager.currentTheme.secondaryBodyFont)
                                 }
+                                .accessibilityIdentifier("acceptance.account.buyPro")
 
                             }
 
+                        }
+
+                        // the line of the button above
+                        if let note = buyPro.flatMap({ SubscriptionStateText.buyProNote($0.noteKey) }) {
+                            HStack {
+                                Spacer()
+                                Text(verbatim: note)
+                                    .font(themeManager.currentTheme.secondaryBodyFont)
+                                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                                    .multilineTextAlignment(.trailing)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
 
                         // a balance read failed before the server answered:
@@ -749,8 +766,8 @@ struct AccountRootView: View {
         // stopped on SubscriptionBalanceViewModel (TestFlight crash feedback,
         // build 2026.10.1)
         .signedInSheet(isPresented: $viewModel.isPresentedUpgradeSheet) {
-            // a legacy guest adds a sign-in method to this network first: a
-            // plan bought on a guest network is stranded. The gate covers
+            // where the server refuses a guest's payment, a legacy guest adds a
+            // sign-in method to this network first. The gate covers
             // every way in (Get Pro; on the direct download the crypto renew,
             // the invoice in progress and a paid invoice) and a checkout the
             // server refuses for a guest
@@ -831,6 +848,18 @@ struct AccountRootView: View {
                 )
             }
         }
+        #if DIRECT_DOWNLOAD
+        // a monthly card plan to yearly, for the difference now
+        .signedInSheet(
+            isPresented: $viewModel.isPresentedChangeToYearly,
+            onDismiss: changeToYearlyClosed
+        ) {
+            ChangeToYearlySheet(device: deviceManager.device) { exit in
+                changeToYearlyExit = exit
+                viewModel.isPresentedChangeToYearly = false
+            }
+        }
+        #endif
         #if os(iOS)
         // a legacy guest converts in place (see GuestAccount): a sign-in
         // method is added to THIS network, so its plan and balance stay
@@ -883,7 +912,44 @@ struct AccountRootView: View {
         
     }
     
+    /// The button beside the plan was tapped (BuyProOffer).
+    private func openBuyPro(_ buyPro: BuyProOffer) {
+        switch buyPro.destination() {
+        case .plans:
+            break
+        case .plansWithCoin:
+            #if DIRECT_DOWNLOAD
+            cryptoInvoiceStore.chooseCoin(tabs: subscriptionBalanceViewModel.cryptoPaymentTabs(offerActive: false))
+            #endif
+        case .changeToYearly:
+            #if DIRECT_DOWNLOAD
+            viewModel.isPresentedChangeToYearly = true
+            return
+            #endif
+        }
+        viewModel.presentUpgradeSheet(.getPro)
+    }
+
     #if DIRECT_DOWNLOAD
+    /// The change to yearly closed, by its end or by the user: the plan, its
+    /// details and the button beside it are read again.
+    private func changeToYearlyClosed() {
+        let exit = changeToYearlyExit
+        changeToYearlyExit = .closed
+        subscriptionBalanceViewModel.refreshSubscriptionState()
+        Task {
+            await subscriptionBalanceViewModel.fetchSubscriptionBalance()
+        }
+        switch exit {
+        case .closed:
+            break
+        case .changed:
+            proCelebration.launch()
+        case .plans:
+            viewModel.presentUpgradeSheet(.getPro)
+        }
+    }
+
     /**
      * The plan card's crypto lines (crypto-pay CONTRACT §6.2): a one-time
      * crypto year does not renew; once its paid term ended, the notice to

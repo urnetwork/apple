@@ -2,8 +2,8 @@
 //  OtherPlan.swift
 //  URnetwork
 //
-//  Another Pro plan beside a crypto payment (owner, 2026-12-22): a crypto
-//  payment is never refused because of the plan the network already has, and
+//  Another Pro plan beside a payment, in crypto or by card (owner, 2026-12-22):
+//  a payment is never refused because of the plan the network already has, and
 //  once it is credited the server turns the other plan's renewal off where it
 //  can. The plan cards then say what happened, exactly while the sdk's
 //  subscription state carries it (SubscriptionStateTracker, see

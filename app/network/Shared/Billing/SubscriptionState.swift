@@ -13,6 +13,10 @@
 //  - The other-plan notice (OtherPlan, OtherPlanNotice), after a crypto
 //    payment arrived beside another plan: its renewal is off, or the user
 //    still has to cancel it.
+//  - The button that sells Pro beside the plan (BuyProOffer), on the Account
+//    screen, and the line under a plan's button on the plans.
+//  - The request to a guest that has paid to add a sign-in, and the question
+//    before it signs out (GuestPaidSignIn).
 //  - The free trial's status line (TrialStatusLine), while the network is in
 //    a store's free trial: when it ends, and what the store charges then per
 //    period, or that it won't renew.
@@ -77,6 +81,9 @@ struct SubscriptionState: Equatable {
     /// The sdk's OtherPlan notice; nil too once the user closed it.
     var otherPlan: OtherPlan? = nil
     var trial: TrialStatus? = nil
+    /// When a guest is asked to add a sign-in (SdkGuestSignIn*): before a
+    /// payment, or now, after one; "" for not now.
+    var guestSignIn: String = ""
 }
 
 extension SubscriptionState {
@@ -86,7 +93,8 @@ extension SubscriptionState {
         self.init(
             paymentPastDue: PaymentPastDue(state?.paymentFailed),
             otherPlan: OtherPlan(state?.otherPlan),
-            trial: TrialStatus(state?.trial)
+            trial: TrialStatus(state?.trial),
+            guestSignIn: state?.guestSignIn ?? ""
         )
     }
 }
@@ -221,8 +229,41 @@ enum SubscriptionStateText {
         }
     }
 
+    /// The words of the button that sells Pro beside the plan.
+    static func buyProLabel(_ labelKey: String) -> String? {
+        switch labelKey {
+        case SdkBuyProLabelGetPro:
+            return String(localized: "Get Pro")
+        case SdkBuyProLabelRenew:
+            return String(localized: "Renew")
+        case SdkBuyProLabelAddYear:
+            return String(localized: "Add a year")
+        case SdkBuyProLabelChangeToYearly:
+            return String(localized: "Change to yearly")
+        default:
+            return nil
+        }
+    }
+
+    /// The line under that button, or under the button that buys a plan; nil
+    /// for none.
+    static func buyProNote(_ noteKey: String) -> String? {
+        switch noteKey {
+        case SdkBuyProNoteNewYear:
+            return String(localized: "Your new year starts when your current time ends.")
+        case SdkBuyProNoteDifference:
+            return String(localized: "You pay only the difference today.")
+        case SdkBuyProNoteNewPlan:
+            // on the plans, under the button that buys a month by card
+            return String(localized: "Your new plan starts when your current time ends.")
+        default:
+            return nil
+        }
+    }
+
     /// The other-plan notice's message: its renewal is off, or it still renews
-    /// at its store, a sentence per store.
+    /// at its store, a sentence per store; after a crypto payment, or after a
+    /// card payment.
     static func otherPlanMessage(_ otherPlan: OtherPlan) -> String? {
         switch otherPlan.messageKey {
         case SdkOtherPlanMessageRenewalOff:
@@ -235,6 +276,14 @@ enum SubscriptionStateText {
             return String(localized: "You have two active payments for Pro. Your crypto payment arrived, but your card plan still renews. Cancel it so you aren't charged again.")
         case SdkOtherPlanMessageRenewsGamma:
             return String(localized: "You have two active payments for Pro. Your crypto payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again.")
+        case SdkOtherPlanCardMessageRenewalOff:
+            return String(localized: "Your card payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again.")
+        case SdkOtherPlanCardMessageRenewsApple:
+            return String(localized: "You have two active payments for Pro. Your card payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again.")
+        case SdkOtherPlanCardMessageRenewsGoogle:
+            return String(localized: "You have two active payments for Pro. Your card payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again.")
+        case SdkOtherPlanCardMessageRenewsGamma:
+            return String(localized: "You have two active payments for Pro. Your card payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again.")
         default:
             return nil
         }
@@ -288,6 +337,19 @@ protocol SubscriptionStateTracking: AnyObject {
     /// The user closed the other-plan notice: the state leaves it out, now and
     /// at the next start.
     func closeOtherPlanNotice()
+    /// The button that sells Pro beside the plan now, nil for none. `shownPlan`
+    /// is the plan the app shows (SdkShownPlan*).
+    func buyProOffer(shownPlan: String) -> BuyProOffer?
+    /// The key of the line under the button that buys a plan now
+    /// (SdkBuyProNote*), "" for none; `card`: it is paid for by card.
+    func planNote(yearly: Bool, card: Bool) -> String
+    /// A sign out would lose what the guest paid for, so it is asked about.
+    var asksBeforeSignOut: Bool { get }
+    /// The user put the request to add a sign-in off, until the next start.
+    func putOffGuestSignIn()
+    /// The email or phone of `user` whose code completes its sign-in, "" for
+    /// none.
+    func guestSignInCodeUserAuth(_ user: SdkNetworkUser?) -> String
     /// The reminder plan for the Settings switch and the id the app scheduled
     /// last ("" for none).
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan
@@ -334,6 +396,29 @@ final class SubscriptionStateTracker: SubscriptionStateTracking {
         tracker?.closeOtherPlanNotice()
     }
 
+    func buyProOffer(shownPlan: String) -> BuyProOffer? {
+        guard let tracker else {
+            return .unread(shownPlan: shownPlan)
+        }
+        return BuyProOffer(tracker.getBuyProOffer(shownPlan))
+    }
+
+    func planNote(yearly: Bool, card: Bool) -> String {
+        tracker?.getPlanNote(yearly, card: card) ?? ""
+    }
+
+    var asksBeforeSignOut: Bool {
+        tracker?.asksBeforeSignOut() ?? false
+    }
+
+    func putOffGuestSignIn() {
+        tracker?.putOffGuestSignIn()
+    }
+
+    func guestSignInCodeUserAuth(_ user: SdkNetworkUser?) -> String {
+        tracker?.getGuestSignInCodeUserAuth(user) ?? ""
+    }
+
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
         TrialReminderPlan(tracker?.trialReminderPlan(enabled, scheduledReminderId: scheduledReminderId))
     }
@@ -358,6 +443,16 @@ final class NoSubscriptionState: SubscriptionStateTracking {
     func refresh() {}
 
     func closeOtherPlanNotice() {}
+
+    func buyProOffer(shownPlan: String) -> BuyProOffer? { .unread(shownPlan: shownPlan) }
+
+    func planNote(yearly: Bool, card: Bool) -> String { "" }
+
+    let asksBeforeSignOut = false
+
+    func putOffGuestSignIn() {}
+
+    func guestSignInCodeUserAuth(_ user: SdkNetworkUser?) -> String { "" }
 
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
         .unchanged

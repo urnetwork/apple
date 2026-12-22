@@ -208,6 +208,16 @@ final class CryptoInvoiceStore: ObservableObject {
         }
     }
 
+    /// Puts the row of `tabs` on a coin, for a surface opened to pay with
+    /// crypto: the one a tap on the first coin tab that can be chosen picks. A
+    /// coin chosen before stays.
+    func chooseCoin(tabs: [CryptoPayTab]) {
+        let row = methodRow(tabs: tabs)
+        if !row.selected.isCoin, let coin = row.tabs.lazy.compactMap({ row.tabChoices[$0.id] }).first {
+            choose(coin)
+        }
+    }
+
     /// `method`, when a coin, is now the coin chosen last in its tab; Card and
     /// a method this app does not know change nothing.
     private func noteTabCoin(_ method: String) {

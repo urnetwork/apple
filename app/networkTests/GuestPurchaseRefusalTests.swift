@@ -178,7 +178,8 @@ struct GuestPurchaseRefusalTests {
         // before the guest status is known
         let entry = {
             GuestAccount.purchaseEntry(
-                isGuest: GuestAccount.isGuest(guestModeClaim: false, serverGuest: viewModel.isGuest)
+                isGuest: GuestAccount.isGuest(guestModeClaim: false, serverGuest: viewModel.isGuest),
+                guestCanPay: viewModel.guestCanPay
             )
         }
         #expect(entry() == .checkout)

@@ -8,7 +8,9 @@ import SwiftUI
 /**
  * The in-place conversion of a legacy guest (see GuestAccount): the
  * add-sign-in-method sheet on the current network, then the jwt is re-signed
- * and the balance refetched. It never signs in to another network.
+ * and the balance refetched. It never signs in to another network. An email or
+ * phone added before, whose code was never entered, opens on its code instead
+ * of the choice of a sign-in again.
  */
 struct GuestConversionSheet: View {
 
@@ -23,7 +25,28 @@ struct GuestConversionSheet: View {
     /// balance refetch were started): a purchase entry continues to its checkout.
     var onConverted: (() -> Void)? = nil
 
+    /// The email or phone whose code is still to be entered, "" for none; nil
+    /// while the account is read for one.
+    @State private var codeUserAuth: String?
+
     var body: some View {
+        Group {
+            if let codeUserAuth {
+                addAuthSheet(codeUserAuth: codeUserAuth)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+            }
+        }
+        .task {
+            if codeUserAuth == nil {
+                codeUserAuth = await subscriptionBalanceViewModel.guestSignInCodeUserAuth()
+            }
+        }
+    }
+
+    private func addAuthSheet(codeUserAuth: String) -> some View {
         // The jwt re-sign and balance refetch wait for the code: refetching the
         // balance as soon as AddAuth succeeds clears the server's `guest`, which
         // swaps this sheet for the checkout in the middle of the code step.
@@ -32,6 +55,7 @@ struct GuestConversionSheet: View {
         AddAuthSheet(
             api: urApiService,
             networkUserViewModel: nil,
+            codeUserAuth: codeUserAuth,
             onAdded: {
                 signInMethodAdded()
                 // verified: a purchase entry continues to its checkout
@@ -60,10 +84,11 @@ struct GuestConversionSheet: View {
 }
 
 /**
- * Wraps a purchase entry (upgrade sheet, welcome offer): a legacy guest gets
- * the in-place conversion instead of the checkout, until its network has a
- * sign-in method. A plan bought on a guest network is stranded there, since
- * nothing can sign back in to it.
+ * Wraps a purchase entry (upgrade sheet, welcome offer): on a server that
+ * refuses a guest's payment, a legacy guest gets the in-place conversion
+ * instead of the checkout, until its network has a sign-in method. On one that
+ * takes it (`guest_can_pay`) the guest pays first, and is asked for the
+ * sign-in after (GuestPaidSignInPresenter).
  *
  * The gate reads the server's guest status again as it opens (a balance
  * read), and follows it while it shows: a balance that reports a guest, or a
@@ -103,6 +128,7 @@ struct GuestPurchaseGate<Checkout: View>: View {
                 guestModeClaim: deviceManager.parsedJwt?.guestMode,
                 serverGuest: subscriptionBalanceViewModel.isGuest
             ),
+            guestCanPay: subscriptionBalanceViewModel.guestCanPay,
             purchaseUnderway: subscriptionManager.isPurchasing || subscriptionManager.purchaseSuccess,
             signInMethodAdded: signInMethodAdded
         )
@@ -164,7 +190,9 @@ struct GuestPurchaseGate<Checkout: View>: View {
  * turned out to be a legacy guest: the App Store takes the money before the
  * server hears of it, and nothing signs back in to a guest network. It opens
  * once, by itself, whichever is known first, the payment or the guest; closed
- * without a sign-in method, the paid screen stays.
+ * without a sign-in method, the paid screen stays. Where the server takes a
+ * guest's payment, the request comes after the paid screen instead, for every
+ * way to pay (GuestPaidSignInPresenter).
  */
 struct GuestSignInAfterPurchase: ViewModifier {
 
@@ -185,7 +213,8 @@ struct GuestSignInAfterPurchase: ViewModifier {
             isGuest: !signInMethodAdded && GuestAccount.isGuest(
                 guestModeClaim: deviceManager.parsedJwt?.guestMode,
                 serverGuest: subscriptionBalanceViewModel.isGuest
-            )
+            ),
+            guestCanPay: subscriptionBalanceViewModel.guestCanPay
         )
     }
 

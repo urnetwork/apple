@@ -589,6 +589,29 @@ extension UrApiService {
 
 extension UrApiService {
 
+    func networkUser() async throws -> SdkNetworkUser {
+        let api = try requireApi()
+        return try await withCheckedThrowingContinuation { continuation in
+
+            let callback = GetNetworkUserCallback { result, err in
+
+                if let err = err {
+                    continuation.resume(throwing: reportUrnetworkReachability(err))
+                    return
+                }
+
+                guard let networkUser = result?.networkUser, result?.error == nil else {
+                    continuation.resume(throwing: FetchNetworkUserError.networkUserNotFound)
+                    return
+                }
+
+                continuation.resume(returning: networkUser)
+            }
+
+            api.getNetworkUser(callback)
+        }
+    }
+
     func addAuth(_ args: SdkAddAuthArgs) async throws -> SdkAddAuthResult {
         let api = try requireApi()
         return try await withCheckedThrowingContinuation { continuation in

@@ -210,6 +210,9 @@ const getProNextBenefits = "UR Pro adds 10 TiB a month, the quality tier of prov
 // out_of_data_free_body: the out-of-data header's own line, never a sheet's
 const getProNextOutOfDataBody = "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
 
+// What Pro adds once hosted proxies are part of it.
+const getProNextHostedProxiesBenefits = "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN."
+
 // No plan card shows a saving or "Best value": the literals, the pill and the
 // presentation's pill are gone from the app; the yearly card leads with the
 // amount billed and its per-month equivalent is the line under it.
@@ -290,7 +293,7 @@ func TestEveryGetProSheetSaysWhatProAdds(t *testing.T) {
 		`@Environment(\.hostedProxiesPartOfPro) private var hostedProxiesPartOfPro`,
 		`.accessibilityIdentifier("acceptance.getPro.benefits")`,
 		"if hostedProxiesPartOfPro {",
-		"return Text(\""+hostedProxiesBenefits+"\")",
+		"return Text(\""+getProNextHostedProxiesBenefits+"\")",
 		"return "+literal)
 	if strings.Contains(benefits, getProNextOutOfDataBody) {
 		t.Error("ProBenefitsText: a Get Pro sheet says the out-of-data line, not the benefits sentence")

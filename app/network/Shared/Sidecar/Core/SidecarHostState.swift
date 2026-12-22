@@ -41,8 +41,17 @@ enum SidecarUnavailableCode {
     static let keystoreFailed = "keystore_failed"
     /// the sdk refused to open a Sidecar, or the network names no instance
     static let openFailed = "open_failed"
-    /// a Mac's ur daemon doesn't answer, so nobody can say whose it is
-    static let daemonUnreachable = "daemon_unreachable"
+    /// it can't be read whose sidecar this is, so nothing of it is shown
+    static let enrollmentUnknown = "enrollment_unknown"
+}
+
+/// What a person can press where the host can't go on by itself.
+enum SidecarHostAction {
+    case retry
+    /// a Mac's ur. It ends what ur has open, so the app asks first
+    case restart
+    /// joins a Mac's ur to this sign-in's network
+    case pair
 }
 
 enum SidecarHostState: Equatable {
@@ -65,6 +74,8 @@ enum SidecarHostState: Equatable {
     /// it can't run here: a code of SidecarUnavailableCode, and the sdk's own
     /// message for a person where it wrote one
     case unavailable(code: String, message: String)
+    /// a Mac, whose core is ur daemon's: everything it says of itself
+    case daemon(SidecarDaemonStanding)
 
     /// The state the core reports. A name the app doesn't know is
     /// unavailable, never online: a newer core's state must not be taken for
@@ -92,18 +103,10 @@ enum SidecarHostState: Equatable {
         switch self {
         case .online, .offline:
             return true
+        case .daemon(let standing):
+            return standing.isAttached
         default:
             return false
         }
     }
-}
-
-/// What the Developer screen shows of the host beside its state. Empty where
-/// there is none.
-struct SidecarHostDetail: Equatable {
-    var coreState = ""
-    var coreReason = ""
-    var sidecarId = ""
-    /// the last refusal, as the sdk wrote it
-    var message = ""
 }

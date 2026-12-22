@@ -66,7 +66,6 @@ struct SidecarLifecycleTests {
         #expect(session.calls == ["forwarding", "foreground on", "clock", "read"])
         #expect(world.host.state == .online)
         #expect(world.host.ready?.session === session)
-        #expect(world.host.detail.sidecarId == "sidecar-1")
     }
 
     @Test func aFailedOpenWaitsForTheNextForegroundOrThePerson() {
@@ -123,20 +122,6 @@ struct SidecarLifecycleTests {
         world.host.setAccount(world.account(Self.networkA))
         world.run()
         #expect(world.runtime.opens.isEmpty)
-    }
-
-    @Test func aMacsSidecarRunsInTheBackgroundAndOpensThere() throws {
-        let world = World(runsInBackground: true)
-        world.host.setGateOpen(true)
-        world.host.setAccount(world.account(Self.networkA))
-        world.runtime.succeed(0, reading: .online)
-        world.run()
-        #expect(world.host.state == .online)
-        world.host.setForeground(true)
-        world.host.setForeground(false)
-        world.run()
-        #expect(world.host.state == .online)
-        #expect(world.host.ready != nil)
     }
 
     // MARK: closing
@@ -231,7 +216,6 @@ struct SidecarLifecycleTests {
         first.calls = []
         world.run()
         #expect(world.host.state == .offline(reason: ""))
-        #expect(world.host.detail.sidecarId == "b")
         #expect(first.calls.isEmpty)
     }
 
@@ -242,7 +226,6 @@ struct SidecarLifecycleTests {
         session.answerEnroll(SidecarRefusal(code: "not_preview", message: "no"))
         world.run()
         #expect(world.host.state == .notSignedIn)
-        #expect(world.host.detail.message.isEmpty)
     }
 
     @Test func changesDuringAReadReadOnceMoreAndNoOftener() throws {
@@ -374,10 +357,10 @@ struct SidecarLifecycleTests {
         #expect(session.count("enroll") == 2)
     }
 
-    @Test func aDaemonThatDoesNotAnswerIsNeverTakenForThisSignIns() throws {
-        let world = World(runsInBackground: true)
+    @Test func anEnrollmentThatCannotBeReadIsNeverTakenForThisSignIns() throws {
+        let world = World()
         let session = try world.openSession(reading: SidecarCoreReading(state: "offline", enrollment: .unknown))
-        #expect(world.host.state == .unavailable(code: SidecarUnavailableCode.daemonUnreachable, message: ""))
+        #expect(world.host.state == .unavailable(code: SidecarUnavailableCode.enrollmentUnknown, message: ""))
         #expect(world.host.ready == nil)
         #expect(session.count("enroll") == 0)
         session.reading = .online
@@ -560,12 +543,8 @@ private final class World {
     let queue = Queue()
     let host: Host
 
-    static func settings(_ runsInBackground: Bool) -> SidecarHostSettings {
-        SidecarHostSettings(memoryBudgetByteCount: 0, runsInBackground: runsInBackground)
-    }
-
-    init(runsInBackground: Bool = false) {
-        host = Host(runtime: runtime, settings: Self.settings(runsInBackground), post: queue.post)
+    init() {
+        host = Host(runtime: runtime, post: queue.post)
     }
 
     func account(_ networkId: String, client: String = "client-1") -> SidecarAccount<FakeDevice> {

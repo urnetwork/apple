@@ -24,10 +24,25 @@ private struct SidecarBeta: ViewModifier {
     @EnvironmentObject var sidecarShell: SidecarShell
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
 
-    /// Nil where this build has no beta to tell of.
-    private var stateId: String? {
-        guard betaChannel.showsBeta else { return nil }
-        switch subscriptionBalanceViewModel.earlyAccess?.membership {
+    func body(content: Content) -> some View {
+        content
+            // each read of the plan, changed or not: the sdk asks the server
+            // again then whether the sidecar is open for a member
+            .onReceive(subscriptionBalanceViewModel.$earlyAccess) { state in
+                tell(state, showsBeta: betaChannel.showsBeta)
+            }
+            .onChange(of: betaChannel.showsBeta) { showsBeta in
+                tell(subscriptionBalanceViewModel.earlyAccess, showsBeta: showsBeta)
+            }
+    }
+
+    private func tell(_ state: EarlyAccessState?, showsBeta: Bool) {
+        guard showsBeta else { return }
+        sidecarShell.setBeta(Self.stateId(state?.membership), of: device)
+    }
+
+    private static func stateId(_ membership: EarlyAccessMembership?) -> String {
+        switch membership {
         case .admitted:
             return SdkSidecarShellBetaMember
         case .notRequested, .waitlisted:
@@ -35,16 +50,5 @@ private struct SidecarBeta: ViewModifier {
         case nil:
             return SdkSidecarShellBetaNone
         }
-    }
-
-    func body(content: Content) -> some View {
-        content
-            .onAppear { tell(stateId) }
-            .onChange(of: stateId) { tell($0) }
-    }
-
-    private func tell(_ stateId: String?) {
-        guard let stateId else { return }
-        sidecarShell.setBeta(stateId, of: device)
     }
 }

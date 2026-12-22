@@ -3,8 +3,9 @@
 //  URnetwork
 //
 //  The app's one connection to the sidecar, for every window. SidecarShell
-//  says when there may be one and for whom; SidecarLifecycle opens, enrolls
-//  and closes it. The screens open their view controllers on `ready`.
+//  says when there may be one and for whom. A phone runs the core in the app
+//  (SidecarLifecycle), and a Mac in ur daemon (SidecarDaemonConnection). The
+//  screens open their view controllers on `ready`.
 //
 
 import Foundation
@@ -12,59 +13,66 @@ import URnetworkSdk
 
 @MainActor
 final class SidecarHost: ObservableObject {
-    typealias Lifecycle = SidecarLifecycle<SdkSidecarRuntime>
-    typealias Account = Lifecycle.Account
+    #if os(macOS)
+    typealias Connection = SidecarDaemonConnection<SdkSidecarDaemonSession>
+    #else
+    typealias Connection = SidecarLifecycle<SdkSidecarRuntime>
+    #endif
+    typealias Account = Connection.Account
 
     /// The open Sidecar of this sign-in. `id` is another for each one, so
     /// what belongs to an earlier one is told apart.
-    typealias Ready = Lifecycle.Ready
+    typealias Ready = Connection.Ready
 
     @Published private(set) var state = SidecarHostState.off
-    @Published private(set) var detail = SidecarHostDetail()
     @Published private(set) var ready: Ready?
 
     /// Each change of `ready`, before the Sidecar that was ready closes.
     var onReady: (Ready?) -> Void = { _ in }
 
-    private let lifecycle: Lifecycle
+    private let connection: Connection
 
-    init(settings: SidecarHostSettings = .default()) {
-        lifecycle = Lifecycle(
-            runtime: SdkSidecarRuntime(settings: settings),
-            settings: settings,
-            post: { block in
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated(block)
-                }
+    init() {
+        let post: (@escaping @MainActor () -> Void) -> Void = { block in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated(block)
             }
-        )
-        lifecycle.onChange = { [weak self] in
+        }
+        #if os(macOS)
+        connection = Connection(open: { SdkSidecarDaemonSession(account: $0, onChange: $1) }, post: post)
+        #else
+        connection = Connection(runtime: SdkSidecarRuntime(), post: post)
+        #endif
+        connection.onChange = { [weak self] in
             self?.publish()
         }
     }
 
     func setAccount(_ account: Account?, isGateOpen: Bool) {
-        lifecycle.setGateOpen(isGateOpen)
-        lifecycle.setAccount(account)
+        connection.setGateOpen(isGateOpen)
+        connection.setAccount(account)
     }
 
     func setForeground(_ foreground: Bool) {
-        lifecycle.setForeground(foreground)
+        connection.setForeground(foreground)
     }
 
-    /// The person asked to try again what failed.
-    func retry() {
-        lifecycle.retry()
+    /// The button the person pressed, which `state` offered.
+    func perform(_ action: SidecarHostAction) {
+        #if os(macOS)
+        connection.perform(action)
+        #else
+        if action == .retry {
+            connection.retry()
+        }
+        #endif
     }
 
     private func publish() {
-        if state != lifecycle.state {
-            state = lifecycle.state
+        if state != connection.state {
+            state = connection.state
         }
-        if detail != lifecycle.detail {
-            detail = lifecycle.detail
-        }
-        let next = lifecycle.ready
+        let next = connection.ready
         if next?.id != ready?.id || next?.account.device !== ready?.account.device {
             let isOther = next?.id != ready?.id
             ready = next
@@ -75,7 +83,9 @@ final class SidecarHost: ObservableObject {
     }
 }
 
+#if os(iOS)
 extension SidecarLifecycle.Ready where Runtime == SdkSidecarRuntime {
     /// What a screen's view controller opens on.
     var sidecar: SdkSidecar { session.sidecar }
 }
+#endif

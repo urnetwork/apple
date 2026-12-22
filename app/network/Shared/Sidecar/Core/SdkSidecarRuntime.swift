@@ -2,22 +2,19 @@
 //  SdkSidecarRuntime.swift
 //  URnetwork
 //
-//  The host's sidecar over the sdk.
-//
-//  - iOS runs the sidecar in the app: the sdk's local core, with the
-//    components a phone has, its key in the Keychain (SidecarKeychainStore)
-//    and its sealed state in the app's own container. Never the bridge, which
-//    is the VPN component's, and never the tunnel extension's memory.
-//  - macOS runs none: ur daemon does, and the app is one of its clients, over
-//    the socket the daemon serves in this build's app group container, the
-//    only one the sandbox lets it reach.
+//  An iPhone's or iPad's sidecar over the sdk: its local core in the app, with
+//  the components a phone has, its key in the Keychain (SidecarKeychainStore)
+//  and its sealed state in the app's own container. Never the bridge, which is
+//  the VPN component's, and never the tunnel extension's memory. A Mac runs
+//  none in the app (SidecarDaemonConnection).
 //
 
+#if os(iOS)
 import Foundation
 import URnetworkSdk
 
 /// One open sdk Sidecar. Its calls run in order on a queue of its own, since
-/// each may take a lock the core holds or, on a Mac, ask the daemon.
+/// each may take a lock the core holds.
 final class SdkSidecarSession: NSObject, SidecarSession, @unchecked Sendable {
     typealias Device = SdkDeviceRemote
 
@@ -28,9 +25,7 @@ final class SdkSidecarSession: NSObject, SidecarSession, @unchecked Sendable {
     private let listener: SidecarSessionListener
     private let queue = DispatchQueue(label: "network.ur.sidecar.session", qos: .userInitiated)
     private var eventSub: SdkSubProtocol?
-    #if os(iOS)
     private var clockObserver: NSObjectProtocol?
-    #endif
 
     init(sidecar: SdkSidecar, device: SdkDeviceRemote, listener: SidecarSessionListener) {
         self.sidecar = sidecar
@@ -38,15 +33,13 @@ final class SdkSidecarSession: NSObject, SidecarSession, @unchecked Sendable {
         self.listener = listener
         super.init()
         eventSub = sidecar.add(SidecarStateEvents(changed: listener.onStateChanged))
-        #if os(iOS)
         // the core's waits stop while the phone sleeps, and a set clock moves
-        // what they wait for (UI-HANDOFF 4.3). A Mac's daemon hears its own
+        // what they wait for (UI-HANDOFF 4.3)
         clockObserver = NotificationCenter.default.addObserver(
             forName: .NSSystemClockDidChange, object: nil, queue: nil
         ) { _ in
             listener.onClockChanged()
         }
-        #endif
     }
 
     func readCore(_ answer: @escaping (SidecarCoreReading) -> Void) {
@@ -92,14 +85,12 @@ final class SdkSidecarSession: NSObject, SidecarSession, @unchecked Sendable {
     }
 
     func close(_ closed: @escaping () -> Void) {
-        #if os(iOS)
         if let clockObserver {
             NotificationCenter.default.removeObserver(clockObserver)
             self.clockObserver = nil
         }
-        #endif
         // not after the calls queued before it: one may be waiting on the
-        // daemon, which the close ends. It starts the close and returns
+        // network, which the close ends. It starts the close and returns
         sidecar.close(with: SidecarAnswer { _ in closed() })
         queue.async { [self] in
             eventSub?.close()
@@ -161,16 +152,9 @@ private final class SidecarAnswer: NSObject, SdkSidecarResultCallbackProtocol {
 
 final class SdkSidecarRuntime: SidecarRuntime {
 
-    private let settings: SidecarHostSettings
     /// opens each Sidecar off the main actor, one at a time
     private let queue = DispatchQueue(label: "network.ur.sidecar.open", qos: .userInitiated)
-    #if os(iOS)
     private let keyStore = SidecarKeychainStore()
-    #endif
-
-    init(settings: SidecarHostSettings) {
-        self.settings = settings
-    }
 
     func open(
         account: SidecarAccount<SdkDeviceRemote>,
@@ -190,8 +174,6 @@ final class SdkSidecarRuntime: SidecarRuntime {
         }
     }
 
-    #if os(iOS)
-
     /// What a phone's sidecar runs. The bridge is the VPN component's.
     private static let components = [
         SdkSidecarComponentEvs, SdkSidecarComponentMail, SdkSidecarComponentSockets, SdkSidecarComponentTls,
@@ -210,7 +192,6 @@ final class SdkSidecarRuntime: SidecarRuntime {
         sidecarSettings.stateDir = try Self.stateDirectory(instance: instance).path
         sidecarSettings.components = components
         sidecarSettings.hostClass = SdkSidecarHostClassIos
-        sidecarSettings.memoryBudgetByteCount = settings.memoryBudgetByteCount
         var error: NSError?
         // no presence signer: another device approves (DESIGN.md 16.6)
         guard let sidecar = SdkNewSidecarLocal(networkSpace, keyStore, nil, sidecarSettings, &error) else {
@@ -235,33 +216,6 @@ final class SdkSidecarRuntime: SidecarRuntime {
         values.isExcludedFromBackup = true
         try root.setResourceValues(values)
         return directory
-    }
-
-    #else
-
-    private func openSidecar(device: SdkDeviceRemote, instance: String) throws -> SdkSidecar {
-        guard let api = device.getApi() else {
-            throw SidecarRefusal(message: "the device holds no api")
-        }
-        // the daemon's own instance, not the network's: it runs one for every
-        // network, and the sdk follows this sign-in's
-        return try api.openDaemonSidecar(nil, settings: SidecarDaemon.settings())
-    }
-
-    #endif
-}
-
-#if os(macOS)
-enum SidecarDaemon {
-    /// How this build reaches the daemon. Without the app group container the
-    /// sdk's default socket is dialed, which the sandbox refuses, and the
-    /// daemon reads as not answering.
-    static func settings() -> SdkSidecarSettings? {
-        let settings = SdkDefaultSidecarSettings()
-        let container = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: DiagnosticsLogContract.appGroupIdentifier)
-        settings?.daemonSocketDir = container?.path ?? ""
-        return settings
     }
 }
 #endif

@@ -75,9 +75,10 @@ private struct SidecarScreenFollowing<Controller: SidecarScreenController>: View
 }
 
 /// Why there is no sidecar to show, in the place of a screen: one sentence,
-/// and Retry where the app has stopped trying by itself.
+/// and the button that helps where one does.
 struct SidecarHostStateView: View {
     @EnvironmentObject private var host: SidecarHost
+    @State private var confirmation: KitConfirmation?
 
     var body: some View {
         KitColumn {
@@ -89,11 +90,28 @@ struct SidecarHostStateView: View {
                         text: [host.state.words, host.state.message]
                             .filter { !$0.isEmpty }
                             .joined(separator: "\n"),
-                        action: host.state.canRetry
-                            ? KitAction(label: String(localized: "Retry"), run: host.retry)
-                            : nil
+                        action: host.state.action.map(action(for:))
                     )
                 }
+            }
+        }
+        .kitConfirmation($confirmation)
+    }
+
+    private func action(for action: SidecarHostAction) -> KitAction {
+        switch action {
+        case .retry:
+            return KitAction(label: String(localized: "Retry")) { host.perform(.retry) }
+        case .pair:
+            return KitAction(label: sidecarText("ur_set_up_computer")) { host.perform(.pair) }
+        case .restart:
+            let restart = KitAction(label: sidecarText("ur_restart")) { host.perform(.restart) }
+            return KitAction(label: restart.label) {
+                confirmation = KitConfirmation(
+                    title: sidecarText("ur_restart_title"),
+                    message: sidecarText("ur_restart_text"),
+                    action: restart
+                )
             }
         }
     }

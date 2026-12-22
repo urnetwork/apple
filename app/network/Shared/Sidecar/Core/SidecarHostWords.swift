@@ -17,20 +17,28 @@ extension SidecarHostState {
 
     /// What the sdk wrote for a person beside it, "" for nothing.
     var message: String {
-        if case .unavailable(_, let message) = self {
+        switch self {
+        case .unavailable(_, let message):
             return message
+        case .daemon(let standing) where !standing.errorWordsId.isEmpty:
+            return sidecarText(standing.errorWordsId)
+        default:
+            return ""
         }
-        return ""
     }
 
-    /// The host has given up until the person asks: Retry is offered.
-    var canRetry: Bool {
-        guard case .unavailable(let code, _) = self else { return false }
-        switch code {
-        case SidecarUnavailableCode.notPreview, SidecarUnavailableCode.unknownState:
-            return false
+    /// The button beside the words, nil where nothing the person presses
+    /// helps.
+    var action: SidecarHostAction? {
+        switch self {
+        case .unavailable(SidecarUnavailableCode.notPreview, _), .unavailable(SidecarUnavailableCode.unknownState, _):
+            return nil
+        case .unavailable:
+            return .retry
+        case .daemon(let standing):
+            return standing.button
         default:
-            return true
+            return nil
         }
     }
 
@@ -42,6 +50,8 @@ extension SidecarHostState {
             return true
         case .unenrolled(let reason):
             return reason.isEmpty
+        case .daemon(let standing):
+            return standing.isWorking
         default:
             return false
         }
@@ -71,6 +81,8 @@ extension SidecarHostState {
             return "sidecar_state_revoked"
         case .unavailable(let code, _):
             return Self.unavailableWordsId(code)
+        case .daemon(let standing):
+            return standing.wordsId
         }
     }
 

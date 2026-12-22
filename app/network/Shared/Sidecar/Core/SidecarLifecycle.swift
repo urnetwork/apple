@@ -2,43 +2,25 @@
 //  SidecarLifecycle.swift
 //  URnetwork
 //
-//  The app's connection to the sidecar as a plain state machine: given the
+//  A phone's connection to the sidecar as a plain state machine: given the
 //  gate, the signed-in account and whether the app is in front, it opens and
 //  closes the network's Sidecar and says where it stands. No clock and no
 //  thread of its own, so the tests drive it over a fake runtime.
 //
 //  - The Sidecar runs only while the gate is open and a network is signed in.
-//    It first opens with the app in front. A phone's stays open in the
-//    background with its work stopped (the sdk's SetForeground); a Mac's runs
-//    on, since its core is in ur daemon.
+//    It first opens with the app in front, and stays open in the background
+//    with its work stopped (the sdk's SetForeground).
 //  - Each network has its own instance, so another network's sign-in closes
 //    this one and opens its own, and an instance opens only once nothing else
 //    of it is in flight: two cores never run on one state directory.
 //  - An answer or a signal of a session since closed is dropped.
 //  - The screens see the sidecar as set up only once its enrollment is this
-//    sign-in's: a new sign-in may be another person of the same network, and a
-//    Mac's daemon may be on another network.
+//    sign-in's: a new sign-in may be another person of the same network.
 //  - It enrolls the sidecar where that is due, once each time the app comes to
 //    the front, never in a loop.
 //
 
 import Foundation
-
-/// What the host is held to.
-struct SidecarHostSettings {
-    /// the Sidecar's memory budget, 0 for the sdk's own for this kind of host
-    var memoryBudgetByteCount: Int64
-    /// the core runs outside the app (macOS), so the background stops nothing
-    var runsInBackground: Bool
-
-    static func `default`() -> SidecarHostSettings {
-        #if os(macOS)
-        SidecarHostSettings(memoryBudgetByteCount: 0, runsInBackground: true)
-        #else
-        SidecarHostSettings(memoryBudgetByteCount: 0, runsInBackground: false)
-        #endif
-    }
-}
 
 @MainActor
 final class SidecarLifecycle<Runtime: SidecarRuntime> {
@@ -54,18 +36,16 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
     }
 
     private let runtime: Runtime
-    private let settings: SidecarHostSettings
     /// runs the block on the main actor, after what is running there now
     private let post: (@escaping @MainActor () -> Void) -> Void
 
-    /// Each change of `state`, `detail` or `ready`.
+    /// Each change of `state` or `ready`.
     var onChange: () -> Void = {}
 
     private(set) var state: SidecarHostState = .off
-    private(set) var detail = SidecarHostDetail()
 
-    /// Nil while no Sidecar is set up for this sign-in. It stays through a
-    /// phone's background, so a screen draws what it had on the way back.
+    /// Nil while no Sidecar is set up for this sign-in. It stays through the
+    /// background, so a screen draws what it had on the way back.
     private(set) var ready: Ready?
 
     // the inputs
@@ -109,11 +89,9 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
 
     init(
         runtime: Runtime,
-        settings: SidecarHostSettings = .default(),
         post: @escaping (@escaping @MainActor () -> Void) -> Void
     ) {
         self.runtime = runtime
-        self.settings = settings
         self.post = post
     }
 
@@ -197,19 +175,15 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
         publish()
     }
 
-    private var worksNow: Bool {
-        isForeground || settings.runsInBackground
-    }
-
     private func isWanted(_ account: Account) -> Bool {
         guard !isEnded, isGateOpen else { return false }
-        // a phone's Sidecar never opens in the background, and one that is
+        // it never opens in the background, and one that is
         // open stays for the way back
-        return worksNow || wanted?.account.isSameSignIn(account) == true
+        return isForeground || wanted?.account.isSameSignIn(account) == true
     }
 
     private func openWhenFree() {
-        guard let wanted, let instance = wanted.instance, worksNow,
+        guard let wanted, let instance = wanted.instance, isForeground,
               wanted.session == nil, !wanted.isOpening, wanted.openFailure == nil,
               instanceHoldCounts[instance] == nil else {
             return
@@ -345,9 +319,9 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
     }
 
     /// Starts the unlock or the enrollment the core's state asks for. Neither
-    /// starts in a phone's background.
+    /// starts in the background.
     private func act() {
-        guard let wanted, let session = wanted.session, let reading = wanted.reading, worksNow else { return }
+        guard let wanted, let session = wanted.session, let reading = wanted.reading, isForeground else { return }
         let id = wanted.id
         if reading.state == SidecarCoreName.locked {
             guard !wanted.unlock.isStarted else { return }
@@ -398,12 +372,6 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
 
     private func publish() {
         let nextState = hostState()
-        let nextDetail = SidecarHostDetail(
-            coreState: wanted?.reading?.state ?? "",
-            coreReason: wanted?.reading?.reason ?? "",
-            sidecarId: wanted?.reading?.sidecarId ?? "",
-            message: (wanted?.enroll.refusal ?? wanted?.unlock.refusal ?? wanted?.openFailure)?.message ?? ""
-        )
         var nextReady: Ready?
         if let wanted, let session = wanted.session {
             if nextState.isReady {
@@ -412,11 +380,10 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
                 nextReady = ready
             }
         }
-        let isSame = nextState == state && nextDetail == detail
+        let isSame = nextState == state
             && nextReady?.id == ready?.id && nextReady?.account.device === ready?.account.device
         guard !isSame else { return }
         state = nextState
-        detail = nextDetail
         ready = nextReady
         onChange()
     }
@@ -428,7 +395,7 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
         guard account != nil else {
             return .notSignedIn
         }
-        guard worksNow else {
+        guard isForeground else {
             return .paused
         }
         guard let wanted else {
@@ -456,7 +423,7 @@ final class SidecarLifecycle<Runtime: SidecarRuntime> {
             case .other, .notEnrolled:
                 return Self.refusedState(wanted.enroll) ?? .unenrolled(reason: "")
             case .unknown:
-                return .unavailable(code: SidecarUnavailableCode.daemonUnreachable, message: "")
+                return .unavailable(code: SidecarUnavailableCode.enrollmentUnknown, message: "")
             }
         default:
             return .ofCore(state: reading.state, reason: reading.reason)

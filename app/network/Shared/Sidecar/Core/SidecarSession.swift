@@ -28,9 +28,9 @@ enum SidecarEnrollmentRelation: Equatable {
     /// this sign-in's
     case thisSignIn
     /// an earlier sign-in's, which may have been another person of the
-    /// network, or on a Mac another network's
+    /// network
     case other
-    /// it can't be read: a daemon that doesn't answer
+    /// it can't be read, as with a device that has no client yet
     case unknown
 }
 

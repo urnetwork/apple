@@ -246,21 +246,24 @@ func TestARefusedStartRoutesThroughTheUpsell(t *testing.T) {
 		"if isPro {",
 		"isPresentedDataPacks = true",
 		"if OutOfDataUpsell.issuesOffer(",
-		"balance.issueOnboardingOffer(surface: OutOfDataUpsell.offerSurface)",
+		"Task { @MainActor in",
+		"await balance.issueOnboardingOffer(surface: OutOfDataUpsell.offerSurface)",
 		"WelcomeOfferSurface.sheetEnabled(",
-		"case .welcome:", "isPresentedWelcomeOffer = true",
-		"case .trial:", "openUpgradeSheet(.outOfData, outOfData)")
+		"== .welcome {", "welcomeOfferOutOfData = outOfData", "isPresentedWelcomeOffer = true",
+		"} else {", "openUpgradeSheet(.outOfData, outOfData)")
 
-	// SPEC P1: low data's Get Pro issues the offer too, with the same wait
+	// SPEC P1: low data's Get Pro issues the offer too
 	upsellScanNone(t, "OutOfDataUpsellPresenter.route", route, "if outOfData, OutOfDataUpsell.issuesOffer(")
-	upsellScanInOrder(t, "OutOfDataUpsellPresenter.route", route,
-		"await Self.withDeadline(OutOfDataUpsell.offerIssueWait) {",
-		"welcomeOfferOutOfData = outOfData")
+	// a tap opens the plans at once: the only await is the offer's own, inside
+	// the task beside the route
+	if awaits := strings.Count(route, "await "); awaits != 1 {
+		t.Errorf("OutOfDataUpsellPresenter.route waits %d times, want only the offer's own task to", awaits)
+	}
+	upsellScanNone(t, "OutOfDataUpsellPresenter.route", route, "withDeadline", "Task.sleep", "routing")
 
 	rules := upsellScanSwift(t, "network/Shared/Billing/OutOfDataUpsell.swift")
 	upsellScanInOrder(t, "OutOfDataUpsell", rules,
 		`static let offerSurface = "out_of_data"`,
-		"static let offerIssueWait: TimeInterval = 4",
 		"static let buyDataDisconnectWait: TimeInterval = 10")
 
 	for _, tab := range []string{"network/iOS/Navigation/MainTabView.swift", "network/mac0S/Navigation/MainNavigationSplitView.swift"} {

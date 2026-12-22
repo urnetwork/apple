@@ -108,7 +108,9 @@ func (f *macosAutomationFixture) script(relative, body string) {
 
 func (f *macosAutomationFixture) run(args ...string) (string, error) {
 	f.t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	// a hang guard: the root campaign's fake phases took up to about three
+	// minutes on a loaded Mac
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "/bin/bash", append([]string{f.entry}, args...)...)
 	cmd.Dir = f.root

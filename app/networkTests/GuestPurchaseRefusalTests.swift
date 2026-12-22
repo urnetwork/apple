@@ -178,12 +178,9 @@ struct GuestPurchaseRefusalTests {
         // before the guest status is known
         let entry = {
             GuestAccount.purchaseEntry(
-                isGuest: GuestAccount.isGuest(guestModeClaim: false, serverGuest: viewModel.isGuest),
-                guestKnown: GuestAccount.isGuestKnown(guestModeClaim: false, serverAnswered: viewModel.isGuestKnown),
-                checkoutRefusesGuests: BillingDistribution.direct.checkoutRefusesGuests
+                isGuest: GuestAccount.isGuest(guestModeClaim: false, serverGuest: viewModel.isGuest)
             )
         }
-        #expect(!viewModel.isGuestKnown)
         #expect(entry() == .checkout)
 
         viewModel.serverRefusedGuestPurchase()

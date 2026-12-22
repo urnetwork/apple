@@ -78,6 +78,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
 
     @Published private(set) var isPurchasing: Bool = false
     @Published private(set) var purchaseSuccess: Bool = false
+    /// The account already was Pro when the purchase started: Pro says nothing
+    /// about this payment, only its report's credit does.
+    @Published private(set) var purchaseAwaitsCredit: Bool = false
     /// Stripe has no Ask to Buy; a purchase is never pending.
     let purchasePending: Bool = false
     @Published private(set) var purchaseError: String?
@@ -110,6 +113,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     private let openExternal: (URL) -> Bool
 
     private var onPurchaseSuccess: (() -> Void)?
+    /// Whether the account is Pro now (MainView: the device manager's).
+    var accountIsPro: () -> Bool = { false }
+    /// Runs when the server says a payment that awaited its credit has it
+    /// (MainView: the confirmation poll ends at the next read).
+    var onPurchaseCredited: (() -> Void)?
     /// Bumped per purchase attempt: an answer for an earlier attempt is dropped.
     private var attempt: Int = 0
     private var plan: PaymentOption = .yearly
@@ -231,6 +239,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         self.plan = plan
         isPurchasing = true
         purchaseSuccess = false
+        purchaseAwaitsCredit = accountIsPro()
         purchaseError = nil
         purchaseRetryPlan = nil
         purchaseConfirmingTitle = nil
@@ -493,6 +502,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
                     let storeId = report.map { $0.storeId.isEmpty ? purchaseId.storeId : $0.storeId } ?? purchaseId.storeId
                     ClientEvents.shared.endPurchase(attempt) { $0.complete(storeId) }
                 }
+                // the payment the success screen is about, not an earlier one
+                if credited, let confirmed = self.confirmedPurchase, confirmed.id == purchaseId, confirmed.attempt == self.attempt, self.purchaseAwaitsCredit {
+                    self.purchaseAwaitsCredit = false
+                    self.onPurchaseCredited?()
+                }
                 if !SdkIsPurchaseReportTerminal(report?.status) {
                     self.reportedPurchaseIds.remove(purchaseId)
                 }
@@ -504,6 +518,13 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// page named none, so no report and no refusal can come for it).
     private func confirm(_ purchaseId: StripePurchaseId?) {
         confirmedPurchase = purchaseId.map { ConfirmedPurchase(id: $0, plan: plan, attempt: attempt) }
+    }
+
+    /// The confirmation poll saw the payment's credit in the balance.
+    func purchaseCreditSeen() {
+        if purchaseSuccess && purchaseAwaitsCredit {
+            purchaseAwaitsCredit = false
+        }
     }
 
     /// The server refused a card payment after checkout: a yearly trial whose

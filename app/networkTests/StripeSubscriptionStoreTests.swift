@@ -503,6 +503,91 @@ struct StripeSubscriptionStoreTests {
         #expect(!store.isRestoringPurchases)
     }
 
+    // MARK: a payment beside a plan
+
+    /// "You're premium." showed at once to an account that already was Pro,
+    /// for a payment nobody had confirmed. Its payment's credited report is
+    /// the confirmation; a free account's is Pro, as before.
+    @Test @MainActor func aPaymentBesideAPlanIsConfirmedByItsCredit() async {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_secret", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        var credited = 0
+        var awaitedAtPoll: [Bool] = []
+        store.onPurchaseCredited = { credited += 1 }
+
+        // free before
+        await store.purchase(plan: .yearly, onSuccess: { awaitedAtPoll.append(store.purchaseAwaitsCredit) })
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        #expect(!store.purchaseConfirmed(isPro: false))
+        #expect(store.purchaseConfirmed(isPro: true))
+        client.reportDones[0](StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        await Self.settle()
+        #expect(credited == 0)
+
+        // Pro before
+        store.accountIsPro = { true }
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_2", publishableKey: "pk_1", subscriptionId: "sub_test_2"))
+        await store.purchase(plan: .yearly, onSuccess: { awaitedAtPoll.append(store.purchaseAwaitsCredit) })
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        #expect(awaitedAtPoll == [false, true])
+        #expect(!store.purchaseConfirmed(isPro: true))
+
+        // the earlier payment's late answer confirms nothing
+        client.reportDones[0](StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        // nor does a pending one of its own
+        client.reportDones[1](StripePurchaseReport(status: SdkPurchaseReportStatusPending))
+        await Self.settle()
+        #expect(!store.purchaseConfirmed(isPro: true))
+        #expect(credited == 0)
+
+        client.reportDones[1](StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        await Self.settle()
+        #expect(store.purchaseConfirmed(isPro: true))
+        #expect(credited == 1)
+    }
+
+    /// The balance grew before the report answered: the poll's confirmation
+    /// is the credit. A crypto invoice, no purchase of the store, follows Pro.
+    @Test @MainActor func theBalanceConfirmsAPaymentBesideAPlanToo() async {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_secret", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        store.accountIsPro = { true }
+        await store.purchase(plan: .yearly, onSuccess: {})
+        #expect(store.purchaseConfirmed(isPro: true), "not a success screen of the store's yet")
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        #expect(!store.purchaseConfirmed(isPro: true))
+        store.purchaseCreditSeen()
+        #expect(store.purchaseConfirmed(isPro: true))
+        #expect(!store.purchaseConfirmed(isPro: false))
+    }
+
+    // MARK: a purchase before the account is read
+
+    /// A tap made before the jwt was read goes on by itself once it is; it
+    /// asked for a restart of the app. Nothing here waits on a clock.
+    @Test @MainActor func aPurchaseWaitsForTheAccountWithTheSameTap() async {
+        var paused: TimeInterval = 0
+        let pause: (TimeInterval) async -> Void = { paused += $0 }
+
+        #expect(await PurchaseAccount.ready(pause: pause, { "network" }) == "network")
+        #expect(paused == 0)
+
+        var reads = 0
+        let late = await PurchaseAccount.ready(pause: pause, { () -> String? in
+            reads += 1
+            return reads < 4 ? nil : "network"
+        })
+        #expect(late == "network")
+        #expect(reads == 4)
+        #expect(paused < 1)
+
+        paused = 0
+        #expect(await PurchaseAccount.ready(pause: pause, { () -> String? in nil }) == nil)
+        #expect(abs(paused - PurchaseAccount.readyWait) < 0.001)
+    }
+
     // MARK: the welcome offer (the onboarding plan step, the offer page and sheet)
 
     @Test @MainActor func theOfferIsRedeemableOnlyWhenThePricesSaySo() async {

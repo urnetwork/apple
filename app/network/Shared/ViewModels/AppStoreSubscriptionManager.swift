@@ -104,6 +104,10 @@ class AppStoreSubscriptionManager: ObservableObject {
 
     @Published var isPurchasing: Bool = false
     @Published private(set) var purchaseSuccess: Bool = false
+    /// The account already was Pro when the purchase started, and the server
+    /// has not said yet that this one is credited (the report did not get
+    /// through): Pro says nothing about it.
+    @Published private(set) var purchaseAwaitsCredit: Bool = false
 
     /**
      * StoreKit ACCEPTED the purchase but it is not complete: it needs approval
@@ -152,6 +156,14 @@ class AppStoreSubscriptionManager: ObservableObject {
 
     private var networkId: SdkId?
     var onPurchaseSuccess: (() -> Void)?
+    /// The signed-in network now (MainView: the device manager's jwt), for a
+    /// manager made before the jwt was read.
+    var signedInNetworkId: () -> SdkId? = { nil }
+    /// Whether the account is Pro now (MainView: the device manager's).
+    var accountIsPro: () -> Bool = { false }
+    /// Runs when the server says a purchase that awaited its credit has it
+    /// (MainView: the confirmation poll ends at the next read).
+    var onPurchaseCredited: (() -> Void)?
 
     /**
      * Bumped for every transaction the process-scoped
@@ -198,6 +210,10 @@ class AppStoreSubscriptionManager: ObservableObject {
                     creditedNetworkId == networkUUID
                 else {
                     return
+                }
+                if self.purchaseAwaitsCredit {
+                    self.purchaseAwaitsCredit = false
+                    self.onPurchaseCredited?()
                 }
                 // The in-flight purchase callback, when there IS one.
                 self.onPurchaseSuccess?()
@@ -383,6 +399,7 @@ class AppStoreSubscriptionManager: ObservableObject {
         await setIsPurchasing(true)
         setPurchaseSuccess(false)
         setPurchasePending(false)
+        self.purchaseAwaitsCredit = false
         self.purchaseError = nil
         self.restoreResultMessage = nil
 
@@ -510,6 +527,7 @@ class AppStoreSubscriptionManager: ObservableObject {
          */
         setPurchaseSuccess(false)
         setPurchasePending(false)
+        self.purchaseAwaitsCredit = accountIsPro()
         self.purchaseError = nil
         self.restoreResultMessage = nil
 
@@ -521,10 +539,12 @@ class AppStoreSubscriptionManager: ObservableObject {
             /**
              * The purchase is attributed to the network via appAccountToken.
              * With no usable networkId the App Store webhook could never
-             * credit anyone -- refuse loudly instead of the old silent return
-             * (the user tapped "buy" and nothing at all happened).
+             * credit anyone. A manager made before the jwt was read has none
+             * yet: the same tap waits for it and goes on, and only when it
+             * does not come is the user told -- never a silent return (the
+             * user tapped "buy" and nothing at all happened).
              */
-            guard let networkId = self.networkId, let networkUUID = UUID(uuidString: networkId.idStr) else {
+            guard let networkUUID = await PurchaseAccount.ready({ self.signedInNetworkUUID() }) else {
                 ClientEvents.shared.endPurchase(attempt) { $0.fail("network_not_found", storeId: "") }
                 self.purchaseError = String(localized: "Your account isn't ready for purchases. Please restart the app and try again.")
                 await setIsPurchasing(false)
@@ -584,6 +604,7 @@ class AppStoreSubscriptionManager: ObservableObject {
                          * outcome, and the poll closes the loop by refreshing
                          * the jwt to pro.
                          */
+                        self.purchaseAwaitsCredit = false
                         setPurchaseSuccess(true)
 
                     case .wrongNetwork:
@@ -625,8 +646,8 @@ class AppStoreSubscriptionManager: ObservableObject {
                          * (no monitor bump happened, so start it directly) and
                          * show the poll-keyed confirming screen.
                          */
-                        self.onPurchaseSuccess?()
                         setPurchaseSuccess(true)
+                        self.onPurchaseSuccess?()
                     }
 
                 case .unverified( _, let error):
@@ -668,6 +689,25 @@ class AppStoreSubscriptionManager: ObservableObject {
         }
 
         await setIsPurchasing(false)
+    }
+
+    /// The signed-in network's id, read again while it is not known: this
+    /// manager's id is the one it was made with, from a jwt that may not have
+    /// been read yet. Once known it stays: a session has one network.
+    @MainActor
+    private func signedInNetworkUUID() -> UUID? {
+        if networkId == nil {
+            networkId = signedInNetworkId()
+        }
+        return networkId.flatMap { UUID(uuidString: $0.idStr) }
+    }
+
+    /// The confirmation poll saw the purchase's credit in the balance.
+    @MainActor
+    func purchaseCreditSeen() {
+        if purchaseSuccess && purchaseAwaitsCredit {
+            purchaseAwaitsCredit = false
+        }
     }
 
     /**

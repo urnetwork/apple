@@ -90,9 +90,6 @@ class SubscriptionBalanceViewModel: ObservableObject {
      * is read from the live auth methods. See GuestAccount.isGuest.
      */
     @Published private(set) var isGuest: Bool = false
-    /// A balance read succeeded this session, so `isGuest` is the server's
-    /// answer and not the default (GuestAccount.isGuestKnown).
-    @Published private(set) var isGuestKnown: Bool = false
 
     private let refreshJwt: () -> Void
     /// Reports a loaded balance's Pro to the sdk's decision (DeviceManager's
@@ -513,9 +510,6 @@ class SubscriptionBalanceViewModel: ObservableObject {
         self.usedBalanceByteCount = Int(SdkUsedBalanceByteCount(result))
         self.startBalanceByteCount = Int(result.startBalanceByteCount)
         self.isGuest = result.guest
-        if !self.isGuestKnown {
-            self.isGuestKnown = true
-        }
 
         // The server is the source of truth for Pro, and `currentSubscription` is
         // non-nil exactly when the network is Pro. The jwt's `pro` claim is baked
@@ -608,7 +602,10 @@ class SubscriptionBalanceViewModel: ObservableObject {
      * Start the post-purchase confirmation on the SDK controller: a plan
      * purchase (every purchase this app makes gives Pro), confirmed on the
      * server's Pro with data left, the rule this poll always used. A network
-     * already Pro (a store's renewal, a restore) confirms at the next read.
+     * already Pro (a store's renewal, a restore) confirms at the next read. A
+     * payment on an account that already was Pro (purchaseAwaitsCredit) is not
+     * confirmed by that Pro: the balance has to grow, or the store hear that
+     * the payment is credited (purchaseCredited), within the sdk's budget.
      */
     func startPolling() {
 
@@ -620,6 +617,26 @@ class SubscriptionBalanceViewModel: ObservableObject {
         }
         self.setIsPolling(true)
 
+        if purchaseAwaitsCredit() {
+            balanceController.startPurchaseConfirmation()
+        } else {
+            balanceController.startPlanPurchaseConfirmation()
+        }
+    }
+
+    /// Whether the purchase being confirmed was made on an account that already
+    /// was Pro, and is not known to be credited (MainView: the stores').
+    var purchaseAwaitsCredit: () -> Bool = { false }
+    /// Runs when the server's balance confirmed the purchase.
+    var onPurchaseConfirmed: (() -> Void)?
+
+    /// The server said the payment being confirmed is credited: the next read,
+    /// which also refreshes the jwt, ends the confirmation.
+    func purchaseCredited() {
+        guard isPolling else {
+            clearPurchaseConfirmationTimeout()
+            return
+        }
         balanceController.startPlanPurchaseConfirmation()
     }
 
@@ -633,6 +650,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
             // the read that confirmed it is applied (applyBalance), which also
             // refreshes the jwt to pro
             endPurchaseConfirmation()
+            onPurchaseConfirmed?()
         case SdkPurchaseConfirmationStateConfirmationGaveUp:
             /**
              * Give up waiting for the server to confirm the purchase. The money was
@@ -721,7 +739,10 @@ protocol SubscriptionBalanceControlling: AnyObject {
     /// Reads now and returns once a read made after the call has settled:
     /// true when it loaded, false when it failed or the session ended.
     func refresh() async -> Bool
+    /// Confirms on the server's Pro with data left.
     func startPlanPurchaseConfirmation()
+    /// Confirms on what changed since the last loaded balance: Pro, or more data.
+    func startPurchaseConfirmation()
     func cancelPurchaseConfirmation()
     func clearPurchaseConfirmation()
 }
@@ -810,6 +831,10 @@ final class SdkSubscriptionBalance: SubscriptionBalanceControlling {
 
     func startPlanPurchaseConfirmation() {
         controller?.startPlanPurchaseConfirmation()
+    }
+
+    func startPurchaseConfirmation() {
+        controller?.startPurchaseConfirmation()
     }
 
     func cancelPurchaseConfirmation() {

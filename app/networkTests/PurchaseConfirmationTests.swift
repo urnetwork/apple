@@ -61,7 +61,6 @@ struct PurchaseConfirmationTests {
         #expect(viewModel.pendingByteCount == 10)
         #expect(viewModel.startBalanceByteCount == 100)
         #expect(viewModel.isGuest)
-        #expect(viewModel.isGuestKnown)
         #expect(!viewModel.errorFetchingSubscriptionBalance)
     }
 
@@ -111,6 +110,46 @@ struct PurchaseConfirmationTests {
         // a second purchase hand-back while confirming does not restart it
         viewModel.startPolling()
         #expect(controller.calls == [.startPlanPurchaseConfirmation])
+    }
+
+    /// An account that already was Pro (a plan beside another) reads Pro at
+    /// the first read, so the plan rule confirmed its payment before anyone
+    /// had: the balance has to change, or the payment be reported credited.
+    @Test func aPaymentBesideAPlanIsNotConfirmedByThePro() {
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
+        var confirmed = 0
+        viewModel.purchaseAwaitsCredit = { true }
+        viewModel.onPurchaseConfirmed = { confirmed += 1 }
+        viewModel.setActive(true)
+        controller.calls.removeAll()
+
+        viewModel.startPolling()
+        #expect(controller.calls == [.startPurchaseConfirmation])
+
+        // the store heard that the payment is credited: the next read ends it
+        viewModel.purchaseCredited()
+        #expect(controller.calls == [.startPurchaseConfirmation, .startPlanPurchaseConfirmation])
+        #expect(viewModel.isPolling)
+        controller.emit(SdkPurchaseConfirmationStateConfirmed)
+        #expect(!viewModel.isPolling)
+        #expect(confirmed == 1)
+    }
+
+    /// The credit is reported after the poll gave up: the give-up goes.
+    @Test func aCreditAfterTheGiveUpClearsIt() {
+        let controller = FakeSubscriptionBalanceController()
+        let viewModel = makeViewModel(controller)
+        viewModel.purchaseAwaitsCredit = { true }
+        viewModel.setActive(true)
+        viewModel.startPolling()
+        controller.emit(SdkPurchaseConfirmationStateConfirmationGaveUp)
+        #expect(viewModel.purchaseConfirmationTimedOut)
+        controller.calls.removeAll()
+
+        viewModel.purchaseCredited()
+        #expect(!viewModel.purchaseConfirmationTimedOut)
+        #expect(controller.calls.isEmpty)
     }
 
     @Test func timeInactiveDoesNotRunOutTheConfirmation() {

@@ -68,9 +68,10 @@ struct GuestConversionSheet: View {
  * The gate reads the server's guest status again as it opens (a balance
  * read), and follows it while it shows: a balance that reports a guest, or a
  * checkout the server refused as one (MainView's serverRefusedGuestPurchase),
- * swaps the checkout for the conversion. A refreshed guest reads as an
- * account until the balance answers, so the App Store checkout waits for that
- * answer, with a retry when the read fails (`purchaseEntry`).
+ * swaps the checkout for the conversion. The checkout never waits for that
+ * answer (`purchaseEntry`): a refreshed guest reads as an account until it
+ * comes, and one that bought from the App Store meanwhile gets the conversion
+ * over its paid screen (GuestSignInAfterPurchase).
  *
  * The conversion is presented over the gate, not as its content: the
  * add-sign-in sheet dismisses itself when it is done, and as the content it
@@ -83,6 +84,7 @@ struct GuestPurchaseGate<Checkout: View>: View {
 
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
+    @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
 
     @Environment(\.dismiss) private var dismiss
@@ -96,28 +98,25 @@ struct GuestPurchaseGate<Checkout: View>: View {
     @State private var isPresentedConversion = false
 
     var body: some View {
-        let guestModeClaim = deviceManager.parsedJwt?.guestMode
         let entry = GuestAccount.purchaseEntry(
             isGuest: GuestAccount.isGuest(
-                guestModeClaim: guestModeClaim,
+                guestModeClaim: deviceManager.parsedJwt?.guestMode,
                 serverGuest: subscriptionBalanceViewModel.isGuest
             ),
-            guestKnown: GuestAccount.isGuestKnown(
-                guestModeClaim: guestModeClaim,
-                serverAnswered: subscriptionBalanceViewModel.isGuestKnown
-            ),
-            checkoutRefusesGuests: BillingDistribution.current.checkoutRefusesGuests,
+            purchaseUnderway: subscriptionManager.isPurchasing || subscriptionManager.purchaseSuccess,
             signInMethodAdded: signInMethodAdded
         )
         Group {
             switch entry {
             case .checkout:
                 checkout()
+                    .modifier(GuestSignInAfterPurchase(
+                        urApiService: urApiService,
+                        signInMethodAdded: signInMethodAdded
+                    ))
             case .addSignInMethod:
                 // under the conversion until it closes
                 themeManager.currentTheme.backgroundColor.ignoresSafeArea()
-            case .checkingGuest:
-                guestCheck
             }
         }
         .onAppear {
@@ -158,43 +157,52 @@ struct GuestPurchaseGate<Checkout: View>: View {
             await subscriptionBalanceViewModel.fetchSubscriptionBalance()
         }
     }
+}
 
-    /// Stands in for the checkout until the balance answers: a spinner while
-    /// it loads, a retry when it failed. On macOS the close the checkout
-    /// would carry is here too.
-    private var guestCheck: some View {
-        VStack(spacing: 0) {
-            #if os(macOS)
-            HStack {
-                Spacer()
-                Button(action: {
-                    dismiss()
-                }) {
-                    Image(systemName: "xmark")
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+/**
+ * The conversion over an App Store purchase's paid screen, for a network that
+ * turned out to be a legacy guest: the App Store takes the money before the
+ * server hears of it, and nothing signs back in to a guest network. It opens
+ * once, by itself, whichever is known first, the payment or the guest; closed
+ * without a sign-in method, the paid screen stays.
+ */
+struct GuestSignInAfterPurchase: ViewModifier {
+
+    @EnvironmentObject var deviceManager: DeviceManager
+    @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
+    @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
+
+    let urApiService: UrApiServiceProtocol
+    /// The conversion that opened before this purchase added a sign-in method,
+    /// and the guest signals have not caught up.
+    var signInMethodAdded: Bool = false
+
+    @State private var isPresentedConversion = false
+
+    private var asksForSignIn: Bool {
+        GuestAccount.asksForSignIn(
+            purchased: subscriptionManager.purchaseSuccess,
+            isGuest: !signInMethodAdded && GuestAccount.isGuest(
+                guestModeClaim: deviceManager.parsedJwt?.guestMode,
+                serverGuest: subscriptionBalanceViewModel.isGuest
+            )
+        )
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                if asksForSignIn {
+                    isPresentedConversion = true
                 }
-                .buttonStyle(.plain)
-                .help(String(localized: "Close"))
             }
-            #endif
-
-            Spacer()
-
-            if subscriptionBalanceViewModel.errorFetchingSubscriptionBalance && !subscriptionBalanceViewModel.isLoading {
-                SectionLoadFailedView(retry: {
-                    recheckGuest()
-                })
-            } else {
-                ProgressView()
+            .onChange(of: asksForSignIn) { asks in
+                if asks {
+                    isPresentedConversion = true
+                }
             }
-
-            Spacer()
-        }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        #if os(macOS)
-        .frame(minWidth: 420, minHeight: 320)
-        #endif
-        .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+            .signedInSheet(isPresented: $isPresentedConversion) {
+                GuestConversionSheet(urApiService: urApiService)
+            }
     }
 }

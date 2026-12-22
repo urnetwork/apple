@@ -8,7 +8,7 @@ final class SelectedProviderCountTests: XCTestCase {
         let count = selectedProviderCount(
             selectedId: "country:FR",
             selectedCount: 12,
-            fetched: [("country:DE", 7), ("country:FR", 40)]
+            fetched: ["country:DE": 7, "country:FR": 40]
         )
         XCTAssertEqual(count, 40)
     }
@@ -17,12 +17,12 @@ final class SelectedProviderCountTests: XCTestCase {
         let count = selectedProviderCount(
             selectedId: "country:FR",
             selectedCount: 12,
-            fetched: [("country:DE", 7)]
+            fetched: ["country:DE": 7]
         )
         XCTAssertEqual(count, 12)
     }
 
     func testSelectionCountWhenNothingIsSelected() {
-        XCTAssertEqual(selectedProviderCount(selectedId: nil, selectedCount: 0, fetched: [("country:DE", 7)]), 0)
+        XCTAssertEqual(selectedProviderCount(selectedId: nil, selectedCount: 0, fetched: ["country:DE": 7]), 0)
     }
 }

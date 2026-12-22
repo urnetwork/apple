@@ -130,6 +130,10 @@ struct ConnectActions: View {
     // PaymentPastDue), and the notice's "Update payment method" link
     let paymentPastDue: PaymentPastDue?
     let updatePaymentMethodURL: () async -> URL
+    // another plan beside a crypto payment, for the plan card's notice (see
+    // OtherPlan), and its close
+    let otherPlan: OtherPlan?
+    let closeOtherPlanNotice: () -> Void
     // the free trial's status line on the plan card, as on the Account screen
     let trialStatus: TrialStatus?
     @Binding var selectedWindowType: WindowType
@@ -967,6 +971,15 @@ struct ConnectActions: View {
                     pastDue: paymentPastDue,
                     updatePaymentMethodURL: updatePaymentMethodURL,
                     openUpgradeSheet: { openUpgradeSheet(.paymentFailed) }
+                )
+            }
+
+            // another plan beside a crypto payment, as on the account plan card
+            if let otherPlan {
+                OtherPlanNotice(
+                    otherPlan: otherPlan,
+                    updatePaymentMethodURL: updatePaymentMethodURL,
+                    close: closeOtherPlanNotice
                 )
             }
 

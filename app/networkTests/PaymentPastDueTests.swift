@@ -65,6 +65,8 @@ private final class BalanceSubscriptionState: SubscriptionStateTracking {
 
     func refresh() {}
 
+    func closeOtherPlanNotice() {}
+
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
         .unchanged
     }

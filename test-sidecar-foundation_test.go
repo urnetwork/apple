@@ -1,0 +1,223 @@
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// What the sidecar's screens share with the sdk, the other apps and their own
+// string table, read from the source, since no Xcode runs here:
+//
+//   - every word a screen asks for is in Sidecar.xcstrings, whose missing key
+//     would show as its id;
+//   - the names the sdk's shell and daemon controllers use for tabs, rows, taps
+//     and states are the ones the app knows, where the sdk is beside this
+//     repository;
+//   - the kit's rules are held to Android's own vectors, where android is;
+//   - the sidecar's keychain store is made in one place, which hands it to the
+//     sdk: its calls block, and the sdk makes them off the main actor.
+//
+// Run: GOWORK=off go test -count=1 test-sidecar-foundation_test.go
+
+func sidecarFoundationRoot(t *testing.T) string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate Apple source")
+	}
+	return filepath.Dir(source)
+}
+
+func sidecarFoundationRead(t *testing.T, rel string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(sidecarFoundationRoot(t), rel))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// A file of a repository beside this one. The test is skipped without it.
+func sidecarFoundationBeside(t *testing.T, rel string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(sidecarFoundationRoot(t), "..", rel))
+	if os.IsNotExist(err) {
+		t.Skipf("%s is not beside this repository", rel)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// The app's swift sources, comments left out, by their path in the repository.
+func sidecarFoundationSources(t *testing.T) map[string]string {
+	t.Helper()
+	root := sidecarFoundationRoot(t)
+	comment := regexp.MustCompile(`(?m)^\s*//.*$`)
+	sources := map[string]string{}
+	err := filepath.WalkDir(filepath.Join(root, "app/network"), func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".swift") {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(root, path)
+		sources[filepath.ToSlash(rel)] = comment.ReplaceAllString(string(data), "")
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sources
+}
+
+func TestSidecarWordsAreInTheirTable(t *testing.T) {
+	catalog := struct {
+		Strings map[string]json.RawMessage `json:"strings"`
+	}{}
+	if err := json.Unmarshal([]byte(sidecarFoundationRead(t, "app/network/Shared/Resources/Sidecar.xcstrings")), &catalog); err != nil {
+		t.Fatal(err)
+	}
+	// the first argument of a call, which may choose between two ids
+	call := regexp.MustCompile(`sidecarText\(\s*([^,()]*)`)
+	id := regexp.MustCompile(`"([a-z0-9_]+)"`)
+	// a state's words are chosen by id, away from the call that reads them
+	chosen := regexp.MustCompile(`"((?:sidecar_state|ur)_[a-z0-9_]+)"`)
+	found := 0
+	check := func(path string, id string) {
+		found += 1
+		if _, ok := catalog.Strings[id]; !ok {
+			t.Errorf("%s uses %q, which Sidecar.xcstrings lacks: tag it for apple in the localizations repo", path, id)
+		}
+	}
+	for path, source := range sidecarFoundationSources(t) {
+		for _, match := range call.FindAllStringSubmatch(source, -1) {
+			for _, word := range id.FindAllStringSubmatch(match[1], -1) {
+				check(path, word[1])
+			}
+		}
+		if strings.HasPrefix(path, "app/network/Shared/Sidecar/Core/") {
+			for _, word := range chosen.FindAllStringSubmatch(source, -1) {
+				check(path, word[1])
+			}
+		}
+	}
+	if found < 60 {
+		t.Fatalf("the scan found only %d words: its patterns no longer match the source", found)
+	}
+}
+
+// The values of a go source's string constants whose names begin with prefix.
+func sidecarFoundationGoValues(source string, prefix string) []string {
+	constant := regexp.MustCompile(`(?m)^\s*` + prefix + `[A-Z]\w*\s*(?:string\s*)?=\s*"([^"]*)"`)
+	values := []string{}
+	for _, match := range constant.FindAllStringSubmatch(source, -1) {
+		if match[1] != "" {
+			values = append(values, match[1])
+		}
+	}
+	slices.Sort(values)
+	return values
+}
+
+// The raw values of a swift enum's cases.
+func sidecarFoundationSwiftCases(t *testing.T, source string, name string) []string {
+	t.Helper()
+	_, body, ok := strings.Cut(source, "enum "+name+": String")
+	if !ok {
+		t.Fatalf("no enum %s", name)
+	}
+	body, _, _ = strings.Cut(body, "\n}")
+	// a switch's cases begin with a dot
+	enumCase := regexp.MustCompile(`(?m)^    case (\w+)(?: = "([^"]+)")?$`)
+	values := []string{}
+	for _, match := range enumCase.FindAllStringSubmatch(body, -1) {
+		if match[2] != "" {
+			values = append(values, match[2])
+		} else {
+			values = append(values, match[1])
+		}
+	}
+	slices.Sort(values)
+	return values
+}
+
+func TestSidecarShellNamesAreTheSdks(t *testing.T) {
+	sdk := sidecarFoundationBeside(t, "sdk/sidecar_shell_rules.go")
+	for _, names := range []struct {
+		prefix string
+		file   string
+		enum   string
+	}{
+		{"SidecarShellTab", "app/network/Shared/Sidecar/Shell/MainNavigationTab.swift", "MainNavigationTab"},
+		{"SidecarShellTap", "app/network/Shared/Sidecar/Shell/SidecarShellScreen.swift", "SidecarTabTap"},
+		{"SidecarShellRow", "app/network/Main/Sidecar/Shell/SidecarAccountRows.swift", "SidecarAccountRow"},
+	} {
+		want := sidecarFoundationGoValues(sdk, names.prefix)
+		got := sidecarFoundationSwiftCases(t, sidecarFoundationRead(t, names.file), names.enum)
+		if len(want) == 0 || !slices.Equal(want, got) {
+			t.Errorf("%s has %q, and the sdk's %s names are %q", names.enum, got, names.prefix, want)
+		}
+	}
+}
+
+func TestSidecarDaemonNamesAreTheSdks(t *testing.T) {
+	sdk := sidecarFoundationBeside(t, "sdk/sidecar_daemon.go")
+	known := map[string]bool{}
+	for _, prefix := range []string{"SidecarDaemonState", "SidecarDaemonReason", "SidecarDaemonAction", "SidecarDaemonError"} {
+		values := sidecarFoundationGoValues(sdk, prefix)
+		if len(values) == 0 {
+			t.Fatalf("the sdk has no %s names", prefix)
+		}
+		for _, value := range values {
+			known[value] = true
+		}
+	}
+	source := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarDaemonStanding.swift")
+	_, names, _ := strings.Cut(source, "enum SidecarDaemonName {")
+	names, _, _ = strings.Cut(names, "\n}")
+	declared := map[string]bool{}
+	for _, match := range regexp.MustCompile(`static let \w+ = "([^"]+)"`).FindAllStringSubmatch(names, -1) {
+		declared[match[1]] = true
+		if !known[match[1]] {
+			t.Errorf("the app knows a daemon id %q that the sdk does not have", match[1])
+		}
+	}
+	// each reason has a sentence of its own, so a new one is not lost in "Not available right now"
+	for _, reason := range sidecarFoundationGoValues(sdk, "SidecarDaemonReason") {
+		if !declared[reason] {
+			t.Errorf("the app has no words for the sdk's daemon reason %q", reason)
+		}
+	}
+}
+
+func TestSidecarKitVectorsAreAndroids(t *testing.T) {
+	want := sidecarFoundationBeside(t, "android/app/app/src/test/resources/kit/kit-vectors.json")
+	got := sidecarFoundationRead(t, "app/networkTests/Fixtures/kit-vectors.json")
+	if !bytes.Equal([]byte(want), []byte(got)) {
+		t.Error("app/networkTests/Fixtures/kit-vectors.json is not android's: copy it again and make KitRules pass it")
+	}
+}
+
+func TestSidecarKeychainStoreIsMadeForTheSdkAlone(t *testing.T) {
+	made := []string{}
+	for path, source := range sidecarFoundationSources(t) {
+		for range strings.Count(source, "SidecarKeychainStore(") {
+			made = append(made, path)
+		}
+	}
+	if want := []string{"app/network/Shared/Sidecar/Core/SdkSidecarRuntime.swift"}; !slices.Equal(made, want) {
+		t.Errorf("the sidecar's keychain store is made in %q, want %q", made, want)
+	}
+}

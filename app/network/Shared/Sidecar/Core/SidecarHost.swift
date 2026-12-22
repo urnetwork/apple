@@ -68,6 +68,12 @@ final class SidecarHost: ObservableObject {
         #endif
     }
 
+    /// What a screen opens on now, nil while there is no Sidecar.
+    var source: SidecarSource? {
+        guard let ready, let api = ready.account.device.getNetworkSpace()?.getApi() else { return nil }
+        return SidecarSource(sidecar: ready.sidecar, api: api)
+    }
+
     private func publish() {
         if state != connection.state {
             state = connection.state
@@ -85,7 +91,14 @@ final class SidecarHost: ObservableObject {
 
 #if os(iOS)
 extension SidecarLifecycle.Ready where Runtime == SdkSidecarRuntime {
-    /// What a screen's view controller opens on.
     var sidecar: SdkSidecar { session.sidecar }
 }
 #endif
+
+/// What a screen's view controller opens on.
+struct SidecarSource {
+    let sidecar: SdkSidecar
+    /// the network space's, which holds the sign-in a member's data is bound
+    /// to: the sdk's openers that take an api take this one
+    let api: SdkApi
+}

@@ -13,16 +13,16 @@ import URnetworkSdk
 
 struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
     @EnvironmentObject private var host: SidecarHost
-    @StateObject private var holder: SidecarScreenHolder<SdkSidecar, Controller>
+    @StateObject private var holder: SidecarScreenHolder<SidecarSource, Controller>
 
     private let content: (Controller.Screen?, Controller?) -> Content
 
-    /// `open` is the sdk's opener, wrapped in the screen's controller. The
-    /// content gets nil for the screen until the controller first answers,
+    /// `open` is the sdk's opener, wrapped in the screen's controller; it runs
+    /// off the main actor. The content gets nil for the screen until the controller first answers,
     /// which it draws as KitShown.loading, and nil for the controller while
     /// there is none to act on.
     init(
-        open: @escaping (SdkSidecar) -> Controller?,
+        open: @escaping (SidecarSource) -> Controller?,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
     ) {
         _holder = StateObject(wrappedValue: SidecarScreenHolder(open))
@@ -48,7 +48,7 @@ private struct SidecarScreenFollowing<Controller: SidecarScreenController>: View
     @State private var isOnScreen = false
 
     @ObservedObject var host: SidecarHost
-    let holder: SidecarScreenHolder<SdkSidecar, Controller>
+    let holder: SidecarScreenHolder<SidecarSource, Controller>
 
     func body(content: Content) -> some View {
         content
@@ -69,8 +69,7 @@ private struct SidecarScreenFollowing<Controller: SidecarScreenController>: View
     }
 
     private func follow(isOnScreen: Bool, isActive: Bool) {
-        let ready = host.ready
-        holder.follow(ready?.sidecar, id: ready.map { AnyHashable($0.id) }, isShown: isOnScreen && isActive)
+        holder.follow(host.source, id: host.ready.map { AnyHashable($0.id) }, isShown: isOnScreen && isActive)
     }
 }
 

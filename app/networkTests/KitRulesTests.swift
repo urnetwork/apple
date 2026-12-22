@@ -76,6 +76,15 @@ struct KitRulesTests {
         }
     }
 
+    @Test func theRowsOfAGroupShareACard() {
+        #expect(KitRules.places(groups: []) == [])
+        #expect(KitRules.places(groups: ["today"]) == [.only])
+        #expect(KitRules.places(groups: ["today", "today", "today", "may", "june", "june"])
+            == [.first, .middle, .last, .only, .first, .last])
+        // a group's name that comes again later is another card
+        #expect(KitRules.places(groups: ["a", "b", "a"]) == [.only, .only, .only])
+    }
+
     @Test func theSpaceBetweenTwoBlocks() throws {
         for vector in try cases("gap") {
             let previous = (vector["previous"] as? String).flatMap(KitBlock.init(rawValue:))
@@ -197,6 +206,16 @@ struct KitRulesTests {
         #expect(!KitRules.isNearFirst(firstShown: 11))
         #expect(KitRules.isNearLast(lastShown: 189, count: 200))
         #expect(!KitRules.isNearLast(lastShown: 188, count: 200))
+    }
+
+    /// `scrollTo` lays the anchor's point of the row on the same point of the
+    /// viewport: the row's top is then where it was.
+    @Test func aRowGoesBackToWhereItWas() {
+        for (top, height, viewportHeight) in [(0.0, 56.0, 600.0), (-30, 56, 600), (570, 56, 600), (-100, 900, 600)] {
+            let anchor = KitRules.anchor(top: top, height: height, viewportHeight: viewportHeight)
+            #expect(abs(anchor * viewportHeight - anchor * height - top) < 0.001)
+        }
+        #expect(KitRules.anchor(top: 10, height: 600, viewportHeight: 600) == 0)
     }
 
     @Test func aListFollowsItsNewestUntilThePersonMovesAway() {

@@ -16,8 +16,11 @@ import URnetworkSdk
 
 // MARK: - the free plan's out-of-data header
 
-/// "You've used today's free data", and what Pro adds (ProBenefitsText): no
+/// "You've used today's free data", and what Pro adds in the out-of-data
+/// upsell's own approved line (localizations key out_of_data_free_body): no
 /// price, so the billed amount below stays the paywall's most prominent price.
+/// Where it heads a Get Pro sheet or offer page, it stands in for the sheet's
+/// ProBenefitsText, so what Pro adds is said once.
 struct OutOfDataFreeHeader: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -30,22 +33,26 @@ struct OutOfDataFreeHeader: View {
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("acceptance.outOfData.freeTitle")
-            ProBenefitsText()
+            Text("UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles.")
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// What UR Pro adds over the free plan, in the one approved sentence
-/// (localizations key out_of_data_free_body): under the title of every Get
-/// Pro sheet and offer page, and in the out-of-data header above. No price,
-/// so the billed amount stays the paywall's most prominent price.
+/// What UR Pro adds over the free plan, in the benefits sentence every Get Pro
+/// sheet uses (localizations key pro_benefits_tooltip, the one Android's Get
+/// Pro screens show; owner 2026-12-21, "Longer, with hosted proxies"): under
+/// the title of every Get Pro sheet and offer page. No price, so the billed
+/// amount stays the paywall's most prominent price.
 struct ProBenefitsText: View {
 
     @EnvironmentObject var themeManager: ThemeManager
 
     var body: some View {
-        Text("UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles.")
+        Text("UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies.")
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .fixedSize(horizontal: false, vertical: true)

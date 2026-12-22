@@ -17,8 +17,10 @@ import (
 //   - no plan card carries a badge: the yearly card's "Save 33%"
 //     (plan_save_percent) and its "Best value" fallback (best_value) are gone,
 //     and the yearly card still leads with the amount billed;
-//   - every Get Pro sheet and offer page says what Pro adds, in the approved
-//     sentence the out-of-data upsell already used (out_of_data_free_body);
+//   - every Get Pro sheet and offer page says what Pro adds, in the benefits
+//     sentence Android's Get Pro screens use (pro_benefits_tooltip; owner
+//     2026-12-21, "Longer, with hosted proxies"); the out-of-data header keeps
+//     its own approved line (out_of_data_free_body);
 //   - the device list's Get Pro is its Pro features notice's, so its
 //     paywall.shown names the SOCKS, WireGuard and OpenVPN gate
 //     (proxy_protocol), not client_limit;
@@ -202,7 +204,11 @@ func getProNextInOrder(t *testing.T, where, source string, snippets ...string) {
 	}
 }
 
-const getProNextBenefits = "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
+// pro_benefits_tooltip: the benefits line on every Get Pro sheet
+const getProNextBenefits = "UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies."
+
+// out_of_data_free_body: the out-of-data header's own line, never a sheet's
+const getProNextOutOfDataBody = "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles."
 
 // No plan card shows a saving or "Best value": the literals, the pill and the
 // presentation's pill are gone from the app; the yearly card leads with the
@@ -249,12 +255,14 @@ func TestNoPlanCardCarriesASavingBadge(t *testing.T) {
 	}
 }
 
-// What Pro adds, in the one approved sentence, under the title of every Get
-// Pro sheet and offer page; the out-of-data header carries it under its own
-// title, so those surfaces show it once.
+// What Pro adds, in the Get Pro sheets' benefits sentence (pro_benefits_tooltip,
+// as on Android), under the title of every Get Pro sheet and offer page; where
+// the out-of-data header heads the sheet, the header's own line
+// (out_of_data_free_body) says it instead, so those surfaces show it once.
 func TestEveryGetProSheetSaysWhatProAdds(t *testing.T) {
 	literal := "Text(\"" + getProNextBenefits + "\")"
-	found := 0
+	outOfDataLiteral := "Text(\"" + getProNextOutOfDataBody + "\")"
+	found, outOfDataFound := 0, 0
 	for rel, code := range getProNextAllSwift(t) {
 		if n := strings.Count(code, literal); n > 0 {
 			found += n
@@ -262,18 +270,33 @@ func TestEveryGetProSheetSaysWhatProAdds(t *testing.T) {
 				t.Errorf("%s: the benefits sentence belongs to ProBenefitsText alone", rel)
 			}
 		}
+		if n := strings.Count(code, outOfDataLiteral); n > 0 {
+			outOfDataFound += n
+			if rel != "Shared/Views/OutOfDataUpsellViews.swift" {
+				t.Errorf("%s: the out-of-data line belongs to OutOfDataFreeHeader alone", rel)
+			}
+		}
 	}
 	if found != 1 {
 		t.Errorf("the benefits sentence is in %d places, want 1 (ProBenefitsText)", found)
 	}
+	if outOfDataFound != 1 {
+		t.Errorf("the out-of-data line is in %d places, want 1 (OutOfDataFreeHeader)", outOfDataFound)
+	}
 
 	views := getProNextSwift(t, "Shared/Views/OutOfDataUpsellViews.swift")
 	benefits := getProNextBlock(t, "ProBenefitsText", views, "struct ProBenefitsText: View {")
-	getProNextInOrder(t, "ProBenefitsText", benefits, literal)
+	getProNextInOrder(t, "ProBenefitsText", benefits, literal, `.accessibilityIdentifier("acceptance.getPro.benefits")`)
+	if strings.Contains(benefits, getProNextOutOfDataBody) {
+		t.Error("ProBenefitsText: a Get Pro sheet says the out-of-data line, not the benefits sentence")
+	}
 	header := getProNextBlock(t, "OutOfDataFreeHeader", views, "struct OutOfDataFreeHeader: View {")
 	getProNextInOrder(t, "OutOfDataFreeHeader", header,
 		`Text("You've used today's free data")`,
-		"ProBenefitsText()")
+		outOfDataLiteral)
+	if strings.Contains(header, "ProBenefitsText()") || strings.Contains(header, getProNextBenefits) {
+		t.Error("OutOfDataFreeHeader: the out-of-data header keeps its own line (out_of_data_free_body)")
+	}
 
 	sheet := getProNextSwift(t, "Shared/Views/UpgradeSubscriptionSheet.swift")
 	getProNextInOrder(t, "UpgradeSubscriptionSheet", sheet,

@@ -4,14 +4,163 @@ package main
 // of Pro (sdk hosted_proxies_status.go): the Settings row that leads to them,
 // the Pro features notice and the benefits line. Read off the sources, since
 // this repository's Swift tests need Xcode.
+// Run: GOWORK=off go test -count=1 test-hosted-proxies-pro_test.go
 
 import (
 	"encoding/json"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
 
 const hostedProxiesBenefits = "UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN."
+
+func hostedProxiesRoot(t *testing.T) string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	return filepath.Dir(source)
+}
+
+func hostedProxiesRead(t *testing.T, rel string) string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(hostedProxiesRoot(t), rel))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// Swift with its comments blanked: line comments and (nested) block
+// comments, outside string literals. Line breaks are kept.
+func hostedProxiesCode(source string) string {
+	var code strings.Builder
+	inLineComment := false
+	blockDepth := 0
+	inString := false
+	for i := 0; i < len(source); i++ {
+		c := source[i]
+		switch {
+		case inLineComment:
+			if c == '\n' {
+				inLineComment = false
+				code.WriteByte(c)
+			}
+		case blockDepth > 0:
+			if strings.HasPrefix(source[i:], "/*") {
+				blockDepth++
+				i++
+			} else if strings.HasPrefix(source[i:], "*/") {
+				blockDepth--
+				i++
+			} else if c == '\n' {
+				code.WriteByte(c)
+			}
+		case inString:
+			code.WriteByte(c)
+			if c == '\\' && i+1 < len(source) {
+				code.WriteByte(source[i+1])
+				i++
+			} else if c == '"' || c == '\n' {
+				inString = false
+			}
+		default:
+			if strings.HasPrefix(source[i:], "//") {
+				inLineComment = true
+				i++
+			} else if strings.HasPrefix(source[i:], "/*") {
+				blockDepth = 1
+				i++
+			} else {
+				if c == '"' {
+					inString = true
+				}
+				code.WriteByte(c)
+			}
+		}
+	}
+	return code.String()
+}
+
+func hostedProxiesSwift(t *testing.T, rel string) string {
+	t.Helper()
+	return hostedProxiesCode(hostedProxiesRead(t, filepath.Join("app/network", rel)))
+}
+
+// Every Swift source of the app (app/network), comments blanked, by path.
+func hostedProxiesAllSwift(t *testing.T) map[string]string {
+	t.Helper()
+	sources := map[string]string{}
+	root := filepath.Join(hostedProxiesRoot(t), "app/network")
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() || !strings.HasSuffix(path, ".swift") {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(root, path)
+		sources[rel] = hostedProxiesCode(string(data))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(sources) == 0 {
+		t.Fatal("no Swift sources under app/network")
+	}
+	return sources
+}
+
+// The brace-matched block that opens at the first '{' after marker.
+func hostedProxiesBlock(t *testing.T, where, source, marker string) string {
+	t.Helper()
+	at := strings.Index(source, marker)
+	if at < 0 {
+		t.Fatalf("%s: no %q", where, marker)
+	}
+	open := strings.Index(source[at:], "{")
+	if open < 0 {
+		t.Fatalf("%s: no block after %q", where, marker)
+	}
+	open += at
+	depth := 0
+	for i := open; i < len(source); i++ {
+		switch source[i] {
+		case '{':
+			depth++
+		case '}':
+			depth--
+			if depth == 0 {
+				return source[open : i+1]
+			}
+		}
+	}
+	t.Fatalf("%s: unbalanced block after %q", where, marker)
+	return ""
+}
+
+func hostedProxiesInOrder(t *testing.T, where, source string, snippets ...string) {
+	t.Helper()
+	at := 0
+	for _, snippet := range snippets {
+		next := strings.Index(source[at:], snippet)
+		if next < 0 {
+			t.Errorf("%s: missing, or out of order: %q", where, snippet)
+			return
+		}
+		at += next + len(snippet)
+	}
+}
 
 // The row's words, its mark and its tap are the sdk's entry, on both forms: for
 // an account that needs Pro the tap opens the app's own Get Pro and returns
@@ -21,7 +170,7 @@ func TestTheHostedProxiesRowFollowsTheServer(t *testing.T) {
 		"Main/Account/Settings/SettingsForm-iOS.swift":   "UIApplication.shared.open(CloudProxyLink.url",
 		"Main/Account/Settings/SettingsForm-macOS.swift": "NSWorkspace.shared.open(CloudProxyLink.url)",
 	} {
-		getProNextInOrder(t, rel, getProNextSwift(t, rel),
+		hostedProxiesInOrder(t, rel, hostedProxiesSwift(t, rel),
 			`Text("Use on a TV, console or router")`,
 			"Text(proFeaturesNoticeStore.hostedProxiesEntry.note)",
 			"Image(systemName: proFeaturesNoticeStore.hostedProxiesEntry.symbolName)",
@@ -30,12 +179,12 @@ func TestTheHostedProxiesRowFollowsTheServer(t *testing.T) {
 			"return",
 			opener)
 	}
-	getProNextInOrder(t, "AccountNavStackView", getProNextSwift(t, "Main/Account/AccountNavStackView.swift"),
+	hostedProxiesInOrder(t, "AccountNavStackView", hostedProxiesSwift(t, "Main/Account/AccountNavStackView.swift"),
 		"SettingsView(", "openUpgradeSheet: openUpgradeSheet,")
 
-	link := getProNextSwift(t, "Shared/Models/CloudProxyLink.swift")
-	entry := getProNextBlock(t, "HostedProxiesEntry", link, "enum HostedProxiesEntry: Equatable {")
-	getProNextInOrder(t, "HostedProxiesEntry", entry,
+	link := hostedProxiesSwift(t, "Shared/Models/CloudProxyLink.swift")
+	entry := hostedProxiesBlock(t, "HostedProxiesEntry", link, "enum HostedProxiesEntry: Equatable {")
+	hostedProxiesInOrder(t, "HostedProxiesEntry", entry,
 		"case SdkHostedProxiesEntrySite:", "self = .site",
 		"case SdkHostedProxiesEntryUpgrade:", "self = .upgrade",
 		"default:", "self = .unchanged",
@@ -47,23 +196,23 @@ func TestTheHostedProxiesRowFollowsTheServer(t *testing.T) {
 // The notice's words are the sdk's prompt, with the date the server sent, on the
 // main screen and above the device list.
 func TestTheHostedProxiesNoticeFollowsTheServer(t *testing.T) {
-	notice := getProNextSwift(t, "Shared/ViewModels/ProFeaturesNotice.swift")
-	getProNextInOrder(t, "ProFeaturesPrompt", notice,
+	notice := hostedProxiesSwift(t, "Shared/ViewModels/ProFeaturesNotice.swift")
+	hostedProxiesInOrder(t, "ProFeaturesPrompt", notice,
 		"case SdkProFeaturesPromptStoppedGrace:", "self = .stoppedGrace(endTime: endTime)",
 		"case SdkProFeaturesPromptHostedProxiesGrace:", "self = .hostedProxiesGrace(endTime: endTime)",
 		"case SdkProFeaturesPromptHostedProxiesProRequired:", "self = .hostedProxiesProRequired",
 		`Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")`,
 		`String(localized: "Hosted proxies are moving to Pro. Yours works until \(date).")`,
 		`String(localized: "Hosted proxies are part of Pro. Upgrade to use them again.")`)
-	getProNextInOrder(t, "ProFeaturesNoticeStore", notice,
+	hostedProxiesInOrder(t, "ProFeaturesNoticeStore", notice,
 		"let hostedProxies = snapshot?.status?.hostedProxies",
 		`ProFeaturesPrompt(snapshot?.mainPrompt ?? "", endTime: hostedProxies?.endTime ?? 0)`,
 		`HostedProxiesEntry(hostedProxies?.entry ?? "")`,
 		"hostedProxies?.partOfPro ?? false")
-	getProNextInOrder(t, "ManageDevicesStore", getProNextSwift(t, "Main/Account/ManageDevices/ManageDevicesStore.swift"),
+	hostedProxiesInOrder(t, "ManageDevicesStore", hostedProxiesSwift(t, "Main/Account/ManageDevices/ManageDevicesStore.swift"),
 		`snapshot.proFeatures?.prompt ?? "",`, "endTime: snapshot.proFeatures?.hostedProxies?.endTime ?? 0")
 
-	app := getProNextSwift(t, "NetworkApp.swift")
+	app := hostedProxiesSwift(t, "NetworkApp.swift")
 	const partOfPro = `.environment(\.hostedProxiesPartOfPro, proFeaturesNoticeStore.hostedProxiesPartOfPro)`
 	if windows, set := strings.Count(app, ".environmentObject(proFeaturesNoticeStore)"), strings.Count(app, partOfPro); windows != set {
 		t.Errorf("NetworkApp: %d windows hold the notice's store and %d tell the benefits line", windows, set)
@@ -74,12 +223,12 @@ func TestTheHostedProxiesNoticeFollowsTheServer(t *testing.T) {
 // it, so that the page sells nothing (store_app=1, ur.io's marker); the direct
 // download's link is plain. The two forms open no other link to it.
 func TestTheStoreBuildsMarkTheProxiesLink(t *testing.T) {
-	link := getProNextBlock(t, "CloudProxyLink", getProNextSwift(t, "Shared/Models/CloudProxyLink.swift"), "enum CloudProxyLink {")
-	getProNextInOrder(t, "CloudProxyLink", link,
+	link := hostedProxiesBlock(t, "CloudProxyLink", hostedProxiesSwift(t, "Shared/Models/CloudProxyLink.swift"), "enum CloudProxyLink {")
+	hostedProxiesInOrder(t, "CloudProxyLink", link,
 		"static let url = url(for: .current)",
 		"case .appStore:", `URL(string: "https://ur.io/app/proxies?store_app=1")!`,
 		"case .direct:", `URL(string: "https://ur.io/app/proxies")!`)
-	for rel, code := range getProNextAllSwift(t) {
+	for rel, code := range hostedProxiesAllSwift(t) {
 		if strings.Contains(code, "app/proxies") && rel != "Shared/Models/CloudProxyLink.swift" {
 			t.Errorf("%s has a proxies link of its own", rel)
 		}
@@ -91,7 +240,7 @@ func TestTheStoreBuildsMarkTheProxiesLink(t *testing.T) {
 func TestOnlyTheDirectDownloadNamesTheEmbedPlan(t *testing.T) {
 	const line = `String(localized: "Running many proxies? Ask about the Embed plan: \(address)")`
 	found := 0
-	for rel, code := range getProNextAllSwift(t) {
+	for rel, code := range hostedProxiesAllSwift(t) {
 		found += strings.Count(code, "Embed plan")
 		if strings.Contains(code, "Embed plan") && rel != "Shared/ViewModels/ProFeaturesNotice.swift" {
 			t.Errorf("%s names the Embed plan", rel)
@@ -100,9 +249,9 @@ func TestOnlyTheDirectDownloadNamesTheEmbedPlan(t *testing.T) {
 	if found != 1 {
 		t.Errorf("the Embed plan is named %d times, want 1", found)
 	}
-	notice := getProNextSwift(t, "Shared/ViewModels/ProFeaturesNotice.swift")
-	embed := getProNextBlock(t, "ProFeaturesPrompt.embedPlan", notice, "var embedPlan: (line: String, url: URL)? {")
-	getProNextInOrder(t, "ProFeaturesPrompt.embedPlan", embed,
+	notice := hostedProxiesSwift(t, "Shared/ViewModels/ProFeaturesNotice.swift")
+	embed := hostedProxiesBlock(t, "ProFeaturesPrompt.embedPlan", notice, "var embedPlan: (line: String, url: URL)? {")
+	hostedProxiesInOrder(t, "ProFeaturesPrompt.embedPlan", embed,
 		"#if os(macOS) && DIRECT_DOWNLOAD", "SdkHostedProxiesEmbedAddress", line, "#else", "return nil", "#endif")
 }
 
@@ -113,7 +262,7 @@ func TestTheHostedProxiesWordsAreInTheCatalog(t *testing.T) {
 			Localizations map[string]json.RawMessage `json:"localizations"`
 		} `json:"strings"`
 	}
-	if err := json.Unmarshal([]byte(getProNextRead(t, "app/network/Shared/Resources/Localizable.xcstrings")), &catalog); err != nil {
+	if err := json.Unmarshal([]byte(hostedProxiesRead(t, "app/network/Shared/Resources/Localizable.xcstrings")), &catalog); err != nil {
 		t.Fatal(err)
 	}
 	for _, key := range []string{

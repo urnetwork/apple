@@ -44,6 +44,11 @@ final class SdkSidecarDaemonSession: SidecarDaemonSession {
             return nil
         }
         self.daemon = daemon
+        #if DIRECT_DOWNLOAD
+        // the ur this build carries, for a Mac where none answers. The App
+        // Store build has none and starts none: a person runs their own
+        daemon.setStarter(BundledUrStarter())
+        #endif
         changeSub = daemon.add(SidecarDaemonChanges(changed: onChange))
     }
 

@@ -1940,66 +1940,47 @@ extension ConnectViewModel {
         updateGrid()
     }
     
-    private func gridSignature() -> String {
-        guard let grid = self.connectViewController?.getGrid() else { return "" }
-        var points: [ConnectGridPointSignature] = []
-        if let list = grid.getProviderGridPointList() {
-            for i in 0..<list.len() {
-                if let p = list.get(i), let cid = p.clientId {
-                    points.append(ConnectGridPointSignature(id: cid.idStr, point: p))
+    func updateGrid() {
+
+        // the grid is read once: each of its values, and each of its points',
+        // is a call into the sdk
+        let grid = self.connectViewController?.getGrid()
+        let gridWidth = grid?.getWidth() ?? 0
+        let windowCurrentSize = grid?.getWindowCurrentSize() ?? 0
+        let gridPointList = grid?.getProviderGridPointList()
+        var gridPoints: [SdkId: SdkProviderGridPoint] = [:]
+        var signaturePoints: [ConnectGridPointSignature] = []
+        if let gridPointList {
+            for i in 0..<gridPointList.len() {
+                if let gridPoint = gridPointList.get(i), let clientId = gridPoint.clientId {
+                    gridPoints[clientId] = gridPoint
+                    signaturePoints.append(ConnectGridPointSignature(id: clientId.idStr, point: gridPoint))
                 }
             }
         }
-        return connectGridSignature(
-            width: grid.getWidth(),
-            windowCurrentSize: grid.getWindowCurrentSize(),
-            points: points
-        )
-    }
-
-    func updateGrid() {
 
         // skip the @Published publish (and the downstream re-render + grid
         // animation) when the grid is logically unchanged. the SDK re-emits
         // grid notifications with fresh point objects, so assigning gridPoints
         // unconditionally would storm observers on every notification even when
         // nothing actually moved — a real cost during connect/reconnect churn.
-        let signature = gridSignature()
+        let signature = grid == nil ? "" : connectGridSignature(
+            width: gridWidth,
+            windowCurrentSize: windowCurrentSize,
+            points: signaturePoints
+        )
         if signature == lastGridSignature {
             return
         }
         lastGridSignature = signature
 
-       if let grid = self.connectViewController?.getGrid() {
-           self.gridWidth = grid.getWidth()
-           self.windowCurrentSize = grid.getWindowCurrentSize()
-           
-           let gridPointList = grid.getProviderGridPointList()
-           
-           guard let gridPointList = gridPointList else {
-               return
-           }
-           
-           var gridPoints: [SdkId: SdkProviderGridPoint] = [:]
-           
-           for i in 0..<gridPointList.len() {
-               
-               let gridPoint = gridPointList.get(i)
-               
-               if let gridPoint = gridPoint, let clientId = gridPoint.clientId {
-                   gridPoints[clientId] = gridPoint
-               }
-               
-           }
-           
-           self.gridPoints = gridPoints
-           
-       } else {
-           self.windowCurrentSize = 0
-           self.gridPoints = [:]
-           self.gridWidth = 0
-       }
-        
+        self.gridWidth = gridWidth
+        self.windowCurrentSize = windowCurrentSize
+        // a grid without its list keeps the points it had
+        if grid == nil || gridPointList != nil {
+            self.gridPoints = gridPoints
+        }
+
     }
     
 }

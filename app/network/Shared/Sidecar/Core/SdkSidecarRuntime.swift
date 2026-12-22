@@ -47,7 +47,7 @@ final class SdkSidecarSession: NSObject, SidecarSession, @unchecked Sendable {
             answer(SidecarCoreReading(
                 state: sidecar.getState(),
                 reason: sidecar.getStateReason(),
-                sidecarId: sidecar.getSidecarId()?.idStr ?? "",
+                sidecarId: sidecar.getId()?.idStr ?? "",
                 enrollment: SidecarEnrollmentRelation(name: sidecar.getEnrollmentRelation(device))
             ))
         }

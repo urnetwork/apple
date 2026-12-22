@@ -165,8 +165,11 @@ final class SidecarShell: ObservableObject {
             host.setAccount(nil, isGateOpen: false)
             return
         }
-        let betaStateId = beta?.device === device ? beta?.stateId : nil
-        let answer = SidecarSignInAnswer { [weak self] clientId, isOpen in
+        let question = SidecarSignInCheck(
+            controller: controller,
+            device: device,
+            betaStateId: beta?.device === device ? beta?.stateId : nil
+        ) { [weak self] clientId, isOpen in
             guard let self, self.checkCount == id else { return }
             self.host.setAccount(
                 clientId.isEmpty ? nil : SidecarHost.Account(
@@ -175,23 +178,26 @@ final class SidecarShell: ObservableObject {
             )
         }
         queue.async {
-            if let betaStateId {
-                controller.setBeta(betaStateId, signInId: controller.signInId)
-            }
-            answer.give(clientId: device.getClientId()?.idStr ?? "", isOpen: controller.isOpen)
+            question.ask()
         }
     }
 }
 
-/// The check's answer, handed to the main actor.
-private struct SidecarSignInAnswer: @unchecked Sendable {
+/// What the check asks, off the main actor, and who takes the answer on it.
+/// Unchecked: the sdk's objects may be called from any thread.
+private struct SidecarSignInCheck: @unchecked Sendable {
+    let controller: SidecarShellController
+    let device: SdkDeviceRemote
+    /// early access as read for this sign-in, nil where it wasn't
+    let betaStateId: String?
     let take: @MainActor (_ clientId: String, _ isOpen: Bool) -> Void
 
-    init(_ take: @escaping @MainActor (String, Bool) -> Void) {
-        self.take = take
-    }
-
-    func give(clientId: String, isOpen: Bool) {
+    func ask() {
+        if let betaStateId {
+            controller.setBeta(betaStateId, signInId: controller.signInId)
+        }
+        let clientId = device.getClientId()?.idStr ?? ""
+        let isOpen = controller.isOpen
         DispatchQueue.main.async {
             take(clientId, isOpen)
         }

@@ -3778,6 +3778,7 @@
     },
     "%@ for your first year, then %@/year. Cancel anytime." : {
       "comment" : "Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

@@ -204,6 +204,7 @@ struct ManageDevicesView: View {
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .accessibilityIdentifier("acceptance.manageDevices.proFeatures.notice")
+            ProFeaturesEmbedPlanLink(prompt: prompt)
             if let openUpgrade {
                 UrButton(
                     text: "Get Pro",

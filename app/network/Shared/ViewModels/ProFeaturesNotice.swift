@@ -8,6 +8,8 @@
 //  server enforces that, an upgrade keeps them working; after, they stopped,
 //  and an upgrade turns them back on. The main screen shows a notice the user
 //  can close, and the device list, which lists the proxies, says the same.
+//  Once the server reports hosted proxies as a whole as part of Pro, the notice
+//  says that instead: until when the network's works, or that it needs Pro.
 //
 //  The sdk decides all of it (pro_features_status.go): the prompt, from the
 //  server's live plan and each proxy's features, and when the main screen's
@@ -19,7 +21,7 @@
 //  screens.
 //
 
-import Foundation
+import SwiftUI
 import URnetworkSdk
 
 /// What a Pro features notice says (the sdk's ProFeaturesStatus.prompt).
@@ -30,14 +32,30 @@ enum ProFeaturesPrompt: Equatable {
     /// SdkProFeaturesPromptStopped, after enforcement: they stopped working
     /// on the network's proxies, and an upgrade turns them back on
     case stopped
+    /// SdkProFeaturesPromptStoppedGrace: those stopped, and HTTP and HTTPS
+    /// work until `endTime`, in unix milliseconds, as the server sent it
+    case stoppedGrace(endTime: Int64)
+    /// SdkProFeaturesPromptHostedProxiesGrace: hosted proxies are moving to
+    /// Pro, and the network's works until `endTime`
+    case hostedProxiesGrace(endTime: Int64)
+    /// SdkProFeaturesPromptHostedProxiesProRequired: hosted proxies are part
+    /// of Pro
+    case hostedProxiesProRequired
 
-    /// Nil for SdkProFeaturesPromptNone: nothing to say.
-    init?(_ prompt: String) {
+    /// Nil for SdkProFeaturesPromptNone: nothing to say. `endTime` is the same
+    /// status's SdkHostedProxiesStatus.endTime.
+    init?(_ prompt: String, endTime: Int64) {
         switch prompt {
         case SdkProFeaturesPromptUpgrade:
             self = .upgrade
         case SdkProFeaturesPromptStopped:
             self = .stopped
+        case SdkProFeaturesPromptStoppedGrace:
+            self = .stoppedGrace(endTime: endTime)
+        case SdkProFeaturesPromptHostedProxiesGrace:
+            self = .hostedProxiesGrace(endTime: endTime)
+        case SdkProFeaturesPromptHostedProxiesProRequired:
+            self = .hostedProxiesProRequired
         default:
             return nil
         }
@@ -47,8 +65,10 @@ enum ProFeaturesPrompt: Equatable {
         switch self {
         case .upgrade:
             return String(localized: "Pro features in use")
-        case .stopped:
+        case .stopped, .stoppedGrace:
             return String(localized: "SOCKS, WireGuard and OpenVPN stopped working")
+        case .hostedProxiesGrace, .hostedProxiesProRequired:
+            return String(localized: "Hosted proxies")
         }
     }
 
@@ -58,6 +78,62 @@ enum ProFeaturesPrompt: Equatable {
             return String(localized: "SOCKS, WireGuard and OpenVPN proxies are part of Pro. Upgrade to keep using them.")
         case .stopped:
             return String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")
+        case .stoppedGrace(let endTime):
+            let date = Self.formatted(endTime)
+            return String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until \(date). Upgrade to keep using all of them.")
+        case .hostedProxiesGrace(let endTime):
+            let date = Self.formatted(endTime)
+            return String(localized: "Hosted proxies are moving to Pro. Yours works until \(date).")
+        case .hostedProxiesProRequired:
+            return String(localized: "Hosted proxies are part of Pro.")
+        }
+    }
+
+    /// The line that points someone running many proxies to the Embed plan, and
+    /// the page it names; nil where the notice says nothing about hosted proxies
+    /// as a whole. Only in the direct download: the App Store restricts pointing
+    /// at a way to pay outside it, so the iPhone and Mac App Store apps never
+    /// show it.
+    var embedPlan: (line: String, url: URL)? {
+        #if os(macOS) && DIRECT_DOWNLOAD
+        switch self {
+        case .upgrade, .stopped:
+            return nil
+        case .stoppedGrace, .hostedProxiesGrace, .hostedProxiesProRequired:
+            let address = SdkHostedProxiesEmbedAddress
+            guard let url = URL(string: "https://\(address)") else {
+                return nil
+            }
+            return (String(localized: "Running many proxies? Ask about the Embed plan: \(address)"), url)
+        }
+        #else
+        return nil
+        #endif
+    }
+
+    /// The day, in the user's locale and time zone.
+    private static func formatted(_ unixMillis: Int64) -> String {
+        Date(timeIntervalSince1970: TimeInterval(unixMillis) / 1000).formatted(date: .abbreviated, time: .omitted)
+    }
+}
+
+/// The notice's Embed plan line, a link to the page it names; nothing where
+/// ProFeaturesPrompt.embedPlan has none.
+struct ProFeaturesEmbedPlanLink: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+
+    let prompt: ProFeaturesPrompt
+
+    var body: some View {
+        if let embedPlan = prompt.embedPlan {
+            Link(destination: embedPlan.url) {
+                Text(embedPlan.line)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityIdentifier("acceptance.proFeatures.embedPlan")
         }
     }
 }
@@ -88,6 +164,13 @@ final class ProFeaturesNoticeStore: ObservableObject {
     /// what the main screen shows; nil without a notice (no prompt, the user
     /// closed it, or no one is signed in)
     @Published private(set) var mainPrompt: ProFeaturesPrompt? = nil
+
+    /// what the settings row that leads to hosted proxies says and opens
+    @Published private(set) var hostedProxiesEntry: HostedProxiesEntry = .unchanged
+
+    /// the server reports hosted proxies as part of Pro, so no text may say
+    /// that the free plan has one (ProBenefitsText)
+    @Published private(set) var hostedProxiesPartOfPro = false
 
     private var controller: SdkProFeaturesViewController?
     private var listenerSub: SdkSubProtocol?
@@ -145,18 +228,33 @@ final class ProFeaturesNoticeStore: ObservableObject {
         listenerSub = nil
         controller?.close()
         controller = nil
-        if mainPrompt != nil {
-            mainPrompt = nil
-        }
+        publish(mainPrompt: nil, hostedProxies: nil)
     }
 
     private func update(generation: Int) {
         guard generation == self.generation, let controller else {
             return
         }
-        let next = ProFeaturesPrompt(controller.getSnapshot()?.mainPrompt ?? "")
+        let snapshot = controller.getSnapshot()
+        let hostedProxies = snapshot?.status?.hostedProxies
+        publish(
+            mainPrompt: ProFeaturesPrompt(snapshot?.mainPrompt ?? "", endTime: hostedProxies?.endTime ?? 0),
+            hostedProxies: hostedProxies
+        )
+    }
+
+    /// Publishes only what changed.
+    private func publish(mainPrompt next: ProFeaturesPrompt?, hostedProxies: SdkHostedProxiesStatus?) {
         if next != mainPrompt {
             mainPrompt = next
+        }
+        let entry = HostedProxiesEntry(hostedProxies?.entry ?? "")
+        if entry != hostedProxiesEntry {
+            hostedProxiesEntry = entry
+        }
+        let partOfPro = hostedProxies?.partOfPro ?? false
+        if partOfPro != hostedProxiesPartOfPro {
+            hostedProxiesPartOfPro = partOfPro
         }
     }
 }

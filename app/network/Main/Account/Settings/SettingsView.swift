@@ -34,6 +34,8 @@ struct SettingsView: View {
     
     let api: UrApiServiceProtocol
     let navigate: (AccountNavigationPath) -> Void
+    // Get Pro on the hosted proxies row: the connect screen's upgrade sheet
+    let openUpgradeSheet: () -> Void
     let networkUserViewModel: NetworkUserViewModel?
     
     init(
@@ -41,12 +43,14 @@ struct SettingsView: View {
         clientId: SdkId?,
         accountPreferencesViewModel: AccountPreferencesViewModel,
         navigate: @escaping (AccountNavigationPath) -> Void,
+        openUpgradeSheet: @escaping () -> Void,
         networkUserViewModel: NetworkUserViewModel? = nil
     ) {
         _viewModel = StateObject(wrappedValue: ViewModel(api: api, networkUserViewModel: networkUserViewModel))
         self.clientId = clientId
         self.accountPreferencesViewModel = accountPreferencesViewModel
         self.navigate = navigate
+        self.openUpgradeSheet = openUpgradeSheet
         self.api = api
         self.networkUserViewModel = networkUserViewModel
     }
@@ -64,6 +68,7 @@ struct SettingsView: View {
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
+                openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
                 deviceName: viewModel.deviceName,
@@ -212,6 +217,7 @@ struct SettingsView: View {
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
+                openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
                 deviceName: viewModel.deviceName,

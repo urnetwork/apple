@@ -46,18 +46,42 @@ struct OutOfDataFreeHeader: View {
 /// sheet uses (localizations key pro_benefits_tooltip, the one Android's Get
 /// Pro screens show; owner 2026-12-21, "Longer, with hosted proxies"): under
 /// the title of every Get Pro sheet and offer page. No price, so the billed
-/// amount stays the paywall's most prominent price.
+/// amount stays the paywall's most prominent price. Once the server reports
+/// hosted proxies as part of Pro, the sentence says that and names the browser
+/// extension (pro_benefits_with_extension): the free plan then has neither.
 struct ProBenefitsText: View {
 
     @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.hostedProxiesPartOfPro) private var hostedProxiesPartOfPro
 
     var body: some View {
-        Text("UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies.")
+        benefits
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("acceptance.getPro.benefits")
+    }
+
+    private var benefits: Text {
+        if hostedProxiesPartOfPro {
+            return Text("UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN.")
+        }
+        return Text("UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies.")
+    }
+}
+
+private struct HostedProxiesPartOfProEnvironmentKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether the server reports hosted proxies as part of Pro
+    /// (ProFeaturesNoticeStore.hostedProxiesPartOfPro), set at each window's
+    /// root; false where no one set it.
+    var hostedProxiesPartOfPro: Bool {
+        get { self[HostedProxiesPartOfProEnvironmentKey.self] }
+        set { self[HostedProxiesPartOfProEnvironmentKey.self] = newValue }
     }
 }
 

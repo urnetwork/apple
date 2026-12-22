@@ -408,7 +408,7 @@ func TestSettingsHaveTheSwitchesAndTheRow(t *testing.T) {
 		source := upsellScanSwift(t, form)
 		upsellScanInOrder(t, form, source,
 			`Text("Use on a TV, console or router")`,
-			`Text("Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.")`)
+			`Text(proFeaturesNoticeStore.hostedProxiesEntry.note)`)
 		upsellScanInOrder(t, form, source, "DataPlanAlertsToggle()")
 		upsellScanNone(t, form, source, "Use WireGuard / SOCKS / HTTPS proxy", "SOCKS and WireGuard need Pro.")
 	}

@@ -286,7 +286,12 @@ func TestEveryGetProSheetSaysWhatProAdds(t *testing.T) {
 
 	views := getProNextSwift(t, "Shared/Views/OutOfDataUpsellViews.swift")
 	benefits := getProNextBlock(t, "ProBenefitsText", views, "struct ProBenefitsText: View {")
-	getProNextInOrder(t, "ProBenefitsText", benefits, literal, `.accessibilityIdentifier("acceptance.getPro.benefits")`)
+	getProNextInOrder(t, "ProBenefitsText", benefits,
+		`@Environment(\.hostedProxiesPartOfPro) private var hostedProxiesPartOfPro`,
+		`.accessibilityIdentifier("acceptance.getPro.benefits")`,
+		"if hostedProxiesPartOfPro {",
+		"return Text(\""+hostedProxiesBenefits+"\")",
+		"return "+literal)
 	if strings.Contains(benefits, getProNextOutOfDataBody) {
 		t.Error("ProBenefitsText: a Get Pro sheet says the out-of-data line, not the benefits sentence")
 	}

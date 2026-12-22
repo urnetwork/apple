@@ -32,6 +32,9 @@
 //  refusal can take five, the sdk's wait between asks), gives way to the
 //  plans with the refusal and Try again, a new payment form; the poll ends
 //  (purchaseRefusal, which MainView acts on).
+//  A yearly trial whose card or account already had one gives way to the
+//  question whether to subscribe now (TrialQuestion). A yes that is paid is
+//  confirmed as any other purchase.
 //  Manage/cancel is the Stripe customer portal, opened in the browser.
 //
 
@@ -97,6 +100,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     @Published private(set) var purchaseConfirmingMessage: String?
     /// The checkout page to show, while one is open.
     @Published private(set) var checkout: StripeCheckoutRequest?
+    /// The question after a free trial that didn't start, while it is open. It
+    /// shows where the checkout page was (checkoutView).
+    @Published private(set) var trialQuestion: TrialQuestionState?
+    private var trialQuestionAsked: TrialQuestionAsking?
     /// The last hosted checkout URL handed to the browser (for the "opened in browser" state).
     private(set) var openedInBrowser: URL?
     /// Bumped when the server refused a purchase because the network is a
@@ -235,6 +242,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         guard !isPurchasing else {
             return
         }
+        endTrialQuestion()
         attempt += 1
         let attempt = self.attempt
         self.plan = plan
@@ -552,7 +560,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         confirmedPurchase = nil
         // the person has paid: a refusal without a line of its own doesn't say
         // whether the money comes back
-        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.outcomeUnknownLine)
+        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.outcomeUnknownLine, trialKey: refusal.trialKey)
         // a purchase started since is not about this one
         let anotherOpen = isPurchasing || checkout != nil
         if !anotherOpen {
@@ -562,11 +570,72 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             purchaseConfirmingTitle = nil
             purchaseConfirmingMessage = nil
             restoreResultMessage = nil
-            purchaseError = message
-            purchaseRetryPlan = confirmed.plan
+            if let question = refusal.trialQuestion, let asked = client.ask(question) {
+                purchaseError = nil
+                purchaseRetryPlan = nil
+                openTrialQuestion(asked)
+            } else {
+                purchaseError = message
+                purchaseRetryPlan = confirmed.plan
+            }
         }
         refusalSequence += 1
         purchaseRefusal = StripePurchaseRefusalNotice(sequence: refusalSequence, message: anotherOpen ? nil : message)
+    }
+
+    // MARK: the question after a trial that didn't start
+
+    private func openTrialQuestion(_ asked: TrialQuestionAsking) {
+        endTrialQuestion()
+        trialQuestionAsked = asked
+        trialQuestion = asked.state
+        asked.onChange = { [weak self] in
+            self?.trialQuestionChanged()
+        }
+    }
+
+    /// The question's button. A yes that waits for the bank opens its page again.
+    func answerTrialQuestion(subscribe: Bool) {
+        if !subscribe {
+            trialQuestionAsked?.notNow()
+        } else if let confirmLink = trialQuestion?.confirmLink {
+            _ = openExternal(confirmLink)
+        } else {
+            trialQuestionAsked?.subscribe()
+        }
+    }
+
+    /// The question is over, and the plans show again.
+    func endTrialQuestion() {
+        trialQuestionAsked?.onChange = nil
+        trialQuestionAsked?.close()
+        trialQuestionAsked = nil
+        if trialQuestion != nil { trialQuestion = nil }
+    }
+
+    private func trialQuestionChanged() {
+        guard let next = trialQuestionAsked?.state else {
+            return
+        }
+        switch next.phase {
+        case SdkTrialQuestionPhaseSubscribed:
+            // paid for: what a confirmed payment does
+            endTrialQuestion()
+            purchaseAwaitsCredit = false
+            purchaseConfirmingTitle = nil
+            purchaseConfirmingMessage = String(localized: "We're confirming your purchase. Your plan will update automatically.")
+            purchaseSuccess = true
+            onPurchaseSuccess?()
+        case SdkTrialQuestionPhaseOtherPlan:
+            endTrialQuestion()
+            purchaseError = CheckoutRefusal.line(code: SdkPurchaseErrorCodeAlreadySubscribed)
+        default:
+            // the bank's page, once; the button opens it again
+            if let confirmLink = next.confirmLink, trialQuestion?.confirmLink == nil {
+                _ = openExternal(confirmLink)
+            }
+            trialQuestion = next
+        }
     }
 
     /// The server refused the purchase because the network is a legacy guest
@@ -614,6 +683,16 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         if checkout != nil {
             cancelCheckout()
         }
+        // a closed sheet is no yes. A yes that is on its way, or waits for the
+        // bank, goes on, and the sheet shows it the next time
+        if let trialQuestion {
+            if trialQuestion.phase == SdkTrialQuestionPhaseAsking {
+                trialQuestionAsked?.notNow()
+                endTrialQuestion()
+            } else if trialQuestion.isClosed {
+                endTrialQuestion()
+            }
+        }
         openedInBrowser = nil
     }
 
@@ -637,6 +716,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
 
     var checkoutView: AnyView? {
         #if os(macOS)
+        if let trialQuestion {
+            return AnyView(TrialQuestionView(state: trialQuestion, store: self))
+        }
         guard let checkout else {
             return nil
         }

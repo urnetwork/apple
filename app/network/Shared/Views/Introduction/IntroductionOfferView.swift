@@ -296,6 +296,16 @@ struct IntroductionOfferView: View {
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                     }
 
+                    // one free trial per account and per card, or that this one was used
+                    if !methodRow.selected.isCoin, let note = presentation.trialNote(for: .yearly) {
+                        Spacer().frame(height: 10)
+
+                        Text(verbatim: note)
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
                     // the terms of use and the privacy policy, linked on every
                     // surface that sells the subscription (as on the upgrade sheet)
                     Spacer().frame(height: 10)

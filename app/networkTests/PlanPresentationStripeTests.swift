@@ -75,7 +75,7 @@ struct PlanPresentationStripeTests {
         result.yearlyTrialDays = 14
         let fromResult = PlanPresentation(stripePrices: result, tier: .standard, offer: Self.offer)
         let fromValues = PlanPresentation.stripe(
-            prices: StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: true, publishableKey: "pk_test", yearlyTrialDays: 14),
+            prices: StripePlanPrices(yearlyUsd: 40, monthlyUsd: 5, currency: "usd", offerEligible: true, publishableKey: "pk_test", yearlyTrialDays: 14, trialNoteKey: "trial_rule_note"),
             tier: .standard,
             offer: Self.offer
         )
@@ -83,5 +83,24 @@ struct PlanPresentationStripeTests {
         #expect(StripePlanPrices(result).publishableKey == "pk_test")
         // the sdk reads the trial (SdkStripeYearlyTrialDays)
         #expect(StripePlanPrices(result).yearlyTrialDays == 14)
+    }
+
+    /// One free trial per account and per card (owner 2026-12-22): an account that
+    /// had its trial pays today, and reads why.
+    @Test func thePlansSayTheTrialsRuleOrThatItWasUsed() {
+        let result = SdkStripePricesResult()
+        result.yearlyUsd = 40
+        result.monthlyUsd = 5
+        result.currency = "usd"
+        result.yearlyTrialDays = 14
+        let offered = PlanPresentation(stripePrices: result, tier: .standard, offer: nil)
+        #expect(offered.trialNote(for: .yearly) == "One free trial per account and per card.")
+        #expect(offered.trialNote(for: .monthly) == nil)
+
+        result.yearlyTrialDays = 0
+        result.yearlyTrialUsed = true
+        let used = PlanPresentation(stripePrices: result, tier: .standard, offer: nil)
+        #expect(used.trialNote(for: .yearly) == "This account already had its free trial.")
+        #expect(used.termsLine(for: .yearly) == "$40.00 billed today, then every year. Cancel anytime.")
     }
 }

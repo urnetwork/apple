@@ -43,6 +43,39 @@ struct StripeSubscriptionStoreTests {
             reports.append(purchaseId)
             reportDones.append(done)
         }
+
+        /// The question the store asks; nil for one this version can't ask.
+        var question: FakeQuestion?
+
+        @MainActor func ask(_ question: SdkStripeTrialQuestion) -> TrialQuestionAsking? {
+            self.question
+        }
+    }
+
+    /// The sdk's question, moved by the test.
+    @MainActor
+    final class FakeQuestion: TrialQuestionAsking {
+        private(set) var state = TrialQuestionState(
+            phase: SdkTrialQuestionPhaseAsking,
+            titleKey: "trial_used_title",
+            textKey: "trial_used_card_body",
+            termsKey: "plan_terms_yearly_billed_today",
+            amountDue: PlanChangeAmount(amountMicros: 40_000_000, currency: "USD"),
+            renewPrice: PlanChangeAmount(amountMicros: 40_000_000, currency: "USD")
+        )
+        var onChange: (() -> Void)?
+        var calls: [String] = []
+
+        func subscribe() { calls.append("subscribe") }
+        func notNow() { calls.append("notNow") }
+        func close() { calls.append("close") }
+
+        func become(_ phase: String, textKey: String = "", confirmUrl: String = "") {
+            state.phase = phase
+            state.textKey = textKey
+            state.confirmUrl = confirmUrl
+            onChange?()
+        }
     }
 
     @MainActor
@@ -844,6 +877,108 @@ struct StripeSubscriptionStoreTests {
         #expect(client.reports == [.subscription("sub_test_1"), .subscription("sub_test_2")])
         #expect(store.purchaseSuccess)
         #expect(polled == 2)
+    }
+
+    /// One free trial per card and per account (owner 2026-12-22).
+    private static let trialUsedRefusal = StripePurchaseReport(
+        status: SdkPurchaseReportStatusInvalid,
+        refusal: StripePurchaseRefusal(
+            code: SdkPurchaseErrorCodeTrialUsed,
+            message: "The server's own words.",
+            trialKey: "checkout_error_trial_used_card",
+            trialQuestion: SdkStripeTrialQuestion()
+        )
+    )
+
+    /// A yearly pay sheet whose trial the server refuses, asked by `question`.
+    @MainActor
+    private static func refusedTrial(
+        _ client: FakeClient,
+        question: FakeQuestion?,
+        opened: @escaping (URL) -> Bool = { _ in true },
+        onSuccess: @escaping () -> Void = {}
+    ) async -> StripeSubscriptionStore {
+        client.question = question
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_secret", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
+        let store = Self.store(client, opened: opened)
+        await store.purchase(plan: .yearly, onSuccess: onSuccess)
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        client.reportDones[0](Self.trialUsedRefusal)
+        await Self.settle()
+        return store
+    }
+
+    @Test @MainActor func aTrialThatWasUsedAsksWhetherToSubscribeNow() async {
+        let client = FakeClient()
+        let question = FakeQuestion()
+        var polled = 0
+        let store = await Self.refusedTrial(client, question: question, onSuccess: { polled += 1 })
+        #expect(store.trialQuestion?.phase == SdkTrialQuestionPhaseAsking)
+        #expect(!store.purchaseSuccess)
+        #expect(store.purchaseError == nil, "the question says why")
+        #expect(question.calls.isEmpty, "paid without a yes")
+        #expect(polled == 1)
+
+        store.answerTrialQuestion(subscribe: true)
+        #expect(question.calls == ["subscribe"])
+        question.become(SdkTrialQuestionPhaseSubscribed)
+        #expect(store.trialQuestion == nil)
+        #expect(store.purchaseSuccess)
+        #expect(!store.purchaseAwaitsCredit)
+        #expect(polled == 2, "the plan is confirmed as any other purchase's")
+    }
+
+    @Test @MainActor func notNowSaysThatNothingWasChargedAndThePlansFollow() async {
+        let question = FakeQuestion()
+        let store = await Self.refusedTrial(FakeClient(), question: question)
+        store.answerTrialQuestion(subscribe: false)
+        question.become(SdkTrialQuestionPhaseClosed, textKey: "trial_question_not_now_notice")
+        #expect(store.trialQuestion.map(TrialQuestionText.text) == "Nothing was charged. You're on the free plan.")
+        store.endTrialQuestion()
+        #expect(question.calls == ["notNow", "close"])
+        #expect(store.trialQuestion == nil)
+        #expect(!store.purchaseSuccess)
+        #expect(store.purchaseError == nil)
+    }
+
+    @Test @MainActor func aClosedSheetIsNoYesAndAPaymentAtTheBankGoesOn() async throws {
+        let left = FakeQuestion()
+        let leftStore = await Self.refusedTrial(FakeClient(), question: left)
+        leftStore.resetPurchaseState()
+        #expect(left.calls == ["notNow", "close"])
+        #expect(leftStore.trialQuestion == nil)
+
+        var opened: [URL] = []
+        let atBank = FakeQuestion()
+        let store = await Self.refusedTrial(FakeClient(), question: atBank, opened: { opened.append($0); return true })
+        store.answerTrialQuestion(subscribe: true)
+        atBank.become(SdkTrialQuestionPhaseConfirm, confirmUrl: "https://bank.example/confirm")
+        let page = try #require(URL(string: "https://bank.example/confirm"))
+        #expect(opened == [page])
+        // the button opens the page again, and never pays twice
+        store.answerTrialQuestion(subscribe: true)
+        #expect(opened == [page, page])
+        store.resetPurchaseState()
+        #expect(atBank.calls == ["subscribe"])
+        #expect(store.trialQuestion != nil)
+        atBank.become(SdkTrialQuestionPhaseSubscribed)
+        #expect(store.purchaseSuccess)
+    }
+
+    @Test @MainActor func anotherPlanByNowSaysSo() async {
+        let question = FakeQuestion()
+        let store = await Self.refusedTrial(FakeClient(), question: question)
+        question.become(SdkTrialQuestionPhaseOtherPlan)
+        #expect(store.trialQuestion == nil)
+        #expect(!store.purchaseSuccess)
+        #expect(store.purchaseError == "You already have Pro, so nothing was charged. Manage your subscription from your account.")
+    }
+
+    @Test @MainActor func whereTheQuestionCanNotBeAskedTheRefusalSaysWhyAndTryAgainStays() async {
+        let store = await Self.refusedTrial(FakeClient(), question: nil)
+        #expect(store.trialQuestion == nil)
+        #expect(store.purchaseError == "This card already had a free trial, so nothing was charged. Try again to subscribe without the free days.")
+        #expect(store.purchaseRetryPlan == .yearly)
     }
 
     /// The embedded checkout's payment is refused the same way, by its session.

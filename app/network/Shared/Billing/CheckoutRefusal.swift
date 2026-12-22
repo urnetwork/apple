@@ -53,6 +53,10 @@ enum CheckoutRefusal {
     // authorization, released at once): the trial did not start, and nothing
     // is charged (owner 2026-11-30; the sdk names it)
     private static let cardDeclined = SdkPurchaseErrorCodeCardDeclined
+    // a free trial that didn't start: its card or its account already had one, or
+    // the way to pay is no card. Nothing is charged (owner 2026-12-22)
+    private static let trialUsed = SdkPurchaseErrorCodeTrialUsed
+    private static let trialNeedsCard = SdkPurchaseErrorCodeTrialNeedsCard
 
     /// The payment certainly failed and nothing was charged.
     static var notChargedLine: String {
@@ -116,8 +120,21 @@ enum CheckoutRefusal {
     /// The error text for a card payment the server refused after checkout
     /// (an answer to the payment report that carries an error): the card
     /// refusal's own line, and for any other code the screen's own line with
-    /// the server's words under it, as the Linux app reads a refused report.
-    static func reportMessage(code: String, words: String, screenLine: String) -> String {
+    /// the server's words under it, as the Linux app reads a refused report. A
+    /// trial that didn't start took no money, and the server's words say so: they
+    /// stand alone where `trialKey` (SdkStripeTrialRefusalKey) has no line.
+    static func reportMessage(code: String, words: String, screenLine: String, trialKey: String = "") -> String {
+        switch trialKey {
+        case "checkout_error_trial_used_card":
+            return String(localized: "This card already had a free trial, so nothing was charged. Try again to subscribe without the free days.")
+        case "checkout_error_trial_used_account":
+            return String(localized: "This account already had a free trial, so nothing was charged. Try again to subscribe without the free days.")
+        default:
+            break
+        }
+        if code == trialUsed || code == trialNeedsCard {
+            return words.isEmpty ? notChargedLine : words
+        }
         if isCardRefusal(code), let line = line(code: code) {
             return line
         }

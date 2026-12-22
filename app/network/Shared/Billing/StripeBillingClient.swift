@@ -64,6 +64,11 @@ enum StripePurchaseId: Hashable {
 struct StripePurchaseRefusal: Equatable {
     var code: String
     var message: String
+    /// The line's key for a free trial that didn't start because its card or its
+    /// account already had one (SdkStripeTrialRefusalKey); "" for any other refusal.
+    var trialKey: String = ""
+    /// Whether to subscribe now instead, when the server asks it (TrialQuestion).
+    var trialQuestion: SdkStripeTrialQuestion? = nil
 }
 
 /// The server's answer to a card payment report.
@@ -152,6 +157,8 @@ protocol StripeBillingClient {
     /// was answered. A refused payment answers with its refusal, at the
     /// first report that draws it.
     func reportStripePurchase(_ purchaseId: StripePurchaseId, done: @escaping (StripePurchaseReport?) -> Void)
+    /// Asks a refused trial's question; nil for one this version can't ask.
+    @MainActor func ask(_ question: SdkStripeTrialQuestion) -> TrialQuestionAsking?
 }
 
 /// The client over the SDK api. A nil api (no network space yet) fails every call.
@@ -270,6 +277,13 @@ final class SdkStripeBillingClient: StripeBillingClient {
         })
     }
 
+    @MainActor func ask(_ question: SdkStripeTrialQuestion) -> TrialQuestionAsking? {
+        guard let api else {
+            return nil
+        }
+        return TrialQuestionController(api: api, question: question)
+    }
+
     /// The answer a report's callback carries: the status, the server's
     /// refusal when it names one (VerifyStorePurchaseResult.Error), and the
     /// store id the payment's attempt ends with (the invoice the answer names,
@@ -280,7 +294,9 @@ final class SdkStripeBillingClient: StripeBillingClient {
         }
         return StripePurchaseReport(
             status: result.status,
-            refusal: result.error.map { StripePurchaseRefusal(code: $0.code, message: $0.message) },
+            refusal: result.error.map {
+                StripePurchaseRefusal(code: $0.code, message: $0.message, trialKey: SdkStripeTrialRefusalKey(result), trialQuestion: result.trialQuestion)
+            },
             storeId: SdkPurchaseReportStoreId(result, reportedId)
         )
     }

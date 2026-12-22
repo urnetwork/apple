@@ -26,14 +26,18 @@ struct StripePlanPrices: Equatable {
     /// The free trial the yearly plan starts with, in days, as the sdk reads
     /// the prices (SdkStripeYearlyTrialDays); 0 promises no trial.
     var yearlyTrialDays: Int = 0
+    /// The line about the free trial under the yearly terms, as the sdk reads
+    /// the prices (SdkStripeTrialNoteKey); "" for no line.
+    var trialNoteKey: String = ""
 
-    init(yearlyUsd: Double, monthlyUsd: Double, currency: String, offerEligible: Bool, publishableKey: String = "", yearlyTrialDays: Int = 0) {
+    init(yearlyUsd: Double, monthlyUsd: Double, currency: String, offerEligible: Bool, publishableKey: String = "", yearlyTrialDays: Int = 0, trialNoteKey: String = "") {
         self.yearlyUsd = yearlyUsd
         self.monthlyUsd = monthlyUsd
         self.currency = currency
         self.offerEligible = offerEligible
         self.publishableKey = publishableKey
         self.yearlyTrialDays = yearlyTrialDays
+        self.trialNoteKey = trialNoteKey
     }
 
     init(_ result: SdkStripePricesResult) {
@@ -43,7 +47,8 @@ struct StripePlanPrices: Equatable {
             currency: result.currency,
             offerEligible: result.offerEligible,
             publishableKey: result.publishableKey,
-            yearlyTrialDays: SdkStripeYearlyTrialDays(result)
+            yearlyTrialDays: SdkStripeYearlyTrialDays(result),
+            trialNoteKey: SdkStripeTrialNoteKey(result)
         )
     }
 }
@@ -87,7 +92,7 @@ extension PlanPresentation {
                 savingPercent: computed.savingPercent
             )
         }
-        return resolve(
+        var presentation = resolve(
             tier: tier,
             offer: prices.offerEligible ? offer : nil,
             storeMonthly: monthly,
@@ -97,6 +102,8 @@ extension PlanPresentation {
             equivalent: equivalent,
             storefrontCountryName: storefrontCountryName
         )
+        presentation.trialNoteKey = prices.trialNoteKey
+        return presentation
     }
 
     init(

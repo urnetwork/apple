@@ -186,6 +186,16 @@ struct SubscriptionPlanPicker: View {
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
             }
 
+            // one free trial per account and per card, or that this one was used
+            if !methodRow.selected.isCoin, let note = presentation.trialNote(for: selectedPaymentOption) {
+                Spacer().frame(height: 10)
+
+                Text(verbatim: note)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             if let note = planNote(selectedPaymentOption, !methodRow.selected.isCoin) {
                 Spacer().frame(height: 10)
 

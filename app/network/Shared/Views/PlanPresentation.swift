@@ -132,6 +132,10 @@ struct PlanPresentation: Equatable {
     var equivalent: PlanEquivalent?
     /// The storefront country's name for the regional tier's billing line, when known.
     var storefrontCountryName: String?
+    /// The line about the free trial under the yearly terms, the sdk's key
+    /// (SdkStripeTrialNoteKey); "" for no line, as with the App Store, whose
+    /// trials follow its own rule.
+    var trialNoteKey: String = ""
 
     /// The presentation for a surface: list prices from the tier until the store
     /// answers; each loaded product refines its own row.
@@ -251,7 +255,7 @@ struct PlanPresentation: Equatable {
             // no trial promised: the offer's own terms apply, or the plain charge is today
             if let firstYearPrice {
                 return String(
-                    format: String(localized: "%@ for your first year, then %@/year. Cancel anytime."),
+                    format: String(localized: "%@ billed today for your first year, then %@/year. Cancel anytime."),
                     firstYearPrice.display, yearly.display
                 )
             }
@@ -265,6 +269,20 @@ struct PlanPresentation: Equatable {
         }
         let regular = yearly.display
         return String(localized: "\(trialDays) days free, then \(regular)/year. Cancel anytime.")
+    }
+
+    /// The line under the yearly terms: one free trial per account and per card, or
+    /// that the account already had its one (owner 2026-12-22). Nil for none.
+    func trialNote(for option: PaymentOption) -> String? {
+        guard option == .yearly else { return nil }
+        switch trialNoteKey {
+        case "trial_rule_note":
+            return String(localized: "One free trial per account and per card.")
+        case "trial_used_account_note":
+            return String(localized: "This account already had its free trial.")
+        default:
+            return nil
+        }
     }
 
     /// "Available until Friday, 12 September 2026 at 09:14" in the user's locale.

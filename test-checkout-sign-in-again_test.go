@@ -159,7 +159,7 @@ func TestStripeCallFailureKeepsTheSdksKind(t *testing.T) {
 
 // The checkout's last stage and Manage subscription word a call that failed
 // by the sdk's kind: sign in again for not_sent, busy for retry_shortly, else
-// their own line (ApiFailure.text).
+// their own line (ApiFailure.text): the checkout's says that nothing was charged.
 func TestStripeNotSentSaysSignInAgain(t *testing.T) {
 	failure := checkoutSignInAgainSwift(t, checkoutSignInAgainFailure)
 	checkoutSignInAgainRequire(t, checkoutSignInAgainFailure, failure,
@@ -169,7 +169,7 @@ func TestStripeNotSentSaysSignInAgain(t *testing.T) {
 
 	store := checkoutSignInAgainSwift(t, checkoutSignInAgainStore)
 	checkoutSignInAgainRequire(t, checkoutSignInAgainStore, store,
-		`fail(message: StripeBillingError.failureText(error, failed: Self.screenLine), errorClass: "transport")`,
+		`fail(message: StripeBillingError.failureText(error, failed: CheckoutRefusal.startUnknownLine), errorClass: "transport")`,
 	)
 	// the hosted stage's catch of a call that failed: the one after its
 	// refusal's
@@ -194,7 +194,7 @@ func TestStripeNotSentSaysSignInAgain(t *testing.T) {
 }
 
 // A crypto invoice start whose call failed reads the sdk's kind, never the
-// call's text: busy, sign in again, else the screen's line alone.
+// call's text: busy, sign in again, else that nothing was charged.
 func TestCryptoStartCallFailureIsWordedByItsKind(t *testing.T) {
 	failure := checkoutSignInAgainSwift(t, checkoutSignInAgainFailure)
 	isKind := checkoutSignInAgainFunc(t, checkoutSignInAgainFailure, failure, `static func isKind(_ code: String) -> Bool {`)
@@ -213,9 +213,9 @@ func TestCryptoStartCallFailureIsWordedByItsKind(t *testing.T) {
 	crypto := checkoutSignInAgainSwift(t, checkoutSignInAgainCrypto)
 	refusal := checkoutSignInAgainFunc(t, checkoutSignInAgainCrypto, crypto, `static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {`)
 	checkoutSignInAgainRequire(t, checkoutSignInAgainCrypto, refusal,
-		`if refusal.code.isEmpty { return screenLine }`,
-		`if ApiFailure.isKind(refusal.code) { return ApiFailure(kind: refusal.code).text(failed: screenLine) }`,
-		`return CheckoutRefusal.message( code: refusal.code, words: refusal.message, screenLine: screenLine )`,
+		`if refusal.code.isEmpty { return CheckoutRefusal.startUnknownLine }`,
+		`if ApiFailure.isKind(refusal.code) { return ApiFailure(kind: refusal.code).text(failed: CheckoutRefusal.startUnknownLine) }`,
+		`return CheckoutRefusal.message( code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.notChargedLine )`,
 	)
 	kindAt := strings.Index(refusal, "ApiFailure.isKind(refusal.code)")
 	wordsAt := strings.Index(refusal, "words: refusal.message")

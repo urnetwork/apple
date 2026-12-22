@@ -94,6 +94,9 @@ protocol UrApiServiceProtocol {
     /**
      * Account Management — Auth Methods
      */
+    /// The network of the credential the api sends now, nil signed out.
+    var signedInNetworkId: String? { get }
+    /// The request alone. An attempt sends it with addAuth(_:askedBy:).
     func addAuth(_ args: SdkAddAuthArgs) async throws -> SdkAddAuthResult
     func removeAuth(authType: String) async throws -> SdkRemoveAuthResult
     /// The raw answer: a request error and the result's send error are both

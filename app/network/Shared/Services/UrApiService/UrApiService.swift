@@ -589,6 +589,10 @@ extension UrApiService {
 
 extension UrApiService {
 
+    var signedInNetworkId: String? {
+        networkIdOfByJwt(api?.getByJwt() ?? "")
+    }
+
     func addAuth(_ args: SdkAddAuthArgs) async throws -> SdkAddAuthResult {
         let api = try requireApi()
         return try await withCheckedThrowingContinuation { continuation in

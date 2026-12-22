@@ -73,6 +73,11 @@ struct AddAuthSheet: View {
     @State private var selectedMethod: AddAuthSheetMethod = .email
     @State private var addError: String?
     @State private var walletConnectionTask: Task<Void, Never>?
+    // the network the attempt is for, signed in as it started
+    // (addAuth(_:askedBy:))
+    @State private var askedByNetworkId: String?
+    // Google's, Microsoft's or X's sign-in, waiting for the provider's page
+    @State private var providerSignInTask: Task<Void, Never>?
     @State private var selectedWalletChain: AddAuthWalletChain = .solana
     
     var body: some View {
@@ -180,6 +185,7 @@ struct AddAuthSheet: View {
                 walletConnectionTask?.cancel()
                 walletConnectionTask = nil
                 bittensorFlow.cancel()
+                endProviderSignIn()
                 #if os(macOS) && DIRECT_DOWNLOAD
                 cancelBrowserSignIn()
                 #endif
@@ -258,6 +264,7 @@ struct AddAuthSheet: View {
                     enabled: !isAdding,
                     isProcessing: isAdding,
                     request: { request in
+                        askedByNetworkId = api.signedInNetworkId
                         request.requestedScopes = [.email]
                     },
                     completion: { result in
@@ -290,7 +297,7 @@ struct AddAuthSheet: View {
                     // the direct-download build: Google's web flow in the browser
                     startBrowserSignIn(.google)
                 } else {
-                    Task {
+                    providerSignInTask = Task {
                         await handleGoogleSignIn()
                     }
                 }
@@ -336,8 +343,7 @@ struct AddAuthSheet: View {
     /// urnetwork://oauth/<provider> return the router hands this sheet, or
     /// times out.
     private func startApiBrowserSignIn(_ provider: ApiBrowserSignInProvider) {
-        isAdding = true
-        addError = nil
+        beginAttempt()
         #if os(macOS) && DIRECT_DOWNLOAD
         let url = apiBrowserSignInAttempts.begin(provider, apiUrl: deviceManager.activeApiUrl, onTimeout: {
             addError = BrowserSso.Failure.expired.userMessage
@@ -361,7 +367,7 @@ struct AddAuthSheet: View {
             return
         }
         let apiUrl = deviceManager.activeApiUrl
-        Task {
+        providerSignInTask = Task {
             let outcome = await ApiBrowserSignIn.signInInSession(provider, apiUrl: apiUrl, anchor: anchor)
             await completeApiBrowserSignIn(provider, outcome)
         }
@@ -378,7 +384,10 @@ struct AddAuthSheet: View {
                 args.authJwt = idToken
                 args.authJwtType = provider.authJwtType
 
-                let _ = try await api.addAuth(args)
+                guard try await api.addAuth(args, askedBy: askedByNetworkId) else {
+                    isAdding = false
+                    return
+                }
                 isAdding = false
                 _ = await networkUserViewModel?.refreshNetworkUser()
                 await signInAdded(provider.ssoProvider.addAuthSheetMethod, userAuth: "", message: apiBrowserSignInAddedText(provider))
@@ -402,8 +411,7 @@ struct AddAuthSheet: View {
     /// (completeBrowserSignIn), or the attempt times out.
     private func startBrowserSignIn(_ provider: BrowserSsoProvider) {
         #if os(macOS) && DIRECT_DOWNLOAD
-        isAdding = true
-        addError = nil
+        beginAttempt()
         let attempt = browserSsoAttempts.begin(provider)
         guard let url = BrowserSso.authorizeURL(provider, apiUrl: deviceManager.activeApiUrl, state: attempt.state, nonce: attempt.nonce),
               NSWorkspace.shared.open(url) else {
@@ -450,7 +458,10 @@ struct AddAuthSheet: View {
                 args.authJwt = idToken
                 args.authJwtType = ssoReturn.provider.rawValue
 
-                let _ = try await api.addAuth(args)
+                guard try await api.addAuth(args, askedBy: askedByNetworkId) else {
+                    isAdding = false
+                    return
+                }
                 isAdding = false
                 _ = await networkUserViewModel?.refreshNetworkUser()
                 switch ssoReturn.provider {
@@ -645,8 +656,7 @@ struct AddAuthSheet: View {
     }
     
     private func connectWallet(_ provider: ConnectedWalletProvider) async {
-        isAdding = true
-        addError = nil
+        beginAttempt()
         walletStep = .connecting
         
         // Fetch the challenge first before connecting: an add challenge, on
@@ -792,7 +802,11 @@ struct AddAuthSheet: View {
             walletAuth.signature = signature
             args.walletAuth = walletAuth
             
-            let _ = try await api.addAuth(args)
+            guard try await api.addAuth(args, askedBy: askedByNetworkId) else {
+                isAdding = false
+                walletStep = .disconnected
+                return
+            }
             isAdding = false
             walletStep = .disconnected
             _ = await networkUserViewModel?.refreshNetworkUser()
@@ -829,6 +843,30 @@ struct AddAuthSheet: View {
     }
     
     // MARK: - Actions
+
+    /// An attempt starts. It is the signed-in network's.
+    private func beginAttempt() {
+        isAdding = true
+        addError = nil
+        askedByNetworkId = api.signedInNetworkId
+    }
+
+    /// The sheet closed or its network signed out: the provider's page closes
+    /// with it, and nothing it still hands back is added. GoogleSignIn has no
+    /// call that closes its page, so only the second half holds there. On iOS
+    /// the page covers the sheet, so nobody closes the sheet under it, and
+    /// only a sign-out ends the sign-in: the sheet's own disappearance could
+    /// be the page showing.
+    private func endProviderSignIn() {
+        #if os(iOS)
+        guard askedByNetworkId != api.signedInNetworkId else {
+            return
+        }
+        #endif
+        providerSignInTask?.cancel()
+        providerSignInTask = nil
+        AppleIdAuthorization.cancel()
+    }
     
     private func handleAppleResult(_ result: Result<ASAuthorization, any Error>) async {
         isAdding = true
@@ -848,7 +886,10 @@ struct AddAuthSheet: View {
             args.authJwt = idTokenString
             args.authJwtType = "apple"
             
-            let _ = try await api.addAuth(args)
+            guard try await api.addAuth(args, askedBy: askedByNetworkId) else {
+                isAdding = false
+                return
+            }
             isAdding = false
             _ = await networkUserViewModel?.refreshNetworkUser()
             await signInAdded(.apple, userAuth: "", message: String(localized: "Apple sign-in method added"))
@@ -861,8 +902,7 @@ struct AddAuthSheet: View {
     }
     
     private func handleGoogleSignIn() async {
-        isAdding = true
-        addError = nil
+        beginAttempt()
         
         do {
             #if os(iOS)
@@ -891,7 +931,10 @@ struct AddAuthSheet: View {
             args.authJwt = idTokenString
             args.authJwtType = "google"
             
-            let _ = try await api.addAuth(args)
+            guard try await api.addAuth(args, askedBy: askedByNetworkId) else {
+                isAdding = false
+                return
+            }
             isAdding = false
             _ = await networkUserViewModel?.refreshNetworkUser()
             await signInAdded(.google, userAuth: "", message: String(localized: "Google sign-in method added"))
@@ -919,8 +962,7 @@ struct AddAuthSheet: View {
     }
     
     private func addAuth() async {
-        isAdding = true
-        addError = nil
+        beginAttempt()
         
         do {
             guard let args = addAuthButtonArgs(selectedMethod, email: email, password: password) else {
@@ -928,7 +970,10 @@ struct AddAuthSheet: View {
                 return
             }
             
-            let _ = try await api.addAuth(args)
+            guard try await api.addAuth(args, askedBy: askedByNetworkId) else {
+                isAdding = false
+                return
+            }
             isAdding = false
             // the method now shows on the account, unverified
             _ = await networkUserViewModel?.refreshNetworkUser()

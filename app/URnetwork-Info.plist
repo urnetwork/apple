@@ -12,6 +12,10 @@
 	     is how both Mac builds see the same key. See BittensorLocalKeyStore. -->
 	<key>URBittensorKeyKeychainAccessGroup</key>
 	<string>$(UR_BITTENSOR_KEY_KEYCHAIN_ACCESS_GROUP)</string>
+	<!-- The app's own Keychain group, its application identifier, which needs
+	     no entitlement and which no extension has. See SidecarKeychainStore. -->
+	<key>URSidecarKeychainAccessGroup</key>
+	<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>ATSApplicationFontsPath</key>
 	<string>.</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>

@@ -22,19 +22,24 @@ struct CloudProxyLinkTests {
         .deletingLastPathComponent()
         .deletingLastPathComponent()
 
+    // the App Store builds say so to the page, which then sells nothing; the
+    // direct download opens it plain
     @Test func theLinkIsTheProxiesPageOnUrIo() {
-        #expect(CloudProxyLink.url.absoluteString == "https://ur.io/app/proxies")
-        #expect(CloudProxyLink.url.scheme == "https")
-        #expect(CloudProxyLink.url.host == "ur.io")
-        #expect(CloudProxyLink.url.path == "/app/proxies")
+        #expect(CloudProxyLink.url(for: .appStore).absoluteString == "https://ur.io/app/proxies?store_app=1")
+        #expect(CloudProxyLink.url(for: .direct).absoluteString == "https://ur.io/app/proxies")
+        #expect(CloudProxyLink.url == CloudProxyLink.url(for: BillingDistribution.current))
     }
 
     // never a token or an auth code in the url: ur.io signs the user in itself
     @Test func theLinkCarriesNoCredential() {
-        #expect(CloudProxyLink.url.query == nil)
-        #expect(CloudProxyLink.url.fragment == nil)
-        #expect(CloudProxyLink.url.user == nil)
-        #expect(CloudProxyLink.url.password == nil)
+        #expect(CloudProxyLink.url(for: .appStore).query == "store_app=1")
+        #expect(CloudProxyLink.url(for: .direct).query == nil)
+        for distribution in [BillingDistribution.appStore, .direct] {
+            let url = CloudProxyLink.url(for: distribution)
+            #expect(url.fragment == nil)
+            #expect(url.user == nil)
+            #expect(url.password == nil)
+        }
     }
 
     @Test func bothSettingsFormsOpenTheLink() throws {
@@ -83,14 +88,14 @@ struct CloudProxyLinkTests {
         #expect(grace.body == String(localized: "Hosted proxies are moving to Pro. Yours works until \(date)."))
         let stopped = try #require(ProFeaturesPrompt(SdkProFeaturesPromptStoppedGrace, endTime: Self.endTime))
         #expect(stopped.title == String(localized: "SOCKS, WireGuard and OpenVPN stopped working"))
-        #expect(stopped.body == String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until \(date). Upgrade to keep using all of them."))
+        #expect(stopped.body == String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until \(date). Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again."))
         #expect(!stopped.body.contains("still work"))
     }
 
     @Test func theNoticeSaysHostedProxiesArePartOfPro() throws {
         let prompt = try #require(ProFeaturesPrompt(SdkProFeaturesPromptHostedProxiesProRequired, endTime: 0))
         #expect(prompt.title == String(localized: "Hosted proxies"))
-        #expect(prompt.body == String(localized: "Hosted proxies are part of Pro."))
+        #expect(prompt.body == String(localized: "Hosted proxies are part of Pro. Upgrade to use them again."))
     }
 
     @Test func theNoticeReadsAsBeforeForTheOldPrompts() throws {
@@ -127,6 +132,7 @@ struct CloudProxyLinkTests {
             "Opens ur.io in your browser.",
             "Hosted proxies",
             "Hosted proxies are part of Pro.",
+            "Hosted proxies are part of Pro. Upgrade to use them again.",
             "Hosted proxies are moving to Pro. Yours works until %@.",
         ] {
             let entry = try #require(strings[key] as? [String: Any], "\(key) is not in the catalog")

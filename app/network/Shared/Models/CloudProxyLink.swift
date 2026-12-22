@@ -10,8 +10,21 @@ import URnetworkSdk
 /// needs WireGuard, SOCKS or an HTTPS proxy (an app or a device that cannot run
 /// the VPN) creates one there, and Settings links to it. The link carries no
 /// credential; ur.io asks the user to sign in when it needs to.
+///
+/// An App Store build may not send someone to a purchase outside the store, and
+/// ur.io sells Pro: so its link says that a store's app opened the page
+/// (`store_app=1`), which then shows no price, plan or purchase.
 enum CloudProxyLink {
-    static let url = URL(string: "https://ur.io/app/proxies")!
+    static let url = url(for: .current)
+
+    static func url(for distribution: BillingDistribution) -> URL {
+        switch distribution {
+        case .appStore:
+            return URL(string: "https://ur.io/app/proxies?store_app=1")!
+        case .direct:
+            return URL(string: "https://ur.io/app/proxies")!
+        }
+    }
 }
 
 /// What the "Use on a TV, console or router" row in Settings says and opens

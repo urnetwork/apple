@@ -80,12 +80,12 @@ enum ProFeaturesPrompt: Equatable {
             return String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS still work. Upgrade to turn them back on. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")
         case .stoppedGrace(let endTime):
             let date = Self.formatted(endTime)
-            return String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until \(date). Upgrade to keep using all of them.")
+            return String(localized: "SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until \(date). Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")
         case .hostedProxiesGrace(let endTime):
             let date = Self.formatted(endTime)
             return String(localized: "Hosted proxies are moving to Pro. Yours works until \(date).")
         case .hostedProxiesProRequired:
-            return String(localized: "Hosted proxies are part of Pro.")
+            return String(localized: "Hosted proxies are part of Pro. Upgrade to use them again.")
         }
     }
 

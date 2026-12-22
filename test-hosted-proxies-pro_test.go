@@ -52,8 +52,9 @@ func TestTheHostedProxiesNoticeFollowsTheServer(t *testing.T) {
 		"case SdkProFeaturesPromptStoppedGrace:", "self = .stoppedGrace(endTime: endTime)",
 		"case SdkProFeaturesPromptHostedProxiesGrace:", "self = .hostedProxiesGrace(endTime: endTime)",
 		"case SdkProFeaturesPromptHostedProxiesProRequired:", "self = .hostedProxiesProRequired",
+		`Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.")`,
 		`String(localized: "Hosted proxies are moving to Pro. Yours works until \(date).")`,
-		`String(localized: "Hosted proxies are part of Pro.")`)
+		`String(localized: "Hosted proxies are part of Pro. Upgrade to use them again.")`)
 	getProNextInOrder(t, "ProFeaturesNoticeStore", notice,
 		"let hostedProxies = snapshot?.status?.hostedProxies",
 		`ProFeaturesPrompt(snapshot?.mainPrompt ?? "", endTime: hostedProxies?.endTime ?? 0)`,
@@ -66,6 +67,22 @@ func TestTheHostedProxiesNoticeFollowsTheServer(t *testing.T) {
 	const partOfPro = `.environment(\.hostedProxiesPartOfPro, proFeaturesNoticeStore.hostedProxiesPartOfPro)`
 	if windows, set := strings.Count(app, ".environmentObject(proFeaturesNoticeStore)"), strings.Count(app, partOfPro); windows != set {
 		t.Errorf("NetworkApp: %d windows hold the notice's store and %d tell the benefits line", windows, set)
+	}
+}
+
+// An App Store build's link to the proxies page says that a store's app opened
+// it, so that the page sells nothing (store_app=1, ur.io's marker); the direct
+// download's link is plain. The two forms open no other link to it.
+func TestTheStoreBuildsMarkTheProxiesLink(t *testing.T) {
+	link := getProNextBlock(t, "CloudProxyLink", getProNextSwift(t, "Shared/Models/CloudProxyLink.swift"), "enum CloudProxyLink {")
+	getProNextInOrder(t, "CloudProxyLink", link,
+		"static let url = url(for: .current)",
+		"case .appStore:", `URL(string: "https://ur.io/app/proxies?store_app=1")!`,
+		"case .direct:", `URL(string: "https://ur.io/app/proxies")!`)
+	for rel, code := range getProNextAllSwift(t) {
+		if strings.Contains(code, "app/proxies") && rel != "Shared/Models/CloudProxyLink.swift" {
+			t.Errorf("%s has a proxies link of its own", rel)
+		}
 	}
 }
 
@@ -102,8 +119,9 @@ func TestTheHostedProxiesWordsAreInTheCatalog(t *testing.T) {
 	for _, key := range []string{
 		"Hosted proxies",
 		"Hosted proxies are part of Pro.",
+		"Hosted proxies are part of Pro. Upgrade to use them again.",
 		"Hosted proxies are moving to Pro. Yours works until %@.",
-		"SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until %@. Upgrade to keep using all of them.",
+		"SOCKS, WireGuard and OpenVPN are part of Pro, so they no longer work on your proxies. HTTP and HTTPS are moving to Pro too: they work until %@. Upgrade to keep using all of them. WireGuard can take up to 30 minutes to reconnect, and OpenVPN devices need to connect again.",
 		"Opens ur.io in your browser.",
 		"Running many proxies? Ask about the Embed plan: %@",
 		hostedProxiesBenefits,

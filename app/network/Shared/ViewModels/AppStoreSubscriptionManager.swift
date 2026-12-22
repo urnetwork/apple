@@ -682,7 +682,7 @@ class AppStoreSubscriptionManager: ObservableObject {
                 ClientEvents.shared.endPurchase(attempt) { $0.cancel() }
             } else {
                 ClientEvents.shared.endPurchase(attempt) { $0.fail(ClientEvents.errorClass(error), storeId: "") }
-                self.purchaseError = String(localized: "The purchase could not be completed. Please try again.")
+                self.purchaseError = Self.failureLine(error)
             }
             await setIsPurchasing(false)
             throw error
@@ -708,6 +708,36 @@ class AppStoreSubscriptionManager: ObservableObject {
         if purchaseSuccess && purchaseAwaitsCredit {
             purchaseAwaitsCredit = false
         }
+    }
+
+    /**
+     * What a failed App Store purchase says: that nothing was charged when
+     * StoreKit names a purchase it did not start, else (no connection, a fault
+     * at the App Store, a transaction that could not be verified, an error this
+     * app does not know) that the outcome is unknown, so the person looks at
+     * their plan before buying again (owner 2026-12-22).
+     */
+    static func failureLine(_ error: Error) -> String {
+        if error is Product.PurchaseError {
+            return CheckoutRefusal.notChargedLine
+        }
+        if let storeKitError = error as? StoreKitError {
+            switch storeKitError {
+            case .notAvailableInStorefront, .notEntitled:
+                return CheckoutRefusal.notChargedLine
+            default:
+                return CheckoutRefusal.outcomeUnknownLine
+            }
+        }
+        if let skError = error as? SKError {
+            switch skError.code {
+            case .paymentInvalid, .paymentNotAllowed, .storeProductNotAvailable, .clientInvalid:
+                return CheckoutRefusal.notChargedLine
+            default:
+                return CheckoutRefusal.outcomeUnknownLine
+            }
+        }
+        return CheckoutRefusal.outcomeUnknownLine
     }
 
     /**

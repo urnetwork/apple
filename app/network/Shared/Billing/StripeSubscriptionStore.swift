@@ -352,10 +352,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             refuse(code: code, message: message)
         } catch {
             // no answer from the server: busy, or sign in again for a session
-            // refused before it was sent, by the sdk's kind; else the sheet's
-            // own line
+            // refused before it was sent, by the sdk's kind; else that nothing
+            // was charged
             guard attempt == self.attempt else { return }
-            fail(message: StripeBillingError.failureText(error, failed: Self.screenLine), errorClass: "transport")
+            fail(message: StripeBillingError.failureText(error, failed: CheckoutRefusal.startUnknownLine), errorClass: "transport")
         }
     }
 
@@ -448,12 +448,13 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         }
     }
 
-    /// The web content process died: it cannot take a payment.
+    /// The web content process died: it cannot take a payment any more, and
+    /// one it had sent may have gone through.
     func handleProcessTerminated() {
         guard checkout != nil else {
             return
         }
-        fail(message: nil, errorClass: "web_process")
+        fail(message: CheckoutRefusal.outcomeUnknownLine, errorClass: "web_process")
     }
 
     /// The user closed the checkout page.
@@ -548,7 +549,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             return
         }
         confirmedPurchase = nil
-        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: Self.screenLine)
+        // the person has paid: a refusal without a line of its own doesn't say
+        // whether the money comes back
+        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.outcomeUnknownLine)
         // a purchase started since is not about this one
         let anotherOpen = isPurchasing || checkout != nil
         if !anotherOpen {
@@ -577,17 +580,13 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         guestSignInRequiredSequence += 1
     }
 
-    /// The sheet's own line for a failure it has no other words for.
-    private static var screenLine: String {
-        String(localized: "Something went wrong. Please try again later.")
-    }
-
+    /// `message` nil: a failure with no other words, before anything was paid.
     private func fail(message: String?, errorClass: String) {
         ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(errorClass, storeId: self.purchaseId?.storeId ?? "") }
         attempt += 1
         checkout = nil
         isPurchasing = false
-        purchaseError = (message?.isEmpty == false ? message : nil) ?? Self.screenLine
+        purchaseError = (message?.isEmpty == false ? message : nil) ?? CheckoutRefusal.notChargedLine
         purchaseRetryPlan = nil
     }
 
@@ -596,7 +595,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// offers Try again with the plan, a new payment form.
     private func refuse(code: String, message: String) {
         let cardRefused = CheckoutRefusal.isCardRefusal(code)
-        fail(message: CheckoutRefusal.message(code: code, words: message, screenLine: Self.screenLine), errorClass: cardRefused ? code : "transport")
+        fail(message: CheckoutRefusal.message(code: code, words: message, screenLine: CheckoutRefusal.notChargedLine), errorClass: cardRefused ? code : "transport")
         if cardRefused {
             purchaseRetryPlan = plan
         }

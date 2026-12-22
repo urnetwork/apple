@@ -133,13 +133,15 @@ struct StripeCheckoutLinksTests {
         #expect(BillingDeepLink.checkoutComplete(sessionId: "cs").isConfirmed)
         #expect(!BillingDeepLink.payError(message: "x").isConfirmed)
         #expect(!BillingDeepLink.checkoutFailed(code: "-1", message: nil).isConfirmed)
-        #expect(BillingDeepLink.checkoutFailed(code: "-1", message: "declined").errorMessage == "declined")
+        #expect(BillingDeepLink.checkoutFailed(code: "-1", message: "declined").errorMessage
+            == "\(CheckoutRefusal.notChargedLine)\ndeclined")
         #expect(BillingDeepLink.payDone.errorMessage == nil)
     }
 
     // the checkout page hands a failure back with its code (SDK
     // CheckoutBridgeError*) and its English text: a code this app knows reads
-    // in its own words, any other in the page's text
+    // in its own words, any other says that nothing was charged, with the
+    // page's text under it
     @Test func checkoutFailuresReadInTheAppsWordsForTheCodesItKnows() {
         let english = "The page's English text."
         #expect(BillingDeepLink.checkoutFailed(code: SdkCheckoutBridgeErrorUnavailable, message: english).errorMessage
@@ -150,7 +152,8 @@ struct StripeCheckoutLinksTests {
         // before the codes, and no code
         let others: [String?] = [SdkCheckoutBridgeErrorInvalidRequest, SdkCheckoutBridgeErrorCheckout, "checkout_paused", "-1", nil]
         for code in others {
-            #expect(BillingDeepLink.checkoutFailed(code: code, message: english).errorMessage == english, "\(code ?? "no code")")
+            #expect(BillingDeepLink.checkoutFailed(code: code, message: english).errorMessage
+                == "\(CheckoutRefusal.notChargedLine)\n\(english)", "\(code ?? "no code")")
         }
         // as the page sends it
         #expect(BillingDeepLink(url: URL(string: "urnetwork://checkout?errorCode=stripe_unavailable&errorMessage=Could+not+load+Stripe.")!)?.errorMessage

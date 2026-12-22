@@ -27,7 +27,10 @@
 //  is final at any stage and offers Try again (isCardRefusal).
 //  guest_sign_in_required never gets here: it opens the add-sign-in sheet
 //  (StripeBillingError.guestSignInRequired). A failure with no answer from
-//  the server is not a refusal, and the screen keeps its own line for it.
+//  the server is not a refusal, and reads startUnknownLine.
+//  Each of these lines says whether money moved (owner 2026-12-22):
+//  notChargedLine is the screen's own line for a start, reportMessage's is
+//  outcomeUnknownLine.
 //  Codes compare exactly, as the server sends them, like the guest code.
 //
 
@@ -50,6 +53,23 @@ enum CheckoutRefusal {
     // authorization, released at once): the trial did not start, and nothing
     // is charged (owner 2026-11-30; the sdk names it)
     private static let cardDeclined = SdkPurchaseErrorCodeCardDeclined
+
+    /// The payment certainly failed and nothing was charged.
+    static var notChargedLine: String {
+        String(localized: "Your payment didn't go through, and nothing was charged. Try again, or pay another way.")
+    }
+
+    /// The payment was made or sent, and no answer says how it ended: money
+    /// may have moved, so the line asks to look at the plan before paying again.
+    static var outcomeUnknownLine: String {
+        String(localized: "We couldn't tell whether your payment went through. Check your plan in a few minutes before you pay again.")
+    }
+
+    /// A checkout or invoice start without an answer: nothing was shown to
+    /// pay, so nothing was charged, and a new start is safe.
+    static var startUnknownLine: String {
+        String(localized: "We couldn't confirm checkout started. Nothing was charged, so you can try again.")
+    }
 
     /// Whether the server refused the card itself (incorrect_cvc,
     /// card_declined). That is final for the purchase at whatever stage it
@@ -106,7 +126,7 @@ enum CheckoutRefusal {
 
     /// The screen's own line, with the server's words under it when they say
     /// something it does not, as on ur.io.
-    private static func lineWithWords(_ screenLine: String, _ words: String) -> String {
+    static func lineWithWords(_ screenLine: String, _ words: String) -> String {
         if words.isEmpty || words == screenLine {
             return screenLine
         }

@@ -1788,6 +1788,18 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             ) { _ in
                 pathMonitorQueue.async { updatePerformanceDegraded() }
             }
+            // a set clock moves what the forwarding role waits for (wake() is
+            // the other check: its waits stand still while the device sleeps)
+            let clockObserver = NotificationCenter.default.addObserver(
+                forName: .NSSystemClockDidChange,
+                object: nil,
+                queue: nil
+            ) { _ in
+                pathMonitorQueue.async {
+                    guard self.providerSessions.isCurrent(providerTicket) else { return }
+                    device.checkClock()
+                }
+            }
 #if os(iOS)
             let cellularTypeObserver = NotificationCenter.default.addObserver(
                 forName: .CTServiceRadioAccessTechnologyDidChange,
@@ -1861,6 +1873,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
                 defaultPathObservation.invalidate()
                 NotificationCenter.default.removeObserver(powerStateObserver)
                 NotificationCenter.default.removeObserver(thermalStateObserver)
+                NotificationCenter.default.removeObserver(clockObserver)
                 chargingMonitor.stop()
 #if os(iOS)
                 NotificationCenter.default.removeObserver(cellularTypeObserver)
@@ -2928,6 +2941,8 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         )
         memoryMonitor?.sample(event: "wake")
         DispatchQueue.main.async { [weak self] in
+            // the forwarding role's waits stood still in the sleep
+            self?.device?.checkClock()
             self?.refreshAndProbeAfterWake()
         }
     }

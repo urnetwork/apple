@@ -291798,185 +291798,6 @@
         }
       }
     },
-    "The purchase could not be completed. Please try again." : {
-      "comment" : "Shown inline in the upgrade flow when a StoreKit purchase attempt throws (Shared/ViewModels/AppStoreSubscriptionManager.swift). Every purchase failure is shown to the user — a payment error they cannot see is one they will hit again. User cancellation is not an error and never shows this.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تعذّر إتمام عملية الشراء. يرجى المحاولة مرة أخرى."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nákup se nepodařilo dokončit. Zkuste to znovu."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Kauf konnte nicht abgeschlossen werden. Bitte versuche es erneut."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Η αγορά δεν ήταν δυνατό να ολοκληρωθεί. Δοκιμάστε ξανά."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The purchase could not be completed. Please try again."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo completar la compra. Inténtalo de nuevo."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo completar la compra. Inténtalo de nuevo."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo completar la compra. Inténtalo de nuevo."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خرید تکمیل نشد. لطفاً دوباره امتحان کنید."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’achat n’a pas pu aboutir. Réessayez."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "לא ניתן היה להשלים את הרכישה. נסו שוב."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "खरीदारी पूरी नहीं हो सकी। कृपया दोबारा कोशिश करें।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pembelian tidak dapat diselesaikan. Silakan coba lagi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non è stato possibile completare l’acquisto. Riprova."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "購入を完了できませんでした。もう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "구매를 완료할 수 없습니다. 다시 시도하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De aankoop kon niet worden voltooid. Probeer het opnieuw."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie udało się dokończyć zakupu. Spróbuj ponownie."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível concluir a compra. Tente novamente."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível concluir a compra. Tente novamente."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível concluir a compra. Tente novamente."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось завершить покупку. Попробуйте снова."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Köpet kunde inte slutföras. Försök igen."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "การซื้อไม่สำเร็จ โปรดลองอีกครั้ง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satın alma işlemi tamamlanamadı. Lütfen tekrar deneyin."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не вдалося завершити покупку. Спробуйте ще раз."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Không thể hoàn tất giao dịch mua. Vui lòng thử lại."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "无法完成购买。请重试。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "無法完成購買。請再試一次。"
-          }
-        }
-      }
-    },
     "The REALITY short ID must be up to 16 hexadecimal characters." : {
       "comment" : "VLESS settings error: the REALITY short ID is longer than 16 hexadecimal characters or is not hexadecimal. REALITY is a protocol name.",
       "localizations" : {
@@ -347515,6 +347336,185 @@
         }
       }
     },
+    "We couldn't confirm checkout started. Nothing was charged, so you can try again." : {
+      "comment" : "The apps' and ur.io's payment screens (the Pro upgrade sheet, onboarding, the offer, the free trial, data packs, Buy data, the gift card start): a keyed checkout, order or invoice start ended without an answer (the sdk's outcome_unknown or in_progress). The session or order it may have opened was never shown, so nobody can pay it: nothing was charged, and a new attempt is safe.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر علينا التأكد من بدء الدفع. لم يُخصم أي مبلغ، لذا يمكنك المحاولة مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se nám ověřit, zda platba začala. Nic vám nebylo účtováno, takže to můžete zkusit znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten nicht bestätigen, dass der Bezahlvorgang gestartet wurde. Es wurde nichts berechnet, du kannst es also erneut versuchen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορέσαμε να επιβεβαιώσουμε ότι ξεκίνησε η πληρωμή. Δεν χρεωθήκατε τίποτα, οπότε μπορείτε να δοκιμάσετε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't confirm checkout started. Nothing was charged, so you can try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos confirmar que se inició el pago. No se cobró nada, así que puedes intentarlo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos confirmar que se inició el pago. No se te cobró nada, así que puedes intentarlo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos confirmar que se inició el pago. No se te cobró nada, así que puedes intentarlo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نتوانستیم تأیید کنیم که پرداخت شروع شده است. هیچ مبلغی دریافت نشد، پس می‌توانید دوباره تلاش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas pu confirmer que le paiement a commencé. Rien n’a été débité, vous pouvez donc réessayer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא הצלחנו לוודא שהתשלום התחיל. לא חויבתם בדבר, ולכן אפשר לנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हम पुष्टि नहीं कर सके कि भुगतान शुरू हुआ। कोई शुल्क नहीं लिया गया, इसलिए आप फिर से कोशिश कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kami tidak dapat memastikan bahwa pembayaran sudah dimulai. Anda tidak ditagih apa pun, jadi Anda dapat mencoba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a confermare che il pagamento sia iniziato. Non ti è stato addebitato nulla, quindi puoi riprovare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お支払い手続きが開始されたことを確認できませんでした。料金は請求されていないため、もう一度お試しいただけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제가 시작되었는지 확인할 수 없습니다. 청구된 금액이 없으므로 다시 시도할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We konden niet bevestigen dat het afrekenen is gestart. Er is niets in rekening gebracht, dus je kunt het opnieuw proberen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się potwierdzić, że płatność się rozpoczęła. Nic nie zostało pobrane, więc możesz spróbować ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos confirmar que o pagamento foi iniciado. Nada foi cobrado, por isso pode tentar novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos confirmar que o pagamento foi iniciado. Nada foi cobrado, então você pode tentar de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos confirmar que o pagamento foi iniciado. Nada foi cobrado, por isso pode tentar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подтвердить, что оформление оплаты началось. Ничего не списано, поэтому можно попробовать снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi kunde inte bekräfta att betalningen påbörjades. Inget har debiterats, så du kan försöka igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราไม่สามารถยืนยันได้ว่าการชำระเงินเริ่มขึ้นแล้ว ไม่มีการเรียกเก็บเงิน คุณจึงลองอีกครั้งได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödemenin başladığını doğrulayamadık. Sizden ücret alınmadı, bu yüzden tekrar deneyebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося підтвердити, що оплата розпочалася. Нічого не списано, тож можна спробувати знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chúng tôi không thể xác nhận rằng quá trình thanh toán đã bắt đầu. Bạn chưa bị tính phí, nên bạn có thể thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法确认结账是否已开始。未产生任何扣款，您可以重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法確認結帳是否已開始。沒有扣款，因此你可以再試一次。"
+          }
+        }
+      }
+    },
     "We couldn't confirm the API key was created. If a new key appears in the list, its secret can't be shown again: delete it and create another." : {
       "comment" : "API keys screen (Account > API keys): creating a key's outcome is unknown. The list is read again; a key the lost call made shows there, but its secret was only in the lost answer and can't be shown, so it should be deleted.",
       "localizations" : {
@@ -351628,6 +351628,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法移除登入方式。請重試。"
+          }
+        }
+      }
+    },
+    "We couldn't tell whether your payment went through. Check your plan in a few minutes before you pay again." : {
+      "comment" : "Shown where a payment for Pro or for data was sent and its outcome is not known: the app got no answer. Money may have been taken, so the reader checks the plan before paying again. Plan = Free or Pro, on the Account screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم نتمكن من معرفة ما إذا كانت دفعتك قد نجحت. تحقّق من خطتك بعد بضع دقائق قبل أن تدفع مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepodařilo se nám zjistit, zda vaše platba proběhla. Než zaplatíte znovu, zkontrolujte za pár minut svůj plán."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir konnten nicht feststellen, ob deine Zahlung durchgegangen ist. Sieh in ein paar Minuten nach deinem Plan, bevor du noch einmal bezahlst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορέσαμε να διαπιστώσουμε αν ολοκληρώθηκε η πληρωμή σας. Ελέγξτε το πρόγραμμά σας σε λίγα λεπτά, πριν πληρώσετε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't tell whether your payment went through. Check your plan in a few minutes before you pay again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hemos podido saber si tu pago se ha realizado. Revisa tu plan dentro de unos minutos antes de volver a pagar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos saber si tu pago se realizó. Revisa tu plan en unos minutos antes de volver a pagar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos saber si tu pago se realizó. Revisa tu plan en unos minutos antes de volver a pagar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نتوانستیم مشخص کنیم که پرداخت شما انجام شده است یا نه. پیش از پرداخت دوباره، چند دقیقهٔ دیگر طرح خود را بررسی کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous n’avons pas pu savoir si votre paiement a abouti. Vérifiez votre plan dans quelques minutes avant de payer à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא הצלחנו לדעת אם התשלום שלכם עבר. בדקו את התוכנית שלכם בעוד כמה דקות לפני שתשלמו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हम पता नहीं लगा सके कि आपका भुगतान हुआ या नहीं। दोबारा भुगतान करने से पहले कुछ मिनट बाद अपनी योजना देखें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kami tidak dapat memastikan apakah pembayaran Anda berhasil. Periksa paket Anda beberapa menit lagi sebelum membayar lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non siamo riusciti a capire se il pagamento è andato a buon fine. Controlla il tuo piano tra qualche minuto prima di pagare di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お支払いが完了したかどうかを確認できませんでした。もう一度お支払いになる前に、数分後にプランをご確認ください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제가 완료되었는지 확인할 수 없습니다. 다시 결제하기 전에 몇 분 후 플랜을 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We konden niet nagaan of je betaling is gelukt. Controleer over een paar minuten je plan voordat je opnieuw betaalt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało nam się ustalić, czy płatność doszła do skutku. Zanim zapłacisz ponownie, sprawdź swój plan za kilka minut."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos saber se o seu pagamento foi concluído. Verifique o seu plano dentro de alguns minutos antes de pagar novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos saber se seu pagamento foi concluído. Confira seu plano em alguns minutos antes de pagar de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não conseguimos saber se o seu pagamento foi concluído. Verifique o seu plano dentro de alguns minutos antes de pagar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нам не удалось узнать, прошёл ли платёж. Через несколько минут проверьте свой тариф, прежде чем платить снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi kunde inte avgöra om din betalning gick igenom. Kontrollera din plan om några minuter innan du betalar igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราไม่สามารถระบุได้ว่าการชำระเงินของคุณสำเร็จหรือไม่ โปรดตรวจสอบแพ็กเกจของคุณในอีกไม่กี่นาทีก่อนชำระเงินอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödemenizin gerçekleşip gerçekleşmediğini belirleyemedik. Tekrar ödemeden önce birkaç dakika sonra planınızı kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нам не вдалося дізнатися, чи пройшов платіж. Перевірте свій план за кілька хвилин, перш ніж платити знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chúng tôi không xác định được khoản thanh toán của bạn có thành công hay không. Hãy kiểm tra gói của bạn sau vài phút trước khi thanh toán lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们无法确定您的付款是否成功。请过几分钟查看您的方案，再决定是否重新付款。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們無法確定你的付款是否成功。請於幾分鐘後查看你的方案，然後才再次付款。"
           }
         }
       }
@@ -376472,6 +376651,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已付費的一年 Pro 已結束。請在 %@ 前續訂以保留 Pro。"
+          }
+        }
+      }
+    },
+    "Your payment didn't go through, and nothing was charged. Try again, or pay another way." : {
+      "comment" : "Shown where a payment for Pro or for data was tried and certainly failed: the card was declined, the buyer closed the payment, or the payment was never sent. No money was taken. Didn't go through = failed. The ways to pay are still on the screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تنجح دفعتك، ولم يُخصم أي مبلغ. حاول مرة أخرى، أو ادفع بطريقة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše platba neproběhla a nic vám nebylo účtováno. Zkuste to znovu, nebo zaplaťte jiným způsobem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Zahlung ist fehlgeschlagen, und es wurde nichts berechnet. Versuche es erneut oder bezahle auf andere Weise."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πληρωμή σας δεν ολοκληρώθηκε και δεν χρεωθήκατε τίποτα. Δοκιμάστε ξανά ή πληρώστε με άλλον τρόπο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your payment didn't go through, and nothing was charged. Try again, or pay another way."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pago no se ha realizado y no se te ha cobrado nada. Inténtalo de nuevo o paga de otra forma."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pago no se realizó y no se te cobró nada. Inténtalo de nuevo o paga de otra forma."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu pago no se realizó y no se te cobró nada. Inténtalo de nuevo o paga de otra forma."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پرداخت شما انجام نشد و هیچ مبلغی از شما دریافت نشد. دوباره تلاش کنید یا به روش دیگری پرداخت کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre paiement n’a pas abouti, et rien n’a été débité. Réessayez ou payez d’une autre façon."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התשלום שלכם לא עבר, ולא חויבתם בדבר. נסו שוב, או שלמו בדרך אחרת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका भुगतान नहीं हो पाया, और कोई शुल्क नहीं लिया गया। फिर से कोशिश करें, या किसी और तरीके से भुगतान करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran Anda tidak berhasil, dan Anda tidak ditagih apa pun. Coba lagi, atau bayar dengan cara lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pagamento non è andato a buon fine e non ti è stato addebitato nulla. Riprova o paga in un altro modo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お支払いは完了せず、料金は請求されていません。もう一度お試しいただくか、別の方法でお支払いください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결제가 완료되지 않았으며 청구된 금액은 없습니다. 다시 시도하거나 다른 방법으로 결제하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je betaling is niet gelukt en er is niets in rekening gebracht. Probeer het opnieuw of betaal op een andere manier."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Płatność się nie powiodła i nic nie zostało pobrane. Spróbuj ponownie lub zapłać w inny sposób."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu pagamento não foi concluído e nada foi cobrado. Tente novamente ou pague de outra forma."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu pagamento não foi concluído e nada foi cobrado. Tente de novo ou pague de outra forma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu pagamento não foi concluído e nada foi cobrado. Tente novamente ou pague de outra forma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платёж не прошёл, и ничего не списано. Попробуйте ещё раз или оплатите другим способом."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din betalning gick inte igenom, och inget har debiterats. Försök igen eller betala på ett annat sätt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การชำระเงินของคุณไม่สำเร็จ และไม่มีการเรียกเก็บเงิน ลองอีกครั้งหรือชำระด้วยวิธีอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ödemeniz gerçekleşmedi ve sizden ücret alınmadı. Tekrar deneyin veya başka bir şekilde ödeyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платіж не пройшов, і нічого не списано. Спробуйте ще раз або сплатіть іншим способом."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoản thanh toán của bạn không thành công và bạn chưa bị tính phí. Hãy thử lại hoặc thanh toán bằng cách khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的付款未成功，也未产生任何扣款。请重试，或改用其他方式付款。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的付款未能完成，亦沒有扣款。請再試一次，或改用其他方式付款。"
           }
         }
       }

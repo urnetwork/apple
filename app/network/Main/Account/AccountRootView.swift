@@ -788,7 +788,7 @@ struct AccountRootView: View {
                     checkout: subscriptionStore.checkoutView,
                     isPurchasing: subscriptionStore.isPurchasing,
                     purchaseSuccess: subscriptionStore.purchaseSuccess,
-                    purchaseConfirmed: deviceManager.isPro,
+                    purchaseConfirmed: subscriptionStore.purchaseConfirmed(isPro: deviceManager.isPro),
                     purchasePending: subscriptionStore.purchasePending,
                     purchaseConfirmationTimedOut: subscriptionBalanceViewModel.purchaseConfirmationTimedOut,
                     purchaseError: subscriptionStore.purchaseError,

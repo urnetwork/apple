@@ -86,10 +86,15 @@ struct IntroductionView: View {
     }
 
     private func celebrateIfConfirmed() {
-        if succeeded && deviceManager.isPro && !celebratedPurchase {
+        if succeeded && purchaseConfirmed && !celebratedPurchase {
             celebratedPurchase = true
             proCelebration.launch()
         }
+    }
+
+    /// Pro says the purchase arrived, unless the account had it before.
+    private var purchaseConfirmed: Bool {
+        subscriptionStore.purchaseConfirmed(isPro: deviceManager.isPro)
     }
 
     /// The store's purchase, or (the direct-download build) a crypto invoice, went through.
@@ -258,24 +263,16 @@ struct IntroductionView: View {
     /// Where the plan step's purchase leads (GuestAccount.purchaseEntry), by
     /// the rule the upgrade sheet's GuestPurchaseGate follows.
     private var purchaseEntry: GuestAccount.PurchaseEntry {
-        let guestModeClaim = deviceManager.parsedJwt?.guestMode
-        return GuestAccount.purchaseEntry(
+        GuestAccount.purchaseEntry(
             isGuest: GuestAccount.isGuest(
-                guestModeClaim: guestModeClaim,
+                guestModeClaim: deviceManager.parsedJwt?.guestMode,
                 serverGuest: subscriptionBalanceViewModel.isGuest
-            ),
-            guestKnown: GuestAccount.isGuestKnown(
-                guestModeClaim: guestModeClaim,
-                serverAnswered: subscriptionBalanceViewModel.isGuestKnown
-            ),
-            checkoutRefusesGuests: BillingDistribution.current.checkoutRefusesGuests
+            )
         )
     }
 
-    /// A legacy guest adds a sign-in method to this network first, and an
-    /// App Store purchase whose guest status is not known yet waits for it:
-    /// the upgrade sheet's gate opens the conversion or the checkout
-    /// (GuestPurchaseGate).
+    /// A legacy guest adds a sign-in method to this network first: the
+    /// upgrade sheet's gate opens the conversion (GuestPurchaseGate).
     private func openGuestConversion() {
         close()
         connectViewModel.presentUpgradeSheet(.other)
@@ -395,7 +392,7 @@ struct IntroductionView: View {
                 // processing-shaped until the confirmation poll flips isPro,
                 // and says so if the poll gives up (finding A2)
                 PurchaseSuccessView(
-                    phase: deviceManager.isPro
+                    phase: purchaseConfirmed
                         ? .confirmed
                         : (subscriptionBalanceViewModel.purchaseConfirmationTimedOut ? .delayed : .confirming),
                     restore: restorePurchases,
@@ -410,6 +407,7 @@ struct IntroductionView: View {
                     .transition(.opacity)
                     .frame(maxWidth: .infinity)
                     .ignoresSafeArea()
+                    .modifier(GuestSignInAfterPurchase(urApiService: api))
 
             } else if showsCryptoInvoice {
 
@@ -622,7 +620,7 @@ struct IntroductionView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         )
-        .onChange(of: deviceManager.isPro) { _ in
+        .onChange(of: purchaseConfirmed) { _ in
             celebrateIfConfirmed()
         }
         .onChange(of: subscriptionStore.purchaseSuccess) { success in

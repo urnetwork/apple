@@ -9,21 +9,17 @@ import Testing
  * must still be a guest, and must reach the in-place conversion, not the
  * checkout: a plan bought on a guest network is stranded there.
  *
- * Until the balance answers, a refreshed guest reads as an account, so the
- * App Store checkout, which the server cannot refuse, waits for the answer
- * (support inbox 7334: an App Store year bought on the guest network the app
- * was in).
+ * Until the balance answers, a refreshed guest reads as an account. The
+ * checkout does not wait for the answer: a guest that bought from the App
+ * Store, which the server cannot refuse, adds its sign-in method right after
+ * the payment (support inbox 7334: an App Store year bought on the guest
+ * network the app was in).
  */
 struct GuestPurchaseGateTests {
 
-    /// The App Store build's entry once the guest status is known.
-    private static func appStoreEntry(isGuest: Bool, signInMethodAdded: Bool = false) -> GuestAccount.PurchaseEntry {
-        GuestAccount.purchaseEntry(
-            isGuest: isGuest,
-            guestKnown: true,
-            checkoutRefusesGuests: BillingDistribution.appStore.checkoutRefusesGuests,
-            signInMethodAdded: signInMethodAdded
-        )
+    /// The entry once the guest status is known.
+    private static func knownEntry(isGuest: Bool, signInMethodAdded: Bool = false) -> GuestAccount.PurchaseEntry {
+        GuestAccount.purchaseEntry(isGuest: isGuest, signInMethodAdded: signInMethodAdded)
     }
 
     @Test func aRefreshedLegacyGuestIsAGuest() {
@@ -33,12 +29,12 @@ struct GuestPurchaseGateTests {
 
     @Test func aRefreshedLegacyGuestDoesNotReachCheckout() {
         let isGuest = GuestAccount.isGuest(guestModeClaim: false, serverGuest: true)
-        #expect(Self.appStoreEntry(isGuest: isGuest) == .addSignInMethod)
+        #expect(Self.knownEntry(isGuest: isGuest) == .addSignInMethod)
     }
 
     @Test func anAccountReachesCheckout() {
         let isGuest = GuestAccount.isGuest(guestModeClaim: false, serverGuest: false)
-        #expect(Self.appStoreEntry(isGuest: isGuest) == .checkout)
+        #expect(Self.knownEntry(isGuest: isGuest) == .checkout)
     }
 
     /**
@@ -50,71 +46,56 @@ struct GuestPurchaseGateTests {
      */
     @Test func aConvertedGuestContinuesToTheCheckout() {
         let isGuest = GuestAccount.isGuest(guestModeClaim: false, serverGuest: true)
-        #expect(Self.appStoreEntry(isGuest: isGuest, signInMethodAdded: true) == .checkout)
+        #expect(Self.knownEntry(isGuest: isGuest, signInMethodAdded: true) == .checkout)
         #expect(GuestAccount.conversionClosed(signInMethodAdded: true) == .continueToCheckout)
     }
 
     /// A cancelled conversion is not a way into the checkout.
     @Test func aCancelledConversionClosesThePurchase() {
         let isGuest = GuestAccount.isGuest(guestModeClaim: false, serverGuest: true)
-        #expect(Self.appStoreEntry(isGuest: isGuest, signInMethodAdded: false) == .addSignInMethod)
+        #expect(Self.knownEntry(isGuest: isGuest, signInMethodAdded: false) == .addSignInMethod)
         #expect(GuestAccount.conversionClosed(signInMethodAdded: false) == .closePurchase)
     }
 
     // MARK: an unknown guest status
 
-    /// The status is known once the jwt claims a guest or the server answered
-    /// the balance; a refreshed guest with no answer yet is unknown.
-    @Test func theGuestStatusIsKnownFromTheClaimOrTheServer() {
-        #expect(GuestAccount.isGuestKnown(guestModeClaim: true, serverAnswered: false))
-        #expect(GuestAccount.isGuestKnown(guestModeClaim: false, serverAnswered: true))
-        #expect(GuestAccount.isGuestKnown(guestModeClaim: nil, serverAnswered: true))
-        #expect(!GuestAccount.isGuestKnown(guestModeClaim: false, serverAnswered: false))
-        #expect(!GuestAccount.isGuestKnown(guestModeClaim: nil, serverAnswered: false))
+    /// Before the balance answers, or after the read failed, the plans show
+    /// and sell: they used to hide behind a spinner, and a failed read kept
+    /// them away.
+    @Test func anUnknownGuestStatusReachesTheCheckout() throws {
+        let isGuest = GuestAccount.isGuest(guestModeClaim: false, serverGuest: false)
+        #expect(GuestAccount.purchaseEntry(isGuest: isGuest) == .checkout)
+
+        let gate = try Self.source("network/Main/Account/GuestPurchaseGate.swift")
+        for wait in ["isGuestKnown", "ProgressView()", "SectionLoadFailedView("] {
+            #expect(!gate.contains(wait), "the gate waits: \(wait)")
+        }
+        #expect(!(try Self.source("network/Shared/Views/Introduction/IntroductionView.swift")).contains("isGuestKnown"))
     }
 
-    /// A refreshed guest before the balance answers, or after the read
-    /// failed, reads as an account. The App Store would charge it for a
-    /// network nothing signs back in to, so its checkout waits.
-    @Test func anUnknownGuestStatusDoesNotReachTheAppStoreCheckout() {
-        let entry = GuestAccount.purchaseEntry(
-            isGuest: GuestAccount.isGuest(guestModeClaim: false, serverGuest: false),
-            guestKnown: GuestAccount.isGuestKnown(guestModeClaim: false, serverAnswered: false),
-            checkoutRefusesGuests: BillingDistribution.appStore.checkoutRefusesGuests
-        )
-        #expect(entry == .checkingGuest)
+    /// A guest goes to the conversion, a sign-in method added from the entry
+    /// continues to the checkout, and an answer that arrives while the App
+    /// Store takes the payment leaves its screen.
+    @Test func anAnswerDuringAPurchaseDoesNotTakeTheCheckoutAway() {
+        #expect(GuestAccount.purchaseEntry(isGuest: true) == .addSignInMethod)
+        #expect(GuestAccount.purchaseEntry(isGuest: true, signInMethodAdded: true) == .checkout)
+        #expect(GuestAccount.purchaseEntry(isGuest: true, purchaseUnderway: true) == .checkout)
     }
 
-    /// The direct download's Stripe and crypto checkouts are refused by the
-    /// server for a guest, and the refusal opens the conversion, so they do
-    /// not wait.
-    @Test func anUnknownGuestStatusReachesACheckoutTheServerGuards() {
-        #expect(BillingDistribution.direct.checkoutRefusesGuests)
-        #expect(!BillingDistribution.appStore.checkoutRefusesGuests)
-        let entry = GuestAccount.purchaseEntry(
-            isGuest: false,
-            guestKnown: false,
-            checkoutRefusesGuests: BillingDistribution.direct.checkoutRefusesGuests
-        )
-        #expect(entry == .checkout)
-    }
+    /// The paid screen of a guest asks for the sign-in method, whichever is
+    /// known first; on the upgrade and offer sheets (the gate) and the intro.
+    @Test func aGuestThatBoughtAddsItsSignInMethodAfterwards() throws {
+        #expect(GuestAccount.asksForSignIn(purchased: true, isGuest: true))
+        #expect(!GuestAccount.asksForSignIn(purchased: true, isGuest: false))
+        #expect(!GuestAccount.asksForSignIn(purchased: false, isGuest: true))
 
-    /// A guest goes to the conversion whether or not the server answered,
-    /// and a sign-in method added from the entry continues to the checkout.
-    @Test func aGuestOrAConvertedGuestDoesNotWait() {
-        #expect(GuestAccount.purchaseEntry(isGuest: true, guestKnown: false, checkoutRefusesGuests: false) == .addSignInMethod)
-        #expect(GuestAccount.purchaseEntry(isGuest: true, guestKnown: false, checkoutRefusesGuests: false, signInMethodAdded: true) == .checkout)
-    }
-
-    /// The view model's status is unknown until a balance read succeeds.
-    @Test @MainActor func theStatusIsUnknownBeforeTheBalanceAnswers() {
-        let viewModel = SubscriptionBalanceViewModel(
-            urApiService: MockUrApiService(),
-            refreshJwt: {},
-            balanceController: FakeSubscriptionBalanceController()
-        )
-        #expect(!viewModel.isGuest)
-        #expect(!viewModel.isGuestKnown)
+        let gate = try Self.source("network/Main/Account/GuestPurchaseGate.swift")
+        #expect(gate.contains(".modifier(GuestSignInAfterPurchase("))
+        #expect(gate.contains("purchaseUnderway: subscriptionManager.isPurchasing || subscriptionManager.purchaseSuccess"))
+        let intro = try Self.source("network/Shared/Views/Introduction/IntroductionView.swift")
+        let paid = try #require(intro.range(of: "PurchaseSuccessView("))
+        let next = try #require(intro.range(of: "} else if showsCryptoInvoice {", range: paid.upperBound..<intro.endIndex))
+        #expect(intro[paid.upperBound..<next.lowerBound].contains(".modifier(GuestSignInAfterPurchase(urApiService: api))"))
     }
 
     // MARK: every upgrade sheet is gated

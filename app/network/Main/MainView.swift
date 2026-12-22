@@ -122,6 +122,29 @@ struct MainView: View {
         ))
     }
     
+    /// What the stores and the confirmation poll read of each other and of the
+    /// account: the network a purchase is for, whether the account is Pro
+    /// already, and a payment's credit.
+    private func connectPurchases() {
+        let deviceManager = self.deviceManager
+        let appStore = subscriptionManager
+        let stripe = stripeSubscriptionStore
+        let balance = subscriptionBalanceViewModel
+        appStore.signedInNetworkId = { [weak deviceManager] in deviceManager?.parsedJwt?.networkId }
+        appStore.accountIsPro = { [weak deviceManager] in deviceManager?.isPro ?? false }
+        stripe.accountIsPro = { [weak deviceManager] in deviceManager?.isPro ?? false }
+        appStore.onPurchaseCredited = { [weak balance] in balance?.purchaseCredited() }
+        stripe.onPurchaseCredited = { [weak balance] in balance?.purchaseCredited() }
+        balance.purchaseAwaitsCredit = { [weak appStore, weak stripe] in
+            (appStore.map { $0.purchaseSuccess && $0.purchaseAwaitsCredit } ?? false)
+                || (stripe.map { $0.purchaseSuccess && $0.purchaseAwaitsCredit } ?? false)
+        }
+        balance.onPurchaseConfirmed = { [weak appStore, weak stripe] in
+            appStore?.purchaseCreditSeen()
+            stripe?.purchaseCreditSeen()
+        }
+    }
+
     var body: some View {
         
         Group {
@@ -195,6 +218,7 @@ struct MainView: View {
         #endif
         .environmentObject(proCelebration)
         .onAppear {
+            connectPurchases()
             subscriptionBalanceViewModel.setActive(presentationActive)
             #if DIRECT_DOWNLOAD
             // the invoice polls only while it shows and the app is active

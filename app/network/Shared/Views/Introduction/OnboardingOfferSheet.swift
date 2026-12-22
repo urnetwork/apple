@@ -151,7 +151,7 @@ struct OnboardingOfferSheet: View {
         ZStack {
             if succeeded {
                 PurchaseSuccessView(
-                    phase: deviceManager.isPro
+                    phase: subscriptionStore.purchaseConfirmed(isPro: deviceManager.isPro)
                         ? .confirmed
                         : (subscriptionBalanceViewModel.purchaseConfirmationTimedOut ? .delayed : .confirming),
                     restore: {

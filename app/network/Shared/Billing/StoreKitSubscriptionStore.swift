@@ -72,6 +72,7 @@ final class StoreKitSubscriptionStore: SubscriptionStore {
 
     var isPurchasing: Bool { manager.isPurchasing }
     var purchaseSuccess: Bool { manager.purchaseSuccess }
+    var purchaseAwaitsCredit: Bool { manager.purchaseAwaitsCredit }
     var purchasePending: Bool { manager.purchasePending }
     var purchaseError: String? { manager.purchaseError }
     // a StoreKit failure keeps its own remedy (Restore purchases)

@@ -40,15 +40,6 @@ enum BillingDistribution: Equatable {
     /// AppStoreSubscriptionManager.purchase).
     var checkoutRidesTunnel: Bool { self == .direct }
 
-    /// Whether the server refuses this build's checkout for a legacy guest
-    /// network, so a checkout may open before the app has read whether the
-    /// network is one (GuestAccount.purchaseEntry). The direct download's
-    /// Stripe and crypto checkouts start on the server, which answers
-    /// guest_sign_in_required, and the add-sign-in sheet opens. The App Store
-    /// charges first and tags the purchase with the network, and the server
-    /// hears of it only after.
-    var checkoutRefusesGuests: Bool { self == .direct }
-
     /// Whether this build sells Pro for crypto: the direct download's coin
     /// tabs (CryptoInvoiceStore). The App Store builds sell through StoreKit
     /// alone. The sdk's payment failed notice offers "Pay with crypto" only

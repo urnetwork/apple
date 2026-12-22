@@ -89,6 +89,13 @@
 		D3A7E1252F10000100000025 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1052F10000100000005 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift */; };
 		D3A7E1262F10000100000026 /* network/Shared/TransportDelay/TransportDelaySharedState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1062F10000100000006 /* network/Shared/TransportDelay/TransportDelaySharedState.swift */; };
 		E4B10A022F11000100000002 /* network/Shared/Widgets/WidgetOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B10A012F11000100000001 /* network/Shared/Widgets/WidgetOverview.swift */; };
+		DA7EC0022F15000100000002 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		DA7EC0032F15000100000003 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		DA7EC0042F15000100000004 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		DA7EC0052F15000100000005 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		DA7EC0062F15000100000006 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		DA7EC0072F15000100000007 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
+		DA7EC0082F15000100000008 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -247,6 +254,7 @@
 		D3A7E1062F10000100000006 /* network/Shared/TransportDelay/TransportDelaySharedState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/TransportDelaySharedState.swift; sourceTree = SOURCE_ROOT; };
 		D3A7E1072F10000100000007 /* network/Shared/TransportDelay/SlowInternetPillContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/SlowInternetPillContent.swift; sourceTree = SOURCE_ROOT; };
 		E4B10A012F11000100000001 /* network/Shared/Widgets/WidgetOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Widgets/WidgetOverview.swift; sourceTree = SOURCE_ROOT; };
+		DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Extensions/DateComparison.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -444,6 +452,7 @@
 				B17E010E2F0000010000A00F /* network/Shared/Widgets/TunnelIntentStore.swift */,
 				B17E01602F0000010000A060 /* network/Shared/ProvidePausePolicy.swift */,
 				E7D1A0012F12000100000001 /* network/Shared/TunnelInPlaceMessage.swift */,
+				DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */,
 				F1A5EC012F13000100000001 /* network/Shared/TunnelProfileSecrets.swift */,
 				A9B4C0012F14000100000001 /* network/Shared/SdkStorageBackup.swift */,
 				B17E01632F0000010000A063 /* network/Shared/ProvideChargingMonitor.swift */,
@@ -945,6 +954,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DA7EC0022F15000100000002 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -968,6 +978,7 @@
 				B17E01652F0000010000A065 /* network/Shared/ProvideChargingMonitor.swift in Sources */,
 				A1D0002A2F0D00010000002A /* network/Shared/Widgets/WidgetSnapshots.swift in Sources */,
 				A1D0002B2F0D00010000002B /* network/Shared/Widgets/WidgetRefresh.swift in Sources */,
+				DA7EC0032F15000100000003 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -999,6 +1010,7 @@
 				D3A7E1152F10000100000015 /* network/Shared/TransportDelay/TransportDelaySharedState.swift in Sources */,
 				D3A7E1162F10000100000016 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift in Sources */,
 				E4B10A022F11000100000002 /* network/Shared/Widgets/WidgetOverview.swift in Sources */,
+				DA7EC0042F15000100000004 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1008,6 +1020,7 @@
 			files = (
 				C5A100032F0E000100000003 /* network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift in Sources */,
 				C5A100042F0E000100000004 /* network/Shared/SplitTunnel/SplitTunnelProxyConfiguration.swift in Sources */,
+				DA7EC0052F15000100000005 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1017,6 +1030,7 @@
 			files = (
 				C5A100052F0E000100000005 /* network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift in Sources */,
 				C5A100062F0E000100000006 /* network/Shared/SplitTunnel/SplitTunnelProxyConfiguration.swift in Sources */,
+				DA7EC0062F15000100000006 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1036,6 +1050,7 @@
 				B17E01432F0000010000A043 /* extension/TunnelIpv6Routes.swift in Sources */,
 				D1A60C0D2F0E000100000002 /* extension/TunnelDiagnosticLog.swift in Sources */,
 				F1E0A0012F12000100000002 /* extension/ExtensionMemoryReportHostInfo.swift in Sources */,
+				DA7EC0072F15000100000007 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1064,6 +1079,7 @@
 				D3A7E1242F10000100000024 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift in Sources */,
 				D3A7E1252F10000100000025 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift in Sources */,
 				D3A7E1262F10000100000026 /* network/Shared/TransportDelay/TransportDelaySharedState.swift in Sources */,
+				DA7EC0082F15000100000008 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

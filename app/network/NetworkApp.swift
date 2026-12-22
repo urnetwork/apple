@@ -348,6 +348,9 @@ struct NetworkApp: App {
     // one session for every window (EarningsSessions), following the device
     // whatever window is up
     @StateObject var earningsSessions: EarningsSessions
+    // the signed-in device's one-tap Top 200 claim: one for the app, kept
+    // while it runs, whatever window is up (Top200ClaimStore)
+    @StateObject var top200ClaimStore: Top200ClaimStore
     // the connect drawer's advanced provider settings, from the local state
     // of the network space in use (AdvancedSettingsStore)
     @StateObject var advancedSettingsStore = AdvancedSettingsStore()
@@ -439,10 +442,16 @@ struct NetworkApp: App {
                 device: device
             ))
         }
+        // and one Top 200 claim, on the same device
+        let top200ClaimStore = Top200ClaimStore()
+        _top200ClaimStore = StateObject(wrappedValue: top200ClaimStore)
+        top200ClaimStore.follow(deviceManager.$device)
         appDelegate.deviceManager = deviceManager
         // every logout, the server's included, stops the account connecting
-        deviceManager.logoutStarted = { [weak connectViewModel] device in
+        deviceManager.logoutStarted = { [weak connectViewModel, weak top200ClaimStore] device in
             connectViewModel?.signOutStarted(device: device)
+            // and ends its Top 200 claim here, with the claim's notification
+            top200ClaimStore?.signedOut()
             #if os(iOS)
             // and ends the slow internet Live Activity at once
             TransportDelayActivityAppDriver.shared.signedOut()
@@ -626,7 +635,10 @@ struct NetworkApp: App {
             // in front again: the proxies may have changed meanwhile (ur.io,
             // another device), and the plan with them
             proFeaturesNoticeStore.refresh()
+            // and the claim looks where it stands
+            top200ClaimStore.setPresentationActive(true)
         case .suspend:
+            top200ClaimStore.setPresentationActive(false)
             deviceManager.applicationDidBecomeInactive()
             // inactive now: suspends, or resets with no device
             updateConnectViewModel(deviceManager.device)
@@ -701,6 +713,7 @@ struct NetworkApp: App {
                 .environmentObject(deepLinkRouter)
                 .environmentObject(proFeaturesNoticeStore)
                 .environmentObject(earningsSessions)
+                .environmentObject(top200ClaimStore)
                 .environmentObject(advancedSettingsStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
@@ -832,6 +845,7 @@ struct NetworkApp: App {
                 .environmentObject(splitTunnelProxyController)
                 .environmentObject(proFeaturesNoticeStore)
                 .environmentObject(earningsSessions)
+                .environmentObject(top200ClaimStore)
                 .environmentObject(advancedSettingsStore)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen

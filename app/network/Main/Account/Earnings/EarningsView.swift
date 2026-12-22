@@ -28,6 +28,7 @@ struct EarningsView: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
     @EnvironmentObject var providerStatusStore: ProviderStatusStore
+    @EnvironmentObject var claimStore: Top200ClaimStore
 
     let navigate: (AccountNavigationPath) -> Void
     @ObservedObject var accountPointsStore: AccountPointsStore
@@ -36,6 +37,8 @@ struct EarningsView: View {
     @ObservedObject var viewModel: EarningsViewModel
     /// the jwt's claim or the server's: a guest gets no key
     let isGuest: Bool
+    /// a new conversion screen's controller, on this device
+    let makeConvert: () -> BittensorConverting
 
     @StateObject private var connectFlow: ConnectBittensorWalletFlow
     @StateObject private var consentFlow: NetworkConsentFlow
@@ -53,8 +56,12 @@ struct EarningsView: View {
     @State private var presentRelayClaimSheet = false
     /// the payout wallet's disconnect (WalletDisconnectSheet)
     @State private var presentWalletDisconnectSheet = false
+    /// Convert to TAO, from the payout card (BittensorConvertScreen)
+    @State private var presentConvertSheet = false
     // the Top 200 tile is in the stack: a Claim on Earnings scroll waits for it
     @State private var top200TileShown = false
+    // the tile, among the views that show the claim
+    @State private var top200TileView = UUID()
 
     init(
         navigate: @escaping (AccountNavigationPath) -> Void,
@@ -64,7 +71,8 @@ struct EarningsView: View {
         viewModel: EarningsViewModel,
         consentClient: NetworkConsentClient,
         isGuest: Bool = false,
-        makeKeyFlow: @escaping () -> BittensorKeyFlowing = { BittensorKeyPreviewFlow() }
+        makeKeyFlow: @escaping () -> BittensorKeyFlowing = { BittensorKeyPreviewFlow() },
+        makeConvert: @escaping () -> BittensorConverting = { BittensorConvertPreview() }
     ) {
         self.navigate = navigate
         self.accountPointsStore = accountPointsStore
@@ -72,6 +80,7 @@ struct EarningsView: View {
         self.fetchNetworkReliability = fetchNetworkReliability
         self.viewModel = viewModel
         self.isGuest = isGuest
+        self.makeConvert = makeConvert
         _keyModel = StateObject(wrappedValue: BittensorKeyModel(flow: makeKeyFlow()))
         _connectFlow = StateObject(wrappedValue: ConnectBittensorWalletFlow(
             client: viewModel.client,
@@ -128,6 +137,11 @@ struct EarningsView: View {
                     if let tile = viewModel.top200Tile {
                         Top200Tile(
                             tile: tile,
+                            claim: claimStore.info,
+                            tapClaim: claimStore.tap,
+                            openClaim: {
+                                navigate(.top200Claim)
+                            },
                             sign: {
                                 navigate(.top200Sign(nil))
                             },
@@ -138,10 +152,12 @@ struct EarningsView: View {
                         .id(EarningsScrollAnchor.top200)
                         .onAppear {
                             top200TileShown = true
+                            claimStore.setVisible(true, view: top200TileView)
                             scrollToTop200IfAsked(proxy)
                         }
                         .onDisappear {
                             top200TileShown = false
+                            claimStore.setVisible(false, view: top200TileView)
                         }
                     }
 
@@ -218,6 +234,16 @@ struct EarningsView: View {
             .onReceive(deepLinkRouter.$pendingEarningsTop200Scroll) { pending in
                 if pending {
                     scrollToTop200IfAsked(proxy)
+                }
+            }
+            // the Top 200 screen's Set up payouts lands at the payout card
+            .onReceive(deepLinkRouter.$pendingEarningsPayoutScroll) { pending in
+                if pending, deepLinkRouter.consumeEarningsPayoutScroll() {
+                    DispatchQueue.main.async {
+                        withAnimation {
+                            proxy.scrollTo(EarningsScrollAnchor.payouts, anchor: .top)
+                        }
+                    }
                 }
             }
             // Back up first, and the reminder's notification, open the Key screen
@@ -413,6 +439,20 @@ struct EarningsView: View {
                 .frame(minWidth: 480, minHeight: 560)
                 #endif
         }
+        // a conversion that was sent goes on without the screen
+        .sheetOffTheFold(isPresented: $presentConvertSheet) {
+            BittensorConvertScreen(
+                makeConvert: makeConvert,
+                dismiss: { presentConvertSheet = false }
+            )
+            .environmentObject(ThemeManager.sheet)
+            #if os(iOS)
+            .presentationDetents([.large])
+            .presentationDragIndicator(.visible)
+            #elseif os(macOS)
+            .frame(minWidth: 480, minHeight: 560)
+            #endif
+        }
         // a key replaces the payout wallet from the next epoch: warned first,
         // and it is never the default
         .alert(
@@ -503,9 +543,13 @@ struct EarningsView: View {
                 openKeyScreen: keyModel.openKeyScreen,
                 reload: {
                     keyModel.visit(isGuest: isGuest)
+                },
+                convert: {
+                    presentConvertSheet = true
                 }
             )
         )
+        .id(EarningsScrollAnchor.payouts)
     }
 
     /// Claim on Earnings asked for the Top 200 tile: once the tile is in the
@@ -671,6 +715,8 @@ struct EarningsView: View {
 enum EarningsScrollAnchor: Hashable {
     /// the Top 200 tile (Claim on Earnings)
     case top200
+    /// the payout card (the Top 200 screen's Set up payouts)
+    case payouts
 }
 
 /// Which connect sheet a wallet deep link belongs to: the ur.io Bittensor
@@ -715,5 +761,6 @@ enum EarningsWalletLink: Equatable {
     .environmentObject(themeManager)
     .environmentObject(UrSnackbarManager())
     .environmentObject(DeepLinkRouter())
+    .environmentObject(Top200ClaimStore())
     .background(themeManager.currentTheme.backgroundColor)
 }

@@ -247,10 +247,18 @@ struct AccountNavStackView: View {
                 ),
                 makeKeyFlow: { [api, networkId = deviceManager.parsedJwt?.networkId?.idStr] in
                     SdkBittensorKeyFlow(api: api, networkId: networkId, store: .shared)
+                },
+                makeConvert: { [device] in
+                    SdkBittensorConvert(device: device, store: .shared)
                 }
             )
             .navigationTitle("Earnings")
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+
+        case .top200Claim:
+            Top200ClaimView()
+                .navigationTitle("Top 200")
+                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
         case .top200Sign(let link):
             Top200SignView(

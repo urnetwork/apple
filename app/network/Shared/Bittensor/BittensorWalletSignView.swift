@@ -23,6 +23,9 @@ struct BittensorWalletSignView: View {
     /// a wallet was picked in the chooser
     let onChoose: (String) -> Void
     let onCancel: () -> Void
+    /// ur.io's Earnings page signs this request too, so the manual form names
+    /// it as another way
+    var signsOnSite = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -109,10 +112,12 @@ struct BittensorWalletSignView: View {
             .foregroundColor(themeManager.currentTheme.textColor)
             .fixedSize(horizontal: false, vertical: true)
 
-        Text("If your wallet can't sign a pasted message, go back and choose WalletConnect (Nova and others), or sign at ur.io/app/account/earnings in a computer's browser.")
-            .font(themeManager.currentTheme.secondaryBodyFont)
-            .foregroundColor(themeManager.currentTheme.textMutedColor)
-            .fixedSize(horizontal: false, vertical: true)
+        if signsOnSite {
+            Text("If your wallet can't sign a pasted message, go back and choose WalletConnect (Nova and others), or sign at ur.io/app/account/earnings in a computer's browser.")
+                .font(themeManager.currentTheme.secondaryBodyFont)
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                .fixedSize(horizontal: false, vertical: true)
+        }
 
         Text("Sign this message with the \(BittensorWallet.displayName(walletId)) wallet that holds your coldkey, then paste the address and the signature below.")
             .font(themeManager.currentTheme.secondaryBodyFont)

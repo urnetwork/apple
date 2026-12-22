@@ -351,6 +351,10 @@ struct NetworkApp: App {
     // run: the sdk's controller on the store opened below
     // (CrashReportPrompt)
     @StateObject private var crashReportPrompt: CrashReportPrompt
+    // the sidecar's tabs, and the one Sidecar their screens open on: closed
+    // until the sdk's shell controller opens it, and the app is as it was
+    // (SidecarShell)
+    @StateObject private var sidecarShell: SidecarShell
 
     init() {
         // the app process writes its own logs too: glog writes NOTHING until a
@@ -394,6 +398,13 @@ struct NetworkApp: App {
         }
         let deviceManager = DeviceManager(startupMode: startupMode, automaticallyInitialize: !hostsUnitTests)
         _deviceManager = StateObject(wrappedValue: deviceManager)
+        // not under hosted unit tests or a rejected hardware test launch,
+        // where it stays closed
+        let sidecarShell = SidecarShell()
+        _sidecarShell = StateObject(wrappedValue: sidecarShell)
+        if startupMode.allowsStartupInitialization && !hostsUnitTests {
+            sidecarShell.follow(deviceManager)
+        }
         #if os(macOS)
         // the app provides while the VPN is off (apple#174); only this
         // manager's, not the intents' or the previews'
@@ -615,8 +626,10 @@ struct NetworkApp: App {
             // in front again: the proxies may have changed meanwhile (ur.io,
             // another device), and the plan with them
             proFeaturesNoticeStore.refresh()
+            sidecarShell.setForeground(true)
         case .suspend:
             deviceManager.applicationDidBecomeInactive()
+            sidecarShell.setForeground(false)
             // inactive now: suspends, or resets with no device
             updateConnectViewModel(deviceManager.device)
         }
@@ -689,6 +702,8 @@ struct NetworkApp: App {
                 .environmentObject(proFeaturesNoticeStore)
                 .environmentObject(earningsSessions)
                 .environmentObject(advancedSettingsStore)
+                .environmentObject(sidecarShell)
+                .environmentObject(sidecarShell.host)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in
@@ -813,6 +828,8 @@ struct NetworkApp: App {
                 .environmentObject(proFeaturesNoticeStore)
                 .environmentObject(earningsSessions)
                 .environmentObject(advancedSettingsStore)
+                .environmentObject(sidecarShell)
+                .environmentObject(sidecarShell.host)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in

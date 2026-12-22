@@ -76,6 +76,8 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var connectViewModel: ConnectViewModel
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
+    @EnvironmentObject var sidecarShell: SidecarShell
+    @EnvironmentObject var sidecarHost: SidecarHost
     // ContentView
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
@@ -118,6 +120,8 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
             .environmentObject(deviceManager)
             .environmentObject(connectViewModel)
             .environmentObject(deepLinkRouter)
+            .environmentObject(sidecarShell)
+            .environmentObject(sidecarHost)
             .environmentObject(snackbarManager)
             .environmentObject(connectWalletProviderViewModel)
             .environmentObject(subscriptionBalanceViewModel)
@@ -131,6 +135,8 @@ private struct SignedInPresentation<Presented: View>: ViewModifier {
             .environmentObject(deviceManager)
             .environmentObject(connectViewModel)
             .environmentObject(deepLinkRouter)
+            .environmentObject(sidecarShell)
+            .environmentObject(sidecarHost)
             .environmentObject(snackbarManager)
             .environmentObject(connectWalletProviderViewModel)
             .environmentObject(subscriptionBalanceViewModel)

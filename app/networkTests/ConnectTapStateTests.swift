@@ -154,13 +154,16 @@ struct ConnectTapStateTests {
             }
             end()
             pending = onAnswer
-            fetch.fetch { [weak self] balance in
-                guard let self, let onAnswer = self.pending else {
-                    return
+            // the view model asks its gate on the main actor, where the fetch is
+            MainActor.assumeIsolated {
+                fetch.fetch { [weak self] balance in
+                    guard let self, let onAnswer = self.pending else {
+                        return
+                    }
+                    self.pending = nil
+                    let exhausted = balance.map { !$0.isPro && $0.balanceByteCount <= 0 && $0.openTransferByteCount <= 0 } ?? false
+                    onAnswer(exhausted ? StartGateValues.blocked : StartGateValues.admitted)
                 }
-                self.pending = nil
-                let exhausted = balance.map { !$0.isPro && $0.balanceByteCount <= 0 && $0.openTransferByteCount <= 0 } ?? false
-                onAnswer(exhausted ? StartGateValues.blocked : StartGateValues.admitted)
             }
             return StartGateValues.waiting
         }

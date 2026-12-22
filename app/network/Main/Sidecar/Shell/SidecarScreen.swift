@@ -1,0 +1,100 @@
+//
+//  SidecarScreen.swift
+//  URnetwork
+//
+//  What every screen of a sidecar area stands in. It opens the screen's Go
+//  view controller on the app's one Sidecar, runs it while the screen shows,
+//  and hands its newest value to the content. Where there is no Sidecar it
+//  says so instead.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
+    @EnvironmentObject private var host: SidecarHost
+    @StateObject private var holder: SidecarScreenHolder<SdkSidecar, Controller>
+
+    private let content: (Controller.Screen?, Controller?) -> Content
+
+    /// `open` is the sdk's opener, wrapped in the screen's controller. The
+    /// content gets nil for the screen until the controller first answers,
+    /// which it draws as KitShown.loading, and nil for the controller while
+    /// there is none to act on.
+    init(
+        open: @escaping (SdkSidecar) -> Controller?,
+        @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
+    ) {
+        _holder = StateObject(wrappedValue: SidecarScreenHolder(open))
+        self.content = content
+    }
+
+    var body: some View {
+        Group {
+            if host.ready == nil, !host.state.isWorking {
+                SidecarHostStateView()
+            } else {
+                content(holder.screen, holder.controller)
+            }
+        }
+        .modifier(SidecarScreenFollowing(host: host, holder: holder))
+    }
+}
+
+/// Runs a screen's controller while the screen shows: not under another
+/// screen, not behind another tab, and not with the app in the background.
+private struct SidecarScreenFollowing<Controller: SidecarScreenController>: ViewModifier {
+    @Environment(\.presentationActive) private var presentationActive
+    @State private var isOnScreen = false
+
+    @ObservedObject var host: SidecarHost
+    let holder: SidecarScreenHolder<SdkSidecar, Controller>
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                isOnScreen = true
+                follow(isOnScreen: true, isActive: presentationActive)
+            }
+            .onDisappear {
+                isOnScreen = false
+                follow(isOnScreen: false, isActive: presentationActive)
+            }
+            .onChange(of: presentationActive) { isActive in
+                follow(isOnScreen: isOnScreen, isActive: isActive)
+            }
+            .onChange(of: host.ready?.id) { _ in
+                follow(isOnScreen: isOnScreen, isActive: presentationActive)
+            }
+    }
+
+    private func follow(isOnScreen: Bool, isActive: Bool) {
+        let ready = host.ready
+        holder.follow(ready?.sidecar, id: ready.map { AnyHashable($0.id) }, isShown: isOnScreen && isActive)
+    }
+}
+
+/// Why there is no sidecar to show, in the place of a screen: one sentence,
+/// and Retry where the app has stopped trying by itself.
+struct SidecarHostStateView: View {
+    @EnvironmentObject private var host: SidecarHost
+
+    var body: some View {
+        KitColumn {
+            KitSection {
+                if host.state.isWorking {
+                    KitSkeleton(count: 4)
+                } else {
+                    KitMessage(
+                        text: [host.state.words, host.state.message]
+                            .filter { !$0.isEmpty }
+                            .joined(separator: "\n"),
+                        action: host.state.canRetry
+                            ? KitAction(label: String(localized: "Retry"), run: host.retry)
+                            : nil
+                    )
+                }
+            }
+        }
+    }
+}

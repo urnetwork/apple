@@ -401,10 +401,9 @@ class ConnectWalletProviderViewModel: ObservableObject {
                     }
                     
                 } catch {
+                    // why it doesn't decode, never the answer: it can hold the
+                    // wallet's address and its signature
                     print("Failed to decode signature response: \(error)")
-                    if let responseString = String(data: decryptedData, encoding: .utf8) {
-                        print("Raw response: \(responseString)")
-                    }
                     onError?(unreadableReturn("the signature response does not decode", provider: connectedWalletProvider))
                 }
             } else {
@@ -470,14 +469,14 @@ class ConnectWalletProviderViewModel: ObservableObject {
     /// The failure a hand-back carries in place of its answer
     /// (?errorCode&errorMessage), read by the sdk in this platform's scheme
     /// (walletReturnSource); nil for a hand-back without one. The wallet's or
-    /// the bridge page's own text is only logged, never shown.
+    /// the bridge page's own text is neither shown nor logged: it can name the
+    /// wallet's address.
     private func walletReturnFailure(queryItems: [URLQueryItem], provider: ConnectedWalletProvider) -> SolanaWalletFailure? {
         guard let errorCode = queryItems.first(where: { $0.name == "errorCode" })?.value else {
             return nil
         }
-        let errorMessage = queryItems.first(where: { $0.name == "errorMessage" })?.value ?? ""
         let failure = SolanaWalletFailure(source: walletReturnSource, code: errorCode, provider: provider)
-        print("Wallet hand-back from \(provider): \(walletReturnSource) code \(errorCode) is \(failure.failure): \(errorMessage)")
+        print("Wallet hand-back from \(provider): \(walletReturnSource) code \(errorCode) is \(failure.failure)")
         return failure
     }
 

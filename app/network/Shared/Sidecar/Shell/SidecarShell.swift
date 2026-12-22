@@ -1,0 +1,188 @@
+//
+//  SidecarShell.swift
+//  URnetwork
+//
+//  The app's sidecar for every window: whether its tabs show and which, as the
+//  sdk's shell controller says, and the one connection the screens open on
+//  (SidecarHost). It is made with the app and follows its network space and
+//  its device; where nothing opens the shell it holds one closed controller
+//  and no Sidecar, and the app is the shipped one.
+//
+
+import Combine
+import Foundation
+import URnetworkSdk
+
+@MainActor
+final class SidecarShell: ObservableObject {
+
+    @Published private(set) var screen = SidecarShellScreen.closed
+
+    /// The Developer screen's switch, in a build that has it.
+    @Published private(set) var isDeveloperShellOn: Bool
+
+    let host = SidecarHost()
+
+    private typealias Holder = SidecarScreenHolder<SdkApi, SidecarShellController>
+    private let holder: Holder
+    private var subscriptions: Set<AnyCancellable> = []
+
+    private weak var deviceManager: DeviceManager?
+    private var api: SdkApi?
+    /// another for each network space, whose api the controller opens on
+    private var apiCount = 0
+
+    /// the device of the sign-in the host was last given or refused
+    private var device: SdkDeviceRemote?
+    /// another for each check: an answer for an earlier one is dropped
+    private var checkCount = 0
+    private let queue = DispatchQueue(label: "network.ur.sidecar.shell", qos: .userInitiated)
+
+    /// a test channel's early access, as MainView read it for a device
+    private var beta: (stateId: String, device: SdkDeviceRemote)?
+
+    init() {
+        isDeveloperShellOn = SidecarShellBuild.isDeveloperShellOn
+        holder = Holder { SidecarShellController(api: $0) }
+        host.onReady = { [weak self] ready in
+            self?.holder.controller?.attach(ready?.sidecar)
+        }
+        holder.$screen
+            .sink { [weak self] screen in
+                self?.follow(screen)
+            }
+            .store(in: &subscriptions)
+    }
+
+    /// Follows the app's network space and sign-in, for the app's life.
+    func follow(_ deviceManager: DeviceManager) {
+        self.deviceManager = deviceManager
+        // a published property tells of a change before it holds it, and a
+        // sign-in changes several, so they are read once the turn is over
+        Publishers.Merge3(
+            deviceManager.$networkSpace.map { _ in () },
+            deviceManager.$device.map { _ in () },
+            deviceManager.$parsedJwt.map { _ in () }
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] in
+            self?.followSignIn()
+        }
+        .store(in: &subscriptions)
+    }
+
+    /// The app is in front in any window.
+    func setForeground(_ foreground: Bool) {
+        host.setForeground(foreground)
+        if foreground {
+            holder.controller?.refreshAvailability()
+        }
+    }
+
+    func setDeveloperShell(_ on: Bool) {
+        guard SidecarShellBuild.hasDeveloperSwitch, isDeveloperShellOn != on else { return }
+        SidecarShellBuild.setDeveloperShell(on)
+        isDeveloperShellOn = on
+        holder.controller?.setDeveloperShell(on)
+    }
+
+    /// Where a link lands, nil before the controller opens.
+    func land(_ link: String) -> SidecarShellLanding? {
+        holder.controller?.land(link)
+    }
+
+    /// Where the survey is: a tab of its own, or Settings while the
+    /// conversation has its tab.
+    func landSurvey() -> SidecarShellLanding? {
+        holder.controller?.landSurvey()
+    }
+
+    /// The account's place in early access, an SdkSidecarShellBeta… name, as
+    /// the plan of `device`'s sign-in says it. The sdk drops it in a build
+    /// that isn't a test channel's.
+    func setBeta(_ stateId: String, of device: SdkDeviceRemote) {
+        beta = (stateId, device)
+        check()
+    }
+
+    // MARK: the sign-in
+
+    private func followSignIn() {
+        guard let deviceManager else { return }
+        let nextApi = deviceManager.api
+        if nextApi !== api {
+            api = nextApi
+            apiCount += 1
+        }
+        // the shell runs for as long as the app does, shown or not
+        holder.follow(api, id: apiCount, isShown: true)
+        if deviceManager.device !== device {
+            // the sign-in before this one closes now, not once the next one
+            // is known
+            device = deviceManager.device
+            if beta?.device !== device {
+                beta = nil
+            }
+            host.setAccount(nil, isGateOpen: false)
+        }
+        holder.controller?.refreshAvailability()
+        check()
+    }
+
+    /// The controller's next screen, or nil once its network space is gone.
+    private func follow(_ next: SidecarShellScreen?) {
+        let next = next ?? .closed
+        let isFirst = screen.version == 0
+        if next != screen {
+            screen = next
+        }
+        if isFirst {
+            // its controller has just opened, and heard nothing yet
+            holder.controller?.attach(host.ready?.sidecar)
+        }
+        check()
+    }
+
+    /// Asks whether the shell is open for the sign-in held now, exactly, and
+    /// gives the host its account. The device's calls may wait on the tunnel,
+    /// so they are made off the main actor.
+    private func check() {
+        checkCount += 1
+        let id = checkCount
+        guard let device, let controller = holder.controller,
+              let networkId = deviceManager?.parsedJwt?.networkId?.idStr else {
+            host.setAccount(nil, isGateOpen: false)
+            return
+        }
+        let betaStateId = beta?.device === device ? beta?.stateId : nil
+        let answer = SidecarSignInAnswer { [weak self] clientId, isOpen in
+            guard let self, self.checkCount == id else { return }
+            self.host.setAccount(
+                clientId.isEmpty ? nil : SidecarHost.Account(
+                    networkId: networkId, deviceClientId: clientId, device: device),
+                isGateOpen: isOpen
+            )
+        }
+        queue.async {
+            if let betaStateId {
+                controller.setBeta(betaStateId, signInId: controller.signInId)
+            }
+            answer.give(clientId: device.getClientId()?.idStr ?? "", isOpen: controller.isOpen)
+        }
+    }
+}
+
+/// The check's answer, handed to the main actor.
+private struct SidecarSignInAnswer: @unchecked Sendable {
+    let take: @MainActor (_ clientId: String, _ isOpen: Bool) -> Void
+
+    init(_ take: @escaping @MainActor (String, Bool) -> Void) {
+        self.take = take
+    }
+
+    func give(clientId: String, isOpen: Bool) {
+        DispatchQueue.main.async {
+            take(clientId, isOpen)
+        }
+    }
+}

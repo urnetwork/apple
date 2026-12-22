@@ -8,13 +8,6 @@
 import SwiftUI
 import URnetworkSdk
 
-enum MainNavigationTab {
-    case connect
-    case account
-    case leaderboard
-    case support
-}
-
 #if os(macOS)
 struct MainNavigationSplitView: View {
     

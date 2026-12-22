@@ -1,0 +1,108 @@
+//
+//  SidecarShellScreen.swift
+//  URnetwork
+//
+//  The shell as the sdk's controller says it, in plain values: the tabs, the
+//  rows Account and Settings gain, each area's state and the migration bar.
+//  The rules are the controller's (sidecar_shell_rules.go).
+//
+
+import Foundation
+
+struct SidecarShellScreen: SidecarScreenValue, Equatable {
+
+    /// One tab and its badge.
+    struct Tab: Equatable, Identifiable {
+        let id: MainNavigationTab
+        /// the first screen it draws, an SdkSidecarShellScreen… name
+        var screenId: String
+        /// "3" or "99+"; nil without one
+        var badge: String?
+    }
+
+    /// One row the sidecar adds to a list, an SdkSidecarShellRow… name.
+    struct Row: Equatable, Identifiable {
+        let id: String
+        /// this build has the row's screen
+        var isEnabled = true
+        /// why its area is not open, as the core says it; "" where it is, or
+        /// is not known
+        var reasonId = ""
+    }
+
+    struct Area: Equatable {
+        /// an SdkSidecarShellArea… name
+        var stateId: String
+        var reasonId = ""
+    }
+
+    var version: Int64
+    /// the sidecar's tabs show, and the host may run a Sidecar
+    var isOpen = false
+    var tabs: [Tab]
+    var accountRows: [Row] = []
+    var settingsRows: [Row] = []
+    /// by the area's name; none while they are not known
+    var areas: [String: Area] = [:]
+    /// nil without one
+    var bar: SidecarMigrationBar?
+
+    /// The shipped app: what shows until the controller first answers, and
+    /// where a network has no sidecar.
+    static let closed = SidecarShellScreen(
+        version: 0,
+        tabs: [.connect, .account, .leaderboard, .support].map { Tab(id: $0, screenId: $0.rawValue) }
+    )
+
+    func has(_ tab: MainNavigationTab) -> Bool {
+        tabs.contains { $0.id == tab }
+    }
+
+    /// The badge's text for a count, with a plus where there are more.
+    static func badge(count: Int64, over: Bool, locale: Locale = .current) -> String {
+        count.formatted(.number.locale(locale)) + (over ? "+" : "")
+    }
+}
+
+/// The migration bar's one line above every tab (DESIGN-UI ST1).
+struct SidecarMigrationBar: Equatable {
+    /// a kind of the sdk's storage bar
+    enum Kind: String {
+        case waiting
+        case moving
+        case skipped
+        case countdown
+    }
+
+    /// what its button does, an SdkSidecarShellBarAction… name
+    enum Action: String {
+        case move
+        case open
+        case review
+    }
+
+    var kind: Kind
+    var repoCount: Int64 = 0
+    var byteCount: Int64 = 0
+    var movedByteCount: Int64 = 0
+    var holderName = ""
+    var destinationName = ""
+    var skippedRepoNames: [String] = []
+    /// a countdown's or a grace's end
+    var endsAt: Date?
+    var action: Action?
+    /// the screen its button opens
+    var screenId = ""
+}
+
+/// Where a link lands: a tab, and the screens put on it in order.
+struct SidecarShellLanding: Equatable {
+    /// nil keeps the selected tab
+    var tab: MainNavigationTab?
+    /// reached as a tap on the tab reaches it, so Connect's drawer folds
+    var isTap = false
+    /// SdkSidecarShellScreen… names
+    var screenIds: [String] = []
+    /// where the last screen already shows, it stays
+    var isOnce = false
+}

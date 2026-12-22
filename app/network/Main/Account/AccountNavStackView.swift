@@ -35,8 +35,8 @@ struct AccountNavStackView: View {
     let networkReliabilityWindow: NetworkReliabilityReading?
     let fetchNetworkReliability: () async -> Void
     let isPro: Bool
-    // Get Pro on an Account screen (the device list's Pro features notice):
-    // the connect screen's upgrade sheet
+    // Get Pro on an Account screen (the device list's Pro features notice, and
+    // the hosted proxies row in Settings): the connect screen's upgrade sheet
     let openUpgradeSheet: () -> Void
     
     /// `earningsSession`: the signed-in session's claims and capture the flag
@@ -228,6 +228,7 @@ struct AccountNavStackView: View {
                 clientId: device.getClientId(),
                 accountPreferencesViewModel: accountPreferencesViewModel,
                 navigate: viewModel.navigate,
+                openUpgradeSheet: openUpgradeSheet,
                 networkUserViewModel: networkUserViewModel
             )
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())

@@ -12,6 +12,9 @@ import Foundation
 /// The core's names for its states and reasons (the sdk's GetState and
 /// GetStateReason), which the sdk does not export.
 enum SidecarCoreName {
+    /// the kind of the event that says one of these changed
+    static let eventState = "state"
+
     static let locked = "locked"
     static let unenrolled = "unenrolled"
     static let offline = "offline"

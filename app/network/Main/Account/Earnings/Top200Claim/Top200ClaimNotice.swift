@@ -83,7 +83,8 @@ struct SystemTop200ClaimNoticeCenter: Top200ClaimNoticeCenter {
 @MainActor
 final class Top200ClaimNotice {
 
-    static let identifier = "network.ur.top200-claim"
+    // read by the notification delegate, off the main actor
+    nonisolated static let identifier = "network.ur.top200-claim"
 
     private let center: Top200ClaimNoticeCenter
     private let nowMillis: () -> Int64

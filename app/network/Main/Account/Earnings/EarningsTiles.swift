@@ -77,7 +77,7 @@ struct Top200Tile: View {
             case .claim:
                 claimFlow
             case .claimed(let signs):
-                Text("Emission is paid to your coldkey directly. Bindings renew per epoch.")
+                Text("Emission is paid to your coldkey directly. A binding lasts up to 12 epochs, then it has to be renewed.")
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .fixedSize(horizontal: false, vertical: true)
@@ -251,7 +251,6 @@ struct Top200Tile: View {
             .accessibilityIdentifier("earnings.top200.sign")
         }
     }
-
 }
 
 /// The Bittensor wallet block: the connect call when none is attached, the

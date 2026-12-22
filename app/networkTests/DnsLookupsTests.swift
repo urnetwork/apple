@@ -126,6 +126,7 @@ struct DnsLookupsTests {
             DnsPresetKey.lookupSourceLocal,
             DnsPresetKey.lookupSourceFallback,
             DnsPresetKey.lookupSourceBlocker,
+            DnsPresetKey.lookupSourceNative,
             DnsPresetKey.providerDefault,
             DnsPresetKey.providerCustom,
             DnsPresetKey.providerRegional,

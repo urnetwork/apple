@@ -20,8 +20,9 @@ public final class SdkDeviceRemote {
     public init() {}
 }
 
-/// One listener's subscription.
-final class SyntheticSub: SdkSubProtocol {
+/// One listener's subscription. The payout key's file has its own, in the same
+/// module.
+final class SyntheticClaimSub: SdkSubProtocol {
     private let closed: () -> Void
 
     init(_ closed: @escaping () -> Void) {
@@ -100,7 +101,7 @@ public final class SdkSnFleetClaimViewController {
 
     public func add(_ listener: SdkSnFleetClaimListenerProtocol?) -> SdkSubProtocol? {
         self.listener = listener
-        return SyntheticSub { [weak self] in
+        return SyntheticClaimSub { [weak self] in
             self?.calls.append("unlisten")
             self?.listener = nil
         }
@@ -195,7 +196,7 @@ public final class SdkBittensorConvertViewController {
 
     public func add(_ listener: SdkBittensorConvertListenerProtocol?) -> SdkSubProtocol? {
         self.listener = listener
-        return SyntheticSub { [weak self] in
+        return SyntheticClaimSub { [weak self] in
             self?.calls.append("unlisten")
             self?.listener = nil
         }

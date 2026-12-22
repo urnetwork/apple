@@ -303,6 +303,17 @@ struct AccountRootView: View {
                             )
                         }
 
+                        // another plan beside a crypto payment (see OtherPlan)
+                        if let otherPlan = subscriptionBalanceViewModel.otherPlan {
+                            OtherPlanNotice(
+                                otherPlan: otherPlan,
+                                updatePaymentMethodURL: {
+                                    await subscriptionBalanceViewModel.updatePaymentMethodURL()
+                                },
+                                close: { subscriptionBalanceViewModel.closeOtherPlanNotice() }
+                            )
+                        }
+
                         #if DIRECT_DOWNLOAD
                         cryptoPlanLines
                         #endif

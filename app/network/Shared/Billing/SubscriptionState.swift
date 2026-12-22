@@ -10,6 +10,9 @@
 //  - The payment failed notice (PaymentPastDue, PaymentPastDueNotice), while
 //    a store retries a payment that did not go through: a free trial's first
 //    charge or a renewal.
+//  - The other-plan notice (OtherPlan, OtherPlanNotice), after a crypto
+//    payment arrived beside another plan: its renewal is off, or the user
+//    still has to cancel it.
 //  - The free trial's status line (TrialStatusLine), while the network is in
 //    a store's free trial: when it ends, and what the store charges then per
 //    period, or that it won't renew.
@@ -71,6 +74,8 @@ extension TrialStatus {
 struct SubscriptionState: Equatable {
     /// The sdk's PaymentFailed notice.
     var paymentPastDue: PaymentPastDue? = nil
+    /// The sdk's OtherPlan notice; nil too once the user closed it.
+    var otherPlan: OtherPlan? = nil
     var trial: TrialStatus? = nil
 }
 
@@ -80,6 +85,7 @@ extension SubscriptionState {
     init(_ state: SdkSubscriptionState?) {
         self.init(
             paymentPastDue: PaymentPastDue(state?.paymentFailed),
+            otherPlan: OtherPlan(state?.otherPlan),
             trial: TrialStatus(state?.trial)
         )
     }
@@ -215,6 +221,25 @@ enum SubscriptionStateText {
         }
     }
 
+    /// The other-plan notice's message: its renewal is off, or it still renews
+    /// at its store, a sentence per store.
+    static func otherPlanMessage(_ otherPlan: OtherPlan) -> String? {
+        switch otherPlan.messageKey {
+        case SdkOtherPlanMessageRenewalOff:
+            return String(localized: "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again.")
+        case SdkOtherPlanMessageRenewsApple:
+            return String(localized: "You have two active payments for Pro. Your crypto payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again.")
+        case SdkOtherPlanMessageRenewsGoogle:
+            return String(localized: "You have two active payments for Pro. Your crypto payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again.")
+        case SdkOtherPlanMessageRenewsCard:
+            return String(localized: "You have two active payments for Pro. Your crypto payment arrived, but your card plan still renews. Cancel it so you aren't charged again.")
+        case SdkOtherPlanMessageRenewsGamma:
+            return String(localized: "You have two active payments for Pro. Your crypto payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again.")
+        default:
+            return nil
+        }
+    }
+
     /// The reminder's title, with the trial's end.
     static func reminderTitle(_ reminder: TrialReminder) -> String? {
         switch reminder.titleKey {
@@ -260,6 +285,9 @@ protocol SubscriptionStateTracking: AnyObject {
     func updateBalance(_ balance: SdkSubscriptionBalanceResult)
     /// A screen that shows the plan opened: the details are read again.
     func refresh()
+    /// The user closed the other-plan notice: the state leaves it out, now and
+    /// at the next start.
+    func closeOtherPlanNotice()
     /// The reminder plan for the Settings switch and the id the app scheduled
     /// last ("" for none).
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan
@@ -302,6 +330,10 @@ final class SubscriptionStateTracker: SubscriptionStateTracking {
         tracker?.refresh()
     }
 
+    func closeOtherPlanNotice() {
+        tracker?.closeOtherPlanNotice()
+    }
+
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
         TrialReminderPlan(tracker?.trialReminderPlan(enabled, scheduledReminderId: scheduledReminderId))
     }
@@ -324,6 +356,8 @@ final class NoSubscriptionState: SubscriptionStateTracking {
     func updateBalance(_ balance: SdkSubscriptionBalanceResult) {}
 
     func refresh() {}
+
+    func closeOtherPlanNotice() {}
 
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
         .unchanged

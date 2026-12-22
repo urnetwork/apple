@@ -52296,6 +52296,7 @@
     },
     "Best value" : {
       "comment" : "Gold pill on the recommended (annual) plan card.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -61417,7 +61418,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بالاشتراك ، أنت توافق على [شروط خدمة] URnetwork (https://ur.io/terms) و [سياسة الخصوصية] (https://ur.io/privacy)"
+            "value" : "بالاشتراك ، أنت توافق على [شروط خدمة](https://ur.io/terms) URnetwork و [سياسة الخصوصية](https://ur.io/privacy)"
           }
         },
         "cs" : {
@@ -62660,6 +62661,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消訂閱"
+          }
+        }
+      }
+    },
+    "Cancel the other plan" : {
+      "comment" : "Button under other_plan_renews_*: opens the page where the other Pro plan (App Store, Google Play, card or Gamma) is canceled.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء الخطة الأخرى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit druhý plán"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Plan kündigen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ακύρωση του άλλου προγράμματος"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the other plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar el otro plan"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar el otro plan"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar el otro plan"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغو طرح دیگر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler l'autre plan"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול התוכנית האחרת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरी योजना रद्द करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batalkan paket yang lain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla l'altro piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一方のプランを解約"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 플랜 해지"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het andere plan opzeggen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj drugi plan"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar o outro plano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar o outro plano"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar o outro plano"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить другой тариф"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta den andra planen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยกเลิกแพ็กเกจอีกรายการ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer planı iptal et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати інший план"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy gói còn lại"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消另一个方案"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消另一個方案"
           }
         }
       }
@@ -153403,7 +153583,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أوافق على [شروط خدمة] URnetwork (https://ur.io/terms) و [سياسة الخصوصية] (https://ur.io/privacy)"
+            "value" : "أوافق على [شروط خدمة](https://ur.io/terms) URnetwork و [سياسة الخصوصية](https://ur.io/privacy)"
           }
         },
         "cs" : {
@@ -247865,6 +248045,7 @@
     },
     "Save %lld%%" : {
       "comment" : "Plan picker: the saving badge on the yearly card; the number is the whole percent saved against twelve monthly payments.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -327035,7 +327216,7 @@
       }
     },
     "UR Pro adds 10 TiB a month, the quality tier of providers, and WireGuard, OpenVPN and SOCKS profiles." : {
-      "comment" : "Body under out_of_data_free_title: what UR Pro adds over the free plan, above the welcome offer or the regular free trial. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.",
+      "comment" : "What UR Pro adds over the free plan. Shown as the body under out_of_data_free_title, above the welcome offer or the regular free trial, in the out-of-data notice and header. The Get Pro sheets carry their own benefits line, pro_benefits_tooltip. 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -361007,6 +361188,722 @@
         }
       }
     },
+    "You have two active payments for Pro. Your crypto payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again." : {
+      "comment" : "Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in the App Store and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep App Store and Pro as they are.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك عبر App Store ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte dvě aktivní platby za Pro. Vaše platba kryptoměnou dorazila, ale váš plán z App Store se stále obnovuje. Zrušte ho, aby vám nebylo znovu nic účtováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast zwei aktive Zahlungen für Pro. Deine Krypto-Zahlung ist eingegangen, aber dein Plan aus dem App Store verlängert sich weiterhin. Kündige ihn, damit dir nicht noch einmal etwas berechnet wird."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε δύο ενεργές πληρωμές για το Pro. Η πληρωμή σας με κρυπτονομίσματα ελήφθη, αλλά το πρόγραμμά σας από το App Store εξακολουθεί να ανανεώνεται. Ακυρώστε το για να μη χρεωθείτε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have two active payments for Pro. Your crypto payment arrived, but your App Store plan still renews. Cancel it so you aren't charged again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan de App Store se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan de App Store se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan de App Store se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شما دو پرداخت فعال برای Pro دارید. پرداخت رمزارزی شما رسید، اما طرح App Store شما همچنان تمدید می‌شود. آن را لغو کنید تا دوباره مبلغی از شما دریافت نشود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez deux paiements actifs pour Pro. Votre paiement en cryptomonnaie est arrivé, mais votre plan App Store se renouvelle toujours. Annulez-le pour ne pas être facturé à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לכם שני תשלומים פעילים עבור Pro. התשלום שלכם בקריפטו התקבל, אבל התוכנית שלכם מ-App Store עדיין מתחדשת. בטלו אותה כדי שלא תחויבו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro के लिए आपके दो सक्रिय भुगतान हैं। आपका क्रिप्टो भुगतान मिल गया, लेकिन आपकी App Store योजना अब भी नवीनीकृत होती है। उसे रद्द करें ताकि आपसे दोबारा शुल्क न लिया जाए।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda memiliki dua pembayaran aktif untuk Pro. Pembayaran kripto Anda sudah masuk, tetapi paket App Store Anda masih diperpanjang. Batalkan paket itu agar Anda tidak ditagih lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai due pagamenti attivi per Pro. Il tuo pagamento in criptovaluta è arrivato, ma il tuo piano App Store si rinnova ancora. Annullalo per non ricevere un altro addebito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro のお支払いが 2 件有効になっています。暗号資産でのお支払いは確認しましたが、App Store のプランは引き続き自動更新されます。再び請求されないように、解約してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 App Store 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt twee actieve betalingen voor Pro. Je cryptobetaling is binnen, maar je App Store-plan wordt nog steeds verlengd. Zeg het op, zodat er niet opnieuw iets in rekening wordt gebracht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz dwie aktywne płatności za Pro. Twoja płatność kryptowalutą dotarła, ale Twój plan z App Store nadal się odnawia. Anuluj go, aby nie zapłacić ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano da App Store continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem dois pagamentos ativos do Pro. Seu pagamento com cripto chegou, mas seu plano da App Store continua sendo renovado. Cancele-o para não ser cobrado novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano da App Store continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф из App Store по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har två aktiva betalningar för Pro. Din kryptobetalning har kommit fram, men din App Store-plan förnyas fortfarande. Avsluta den så att du inte debiteras igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณมีการชำระเงินสำหรับ Pro ที่ใช้งานอยู่สองรายการ เราได้รับการชำระเงินด้วยคริปโตของคุณแล้ว แต่แพ็กเกจ App Store ของคุณยังคงต่ออายุอยู่ ยกเลิกแพ็กเกจนั้นเพื่อไม่ให้ถูกเรียกเก็บเงินอีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak App Store planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активні платежі за Pro. Ваш платіж криптовалютою надійшов, але ваш план з App Store досі продовжується. Скасуйте його, щоб з вас не списали оплату ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có hai khoản thanh toán Pro đang hoạt động. Khoản thanh toán bằng tiền mã hóa của bạn đã đến, nhưng gói App Store của bạn vẫn tự gia hạn. Hãy hủy gói đó để không bị tính phí lần nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您有两笔有效的 Pro 付款。您的加密货币付款已到账，但您在 App Store 的方案仍会自动续订。请将其取消，以免再次被收费。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你在 App Store 的方案仍會自動續訂。請將其取消，以免再次被收費。"
+          }
+        }
+      }
+    },
+    "You have two active payments for Pro. Your crypto payment arrived, but your card plan still renews. Cancel it so you aren't charged again." : {
+      "comment" : "Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid by bank card and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Pro as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك المدفوعة بالبطاقة ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte dvě aktivní platby za Pro. Vaše platba kryptoměnou dorazila, ale váš plán placený kartou se stále obnovuje. Zrušte ho, aby vám nebylo znovu nic účtováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast zwei aktive Zahlungen für Pro. Deine Krypto-Zahlung ist eingegangen, aber dein per Karte bezahlter Plan verlängert sich weiterhin. Kündige ihn, damit dir nicht noch einmal etwas berechnet wird."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε δύο ενεργές πληρωμές για το Pro. Η πληρωμή σας με κρυπτονομίσματα ελήφθη, αλλά το πρόγραμμά σας με κάρτα εξακολουθεί να ανανεώνεται. Ακυρώστε το για να μη χρεωθείτε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have two active payments for Pro. Your crypto payment arrived, but your card plan still renews. Cancel it so you aren't charged again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan con tarjeta se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan con tarjeta se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan con tarjeta se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شما دو پرداخت فعال برای Pro دارید. پرداخت رمزارزی شما رسید، اما طرح پرداخت‌شده با کارت شما همچنان تمدید می‌شود. آن را لغو کنید تا دوباره مبلغی از شما دریافت نشود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez deux paiements actifs pour Pro. Votre paiement en cryptomonnaie est arrivé, mais votre plan payé par carte se renouvelle toujours. Annulez-le pour ne pas être facturé à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לכם שני תשלומים פעילים עבור Pro. התשלום שלכם בקריפטו התקבל, אבל התוכנית שלכם בכרטיס עדיין מתחדשת. בטלו אותה כדי שלא תחויבו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro के लिए आपके दो सक्रिय भुगतान हैं। आपका क्रिप्टो भुगतान मिल गया, लेकिन आपकी कार्ड वाली योजना अब भी नवीनीकृत होती है। उसे रद्द करें ताकि आपसे दोबारा शुल्क न लिया जाए।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda memiliki dua pembayaran aktif untuk Pro. Pembayaran kripto Anda sudah masuk, tetapi paket kartu Anda masih diperpanjang. Batalkan paket itu agar Anda tidak ditagih lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai due pagamenti attivi per Pro. Il tuo pagamento in criptovaluta è arrivato, ma il tuo piano con carta si rinnova ancora. Annullalo per non ricevere un altro addebito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro のお支払いが 2 件有効になっています。暗号資産でのお支払いは確認しましたが、カード払いのプランは引き続き自動更新されます。再び請求されないように、解約してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 카드 결제 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt twee actieve betalingen voor Pro. Je cryptobetaling is binnen, maar je plan via je kaart wordt nog steeds verlengd. Zeg het op, zodat er niet opnieuw iets in rekening wordt gebracht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz dwie aktywne płatności za Pro. Twoja płatność kryptowalutą dotarła, ale Twój plan opłacany kartą nadal się odnawia. Anuluj go, aby nie zapłacić ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano com cartão continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem dois pagamentos ativos do Pro. Seu pagamento com cripto chegou, mas seu plano no cartão continua sendo renovado. Cancele-o para não ser cobrado novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano com cartão continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф с оплатой картой по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har två aktiva betalningar för Pro. Din kryptobetalning har kommit fram, men din plan som betalas med kort förnyas fortfarande. Avsluta den så att du inte debiteras igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณมีการชำระเงินสำหรับ Pro ที่ใช้งานอยู่สองรายการ เราได้รับการชำระเงินด้วยคริปโตของคุณแล้ว แต่แพ็กเกจที่ชำระด้วยบัตรของคุณยังคงต่ออายุอยู่ ยกเลิกแพ็กเกจนั้นเพื่อไม่ให้ถูกเรียกเก็บเงินอีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak kartla ödenen planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активні платежі за Pro. Ваш платіж криптовалютою надійшов, але ваш план з оплатою карткою досі продовжується. Скасуйте його, щоб з вас не списали оплату ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có hai khoản thanh toán Pro đang hoạt động. Khoản thanh toán bằng tiền mã hóa của bạn đã đến, nhưng gói trả bằng thẻ của bạn vẫn tự gia hạn. Hãy hủy gói đó để không bị tính phí lần nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您有两笔有效的 Pro 付款。您的加密货币付款已到账，但您用银行卡支付的方案仍会自动续订。请将其取消，以免再次被收费。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你以信用卡付款的方案仍會自動續訂。請將其取消，以免再次被收費。"
+          }
+        }
+      }
+    },
+    "You have two active payments for Pro. Your crypto payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again." : {
+      "comment" : "Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan is paid with Gamma, a Bittensor payment feature, and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Gamma and Pro as they are.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك المدفوعة عبر Gamma ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte dvě aktivní platby za Pro. Vaše platba kryptoměnou dorazila, ale váš plán placený přes Gamma se stále obnovuje. Zrušte ho, aby vám nebylo znovu nic účtováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast zwei aktive Zahlungen für Pro. Deine Krypto-Zahlung ist eingegangen, aber dein mit Gamma bezahlter Plan verlängert sich weiterhin. Kündige ihn, damit dir nicht noch einmal etwas berechnet wird."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε δύο ενεργές πληρωμές για το Pro. Η πληρωμή σας με κρυπτονομίσματα ελήφθη, αλλά το πρόγραμμά σας με Gamma εξακολουθεί να ανανεώνεται. Ακυρώστε το για να μη χρεωθείτε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have two active payments for Pro. Your crypto payment arrived, but your Gamma plan still renews. Cancel it so you aren't charged again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan con Gamma se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan con Gamma se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan con Gamma se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شما دو پرداخت فعال برای Pro دارید. پرداخت رمزارزی شما رسید، اما طرح Gamma شما همچنان تمدید می‌شود. آن را لغو کنید تا دوباره مبلغی از شما دریافت نشود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez deux paiements actifs pour Pro. Votre paiement en cryptomonnaie est arrivé, mais votre plan payé avec Gamma se renouvelle toujours. Annulez-le pour ne pas être facturé à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לכם שני תשלומים פעילים עבור Pro. התשלום שלכם בקריפטו התקבל, אבל התוכנית שלכם ב-Gamma עדיין מתחדשת. בטלו אותה כדי שלא תחויבו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro के लिए आपके दो सक्रिय भुगतान हैं। आपका क्रिप्टो भुगतान मिल गया, लेकिन आपकी Gamma योजना अब भी नवीनीकृत होती है। उसे रद्द करें ताकि आपसे दोबारा शुल्क न लिया जाए।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda memiliki dua pembayaran aktif untuk Pro. Pembayaran kripto Anda sudah masuk, tetapi paket Gamma Anda masih diperpanjang. Batalkan paket itu agar Anda tidak ditagih lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai due pagamenti attivi per Pro. Il tuo pagamento in criptovaluta è arrivato, ma il tuo piano con Gamma si rinnova ancora. Annullalo per non ricevere un altro addebito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro のお支払いが 2 件有効になっています。暗号資産でのお支払いは確認しましたが、Gamma 払いのプランは引き続き自動更新されます。再び請求されないように、解約してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 Gamma 결제 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt twee actieve betalingen voor Pro. Je cryptobetaling is binnen, maar je Gamma-plan wordt nog steeds verlengd. Zeg het op, zodat er niet opnieuw iets in rekening wordt gebracht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz dwie aktywne płatności za Pro. Twoja płatność kryptowalutą dotarła, ale Twój plan opłacany przez Gamma nadal się odnawia. Anuluj go, aby nie zapłacić ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano com Gamma continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem dois pagamentos ativos do Pro. Seu pagamento com cripto chegou, mas seu plano com Gamma continua sendo renovado. Cancele-o para não ser cobrado novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano com Gamma continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф с оплатой через Gamma по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har två aktiva betalningar för Pro. Din kryptobetalning har kommit fram, men din Gamma-plan förnyas fortfarande. Avsluta den så att du inte debiteras igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณมีการชำระเงินสำหรับ Pro ที่ใช้งานอยู่สองรายการ เราได้รับการชำระเงินด้วยคริปโตของคุณแล้ว แต่แพ็กเกจ Gamma ของคุณยังคงต่ออายุอยู่ ยกเลิกแพ็กเกจนั้นเพื่อไม่ให้ถูกเรียกเก็บเงินอีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak Gamma planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активні платежі за Pro. Ваш платіж криптовалютою надійшов, але ваш план з оплатою через Gamma досі продовжується. Скасуйте його, щоб з вас не списали оплату ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có hai khoản thanh toán Pro đang hoạt động. Khoản thanh toán bằng tiền mã hóa của bạn đã đến, nhưng gói Gamma của bạn vẫn tự gia hạn. Hãy hủy gói đó để không bị tính phí lần nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您有两笔有效的 Pro 付款。您的加密货币付款已到账，但您用 Gamma 支付的方案仍会自动续订。请将其取消，以免再次被收费。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你以 Gamma 付款的方案仍會自動續訂。請將其取消，以免再次被收費。"
+          }
+        }
+      }
+    },
+    "You have two active payments for Pro. Your crypto payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again." : {
+      "comment" : "Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. The other plan was bought in Google Play and still renews; the button below is other_plan_cancel. 'It' is the other plan. Keep Google Play and Pro as they are.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لديك دفعتان نشطتان لـ Pro. وصلت دفعتك بالعملات المشفّرة، لكن خطتك عبر Google Play ما زالت تتجدد. ألغِها كي لا يتم تحصيل رسوم منك مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máte dvě aktivní platby za Pro. Vaše platba kryptoměnou dorazila, ale váš plán z Google Play se stále obnovuje. Zrušte ho, aby vám nebylo znovu nic účtováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast zwei aktive Zahlungen für Pro. Deine Krypto-Zahlung ist eingegangen, aber dein Plan aus Google Play verlängert sich weiterhin. Kündige ihn, damit dir nicht noch einmal etwas berechnet wird."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχετε δύο ενεργές πληρωμές για το Pro. Η πληρωμή σας με κρυπτονομίσματα ελήφθη, αλλά το πρόγραμμά σας από το Google Play εξακολουθεί να ανανεώνεται. Ακυρώστε το για να μη χρεωθείτε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have two active payments for Pro. Your crypto payment arrived, but your Google Play plan still renews. Cancel it so you aren't charged again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Hemos recibido tu pago con criptomonedas, pero tu plan de Google Play se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan de Google Play se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes dos pagos activos de Pro. Recibimos tu pago con criptomonedas, pero tu plan de Google Play se sigue renovando. Cancélalo para que no se te vuelva a cobrar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شما دو پرداخت فعال برای Pro دارید. پرداخت رمزارزی شما رسید، اما طرح Google Play شما همچنان تمدید می‌شود. آن را لغو کنید تا دوباره مبلغی از شما دریافت نشود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez deux paiements actifs pour Pro. Votre paiement en cryptomonnaie est arrivé, mais votre plan Google Play se renouvelle toujours. Annulez-le pour ne pas être facturé à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לכם שני תשלומים פעילים עבור Pro. התשלום שלכם בקריפטו התקבל, אבל התוכנית שלכם מ-Google Play עדיין מתחדשת. בטלו אותה כדי שלא תחויבו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro के लिए आपके दो सक्रिय भुगतान हैं। आपका क्रिप्टो भुगतान मिल गया, लेकिन आपकी Google Play योजना अब भी नवीनीकृत होती है। उसे रद्द करें ताकि आपसे दोबारा शुल्क न लिया जाए।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda memiliki dua pembayaran aktif untuk Pro. Pembayaran kripto Anda sudah masuk, tetapi paket Google Play Anda masih diperpanjang. Batalkan paket itu agar Anda tidak ditagih lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai due pagamenti attivi per Pro. Il tuo pagamento in criptovaluta è arrivato, ma il tuo piano Google Play si rinnova ancora. Annullalo per non ricevere un altro addebito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro のお支払いが 2 件有効になっています。暗号資産でのお支払いは確認しましたが、Google Play のプランは引き続き自動更新されます。再び請求されないように、解約してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro 결제가 두 개 활성화되어 있습니다. 암호화폐 결제는 확인되었지만 Google Play 플랜은 계속 갱신됩니다. 요금이 다시 청구되지 않도록 해지하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je hebt twee actieve betalingen voor Pro. Je cryptobetaling is binnen, maar je Google Play-plan wordt nog steeds verlengd. Zeg het op, zodat er niet opnieuw iets in rekening wordt gebracht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz dwie aktywne płatności za Pro. Twoja płatność kryptowalutą dotarła, ale Twój plan z Google Play nadal się odnawia. Anuluj go, aby nie zapłacić ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano do Google Play continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você tem dois pagamentos ativos do Pro. Seu pagamento com cripto chegou, mas seu plano do Google Play continua sendo renovado. Cancele-o para não ser cobrado novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem dois pagamentos ativos do Pro. O seu pagamento com criptomoedas chegou, mas o seu plano do Google Play continua a renovar-se. Cancele-o para não voltar a ser cobrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активных платежа за Pro. Ваш платёж криптовалютой получен, но ваш тариф из Google Play по-прежнему продлевается. Отмените его, чтобы с вас не списали оплату ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har två aktiva betalningar för Pro. Din kryptobetalning har kommit fram, men din Google Play-plan förnyas fortfarande. Avsluta den så att du inte debiteras igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณมีการชำระเงินสำหรับ Pro ที่ใช้งานอยู่สองรายการ เราได้รับการชำระเงินด้วยคริปโตของคุณแล้ว แต่แพ็กเกจ Google Play ของคุณยังคงต่ออายุอยู่ ยกเลิกแพ็กเกจนั้นเพื่อไม่ให้ถูกเรียกเก็บเงินอีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro için iki etkin ödemeniz var. Kripto ödemeniz ulaştı ancak Google Play planınız hâlâ yenileniyor. Sizden tekrar ücret alınmaması için planı iptal edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас два активні платежі за Pro. Ваш платіж криптовалютою надійшов, але ваш план з Google Play досі продовжується. Скасуйте його, щоб з вас не списали оплату ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn có hai khoản thanh toán Pro đang hoạt động. Khoản thanh toán bằng tiền mã hóa của bạn đã đến, nhưng gói Google Play của bạn vẫn tự gia hạn. Hãy hủy gói đó để không bị tính phí lần nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您有两笔有效的 Pro 付款。您的加密货币付款已到账，但您在 Google Play 的方案仍会自动续订。请将其取消，以免再次被收费。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你有兩筆有效的 Pro 付款。你的加密貨幣付款已到帳，但你在 Google Play 的方案仍會自動續訂。請將其取消，以免再次被收費。"
+          }
+        }
+      }
+    },
     "You haven't confirmed that you saved your recovery phrase. Without it, you can't recover this account." : {
       "comment" : "Account, after a restart: a new account's sign-in was saved before its recovery phrase was confirmed as saved, and the phrase itself is never kept (owner decision 10). Shown with Show recovery phrase.",
       "localizations" : {
@@ -368528,6 +369425,185 @@
         }
       }
     },
+    "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again." : {
+      "comment" : "Banner in the plan card after a payment with crypto was credited, for someone who already paid for Pro another way. We turned off the automatic renewal of that other plan ourselves, so nothing is left to do. 'It' is the other plan. Crypto = cryptocurrency; name no coin. Keep Pro as is.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وصلت دفعتك بالعملات المشفّرة. أوقفنا تجديد خطة Pro الأخرى، لذا لن يتم تحصيل أي رسوم منك مقابلها مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše platba kryptoměnou dorazila. Vypnuli jsme obnovování vašeho druhého plánu Pro, takže vám za něj už nebude nic účtováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Krypto-Zahlung ist eingegangen. Wir haben die Verlängerung deines anderen Pro-Plans abgeschaltet, daher wird er dir nicht noch einmal berechnet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πληρωμή σας με κρυπτονομίσματα ελήφθη. Απενεργοποιήσαμε την ανανέωση του άλλου προγράμματός σας Pro, οπότε δεν θα χρεωθείτε ξανά γι' αυτό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hemos recibido tu pago con criptomonedas. Hemos desactivado la renovación de tu otro plan Pro, así que no se te volverá a cobrar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibimos tu pago con criptomonedas. Desactivamos la renovación de tu otro plan Pro, así que no se te volverá a cobrar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibimos tu pago con criptomonedas. Desactivamos la renovación de tu otro plan Pro, así que no se te volverá a cobrar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پرداخت رمزارزی شما رسید. تمدید طرح Pro دیگر شما را خاموش کردیم، بنابراین دیگر بابت آن مبلغی از شما دریافت نمی‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre paiement en cryptomonnaie est arrivé. Nous avons désactivé le renouvellement de votre autre plan Pro : il ne vous sera plus facturé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התשלום שלכם בקריפטו התקבל. כיבינו את החידוש של תוכנית ה-Pro האחרת שלכם, כך שלא תחויבו עליה שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका क्रिप्टो भुगतान मिल गया। हमने आपकी दूसरी Pro योजना का नवीनीकरण बंद कर दिया है, इसलिए उसके लिए आपसे दोबारा शुल्क नहीं लिया जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembayaran kripto Anda sudah masuk. Kami mematikan perpanjangan paket Pro Anda yang lain, jadi Anda tidak akan ditagih lagi untuk paket itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo pagamento in criptovaluta è arrivato. Abbiamo disattivato il rinnovo del tuo altro piano Pro, quindi non ti verrà più addebitato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暗号資産でのお支払いを確認しました。もう一方の Pro プランの自動更新を停止したため、そのプランの料金が再び請求されることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호화폐 결제가 확인되었습니다. 다른 Pro 플랜의 자동 갱신을 껐으므로 해당 플랜의 요금이 다시 청구되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je cryptobetaling is binnen. We hebben de verlenging van je andere Pro-plan uitgezet, dus dat wordt niet meer in rekening gebracht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja płatność kryptowalutą dotarła. Wyłączyliśmy odnawianie Twojego drugiego planu Pro, więc nie zapłacisz za niego ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu pagamento com criptomoedas chegou. Desativámos a renovação do seu outro plano Pro, por isso não lhe voltará a ser cobrado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu pagamento com cripto chegou. Desativamos a renovação do seu outro plano Pro, então ele não será cobrado novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu pagamento com criptomoedas chegou. Desativámos a renovação do seu outro plano Pro, por isso não lhe voltará a ser cobrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш платёж криптовалютой получен. Мы отключили продление вашего другого тарифа Pro, поэтому за него больше ничего не спишут."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din kryptobetalning har kommit fram. Vi har stängt av förnyelsen av din andra Pro-plan, så du debiteras inte för den igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราได้รับการชำระเงินด้วยคริปโตของคุณแล้ว เราปิดการต่ออายุแพ็กเกจ Pro อีกรายการของคุณแล้ว คุณจึงจะไม่ถูกเรียกเก็บเงินสำหรับแพ็กเกจนั้นอีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kripto ödemeniz ulaştı. Diğer Pro planınızın yenilenmesini kapattık, bu yüzden o plan için sizden bir daha ücret alınmayacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш платіж криптовалютою надійшов. Ми вимкнули продовження вашого іншого плану Pro, тож за нього більше нічого не спишуть."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khoản thanh toán bằng tiền mã hóa của bạn đã đến. Chúng tôi đã tắt gia hạn gói Pro còn lại của bạn nên bạn sẽ không bị tính phí cho gói đó nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的加密货币付款已到账。我们已关闭您另一个 Pro 方案的自动续订，因此不会再为该方案向您收费。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的加密貨幣付款已到帳。我們已關閉你另一個 Pro 方案的自動續訂，因此不會再就該方案向你收費。"
+          }
+        }
+      }
+    },
     "Your device sends the claim to the vault contract. Gas is paid in TAO from your gas key. Alpha lands on your coldkey." : {
       "comment" : "Explainer under the claim button.",
       "localizations" : {
@@ -371250,6 +372326,7 @@
     },
     "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device." : {
       "comment" : "Body under client_limit_reached, in the app and in the local notification, for an account on the free plan: it already has as many devices connected at once as the free plan allows, so this device cannot connect. UR Pro allows more; Get Pro is the button beside it. Also shown when a sign-in on a new device is refused for the same limit. Keep UR Pro and URnetwork as they are.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

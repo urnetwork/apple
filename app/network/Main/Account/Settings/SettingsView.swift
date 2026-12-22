@@ -417,12 +417,13 @@ struct SettingsView: View {
     private func handleResult(_ result: Result<Void, Error>) {
         switch result {
         case .success:
-            // the network is gone, and so is its payout key on this device:
-            // removed on the store's queue, off the main actor, before the
-            // sign out
+            // the network is gone, and so are its payout key and its Top 200
+            // spot's key on this device: removed on the store's queue, off
+            // the main actor, before the sign out
             let networkId = deviceManager.parsedJwt?.networkId?.idStr
             BittensorLocalKeyStore.queue.async {
                 _ = BittensorLocalKeyStore.shared.forgetNetwork(networkId: networkId)
+                _ = SnFleetSpotKeyStore.shared.forgetNetwork(networkId: networkId)
             }
             BittensorKeyReminderNotice.withdraw()
             // and its subscription, which no longer charges at a trial's end

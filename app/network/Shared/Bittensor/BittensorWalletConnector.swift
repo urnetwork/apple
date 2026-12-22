@@ -20,7 +20,8 @@
 //  and returns on the same redirect link.
 //
 //  The network payout consent signs the same way, over the server's own
-//  message instead of a sign-in challenge (signNetworkConsent).
+//  message instead of a sign-in challenge (signNetworkConsent), and so does the
+//  approval of a Top 200 spot's key, over the claim's (signFleetAuthorization).
 //
 
 import Foundation
@@ -63,6 +64,9 @@ protocol BittensorWalletSessioning: AnyObject {
     /// a consent session's challenge (SnNetworkConsentChallenge): its message
     /// verbatim, bound to its coldkey, until it expires
     func setNetworkConsentChallenge(_ result: SdkSnNetworkConsentChallengeResult, nowMillis: Int64) throws
+    /// a fleet session's message (SnFleetClaimSnapshot WalletMessage)
+    /// verbatim, bound to the coldkey it names
+    func setFleetAuthorization(_ message: String, coldkeySs58: String, nowMillis: Int64) throws
     func setWalletConnectProjectId(_ projectId: String)
     func bridgeUrl() throws -> String
     func isReturn(_ uri: String) -> Bool
@@ -249,6 +253,10 @@ final class SdkBittensorWalletSessionAdapter: BittensorWalletSessioning {
         try session.setNetworkConsentChallenge(result, nowMillis: nowMillis)
     }
 
+    func setFleetAuthorization(_ message: String, coldkeySs58: String, nowMillis: Int64) throws {
+        try session.setFleetAuthorization(message, coldkeySs58: coldkeySs58, nowMillis: nowMillis)
+    }
+
     func setWalletConnectProjectId(_ projectId: String) {
         session.setWalletConnectProjectId(projectId)
     }
@@ -330,6 +338,9 @@ final class BittensorWalletConnector: ObservableObject {
     /// (BittensorWalletError*), after the stage shows the refusal: a flow
     /// with words of its own for a refusal reads it here
     var onRefusal: (String) -> Void = { _ in }
+    /// a hand-back on this session's link that isn't its answer: the session
+    /// goes on waiting, whatever the flow makes of it
+    var onIgnoredReturn: (URL) -> Void = { _ in }
 
     /// the platform column of the SDK's transport table (the refusal words
     /// read it too)
@@ -414,6 +425,30 @@ final class BittensorWalletConnector: ObservableObject {
             return
         }
         handOff(session, walletId: walletId)
+    }
+
+    /// Signs the approval of a Top 200 spot's key with the chosen wallet. The
+    /// session takes the claim's message as it is, bound to the payout coldkey.
+    func signFleetAuthorization(walletId: String, message: String, coldkeySs58: String) {
+        guard let session = openSession(walletId: walletId, purpose: SdkBittensorWalletPurposeFleet, expectedAddress: coldkeySs58) else {
+            return
+        }
+        do {
+            try session.setFleetAuthorization(message, coldkeySs58: coldkeySs58, nowMillis: now())
+        } catch {
+            stage = .failed(BittensorWallet.errorText(code: "", walletMessage: ""))
+            return
+        }
+        handOff(session, walletId: walletId)
+    }
+
+    /// Says the wallet page failed, while its session still waits: its real
+    /// answer, if one comes, is taken.
+    func showPageFailure() {
+        guard case .awaitingBrowser = stage else {
+            return
+        }
+        stage = .failed(BittensorWallet.errorText(code: SdkBittensorWalletErrorWallet, walletMessage: ""))
     }
 
     /// A new session for the chosen wallet; nil, with the failure shown,
@@ -528,7 +563,7 @@ final class BittensorWalletConnector: ObservableObject {
             ))
             onRefusal(code)
         case .ignored:
-            break
+            onIgnoredReturn(url)
         }
     }
 

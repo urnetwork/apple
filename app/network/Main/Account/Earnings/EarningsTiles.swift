@@ -15,23 +15,27 @@ import URnetworkSdk
 /// leaderboard projects it: the position, the margin to the 200 line and
 /// the label. While binding is closed a projected top-200 network sees that
 /// claiming opens soon, with no button and no Sign fleet binding (Q16); once
-/// it opens, the existing claim flow: the gold Claim your spot on ur.io and
-/// Sign fleet binding, where this device signs the binding the fleet
-/// operator builds there. A claimed network sees its fleet's UID and the
-/// validator's rank and selection. Every claim prompt warns that a fleet
-/// ranked 201 or lower earns nothing.
+/// it opens, the gold Claim your spot, the one tap that claims it from this
+/// app, and Sign fleet binding, where this device signs the binding a fleet
+/// operator who runs the fleet by hand builds on ur.io. A claimed network sees
+/// its fleet's UID and the validator's rank and selection, and a link to its
+/// spot. Every claim prompt warns that a fleet ranked 201 or lower earns
+/// nothing.
 struct Top200Tile: View {
 
     @EnvironmentObject var themeManager: ThemeManager
-    @Environment(\.openURL) private var openURL
 
     let tile: Top200TilePresentation
+    /// the one-tap claim's newest snapshot (Top200ClaimStore)
+    let claim: Top200ClaimInfo
+    /// the one tap
+    let tapClaim: () -> Void
+    /// opens the Top 200 screen
+    let openClaim: () -> Void
     /// opens Sign fleet binding
     let sign: () -> Void
     /// the leaderboard's Protocol tab
     let seeBoard: () -> Void
-
-    static let top200Url = "https://ur.io/app/account/top200"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -94,21 +98,14 @@ struct Top200Tile: View {
                         accessibilityIdentifier: "earnings.top200.sign"
                     )
                 }
+                if let open = Top200ClaimText.text("top200_claim_open") {
+                    link(open, action: openClaim)
+                        .accessibilityIdentifier("earnings.top200.open")
+                }
             }
 
-            Button(action: seeBoard) {
-                HStack(spacing: 4) {
-                    Text(verbatim: ProtocolText.earningsSeeBoard)
-                        .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 11, weight: .semibold))
-                        .accessibilityHidden(true)
-                }
-                .foregroundColor(.urLightBlue)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("earnings.top200.board")
+            link(ProtocolText.earningsSeeBoard, action: seeBoard)
+                .accessibilityIdentifier("earnings.top200.board")
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -119,6 +116,21 @@ struct Top200Tile: View {
                 .stroke(ThemePalette.accentMarkColor.opacity(0.6), lineWidth: 1)
         )
         .accessibilityIdentifier("earnings.top200")
+    }
+
+    private func link(_ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(verbatim: label)
+                    .font(themeManager.currentTheme.secondaryBodyFont.weight(.semibold))
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundColor(.urLightBlue)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// The claimed fleet: its UID, the validator's rank, and whether the
@@ -173,19 +185,51 @@ struct Top200Tile: View {
         .accessibilityIdentifier("earnings.top200.soon")
     }
 
-    /// Binding is open: the existing claim flow, unchanged.
+    /// Binding is open: the one tap, with what it does and costs above it, as
+    /// that has to be read first. The button claims while the sdk says it may
+    /// (TileTaps), and always opens the Top 200 screen.
     private var claimFlow: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Button(action: {
-                if let url = URL(string: Self.top200Url) {
-                    openURL(url)
+            if claim.loaded {
+                // the button says the title of a claim that waits for its tap
+                if claim.titleId != claim.actionLabelId, let title = Top200ClaimText.text(claim.titleId, claim: claim) {
+                    Text(verbatim: title)
+                        .font(themeManager.currentTheme.bodyFont.weight(.semibold))
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                if claim.fitsTile {
+                    Top200ClaimParagraphs(claim: claim)
+                }
+            } else {
+                Top200ClaimSkeleton(framed: false)
+            }
+            // close to the line, the sdk's rule, as the Protocol card's prompt says
+            if tile.closeToLine {
+                Text(verbatim: ProtocolText.claimBorderline)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(.urAmber)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // the claim's own texts end with the same warning where they have it
+            if claim.warningId.isEmpty || !claim.fitsTile {
+                Text(verbatim: ProtocolText.claimWarning)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Button(action: {
+                if claim.tileTaps {
+                    tapClaim()
+                }
+                openClaim()
             }) {
                 HStack(spacing: 6) {
                     Text("Claim your spot")
                         .font(themeManager.currentTheme.bodyFont.weight(.semibold))
-                    Image(systemName: "arrow.up.right")
+                    Image(systemName: "chevron.right")
                         .font(.system(size: 12, weight: .bold))
+                        .accessibilityHidden(true)
                 }
                 .foregroundColor(.urReferralGoldInk)
                 .padding(.horizontal, 16)
@@ -205,19 +249,9 @@ struct Top200Tile: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("earnings.top200.sign")
-            // close to the line, the sdk's rule, as the Protocol card's prompt says
-            if tile.closeToLine {
-                Text(verbatim: ProtocolText.claimBorderline)
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundColor(.urAmber)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Text(verbatim: ProtocolText.claimWarning)
-                .font(themeManager.currentTheme.secondaryBodyFont)
-                .foregroundColor(themeManager.currentTheme.textMutedColor)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
+
 }
 
 /// The Bittensor wallet block: the connect call when none is attached, the
@@ -681,6 +715,13 @@ struct NetworkConsentCard: View {
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+            }
+            if let key, let keyActions, key.offersConvert {
+                BittensorKeyCardLink(
+                    text: "Convert to TAO",
+                    action: keyActions.convert,
+                    accessibilityIdentifier: "earnings.key.convert"
+                )
             }
             if let key {
                 BittensorFundsDisclaimerText(disclaimer: key.fundsDisclaimer)

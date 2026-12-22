@@ -808,10 +808,8 @@ class AppStoreSubscriptionManager: ObservableObject {
         print("Transaction ID: \(transaction.id)")
         print("Product ID: \(transaction.productID)")
         print("Purchase Date: \(transaction.purchaseDate)")
-
-        if let appAccountToken = transaction.appAccountToken {
-            print("App Account Token: \(appAccountToken)")
-        }
+        // whether there is one: the token itself names the account
+        print("App Account Token: \(transaction.appAccountToken != nil)")
     }
 }
 

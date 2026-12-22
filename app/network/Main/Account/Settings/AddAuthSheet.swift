@@ -465,7 +465,7 @@ struct AddAuthSheet: View {
                 addError = addAuthFailureText(error, generic: String(localized: "There was an error logging in"))
             }
         case .failure(let failure):
-            print("browser sign-in: rejected \(ssoReturn.provider.rawValue) return: \(failure)")
+            print("browser sign-in: rejected \(ssoReturn.provider.rawValue) return: \(failure.logName)")
             // a stray or replayed return must not fail the attempt in flight
             if failure.isStray {
                 return

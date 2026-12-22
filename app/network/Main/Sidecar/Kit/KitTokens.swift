@@ -39,6 +39,8 @@ enum KitSpace {
     /// the progress bar's thickness, and the gap between its segments
     static let track: CGFloat = 6
     static let segment: CGFloat = 2
+    /// the least width of a pane that opens every group of a list
+    static let widePane: CGFloat = 600
 
     static func gap(_ gap: KitGap) -> CGFloat {
         switch gap {
@@ -118,6 +120,22 @@ enum KitTone {
             return .urAmber
         case .danger:
             return ThemePalette.dangerColor
+        }
+    }
+
+    /// as a mark beside its words, 3:1 on a card and brighter than its text
+    var markColor: Color {
+        switch self {
+        case .neutral:
+            return ThemePalette.textFaintColor
+        case .info:
+            return KitColor.working
+        case .good:
+            return KitColor.good
+        case .caution:
+            return KitColor.caution
+        case .danger:
+            return KitColor.failed
         }
     }
 

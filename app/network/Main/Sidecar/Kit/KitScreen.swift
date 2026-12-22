@@ -92,6 +92,8 @@ private struct KitPage: ViewModifier {
 /// The page's one lazy column at the readable width. Give it KitSections, and
 /// the gaps between them are the kit's.
 struct KitColumn<Content: View>: View {
+    @State private var isWidePane = false
+
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -103,6 +105,14 @@ struct KitColumn<Content: View>: View {
             .padding(.bottom, KitSpace.xl)
             .tabletReadableColumn()
         }
+        .environment(\.kitIsWidePane, isWidePane)
+        .background(
+            GeometryReader { pane in
+                Color.clear
+                    .onAppear { isWidePane = KitSpace.widePane <= pane.size.width }
+                    .onChange(of: pane.size.width) { isWidePane = KitSpace.widePane <= $0 }
+            }
+        )
     }
 }
 

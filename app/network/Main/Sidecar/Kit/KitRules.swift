@@ -400,30 +400,24 @@ enum KitMoney {
         let amount = Decimal(nanoUsd) / pow(Decimal(10), nanoDigits)
         let cent = Decimal(1) / Decimal(100)
         let isUnderCent = nanoUsd != 0 && abs(amount) < cent
-        let format = NumberFormatter()
-        format.locale = locale
-        format.numberStyle = .currency
-        format.currencyCode = "USD"
-        format.roundingMode = .halfUp
-        format.minimumFractionDigits = 2
+        let mostDigits: Int
         switch form {
         case .balance:
-            format.maximumFractionDigits = 2
+            mostDigits = 2
         case .price:
-            format.maximumFractionDigits = isUnderCent ? 4 : 2
+            mostDigits = isUnderCent ? 4 : 2
         case .exact:
-            format.maximumFractionDigits = nanoDigits
+            mostDigits = nanoDigits
         }
+        let format = Decimal.FormatStyle.Currency(code: "USD", locale: locale)
+            .precision(.fractionLength(2...mostDigits))
+            .rounded(rule: .toNearestOrAwayFromZero)
         // the least the form can show, and whether half of it is still more
-        let least = Decimal(1) / pow(Decimal(10), format.maximumFractionDigits)
+        let least = Decimal(1) / pow(Decimal(10), mostDigits)
         if nanoUsd != 0, abs(amount) * 2 < least {
-            let bound = write(nanoUsd < 0 ? -least : least, format)
+            let bound = format.format(nanoUsd < 0 ? -least : least)
             return nanoUsd < 0 ? "> \(bound)" : "< \(bound)"
         }
-        return write(amount, format)
-    }
-
-    private static func write(_ amount: Decimal, _ format: NumberFormatter) -> String {
-        format.string(from: amount as NSDecimalNumber) ?? "\(amount)"
+        return format.format(amount)
     }
 }

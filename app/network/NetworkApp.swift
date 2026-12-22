@@ -908,13 +908,20 @@ struct NetworkApp: App {
                     updateMenuBarTransportDelay(device)
                     // a sign-in opens the menu bar's network controller on
                     // the account api, a sign out closes it
-                    networkMenuStore.follow(api: deviceManager.api, device: device)
+                    networkMenuStore.follow(
+                        api: deviceManager.api, device: device, readsDaemon: sidecarShell.screen.isOpen)
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
                     // each join of a hotspot proxy device is posted from the
                     // signed-in device's events, none after a sign out
                     hotspotProxyJoinNotifier.follow(device)
+                }
+                .onChange(of: sidecarShell.screen.isOpen) { isOpen in
+                    // the menu lists the network's listeners once the
+                    // sidecar's shell is open for this sign-in
+                    networkMenuStore.follow(
+                        api: deviceManager.api, device: deviceManager.device, readsDaemon: isOpen)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the

@@ -12,8 +12,9 @@
 //  listed, in what order, what a row copies, and when anything is read. It
 //  reads the devices when the menu opens, at most once a minute, and every
 //  minute while the menu stays open, never while it is closed. The listeners
-//  are sidecar's, which the sdk reads once sidecar ships them; until then the
-//  menu has no listeners section. This store mirrors the controller's
+//  are sidecar's, which the sdk reads from ur daemon while the sidecar's shell
+//  is open for the sign-in (SidecarShell); until then the menu has no
+//  listeners section. This store mirrors the controller's
 //  snapshots on the main actor in plain values, and tells it when the menu
 //  opens and closes. A row's click copies its text; the menu changes nothing.
 //
@@ -168,6 +169,8 @@ final class NetworkMenuStore: ObservableObject {
     // the device of the sign-in the controller is for, by identity, as in
     // ProFeaturesNoticeStore
     private var device: SdkDeviceRemote?
+    // the controller reads ur daemon too
+    private var readsDaemon = false
     // each close advances it, so a hop for a closed controller is dropped
     private var generation = 0
     // held for the store's life, the app's
@@ -196,14 +199,16 @@ final class NetworkMenuStore: ObservableObject {
 
     /// The signed-in device changed: a device opens a controller on `api`;
     /// none (a sign out) or another one (another account) closes the one
-    /// open first.
-    func follow(api: SdkApi?, device: SdkDeviceRemote?) {
-        guard device !== self.device else {
+    /// open first. With `readsDaemon`, the sidecar's shell being open, it
+    /// reads the network's listeners from ur daemon as well.
+    func follow(api: SdkApi?, device: SdkDeviceRemote?, readsDaemon: Bool) {
+        guard device !== self.device || device != nil && readsDaemon != self.readsDaemon else {
             return
         }
         close()
         self.device = device
-        guard device != nil, let api, let controller = api.openNetworkMenuViewController() else {
+        self.readsDaemon = readsDaemon
+        guard let device, let api, let controller = Self.open(api: api, device: device, readsDaemon: readsDaemon) else {
             return
         }
         self.controller = controller
@@ -219,6 +224,19 @@ final class NetworkMenuStore: ObservableObject {
             controller.menuOpened()
         }
         update(generation: generation)
+    }
+
+    private static func open(api: SdkApi, device: SdkDeviceRemote, readsDaemon: Bool) -> SdkNetworkMenuViewController? {
+        guard readsDaemon else {
+            return api.openNetworkMenuViewController()
+        }
+        // the sandbox reaches ur only on the socket in this build's container
+        let settings = SdkDefaultSidecarSettings()
+        settings?.daemonSocketDir = SidecarDaemonSocket.directory
+        return api.openNetworkMenuViewController(
+            withDaemonSettings: device.getNetworkSpace()?.getAsyncLocalState()?.getLocalState(),
+            settings: settings
+        )
     }
 
     /// Copies a row's text, as a click on it asks.

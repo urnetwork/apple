@@ -896,6 +896,13 @@ struct ConnectTapStateTests {
             return FakeConnectViewController()
         }
 
+        // the pill stack's controller, which the view model's setup opens
+        // with the window's: none here, so nothing reaches the Go side
+        override func openConnectPillStackViewController(_ connectViewController: SdkConnectViewController?) -> SdkConnectPillStackViewController? {
+            record("openConnectPillStackViewController")
+            return nil
+        }
+
         // MARK: the device stores' calls
 
         /// The device listeners the stores add, each with what it reports.
@@ -1535,6 +1542,9 @@ struct ConnectTapStateTests {
         override func getConnectionStatus() -> String {
             ""
         }
+
+        // the app's system stop, handed over at setup (followVpnSystemStop)
+        override func setVpnSystemStopped(_ systemStopped: Bool) {}
 
         override func close() {
             stateLock.withLock { closeCountValue += 1 }

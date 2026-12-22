@@ -211,16 +211,18 @@ func TestTheDeviceClockMessageTakesTheCantReachPromptsPlace(t *testing.T) {
 		t.Error("the device clock message opens the connection region picker: no region helps a wrong clock")
 	}
 
-	indicator := deviceClockRead(t, "app/network/Shared/Views/Connect/SlowInternetIndicator.swift")
-	for _, overlay := range []struct{ from, to, hidden string }{
-		{"struct SlowInternetPillOverlay: View {", "struct KillSwitchNoticeOverlay",
+	// the slow internet pill, and under it the pill stack (the kill switch
+	// and system stop notices among its pills)
+	for _, overlay := range []struct{ rel, from, to, hidden string }{
+		{"app/network/Shared/Views/Connect/SlowInternetIndicator.swift",
+			"struct SlowInternetPillOverlay: View {", "#endif",
 			"hidden: cantReachPrompt.visible || deviceClock.state.style == .prominent"},
-		{"struct KillSwitchNoticeOverlay: View {", "struct SystemStopNoticeOverlay",
-			"visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent"},
-		{"struct SystemStopNoticeOverlay: View {", "#endif",
-			"visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent"},
+		{"app/network/Shared/Views/Connect/ConnectPillStack.swift",
+			"struct ConnectPillStackOverlay: View {", "#endif",
+			"hidden: cantReachPrompt.visible || deviceClock.state.style == .prominent"},
 	} {
-		section := deviceClockSection(t, "SlowInternetIndicator", indicator, overlay.from, overlay.to)
+		source := deviceClockRead(t, overlay.rel)
+		section := deviceClockSection(t, overlay.rel, source, overlay.from, overlay.to)
 		deviceClockInOrder(t, overlay.from, section,
 			"@ObservedObject private var deviceClock = DeviceClockMessage.shared", overlay.hidden)
 	}

@@ -48354,6 +48354,185 @@
         }
       }
     },
+    "Auto: as a Pro member, Auto uses Quality providers." : {
+      "comment" : "A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Speed back to Auto. For Pro members Auto uses Quality providers, the higher provider tier Pro includes. Keep \"Pro\" as is (the plan's name). Use the same words for Auto and Quality as the pill.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تلقائي: بصفتك عضوًا في Pro، يستخدم الوضع التلقائي مزوّدي الجودة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automaticky: pro členy Pro používá režim Automaticky poskytovatele Kvalita."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch: Als Pro-Mitglied nutzt Automatisch Qualitäts-Anbieter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτόματο: ως μέλος Pro, το Αυτόματο χρησιμοποιεί παρόχους Ποιότητας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto: as a Pro member, Auto uses Quality providers."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático: como miembro Pro, Automático usa proveedores de Calidad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático: como miembro Pro, Automático usa proveedores de Calidad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático: como miembro Pro, Automático usa proveedores de Calidad."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خودکار: به‌عنوان عضو Pro، حالت خودکار از ارائه‌دهندگان کیفیت استفاده می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique : en tant que membre Pro, Automatique utilise les fournisseurs Qualité."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אוטומטי: כמנוי Pro, מצב אוטומטי משתמש בספקי איכות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वचालित: Pro सदस्य होने के नाते, स्वचालित गुणवत्ता प्रोवाइडर का उपयोग करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatis: sebagai anggota Pro, Otomatis memakai penyedia Kualitas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatico: come membro Pro, Automatico usa i provider Qualità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動: Pro メンバーの自動は品質プロバイダーを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동: Pro 회원의 자동 모드는 품질 제공자를 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch: als Pro-lid gebruikt Automatisch Kwaliteitsproviders."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatycznie: dla członków Pro tryb Automatycznie korzysta z dostawców klasy Jakość."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático: como membro Pro, o Automático usa fornecedores de Qualidade."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático: como membro Pro, o Automático usa provedores de Qualidade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automático: como membro Pro, o Automático usa fornecedores de Qualidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Авто»: для участников Pro режим «Авто» использует провайдеров уровня «Качество»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto: som Pro-medlem använder Auto Kvalitetsleverantörer."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อัตโนมัติ: สำหรับสมาชิก Pro โหมดอัตโนมัติจะใช้ผู้ให้บริการระดับคุณภาพ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otomatik: Pro üyesi olarak Otomatik, Kalite sağlayıcılarını kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Авто»: для учасників Pro режим «Авто» використовує провайдерів рівня «Якість»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động: với thành viên Pro, Tự động dùng nhà cung cấp Chất lượng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动：作为 Pro 会员，自动模式使用质量提供者。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動：作為 Pro 會員，自動模式會使用質素供應商。"
+          }
+        }
+      }
+    },
     "Automatic claims aren't running right now." : {
       "comment" : "Earnings, the settlement v2 tile and the claim sheet: URnetwork isn't sending claims at the moment.",
       "localizations" : {
@@ -84768,6 +84947,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連接模式"
+          }
+        }
+      }
+    },
+    "Connection mode Auto, using Quality providers. Switch to Speed." : {
+      "comment" : "What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Auto (the pill reads \"Quality\" with an \"Auto\" tag). Auto uses Quality providers for Pro members; activating the pill switches the mode to Speed. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع الاتصال تلقائي، باستخدام مزوّدي الجودة. التبديل إلى السرعة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Režim připojení Automaticky, používá poskytovatele Kvalita. Přepnout na Rychlost."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindungsmodus Automatisch, nutzt Qualitäts-Anbieter. Zu Geschwindigkeit wechseln."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λειτουργία σύνδεσης Αυτόματο, με παρόχους Ποιότητας. Αλλαγή σε Ταχύτητα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection mode Auto, using Quality providers. Switch to Speed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexión Automático, con proveedores de Calidad. Cambiar a Velocidad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexión Automático, con proveedores de Calidad. Cambiar a Velocidad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexión Automático, con proveedores de Calidad. Cambiar a Velocidad."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حالت اتصال خودکار، با ارائه‌دهندگان کیفیت. تغییر به سرعت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de connexion Automatique, avec les fournisseurs Qualité. Passer en Vitesse."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מצב חיבור אוטומטי, עם ספקי איכות. מעבר למהירות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्शन मोड स्वचालित, गुणवत्ता प्रोवाइडर का उपयोग कर रहा है। स्पीड पर स्विच करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode koneksi Otomatis, memakai penyedia Kualitas. Beralih ke Kecepatan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità di connessione Automatico, con provider Qualità. Passa a Velocità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続モード: 自動（品質プロバイダーを使用）。速度に切り替えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 모드 자동, 품질 제공자 사용 중. 속도로 전환합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindingsmodus Automatisch, gebruikt Kwaliteitsproviders. Overschakelen naar Snelheid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb połączenia Automatycznie, korzysta z dostawców klasy Jakość. Przełącz na Prędkość."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de ligação Automático, com fornecedores de Qualidade. Mudar para Velocidade."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexão Automático, com provedores de Qualidade. Mudar para Velocidade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de ligação Automático, com fornecedores de Qualidade. Mudar para Velocidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим подключения: «Авто», с провайдерами уровня «Качество». Переключить на «Скорость»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anslutningsläge Auto, använder Kvalitetsleverantörer. Byt till Hastighet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โหมดการเชื่อมต่ออัตโนมัติ ใช้ผู้ให้บริการระดับคุณภาพ สลับไปที่ความเร็ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı modu Otomatik, Kalite sağlayıcılarını kullanıyor. Hız moduna geç."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим підключення: «Авто», з провайдерами рівня «Якість». Перемкнути на «Швидкість»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ kết nối Tự động, dùng nhà cung cấp Chất lượng. Chuyển sang Tốc độ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接模式：自动，使用质量提供者。切换到速度。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線模式：自動，使用質素供應商。切換至速度。"
+          }
+        }
+      }
+    },
+    "Connection mode Speed. Switch back to Auto, which uses Quality." : {
+      "comment" : "What VoiceOver, TalkBack and other screen readers say for the connection mode pill at the top right of the connect screen while a UR Pro member's connection mode is Speed (the pill reads \"Speed\"). Activating the pill switches back to Auto, which uses Quality providers for Pro members. Use the same words for Auto, Quality and Speed as the pill and the connection mode settings.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع الاتصال السرعة. العودة إلى تلقائي، الذي يستخدم الجودة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Režim připojení Rychlost. Přepnout zpět na Automaticky, který používá Kvalitu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindungsmodus Geschwindigkeit. Zurück zu Automatisch wechseln, das Qualität nutzt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λειτουργία σύνδεσης Ταχύτητα. Επιστροφή σε Αυτόματο, που χρησιμοποιεί Ποιότητα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection mode Speed. Switch back to Auto, which uses Quality."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexión Velocidad. Volver a Automático, que usa Calidad."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexión Velocidad. Volver a Automático, que usa Calidad."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexión Velocidad. Volver a Automático, que usa Calidad."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حالت اتصال سرعت. بازگشت به خودکار که از کیفیت استفاده می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode de connexion Vitesse. Revenir en Automatique, qui utilise Qualité."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מצב חיבור מהירות. חזרה לאוטומטי, שמשתמש באיכות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कनेक्शन मोड स्पीड। वापस स्वचालित पर स्विच करें, जो गुणवत्ता का उपयोग करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode koneksi Kecepatan. Kembali ke Otomatis, yang memakai Kualitas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità di connessione Velocità. Torna ad Automatico, che usa Qualità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接続モード: 速度。品質を使用する自動に戻します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 모드 속도. 품질을 사용하는 자동으로 되돌립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindingsmodus Snelheid. Terug naar Automatisch, dat Kwaliteit gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryb połączenia Prędkość. Wróć do trybu Automatycznie, który korzysta z klasy Jakość."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de ligação Velocidade. Voltar a Automático, que usa Qualidade."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de conexão Velocidade. Voltar para Automático, que usa Qualidade."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de ligação Velocidade. Voltar a Automático, que usa Qualidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим подключения: «Скорость». Вернуться к «Авто», который использует «Качество»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anslutningsläge Hastighet. Byt tillbaka till Auto, som använder Kvalitet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โหมดการเชื่อมต่อความเร็ว สลับกลับไปที่อัตโนมัติ ซึ่งใช้คุณภาพ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantı modu Hız. Kalite kullanan Otomatik moda geri dön."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим підключення: «Швидкість». Повернутися до «Авто», який використовує «Якість»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ kết nối Tốc độ. Chuyển lại Tự động, chế độ dùng Chất lượng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接模式：速度。切换回自动，自动使用质量。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連線模式：速度。切換回自動，自動會使用質素。"
           }
         }
       }
@@ -217789,6 +218326,185 @@
         }
       }
     },
+    "Post-quantum" : {
+      "comment" : "The words on a small status pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux), beside a lock icon, while the connection is connected with post-quantum encryption on: the connection is protected against future quantum computers. Screen readers say the same words. Keep it short, an adjective or short label: the pill has very little room. Use the same term as the Post-quantum encryption setting.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما بعد الكمومي"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postkvantové"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-Quanten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετακβαντική"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantum"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poscuántico"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poscuántico"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poscuántico"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پساکوانتومی"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantique"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פוסט-קוונטי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पोस्ट-क्वांटम"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasca-kuantum"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantistico"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポスト量子"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포스트 양자"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantum"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postkwantowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pós-quântico"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pós-quântico"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pós-quântico"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постквантовое"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postkvant"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โพสต์ควอนตัม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuantum sonrası"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постквантове"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hậu lượng tử"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后量子"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後量子"
+          }
+        }
+      }
+    },
     "Privacy policy" : {
       "comment" : "DNS settings: link under the selected adblock provider that opens the adblock provider's privacy policy.",
       "localizations" : {
@@ -227457,6 +228173,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "透過出口撥號連上真實網站來驗證出口。收到回應即證明該出口可用；沒有回應絕不會被計為不利"
+          }
+        }
+      }
+    },
+    "Quality" : {
+      "comment" : "The words on the connection mode pill at the top right of the connect screen (iPhone, iPad, Mac, Android, Windows, Linux) for a UR Pro member whose connection mode is Auto: Auto uses Quality providers, the higher tier of providers Pro includes, so the pill names the tier, followed by a small \"Auto\" tag. One word, a noun naming the provider tier; keep it short, the pill has little room. Use the same word as in the pill's spoken label and in the Auto toast.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجودة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalita"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualität"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ποιότητα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quality"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calidad"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیفیت"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualité"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "איכות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गुणवत्ता"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kualitas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品質"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "품질"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwaliteit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jakość"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualidade"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualidade"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualidade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Качество"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณภาพ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalite"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якість"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chất lượng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "质量"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質素"
           }
         }
       }
@@ -275464,6 +276359,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不支援速度測試"
+          }
+        }
+      }
+    },
+    "Speed: connects to more providers for the fastest setup. Tap again for Auto." : {
+      "comment" : "A short message that shows for a few seconds at the bottom of the connect screen after a UR Pro member taps the connection mode pill (top right) and the mode switches from Auto to Speed. Speed connects to more providers so the connection is set up fastest; another tap on the pill switches back to Auto. Use the same words for Speed and Auto as the pill.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السرعة: يتصل بمزيد من المزوّدين لأسرع إعداد. انقر مرة أخرى للعودة إلى تلقائي."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlost: připojí se k více poskytovatelům pro nejrychlejší nastavení. Dalším klepnutím přepnete na Automaticky."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschwindigkeit: verbindet sich mit mehr Anbietern für die schnellste Einrichtung. Tippe erneut für Automatisch."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ταχύτητα: συνδέεται με περισσότερους παρόχους για την ταχύτερη ρύθμιση. Πατήστε ξανά για Αυτόματο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed: connects to more providers for the fastest setup. Tap again for Auto."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad: se conecta a más proveedores para la configuración más rápida. Toca de nuevo para Automático."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad: se conecta a más proveedores para la configuración más rápida. Toca de nuevo para Automático."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad: se conecta a más proveedores para la configuración más rápida. Toca de nuevo para Automático."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرعت: برای سریع‌ترین راه‌اندازی به ارائه‌دهندگان بیشتری وصل می‌شود. برای خودکار دوباره ضربه بزنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse : se connecte à plus de fournisseurs pour la configuration la plus rapide. Touchez à nouveau pour Automatique."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מהירות: מתחבר ליותר ספקים להגדרה המהירה ביותר. הקש שוב לאוטומטי."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पीड: सबसे तेज़ सेटअप के लिए ज़्यादा प्रोवाइडर से जुड़ता है। स्वचालित के लिए फिर से टैप करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kecepatan: terhubung ke lebih banyak penyedia untuk penyiapan tercepat. Ketuk lagi untuk Otomatis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocità: si connette a più provider per la configurazione più rapida. Tocca di nuovo per Automatico."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度: より多くのプロバイダーに接続して最速でセットアップします。もう一度タップすると自動に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속도: 더 많은 제공자에 연결해 가장 빠르게 설정합니다. 다시 탭하면 자동으로 돌아갑니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snelheid: maakt verbinding met meer providers voor de snelste opzet. Tik nogmaals voor Automatisch."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prędkość: łączy się z większą liczbą dostawców, aby jak najszybciej nawiązać połączenie. Stuknij ponownie, aby wrócić do trybu Automatycznie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade: liga-se a mais fornecedores para a configuração mais rápida. Toque novamente para Automático."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade: conecta a mais provedores para a configuração mais rápida. Toque de novo para Automático."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidade: liga-se a mais fornecedores para a configuração mais rápida. Toque novamente para Automático."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Скорость»: подключается к большему числу провайдеров для самой быстрой настройки. Нажмите ещё раз, чтобы вернуться к «Авто»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hastighet: ansluter till fler leverantörer för den snabbaste uppkopplingen. Tryck igen för Auto."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ความเร็ว: เชื่อมต่อกับผู้ให้บริการมากขึ้นเพื่อการตั้งค่าที่เร็วที่สุด แตะอีกครั้งเพื่อกลับไปที่อัตโนมัติ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hız: en hızlı kurulum için daha fazla sağlayıcıya bağlanır. Otomatik için tekrar dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Швидкість»: підключається до більшої кількості провайдерів для найшвидшого налаштування. Торкніться ще раз, щоб повернутися до «Авто»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tốc độ: kết nối với nhiều nhà cung cấp hơn để thiết lập nhanh nhất. Chạm lần nữa để về Tự động."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度：连接更多提供者，以最快完成设置。再次轻点可切换回自动。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度：連接更多供應商，以最快完成設定。再按一下可切換回自動。"
           }
         }
       }

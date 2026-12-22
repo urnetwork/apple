@@ -21,8 +21,9 @@ import (
 //     goes takes the toggles back to off, and only the user's toggle turns it
 //     on;
 //   - the app turns on no system setting that blocks traffic by itself;
-//   - the notice is the sdk's flag, drawn in the pill's square container,
-//     stacked under the pill, and in the string catalog.
+//   - the notice is the sdk's pill stack's kill_switch pill, drawn in the
+//     pill's square container, stacked under the pill, and in the string
+//     catalog.
 // Run: GOWORK=off go test -count=1 test-kill-switch-notice_test.go
 
 // The root of the apple repo.
@@ -232,67 +233,52 @@ func TestNothingOnAppleTurnsTheKillSwitchOnByItself(t *testing.T) {
 		"try manager.connection.startVPNTunnel(")
 }
 
-// The view model publishes the sdk's flag: its listener, added and closed
-// with the controller's other listeners, and a read at setup, since the
-// listener reports only changes. A retired controller's notice goes with it.
-func TestKillSwitchNoticeFollowsTheSdkFlag(t *testing.T) {
-	model := killSwitchNoticeRead(t, "app/network/Shared/ViewModels/ConnectViewModel.swift")
-
-	killSwitchNoticeInOrder(t, "KillSwitchNoticeListener", model,
-		"private class KillSwitchNoticeListener: NSObject, SdkKillSwitchNoticeListenerProtocol {",
-		"func killSwitchNoticeChanged() {", "callback()")
-	if !strings.Contains(model, "@Published private(set) var killSwitchNoticeVisible: Bool = false") {
-		t.Error("ConnectViewModel.killSwitchNoticeVisible is not published, off until the sdk says")
+// The notice is the sdk's: the kill_switch pill of the connect screen's pill
+// stack (ConnectPillStackViewController), which follows the connect view
+// controller's notice (ConnectViewController.GetKillSwitchNoticeVisible). The
+// app keeps no flag or rule of its own, and draws the pill's words by its key
+// (test-connect-pill-stack_test.go covers the stack's wiring).
+func TestKillSwitchNoticeIsThePillStacksEntry(t *testing.T) {
+	for rel, code := range killSwitchNoticeAppSources(t) {
+		for _, own := range []string{
+			"killSwitchNoticeVisible",
+			"getKillSwitchNoticeVisible",
+			"SdkKillSwitchNoticeListenerProtocol",
+			"KillSwitchNoticeHost",
+			"KillSwitchNoticeOverlay",
+		} {
+			if strings.Contains(code, own) {
+				t.Errorf("%s: %q, the notice is the pill stack's now", rel, own)
+			}
+		}
 	}
 
-	setup := killSwitchNoticeSection(t, "ConnectViewModel", model,
-		"func setup(api: SdkApi?, device: SdkDeviceRemote, connectViewController: SdkConnectViewController?) {",
-		"self.selectedProvider = device.getConnectLocation()")
-	killSwitchNoticeInOrder(t, "setup", setup,
-		"self.connectViewController = connectViewController",
-		"self.addKillSwitchNoticeListener()",
-		"self.updateConnectionStatus()",
-		"self.updateKillSwitchNotice()")
-
-	add := killSwitchNoticeSection(t, "ConnectViewModel", model,
-		"private func addKillSwitchNoticeListener() {", "connectViewController?.add(listener) }")
-	killSwitchNoticeInOrder(t, "addKillSwitchNoticeListener", add,
-		"let listener = KillSwitchNoticeListener { [weak self] in",
-		"DispatchQueue.main.async {",
-		"self?.updateKillSwitchNotice()",
-		"killSwitchNoticeListenerSub = connectViewController?.add(listener)")
-
-	update := killSwitchNoticeSection(t, "ConnectViewModel", model,
-		"func updateKillSwitchNotice() {", "killSwitchNoticeVisible = visible } }")
-	killSwitchNoticeInOrder(t, "updateKillSwitchNotice", update,
-		"let visible = connectViewController?.getKillSwitchNoticeVisible() ?? false",
-		"if visible != killSwitchNoticeVisible {",
-		"killSwitchNoticeVisible = visible")
-	// the sdk decides: the app keeps no rule of its own
-	if strings.Contains(update, "routeLocal") || strings.Contains(update, "connectionStatus") {
-		t.Error("updateKillSwitchNotice decides the notice itself instead of reading the sdk's flag")
+	stack := killSwitchNoticeRead(t, "app/network/Shared/Views/Connect/ConnectPillStack.swift")
+	if !strings.Contains(stack, `case "kill_switch_notice": return String(localized: "Kill switch is on")`) {
+		t.Error(`ConnectPillText does not draw the sdk's kill_switch_notice as "Kill switch is on"`)
 	}
-
-	closeListeners := killSwitchNoticeSection(t, "ConnectViewModel", model,
-		"private func closeListeners() {", "#if os(macOS)")
-	killSwitchNoticeInOrder(t, "closeListeners", closeListeners,
-		"killSwitchNoticeListenerSub?.close()",
-		"killSwitchNoticeListenerSub = nil",
-		"killSwitchNoticeVisible = false")
+	// drawn by its tone, the notice box for the sdk's notices
+	killSwitchNoticeInOrder(t, "ConnectPillView", stack,
+		"struct ConnectPillView: View {",
+		"if let label = ConnectPillText.string(pill.labelKey) {",
+		"let accessibilityLabel = ConnectPillText.string(pill.accessibilityLabelKey) ?? label",
+		"switch pill.tone {",
+		"default: ConnectPillNotice(label: label, accessibilityLabel: accessibilityLabel)")
 }
 
-// On iOS the notice stacks under the slow internet pill in the connect
+// On iOS the pill stack stacks under the slow internet pill in the connect
 // screen's top right overlay, the pill leaving room under itself only while
-// it shows, so the notice alone takes the pill's spot; both hide under the
+// it shows, so the stack alone takes the pill's spot; both hide under the
 // can't-reach banner. On the Mac, whose pill is a toolbar item that cannot
-// stack, it sits at the top right of the connect column, under the toolbar.
+// stack, the stack sits at the top right of the connect column, under the
+// toolbar.
 func TestKillSwitchNoticeStacksUnderTheSlowInternetPill(t *testing.T) {
 	ios := killSwitchNoticeRead(t, "app/network/Main/Connect/ConnectView-iOS.swift")
 	killSwitchNoticeInOrder(t, "ConnectView-iOS", ios,
 		".overlay(alignment: .topTrailing) {",
 		"VStack(alignment: .trailing, spacing: 0) {",
-		"SlowInternetPillOverlay(spacingBelow: 8)",
-		"KillSwitchNoticeOverlay(visible: connectViewModel.killSwitchNoticeVisible)",
+		"SlowInternetPillOverlay(spacingBelow: 6)",
+		"ConnectPillStackOverlay( stack: connectViewModel.connectPillStack,",
 		"}",
 		".padding(.top, 8)",
 		".padding(.trailing, 16)")
@@ -303,7 +289,7 @@ func TestKillSwitchNoticeStacksUnderTheSlowInternetPill(t *testing.T) {
 	killSwitchNoticeInOrder(t, "ConnectView-macOS", mac,
 		"Spacer().frame(height: 32) } .frame(maxWidth: .infinity)",
 		".overlay(alignment: .topTrailing) {",
-		"KillSwitchNoticeHost(visible: connectViewModel.killSwitchNoticeVisible)",
+		"ConnectPillStackView( stack: connectViewModel.connectPillStack,",
 		".padding(.top, 8)",
 		".padding(.trailing, 16)",
 		"}",
@@ -326,23 +312,24 @@ func TestKillSwitchNoticeStacksUnderTheSlowInternetPill(t *testing.T) {
 		// hidden under the can't-reach banner, or the device clock message
 		// in its place (test-device-clock-message_test.go)
 		"SlowInternetPillHost( hidden: cantReachPrompt.visible || deviceClock.state.style == .prominent, spacingBelow: spacingBelow )")
-	killSwitchNoticeInOrder(t, "KillSwitchNoticeOverlay", indicator,
-		"struct KillSwitchNoticeOverlay: View {",
+	stack := killSwitchNoticeRead(t, "app/network/Shared/Views/Connect/ConnectPillStack.swift")
+	killSwitchNoticeInOrder(t, "ConnectPillStackOverlay", stack,
+		"struct ConnectPillStackOverlay: View {",
 		"@ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared",
-		"KillSwitchNoticeHost( visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent )")
+		"ConnectPillStackView( stack: stack, hidden: cantReachPrompt.visible || deviceClock.state.style == .prominent, toggleMode: toggleMode )")
 }
 
 // The notice is the pill's container: a black rectangle with square corners
 // in the 35% amber outline (under the light appearance the raised #E9EBEF,
 // its amber the light amber: ThemePalette.noticeBoxColor), at least 30 pt
-// tall, "Kill switch is on" in amber on one line. It is a readout like the
-// pill, not a button, one element, and it fades over the pill's durations.
+// tall, its words in amber on one line. It is a readout like the pill, not a
+// button, one element, and it fades over the pill's durations.
 func TestKillSwitchNoticeIsASquareReadout(t *testing.T) {
-	indicator := killSwitchNoticeRead(t, "app/network/Shared/Views/Connect/SlowInternetIndicator.swift")
-	notice := killSwitchNoticeSection(t, "SlowInternetIndicator", indicator,
-		"struct KillSwitchNotice: View {", "struct KillSwitchNoticeHost: View {")
-	killSwitchNoticeInOrder(t, "KillSwitchNotice", notice,
-		`Text("Kill switch is on")`,
+	stack := killSwitchNoticeRead(t, "app/network/Shared/Views/Connect/ConnectPillStack.swift")
+	notice := killSwitchNoticeSection(t, "ConnectPillStack", stack,
+		"struct ConnectPillNotice: View {", "struct ConnectPillIcon: View {")
+	killSwitchNoticeInOrder(t, "ConnectPillNotice", notice,
+		"Text(label)",
 		".font(.system(size: labelSize, weight: .semibold))",
 		".foregroundColor(.urAmber)",
 		".lineLimit(1)",
@@ -350,29 +337,28 @@ func TestKillSwitchNoticeIsASquareReadout(t *testing.T) {
 		".background(ThemePalette.noticeBoxColor)",
 		".overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))",
 		".accessibilityElement(children: .ignore)",
-		`.accessibilityLabel(Text("Kill switch is on"))`)
+		".accessibilityLabel(Text(accessibilityLabel))")
 	if !strings.Contains(notice, "@ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14") {
-		t.Error("KillSwitchNotice's label is not the pill's 14 pt, scaled")
+		t.Error("ConnectPillNotice's label is not the pill's 14 pt, scaled")
 	}
 	for _, rounded := range []string{"cornerRadius", "RoundedRectangle", "Capsule", "clipShape", "Circle"} {
 		if strings.Contains(notice, rounded) {
-			t.Errorf("KillSwitchNotice has %q: the notice is square", rounded)
+			t.Errorf("ConnectPillNotice has %q: the notice is square", rounded)
 		}
 	}
 	for _, control := range []string{"Button", "onTapGesture", "Link(", "NavigationLink"} {
 		if strings.Contains(notice, control) {
-			t.Errorf("KillSwitchNotice has %q: the notice is a readout, as the pill is", control)
+			t.Errorf("ConnectPillNotice has %q: the notice is a readout, as the pill is", control)
 		}
 	}
 
-	host := killSwitchNoticeSection(t, "SlowInternetIndicator", indicator,
-		"struct KillSwitchNoticeHost: View {", "value: visible )")
-	killSwitchNoticeInOrder(t, "KillSwitchNoticeHost", host,
-		"if visible {",
-		"KillSwitchNotice()",
+	view := killSwitchNoticeSection(t, "ConnectPillStack", stack,
+		"struct ConnectPillStackView: View {", "value: pills)")
+	killSwitchNoticeInOrder(t, "ConnectPillStackView", view,
+		"ForEach(pills) { pill in",
+		"ConnectPillView(pill: pill, toggleMode: toggleMode)",
 		".transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))",
-		".animation(",
-		".easeOut(duration: visible ? TunnelMotion.fadeInDuration : TunnelMotion.fadeOutDuration),")
+		".animation(.easeOut(duration: TunnelMotion.fadeInDuration), value: pills)")
 }
 
 // "Kill switch is on" is in the string catalog, translated into every

@@ -6,8 +6,9 @@
 //  item on the Mac), the notify toggle in Settings, and the macOS menu bar
 //  row (apple/DELAY.md §1, §5.2, §5.3, §6). The pill is a readout, not a
 //  button: it shows the delays itself, so nothing opens from it. It follows
-//  the sdk's level directly; only the notification dwells. The kill switch
-//  notice, in the pill's container, stacks under it (KillSwitchNotice).
+//  the sdk's level directly; only the notification dwells. The connect
+//  screen's pill stack, the kill switch notice in the pill's container among
+//  its pills, stacks under it (ConnectPillStack.swift).
 //
 
 import SwiftUI
@@ -352,136 +353,7 @@ struct SlowInternetPillOverlay: View {
         )
     }
 }
-
-/// The connect screen's kill switch notice, top right under the slow internet
-/// pill (KillSwitchNotice). Hidden while the can't-reach banner (or the device
-/// clock message) shows, as the pill is: the banner is the more severe state
-/// and sits at the top too.
-struct KillSwitchNoticeOverlay: View {
-    @ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared
-    @ObservedObject private var deviceClock = DeviceClockMessage.shared
-    /// The sdk's flag (ConnectViewModel.killSwitchNoticeVisible).
-    let visible: Bool
-
-    var body: some View {
-        KillSwitchNoticeHost(
-            visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent
-        )
-    }
-}
-
-/// The connect screen's system stop notice, in the kill switch notice's spot
-/// (SystemStopNotice): the sdk hides the kill switch notice while it shows.
-/// Hidden while the can't-reach banner shows, as the pill is.
-struct SystemStopNoticeOverlay: View {
-    @ObservedObject private var cantReachPrompt = CantReachUrnetworkPrompt.shared
-    @ObservedObject private var deviceClock = DeviceClockMessage.shared
-    /// The sdk's flag (ConnectViewModel.systemStopNoticeVisible).
-    let visible: Bool
-
-    var body: some View {
-        SystemStopNoticeHost(
-            visible: visible && !cantReachPrompt.visible && deviceClock.state.style != .prominent
-        )
-    }
-}
 #endif
-
-/// The connect screen's system stop notice (owner, 2026-12-17: "System stop
-/// always wins"): the VPN was turned off outside the app, in Settings, in
-/// Control Center or by another VPN, and it stays off, kill switch and
-/// provide included, until the user connects in the app. The sdk decides
-/// when (ConnectViewController.getSystemStopNoticeVisible, the rule every
-/// app uses: a system stop holds and the network is disconnected); this only
-/// draws it, in the kill switch notice's readout.
-struct SystemStopNotice: View {
-    // the pill's label size, scaled with Dynamic Type
-    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14
-
-    var body: some View {
-        Text("VPN turned off outside the app")
-            .font(.system(size: labelSize, weight: .semibold))
-            .foregroundColor(.urAmber)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .frame(minHeight: 30)
-            .background(ThemePalette.noticeBoxColor)
-            .overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("VPN turned off outside the app. Connect to turn it back on."))
-    }
-}
-
-/// The system stop notice's presence, as the kill switch notice's.
-struct SystemStopNoticeHost: View {
-    let visible: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            if visible {
-                SystemStopNotice()
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
-            }
-        }
-        .animation(
-            .easeOut(duration: visible ? TunnelMotion.fadeInDuration : TunnelMotion.fadeOutDuration),
-            value: visible
-        )
-    }
-}
-
-/// The connect screen's kill switch notice (owner, 2026-12-07): "Kill switch
-/// is on", while the kill switch is on and the network is disconnected. The
-/// sdk decides when (ConnectViewController.getKillSwitchNoticeVisible, the
-/// rule every app uses); this only draws it. The slow internet pill's
-/// container: a black rectangle with square corners in the 35% amber
-/// outline, its label in amber, at least 30 pt tall. It stacks under the pill
-/// when both show and takes the pill's spot alone. It is a readout, not a
-/// button, like the pill: nothing opens from it, and it reads as one element.
-/// It says only that the switch is on: what the switch blocks differs by
-/// platform.
-struct KillSwitchNotice: View {
-    // the pill's label size, scaled with Dynamic Type
-    @ScaledMetric(relativeTo: .subheadline) private var labelSize: CGFloat = 14
-
-    var body: some View {
-        Text("Kill switch is on")
-            .font(.system(size: labelSize, weight: .semibold))
-            .foregroundColor(.urAmber)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .frame(minHeight: 30)
-            .background(ThemePalette.noticeBoxColor)
-            .overlay(Rectangle().strokeBorder(Color.urAmber.opacity(0.35), lineWidth: 1))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Kill switch is on"))
-    }
-}
-
-/// The notice's presence: it fades in and out over the pill's durations
-/// (TunnelMotion), sliding as the pill does unless Reduce Motion is on.
-struct KillSwitchNoticeHost: View {
-    let visible: Bool
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            if visible {
-                KillSwitchNotice()
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -6)))
-            }
-        }
-        .animation(
-            .easeOut(duration: visible ? TunnelMotion.fadeInDuration : TunnelMotion.fadeOutDuration),
-            value: visible
-        )
-    }
-}
 
 #if os(macOS)
 /// The connect window's toolbar pill (apple/DELAY.md §5.3): the same pill,

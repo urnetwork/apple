@@ -754,6 +754,11 @@ struct NetworkApp: App {
                     )
                     #endif
                 }
+                // the connect screen's pill stack is told the plan now and at
+                // each change: its mode pill is for UR Pro only
+                .onReceive(deviceManager.$isPro) { isPro in
+                    connectViewModel.setConnectPillStackPro(isPro)
+                }
                 .onChange(of: deviceManager.isPro) { isPro in
                     // the plan is Pro now, as after a purchase from the
                     // client limit prompt: a device the limit holds off dials
@@ -914,6 +919,11 @@ struct NetworkApp: App {
                     // each join of a hotspot proxy device is posted from the
                     // signed-in device's events, none after a sign out
                     hotspotProxyJoinNotifier.follow(device)
+                }
+                // the connect screen's pill stack is told the plan now and at
+                // each change: its mode pill is for UR Pro only
+                .onReceive(deviceManager.$isPro) { isPro in
+                    connectViewModel.setConnectPillStackPro(isPro)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the

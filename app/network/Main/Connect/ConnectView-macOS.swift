@@ -155,7 +155,15 @@ import URnetworkSdk
                         )
                         .animation(.spring(duration: 0.3), value: isProviderTableVisible)
                         .frame(maxHeight: .infinity)
-                        
+                        // the mode switch's toast (the pill stack's), at the
+                        // foot of the connect shape, above the location row,
+                        // as wide as the drawer's content at most
+                        .overlay(alignment: .bottom) {
+                            ConnectPillToast(stack: connectViewModel.connectPillStack)
+                                .frame(maxWidth: 600)
+                                .padding(.horizontal, 20)
+                        }
+
                         Spacer().frame(height: 24)
                         
                         VStack {
@@ -250,21 +258,21 @@ import URnetworkSdk
 
                     }
                     .frame(maxWidth: .infinity)
-                    // the kill switch notice (owner, 2026-12-07), at the top
-                    // right of the connect column, under the toolbar's slow
-                    // internet pill: a toolbar item has no room to stack two.
-                    // In the column, so an open provider list keeps its header
+                    // the sdk's pill stack (owner, 2026-12-21: the mode pill,
+                    // the system stop and kill switch notices, post-quantum),
+                    // at the top right of the connect column, under the
+                    // toolbar's slow internet pill: a toolbar item has no
+                    // room to stack them. In the column, so an open provider
+                    // list keeps its header
                     .overlay(alignment: .topTrailing) {
-                        KillSwitchNoticeHost(visible: connectViewModel.killSwitchNoticeVisible)
-                            .padding(.top, 8)
-                            .padding(.trailing, 16)
-                    }
-                    // the system stop notice (owner, 2026-12-17) in the same
-                    // spot: the sdk shows one of the two at a time
-                    .overlay(alignment: .topTrailing) {
-                        SystemStopNoticeHost(visible: connectViewModel.systemStopNoticeVisible)
-                            .padding(.top, 8)
-                            .padding(.trailing, 16)
+                        ConnectPillStackView(
+                            stack: connectViewModel.connectPillStack,
+                            toggleMode: {
+                                connectViewModel.toggleConnectPillMode(applyingTo: deviceManager)
+                            }
+                        )
+                        .padding(.top, 8)
+                        .padding(.trailing, 16)
                     }
 
                     Divider()

@@ -728,6 +728,26 @@ enum ThemePalette {
         dark: Color.black,
         light: Color(hex: 0xE9EBEF)
     )
+    /// The connect screen's mode pill (ConnectPillStack.swift): Quality's
+    /// gem in the pink (the UrPink colorset, #ED8FFF, light #A417B4), and
+    /// Speed's bolt in the brand green #87FB67, light the dim green #1B8308
+    /// (3.7:1 on the page).
+    static let connectPillQualityColor = Color.urPink
+    static let connectPillSpeedColor = Color(
+        dark: Color(hex: 0x87FB67),
+        light: Color(hex: 0x1B8308)
+    )
+    /// The mode switch's toast, inverted against the page: #E9EBEF with
+    /// #101010 words under the dark appearance, #1C1C1C with white words
+    /// under the light one.
+    static let connectPillToastColor = Color(
+        dark: Color(hex: 0xE9EBEF),
+        light: Color(hex: 0x1C1C1C)
+    )
+    static let connectPillToastTextColor = Color(
+        dark: Color(hex: 0x101010),
+        light: Color.white
+    )
     /// The brand's light blue and green on a surface that stays dark under
     /// both appearances (the referral gold panel): the colorsets' dark values.
     static let lightBlueOnDarkColor = Color(hex: 0xD6E6F4)

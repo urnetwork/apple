@@ -20,7 +20,7 @@ struct MemoryArea: View {
     var body: some View {
         switch route {
         case .memory:
-            SidecarComing(title: sidecarText("amp_memory"))
+            MemoryView()
         case .defaultMentor:
             SidecarComing(title: sidecarText("amp_default"))
         }

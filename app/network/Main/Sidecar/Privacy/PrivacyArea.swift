@@ -20,7 +20,7 @@ struct PrivacyArea: View {
     var body: some View {
         switch route {
         case .privacy:
-            SidecarComing(title: sidecarText("private_title"))
+            PrivacyView()
         case .disclosures:
             DisclosuresView()
         }

@@ -36,7 +36,7 @@ struct BotArea: View {
         NavigationStack(path: Binding(get: { navigator.path }, set: { navigator.set($0) })) {
             home
                 .navigationDestination(for: BotRoute.self) { route in
-                    page(route, SidecarOpen(navigator: navigator, origin: route, selected: nil))
+                    page(route, SidecarOpen(navigator: navigator, origin: route, selected: nil, isHomeBeside: false))
                         // another thing in the same place is another screen,
                         // with a controller of its own
                         .id(PageId(route: route, sourceId: host.ready.map { AnyHashable($0.id) }))

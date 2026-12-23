@@ -95242,6 +95242,185 @@
         }
       }
     },
+    "compute_paygo_state" : {
+      "comment" : "The compute balance page (T7 in DESIGN-UI.md), under \"Pay as you go\", which charges the card a set amount each time the balance runs low. {block} is that amount, {added} is what was charged so this month, and {cap} is the most it may charge in a month, each a dollar amount such as \"$5.00\".",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتم إضافة %1$@ كلما استخدمت · %2$@ من %3$@ هذا الشهر"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidává se %1$@ podle využití · %2$@ z %3$@ tento měsíc"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ werden bei Nutzung aufgeladen · %2$@ von %3$@ in diesem Monat"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσθήκη %1$@ ανάλογα με τη χρήση · %2$@ από %3$@ αυτόν τον μήνα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adding %1$@ as you use it · %2$@ of %3$@ this month"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se añaden %1$@ a medida que lo usas · %2$@ de %3$@ este mes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agregan %1$@ a medida que lo usas · %2$@ de %3$@ este mes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se agregan %1$@ a medida que lo usas · %2$@ de %3$@ este mes"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افزودن %1$@ هم‌زمان با استفاده · %2$@ از %3$@ در این ماه"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajout de %1$@ au fil de l’utilisation · %2$@ sur %3$@ ce mois-ci"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ נוספים לפי השימוש · %2$@ מתוך %3$@ החודש"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस्तेमाल के साथ %1$@ जुड़ते हैं · इस महीने %3$@ में से %2$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ditambahkan saat Anda memakainya · %2$@ dari %3$@ bulan ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vengono aggiunti %1$@ man mano che lo usi · %2$@ su %3$@ questo mese"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用に応じて %1$@ ずつ追加 · 今月は %3$@ のうち %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용할 때마다 %1$@씩 추가 · 이번 달 %3$@ 중 %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wordt toegevoegd naarmate je het gebruikt · %2$@ van %3$@ deze maand"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodawane jest %1$@ w miarę użycia · %2$@ z %3$@ w tym miesiącu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São adicionados %1$@ conforme o uso · %2$@ de %3$@ neste mês"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ são adicionados conforme o uso · %2$@ de %3$@ neste mês"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "São adicionados %1$@ à medida que usa · %2$@ de %3$@ este mês"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По мере использования добавляется %1$@ · %2$@ из %3$@ в этом месяце"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ läggs till när du använder det · %2$@ av %3$@ den här månaden"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เพิ่ม %1$@ ตามการใช้งาน · %2$@ จาก %3$@ ในเดือนนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullandıkça %1$@ eklenir · bu ay %3$@ tutarının %2$@ kadarı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У міру використання додається %1$@ · %2$@ з %3$@ цього місяця"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm %1$@ khi bạn sử dụng · %2$@ trong số %3$@ tháng này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按使用量每次充值 %1$@ · 本月已充值 %2$@，上限 %3$@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按用量每次增值 %1$@ · 本月已增值 %2$@，上限 %3$@"
+          }
+        }
+      }
+    },
     "compute_per_month" : {
       "comment" : "The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A button on the Add credit sheet: a monthly plan of {amount}, a dollar amount such as \"$25.00\".",
       "localizations" : {
@@ -97207,6 +97386,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法讀取計劃。"
+          }
+        }
+      }
+    },
+    "compute_plans_include" : {
+      "comment" : "The plan sheet (T63 in DESIGN-UI.md): one line above the three compute plans to choose from, for what every one of them includes. Pro is UR Pro, the plan without compute. The mail enclave is the protected computer that indexes the person's mail.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشمل كل واحدة Pro وبيئة البريد المعزولة طوال الشهر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každý zahrnuje Pro a poštovní enklávu na celý měsíc."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder enthält Pro und deine E-Mail-Enklave für den ganzen Monat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάθε πρόγραμμα περιλαμβάνει Pro και τον θύλακα αλληλογραφίας για όλο τον μήνα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each includes Pro and your mail enclave all month."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno incluye Pro y tu enclave de correo todo el mes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno incluye Pro y tu enclave de correo todo el mes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno incluye Pro y tu enclave de correo todo el mes."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هر کدام شامل Pro و محیط ایزولهٔ ایمیل برای کل ماه است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun inclut Pro et votre enclave de messagerie tout le mois."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כל אחת כוללת Pro וסביבת דואר מבודדת לכל החודש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर प्लान में पूरे महीने के लिए Pro और आपका मेल एन्क्लेव शामिल है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masing-masing mencakup Pro dan enklave email sepanjang bulan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ognuno include Pro e l’enclave di posta per tutto il mese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのプランにも Pro とメール用エンクレーブ (1 か月間) が含まれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 요금제에 한 달 내내 Pro와 메일 엔클레이브가 포함됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk abonnement bevat Pro en je mailenclave voor de hele maand."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy obejmuje Pro i enklawę pocztową przez cały miesiąc."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada um inclui Pro e o seu enclave de correio durante todo o mês."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada um inclui Pro e o seu enclave de e-mail durante todo o mês."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada um inclui Pro e o seu enclave de correio durante todo o mês."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Каждый включает Pro и почтовый анклав на весь месяц."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje abonnemang inkluderar Pro och din e-postenklav hela månaden."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทุกแพ็กเกจรวม Pro และเอนเคลฟอีเมลตลอดเดือน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her biri tüm ay boyunca Pro ve posta enklavını içerir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожен включає Pro та поштовий анклав на весь місяць."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mỗi gói đều bao gồm Pro và vùng bảo mật thư suốt tháng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每种套餐都包含 Pro 和整月邮件安全区。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每種計劃都包括 Pro 和整月郵件安全區。"
           }
         }
       }
@@ -100612,185 +100970,6 @@
         }
       }
     },
-    "hotspot_proxy_allow" : {
-      "comment" : "Hotspot proxy screen: the button on a row of Blocked devices that lifts the block, so the device can connect again. Not tagged apple: there the same source text is the direct_update_allow key.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سماح"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Povolit"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erlauben"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Να επιτρέπεται"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اجازه دادن"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "אפשר"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अनुमति दें"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Izinkan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consenti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "許可"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "허용"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toestaan"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zezwól"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разрешить"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillåt"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "อนุญาต"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İzin ver"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дозволити"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cho phép"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允许"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "允許"
-          }
-        }
-      }
-    },
     "migration_bar_countdown" : {
       "comment" : "The migration bar (ST1 and ST17 in DESIGN-UI.md) once the balance that pays for the network's storage at a compute provider has run out: the storage on {holder}, the provider's name, is deleted {when}: a relative time the system writes, such as \"in 6 days\", or on Linux the date, \"Jan 3, 2027\". The bar's button, Move, opens the migration wizard.",
       "localizations" : {
@@ -103504,6 +103683,754 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉 %@ 的模型：它們不在 TEE 中執行。"
+          }
+        }
+      }
+    },
+    "models_seller_prices" : {
+      "comment" : "The model page (T48 in DESIGN-UI.md), under the switch \"Any verified seller\": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as \"$0.03\", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+            "zero" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "من %1$@ للإدخال / %2$@ للإخراج لكل مليون رمز لدى %3$lld بائع تم التحقق منه"
+              }
+            },
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "من %1$@ للإدخال / %2$@ للإخراج لكل مليون رمز لدى بائع واحد تم التحقق منه"
+              }
+            },
+            "two" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "من %1$@ للإدخال / %2$@ للإخراج لكل مليون رمز لدى بائعين تم التحقق منهما"
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "من %1$@ للإدخال / %2$@ للإخراج لكل مليون رمز لدى %3$lld بائعين تم التحقق منهم"
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "من %1$@ للإدخال / %2$@ للإخراج لكل مليون رمز لدى %3$lld بائعًا تم التحقق منهم"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "من %1$@ للإدخال / %2$@ للإخراج لكل مليون رمز لدى %3$lld بائع تم التحقق منه"
+              }
+            }
+            }
+          }
+        },
+        "cs" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za vstup / %2$@ za výstup za milion tokenů u %3$lld ověřeného prodejce"
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za vstup / %2$@ za výstup za milion tokenů u %3$lld ověřených prodejců"
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za vstup / %2$@ za výstup za milion tokenů u %3$lld ověřeného prodejce"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za vstup / %2$@ za výstup za milion tokenů u %3$lld ověřených prodejců"
+              }
+            }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Ab %1$@ Eingabe / %2$@ Ausgabe pro Million Tokens bei %3$lld verifizierten Verkäufer"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Ab %1$@ Eingabe / %2$@ Ausgabe pro Million Tokens bei %3$lld verifizierten Verkäufern"
+              }
+            }
+            }
+          }
+        },
+        "el" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Από %1$@ είσοδος / %2$@ έξοδος ανά εκατομμύριο tokens σε %3$lld επαληθευμένο πωλητή"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Από %1$@ είσοδος / %2$@ έξοδος ανά εκατομμύριο tokens σε %3$lld επαληθευμένους πωλητές"
+              }
+            }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "From %1$@ in / %2$@ out per M at %3$lld verified seller"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "From %1$@ in / %2$@ out per M at %3$lld verified sellers"
+              }
+            }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Desde %1$@ de entrada / %2$@ de salida por millón de tokens en %3$lld vendedor verificado"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Desde %1$@ de entrada / %2$@ de salida por millón de tokens en %3$lld vendedores verificados"
+              }
+            }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Desde %1$@ de entrada / %2$@ de salida por millón de tokens en %3$lld vendedor verificado"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Desde %1$@ de entrada / %2$@ de salida por millón de tokens en %3$lld vendedores verificados"
+              }
+            }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Desde %1$@ de entrada / %2$@ de salida por millón de tokens en %3$lld vendedor verificado"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Desde %1$@ de entrada / %2$@ de salida por millón de tokens en %3$lld vendedores verificados"
+              }
+            }
+            }
+          }
+        },
+        "fa" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "از %1$@ ورودی / %2$@ خروجی برای هر میلیون توکن نزد %3$lld فروشنده تأییدشده"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "از %1$@ ورودی / %2$@ خروجی برای هر میلیون توکن نزد %3$lld فروشنده تأییدشده"
+              }
+            }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Dès %1$@ en entrée / %2$@ en sortie par million de jetons chez %3$lld vendeur vérifié"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Dès %1$@ en entrée / %2$@ en sortie par million de jetons chez %3$lld vendeurs vérifiés"
+              }
+            }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "החל מ-%1$@ קלט / %2$@ פלט למיליון טוקנים אצל מוכר מאומת אחד"
+              }
+            },
+            "two" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "החל מ-%1$@ קלט / %2$@ פלט למיליון טוקנים אצל %3$lld מוכרים מאומתים"
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "החל מ-%1$@ קלט / %2$@ פלט למיליון טוקנים אצל %3$lld מוכרים מאומתים"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "החל מ-%1$@ קלט / %2$@ פלט למיליון טוקנים אצל %3$lld מוכרים מאומתים"
+              }
+            }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%3$lld सत्यापित विक्रेता के पास प्रति दस लाख टोकन %1$@ इनपुट / %2$@ आउटपुट से"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%3$lld सत्यापित विक्रेताओं के पास प्रति दस लाख टोकन %1$@ इनपुट / %2$@ आउटपुट से"
+              }
+            }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Mulai %1$@ masuk / %2$@ keluar per sejuta token di %3$lld penjual terverifikasi"
+              }
+            }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Da %1$@ in input / %2$@ in output per milione di token presso %3$lld venditore verificato"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Da %1$@ in input / %2$@ in output per milione di token presso %3$lld venditori verificati"
+              }
+            }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "認証済みの販売者 %3$lld 社で、100 万トークンあたり入力 %1$@ / 出力 %2$@ から"
+              }
+            }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "검증된 판매자 %3$lld곳에서 100만 토큰당 입력 %1$@ / 출력 %2$@부터"
+              }
+            }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Vanaf %1$@ in / %2$@ uit per miljoen tokens bij %3$lld geverifieerde verkoper"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Vanaf %1$@ in / %2$@ uit per miljoen tokens bij %3$lld geverifieerde verkopers"
+              }
+            }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za wejście / %2$@ za wyjście za milion tokenów u %3$lld zweryfikowanego sprzedawcy"
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za wejście / %2$@ za wyjście za milion tokenów u %3$lld zweryfikowanych sprzedawców"
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za wejście / %2$@ za wyjście za milion tokenów u %3$lld zweryfikowanych sprzedawców"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Od %1$@ za wejście / %2$@ za wyjście za milion tokenów u %3$lld zweryfikowanego sprzedawcy"
+              }
+            }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "A partir de %1$@ de entrada / %2$@ de saída por milhão de tokens em %3$lld vendedor verificado"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "A partir de %1$@ de entrada / %2$@ de saída por milhão de tokens em %3$lld vendedores verificados"
+              }
+            }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "A partir de %1$@ de entrada / %2$@ de saída por milhão de tokens em %3$lld vendedor verificado"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "A partir de %1$@ de entrada / %2$@ de saída por milhão de tokens em %3$lld vendedores verificados"
+              }
+            }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "A partir de %1$@ de entrada / %2$@ de saída por milhão de tokens em %3$lld vendedor verificado"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "A partir de %1$@ de entrada / %2$@ de saída por milhão de tokens em %3$lld vendedores verificados"
+              }
+            }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "От %1$@ за ввод / %2$@ за вывод за миллион токенов у %3$lld проверенного продавца"
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "От %1$@ за ввод / %2$@ за вывод за миллион токенов у %3$lld проверенных продавцов"
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "От %1$@ за ввод / %2$@ за вывод за миллион токенов у %3$lld проверенных продавцов"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "От %1$@ за ввод / %2$@ за вывод за миллион токенов у %3$lld проверенного продавца"
+              }
+            }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Från %1$@ in / %2$@ ut per miljon token hos %3$lld verifierad säljare"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Från %1$@ in / %2$@ ut per miljon token hos %3$lld verifierade säljare"
+              }
+            }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "เริ่มต้นที่ขาเข้า %1$@ / ขาออก %2$@ ต่อล้านโทเค็น จากผู้ขายที่ตรวจสอบแล้ว %3$lld ราย"
+              }
+            }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Doğrulanmış %3$lld satıcıda milyon token başına %1$@ girdi / %2$@ çıktı fiyatından başlayarak"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Doğrulanmış %3$lld satıcıda milyon token başına %1$@ girdi / %2$@ çıktı fiyatından başlayarak"
+              }
+            }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Від %1$@ за вхід / %2$@ за вихід за мільйон токенів у %3$lld перевіреного продавця"
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Від %1$@ за вхід / %2$@ за вихід за мільйон токенів у %3$lld перевірених продавців"
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Від %1$@ за вхід / %2$@ за вихід за мільйон токенів у %3$lld перевірених продавців"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Від %1$@ за вхід / %2$@ за вихід за мільйон токенів у %3$lld перевіреного продавця"
+              }
+            }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Từ %1$@ vào / %2$@ ra mỗi triệu token tại %3$lld người bán đã xác minh"
+              }
+            }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%3$lld 家已验证的卖家，每百万 token 输入 %1$@ / 输出 %2$@ 起"
+              }
+            }
+            }
+          }
+        },
+        "zh-HK" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%3$lld 家已驗證的賣家，每百萬 token 輸入 %1$@ / 輸出 %2$@ 起"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "models_team_rule" : {
+      "comment" : "Where models may run (T62 in DESIGN-UI.md): the title above the rule that the person's team set, shown greyed above the person's own. It names nobody, since who set it isn't known.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قاعدة فريقك"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravidlo vašeho týmu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regel deines Teams"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο κανόνας της ομάδας σου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team's rule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de tu equipo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de tu equipo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regla de tu equipo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قانون تیم شما"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La règle de votre équipe"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכלל של הצוות שלך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी टीम का नियम"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aturan tim Anda"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La regola del tuo team"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームのルール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 규칙"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De regel van je team"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguła Twojego zespołu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A regra da sua equipa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A regra da sua equipe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A regra da sua equipa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило вашей команды"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt teams regel"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กฎของทีมคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibinizin kuralı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правило вашої команди"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quy tắc của nhóm bạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "团队的规则"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "團隊的規則"
           }
         }
       }

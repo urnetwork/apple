@@ -318,7 +318,7 @@ private struct BotFeedComposer: View {
                 prompt: sidecarText("bot_agents_compose_hint"),
                 canSend: composer.canSend && controller != nil,
                 isSending: composer.isSending,
-                onSend: { controller?.send() }
+                onSend: { controller?.sendMessage() }
             )
         }
     }

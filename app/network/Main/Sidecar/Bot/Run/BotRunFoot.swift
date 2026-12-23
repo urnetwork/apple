@@ -62,7 +62,7 @@ struct BotRunFoot: View {
                 sendLabel: screen?.canQueue == true ? sidecarText("bot_run_steer") : String(localized: "Send"),
                 canSend: screen?.canSend == true && run.controller != nil,
                 isSending: screen?.isSending == true,
-                onSend: { run.controller?.send() }
+                onSend: { run.controller?.sendMessage() }
             )
             if !more.isEmpty {
                 KitMenuButton(actions: more, label: sidecarText("bot_run_stop"))

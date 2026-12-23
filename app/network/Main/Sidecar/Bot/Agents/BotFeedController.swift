@@ -184,7 +184,7 @@ final class BotFeedController: SidecarScreenController {
     /// The agent that a typed mention means, "" for every agent.
     func chooseMention(_ name: String) { feed.chooseMention(name) }
     func messageAgent(_ name: String) { feed.messageAgent(name) }
-    func send() { feed.send() }
+    func sendMessage() { feed.send() }
 }
 
 /// The controller's listener, on an sdk thread.

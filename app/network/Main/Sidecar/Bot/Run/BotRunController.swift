@@ -176,7 +176,7 @@ final class BotRunController: SidecarScreenController {
     func show(agentId: String) { run.setAgent(agentId) }
 
     func setDraft(_ text: String) { run.setDraft(text) }
-    func send() { run.send() }
+    func sendMessage() { run.send() }
     /// The message waits for all of the work under way.
     func queue() { run.queue() }
     func stopTurn() { run.stopTurn() }

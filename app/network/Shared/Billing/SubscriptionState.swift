@@ -416,7 +416,7 @@ final class SubscriptionStateTracker: SubscriptionStateTracking {
     }
 
     func guestSignInCodeUserAuth(_ user: SdkNetworkUser?) -> String {
-        tracker?.getGuestSignInCodeUserAuth(user) ?? ""
+        tracker?.getGuestSign(inCodeUserAuth: user) ?? ""
     }
 
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {

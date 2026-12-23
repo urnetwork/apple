@@ -39,11 +39,13 @@ enum KitEnd {
 /// target.
 ///
 /// It draws no card: put it in a KitGroup, or list it with KitRows, which
-/// gives a long list one card without building it whole. A value or a state
-/// too long to stand beside the title goes under it (KitRules.split). The
+/// gives a long list one card without building it whole. A value, a state or
+/// an action too long to stand beside the title goes under it (KitRules.split). The
 /// supporting line wraps and is never cut, since a permission, a price or a
 /// warning may be in it; pass `supportingLines` for text someone else wrote,
-/// such as a message's first line. A title that a person decides by, such as
+/// such as a message's first line. Where the line leaves something out before
+/// it wraps, `supportingShort` is what is left; a screen reader hears all of it.
+/// A title that a person decides by, such as
 /// an answer to choose or a price, is `isWhole`: it takes the lines it needs.
 struct KitRow<Leading: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
@@ -52,6 +54,7 @@ struct KitRow<Leading: View>: View {
 
     let title: String
     let supporting: String?
+    let supportingShort: String?
     let end: KitEnd
     /// the row whose detail is open beside the list
     let isSelected: Bool
@@ -64,6 +67,7 @@ struct KitRow<Leading: View>: View {
     init(
         title: String,
         supporting: String? = nil,
+        supportingShort: String? = nil,
         end: KitEnd = .none,
         isSelected: Bool = false,
         isEnabled: Bool = true,
@@ -74,6 +78,7 @@ struct KitRow<Leading: View>: View {
     ) {
         self.title = title
         self.supporting = supporting
+        self.supportingShort = supportingShort
         self.end = end
         self.isSelected = isSelected
         self.isEnabled = isEnabled
@@ -168,13 +173,27 @@ struct KitRow<Leading: View>: View {
                 .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
                 .lineLimit(isWhole ? nil : KitRules.titleLines(fontScale: fontPercent / 100))
             if let supporting {
-                Text(verbatim: supporting)
-                    .font(themeManager.currentTheme.kitDetailFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .lineLimit(supportingLines)
+                if let supportingShort {
+                    ViewThatFits(in: .horizontal) {
+                        supportingText(supporting)
+                            .lineLimit(1)
+                        supportingText(supportingShort)
+                            .lineLimit(supportingLines)
+                            .accessibilityLabel(Text(verbatim: supporting))
+                    }
+                } else {
+                    supportingText(supporting)
+                        .lineLimit(supportingLines)
+                }
             }
         }
         .multilineTextAlignment(.leading)
+    }
+
+    private func supportingText(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(themeManager.currentTheme.kitDetailFont)
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
     }
 
     // an end made of words, which stands beside the title or goes under it
@@ -189,6 +208,10 @@ struct KitRow<Leading: View>: View {
             KitStatus(dot: dot, words: words)
         case .chip(let text, let tone):
             KitChip(text: text, tone: tone)
+        case .act(let act) where action == nil:
+            Text(verbatim: act.label)
+                .font(themeManager.currentTheme.kitBodyFont)
+                .foregroundColor(actColor(act))
         default:
             EmptyView()
         }
@@ -211,11 +234,6 @@ struct KitRow<Leading: View>: View {
                 .frame(width: KitSpace.icon)
                 .padding(.leading, KitSpace.m)
                 .accessibilityHidden(true)
-        case .act(let act) where action == nil:
-            Text(verbatim: act.label)
-                .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(actColor(act))
-                .padding(.leading, KitSpace.m)
         case .busy:
             ProgressView()
                 .controlSize(.small)
@@ -237,6 +255,7 @@ extension KitRow where Leading == EmptyView {
     init(
         title: String,
         supporting: String? = nil,
+        supportingShort: String? = nil,
         end: KitEnd = .none,
         isSelected: Bool = false,
         isEnabled: Bool = true,
@@ -247,6 +266,7 @@ extension KitRow where Leading == EmptyView {
         self.init(
             title: title,
             supporting: supporting,
+            supportingShort: supportingShort,
             end: end,
             isSelected: isSelected,
             isEnabled: isEnabled,

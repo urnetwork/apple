@@ -210,6 +210,8 @@ struct KitAttention: View {
     var message: String?
     var command: String?
     let actions: [KitAction]
+    /// the outlined one (KitActions)
+    var leadIndex = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -226,7 +228,7 @@ struct KitAttention: View {
                 KitCode(text: command)
             }
             if !actions.isEmpty {
-                KitActions(actions: actions, menuLabel: title)
+                KitActions(actions: actions, menuLabel: title, leadIndex: leadIndex)
             }
         }
         .padding(.horizontal, KitSpace.edge)

@@ -158,13 +158,15 @@ struct KitEqualColumns: Layout {
 
 /// A card's or a page part's actions: the first two in view, the first as a
 /// `lead` button and the second as words, and the rest in a menu
-/// (KitRules.actionsShown). They stand at the start, under each other rather
+/// (KitRules.actionsShown). Where the one to lead stands second, as Approve
+/// does after Deny, `leadIndex` says so. They stand at the start, under each other rather
 /// than leave the card's edge, and the menu at the end of the row, as a page's
 /// does. `menuLabel` names the menu to a screen reader.
 struct KitActions: View {
     let actions: [KitAction]
     let menuLabel: String
     var lead: KitWeight = .secondary
+    var leadIndex = 0
 
     var body: some View {
         let shown = KitRules.actionsShown(actions.count)
@@ -182,7 +184,7 @@ struct KitActions: View {
     private func buttons(_ shown: Int) -> some View {
         KitFlow(gap: KitSpace.s) {
             ForEach(Array(actions.prefix(shown).enumerated()), id: \.element.id) { index, action in
-                KitButton(action: action, weight: index == 0 ? lead : .text)
+                KitButton(action: action, weight: index == leadIndex ? lead : .text)
             }
         }
     }

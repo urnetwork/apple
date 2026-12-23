@@ -65,6 +65,20 @@ struct ProvideControlModeOwnershipTests {
         #expect(writers.isSubset(of: Self.writerPaths), "unexpected writers: \(writers.subtracting(Self.writerPaths).sorted())")
     }
 
+    /// Every surface shows the mode by its translated label: the Mac's
+    /// Settings showed the raw value, so it read English in every language.
+    @Test func noSurfaceShowsTheModesRawValue() throws {
+        let sources = try Self.swiftSources()
+        try #require(!sources.isEmpty, "app sources not found under \(Self.networkRoot.path)")
+        let raw = sources.filter { $0.text.contains("rawValue.capitalized") }.map { $0.path }
+        #expect(raw.isEmpty, "raw values shown in: \(raw.sorted())")
+        let settings = try String(
+            contentsOf: Self.networkRoot.appendingPathComponent("Main/Account/Settings/SettingsForm-macOS.swift"),
+            encoding: .utf8
+        )
+        #expect(settings.contains("Text(provideControlModeLabel(mode))"))
+    }
+
     @Test func thePlanPathsNeverReferenceTheMode() throws {
         for path in Self.planPaths {
             let text = try String(contentsOf: Self.networkRoot.appendingPathComponent(path), encoding: .utf8)

@@ -464,7 +464,7 @@ struct AdvancedSettingsEditor: View {
 
     /// A label, and the count in a pill between Fewer and More, each off at
     /// the sdk's bound; a tap steps the count by one (the sdk steps from the
-    /// count when the step runs, so each tap counts).
+    /// count when the step runs, so each tap counts). Each is 44 pt to touch.
     private func stepperRow(
         _ label: Text,
         value: Int,
@@ -481,7 +481,7 @@ struct AdvancedSettingsEditor: View {
             HStack(spacing: 0) {
                 Button(action: { step(-1) }) {
                     Image(systemName: "minus")
-                        .frame(width: 40, height: 36)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -494,7 +494,7 @@ struct AdvancedSettingsEditor: View {
 
                 Button(action: { step(1) }) {
                     Image(systemName: "plus")
-                        .frame(width: 40, height: 36)
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

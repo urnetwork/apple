@@ -1,0 +1,245 @@
+//
+//  BotRunHead.swift
+//  URnetwork
+//
+//  T1's head: the session, which opens the others (DESIGN-UI T9), and under
+//  it the harness, the model, the agents, the balance and what is left open;
+//  all of it on one line in a low window.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+/// Where T1 leads.
+struct BotRunWays {
+    let sessions: () -> Void
+    let harnesses: () -> Void
+    let models: () -> Void
+    let agents: () -> Void
+    let balance: () -> Void
+    let programs: () -> Void
+    let leftOpen: () -> Void
+    /// what an agent has beside its model (T31), "" the default's
+    let amplifiers: (String) -> Void
+    /// another model for where the next session's own fails
+    let fallback: () -> Void
+    /// the run whole, and before there is one what the next starts with
+    let details: () -> Void
+}
+
+struct BotRunHead: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    @ObservedObject var run: BotHolder<BotRunController>
+    @ObservedObject var leftOpen: BotHolder<BotLeftOpenCountController>
+    let room: BotRoom
+    let ways: BotRunWays
+    let onCommand: (String) -> Void
+
+    private var session: BotRunScreen.Session? { run.screen?.session }
+
+    var body: some View {
+        if room.isLow {
+            HStack(spacing: KitSpace.s) {
+                BotAtMost(width: room.size.width / 3) { name }
+                pills
+                menu
+            }
+        } else {
+            HStack(spacing: 0) {
+                name
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                menu
+            }
+            pills
+        }
+    }
+
+    private var name: some View {
+        Button(action: ways.sessions) {
+            HStack(spacing: KitSpace.s) {
+                Text(verbatim: session.flatMap { $0.name.isEmpty ? nil : $0.name } ?? sidecarText("bot_run_new_session"))
+                    .font(themeManager.currentTheme.kitBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .lineLimit(1)
+                if let session, 0 < session.contextWindow {
+                    Text(verbatim: sidecarText("bot_run_context_percent", session.contextPercent))
+                        .font(themeManager.currentTheme.kitDetailFont)
+                        .foregroundColor(
+                            session.isContextNearFull
+                                ? KitTone.caution.textColor : themeManager.currentTheme.textMutedColor
+                        )
+                        .fixedSize()
+                }
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(themeManager.currentTheme.textFaintColor)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: KitSpace.target)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint(Text(verbatim: sidecarText("bot_sessions_title")))
+    }
+
+    private var pills: some View {
+        BotRunPills(
+            run: run.screen,
+            leftOpen: leftOpen.screen.flatMap { counts in
+                BotRunWords.leftOpen(counts, isWide: room.isWide).map { (text: $0, isAmber: counts.isAmber) }
+            },
+            isWide: room.isWide,
+            ways: ways
+        )
+    }
+
+    private var menu: some View {
+        KitMenuButton(actions: acts, label: sidecarText("burner_more"))
+    }
+
+    private var acts: [KitAction] {
+        let programs = KitAction(label: sidecarText("bot_programs_title"), run: ways.programs)
+        guard let session else {
+            return [programs, KitAction(label: sidecarText("amp_title"), run: ways.details)]
+        }
+        return [
+            KitAction(label: sidecarText("bot_run_new_session")) { onCommand(SdkSidecarBotCommandNew) },
+            KitAction(label: sidecarText("bot_run_compact")) { onCommand(SdkSidecarBotCommandCompact) },
+            programs,
+            KitAction(label: sidecarText("burner_details"), run: ways.details),
+            KitAction(label: sidecarText("amp_title")) { ways.amplifiers(session.agentId) },
+        ]
+    }
+}
+
+/// Each keeps its words, and where they don't fit beside each other the row
+/// scrolls; only a name wider than half of the row is cut. It opens at its
+/// start, and one that takes the keyboard's focus is scrolled into view.
+private struct BotRunPills: View {
+    private enum Pill: Hashable {
+        case harness, model, agents, balance, leftOpen
+    }
+
+    @FocusState private var focused: Pill?
+    @State private var width: CGFloat = 0
+
+    let run: BotRunScreen?
+    let leftOpen: (text: String, isAmber: Bool)?
+    let isWide: Bool
+    let ways: BotRunWays
+
+    var body: some View {
+        ScrollViewReader { scroll in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: isWide ? KitSpace.s : KitSpace.xs) {
+                    pill(.harness, sidecarText("bot_run_this_device"), action: ways.harnesses)
+                    pill(
+                        .model,
+                        run?.model?.shortName ?? sidecarText("models_title"),
+                        spoken: run?.model.flatMap { KitRules.facts([$0.name, BotRunWords.seen($0)]) },
+                        action: ways.models
+                    )
+                    agents
+                    if let balance = run?.balanceNanoUsd {
+                        pill(.balance, KitMoney.text(nanoUsd: balance, form: .balance), action: ways.balance)
+                    }
+                    if let leftOpen {
+                        pill(.leftOpen, leftOpen.text, isAmber: leftOpen.isAmber, action: ways.leftOpen)
+                    }
+                }
+            }
+            .onChange(of: focused) { focused in
+                if let focused {
+                    scroll.scrollTo(focused)
+                }
+            }
+        }
+        .background(
+            GeometryReader { row in
+                Color.clear
+                    .onAppear { width = row.size.width }
+                    .onChange(of: row.size.width) { width = $0 }
+            }
+        )
+    }
+
+    /// A number alone says nothing: it has its word where there is room, and
+    /// the Bot's own mark where there isn't.
+    @ViewBuilder
+    private var agents: some View {
+        if let run, let count = run.agentCount {
+            pill(
+                .agents,
+                isWide ? sidecarText("bot_harnesses_agents", count) : count.formatted(),
+                icon: isWide ? nil : "ur.symbols.tab.bot",
+                isAmber: run.agentsWait,
+                spoken: run.agentsWait
+                    ? sidecarText("bot_run_agents_waiting", count) : sidecarText("bot_run_agents_active", count),
+                action: ways.agents
+            )
+        } else {
+            pill(.agents, sidecarText("support_agents"), action: ways.agents)
+        }
+    }
+
+    private func pill(
+        _ id: Pill,
+        _ text: String,
+        icon: String? = nil,
+        isAmber: Bool = false,
+        spoken: String? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
+        BotPill(
+            text: text, icon: icon, isAmber: isAmber, spoken: spoken,
+            side: isWide ? KitSpace.m : KitSpace.s, widest: 0 < width ? width / 2 : .infinity, action: action
+        )
+        .focused($focused, equals: id)
+        .id(id)
+    }
+}
+
+/// A short fact with its page behind it.
+private struct BotPill: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let text: String
+    let icon: String?
+    let isAmber: Bool
+    let spoken: String?
+    let side: CGFloat
+    let widest: CGFloat
+    let action: () -> Void
+
+    var body: some View {
+        let color = isAmber ? KitTone.caution.textColor : themeManager.currentTheme.textColor
+        Button(action: action) {
+            BotAtMost(width: widest) {
+                HStack(spacing: KitSpace.xs) {
+                    if let icon {
+                        Image(icon)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: KitSpace.l, height: KitSpace.l)
+                    }
+                    Text(verbatim: text)
+                        .font(themeManager.currentTheme.kitDetailFont)
+                        .lineLimit(1)
+                }
+                .foregroundColor(color)
+                .padding(.horizontal, side)
+                .padding(.vertical, KitSpace.xs)
+                .overlay(
+                    Capsule().strokeBorder(themeManager.currentTheme.borderBaseColor, lineWidth: KitSpace.hairline)
+                )
+            }
+            .frame(minHeight: KitSpace.target)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: spoken ?? text))
+    }
+}

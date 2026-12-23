@@ -89,5 +89,96 @@ struct BotDecisionTextTests {
             )
         }
     }
+
+    // MARK: runs in other harnesses (T20, T21)
+
+    private func attached(prompt: String) -> BotAttachedScreen.Run {
+        .init(
+            id: "run", version: 1, deviceName: "dana-laptop", session: "session", project: "sidecar",
+            harness: "Claude Code", model: "", effort: "", task: "Fix the test", sentAt: nil,
+            stateId: SdkSidecarAttachedWaiting, position: 0, isAway: false, startsAfterTurn: false, reason: "",
+            tool: "", lastWords: "", result: "", stopReason: "",
+            prompt: .init(
+                id: "prompt", text: prompt, deviceName: "dana-laptop",
+                stateId: SdkSidecarAttachedPromptAnswer, canAnswer: true
+            ),
+            canStop: true, canSteer: false, switchId: "", sendingId: "", failedId: "", unsentText: ""
+        )
+    }
+
+    @Test func aHarnesssPrompt() {
+        expectWhole { BotAttachedAsk(run: attached(prompt: $0), controller: nil) }
+    }
+
+    @Test func whatASessionMayDoWithoutAsking() {
+        expectWhole { text in
+            BotAttachedSessionRow(
+                session: .init(
+                    id: "session", deviceName: "dana-laptop", project: "sidecar", session: "", harness: "Claude Code",
+                    model: "", effort: "", permission: text, isBusy: false
+                ),
+                onChoose: nil
+            )
+        }
+    }
+
+    // MARK: what a remote harness exposes (T3)
+
+    @Test func whatAMachinesHolderCouldRead() {
+        let terms = BotEnclaveScreen.Terms(
+            name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "", regionClaim: "",
+            hourNanoUsd: 1, isReserved: false, reserveNanoUsd: 0
+        )
+        let disclosures: [(String) -> BotEnclaveScreen.Disclosure] = [
+            { .init(id: "one", version: 1, label: "", asks: $0, summary: "", exposed: [], privateLines: []) },
+            { .init(id: "one", version: 1, label: "", asks: "", summary: "", exposed: [$0], privateLines: []) },
+            { .init(id: "one", version: 1, label: "", asks: "", summary: "", exposed: [], privateLines: [$0]) },
+        ]
+        for disclosure in disclosures {
+            expectWhole { text in
+                VStack(spacing: 0) {
+                    BotEnclaveReview(terms: terms, disclosure: disclosure(text), controller: nil)
+                }
+            }
+        }
+    }
+
+    // MARK: what is lost (T37), what goes with a value (T42), and how a call leaves (T24)
+
+    @Test func whatADropTakesAway() {
+        expectWhole { text in
+            BotLeftOpenEffectRow(effect: .init(
+                id: "one", version: 1, kindId: SdkSidecarLeftOpenEffectIgnoredFile, text: text, about: "", preview: "",
+                byteCount: 10, changeId: "", isDeleted: false, step: nil, loss: nil
+            ))
+        }
+    }
+
+    @Test func whatIsAskedInPrivate() {
+        expectWhole { text in
+            var request = HumanInputScreen()
+            request.canSubmit = true
+            request.call = text
+            return HumanInputForm(request: request, controller: nil)
+        }
+        expectWhole { text in
+            var request = HumanInputScreen()
+            request.canSubmit = true
+            request.destination = text
+            return HumanInputForm(request: request, controller: nil)
+        }
+    }
+
+    @Test func whyAWayCannotBeChosen() {
+        expectWhole { text in
+            ModelExitsWayRow(
+                way: .init(
+                    id: "way", kindId: SdkSidecarModelExitDevice, target: "", isChosen: false, isAway: false,
+                    canChoose: false, refusedId: "other", refusal: text
+                ),
+                isOwn: true, onChoose: nil
+            )
+        }
+    }
 }
 #endif

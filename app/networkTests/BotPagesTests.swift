@@ -1,0 +1,257 @@
+//
+//  BotPagesTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+/** The Bot's pages over the run (DESIGN-UI T3, T5, T19 to T22, T24, T35 to T39, T42). */
+struct BotPagesTests {
+
+    // MARK: a message to the agents (T5)
+
+    @Test func theCursorStandsAfterWhatIsNew() {
+        #expect(BotDraft.cursor(from: "", to: "@re") == 3)
+        #expect(BotDraft.cursor(from: "ask @r about it", to: "ask @re about it") == 7)
+        #expect(BotDraft.cursor(from: "ask @re about it", to: "ask @r about it") == 6)
+        #expect(BotDraft.cursor(from: "same", to: "same") == 4)
+        // in UTF-16, as the sdk counts
+        #expect(BotDraft.cursor(from: "", to: "👋@") == 3)
+    }
+
+    // MARK: the feed beside the run (T1, T5)
+
+    @Test func theFeedStandsBesideTheRunFromTheWidthOfTwoPanes() throws {
+        #expect(BotHomePanes.panes(size: CGSize(width: 839, height: 900), fold: nil) == nil)
+        let panes = try #require(BotHomePanes.panes(size: CGSize(width: 1000, height: 900), fold: nil))
+        #expect(panes.firstEnd == 600)
+        #expect(panes.secondStart == 600)
+    }
+
+    // MARK: a remote harness (T3)
+
+    @Test func aMachinesPriceIsExact() {
+        let seller = BotEnclaveScreen.Seller(
+            id: "akash", provider: "akash", providerName: "Akash", label: "", regionClaim: "", hourNanoUsd: 23_456_789,
+            moreNanoUsd: 0, isChosen: false, cloud: "", cloudHolder: "", cloudLineId: ""
+        )
+        let exact = KitMoney.text(nanoUsd: 23_456_789, form: .exact)
+        #expect(BotEnclaveWords.seller(seller)?.contains(exact) == true)
+        // who could read what is on it is said before it is chosen
+        #expect(BotEnclaveWords.seller(seller)?.contains(BotEnclaveWords.holder("akash")) == true)
+    }
+
+    @Test func theTermsAreThoseTheDeviceAnswered() {
+        let terms = BotEnclaveScreen.Terms(
+            name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "a1", regionClaim: "",
+            hourNanoUsd: 23_456_789, isReserved: true, reserveNanoUsd: 16_888_888_080
+        )
+        let values = BotEnclaveWords.facts(terms).map(\.value)
+        #expect(values.contains { $0.contains("Akash") && $0.contains("a1") })
+        #expect(values.last == KitMoney.text(nanoUsd: 16_888_888_080, form: .exact))
+        #expect(values.contains { $0.contains(KitMoney.text(nanoUsd: 23_456_789, form: .exact)) })
+    }
+
+    // MARK: runs in other harnesses (T19 to T22)
+
+    private func run(
+        _ stateId: String, isAway: Bool = false, tool: String = "", promptId: String? = nil, canStop: Bool = true,
+        failedId: String = "", reason: String = ""
+    ) -> BotAttachedScreen.Run {
+        .init(
+            id: "run", version: 1, deviceName: "dana-laptop", session: "session", project: "sidecar",
+            harness: "Claude Code", model: "Opus", effort: "high", task: "Fix the test", sentAt: nil, stateId: stateId,
+            position: 2, isAway: isAway, startsAfterTurn: false, reason: reason, tool: tool, lastWords: "", result: "",
+            stopReason: "",
+            prompt: promptId.map {
+                .init(id: "prompt", text: "Run npm test?", deviceName: "dana-laptop", stateId: $0, canAnswer: true)
+            },
+            canStop: canStop, canSteer: false, switchId: "", sendingId: "", failedId: failedId, unsentText: ""
+        )
+    }
+
+    @Test func aRunAsksOnlyWhereItIsAnsweredHere() {
+        #expect(run(SdkSidecarAttachedWaiting, promptId: SdkSidecarAttachedPromptAnswer).isAsking)
+        #expect(!run(SdkSidecarAttachedWaiting, promptId: SdkSidecarAttachedPromptThere).isAsking)
+        #expect(!run(SdkSidecarAttachedWaiting).isAsking)
+    }
+
+    @Test func aRunsStateIsADotAndAWord() {
+        #expect(BotAttachedWords.dot(run(SdkSidecarAttachedWorking)) == .good)
+        #expect(BotAttachedWords.dot(run(SdkSidecarAttachedWaiting)) == .caution)
+        #expect(BotAttachedWords.dot(run(SdkSidecarAttachedQueued, isAway: true)) == .caution)
+        #expect(BotAttachedWords.dot(run(SdkSidecarAttachedFailed, isAway: true)) == .failed)
+        #expect(BotAttachedWords.state(run("one this app doesn't know")) == sidecarText("bot_agent_status_unknown"))
+    }
+
+    @Test func aRunSaysWhyItWaitsAndWhatCannotBeDone() {
+        let queued = BotAttachedWords.notes(run(SdkSidecarAttachedQueued, isAway: true, reason: "The plan is used up."))
+        #expect(queued.count == 3)
+        #expect(queued.last == "The plan is used up.")
+        #expect(BotAttachedWords.notes(run(SdkSidecarAttachedWorking, canStop: false)) == [sidecarText("attached_no_stop")])
+        // one that ended is not said to be stuck
+        #expect(BotAttachedWords.notes(run(SdkSidecarAttachedFinished, canStop: false)).isEmpty)
+        #expect(
+            BotAttachedWords.notes(run(SdkSidecarAttachedWorking, failedId: SdkSidecarAttachedFailedUnsure))
+                == [sidecarText("attached_failed")]
+        )
+    }
+
+    @Test func aFilterIsThereOnlyForWhatThereIs() {
+        var screen = BotAttachedScreen()
+        screen.needsYouCount = 1
+        screen.endedCount = 4
+        #expect(BotAttachedWords.filters(screen).map(\.id) == [SdkSidecarAttachedFilterNeedsYou, SdkSidecarAttachedFilterEnded])
+    }
+
+    // MARK: what is left open (T35 to T37)
+
+    private func item(_ kindId: String, isLate: Bool = false) -> BotLeftOpenScreen.Row {
+        .init(
+            id: "item", version: 1, revision: "1", groupId: "group", kindId: kindId, stateId: SdkSidecarLeftOpenStateOpen,
+            title: "Retry twice", isUntrusted: false, isLate: isLate, waitsSince: Date(timeIntervalSince1970: 0),
+            closedAt: nil, restoreUntil: nil, repository: "sidecar", branch: "retry", deviceName: "dana-laptop",
+            fromName: "", runCount: 3, canFinish: true, canDrop: true, canRestore: false, canRecommend: false, pageId: ""
+        )
+    }
+
+    @Test func whatWaitedTooLongSaysSoWithItsDot() {
+        guard case .status(.caution, _) = BotLeftOpenWords.end(item(SdkSidecarLeftOpenQuestion, isLate: true)) else {
+            Issue.record("no dot")
+            return
+        }
+        guard case .go(let when) = BotLeftOpenWords.end(item(SdkSidecarLeftOpenQuestion)) else {
+            Issue.record("a dot")
+            return
+        }
+        #expect(when != nil)
+    }
+
+    @Test func eachKindNamesItsOwnFinish() {
+        let names = [SdkSidecarLeftOpenQuestion, SdkSidecarLeftOpenProblem, SdkSidecarLeftOpenWork].map(BotLeftOpenWords.finish)
+        #expect(names == [sidecarText("bot_thr_reply"), sidecarText("bot_thr_fixed"), sidecarText("bot_thr_finish")])
+    }
+
+    @Test func aReviewCountsWhatItTakesAndNothingElse() {
+        var review = BotLeftOpenReview()
+        #expect(BotLeftOpenReviewWords.facts(review).isEmpty)
+        // one branch is the title's
+        review.stepCount = 1
+        #expect(BotLeftOpenReviewWords.facts(review).isEmpty)
+        review.stepCount = 2
+        review.conflictCount = 1
+        review.ignoredCount = 5
+        review.ignoredByteCount = 2_000_000
+        let facts = BotLeftOpenReviewWords.facts(review)
+        #expect(facts.count == 3)
+        #expect(facts.first?.tone == .caution)
+        #expect(facts.last?.tone == .caution)
+    }
+
+    @Test func aNoteThisAppCannotSayIsNotLeftOut() {
+        #expect(BotLeftOpenReviewWords.note(.init(id: "some_new_fact", text: "sidecar", count: 0)) == "some new fact · sidecar")
+    }
+
+    @Test func aReviewIsTheSameWhileItIsReadAgain() {
+        var review = BotLeftOpenReview()
+        review.verbId = SdkSidecarLeftOpenDrop
+        review.itemId = "item"
+        let id = review.id
+        review.version = 7
+        review.canConfirm = true
+        #expect(review.id == id)
+        review.verbId = SdkSidecarLeftOpenFinish
+        #expect(review.id != id)
+    }
+
+    // MARK: secrets (T38, T39, T42)
+
+    @Test func theSelectedTextGoesExactly() throws {
+        let text = "key=sk-é👋 end"
+        let range = (text as NSString).range(of: "sk-é👋")
+        let secret = try #require(PrivateBytes.selected(range, of: text))
+        #expect(secret.data == Data("sk-é👋".utf8))
+        // nothing of an empty selection, or of half a character
+        #expect(PrivateBytes.selected(NSRange(location: 0, length: 0), of: text) == nil)
+        #expect(PrivateBytes.selected(NSRange(location: range.location, length: range.length - 1), of: text) == nil)
+        #expect(PrivateBytes.selected(NSRange(location: 0, length: 400), of: text) == nil)
+    }
+
+    @Test func aSecretIsGoneOnceItWasTaken() {
+        let secret = PrivateBytes("sk-1234")
+        #expect(secret.count == 7)
+        secret.clear()
+        #expect(secret.count == 0)
+        #expect(secret.data.isEmpty)
+    }
+
+    private func preview(isComplete: Bool) -> PrivacyScreen.Preview {
+        .init(
+            version: 3, placeCount: 4, runCount: 2, exportCount: 1, isComplete: isComplete, repositories: ["ur/sidecar"],
+            copies: [.init(who: "A provider", at: nil, isExposed: true)]
+        )
+    }
+
+    @Test func aCountThatIsNotWholeSaysSo() {
+        let whole = BotPrivacyWords.preview(preview(isComplete: true), isDeviceOnly: false)
+        let part = BotPrivacyWords.preview(preview(isComplete: false), isDeviceOnly: false)
+        #expect(!whole.contains(sidecarText("private_incomplete")))
+        #expect(part.contains(sidecarText("private_incomplete")))
+        // and what redacting does not reach is always said
+        for words in [whole, part] {
+            #expect(words.contains(sidecarText("private_copies")))
+            #expect(words.contains(sidecarText("private_sent")))
+        }
+    }
+
+    // MARK: how a call leaves (T24)
+
+    private func way(isChosen: Bool = false, isAway: Bool = false, canChoose: Bool = false, refusedId: String = "") -> ModelExitsScreen.Way {
+        .init(
+            id: "way", kindId: SdkSidecarModelExitDevice, target: "", isChosen: isChosen, isAway: isAway,
+            canChoose: canChoose, refusedId: refusedId, refusal: ""
+        )
+    }
+
+    @Test func aWayThatCannotBeChosenSaysWhy() {
+        #expect(ModelExitsWords.refusal(way(canChoose: true)) == nil)
+        #expect(ModelExitsWords.refusal(way(isChosen: true)) == nil)
+        #expect(ModelExitsWords.refusal(way(refusedId: "page")) == sidecarText("models_exits_refused_page"))
+        // never nothing
+        #expect(ModelExitsWords.refusal(way(refusedId: "a new one")) == sidecarText("models_exits_refused_policy"))
+        #expect(ModelExitsWords.refusal(way(isChosen: true, isAway: true)) != nil)
+    }
+}
+
+#if os(iOS)
+import UIKit
+
+/** T42's fields: the values leave them once, in order, and nothing is chosen for the person. */
+@MainActor
+struct HumanInputEntryTests {
+
+    @Test func submitTakesTheValuesAndEmptiesTheFields() {
+        let entry = HumanInputEntry(count: 2)
+        let field = UITextField()
+        field.text = "s3cret é"
+        entry.slots[0].field = field
+        #expect(entry.uses == [.once, .once])
+        entry.uses[0] = .run
+
+        let taken = entry.take([
+            .init(label: "Password", isSaved: false, canUseForRun: true, canSave: true),
+            .init(label: "User", isSaved: true, canUseForRun: false, canSave: false),
+        ])
+
+        #expect(taken.count == 2)
+        #expect(taken[0].bytes?.data == Data("s3cret é".utf8))
+        #expect(taken[0].use == .run)
+        #expect(taken[1].bytes == nil)
+        #expect(taken[1].use == .once)
+        #expect(field.text?.isEmpty != false)
+    }
+}
+#endif

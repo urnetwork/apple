@@ -64,21 +64,10 @@ struct BotAttachedSendSheet: View {
             } else {
                 KitGroup {
                     ForEach(send.sessions) { session in
-                        // the permission says what the run may do there, so no
-                        // part of the row is cut
-                        KitRow(
-                            title: KitRules.facts([
-                                session.deviceName, session.project.isEmpty ? session.session : session.project,
-                            ]) ?? "",
-                            supporting: KitRules.facts([
-                                session.harness, session.model, session.effort, session.permission,
-                            ]),
-                            end: session.isBusy
-                                ? .status(.working, sidecarText("attached_busy"))
-                                : .status(.idle, sidecarText("bot_agent_status_idle")),
-                            isEnabled: controller != nil,
-                            isWhole: true
-                        ) { controller?.choose(session, of: send) }
+                        BotAttachedSessionRow(
+                            session: session,
+                            onChoose: controller.map { controller in { controller.choose(session, of: send) } }
+                        )
                     }
                 }
             }
@@ -116,6 +105,28 @@ struct BotAttachedSendSheet: View {
         default:
             KitButton(action: cancel, isFullWidth: true)
         }
+    }
+}
+
+/// A session to choose. The permission says what the run may do there, so no
+/// part of the row is cut.
+struct BotAttachedSessionRow: View {
+    let session: BotAttachedScreen.Session
+    let onChoose: (() -> Void)?
+
+    var body: some View {
+        KitRow(
+            title: KitRules.facts([
+                session.deviceName, session.project.isEmpty ? session.session : session.project,
+            ]) ?? "",
+            supporting: KitRules.facts([session.harness, session.model, session.effort, session.permission]),
+            end: session.isBusy
+                ? .status(.working, sidecarText("attached_busy"))
+                : .status(.idle, sidecarText("bot_agent_status_idle")),
+            isEnabled: onChoose != nil,
+            isWhole: true,
+            action: onChoose
+        )
     }
 }
 

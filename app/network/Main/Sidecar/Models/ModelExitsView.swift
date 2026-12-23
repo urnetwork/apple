@@ -63,27 +63,39 @@ private struct ModelExitsPage: View {
                         onRetry: { controller?.retry() }
                     ) {
                         KitGroup {
-                            ForEach(screen?.ways ?? []) { way($0) }
+                            ForEach(screen?.ways ?? []) { way in
+                                ModelExitsWayRow(way: way, isOwn: screen?.now?.isOwn != false) {
+                                    controller?.choose(way)
+                                }
+                            }
                         }
                     }
                 }
             }
         }
     }
+}
 
-    /// What the company sees is what the person chooses by, so none is cut.
-    private func way(_ way: ModelExitsScreen.Way) -> some View {
+/// What the company sees is what the person chooses by, so no part is cut.
+struct ModelExitsWayRow: View {
+    let way: ModelExitsScreen.Way
+    /// the person chose it for this provider alone
+    let isOwn: Bool
+    /// nil where there is nothing to choose with yet
+    let onChoose: (() -> Void)?
+
+    var body: some View {
         KitRow(
             title: ModelExitsWords.way(way.kindId, target: way.target),
             supporting: KitRules.facts([
                 ModelExitsWords.sees(way.kindId),
-                way.isChosen && screen?.now?.isOwn == false ? sidecarText("models_exits_not_chosen") : nil,
+                way.isChosen && !isOwn ? sidecarText("models_exits_not_chosen") : nil,
                 ModelExitsWords.refusal(way),
             ]),
             end: .choice(isChosen: way.isChosen),
             isEnabled: way.canChoose || way.isChosen,
             isWhole: true,
-            action: way.canChoose ? { controller?.choose(way) } : nil
+            action: way.canChoose ? onChoose : nil
         )
     }
 }

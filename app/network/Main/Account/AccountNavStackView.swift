@@ -145,6 +145,13 @@ struct AccountNavStackView: View {
         #endif
     }
 
+    private var isGuest: Bool {
+        GuestAccount.isGuest(
+            guestModeClaim: deviceManager.parsedJwt?.guestMode,
+            serverGuest: subscriptionBalanceViewModel.isGuest
+        )
+    }
+
     /// The phone's layout: the list, and each screen pushed over it.
     private func stack(networkName: String) -> some View {
         NavigationStack(
@@ -285,15 +292,19 @@ struct AccountNavStackView: View {
                 .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
         case .settings:
-            SettingsView(
-                api: urApiService,
-                clientId: device.getClientId(),
-                accountPreferencesViewModel: accountPreferencesViewModel,
-                navigate: viewModel.navigate,
-                networkUserViewModel: networkUserViewModel
-            )
-            .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-            .navigationTitle("Settings")
+            if sidecarShell.screen.isOpen && isGuest {
+                SidecarGuestSettings(urApiService: urApiService, navigate: viewModel.navigate)
+            } else {
+                SettingsView(
+                    api: urApiService,
+                    clientId: device.getClientId(),
+                    accountPreferencesViewModel: accountPreferencesViewModel,
+                    navigate: viewModel.navigate,
+                    networkUserViewModel: networkUserViewModel
+                )
+                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+                .navigationTitle("Settings")
+            }
 
         case .earnings:
             EarningsView(
@@ -303,10 +314,7 @@ struct AccountNavStackView: View {
                 fetchNetworkReliability: fetchNetworkReliability,
                 viewModel: earningsViewModel,
                 consentClient: NetworkConsentSdkClient(api: api),
-                isGuest: GuestAccount.isGuest(
-                    guestModeClaim: deviceManager.parsedJwt?.guestMode,
-                    serverGuest: subscriptionBalanceViewModel.isGuest
-                ),
+                isGuest: isGuest,
                 makeKeyFlow: { [api, networkId = deviceManager.parsedJwt?.networkId?.idStr] in
                     SdkBittensorKeyFlow(api: api, networkId: networkId, store: .shared)
                 }

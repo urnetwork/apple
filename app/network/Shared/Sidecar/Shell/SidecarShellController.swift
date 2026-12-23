@@ -104,17 +104,6 @@ enum SidecarShellBuild {
         #endif
     }
 
-    /// Account's list has a Developer row: in a debug build and in the beta's.
-    /// The app has no setting for it, and Settings opens the page in every
-    /// build.
-    static var hasDeveloperRow: Bool {
-        #if DEBUG
-        return true
-        #else
-        return BetaChannel.testChannelBuild
-        #endif
-    }
-
     private static let developerShellKey = "sidecarDeveloperShell"
 
     /// The switch's position, which only the app can keep.

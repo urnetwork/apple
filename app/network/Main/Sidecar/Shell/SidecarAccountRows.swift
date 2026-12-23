@@ -148,10 +148,11 @@ enum SidecarAccountRow: String, CaseIterable {
     }
 
     /// A guest makes an account before this page opens, as in the shipped
-    /// list.
+    /// list. Settings opens, and asks at the rows that need one
+    /// (SidecarGuestSettings).
     var needsAccount: Bool {
         switch self {
-        case .profile, .sessions, .apiKeys, .referrals, .earnings, .settings:
+        case .profile, .sessions, .apiKeys, .referrals, .earnings:
             return true
         default:
             return false

@@ -30,7 +30,7 @@ enum SidecarSettingsRow: String, CaseIterable {
     case review
     case survey
 
-    /// What a row opens.
+    /// What a row opens (SidecarSettingsOpen).
     enum Destination: Equatable {
         case page(AccountNavigationPath)
         /// outside the app
@@ -116,6 +116,34 @@ enum SidecarSettingsRow: String, CaseIterable {
     }
 }
 
+/// Opens what a row of Settings leads to.
+struct SidecarSettingsOpen {
+    let navigate: (AccountNavigationPath) -> Void
+    let openURL: OpenURLAction
+
+    func callAsFunction(_ row: SidecarSettingsRow) {
+        switch row.destination {
+        case .page(let page):
+            navigate(page)
+        case .outside(let page):
+            if let url = page.url {
+                openURL(url)
+            }
+        }
+    }
+}
+
+extension SidecarShellScreen {
+    /// Settings' groups. A row this build doesn't know has no page to open,
+    /// and is left out.
+    var knownSettingsGroups: [Group] {
+        settingsGroups.compactMap { group in
+            let rows = group.rows.filter { SidecarSettingsRow(rawValue: $0.id) != nil }
+            return rows.isEmpty ? nil : Group(id: group.id, rows: rows)
+        }
+    }
+}
+
 /// The title over a group's rows (SdkSidecarShellGroup…), nil for none.
 enum SidecarSettingsGroup: String, CaseIterable {
     case approvals
@@ -150,7 +178,7 @@ struct SidecarSettingsRows: View {
     let navigate: (AccountNavigationPath) -> Void
 
     var body: some View {
-        ForEach(groups) { group in
+        ForEach(sidecarShell.screen.knownSettingsGroups) { group in
             let title = SidecarSettingsGroup(rawValue: group.id)?.title
             #if os(iOS)
             Section {
@@ -187,26 +215,11 @@ struct SidecarSettingsRows: View {
         }
     }
 
-    /// A row this build doesn't know has no page to open, and is left out.
-    private var groups: [SidecarShellScreen.Group] {
-        sidecarShell.screen.settingsGroups.compactMap { group in
-            let rows = group.rows.filter { SidecarSettingsRow(rawValue: $0.id) != nil }
-            return rows.isEmpty ? nil : SidecarShellScreen.Group(id: group.id, rows: rows)
-        }
-    }
-
     @ViewBuilder
     private func link(_ row: SidecarShellScreen.Row) -> some View {
         if let known = SidecarSettingsRow(rawValue: row.id) {
             Button {
-                switch known.destination {
-                case .page(let page):
-                    navigate(page)
-                case .outside(let page):
-                    if let url = page.url {
-                        openURL(url)
-                    }
-                }
+                SidecarSettingsOpen(navigate: navigate, openURL: openURL)(known)
             } label: {
                 HStack {
                     Text(verbatim: known.title)

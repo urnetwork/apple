@@ -154,7 +154,6 @@ final class SidecarAccountListController: SidecarScreenController {
         #endif
         guard let list = api.openSidecarAccountRowsViewController(app) else { return nil }
         self.list = list
-        list.setDeveloperOptions(SidecarShellBuild.hasDeveloperRow)
     }
 
     // MARK: SidecarScreenController

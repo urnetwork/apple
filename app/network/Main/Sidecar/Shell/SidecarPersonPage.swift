@@ -46,12 +46,7 @@ private struct SidecarPersonPageRows: View {
                 }
             }
         }
-        .signedInSheet(isPresented: $isPresentedCreateAccount) {
-            GuestConversionSheet(urApiService: urApiService)
-                #if os(macOS)
-                .frame(minWidth: 520, minHeight: 620)
-                #endif
-        }
+        .asksForAccount($isPresentedCreateAccount, urApiService: urApiService)
     }
 
     /// A row this build doesn't know has no page to open, and is left out.
@@ -64,5 +59,18 @@ private struct SidecarPersonPageRows: View {
             guestModeClaim: deviceManager.parsedJwt?.guestMode,
             serverGuest: subscriptionBalanceViewModel.isGuest
         )
+    }
+}
+
+extension View {
+    /// The sheet a guest makes an account in, which keeps the network, its
+    /// plan and its balance.
+    func asksForAccount(_ isPresented: Binding<Bool>, urApiService: UrApiServiceProtocol) -> some View {
+        signedInSheet(isPresented: isPresented) {
+            GuestConversionSheet(urApiService: urApiService)
+                #if os(macOS)
+                .frame(minWidth: 520, minHeight: 620)
+                #endif
+        }
     }
 }

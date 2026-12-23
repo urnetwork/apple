@@ -25,8 +25,8 @@ struct StorageTimeLeftTests {
     @Test func aLongOneIsInTheNearestHours() {
         let left = StorageTimeLeft(millis: 91 * 60_000)
         #expect(left?.isInHours == true)
-        #expect(left?.seconds == 2 * 3600)
-        #expect(StorageTimeLeft(millis: 149 * 60_000)?.seconds == 2 * 3600)
-        #expect(StorageTimeLeft(millis: 150 * 60_000)?.seconds == 3 * 3600)
+        #expect(left?.seconds == 7_200)
+        #expect(StorageTimeLeft(millis: 149 * 60_000)?.seconds == 7_200)
+        #expect(StorageTimeLeft(millis: 150 * 60_000)?.seconds == 10_800)
     }
 }

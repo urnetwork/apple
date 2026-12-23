@@ -297,8 +297,8 @@ enum BotSessionWords {
 extension View {
     /// A kit page whose one act stands at its foot, and as words in its bar
     /// where the window is low.
-    func botPage(title: String, primary: KitAction?) -> some View {
-        modifier(BotPage(title: title, primary: primary))
+    func botPage(title: String, primary: KitAction?, menu: [KitAction] = []) -> some View {
+        modifier(BotPage(title: title, primary: primary, menu: menu))
     }
 }
 
@@ -307,10 +307,11 @@ private struct BotPage: ViewModifier {
 
     let title: String
     let primary: KitAction?
+    let menu: [KitAction]
 
     func body(content: Content) -> some View {
         content
-            .kitPage(title: title, action: isLow ? primary : nil, primary: isLow ? nil : primary)
+            .kitPage(title: title, action: isLow ? primary : nil, menu: menu, primary: isLow ? nil : primary)
             .background(
                 GeometryReader { page in
                     Color.clear

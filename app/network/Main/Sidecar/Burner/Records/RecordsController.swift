@@ -91,7 +91,6 @@ struct RecordsScreen: SidecarScreenValue {
     /// One step up of the policy, to approve.
     struct PolicyStep {
         let isLoading: Bool
-        let isNone: Bool
         let id: String
         let owner: String
         let current: String
@@ -273,7 +272,6 @@ final class RecordsController: SidecarScreenController {
         next.step = page.step.map {
             .init(
                 isLoading: $0.loading,
-                isNone: $0.none,
                 id: $0.id_,
                 owner: $0.owner,
                 current: $0.current,
@@ -314,7 +312,6 @@ final class RecordsController: SidecarScreenController {
     /// The DNS host's own page opened: the check waits for the person's return.
     func openedProvider() { records.openedProvider() }
 
-    func openStep() { records.openStep() }
     func closeStep() { records.closeStep() }
     func copyStep(_ id: String) { records.copyStep(id) }
     func protect(_ domain: String) { records.protectDomain(domain) }

@@ -124,6 +124,8 @@ private struct MailListPage: View {
     private var newMessage: KitAction? {
         // a message from a category's address waits for the core (AN-71)
         if case .category = place { return nil }
+        // the home beside All inboxes has the same button
+        if place == .allInboxes, open.isHomeBeside { return nil }
         guard let screen, screen.shown.body != .unavailable else { return nil }
         return KitAction(label: sidecarText("burner_new_message"), systemImage: "square.and.pencil") {
             open(.compose(from: address))

@@ -49,6 +49,7 @@ struct BotThreadRowView: View, Equatable {
             return 0
         }
         switch row.part {
+        case .line(let line) where line.whatId == SdkSidecarThreadLinePlanCut: return KitSpace.m
         case .status, .line: return KitSpace.s
         default: return KitSpace.m
         }
@@ -82,6 +83,8 @@ struct BotThreadRowView: View, Equatable {
                 BotReviewCard(review: review)
             case .result(let result):
                 BotResultCard(result: result, links: links)
+            case .line(let line) where line.whatId == SdkSidecarThreadLinePlanCut:
+                BotPlanCutCard(line: line, onOpen: links.plan)
             case .line(let line):
                 self.line(line)
             case nil:
@@ -198,8 +201,6 @@ struct BotThreadRowView: View, Equatable {
         switch line.whatId {
         case SdkSidecarThreadLineFailed, SdkSidecarThreadLineCompactFailed, SdkSidecarThreadLineProblem:
             return line.text.isEmpty ? nil : line.text
-        case SdkSidecarThreadLinePlanCut:
-            return line.detail.isEmpty ? nil : line.detail
         default:
             return nil
         }
@@ -481,6 +482,25 @@ private struct BotPlanCard: View {
                     supportingLines: 2
                 )
             }
+        }
+    }
+}
+
+/// A step that no longer fits before the deadline, and why (T26), both whole.
+private struct BotPlanCutCard: View {
+    let line: BotThreadLine
+    let onOpen: () -> Void
+
+    var body: some View {
+        KitGroup {
+            KitRow(
+                title: BotRunWords.line(line) ?? "",
+                supporting: line.detail.isEmpty ? nil : line.detail,
+                end: .go(),
+                isWhole: true,
+                action: onOpen
+            )
+            .accessibilityHint(Text(verbatim: sidecarText("bot_work_open_plan")))
         }
     }
 }

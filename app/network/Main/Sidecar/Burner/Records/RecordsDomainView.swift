@@ -57,7 +57,7 @@ private struct RecordsDomainPage: View {
         }
         .kitConfirmation($confirmation)
         .modifier(RecordsSheets(screen: screen, controller: controller))
-        .sheetOffTheFold(item: $record) { RecordSheet(record: $0) }
+        .burnerSheet(record, onClose: { record = nil }) { RecordSheet(record: $0) }
     }
 
     @ViewBuilder

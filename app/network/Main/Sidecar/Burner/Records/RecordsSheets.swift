@@ -17,22 +17,17 @@ struct RecordsSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .signedInSheet(isPresented: Binding(
-                get: { screen?.fix != nil || screen?.copy != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        close()
-                    }
-                }
-            )) {
-                if let screen {
-                    if let fix = screen.fix {
-                        RecordsFixSheet(fix: fix, screen: screen, controller: controller, onClose: close)
-                    } else if let copy = screen.copy {
-                        RecordsCopySheet(copy: copy, controller: controller, onClose: close)
-                    }
+            .burnerSheet(open, onClose: close) { screen in
+                if let fix = screen.fix {
+                    RecordsFixSheet(fix: fix, screen: screen, controller: controller, onClose: close)
+                } else if let copy = screen.copy {
+                    RecordsCopySheet(copy: copy, controller: controller, onClose: close)
                 }
             }
+    }
+
+    private var open: RecordsScreen? {
+        screen.flatMap { $0.fix != nil || $0.copy != nil ? $0 : nil }
     }
 
     private func close() {

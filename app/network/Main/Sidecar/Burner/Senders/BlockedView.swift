@@ -20,16 +20,13 @@ struct BlockedView: View {
 }
 
 private struct BlockedPage: View {
-    private struct Chosen: Identifiable {
-        let id: String
-    }
-
     let screen: BlockedScreen?
     let controller: BlockedController?
     let open: SidecarOpen<BurnerRoute>
 
     @State private var query = ""
-    @State private var chosen: Chosen?
+    /// the sender whose sheet is open, "" for none
+    @State private var chosenId = ""
     /// the sender's own page, asked about before it opens
     @State private var link: BurnerLink?
     /// what the sheet leads to, once it is gone
@@ -51,18 +48,17 @@ private struct BlockedPage: View {
             }
             .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
         }
-        .sheetOffTheFold(item: $chosen, onDismiss: {
+        .burnerSheet(screen?.sender(chosenId), onClose: { chosenId = "" }, onGone: {
+            chosenId = ""
             next?()
             next = nil
-        }) { chosen in
-            if let sender = screen?.sender(chosen.id) {
-                BlockedSheet(sender: sender, canChange: screen?.canChange == true) { step in
-                    next = step.map { step in { take(step, sender) } }
-                    self.chosen = nil
-                }
+        }) { sender in
+            BlockedSheet(sender: sender, canChange: screen?.canChange == true) { step in
+                next = step.map { step in { take(step, sender) } }
+                chosenId = ""
             }
         }
-        .sheetOffTheFold(item: $link) { BurnerLinkSheet(link: $0) }
+        .burnerSheet(link, onClose: { link = nil }) { BurnerLinkSheet(link: $0) }
     }
 
     private func take(_ step: BlockedStep, _ sender: BlockedScreen.Sender) {
@@ -137,7 +133,7 @@ private struct BlockedPage: View {
                 SenderWords.task(sender.task),
             ]),
             end: sender.task.isRunning ? .busy : .go(),
-            action: { chosen = Chosen(id: sender.id) }
+            action: { chosenId = sender.id }
         )
     }
 }

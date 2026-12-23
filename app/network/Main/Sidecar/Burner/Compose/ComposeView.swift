@@ -39,10 +39,8 @@ private struct ComposePage: View {
             .onAppear(perform: take)
             .onChange(of: screen?.version) { _ in take() }
             .kitConfirmation($confirmation)
-            .sheetOffTheFold(isPresented: $isChoosingFrom) {
-                if let screen {
-                    ComposeFromSheet(froms: screen.froms, from: screen.from) { controller?.setFrom($0) }
-                }
+            .burnerSheet(isChoosingFrom ? screen : nil, onClose: { isChoosingFrom = false }) { screen in
+                ComposeFromSheet(froms: screen.froms, from: screen.from) { controller?.setFrom($0) }
             }
     }
 

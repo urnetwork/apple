@@ -93,9 +93,7 @@ private struct MessagePage: View {
             onUndo: { controller?.undo($0) },
             onDismiss: { controller?.dismiss($0) }
         )
-        .sheetOffTheFold(item: $asked) { link in
-            BurnerLinkSheet(link: link)
-        }
+        .burnerSheet(asked, onClose: { asked = nil }) { BurnerLinkSheet(link: $0) }
     }
 
     private var title: String {

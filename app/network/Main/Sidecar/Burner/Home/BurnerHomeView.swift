@@ -81,8 +81,9 @@ private struct BurnerHomePage: View {
                 }
             }
         }
-        .signedInSheet(isPresented: isAddingInbox) {
-            if let screen, let inbox = screen.newInbox {
+        // the controller has the sheet: closing it withdraws what still waits
+        .burnerSheet(screen?.newInbox == nil ? nil : screen, onClose: { controller?.closeNewInbox() }) { screen in
+            if let inbox = screen.newInbox {
                 BurnerNewInboxSheet(inbox: inbox, sendWhenApproved: screen.sendWhenApproved, controller: controller)
             }
         }
@@ -92,18 +93,6 @@ private struct BurnerHomePage: View {
         KitAction(label: sidecarText("burner_new_message"), systemImage: "square.and.pencil") {
             open(.compose(from: ""))
         }
-    }
-
-    // the controller has the sheet: closing it withdraws what still waits
-    private var isAddingInbox: Binding<Bool> {
-        Binding(
-            get: { screen?.newInbox != nil },
-            set: { isPresented in
-                if !isPresented {
-                    controller?.closeNewInbox()
-                }
-            }
-        )
     }
 
     @ViewBuilder

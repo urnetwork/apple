@@ -66,12 +66,10 @@ private struct SearchPage: View {
             }
             .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
         }
-        .signedInSheet(isPresented: $isChoosing) {
-            if let screen {
-                SearchPlaceSheet(screen: screen) { isChoosing = false } onChoose: { scope in
-                    isChoosing = false
-                    controller?.setScope(scope)
-                }
+        .burnerSheet(isChoosing ? screen : nil, onClose: { isChoosing = false }) { screen in
+            SearchPlaceSheet(screen: screen) { isChoosing = false } onChoose: { scope in
+                isChoosing = false
+                controller?.setScope(scope)
             }
         }
         .onChange(of: screen?.isDone) { isDone in

@@ -60,15 +60,8 @@ private struct GroupPage: View {
             }
         }
         .kitConfirmation($confirmation)
-        .signedInSheet(isPresented: Binding(
-            get: { screen?.people != nil },
-            set: { isPresented in
-                if !isPresented {
-                    controller?.closeAdd()
-                }
-            }
-        )) {
-            if let screen, let people = screen.people {
+        .burnerSheet(screen?.people == nil ? nil : screen, onClose: { controller?.closeAdd() }) { screen in
+            if let people = screen.people {
                 GroupAddSheet(screen: screen, people: people, controller: controller) {
                     controller?.closeAdd()
                     onTeam()

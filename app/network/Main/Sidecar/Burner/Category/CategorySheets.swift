@@ -14,23 +14,15 @@ struct CategorySheets: ViewModifier {
     let screen: CategoryScreen?
     let controller: CategoryController?
 
-    private var isOpen: Bool {
-        guard let screen else { return false }
-        return screen.form != nil || screen.addressRotation != nil || screen.passwordRotation != nil
-            || screen.uses != nil
+    private var open: CategoryScreen? {
+        guard let screen, screen.form != nil || screen.addressRotation != nil || screen.passwordRotation != nil
+            || screen.uses != nil else { return nil }
+        return screen
     }
 
     func body(content: Content) -> some View {
         content
-            .signedInSheet(isPresented: Binding(get: { isOpen }, set: { isPresented in
-                if !isPresented {
-                    close()
-                }
-            })) {
-                if let screen {
-                    sheet(screen)
-                }
-            }
+            .burnerSheet(open, onClose: close) { sheet($0) }
     }
 
     @ViewBuilder

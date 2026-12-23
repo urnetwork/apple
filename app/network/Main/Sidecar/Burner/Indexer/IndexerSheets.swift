@@ -18,24 +18,19 @@ enum IndexerStep: Equatable {
 /// One sheet for all of them: a choice of keeper turns into its review in
 /// place.
 struct IndexerSheets: ViewModifier {
+    /// What the sheet is of.
+    private struct Open {
+        let screen: IndexerScreen
+        let step: IndexerStep?
+    }
+
     let screen: IndexerScreen?
     let controller: IndexerController?
     @Binding var step: IndexerStep?
 
     func body(content: Content) -> some View {
         content
-            .signedInSheet(isPresented: Binding(
-                get: { step != nil || screen?.review != nil },
-                set: { isPresented in
-                    if !isPresented {
-                        close()
-                    }
-                }
-            )) {
-                if let screen {
-                    sheet(screen)
-                }
-            }
+            .burnerSheet(open, onClose: close) { sheet($0.screen, $0.step) }
             .onChange(of: screen?.review != nil) { isReviewing in
                 if isReviewing {
                     step = nil
@@ -49,8 +44,12 @@ struct IndexerSheets: ViewModifier {
             }
     }
 
+    private var open: Open? {
+        screen.flatMap { step != nil || $0.review != nil ? Open(screen: $0, step: step) : nil }
+    }
+
     @ViewBuilder
-    private func sheet(_ screen: IndexerScreen) -> some View {
+    private func sheet(_ screen: IndexerScreen, _ step: IndexerStep?) -> some View {
         if let review = screen.review {
             IndexerReviewSheet(review: review, screen: screen, controller: controller, onClose: close)
         } else if step == .store, let store = screen.store {

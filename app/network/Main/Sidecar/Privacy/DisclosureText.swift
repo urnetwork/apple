@@ -61,10 +61,10 @@ struct DisclosureSections: View {
                 lines(text.privateLines)
             }
         }
-        KitNote(text: [
-            sidecarText("support_notice_version", text.id, String(text.textVersion)),
-            sidecarText("settings_auto_approval_revision", text.locale, String(text.textRevision)),
-        ].joined(separator: " · "))
+        KitNote(text: KitRules.facts([
+            sidecarText("support_notice_version", text.id, text.textVersion.formatted()),
+            sidecarText("settings_auto_approval_revision", text.locale, text.textRevision.formatted()),
+        ]) ?? "")
             .padding(.top, KitSpace.gap(.block))
     }
 

@@ -325,12 +325,19 @@ enum KitRules {
 
     /// The facts of a row's one supporting line, the blank ones left out:
     /// "This device · 9 min. ago". Nil for none.
-    static func facts(_ facts: [String?]) -> String? {
+    static func facts(_ facts: [String?], locale: Locale = .current) -> String? {
         let kept = facts.compactMap { fact -> String? in
             guard let fact, !fact.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
             return fact
         }
-        return kept.isEmpty ? nil : kept.joined(separator: " · ")
+        return kept.isEmpty ? nil : kept.joined(separator: factSeparator(locale: locale))
+    }
+
+    /// What stands between two facts: a dot, but a comma where the app writes
+    /// Arabic-Indic or Persian digits, whose zero looks like the dot. Arabic
+    /// has Latin digits in some countries, so the zero decides.
+    static func factSeparator(locale: Locale) -> String {
+        ["\u{0660}", "\u{06F0}"].contains(0.formatted(.number.locale(locale))) ? "\u{060C} " : " · "
     }
 
     /// Each row's place on its card where the rows of one group share a card,
@@ -415,9 +422,16 @@ enum KitMoney {
         // the least the form can show, and whether half of it is still more
         let least = Decimal(1) / pow(Decimal(10), mostDigits)
         if nanoUsd != 0, abs(amount) * 2 < least {
-            let bound = format.format(nanoUsd < 0 ? -least : least)
+            let bound = marked(format.format(nanoUsd < 0 ? -least : least), locale: locale)
             return nanoUsd < 0 ? "> \(bound)" : "< \(bound)"
         }
-        return format.format(amount)
+        return marked(format.format(amount), locale: locale)
+    }
+
+    /// "US$" keeps its order in a line written from right to left, where a
+    /// dollar sign at its end would move to the other side.
+    private static func marked(_ money: String, locale: Locale) -> String {
+        guard locale.language.characterDirection == .rightToLeft else { return money }
+        return money.replacingOccurrences(of: "US$", with: "US$\u{200E}")
     }
 }

@@ -34,7 +34,7 @@ enum KitEnd {
 }
 
 /// The one list element: an optional leading icon or avatar, a title on one
-/// line, at most one supporting line whose facts are joined by " · "
+/// line, at most one supporting line whose facts KitRules.facts joins
 /// (KitRules.facts), and one thing at its end. The whole row is the touch
 /// target.
 ///

@@ -189,6 +189,24 @@ struct KitRulesTests {
 
     // MARK: rules with no vectors yet
 
+    /// The zero of Arabic-Indic and of Persian digits looks like the dot.
+    @Test func aCommaJoinsFactsWhereTheDigitsLookLikeTheDot() {
+        for id in ["ar_EG", "fa_IR", "en_US@numbers=arab"] {
+            #expect(KitRules.facts(["a", nil, "b"], locale: Locale(identifier: id)) == "a\u{060C} b", "\(id)")
+        }
+        for id in ["en_US", "de_DE", "he_IL", "ar_MA", "ar_EG@numbers=latn"] {
+            #expect(KitRules.facts(["a", " ", "b"], locale: Locale(identifier: id)) == "a · b", "\(id)")
+        }
+    }
+
+    @Test func dollarsKeepTheirOrderFromRightToLeft() {
+        for form in [KitMoneyForm.balance, .price, .exact] {
+            let arabic = KitMoney.text(nanoUsd: 2_500_000_000, form: form, locale: Locale(identifier: "ar_EG"))
+            #expect(arabic.contains("US$\u{200E}"), "\(arabic)")
+            #expect(!KitMoney.text(nanoUsd: 2_500_000_000, form: form, locale: Locale(identifier: "en_CA")).contains("\u{200E}"))
+        }
+    }
+
     @Test func aReadStateTheAppDoesNotKnowIsUnavailable() {
         #expect(KitBody(readState: "loading") == .skeleton)
         #expect(KitBody(readState: "content") == .content)

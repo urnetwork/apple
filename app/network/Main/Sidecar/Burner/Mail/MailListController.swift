@@ -1,0 +1,244 @@
+//
+//  MailListController.swift
+//  URnetwork
+//
+//  A list of mail as plain values: every inbox together, one inbox, a group's
+//  or a category's (DESIGN-UI B3, B4, B14, B20; sdk,
+//  sidecar_mail_list_view_controller.go).
+//
+
+import Foundation
+import URnetworkSdk
+
+/// Which list a screen shows.
+enum MailPlace: Hashable {
+    /// every inbox and group together, the categories left out (Q-UI-7)
+    case allInboxes
+    /// one inbox; a group's names its repository
+    case inbox(address: String, groupRepoId: String)
+    /// every address of a category, by its label
+    case category(label: String)
+}
+
+/// A message in a list. It is someone's mail, so it is never printed.
+struct MailRow: SidecarRow, CustomStringConvertible {
+    let id: String
+    let version: Int64
+    /// the sender's own claim, and the address that it is beside
+    let senderName: String
+    let senderAddress: String
+    let senderInitial: String
+    let senderColor: Int
+    let subject: String
+    let snippet: String
+    let date: Date?
+    let isUnread: Bool
+    let isFlagged: Bool
+    let attachmentCount: Int
+    /// the inbox it is in, "" in a list of one address
+    let inboxName: String
+    /// an SdkSidecarMailLabel* value
+    let label: String
+    let code: String
+    let codeText: String
+    /// in Spam alone: an SdkSidecarMailSpam* value, and a whole percent, -1
+    /// where that isn't known
+    let spamReason: String
+    let spamPercent: Int
+
+    init(_ row: SdkSidecarMailRow) {
+        id = row.key
+        version = row.version
+        senderName = row.senderName
+        senderAddress = row.senderAddress
+        senderInitial = row.senderInitial
+        senderColor = row.senderColor
+        subject = row.subject
+        snippet = row.snippet
+        date = sidecarDate(millis: row.timeMillis)
+        isUnread = row.unread
+        isFlagged = row.flagged
+        attachmentCount = row.attachmentCount
+        inboxName = row.inboxName
+        label = row.label
+        code = row.code
+        codeText = row.codeText
+        spamReason = row.spamReason
+        spamPercent = row.spamPercent
+    }
+
+    var description: String { "MailRow" }
+}
+
+/// What became of a change to a message, until it is dismissed.
+struct MailNotice: Equatable {
+    let number: Int64
+    /// an SdkSidecarMailChange* value, and an SdkSidecarMailNotice* one
+    let change: String
+    let state: String
+    let isUndo: Bool
+    let canUndo: Bool
+    let isNotLearned: Bool
+
+    init(_ notice: SdkSidecarMailNotice) {
+        number = notice.number
+        change = notice.change
+        state = notice.state
+        isUndo = notice.undoes
+        canUndo = notice.canUndo
+        isNotLearned = notice.notLearned
+    }
+}
+
+struct MailListScreen: SidecarScreenValue {
+    /// One address that All inboxes can be narrowed to.
+    struct Chip: Equatable {
+        let address: String
+        let name: String
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// "" for All inboxes
+    var name = ""
+    /// an SdkSidecarMailInbox* value
+    var inboxKind = ""
+    var receives = true
+    var unread: BurnerCount?
+    /// an SdkSidecarMailFolder* value
+    var folder = SdkSidecarMailFolderInbox
+    var chips: [Chip] = []
+    var chip = ""
+    var canManage = false
+    var mail = SidecarRows<MailRow>()
+    /// the day each message stands under, by its id
+    var days: [String: String] = [:]
+    /// several pages held none of this list's mail: it goes on when the person
+    /// says so
+    var isPaused = false
+    /// some of it can't be read on this device
+    var isUnreadable = false
+    var notice: MailNotice?
+}
+
+final class MailListController: SidecarScreenController {
+    private let list: SdkSidecarMailListViewController
+
+    init?(_ source: SidecarSource, place: MailPlace) {
+        guard let list = source.sidecar.openMailListViewController(source.api) else { return nil }
+        self.list = list
+        switch place {
+        case .allInboxes:
+            list.showAllInboxes()
+        case .inbox(let address, let groupRepoId):
+            if groupRepoId.isEmpty {
+                list.showInbox(address)
+            } else {
+                list.showGroup(address, repoId: groupRepoId)
+            }
+        case .category(let label):
+            list.showCategory(label)
+        }
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = list.add(Changed(changed))
+        return { sub?.close() }
+    }
+
+    func start() {
+        // where the person is now: the days are theirs
+        let zone = BurnerZone()
+        list.setTimeZone(zone.name, offsetSeconds: zone.offsetSeconds)
+        list.start()
+    }
+
+    func stop() { list.stop() }
+    func close() { list.close() }
+
+    func read(after held: MailListScreen?) -> MailListScreen? {
+        guard let snapshot = list.getSnapshotSince(held?.version ?? 0) else { return nil }
+        if let next = Self.next(held ?? MailListScreen(), snapshot) { return next }
+        return list.getSnapshotSince(0).flatMap { Self.next(MailListScreen(), $0) }
+    }
+
+    private static func next(_ held: MailListScreen, _ snapshot: SdkSidecarMailListSnapshot) -> MailListScreen? {
+        var next = held
+        next.version = snapshot.version
+        next.shown = KitShown(snapshot.read)
+        next.name = snapshot.name
+        next.inboxKind = snapshot.inboxKind
+        next.receives = snapshot.receives
+        next.unread = snapshot.unread.map(BurnerCount.init)
+        next.folder = snapshot.folder
+        next.chips = burnerValues(snapshot.chips?.len()) { index in
+            snapshot.chips?.get(index).map { .init(address: $0.address, name: $0.name) }
+        }
+        next.chip = snapshot.chip
+        next.canManage = snapshot.canManage
+        next.isPaused = snapshot.paused
+        next.isUnreadable = snapshot.unreadable
+        next.notice = snapshot.notice.map(MailNotice.init)
+        guard next.mail.apply(snapshot.list, row: { snapshot.rows?.get($0).map(MailRow.init) }) else { return nil }
+        next.days = [:]
+        // each day counts the rows under it, from the first
+        var index = 0
+        for day in burnerValues(snapshot.days?.len(), { snapshot.days?.get($0) }) {
+            for row in next.mail.rows.dropFirst(index).prefix(max(0, day.count)) {
+                next.days[row.id] = day.day
+            }
+            index += max(0, day.count)
+        }
+        return next
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func retry() { list.refresh() }
+    func showFolder(_ folder: String) { list.showFolder(folder) }
+    /// All inboxes, narrowed to one of its chips; "" for every one.
+    func narrow(_ address: String) { list.narrow(address) }
+    func setAtNewest(_ isAtNewest: Bool) { list.setAtNewest(isAtNewest) }
+    func goToNewest() { list.goToNewest() }
+    func loadOlder() { list.loadOlder() }
+    func loadNewer() { list.loadNewer() }
+    func lookFurther() { list.lookFurther() }
+    /// `change` is an SdkSidecarMailChange* value.
+    func change(_ change: String, of id: String) { list.change(change, key: id) }
+    func undo(_ notice: MailNotice) { list.undo(notice.number) }
+    func dismiss(_ notice: MailNotice) { list.dismissNotice(notice.number) }
+
+    /// The message beside one of the list's, "" for none. It works while the
+    /// list is covered.
+    func neighbor(of id: String, isOlder: Bool) -> String { list.neighborKey(id, older: isOlder) }
+}
+
+/// On an sdk thread.
+private final class Changed: NSObject, SdkSidecarMailListListenerProtocol {
+    private let changed: () -> Void
+    init(_ changed: @escaping () -> Void) { self.changed = changed }
+    func mailListChanged() { changed() }
+}
+
+/// The lists that are open, so a message can show the one before it or after
+/// it in the list it was opened from.
+@MainActor
+final class MailLists: ObservableObject {
+    private struct Held {
+        weak var controller: MailListController?
+        var version: Int64
+    }
+
+    /// published as a list changes, since a message's neighbors change with it
+    @Published private var lists: [BurnerRoute: Held] = [:]
+
+    func note(_ route: BurnerRoute, _ controller: MailListController?, version: Int64) {
+        lists = lists.filter { $0.value.controller != nil }
+        lists[route] = Held(controller: controller, version: version)
+    }
+
+    /// "" for none.
+    func neighbor(of id: String, in route: BurnerRoute, isOlder: Bool) -> String {
+        lists[route]?.controller?.neighbor(of: id, isOlder: isOlder) ?? ""
+    }
+}

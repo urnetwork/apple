@@ -7,18 +7,46 @@
 
 import SwiftUI
 
-/// The screens under the inbox.
-enum BurnerRoute: SidecarRoute {
-    init?(screenId: String) {
-        nil
-    }
-}
-
 struct BurnerArea: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
     let navigator: SidecarNavigator<BurnerRoute>
+    /// the profile's name, "" while it isn't known
+    let profileName: String
+
+    @StateObject private var lists = MailLists()
 
     var body: some View {
-        NavigationStack {
+        SidecarAreaView(
+            navigator: navigator,
+            hasLists: true,
+            nothingChosen: sidecarText("burner_choose_place")
+        ) { open in
+            BurnerHomeView(open: open, profileName: profileName, onPair: pair)
+        } page: { route, open in
+            page(route, open)
+                // another thing in the same place is another screen, with a
+                // controller of its own
+                .id(route)
+        }
+        .environmentObject(lists)
+    }
+
+    /// ST18: this device's pairing with the one that has the mail.
+    private func pair() {
+        deepLinkRouter.open(.place(.account([.sidecar(.otherDevices(.home))])))
+    }
+
+    @ViewBuilder
+    private func page(_ route: BurnerRoute, _ open: SidecarOpen<BurnerRoute>) -> some View {
+        switch route {
+        case .allInboxes:
+            MailListView(place: .allInboxes, route: route, open: open)
+        case .inbox(let address, let groupRepoId):
+            MailListView(place: .inbox(address: address, groupRepoId: groupRepoId), route: route, open: open)
+        case .categoryInbox(let label):
+            MailListView(place: .category(label: label), route: route, open: open)
+        default:
             SidecarComing(title: sidecarText("tab_burner"))
         }
     }

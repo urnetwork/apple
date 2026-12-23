@@ -393,7 +393,8 @@ struct MainNavigationSplitView: View {
                     navigators: sidecarNavigators,
                     api: api,
                     urApiService: urApiService,
-                    device: device
+                    device: device,
+                    profileName: networkUserViewModel.networkUser?.userName ?? ""
                 )
                 .background(themeManager.currentTheme.backgroundColor)
             }

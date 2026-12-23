@@ -23,6 +23,7 @@ enum SidecarPhoneName {
     static let stateUnavailable = "unavailable"
 
     static let unavailableNotPreview = "not_preview"
+    static let unavailablePersonUnknown = "person_unknown"
     static let unavailableEnrollRefused = "enroll_refused"
     static let unavailableKeyStoreFailed = "keystore_failed"
     static let unavailableOpenFailed = "open_failed"
@@ -44,13 +45,17 @@ struct SidecarPhoneReading: Equatable {
     /// a screen may call the Sidecar, or show what it holds of it
     var runs = false
     var shows = false
+    /// the person whose Sidecar the screens held has left. With `shows` the
+    /// next person's is on its way
+    var forgets = false
     /// names the open Sidecar, 0 for none
     var sessionId: Int64 = 0
 
     /// The screens have the Sidecar: one that runs, or the one they held
-    /// before (`heldId`), whose content they keep through a pause.
+    /// before (`heldId`), whose content they keep through a pause. Never one
+    /// whose person has left.
     func isShown(heldId: Int64?) -> Bool {
-        sessionId != 0 && (runs || shows && heldId == sessionId)
+        !forgets && sessionId != 0 && (runs || shows && heldId == sessionId)
     }
 
     /// An id the app doesn't know is unavailable, never online: a newer state

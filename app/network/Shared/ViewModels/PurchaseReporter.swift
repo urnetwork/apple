@@ -84,13 +84,15 @@ struct EntitlementProof {
  * had been stranded (start the confirmation poll). `sandboxRefused` is set
  * when the server refused a reported sandbox purchase (a TestFlight build on
  * an account that is not an internal tester): the restore shows the neutral
- * line instead of "Purchase found".
+ * line instead of "Purchase found". `retryDayMillis` is the day a refused
+ * restore can succeed (`SdkPurchaseRestoreRetryDayMillis`), 0 for none.
  */
 struct EntitlementScanResult {
     var foundCurrent = false
     var foundOther = false
     var newlyCredited = false
     var sandboxRefused = false
+    var retryDayMillis: Int64 = 0
     var reportResults: [UInt64: PurchaseReportOutcome] = [:]
 }
 
@@ -391,6 +393,9 @@ final class PurchaseReporter {
                     scan.foundOther = true
                 }
             }
+            if case .wrongNetwork(let retryDayMillis) = result {
+                scan.retryDayMillis = SdkPurchaseRestoreEarlierRetryDayMillis(scan.retryDayMillis, retryDayMillis)
+            }
             switch result {
             case .credited:
                 scan.newlyCredited = true
@@ -453,6 +458,9 @@ final class PurchaseReporter {
 
     enum ReportAttemptResult {
         case status(String)
+        /// wrong_network, naming the day a restore can succeed
+        /// (`SdkPurchaseRestoreRetryDayMillis`)
+        case wrongNetworkUntil(dayMillis: Int64)
         /// invalid, naming a refused sandbox purchase (`SdkIsSandboxPurchaseRefusal`)
         case sandboxPurchaseRefused
         case transportFailure
@@ -462,7 +470,7 @@ final class PurchaseReporter {
     private enum ReportResult {
         case credited
         case alreadyCredited
-        case wrongNetwork
+        case wrongNetwork(retryDayMillis: Int64)
         case invalid
         case sandboxPurchase
         case deferredNoSession
@@ -510,10 +518,12 @@ final class PurchaseReporter {
                 case SdkPurchaseReportStatusAlreadyCredited:
                     return .alreadyCredited
                 case SdkPurchaseReportStatusWrongNetwork:
-                    return .wrongNetwork
+                    return .wrongNetwork(retryDayMillis: 0)
                 default:
                     return .invalid
                 }
+            case .wrongNetworkUntil(let dayMillis):
+                return .wrongNetwork(retryDayMillis: dayMillis)
             case .sandboxPurchaseRefused:
                 return .sandboxPurchase
             case .status, .transportFailure:
@@ -548,6 +558,11 @@ final class PurchaseReporter {
                 // the refusal's code, never its message text
                 if SdkIsSandboxPurchaseRefusal(result) {
                     continuation.resume(returning: .sandboxPurchaseRefused)
+                    return
+                }
+                let retryDayMillis = SdkPurchaseRestoreRetryDayMillis(result)
+                if 0 < retryDayMillis {
+                    continuation.resume(returning: .wrongNetworkUntil(dayMillis: retryDayMillis))
                     return
                 }
                 continuation.resume(returning: .status(status))

@@ -825,6 +825,12 @@ class AppStoreSubscriptionManager: ObservableObject {
             restoreResultMessage = String(localized: "Purchase found. Confirming your plan — it will update automatically.")
             return .restored
         }
+        if foundOther && 0 < scan.retryDayMillis {
+            // on a guest account used in the last 30 days: when that was on a
+            // lost phone, a restore from this day on moves it here
+            restoreResultMessage = String(localized: "This plan is on an account that was used in the last 30 days. If that was on a phone you no longer have, tap Restore purchases again from \(Self.retryDay(scan.retryDayMillis)).")
+            return .restoredOtherNetwork
+        }
         if foundOther {
             restoreResultMessage = String(localized: "Your subscription was purchased under a different account. Log in to that account to use it.")
             return .restoredOtherNetwork
@@ -835,6 +841,16 @@ class AppStoreSubscriptionManager: ObservableObject {
         }
         restoreResultMessage = String(localized: "No previous purchases were found.")
         return .nothingToRestore
+    }
+
+    /// The server's calendar day in the person's language ("January 24"). It is
+    /// the start of that day in UTC, so it is written in UTC.
+    nonisolated static func retryDay(_ dayMillis: Int64, locale: Locale = .autoupdatingCurrent) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.setLocalizedDateFormatFromTemplate("MMMMd")
+        return formatter.string(from: Date(timeIntervalSince1970: TimeInterval(dayMillis) / 1000))
     }
 
     @MainActor

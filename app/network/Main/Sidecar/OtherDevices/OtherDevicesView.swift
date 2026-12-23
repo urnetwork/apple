@@ -237,7 +237,8 @@ private struct RevokePlanStep: View {
                 title: row.name.isEmpty ? OtherDevicesWords.kind(row.kindId) : row.name,
                 supporting: row.name.isEmpty ? sidecarAddress(row.idText) : OtherDevicesWords.kind(row.kindId),
                 end: row.canChoose ? .toggle(isOn: row.isOn) { controller?.setKey(row, isOn: $0) } : .none,
-                isEnabled: !isRevoking
+                isEnabled: !isRevoking,
+                isWhole: true
             )
         } head: {
             KitPageNote(revocation.hasNoPresence ? sidecarText("other_device_no_key_here") : nil)

@@ -133,7 +133,8 @@ private struct StoragePage: View {
                                 : sidecarText("storage_backup_line"),
                             end: screen.actId == SdkSidecarStorageActBackup
                                 ? .busy
-                                : .toggle(isOn: backup.isOn) { controller?.setBackup(isOn: $0) }
+                                : .toggle(isOn: backup.isOn) { controller?.setBackup(isOn: $0) },
+                            isWhole: true
                         )
                     }
                 }

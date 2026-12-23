@@ -102,6 +102,7 @@ private struct DisclosuresList: View {
             supporting: KitRules.facts([row.summary, isNeeded ? updated : nil]),
             end: end,
             isSelected: row.id == besideId,
+            isWhole: true,
             action: { controller?.open(row.id) }
         )
     }

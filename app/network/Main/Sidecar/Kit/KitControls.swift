@@ -414,6 +414,7 @@ struct KitChoice<ID: Hashable>: View {
                     supporting: option.detail,
                     end: .choice(isChosen: option.id == selected),
                     isEnabled: option.isEnabled,
+                    isWhole: true,
                     action: { onSelect(option.id) }
                 )
                 .kitSegment(KitRules.place(index: index, count: options.count))

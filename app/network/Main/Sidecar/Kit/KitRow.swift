@@ -43,7 +43,8 @@ enum KitEnd {
 /// too long to stand beside the title goes under it (KitRules.split). The
 /// supporting line wraps and is never cut, since a permission, a price or a
 /// warning may be in it; pass `supportingLines` for text someone else wrote,
-/// such as a message's first line.
+/// such as a message's first line. A title that a person decides by, such as
+/// an answer to choose or a price, is `isWhole`: it takes the lines it needs.
 struct KitRow<Leading: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     /// 100 at the person's own text size, for KitRules.titleLines
@@ -56,6 +57,7 @@ struct KitRow<Leading: View>: View {
     let isSelected: Bool
     let isEnabled: Bool
     let supportingLines: Int?
+    let isWhole: Bool
     let action: (() -> Void)?
     let leading: Leading
 
@@ -66,6 +68,7 @@ struct KitRow<Leading: View>: View {
         isSelected: Bool = false,
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
+        isWhole: Bool = false,
         action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading
     ) {
@@ -75,6 +78,7 @@ struct KitRow<Leading: View>: View {
         self.isSelected = isSelected
         self.isEnabled = isEnabled
         self.supportingLines = supportingLines
+        self.isWhole = isWhole
         self.action = action
         self.leading = leading()
     }
@@ -162,7 +166,7 @@ struct KitRow<Leading: View>: View {
                 .font(themeManager.currentTheme.kitBodyFont)
                 // the supporting line, which says why, keeps its contrast
                 .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
-                .lineLimit(KitRules.titleLines(fontScale: fontPercent / 100))
+                .lineLimit(isWhole ? nil : KitRules.titleLines(fontScale: fontPercent / 100))
             if let supporting {
                 Text(verbatim: supporting)
                     .font(themeManager.currentTheme.kitDetailFont)
@@ -237,6 +241,7 @@ extension KitRow where Leading == EmptyView {
         isSelected: Bool = false,
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
+        isWhole: Bool = false,
         action: (() -> Void)? = nil
     ) {
         self.init(
@@ -246,6 +251,7 @@ extension KitRow where Leading == EmptyView {
             isSelected: isSelected,
             isEnabled: isEnabled,
             supportingLines: supportingLines,
+            isWhole: isWhole,
             action: action,
             leading: { EmptyView() }
         )

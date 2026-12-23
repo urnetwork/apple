@@ -37,8 +37,10 @@ enum BurnerRoute: SidecarRoute {
     case blocked
     /// one decision of B25 by its key, changed to `choice`
     case changeSender(key: String, choice: String)
-    /// B21 and B22
+    /// B21, every domain of the network's mail
     case records
+    /// one of them, with its Fix (B22)
+    case recordsDomain(domain: String)
     /// B10 and B11
     case indexer
     /// a new message, from an inbox's address or "" for none

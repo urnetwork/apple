@@ -86,6 +86,10 @@ struct BurnerArea: View {
             CleanupView(place: .change(key: key, choice: choice), open: open)
         case .blocked:
             BlockedView(open: open)
+        case .records:
+            RecordsView(open: open)
+        case .recordsDomain(let domain):
+            RecordsDomainView(domain: domain)
         default:
             SidecarComing(title: sidecarText("tab_burner"))
         }

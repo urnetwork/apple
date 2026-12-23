@@ -52,15 +52,6 @@ struct BotQuestionPart {
         let preview: String
         let isRecommended: Bool
         let isChosen: Bool
-
-        fileprivate init(_ option: SdkSidecarRunQuestionOption) {
-            self.option = option.option
-            label = option.label
-            about = option.description
-            preview = option.preview
-            isRecommended = option.recommended
-            isChosen = option.chosen
-        }
     }
 
     let header: String
@@ -73,13 +64,26 @@ struct BotQuestionPart {
     static func parts(_ list: SdkSidecarRunQuestionPartList?) -> [BotQuestionPart] {
         sidecarValues(list?.len(), { list?.get($0) }, BotQuestionPart.init)
     }
+}
 
-    private init(_ part: SdkSidecarRunQuestionPart) {
+private extension BotQuestionPart {
+    init(_ part: SdkSidecarRunQuestionPart) {
         header = part.header
         question = part.question
         isMultiple = part.multiple
         options = sidecarValues(part.options?.len(), { part.options?.get($0) }, Option.init)
         other = part.other
+    }
+}
+
+private extension BotQuestionPart.Option {
+    init(_ option: SdkSidecarRunQuestionOption) {
+        self.option = option.option
+        label = option.label
+        about = option.description
+        preview = option.preview
+        isRecommended = option.recommended
+        isChosen = option.chosen
     }
 }
 

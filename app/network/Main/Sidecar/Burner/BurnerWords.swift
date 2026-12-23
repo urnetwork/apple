@@ -110,16 +110,33 @@ enum BurnerDay {
         }
     }
 
-    /// When a message came: the time today, the weekday this week, else the
-    /// date.
-    static func time(_ date: Date, day: String) -> String {
-        switch day {
-        case SdkSidecarDayToday:
+    /// When a message came, as every list of mail says it (MailTime). `day` is
+    /// the one it stands under, "" in a list without days.
+    static func time(_ date: Date, day: String = "") -> String {
+        switch MailTime.of(date, under: heading(day), now: Date(), calendar: .current) {
+        case .time:
             return date.formatted(date: .omitted, time: .shortened)
-        case SdkSidecarDayYesterday, SdkSidecarDayWeek:
+        case .weekday:
             return date.formatted(.dateTime.weekday(.abbreviated))
+        case .date(let hasYear):
+            return hasYear
+                ? date.formatted(date: .abbreviated, time: .omitted)
+                : date.formatted(.dateTime.month(.abbreviated).day())
+        }
+    }
+
+    private static func heading(_ day: String) -> MailTime.Heading {
+        switch day {
+        case "":
+            return .none
+        case SdkSidecarDayToday:
+            return .today
+        case SdkSidecarDayYesterday:
+            return .yesterday
+        case SdkSidecarDayWeek:
+            return .week
         default:
-            return date.formatted(.dateTime.month(.abbreviated).day())
+            return .older
         }
     }
 

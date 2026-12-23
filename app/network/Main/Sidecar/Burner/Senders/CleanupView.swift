@@ -243,19 +243,22 @@ private struct CleanupCard: View {
                     ),
                     supporting: KitRules.facts(reasons)
                 )
+                .kitSegment(.middle)
                 KitRow(title: SenderWords.why(card.whyId))
-                    .kitSegment(.last)
-            }
-            if !card.subjects.isEmpty {
-                VStack(alignment: .leading, spacing: KitSpace.xs) {
-                    ForEach(Array(card.subjects.enumerated()), id: \.offset) { subject in
-                        Text(verbatim: subject.element)
-                            .font(themeManager.currentTheme.kitDetailFont)
-                            .foregroundColor(themeManager.currentTheme.textColor)
-                            .lineLimit(2)
+                    .kitSegment(card.subjects.isEmpty ? .last : .middle)
+                if !card.subjects.isEmpty {
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
+                        ForEach(Array(card.subjects.enumerated()), id: \.offset) { subject in
+                            Text(verbatim: subject.element)
+                                .font(themeManager.currentTheme.kitDetailFont)
+                                .foregroundColor(themeManager.currentTheme.textColor)
+                                .lineLimit(2)
+                        }
                     }
+                    .padding(.horizontal, KitSpace.edge)
+                    .padding(.vertical, KitSpace.m)
+                    .kitSegment(.last)
                 }
-                .padding(.horizontal, KitSpace.edge)
             }
             if isOneSender {
                 KitNote(text: sidecarText("burner_cleanup_refusal"))

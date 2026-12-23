@@ -327,19 +327,17 @@ private struct CategoryPasswordSheet: View {
 
     private var password: some View {
         KitGroup {
-            KitRow(title: String(localized: "Password"))
+            KitRow(
+                title: String(localized: "Password"),
+                end: rotation.canDraw
+                    ? .act(KitAction(label: sidecarText("burner_rotate_another")) { controller?.redrawPassword() })
+                    : .none
+            )
             if let controller, rotation.hasPassword {
                 BurnerSecretText(text: controller.newPassword())
                     .padding(.bottom, KitSpace.s)
                     // each one drawn is read anew
                     .id(rotation.drawNumber)
-            }
-            if rotation.canDraw {
-                KitRow(
-                    title: sidecarText("burner_rotate_another"),
-                    action: { controller?.redrawPassword() }
-                )
-                .kitSegment(.last)
             }
         }
     }

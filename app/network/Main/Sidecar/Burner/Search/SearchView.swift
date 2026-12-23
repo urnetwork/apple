@@ -198,7 +198,7 @@ private struct SearchPage: View {
                     screen.isGrouped ? nil : burnerAddress(match.inboxName),
                 ]) ?? "",
             ].filter { !$0.isEmpty }.joined(separator: "\n"),
-            end: match.date.map { .value(CategoryWords.date($0)) } ?? .none,
+            end: match.date.map { .value(BurnerDay.time($0)) } ?? .none,
             supportingLines: 4,
             action: { open(.message(id: match.messageId)) }
         ) {

@@ -201,7 +201,6 @@ private struct CategoryAddressSheet: View {
                                 .map { sidecarText("burner_address_receives_until", CategoryWords.date($0)) }
                                 ?? sidecarText("burner_category_burned")
                         )
-                        .kitSegment(.last)
                     }
                 }
             } else {

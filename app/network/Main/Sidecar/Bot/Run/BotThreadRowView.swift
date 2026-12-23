@@ -532,18 +532,21 @@ private struct BotReviewCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
             KitGroup {
-                KitRow(
-                    title: review.isPassed ? sidecarText("delivery_review_passed") : sidecarText("delivery_review_failed"),
-                    supporting: KitRules.facts([
-                        review.model, sidecarText("delivery_review_check"), BotRunWords.price(review.nanoUsd),
-                    ]),
-                    end: BotRunWords.severity(review.severityId)
-                        .map { .chip($0, review.isPassed ? .neutral : .danger) } ?? .none
-                )
-                if !review.reasons.isEmpty {
-                    BotFindings(reasons: review.reasons)
-                        .padding(.horizontal, KitSpace.edge)
-                        .padding(.bottom, KitSpace.m)
+                VStack(alignment: .leading, spacing: 0) {
+                    KitRow(
+                        title: review.isPassed
+                            ? sidecarText("delivery_review_passed") : sidecarText("delivery_review_failed"),
+                        supporting: KitRules.facts([
+                            review.model, sidecarText("delivery_review_check"), BotRunWords.price(review.nanoUsd),
+                        ]),
+                        end: BotRunWords.severity(review.severityId)
+                            .map { .chip($0, review.isPassed ? .neutral : .danger) } ?? .none
+                    )
+                    if !review.reasons.isEmpty {
+                        BotFindings(reasons: review.reasons)
+                            .padding(.horizontal, KitSpace.edge)
+                            .padding(.bottom, KitSpace.m)
+                    }
                 }
             }
             if !review.reasons.isEmpty {

@@ -188,7 +188,6 @@ struct ComposeFields: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, KitSpace.edge)
-        .kitSegment(.middle)
     }
 
     private func next(after field: ComposeField) -> ComposeField {
@@ -221,7 +220,6 @@ struct ComposeFields: View {
                 .accessibilityLabel(Text(verbatim: ComposeField.subject.label))
         }
         .padding(.horizontal, KitSpace.edge)
-        .kitSegment(.last)
     }
 }
 

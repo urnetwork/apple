@@ -1,0 +1,200 @@
+//
+//  MailToolsView.swift
+//  URnetwork
+//
+//  The tools of one inbox or group (DESIGN-UI B18), or the inboxes to choose
+//  one from.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct MailToolsView: View {
+    /// "" for the inboxes to choose from
+    let address: String
+    let groupRepoId: String
+    let open: SidecarOpen<BurnerRoute>
+    /// Settings, Automatic approvals, where adding events is asked for or not
+    let onApprovals: () -> Void
+
+    var body: some View {
+        SidecarScreen(open: {
+            MailToolsController($0, address: address, groupRepoId: groupRepoId)
+        }) { screen, controller in
+            MailToolsPage(
+                screen: screen,
+                controller: controller,
+                isChosen: !address.isEmpty,
+                open: open,
+                onApprovals: onApprovals
+            )
+        }
+    }
+}
+
+private struct MailToolsPage: View {
+    let screen: MailToolsScreen?
+    let controller: MailToolsController?
+    /// one inbox's tools, and not the choice of one
+    let isChosen: Bool
+    let open: SidecarOpen<BurnerRoute>
+    let onApprovals: () -> Void
+
+    @State private var query = ""
+
+    private var shown: KitShown { screen?.shown ?? .loading }
+
+    var body: some View {
+        KitScreen(title: title) {
+            if isChosen {
+                tools
+            } else {
+                KitRead(
+                    shown: shown,
+                    words: burnerReadWords(shown, empty: sidecarText("burner_unavailable")),
+                    onRetry: { controller?.retry() }
+                ) {
+                    if let screen {
+                        inboxes(screen)
+                    }
+                }
+                .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
+            }
+        }
+    }
+
+    private var title: String {
+        guard isChosen, let screen else { return sidecarText("burner_mail_tools") }
+        if !screen.name.isEmpty {
+            return screen.name
+        }
+        return screen.address.isEmpty ? sidecarText("burner_mail_tools") : burnerAddress(screen.address)
+    }
+
+    private func inboxes(_ screen: MailToolsScreen) -> some View {
+        KitSection {
+            if screen.canSearch {
+                KitSearch(text: $query, label: sidecarText("burner_search_title"))
+                    .padding(.bottom, KitSpace.gap(.tight))
+                    .onChange(of: query) { controller?.search($0) }
+            }
+            KitRows(rows: screen.inboxes.rows) { inbox in
+                KitRow(
+                    title: inbox.name.isEmpty ? burnerAddress(inbox.address) : inbox.name,
+                    supporting: inbox.name.isEmpty ? nil : burnerAddress(inbox.address),
+                    end: .go(),
+                    action: { open(.mailTools(address: inbox.address, groupRepoId: inbox.groupRepoId)) }
+                )
+            }
+            BurnerMore(edges: screen.inboxes.edges, count: screen.inboxes.rows.count) {
+                controller?.loadMore()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var tools: some View {
+        switch screen?.target {
+        case SdkSidecarMailToolsAvailable:
+            if let screen {
+                if screen.canClean {
+                    senders(screen)
+                }
+                calendars(screen)
+            }
+        case SdkSidecarMailToolsUnavailable:
+            KitSection {
+                KitMessage(
+                    text: screen?.groupRepoId.isEmpty == false
+                        ? sidecarText("burner_group_unavailable") : sidecarText("burner_unavailable"),
+                    action: KitAction(label: String(localized: "Retry")) { controller?.retry() }
+                )
+            }
+        default:
+            KitSection {
+                KitNote(text: sidecarText("burner_mail_tools_checking_access"))
+                    .padding(.bottom, KitSpace.gap(.tight))
+                KitSkeleton(count: 3)
+            }
+        }
+    }
+
+    /// The Block Wizard, with how many senders it would show, and those
+    /// already decided on.
+    private func senders(_ screen: MailToolsScreen) -> some View {
+        KitSection {
+            KitGroup {
+                cleanup(screen)
+                KitRow(
+                    title: sidecarText("burner_cleanup_history"),
+                    end: .go(),
+                    action: { open(.blocked) }
+                )
+                KitRow(
+                    title: sidecarText("burner_mail_tools_unsubscribe"),
+                    supporting: sidecarText("burner_cleanup_from_list")
+                )
+                .kitSegment(.last)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func cleanup(_ screen: MailToolsScreen) -> some View {
+        let title = sidecarText("burner_cleanup_title")
+        switch screen.cleanupShown.body {
+        case .content:
+            KitRow(
+                title: sidecarText("burner_cleanup_count", screen.cleanupCount.formatted()),
+                end: .go(),
+                action: { open(.cleanup(isSpam: false)) }
+            )
+        case .skeleton:
+            KitRow(title: title, end: .busy)
+        case .empty:
+            KitRow(title: title, supporting: sidecarText("burner_cleanup_empty"))
+        default:
+            KitRow(
+                title: title,
+                supporting: String(localized: "Couldn't load. Check your connection and try again."),
+                end: .act(KitAction(label: String(localized: "Retry")) { controller?.countCleanup() })
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func calendars(_ screen: MailToolsScreen) -> some View {
+        KitSection(title: sidecarText("calendar_links_title")) {
+            KitRead(
+                shown: screen.calendarShown,
+                words: burnerReadWords(
+                    screen.calendarShown,
+                    empty: sidecarText("calendar_links_empty"),
+                    failed: sidecarText("calendar_links_failed"),
+                    notAllowed: sidecarText("calendar_links_refused")
+                ),
+                skeletonCount: 1,
+                isInCard: true,
+                onRetry: { controller?.retry() }
+            ) {
+                KitRows(rows: screen.calendars) { calendar in
+                    KitRow(
+                        title: calendar.label.isEmpty ? calendar.calendar : calendar.label,
+                        supporting: KitRules.facts([
+                            calendar.label.isEmpty ? nil : calendar.calendar,
+                            burnerAddress(calendar.host),
+                            calendar.isWritable
+                                ? sidecarText("calendar_links_writable") : sidecarText("calendar_links_read_only"),
+                            calendar.isDefault ? sidecarText("calendar_links_default") : nil,
+                        ])
+                    )
+                }
+            }
+        }
+        KitSection {
+            KitGroup {
+                KitRow(title: sidecarText("burner_mail_tools_events"), end: .go(), action: onApprovals)
+            }
+        }
+    }
+}

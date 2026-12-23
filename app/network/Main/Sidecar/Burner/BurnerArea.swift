@@ -42,6 +42,11 @@ struct BurnerArea: View {
         deepLinkRouter.open(.place(.account([.sidecar(.team(.home))])))
     }
 
+    /// Settings, Automatic approvals: what is done without asking.
+    private func openApprovals() {
+        deepLinkRouter.open(.place(.account([.sidecar(.approvals(.automatic))])))
+    }
+
     @ViewBuilder
     private func page(_ route: BurnerRoute, _ open: SidecarOpen<BurnerRoute>) -> some View {
         switch route {
@@ -71,6 +76,16 @@ struct BurnerArea: View {
             NewGroupView(open: open, onTeam: openTeam, onPair: pair)
         case .group(let address):
             GroupView(address: address, open: open, onTeam: openTeam)
+        case .mailTools(let address, let groupRepoId):
+            MailToolsView(address: address, groupRepoId: groupRepoId, open: open, onApprovals: openApprovals)
+        case .cleanup(let isSpam):
+            CleanupView(place: .senders(isSpam: isSpam), open: open)
+        case .blockSender(let messageId):
+            CleanupView(place: .sender(messageId: messageId), open: open)
+        case .changeSender(let key, let choice):
+            CleanupView(place: .change(key: key, choice: choice), open: open)
+        case .blocked:
+            BlockedView(open: open)
         default:
             SidecarComing(title: sidecarText("tab_burner"))
         }

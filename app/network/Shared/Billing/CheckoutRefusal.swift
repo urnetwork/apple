@@ -113,6 +113,30 @@ enum CheckoutRefusal {
         }
     }
 
+    /// A coin payment's start that did not go through, in the surface's own
+    /// words: a refusal by its code, as the card checkout's refusals read.
+    /// Here, not beside the coin views, because the store's tests read it and
+    /// the build they run in leaves those views out. A start whose call failed
+    /// carries the sdk's kind of the call's error as its code
+    /// (CryptoInvoiceState.errorCode) and the call's own text as its message,
+    /// which is never shown (owner decision 5): busy, or sign in again for a
+    /// start refused before it was sent, else that checkout may not have
+    /// started and nothing was charged, as on Android and Windows. No code is
+    /// an answer that could not be read: the same line.
+    static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {
+        if refusal.code.isEmpty {
+            return startUnknownLine
+        }
+        if ApiFailure.isKind(refusal.code) {
+            return ApiFailure(kind: refusal.code).text(failed: startUnknownLine)
+        }
+        return message(
+            code: refusal.code,
+            words: refusal.message,
+            screenLine: notChargedLine
+        )
+    }
+
     /// The error text for a card payment the server refused after checkout
     /// (an answer to the payment report that carries an error): the card
     /// refusal's own line, and for any other code the screen's own line with

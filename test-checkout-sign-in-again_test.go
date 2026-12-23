@@ -128,7 +128,7 @@ const (
 	checkoutSignInAgainStore   = "app/network/Shared/Billing/StripeSubscriptionStore.swift"
 	checkoutSignInAgainAccount = "app/network/Main/Account/AccountRootView.swift"
 	checkoutSignInAgainFailure = "app/network/Shared/ApiFailure.swift"
-	checkoutSignInAgainCrypto  = "app/network/Shared/Views/CryptoPay/PaymentMethodRowView.swift"
+	checkoutSignInAgainCrypto  = "app/network/Shared/Billing/CheckoutRefusal.swift"
 )
 
 // The pay sheet, the checkout session and the customer portal keep the sdk's
@@ -213,9 +213,9 @@ func TestCryptoStartCallFailureIsWordedByItsKind(t *testing.T) {
 	crypto := checkoutSignInAgainSwift(t, checkoutSignInAgainCrypto)
 	refusal := checkoutSignInAgainFunc(t, checkoutSignInAgainCrypto, crypto, `static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {`)
 	checkoutSignInAgainRequire(t, checkoutSignInAgainCrypto, refusal,
-		`if refusal.code.isEmpty { return CheckoutRefusal.startUnknownLine }`,
-		`if ApiFailure.isKind(refusal.code) { return ApiFailure(kind: refusal.code).text(failed: CheckoutRefusal.startUnknownLine) }`,
-		`return CheckoutRefusal.message( code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.notChargedLine )`,
+		`if refusal.code.isEmpty { return startUnknownLine }`,
+		`if ApiFailure.isKind(refusal.code) { return ApiFailure(kind: refusal.code).text(failed: startUnknownLine) }`,
+		`return message( code: refusal.code, words: refusal.message, screenLine: notChargedLine )`,
 	)
 	kindAt := strings.Index(refusal, "ApiFailure.isKind(refusal.code)")
 	wordsAt := strings.Index(refusal, "words: refusal.message")

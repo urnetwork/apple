@@ -91,7 +91,7 @@ struct OnboardingOfferSheet: View {
     /// The failed attempt's words: the store's, else a refused crypto start's.
     private var failureMessage: String? {
         #if DIRECT_DOWNLOAD
-        return subscriptionStore.purchaseError ?? cryptoInvoiceStore.refusal.map(CryptoPayCopy.refusal)
+        return subscriptionStore.purchaseError ?? cryptoInvoiceStore.refusal.map(CheckoutRefusal.refusal)
         #else
         return subscriptionStore.purchaseError
         #endif

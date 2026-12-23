@@ -51,9 +51,10 @@ struct BotRequestCard: View {
             }
         case SdkSidecarRunRequestConfirm:
             KitAttention(title: title, message: message(), actions: [
-                KitAction(label: sidecarText("no"), isEnabled: canAnswer) { controller?.confirm(request.id, false) },
                 KitAction(label: sidecarText("yes"), isEnabled: canAnswer) { controller?.confirm(request.id, true) },
-            ], leadIndex: 1)
+            ], refuse: KitAction(label: sidecarText("no"), isEnabled: canAnswer) {
+                controller?.confirm(request.id, false)
+            })
         case SdkSidecarRunRequestInput:
             KitAttention(title: title, message: message(), actions: [])
             BotAnswerField(

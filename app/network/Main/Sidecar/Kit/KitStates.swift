@@ -210,8 +210,9 @@ struct KitAttention: View {
     var message: String?
     var command: String?
     let actions: [KitAction]
-    /// the outlined one (KitActions)
-    var leadIndex = 0
+    /// the no of a question whose yes is the first action, which has no others
+    /// (KitDecision)
+    var refuse: KitAction?
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -227,8 +228,10 @@ struct KitAttention: View {
             if let command {
                 KitCode(text: command)
             }
-            if !actions.isEmpty {
-                KitActions(actions: actions, menuLabel: title, leadIndex: leadIndex)
+            if let refuse, let accept = actions.first {
+                KitDecision(refuse: refuse, accept: accept)
+            } else if !actions.isEmpty {
+                KitActions(actions: actions, menuLabel: title)
             }
         }
         .padding(.horizontal, KitSpace.edge)

@@ -21,8 +21,8 @@ struct BotApprovalCard: View {
                 title: sidecarText("bot_agents_needs_approval"),
                 message: approval.isTainted ? sidecarText("private_outside") : nil,
                 command: approval.text,
-                actions: actions,
-                leadIndex: approval.canApprove && approval.canDeny ? 1 : 0
+                actions: approval.canApprove ? [approve] : approval.canDeny ? [deny] : [],
+                refuse: approval.canApprove && approval.canDeny ? deny : nil
             )
             if let line {
                 KitNote(text: line)
@@ -32,21 +32,14 @@ struct BotApprovalCard: View {
         }
     }
 
-    /// Deny first, as on the approval's own page.
-    private var actions: [KitAction] {
-        let isEnabled = !approval.isDeciding && controller != nil
-        var actions: [KitAction] = []
-        if approval.canDeny {
-            actions.append(KitAction(label: sidecarText("bot_run_deny"), isEnabled: isEnabled) {
-                controller?.deny(approval)
-            })
-        }
-        if approval.canApprove {
-            actions.append(KitAction(label: sidecarText("bot_run_approve"), isEnabled: isEnabled) {
-                controller?.approve(approval)
-            })
-        }
-        return actions
+    private var canDecide: Bool { !approval.isDeciding && controller != nil }
+
+    private var deny: KitAction {
+        KitAction(label: sidecarText("bot_run_deny"), isEnabled: canDecide) { controller?.deny(approval) }
+    }
+
+    private var approve: KitAction {
+        KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide) { controller?.approve(approval) }
     }
 
     /// Who may decide it where this device may not, or what came of the last

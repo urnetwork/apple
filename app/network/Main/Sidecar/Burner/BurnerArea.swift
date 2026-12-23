@@ -18,8 +18,6 @@ struct BurnerArea: View {
     @EnvironmentObject private var host: SidecarHost
 
     let navigator: SidecarNavigator<BurnerRoute>
-    /// the profile's name, "" while it isn't known
-    let profileName: String
 
     @StateObject private var lists = MailLists()
 
@@ -29,7 +27,7 @@ struct BurnerArea: View {
             hasLists: true,
             nothingChosen: sidecarText("burner_choose_place")
         ) { open in
-            BurnerHomeView(open: open, profileName: profileName, onPair: pair)
+            BurnerHomeView(open: open, onPair: pair)
         } page: { route, open in
             page(route, open)
                 // another thing in the same place is another screen, with a

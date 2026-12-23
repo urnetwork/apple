@@ -12,8 +12,6 @@ import URnetworkSdk
 
 struct BurnerHomeView: View {
     let open: SidecarOpen<BurnerRoute>
-    /// the profile's name, "" while it isn't known
-    let profileName: String
     /// pairs this device with the one that has the mail
     let onPair: () -> Void
 
@@ -32,9 +30,6 @@ struct BurnerHomeView: View {
                     )
                 }
             }
-            .onAppear { controller?.setProfileName(profileName) }
-            .onChange(of: profileName) { controller?.setProfileName($0) }
-            .onChange(of: controller != nil) { _ in controller?.setProfileName(profileName) }
         }
     }
 }
@@ -354,7 +349,6 @@ private struct BurnerHomePage: View {
             case .code(let code, _):
                 KitRow(
                     title: burnerAddress(code.text),
-                    supporting: code.site.isEmpty ? nil : code.site,
                     end: .act(KitAction(label: sidecarText("burner_copy_code")) {
                         KitCopy.copy(code.code, isSecret: true)
                     })

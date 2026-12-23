@@ -1,0 +1,539 @@
+//
+//  BotRunView.swift
+//  URnetwork
+//
+//  The Bot tab's first page (DESIGN-UI T1): the session and what it runs on,
+//  the run's transcript, what waits on the person, and the composer. All of
+//  the last scrolls among itself and takes at most half of the window. Each
+//  part watches its own controller, so a word that comes touches one row.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct BotRunView: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    @Environment(\.openURL) private var openURL
+
+    @ObservedObject var pages: BotRunPages
+    let open: (BotRoute) -> Void
+
+    /// what the page itself opened over the run
+    @State private var opened: BotRunOpened?
+
+    var body: some View {
+        BotConversation { room in
+            BotRunHead(
+                run: pages.run, leftOpen: pages.leftOpen, room: room, ways: ways, onCommand: pages.command
+            )
+            BotRunWork(plan: pages.plan, onOpen: openPlan)
+            if !room.isLow {
+                BotRunDeadline(
+                    agentId: pages.agentId, deadline: pages.deadline, thread: pages.thread, room: room, opened: $opened
+                )
+            }
+        } transcript: {
+            BotRunTranscript(
+                run: pages.run, thread: pages.thread, requests: pages.requests,
+                agentId: pages.agentId, links: links
+            )
+            // another session starts at its newest row, with nothing open
+            .id(pages.agentId)
+        } foot: { room in
+            BotRunCards(
+                pages: pages, room: room, opened: $opened,
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onAttached: { open(.attachedRuns(runId: $0)) }
+            )
+            BotRunFoot(
+                run: pages.run, thread: pages.thread, kept: pages.kept, onType: pages.type, onCommand: pages.command
+            )
+        }
+        .modifier(BotRedacting(privacy: pages.privacy, redaction: pages.redaction, runId: pages.runId))
+        .modifier(BotRunOver(
+            pages: pages, run: pages.run, thread: pages.thread, deadline: pages.deadline, requests: pages.requests,
+            attached: pages.attached, ways: ways, opened: $opened
+        ))
+        .modifier(BotRunOpens(run: pages.run, open: open))
+        .modifier(BotRunFollowing(pages: pages))
+        .navigationTitle(Text(verbatim: sidecarText("tab_bot")))
+        #if os(iOS)
+        // its own head stands there, with the session's name
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+    }
+
+    private var ways: BotRunWays {
+        BotRunWays(
+            sessions: { open(.sessions(query: "")) },
+            harnesses: { open(.harnesses) },
+            models: { open(.models) },
+            agents: { open(.agents) },
+            balance: { deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))]))) },
+            programs: { open(.programs) },
+            leftOpen: { open(.everythingLeftOpen) },
+            amplifiers: { open(.amplifiers(agentId: $0)) },
+            fallback: { open(.fallback) },
+            details: { opened = .details }
+        )
+    }
+
+    private var links: BotThreadLinks {
+        BotThreadLinks(
+            page: { text in
+                // the sdk gives no other kind; a link of a page someone else
+                // wrote opens nothing but a page
+                if let url = URL(string: text), url.scheme?.lowercased() == "https" {
+                    openURL(url)
+                }
+            },
+            output: { pages.thread.controller?.readOutput($0) },
+            leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },
+            plan: openPlan,
+            models: { open(.models) },
+            disclosure: { pages.requests.controller?.readDisclosure($0) }
+        )
+    }
+
+    private func openPlan() {
+        if !pages.agentId.isEmpty, !pages.runId.isEmpty {
+            open(.plan(agentId: pages.agentId, runId: pages.runId))
+        }
+    }
+}
+
+/// What the page opens over the run by itself; the run's controller opens the
+/// others.
+enum BotRunOpened: Equatable {
+    case details
+    /// the notice of a request, whole
+    case disclosure(requestId: String)
+    /// another time for this run's deadline
+    case due(runId: String)
+}
+
+// MARK: the transcript
+
+private struct BotRunTranscript: View {
+    @EnvironmentObject private var host: SidecarHost
+
+    @ObservedObject var run: BotHolder<BotRunController>
+    @ObservedObject var thread: BotHolder<BotThreadController>
+    @ObservedObject var requests: BotHolder<BotRequestsController>
+    let agentId: String
+    let links: BotThreadLinks
+
+    var body: some View {
+        if host.ready == nil, !host.state.isWorking {
+            // what the device can't do, and what helps where something does
+            SidecarHostStateView()
+        } else {
+            let lines = requests.screen.flatMap { $0.agentId == agentId ? $0.disclosureLines : nil } ?? [:]
+            BotTranscript(
+                rows: thread.screen?.rows ?? SidecarRows(),
+                disclosures: lines,
+                links: links,
+                hasNewest: !agentId.isEmpty,
+                onOlder: { thread.controller?.loadOlder() },
+                onNewer: { thread.controller?.loadNewer() },
+                onNewest: { thread.controller?.goToNewest() },
+                onAtNewest: { thread.controller?.setAtNewest($0) }
+            ) {
+                head
+            }
+        }
+    }
+
+    /// What the harness or the transcript's read says over the rows, which
+    /// stay to be read.
+    @ViewBuilder
+    private var head: some View {
+        let ask = sidecarText("bot_run_ask")
+        let shown = run.screen?.shown ?? .loading
+        if shown.body != .content {
+            KitRead(
+                shown: shown,
+                words: .page(empty: ask, failed: sidecarText("bot_run_open_failed")),
+                onRetry: { run.controller?.retry() }
+            ) {}
+        } else if agentId.isEmpty {
+            KitMessage(text: ask)
+        } else {
+            KitRead(
+                shown: thread.screen?.shown ?? .loading,
+                words: .page(
+                    empty: ask, failed: sidecarText("something_went_wrong"), unavailable: sidecarText("bot_run_gone_away")
+                ),
+                onRetry: { thread.controller?.refresh() }
+            ) {}
+        }
+        if thread.screen?.isOlderUnavailable == true {
+            KitPageNote(sidecarText("bot_run_trimmed"))
+        }
+    }
+}
+
+// MARK: over and under it
+
+/// How far along the session's run is, and whether anything works on it now
+/// (T26). A run without a goal has no bar.
+private struct BotRunWork: View {
+    @ObservedObject var plan: BotHolder<BotRunPlanController>
+    let onOpen: () -> Void
+
+    var body: some View {
+        if let status = plan.screen?.status, status.stateId == SdkSidecarWorkRun,
+           status.kindId != SdkSidecarWorkKindNoGoal {
+            Button(action: onOpen) {
+                BotWorkLines(status: status)
+                    .padding(.vertical, KitSpace.s)
+                    .frame(minHeight: KitSpace.target)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text(verbatim: sidecarText("bot_work_open_plan")))
+        }
+    }
+}
+
+/// What T1 shows of a run's time: its deadline, or for a run without one what
+/// it understood.
+enum BotRunTime {
+    case card(BotDeadlineScreen.Card)
+    case intent(BotDeadlineScreen.Intent)
+
+    /// Nil also for what the controller still has of the session before.
+    init?(_ screen: BotDeadlineScreen?, agentId: String, isRunning: Bool) {
+        guard let screen, !agentId.isEmpty, screen.agentId == agentId, let card = screen.card else { return nil }
+        if card.isShown {
+            self = .card(card)
+        } else if isRunning, let intent = card.intent {
+            self = .intent(intent)
+        } else {
+            return nil
+        }
+    }
+}
+
+private struct BotRunDeadline: View {
+    let agentId: String
+    @ObservedObject var deadline: BotHolder<BotDeadlineController>
+    @ObservedObject var thread: BotHolder<BotThreadController>
+    let room: BotRoom
+    @Binding var opened: BotRunOpened?
+
+    var body: some View {
+        if let screen = deadline.screen,
+           let time = BotRunTime(screen, agentId: agentId, isRunning: thread.screen?.isRunning == true) {
+            Group {
+                switch time {
+                case .card(let card):
+                    BotDeadlineCard(
+                        deadline: screen,
+                        card: card,
+                        controller: deadline.controller,
+                        isBeside: room.isLow && room.isWide,
+                        onOpen: { opened = .details },
+                        onChange: { opened = .due(runId: card.runId) }
+                    )
+                case .intent(let intent):
+                    BotIntentRow(intent: intent) { opened = .details }
+                }
+            }
+            .padding(.vertical, room.isLow ? 0 : KitSpace.s)
+        }
+    }
+}
+
+/// What waits on the person, over the composer.
+private struct BotRunCards: View {
+    @ObservedObject var pages: BotRunPages
+    @ObservedObject private var thread: BotHolder<BotThreadController>
+    @ObservedObject private var approvals: BotHolder<BotApprovalsController>
+    @ObservedObject private var deliveries: BotHolder<BotDeliveriesController>
+    @ObservedObject private var requests: BotHolder<BotRequestsController>
+    @ObservedObject private var questions: BotHolder<BotQuestionsController>
+    @ObservedObject private var deadline: BotHolder<BotDeadlineController>
+    @ObservedObject private var privacy: BotHolder<PrivacyController>
+    @ObservedObject private var attached: BotHolder<BotAttachedController>
+    @ObservedObject private var run: BotHolder<BotRunController>
+    let room: BotRoom
+    @Binding var opened: BotRunOpened?
+    let onPrivacy: () -> Void
+    let onAttached: (_ runId: String) -> Void
+
+    init(
+        pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>,
+        onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void
+    ) {
+        self.pages = pages
+        thread = pages.thread
+        approvals = pages.approvals
+        deliveries = pages.deliveries
+        requests = pages.requests
+        questions = pages.questions
+        deadline = pages.deadline
+        privacy = pages.privacy
+        attached = pages.attached
+        run = pages.run
+        self.room = room
+        _opened = opened
+        self.onPrivacy = onPrivacy
+        self.onAttached = onAttached
+    }
+
+    var body: some View {
+        let waiting = BotRunWaiting(
+            agentId: pages.agentId,
+            runId: pages.runId,
+            thread: thread.screen?.waiting ?? [],
+            approvals: approvals.screen,
+            deliveries: deliveries.screen,
+            requests: requests.screen,
+            questions: questions.screen
+        )
+        // the head has no room for it in a low window
+        let hasTime = room.isLow && BotRunTime(
+            deadline.screen, agentId: pages.agentId, isRunning: thread.screen?.isRunning == true
+        ) != nil
+        // what is still held of the run before it doesn't show
+        let secrets = privacy.screen.flatMap { !pages.runId.isEmpty && $0.run == pages.runId ? $0 : nil }
+        let hasSecrets = secrets?.entries.contains(where: \.canKeep) == true
+        let elsewhere = attached.screen?.open ?? []
+        if hasTime || !waiting.isEmpty || hasSecrets || !elsewhere.isEmpty {
+            BotCards(most: room.mostForCards) {
+                if hasTime {
+                    BotRunDeadline(
+                        agentId: pages.agentId, deadline: deadline, thread: thread, room: room, opened: $opened
+                    )
+                }
+                ForEach(waiting.approvals) { BotApprovalCard(approval: $0, controller: approvals.controller) }
+                ForEach(waiting.deliveries) {
+                    BotDeliveryCard(delivery: $0, controller: deliveries.controller, onOpenRun: nil)
+                }
+                ForEach(waiting.elsewhere, id: \.approvalId) { BotApprovalElsewhere(approval: $0) }
+                ForEach(waiting.requests) { request in
+                    BotRequestCard(request: request, controller: requests.controller) {
+                        opened = .disclosure(requestId: request.id)
+                    }
+                }
+                ForEach(waiting.questions) { BotQuestionCard(question: $0, controller: questions.controller) }
+                if let secrets, hasSecrets {
+                    BotPrivacyCard(
+                        screen: secrets, runName: run.screen?.session?.name ?? "", controller: privacy.controller,
+                        onPrivacy: onPrivacy
+                    )
+                    .id(secrets.run)
+                }
+                BotAttachedCards(runs: elsewhere, controller: attached.controller, onOpen: onAttached)
+            }
+        }
+    }
+}
+
+/// What stands over the composer, in its order: only what is of the session
+/// shown, since each controller follows it a moment later.
+struct BotRunWaiting {
+    let approvals: [BotApprovalsScreen.Approval]
+    let deliveries: [BotDeliveriesScreen.Delivery]
+    /// approvals that this device can't make, which it says with where they can
+    let elsewhere: [BotThreadApproval]
+    let requests: [BotRequestsScreen.Request]
+    let questions: [BotQuestionsScreen.Question]
+
+    init(
+        agentId: String,
+        runId: String,
+        thread: [BotThreadRow],
+        approvals: BotApprovalsScreen?,
+        deliveries: BotDeliveriesScreen?,
+        requests: BotRequestsScreen?,
+        questions: BotQuestionsScreen?
+    ) {
+        guard !agentId.isEmpty else {
+            self.approvals = []
+            self.deliveries = []
+            elsewhere = []
+            self.requests = []
+            self.questions = []
+            return
+        }
+        let asked = approvals?.agentId == agentId ? approvals?.approvals ?? [] : []
+        let held = runId.isEmpty ? [] : (deliveries?.deliveries ?? []).filter { $0.runId == runId }
+        self.approvals = asked
+        self.deliveries = held
+        let known = Set(asked.map(\.id) + held.map(\.id))
+        elsewhere = thread.compactMap { row in
+            guard case .approval(let approval) = row.part, !known.contains(approval.approvalId) else { return nil }
+            return approval
+        }
+        self.requests = requests?.agentId == agentId ? requests?.requests ?? [] : []
+        self.questions = (questions?.agentId == agentId ? questions?.questions ?? [] : []).filter(\.isOpen)
+    }
+
+    var isEmpty: Bool {
+        approvals.isEmpty && deliveries.isEmpty && elsewhere.isEmpty && requests.isEmpty && questions.isEmpty
+    }
+}
+
+// MARK: its sheets
+
+private struct BotRunOver: ViewModifier {
+    @ObservedObject var pages: BotRunPages
+    @ObservedObject var run: BotHolder<BotRunController>
+    @ObservedObject var thread: BotHolder<BotThreadController>
+    @ObservedObject var deadline: BotHolder<BotDeadlineController>
+    @ObservedObject var requests: BotHolder<BotRequestsController>
+    @ObservedObject var attached: BotHolder<BotAttachedController>
+    let ways: BotRunWays
+    @Binding var opened: BotRunOpened?
+
+    private enum Sheet {
+        case compact(BotRunScreen.Compact)
+        case modelChange(BotRunScreen.ModelChange)
+        case output(BotThreadScreen.Output)
+        case disclosure(BotRequestsScreen.Request)
+        case due(BotDeadlineScreen.Card)
+        case details(BotRunScreen.Session, BotDeadlineScreen?)
+        case next(BotRunScreen.Next)
+        case send(BotAttachedScreen.Send)
+
+        var id: String {
+            switch self {
+            case .compact: return "compact"
+            case .modelChange(let change): return "model \(change.toModel)"
+            case .output(let output): return "output \(output.key)"
+            case .disclosure(let request): return "disclosure \(request.id)"
+            case .due(let card): return "due \(card.runId)"
+            case .details(let session, _): return "details \(session.agentId)"
+            case .next: return "next"
+            case .send: return "send"
+            }
+        }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .sidecarSheet(sheet, id: \.id, onClose: close) { sheet in
+                view(of: sheet)
+            }
+            .onChange(of: pages.agentId) { _ in
+                // it was the other session's
+                opened = nil
+            }
+    }
+
+    private var card: BotDeadlineScreen? {
+        deadline.screen.flatMap { $0.agentId == pages.agentId && !$0.agentId.isEmpty ? $0 : nil }
+    }
+
+    private var sheet: Sheet? {
+        if let compact = run.screen?.compact {
+            return .compact(compact)
+        }
+        if let change = run.screen?.modelChange {
+            return .modelChange(change)
+        }
+        if let output = thread.screen?.output {
+            return .output(output)
+        }
+        if let send = attached.screen?.send, send.needsPerson {
+            return .send(send)
+        }
+        switch opened {
+        case .disclosure(let requestId):
+            return requests.screen
+                .flatMap { $0.agentId == pages.agentId ? $0.requests.first { $0.id == requestId } : nil }
+                .map { .disclosure($0) }
+        case .due(let runId):
+            return card?.card.flatMap { $0.runId == runId ? .due($0) : nil }
+        case .details:
+            guard let screen = run.screen else { return nil }
+            return screen.session.map { .details($0, card) } ?? .next(screen.next)
+        case nil:
+            return nil
+        }
+    }
+
+    private func close() {
+        switch sheet {
+        case .compact: run.controller?.closeCompact()
+        case .modelChange: run.controller?.cancelModel()
+        case .output: thread.controller?.closeOutput()
+        case .send: attached.controller?.cancelSend()
+        default: opened = nil
+        }
+    }
+
+    @ViewBuilder
+    private func view(of sheet: Sheet) -> some View {
+        switch sheet {
+        case .compact(let compact):
+            BotCompactSheet(compact: compact) { run.controller?.compact(keeping: $0) }
+        case .modelChange(let change):
+            BotModelChangeSheet(change: change) { run.controller?.confirmModel(change.version) }
+        case .output(let output):
+            BotOutputSheet(output: output) { thread.controller?.readOutput(output.key, from: $0) }
+        case .disclosure(let request):
+            BotDisclosureSheet(request: request, controller: requests.controller)
+        case .due(let card):
+            BotDueSheet(card: card) { due in
+                deadline.controller?.setDue(card, at: due)
+                opened = nil
+            }
+        case .details(let session, let deadline):
+            BotRunDetails(session: session, deadline: deadline, controller: self.deadline.controller)
+        case .next(let next):
+            BotNextSessionSheet(
+                next: next,
+                controller: run.controller,
+                // the page that opens takes the sheet's place
+                onFallback: { leave(ways.fallback) },
+                onAmplifiers: { leave { ways.amplifiers("") } }
+            )
+        case .send(let send):
+            BotAttachedSendSheet(send: send, controller: attached.controller)
+        }
+    }
+
+    private func leave(_ open: () -> Void) {
+        opened = nil
+        open()
+    }
+}
+
+/// Opens the page that a typed command asked for, and tells the person that a
+/// first result is ready.
+private struct BotRunOpens: ViewModifier {
+    @ObservedObject var run: BotHolder<BotRunController>
+    let open: (BotRoute) -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: run.screen?.open) { asked in
+                guard let asked else { return }
+                if let route = BotRunRoutes.route(asked) {
+                    open(route)
+                }
+                run.controller?.screenOpened()
+            }
+            .onChange(of: run.screen?.firstPass) { first in
+                guard let first else { return }
+                BotFirstPassNotice.show()
+                run.controller?.firstPassTold(first)
+            }
+    }
+}
+
+enum BotRunRoutes {
+    /// The page that a typed command opens; nil for one of a newer core.
+    static func route(_ asked: BotRunScreen.Open) -> BotRoute? {
+        switch asked.id {
+        case SdkSidecarBotCommandModel: return .models
+        case SdkSidecarBotCommandOpen: return .sessions(query: asked.text)
+        case SdkSidecarBotCommandSkills: return .skills
+        case SdkSidecarBotCommandTemplates: return .templates
+        default: return nil
+        }
+    }
+}

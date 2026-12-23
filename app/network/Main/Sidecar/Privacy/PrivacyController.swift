@@ -38,7 +38,10 @@ struct PrivacyScreen: SidecarScreenValue {
     /// Someone who was sent the value before it was redacted, or may have
     /// been.
     struct Copy {
-        let who: String
+        let provider: String
+        let model: String
+        /// its evidence's: A1, A2, AP, none or local
+        let label: String
         let at: Date?
         /// the secret should be changed where it is used
         let isExposed: Bool
@@ -55,7 +58,22 @@ struct PrivacyScreen: SidecarScreenValue {
         let canErase: Bool
     }
 
+    /// What redacting a text that the person selected would reach (T39).
+    struct Preview {
+        let version: Int64
+        let placeCount: Int
+        let runCount: Int
+        let exportCount: Int
+        /// the counts are of all the history
+        let isComplete: Bool
+        /// those that have it in the name of a file
+        let repositories: [String]
+        let copies: [Copy]
+    }
+
     var version: Int64 = 0
+    /// the one run it is of, "" for all of Privacy
+    var run = ""
     var isBusy = true
     /// a part that couldn't be read leaves the other
     var areEntriesUnavailable = false
@@ -67,6 +85,7 @@ struct PrivacyScreen: SidecarScreenValue {
     /// questions first, then what was decided
     var entries: [Entry] = []
     var saved: [Saved] = []
+    var preview: Preview?
 }
 
 final class PrivacyController: SidecarScreenController {
@@ -78,6 +97,12 @@ final class PrivacyController: SidecarScreenController {
 
     init?(_ source: SidecarSource) {
         guard let privacy = source.sidecar.openPrivacyViewController() else { return nil }
+        self.privacy = privacy
+    }
+
+    /// What was found in one run alone (T38), whose texts can be redacted.
+    init?(_ source: SidecarSource, run: String) {
+        guard let privacy = source.sidecar.openRunPrivacyViewController(run) else { return nil }
         self.privacy = privacy
     }
 
@@ -96,6 +121,7 @@ final class PrivacyController: SidecarScreenController {
         guard snapshot.version != 0 else { return PrivacyScreen() }
         return PrivacyScreen(
             version: snapshot.version,
+            run: snapshot.run,
             isBusy: snapshot.busy,
             areEntriesUnavailable: snapshot.listUnavailable,
             isSavedUnavailable: snapshot.savedUnavailable,
@@ -113,6 +139,17 @@ final class PrivacyController: SidecarScreenController {
                     savedAt: sidecarDate(millis: $0.row.firstSeenMs),
                     usedAt: sidecarDate(millis: $0.row.lastUsedMs),
                     canErase: $0.row.canErase
+                )
+            },
+            preview: snapshot.preview.map {
+                .init(
+                    version: snapshot.version,
+                    placeCount: $0.placeCount,
+                    runCount: $0.runCount,
+                    exportCount: $0.exportCount,
+                    isComplete: $0.complete,
+                    repositories: $0.fileRepositories.map(sidecarStrings) ?? [],
+                    copies: PrivacyScreen.Copy.copies($0.caveats)
                 )
             }
         )
@@ -136,6 +173,19 @@ final class PrivacyController: SidecarScreenController {
 
     func erase(_ secret: PrivacyScreen.Saved, version: Int64) {
         act { try $0.erase(version, index: secret.index) }
+    }
+
+    /// Counts what redacting this text would reach. `secret` ends with it.
+    func preview(_ secret: PrivateBytes, version: Int64) {
+        act { privacy in
+            defer { secret.clear() }
+            try privacy.preview(version, value: secret.data)
+        }
+    }
+
+    /// Redacts what was previewed, or lets go of it.
+    func confirm(_ preview: PrivacyScreen.Preview, isRedacted: Bool) {
+        act { try $0.confirmPreview(preview.version, confirm: isRedacted) }
     }
 
     private func act(_ run: @escaping (SdkSidecarPrivacyViewController) throws -> Void) {
@@ -180,9 +230,17 @@ private extension PrivacyScreen.Entry {
         canRedact = row.canRedact
         canRedactAll = row.canRedactAll
         isRedactAdvised = row.recommended
-        copies = sidecarValues(row.caveats?.len(), { row.caveats?.get($0) }) {
+        copies = PrivacyScreen.Copy.copies(row.caveats)
+    }
+}
+
+private extension PrivacyScreen.Copy {
+    static func copies(_ list: SdkSidecarPrivacyCaveatList?) -> [PrivacyScreen.Copy] {
+        sidecarValues(list?.len(), { list?.get($0) }) {
             .init(
-                who: KitRules.facts([$0.provider, $0.model, $0.label]) ?? "",
+                provider: $0.provider,
+                model: $0.model,
+                label: $0.label,
                 at: sidecarDate(millis: $0.atMs),
                 isExposed: $0.rotate || $0.possible
             )

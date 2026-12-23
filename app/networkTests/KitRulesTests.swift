@@ -174,8 +174,16 @@ struct KitRulesTests {
     @Test func aSupportingLineLeavesOutTheBlankFacts() throws {
         for vector in try cases("facts") {
             let facts = try #require(vector["facts"] as? [Any]).map { $0 as? String }
-            #expect(KitRules.facts(facts) == vector["text"] as? String)
+            #expect(KitRules.facts(facts, isRightToLeft: false) == vector["text"] as? String)
         }
+    }
+
+    @Test func aFactKeepsItsDirectionInARightToLeftLine() {
+        #expect(
+            KitRules.facts(["Example model", "", "9"], isRightToLeft: true)
+                == "\u{2068}Example model\u{2069} · \u{2068}9\u{2069}"
+        )
+        #expect(KitRules.facts([nil, " "], isRightToLeft: true) == nil)
     }
 
     @Test func moneyIsWrittenAsItsUseAsks() throws {

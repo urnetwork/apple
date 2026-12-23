@@ -129,7 +129,11 @@ private struct PrivacyEntryPage: View {
                 ) {
                     KitGroup {
                         ForEach(Array(entry.copies.enumerated()), id: \.offset) { _, copy in
-                            KitRow(title: copy.who, supporting: copy.at.map { sidecarWhen($0) })
+                            KitRow(
+                                title: PrivacyWords.who(copy),
+                                supporting: copy.at.map { sidecarWhen($0) },
+                                isWhole: true
+                            )
                         }
                     }
                 }
@@ -232,7 +236,18 @@ private struct SavedSecretPage: View {
     }
 }
 
-private enum PrivacyWords {
+enum PrivacyWords {
+    /// Who has a copy, and how they were seen: in words, and beside them the
+    /// code of the evidence, which only this page has.
+    static func who(_ copy: PrivacyScreen.Copy) -> String {
+        KitRules.facts([
+            copy.provider,
+            copy.model,
+            BotRunWords.seen(label: copy.label, isAlone: true),
+            ["A1", "A2", "AP"].contains(copy.label) ? copy.label : nil,
+        ]) ?? ""
+    }
+
     static func name(_ entry: PrivacyScreen.Entry) -> String {
         entry.kind.isEmpty ? sidecarText("private_secret") : entry.kind
     }

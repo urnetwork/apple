@@ -76,8 +76,8 @@ struct SidecarShellScreenTests {
         #expect(!closed.isOpen)
         #expect(closed.tabs.map(\.id) == [.connect, .account, .leaderboard, .support])
         #expect(closed.tabs.allSatisfy { $0.badge == nil })
-        #expect(closed.accountRows.isEmpty)
-        #expect(closed.settingsRows.isEmpty)
+        #expect(closed.settingsGroups.isEmpty)
+        #expect(!closed.isPreview)
         #expect(closed.bar == nil)
         #expect(!closed.has(.burner))
     }

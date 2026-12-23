@@ -358,7 +358,9 @@ struct MainTabView: View {
                 fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                 isPro: isPro,
                 // the device list's Get Pro: Pro raises the client limit
-                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
+                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) },
+                providerListStore: providerListStore,
+                openConnect: { selectedTab = .connect }
             )
         case .leaderboard:
             LeaderboardView(

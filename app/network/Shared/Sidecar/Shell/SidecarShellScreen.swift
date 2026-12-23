@@ -3,7 +3,8 @@
 //  URnetwork
 //
 //  The shell as the sdk's controller says it, in plain values: the tabs, the
-//  rows Account and Settings gain, each area's state and the migration bar.
+//  rows Settings gains, each area's state and the migration bar. Account's
+//  list has a controller of its own (SidecarAccountList).
 //  The rules are the controller's (sidecar_shell_rules.go).
 //
 
@@ -20,7 +21,7 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
         var badge: String?
     }
 
-    /// One row the sidecar adds to a list, an SdkSidecarShellRow… name.
+    /// One row the sidecar adds to Settings, an SdkSidecarShellRow… name.
     struct Row: Equatable, Identifiable {
         let id: String
         /// this build has the row's screen
@@ -28,6 +29,13 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
         /// why its area is not open, as the core says it; "" where it is, or
         /// is not known
         var reasonId = ""
+    }
+
+    /// The rows under one title, an SdkSidecarShellGroup… name; "" for rows
+    /// without one.
+    struct Group: Equatable, Identifiable {
+        let id: String
+        var rows: [Row]
     }
 
     struct Area: Equatable {
@@ -39,9 +47,11 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     var version: Int64
     /// the sidecar's tabs show, and the host may run a Sidecar
     var isOpen = false
+    /// the sidecar's tabs show, and explain the early access that would open
+    /// them
+    var isPreview = false
     var tabs: [Tab]
-    var accountRows: [Row] = []
-    var settingsRows: [Row] = []
+    var settingsGroups: [Group] = []
     /// by the area's name; none while they are not known
     var areas: [String: Area] = [:]
     /// nil without one

@@ -110,6 +110,45 @@ struct AccountRootView: View {
         }
     }
 
+    private func openReview() {
+        if let url = appStoreWriteReviewURL(appID: urnetworkAppStoreID) {
+            openURL(url)
+        }
+    }
+
+    private func openCheckIp() {
+        if let url = URL(string: "https://ur.io/ip") {
+            
+            #if canImport(UIKit)
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            #endif
+            
+            #if canImport(AppKit)
+            NSWorkspace.shared.open(url)
+            #endif
+            
+        }
+    }
+
+    /// A row of the sidecar's list, which opens what the row did in the
+    /// shipped one.
+    private func openRow(_ row: SidecarAccountRow, isGuest: Bool) {
+        if isGuest && row.needsAccount {
+            viewModel.isPresentedCreateAccount = true
+            return
+        }
+        switch row {
+        case .review:
+            openReview()
+        case .checkIp:
+            openCheckIp()
+        default:
+            if let page = row.page {
+                navigate(page)
+            }
+        }
+    }
+
     var body: some View {
         
         let isGuest = GuestAccount.isGuest(
@@ -390,236 +429,221 @@ struct AccountRootView: View {
                      * Navigation items
                      */
                     VStack(spacing: 0) {
-                        // the sidecar's, while its shell is open
-                        ForEach(sidecarShell.screen.accountRows) { row in
-                            if let known = SidecarAccountRow(rawValue: row.id) {
-                                AccountNavLink(
-                                    sidecarRow: known,
-                                    action: { navigate(.sidecar(known.page)) },
-                                    isSelected: selection == .sidecar(known.page)
-                                )
-                                .disabled(!row.isEnabled)
-                            }
-                        }
-
-                        if betaChannel.showsBeta && subscriptionBalanceViewModel.earlyAccess != nil {
-                            AccountNavLink(
-                                name: "Beta",
-                                iconPath: "ur.symbols.user.circle",
-                                action: { navigate(.beta) },
-                                isSelected: selection == .beta
+                        // the sidecar's list, while its tabs show: every row
+                        // below is in it. Early access's preview has its one
+                        // row above them
+                        if sidecarShell.screen.isOpen || sidecarShell.screen.isPreview {
+                            SidecarAccountRows(
+                                list: sidecarShell.accountList,
+                                selection: selection,
+                                open: { openRow($0, isGuest: isGuest) }
                             )
                         }
 
-                        AccountNavLink(
-                            name: "Profile",
-                            iconPath: "ur.symbols.user.circle",
-                            action: {
-                                
-                                if isGuest {
-                                    viewModel.isPresentedCreateAccount = true
-                                } else {
-                                    navigate(.profile)
-                                }
-                                
-                            },
-                            isSelected: selection == .profile
-                        )
-
-                        /**
-                         * Sessions: the account's signed-in apps and devices,
-                         * each of which can be signed out. Always shown; the
-                         * screen itself says when the server does not support
-                         * sessions yet. A guest creates an account first, as
-                         * for Profile: signing a guest's only session out
-                         * would lose the network for good.
-                         */
-                        AccountNavLink(
-                            name: "Sessions",
-                            iconPath: "ur.symbols.session.face",
-                            action: {
-                                if isGuest {
-                                    viewModel.isPresentedCreateAccount = true
-                                } else {
-                                    navigate(.sessions)
-                                }
-                            },
-                            isSelected: selection == .sessions
-                        )
-                        .accessibilityIdentifier("acceptance.account.sessions")
-
-                        /**
-                         * API keys: the network's keys for its own apps and
-                         * scripts, each created from a name and shown once,
-                         * and each deleted after a confirmation. Beside
-                         * Sessions, the account's other credentials. A guest
-                         * creates an account first, as for Profile and
-                         * Sessions.
-                         */
-                        AccountNavLink(
-                            name: "API keys",
-                            iconPath: "ur.symbols.api.key",
-                            action: {
-                                if isGuest {
-                                    viewModel.isPresentedCreateAccount = true
-                                } else {
-                                    navigate(.apiKeys)
-                                }
-                            },
-                            isSelected: selection == .apiKeys
-                        )
-                        .accessibilityIdentifier("acceptance.account.apikeys")
-                        AccountNavLink(
-                            name: "Settings",
-                            iconPath: "ur.symbols.sliders",
-                            action: {
-                                if isGuest {
-                                    viewModel.isPresentedCreateAccount = true
-                                } else {
-                                    navigate(.settings)
-                                }
-                            },
-                            isSelected: selection == .settings
-                        )
-                        .accessibilityIdentifier("acceptance.account.settings")
-                        AccountNavLink(
-                            name: "Earnings",
-                            iconPath: "ur.symbols.wallet",
-                            action: {
-                                if isGuest {
-                                    viewModel.isPresentedCreateAccount = true
-                                } else {
-                                    navigate(.earnings)
-                                }
-                            },
-                            isSelected: selection == .earnings
-                        )
-                        
-                        /**
-                         * Referrals: the network's code and share button, friends
-                         * joined, points from referrals and the referral network,
-                         * in its own section (it used to be a sheet here and split
-                         * across Settings)
-                         */
-                        AccountNavLink(
-                            name: "Referrals",
-                            iconPath: "ur.symbols.heart",
-                            action: { openReferrals(isGuest: isGuest) },
-                            isSelected: selection == .referrals
-                        )
-
-                        /**
-                         * Widgets: the quick connect control and the Home Screen
-                         * widgets with the steps to add them, the same content as
-                         * the last onboarding page
-                         */
-                        AccountNavLink(
-                            name: "Widgets",
-                            iconPath: "ur.symbols.widgets",
-                            action: {
-                                navigate(.widgets)
-                            },
-                            isSelected: selection == .widgets
-                        )
-                        .accessibilityIdentifier("acceptance.account.widgets")
-
-                        /**
-                         * Extenders: the network space's extender dns name,
-                         * gossip url and manual hosts, the private extender,
-                         * and the share / import codes (EXTENDER.md K6, K7)
-                         */
-                        AccountNavLink(
-                            name: "Extenders",
-                            iconPath: "ur.symbols.extenders",
-                            action: {
-                                navigate(.extenders)
-                            },
-                            isSelected: selection == .extenders,
-                            helpTopic: .extender
-                        )
-                        .accessibilityIdentifier("acceptance.account.extenders")
-
-                        /**
-                         * Review
-                         */
-                        Button(action: {
-                            if let url = appStoreWriteReviewURL(appID: urnetworkAppStoreID) {
-                                openURL(url)
+                        if !sidecarShell.screen.isOpen {
+                            if betaChannel.showsBeta && subscriptionBalanceViewModel.earlyAccess != nil {
+                                AccountNavLink(
+                                    name: "Beta",
+                                    iconPath: "ur.symbols.user.circle",
+                                    action: { navigate(.beta) },
+                                    isSelected: selection == .beta
+                                )
                             }
-                        }) {
+
+                            AccountNavLink(
+                                name: "Profile",
+                                iconPath: "ur.symbols.user.circle",
+                                action: {
+                                    
+                                    if isGuest {
+                                        viewModel.isPresentedCreateAccount = true
+                                    } else {
+                                        navigate(.profile)
+                                    }
+                                    
+                                },
+                                isSelected: selection == .profile
+                            )
+
+                            /**
+                             * Sessions: the account's signed-in apps and devices,
+                             * each of which can be signed out. Always shown; the
+                             * screen itself says when the server does not support
+                             * sessions yet. A guest creates an account first, as
+                             * for Profile: signing a guest's only session out
+                             * would lose the network for good.
+                             */
+                            AccountNavLink(
+                                name: "Sessions",
+                                iconPath: "ur.symbols.session.face",
+                                action: {
+                                    if isGuest {
+                                        viewModel.isPresentedCreateAccount = true
+                                    } else {
+                                        navigate(.sessions)
+                                    }
+                                },
+                                isSelected: selection == .sessions
+                            )
+                            .accessibilityIdentifier("acceptance.account.sessions")
+
+                            /**
+                             * API keys: the network's keys for its own apps and
+                             * scripts, each created from a name and shown once,
+                             * and each deleted after a confirmation. Beside
+                             * Sessions, the account's other credentials. A guest
+                             * creates an account first, as for Profile and
+                             * Sessions.
+                             */
+                            AccountNavLink(
+                                name: "API keys",
+                                iconPath: "ur.symbols.api.key",
+                                action: {
+                                    if isGuest {
+                                        viewModel.isPresentedCreateAccount = true
+                                    } else {
+                                        navigate(.apiKeys)
+                                    }
+                                },
+                                isSelected: selection == .apiKeys
+                            )
+                            .accessibilityIdentifier("acceptance.account.apikeys")
+                            AccountNavLink(
+                                name: "Settings",
+                                iconPath: "ur.symbols.sliders",
+                                action: {
+                                    if isGuest {
+                                        viewModel.isPresentedCreateAccount = true
+                                    } else {
+                                        navigate(.settings)
+                                    }
+                                },
+                                isSelected: selection == .settings
+                            )
+                            .accessibilityIdentifier("acceptance.account.settings")
+                            AccountNavLink(
+                                name: "Earnings",
+                                iconPath: "ur.symbols.wallet",
+                                action: {
+                                    if isGuest {
+                                        viewModel.isPresentedCreateAccount = true
+                                    } else {
+                                        navigate(.earnings)
+                                    }
+                                },
+                                isSelected: selection == .earnings
+                            )
                             
-                            VStack(spacing: 0) {
-                                HStack {
+                            /**
+                             * Referrals: the network's code and share button, friends
+                             * joined, points from referrals and the referral network,
+                             * in its own section (it used to be a sheet here and split
+                             * across Settings)
+                             */
+                            AccountNavLink(
+                                name: "Referrals",
+                                iconPath: "ur.symbols.heart",
+                                action: { openReferrals(isGuest: isGuest) },
+                                isSelected: selection == .referrals
+                            )
+
+                            /**
+                             * Widgets: the quick connect control and the Home Screen
+                             * widgets with the steps to add them, the same content as
+                             * the last onboarding page
+                             */
+                            AccountNavLink(
+                                name: "Widgets",
+                                iconPath: "ur.symbols.widgets",
+                                action: {
+                                    navigate(.widgets)
+                                },
+                                isSelected: selection == .widgets
+                            )
+                            .accessibilityIdentifier("acceptance.account.widgets")
+
+                            /**
+                             * Extenders: the network space's extender dns name,
+                             * gossip url and manual hosts, the private extender,
+                             * and the share / import codes (EXTENDER.md K6, K7)
+                             */
+                            AccountNavLink(
+                                name: "Extenders",
+                                iconPath: "ur.symbols.extenders",
+                                action: {
+                                    navigate(.extenders)
+                                },
+                                isSelected: selection == .extenders,
+                                helpTopic: .extender
+                            )
+                            .accessibilityIdentifier("acceptance.account.extenders")
+
+                            /**
+                             * Review
+                             */
+                            Button(action: openReview) {
+                                
+                                VStack(spacing: 0) {
+                                    HStack {
+                                        
+                                        Image(systemName: "pencil")
+                                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                                            .frame(width: 24)
+                                        
+                                        Spacer().frame(width: 16)
+                                        
+                                        Text("Review URnetwork")
+                                            .font(themeManager.currentTheme.bodyFont)
+                                            .foregroundColor(themeManager.currentTheme.textColor)
+                                        
+                                        Spacer()
+                                        
+                                    }
+                                    .padding(.vertical, 8)
+                                    .padding(.horizontal)
                                     
-                                    Image(systemName: "pencil")
-                                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                                        .frame(width: 24)
-                                    
-                                    Spacer().frame(width: 16)
-                                    
-                                    Text("Review URnetwork")
-                                        .font(themeManager.currentTheme.bodyFont)
-                                        .foregroundColor(themeManager.currentTheme.textColor)
-                                    
-                                    Spacer()
+                                    Divider()
+                                        .background(themeManager.currentTheme.borderBaseColor)
                                     
                                 }
-                                .padding(.vertical, 8)
-                                .padding(.horizontal)
-                                
-                                Divider()
-                                    .background(themeManager.currentTheme.borderBaseColor)
+                                .contentShape(Rectangle())
                                 
                             }
-                            .contentShape(Rectangle())
+                            .buttonStyle(.plain)
                             
+                            /**
+                             * Check IP
+                             */
+                            Button(action: openCheckIp) {
+                                
+                                VStack(spacing: 0) {
+                                    HStack {
+                                        
+                                        Image(systemName: "dot.scope")
+                                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                                            .frame(width: 24)
+                                        
+                                        Spacer().frame(width: 16)
+                                        
+                                        Text("Check my IP")
+                                            .font(themeManager.currentTheme.bodyFont)
+                                            .foregroundColor(themeManager.currentTheme.textColor)
+                                        
+                                        Spacer()
+                                        
+                                    }
+                                    .padding(.vertical, 8)
+                                    .padding(.horizontal)
+                                    
+                                    Divider()
+                                        .background(themeManager.currentTheme.borderBaseColor)
+                                    
+                                }
+                                .contentShape(Rectangle())
+                                
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                        
-                        /**
-                         * Check IP
-                         */
-                        Button(action: {
-                            if let url = URL(string: "https://ur.io/ip") {
-                                
-                                #if canImport(UIKit)
-                                UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                                #endif
-                                
-                                #if canImport(AppKit)
-                                NSWorkspace.shared.open(url)
-                                #endif
-                                
-                            }
-                        }) {
-                            
-                            VStack(spacing: 0) {
-                                HStack {
-                                    
-                                    Image(systemName: "dot.scope")
-                                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                                        .frame(width: 24)
-                                    
-                                    Spacer().frame(width: 16)
-                                    
-                                    Text("Check my IP")
-                                        .font(themeManager.currentTheme.bodyFont)
-                                        .foregroundColor(themeManager.currentTheme.textColor)
-                                    
-                                    Spacer()
-                                    
-                                }
-                                .padding(.vertical, 8)
-                                .padding(.horizontal)
-                                
-                                Divider()
-                                    .background(themeManager.currentTheme.borderBaseColor)
-                                
-                            }
-                            .contentShape(Rectangle())
-                            
-                        }
-                        .buttonStyle(.plain)
 
                         Spacer().frame(height: 16)
                     }
@@ -909,21 +933,43 @@ struct AccountRootView: View {
 
 }
 
-private struct AccountNavLink: View {
+/// A row of the list: an icon, a name, what the row says after it, and a
+/// chevron.
+struct AccountNavLink<End: View>: View {
     
-    var name: LocalizedStringKey = ""
-    var iconPath: String = ""
-    // one of the sidecar's rows, which has its own name, icon and value
-    var sidecarRow: SidecarAccountRow? = nil
-    var action: () -> Void
+    let name: Text
+    let icon: Image
+    // nil for an icon that has its own room
+    let iconWidth: CGFloat?
+    let action: () -> Void
     // the row of the screen shown beside the list
-    var isSelected: Bool = false
+    let isSelected: Bool
     // a '?' after the name that explains the term; a plain button inside the
     // row's button, it takes its own taps and the rest of the row still opens
     // the screen
-    var helpTopic: HelpTopic? = nil
+    let helpTopic: HelpTopic?
+    let end: End
     
     @EnvironmentObject var themeManager: ThemeManager
+    
+    /// A row of the sidecar's list (SidecarAccountRows), whose name is
+    /// already in the person's language.
+    init(
+        title: String,
+        icon: Image,
+        action: @escaping () -> Void,
+        isSelected: Bool,
+        helpTopic: HelpTopic?,
+        @ViewBuilder end: () -> End
+    ) {
+        self.name = Text(verbatim: title)
+        self.icon = icon
+        self.iconWidth = 24
+        self.action = action
+        self.isSelected = isSelected
+        self.helpTopic = helpTopic
+        self.end = end()
+    }
     
     var body: some View {
         Button(action: action) {
@@ -931,18 +977,13 @@ private struct AccountNavLink: View {
             VStack(spacing: 0) {
                 HStack {
                     
-                    if let sidecarRow {
-                        Image(systemName: sidecarRow.systemImage)
-                            .foregroundColor(themeManager.currentTheme.textMutedColor)
-                            .frame(width: 24)
-                    } else {
-                        Image(iconPath)
-                            .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    }
+                    icon
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                        .frame(width: iconWidth)
                     
                     Spacer().frame(width: 16)
                     
-                    (sidecarRow.map { Text(verbatim: $0.title) } ?? Text(name))
+                    name
                         .font(themeManager.currentTheme.bodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
                     
@@ -952,9 +993,7 @@ private struct AccountNavLink: View {
                     
                     Spacer()
                     
-                    if let sidecarRow {
-                        SidecarAccountRowValue(row: sidecarRow)
-                    }
+                    end
                     
                     Image("ur.symbols.caret.right")
                         .renderingMode(.template)
@@ -982,6 +1021,24 @@ private struct AccountNavLink: View {
         .buttonStyle(.plain)
         // .contentShape(Rectangle())
         
+    }
+}
+
+extension AccountNavLink where End == EmptyView {
+    init(
+        name: LocalizedStringKey,
+        iconPath: String,
+        action: @escaping () -> Void,
+        isSelected: Bool = false,
+        helpTopic: HelpTopic? = nil
+    ) {
+        self.name = Text(name)
+        self.icon = Image(iconPath)
+        self.iconWidth = nil
+        self.action = action
+        self.isSelected = isSelected
+        self.helpTopic = helpTopic
+        self.end = EmptyView()
     }
 }
 

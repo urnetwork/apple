@@ -23,6 +23,9 @@ final class SidecarShell: ObservableObject {
 
     let host = SidecarHost()
 
+    /// Account's list, while the sidecar's tabs show.
+    let accountList = SidecarAccountList()
+
     private typealias Holder = SidecarScreenHolder<SdkApi, SidecarShellController>
     private let holder: Holder
     private var subscriptions: Set<AnyCancellable> = []
@@ -46,6 +49,7 @@ final class SidecarShell: ObservableObject {
         holder = Holder { SidecarShellController(api: $0) }
         host.onReady = { [weak self] ready in
             self?.holder.controller?.attach(ready?.sidecar)
+            self?.accountList.attach(ready?.sidecar)
         }
         holder.$screen
             .sink { [weak self] screen in
@@ -136,6 +140,10 @@ final class SidecarShell: ObservableObject {
             }
             host.setAccount(nil, isGateOpen: false)
         }
+        accountList.follow(
+            device == nil ? nil : api,
+            id: device.map { [AnyHashable(apiCount), AnyHashable(ObjectIdentifier($0))] }
+        )
         holder.controller?.refreshAvailability()
         check()
     }
@@ -147,6 +155,7 @@ final class SidecarShell: ObservableObject {
         if next != screen {
             screen = next
         }
+        accountList.setPreview(next.isPreview)
         if isFirst {
             // its controller has just opened, and heard nothing yet
             holder.controller?.attach(host.ready?.sidecar)

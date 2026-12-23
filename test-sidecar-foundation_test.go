@@ -162,13 +162,33 @@ func TestSidecarShellNamesAreTheSdks(t *testing.T) {
 	}{
 		{"SidecarShellTab", "app/network/Shared/Sidecar/Shell/MainNavigationTab.swift", "MainNavigationTab"},
 		{"SidecarShellTap", "app/network/Shared/Sidecar/Shell/SidecarShellScreen.swift", "SidecarTabTap"},
-		{"SidecarShellRow", "app/network/Main/Sidecar/Shell/SidecarAccountRows.swift", "SidecarAccountRow"},
+		{"SidecarShellGroup", "app/network/Main/Sidecar/Shell/SidecarSettingsRows.swift", "SidecarSettingsGroup"},
 	} {
 		want := sidecarFoundationGoValues(sdk, names.prefix)
 		got := sidecarFoundationSwiftCases(t, sidecarFoundationRead(t, names.file), names.enum)
 		if len(want) == 0 || !slices.Equal(want, got) {
 			t.Errorf("%s has %q, and the sdk's %s names are %q", names.enum, got, names.prefix, want)
 		}
+	}
+}
+
+// Each row the sdk lists has a name, an icon and a page here: one that this app doesn't know is left out of the list.
+func TestSidecarRowNamesAreTheSdks(t *testing.T) {
+	// the rows of the other apps' lists, which this app never gets
+	others := []string{"account", "provider", "blocked_locations", "pay_as_you_go", "balance_codes", "embed"}
+	account := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_account_rows_view_controller.go"), "SidecarAccountRow")
+	account = slices.DeleteFunc(account, func(id string) bool { return slices.Contains(others, id) })
+	got := sidecarFoundationSwiftCases(t, sidecarFoundationRead(t, "app/network/Main/Sidecar/Shell/SidecarAccountRows.swift"), "SidecarAccountRow")
+	if len(account) == 0 || !slices.Equal(account, got) {
+		t.Errorf("SidecarAccountRow has %q, and the sdk's rows for this app are %q", got, account)
+	}
+
+	// the shell names Account's own rows too, until every app reads the list above
+	settings := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_shell_rules.go"), "SidecarShellRow")
+	settings = slices.DeleteFunc(settings, func(id string) bool { return slices.Contains(account, id) })
+	got = sidecarFoundationSwiftCases(t, sidecarFoundationRead(t, "app/network/Main/Sidecar/Shell/SidecarSettingsRows.swift"), "SidecarSettingsRow")
+	if len(settings) == 0 || !slices.Equal(settings, got) {
+		t.Errorf("SidecarSettingsRow has %q, and the sdk's rows of Settings are %q", got, settings)
 	}
 }
 

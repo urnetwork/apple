@@ -103,6 +103,17 @@ enum SidecarShellBuild {
         #endif
     }
 
+    /// Account's list has a Developer row: in a debug build and in the beta's.
+    /// The app has no setting for it, and Settings opens the page in every
+    /// build.
+    static var hasDeveloperRow: Bool {
+        #if DEBUG
+        return true
+        #else
+        return BetaChannel.testChannelBuild
+        #endif
+    }
+
     private static let developerShellKey = "sidecarDeveloperShell"
 
     /// The switch's position, which only the app can keep.
@@ -152,19 +163,29 @@ extension SidecarShellScreen {
         self.init(
             version: snapshot.version,
             isOpen: snapshot.open,
+            // only the sidecar's bar is titled
+            isPreview: snapshot.titled && !snapshot.open,
             tabs: tabs.isEmpty ? Self.closed.tabs : tabs,
-            accountRows: Self.rows(snapshot.accountRows),
-            settingsRows: Self.rows(snapshot.settingsRows),
+            settingsGroups: Self.groups(snapshot.settingsRows),
             areas: areas,
             bar: snapshot.bar.flatMap(SidecarMigrationBar.init)
         )
     }
 
-    private static func rows(_ list: SdkSidecarShellRowList?) -> [Row] {
-        guard let list else { return [] }
-        return (0..<list.len()).compactMap { index in
-            list.get(index).map { Row(id: $0.id_, isEnabled: $0.enabled, reasonId: $0.reasonId) }
+    private static func groups(_ list: SdkSidecarShellRowList?) -> [Group] {
+        var groups: [Group] = []
+        guard let list else { return groups }
+        for index in 0..<list.len() {
+            guard let row = list.get(index) else { continue }
+            // the rows of one group are together
+            if groups.last?.id != row.groupId {
+                groups.append(Group(id: row.groupId, rows: []))
+            }
+            groups[groups.count - 1].rows.append(
+                Row(id: row.id_, isEnabled: row.enabled, reasonId: row.reasonId)
+            )
         }
+        return groups
     }
 }
 

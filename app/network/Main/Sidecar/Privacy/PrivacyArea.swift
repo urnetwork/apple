@@ -9,8 +9,8 @@ import SwiftUI
 
 enum PrivacyRoute: Hashable {
     case privacy
-    case personalDisclosures
-    case networkDisclosures
+    /// what each service can see, for the person and for their network
+    case disclosures
 }
 
 struct PrivacyArea: View {
@@ -21,10 +21,8 @@ struct PrivacyArea: View {
         switch route {
         case .privacy:
             SidecarComing(title: sidecarText("private_title"))
-        case .personalDisclosures:
-            SidecarComing(title: sidecarText("settings_personal_disclosures"))
-        case .networkDisclosures:
-            SidecarComing(title: sidecarText("network_disclosures_title"))
+        case .disclosures:
+            SidecarComing(title: sidecarText("disclosures_title"))
         }
     }
 }

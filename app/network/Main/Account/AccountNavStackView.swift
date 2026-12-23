@@ -38,6 +38,10 @@ struct AccountNavStackView: View {
     // Get Pro on an Account screen (the device list's Pro features notice):
     // the connect screen's upgrade sheet
     let openUpgradeSheet: () -> Void
+    // the sidecar's Network page: the list it shows, and the Connect tab a
+    // choice there leads to
+    let providerListStore: ProviderListStore
+    let openConnect: () -> Void
     
     /// `earningsSession`: the signed-in session's claims and capture the flag
     /// lines, which outlive these screens (on macOS leaving Account drops
@@ -55,7 +59,9 @@ struct AccountNavStackView: View {
         networkReliabilityWindow: NetworkReliabilityReading?,
         fetchNetworkReliability: @escaping () async -> Void,
         isPro: Bool,
-        openUpgradeSheet: @escaping () -> Void
+        openUpgradeSheet: @escaping () -> Void,
+        providerListStore: ProviderListStore,
+        openConnect: @escaping () -> Void
     ) {
         self.api = api
         _accountPreferencesViewModel = StateObject.init(wrappedValue: AccountPreferencesViewModel(
@@ -77,6 +83,8 @@ struct AccountNavStackView: View {
         self.fetchNetworkReliability = fetchNetworkReliability
         self.isPro = isPro
         self.openUpgradeSheet = openUpgradeSheet
+        self.providerListStore = providerListStore
+        self.openConnect = openConnect
     }
     
     var body: some View {
@@ -385,7 +393,9 @@ struct AccountNavStackView: View {
                 route: route,
                 open: SidecarAccountOpen(page: viewModel.navigate, back: viewModel.back),
                 urApiService: urApiService,
-                device: device
+                device: device,
+                providerListStore: providerListStore,
+                openConnect: openConnect
             )
 
         }

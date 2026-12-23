@@ -161,22 +161,24 @@ struct DnsLookupsTests {
     /// while a part of it shows, and not while it is still below.
     @Test func theListIsAwayOnlyWhileTheTitleIsAboveIt() {
         var top = DnsLookupsTop()
-        #expect(top.atTop(Self.place(titleBottom: 900, rowsTop: 950)))
-        #expect(top.atTop(Self.place(titleBottom: 400, rowsTop: 450)))
-        #expect(top.atTop(Self.place(titleBottom: 101, rowsTop: 151)))
-        #expect(!top.atTop(Self.place(titleBottom: 100, rowsTop: 150)))
-        #expect(!top.atTop(Self.place(titleBottom: -800, rowsTop: -750)))
-        #expect(top.atTop(Self.place(titleBottom: 120, rowsTop: 170)))
+        func atTop(_ place: DnsLookupsPlace) -> Bool { top.atTop(place) }
+        #expect(atTop(Self.place(titleBottom: 900, rowsTop: 950)))
+        #expect(atTop(Self.place(titleBottom: 400, rowsTop: 450)))
+        #expect(atTop(Self.place(titleBottom: 101, rowsTop: 151)))
+        #expect(!atTop(Self.place(titleBottom: 100, rowsTop: 150)))
+        #expect(!atTop(Self.place(titleBottom: -800, rowsTop: -750)))
+        #expect(atTop(Self.place(titleBottom: 120, rowsTop: 170)))
     }
 
     /// A screen that just opened has not reached the lookups: nothing
     /// reports, or the list alone.
     @Test func lookupsNotReachedAreAtTheTop() {
         var top = DnsLookupsTop()
-        #expect(top.atTop(DnsLookupsPlace()))
-        #expect(top.atTop(Self.place()))
+        func atTop(_ place: DnsLookupsPlace) -> Bool { top.atTop(place) }
+        #expect(atTop(DnsLookupsPlace()))
+        #expect(atTop(Self.place()))
         // rows alone never say that the title is above: it has not reported
-        #expect(top.atTop(Self.place(rowsTop: 300)))
+        #expect(atTop(Self.place(rowsTop: 300)))
     }
 
     /// A title that is not laid out is above the rows that show, also when
@@ -184,16 +186,17 @@ struct DnsLookupsTests {
     /// row shows any more.
     @Test func aTitleThatIsNotLaidOut() {
         var top = DnsLookupsTop()
-        #expect(top.atTop(Self.place(titleBottom: 690)))
-        #expect(!top.atTop(Self.place(rowsTop: 60)))
-        #expect(!top.atTop(Self.place(rowsTop: 180)))
+        func atTop(_ place: DnsLookupsPlace) -> Bool { top.atTop(place) }
+        #expect(atTop(Self.place(titleBottom: 690)))
+        #expect(!atTop(Self.place(rowsTop: 60)))
+        #expect(!atTop(Self.place(rowsTop: 180)))
         // a frame of a fast scroll whose rows have not caught up
-        #expect(!top.atTop(Self.place(rowsTop: -900)))
+        #expect(!atTop(Self.place(rowsTop: -900)))
         // back at the top of the screen, in one jump
-        #expect(top.atTop(Self.place()))
+        #expect(atTop(Self.place()))
         // a row made ready below what shows
-        #expect(top.atTop(Self.place(rowsTop: 700)))
-        #expect(!top.atTop(Self.place(rowsTop: 150)))
+        #expect(atTop(Self.place(rowsTop: 700)))
+        #expect(!atTop(Self.place(rowsTop: 150)))
     }
 
     /// The list, the title and the rows report apart, in any order: the rows

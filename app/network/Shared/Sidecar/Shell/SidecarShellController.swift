@@ -59,6 +59,11 @@ final class SidecarShellController: SidecarScreenController {
         shell.isOpen()
     }
 
+    /// The snapshot is the answer for the sign-in held now; never signed out.
+    var isSettled: Bool {
+        shell.isSettled()
+    }
+
     func refreshAvailability() {
         shell.refreshAvailability()
     }
@@ -89,6 +94,19 @@ final class SidecarShellController: SidecarScreenController {
 
     func tab(afterGateChange selected: MainNavigationTab) -> MainNavigationTab? {
         MainNavigationTab(rawValue: shell.tab(afterGateChange: selected.rawValue))
+    }
+}
+
+/// Links that open the app at one of its sections: https://ur.io/app/burner
+/// and urnetwork://open/burner, and the same for bot, support and account.
+enum SidecarSectionLink {
+    /// The section an address means, an SdkSidecarShellTab… name; nil for any
+    /// other address. The sdk has the rule, the same for every app. The rest
+    /// of the address is never used, shown or logged: a sign-in's code can be
+    /// in it.
+    static func section(of url: URL) -> String? {
+        let sectionId = SdkSidecarShellSectionForAddress(url.absoluteString)
+        return sectionId.isEmpty ? nil : sectionId
     }
 }
 

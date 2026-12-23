@@ -62,6 +62,11 @@ final class DeepLinkRouter: ObservableObject {
     /// A link to one of the sidecar's screens, until the tab view lands it
     /// (SidecarLinkLanding).
     @Published private(set) var pendingSidecarLink: SidecarLink? = nil
+    /// The section a link opens the app at, an SdkSidecarShellTab… name, until
+    /// the tab view is there and knows its tabs (SidecarLinkLanding): signed
+    /// out, it waits for the sign-in. It is kept nowhere else, so it goes with
+    /// the app.
+    @Published private(set) var pendingSection: String? = nil
     /// Account's whole path, for a link that lands on more than one page of it.
     @Published private(set) var pendingAccountLanding: [AccountNavigationPath]? = nil
 
@@ -95,6 +100,11 @@ final class DeepLinkRouter: ObservableObject {
 
     func open(_ link: SidecarLink) {
         pendingSidecarLink = link
+    }
+
+    /// The newest one counts, where another still waits.
+    func openSection(_ sectionId: String) {
+        pendingSection = sectionId
     }
 
     /// Account with these pages over its list, in place of what it showed.
@@ -135,6 +145,12 @@ final class DeepLinkRouter: ObservableObject {
         guard let link = pendingSidecarLink else { return nil }
         pendingSidecarLink = nil
         return link
+    }
+
+    func consumeSection() -> String? {
+        guard let sectionId = pendingSection else { return nil }
+        pendingSection = nil
+        return sectionId
     }
 
     func consumeAccountLanding() -> [AccountNavigationPath]? {

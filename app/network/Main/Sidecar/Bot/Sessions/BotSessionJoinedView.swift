@@ -1,0 +1,88 @@
+//
+//  BotSessionJoinedView.swift
+//  URnetwork
+//
+//  A session that another device runs, watched from here and prompted
+//  (DESIGN-UI T9's Join): T1's conversation under a bar that names the device
+//  and leaves it. The session goes on there. Only ordinary prompts go in: the
+//  commands are T1's own.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct BotSessionJoinedView: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    /// kept where its prompt didn't arrive
+    @State private var draft = ""
+
+    let joined: BotSessionsScreen.Joined
+    let rows: SidecarRows<BotThreadRow>
+    let controller: BotSessionsController?
+
+    private var name: String { BotSessionWords.name(joined.label, key: joined.key) }
+    private var isLive: Bool { joined.stateId == SdkSidecarSessionJoinLive }
+
+    var body: some View {
+        BotConversation { _ in
+            bar
+        } transcript: {
+            BotTranscript(
+                rows: rows,
+                disclosures: [:],
+                links: BotThreadLinks(),
+                hasNewest: true,
+                onOlder: { controller?.loadOlderJoined() },
+                onNewer: { controller?.loadNewerJoined() },
+                onNewest: { controller?.setAtNewestJoined(true) },
+                onAtNewest: { controller?.setAtNewestJoined($0) }
+            ) {
+                switch joined.stateId {
+                case SdkSidecarSessionJoinLive:
+                    KitPageNote(sidecarText("bot_sessions_join_scope"))
+                case SdkSidecarSessionJoinEnded:
+                    let ended = sidecarText("bot_agents_live_unavailable")
+                    KitMessage(text: ended)
+                        .onAppear { KitAnnouncement.say(ended) }
+                default:
+                    KitSkeleton(count: 3)
+                }
+            }
+        } foot: { _ in
+            if isLive {
+                BotComposer(
+                    text: $draft,
+                    prompt: sidecarText("bot_run_reply_to", sidecarName(name)),
+                    canSend: !BotFold.trimmed(draft).isEmpty && !joined.isSending,
+                    isSending: joined.isSending,
+                    onSend: { controller?.sendToJoined(draft) }
+                )
+            }
+        }
+        .onChange(of: joined.sentCount) { _ in
+            draft = ""
+        }
+    }
+
+    private var bar: some View {
+        HStack(spacing: KitSpace.s) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: name)
+                    .font(themeManager.currentTheme.kitBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: sidecarText(
+                    "bot_sessions_join_holder",
+                    joined.deviceName.isEmpty
+                        ? sidecarText("bot_sessions_another_device") : sidecarName(joined.deviceName)
+                ))
+                .font(themeManager.currentTheme.kitDetailFont)
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            KitButton(action: KitAction(label: sidecarText("bot_sessions_leave")) { controller?.leaveJoined() }, weight: .text)
+        }
+        .frame(minHeight: KitSpace.row)
+    }
+}

@@ -37,8 +37,8 @@ struct BurnerAddressField: View {
                     label: sidecarText("burner_address_label"),
                     text: $text,
                     prompt: sidecarText("burner_name_hint"),
+                    kind: .address,
                     isEnabled: !form.isCreating,
-                    isAddress: true,
                     onSubmit: {
                         if form.canCreate {
                             actions.create()

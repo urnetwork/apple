@@ -1,0 +1,319 @@
+//
+//  CategoryView.swift
+//  URnetwork
+//
+//  A category (DESIGN-UI B6): its address, the login of each site with what
+//  there is of it, one secret shown at a time, and its latest mail.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct CategoryView: View {
+    let label: String
+    /// the form of a new login opens over it (B8)
+    let isAddingSite: Bool
+    let open: SidecarOpen<BurnerRoute>
+
+    var body: some View {
+        SidecarScreen(open: { CategoryController($0, label: label) }) { screen, controller in
+            CategoryPage(screen: screen, controller: controller, open: open, isAddingSite: isAddingSite)
+        }
+    }
+}
+
+private struct CategoryPage: View {
+    let screen: CategoryScreen?
+    let controller: CategoryController?
+    let open: SidecarOpen<BurnerRoute>
+    let isAddingSite: Bool
+
+    @State private var confirmation: KitConfirmation?
+    @State private var query = ""
+    @State private var hasOpenedForm = false
+
+    private var shown: KitShown { screen?.shown ?? .loading }
+
+    var body: some View {
+        KitScreen(title: title, menu: menu) {
+            if let said {
+                KitNote(text: said)
+                    .padding(.top, KitSpace.gap(.tight))
+            }
+            KitRead(
+                shown: shown,
+                words: burnerReadWords(shown, empty: sidecarText("burner_category_unavailable")),
+                onRetry: { controller?.retry() }
+            ) {
+                if let screen {
+                    content(screen)
+                }
+            }
+        }
+        .kitConfirmation($confirmation)
+        .modifier(CategorySheets(screen: screen, controller: controller))
+        .onChange(of: screen?.canAddLogin) { canAdd in
+            if isAddingSite, !hasOpenedForm, canAdd == true {
+                hasOpenedForm = true
+                controller?.openForm("")
+            }
+        }
+    }
+
+    private var title: String {
+        let name = screen?.name ?? ""
+        return name.isEmpty ? sidecarText("burner_category") : name
+    }
+
+    /// What the last Pause, Resume or Burn came to.
+    private var said: String? {
+        screen?.task.words(unknown: sidecarText("burner_category_write_unknown")) { _ in
+            sidecarText("burner_unavailable")
+        }
+    }
+
+    private var menu: [KitAction] {
+        guard let screen, shown.body == .content, screen.canManage,
+              screen.state != SdkSidecarMailCategoryBurned else { return [] }
+        let isPaused = screen.state == SdkSidecarMailCategoryPaused
+        let burn = KitAction(label: sidecarText("burner_category_burn"), isDanger: true) {
+            controller?.burn(screen.label)
+        }
+        return [
+            KitAction(label: sidecarText("burner_category_rotate_address")) { controller?.openAddressRotation() },
+            KitAction(
+                label: isPaused ? sidecarText("burner_category_resume") : sidecarText("burner_category_pause")
+            ) {
+                controller?.setPaused(!isPaused)
+            },
+            KitAction(label: burn.label, isDanger: true) {
+                confirmation = KitConfirmation(
+                    title: burn.label,
+                    message: sidecarText("burner_category_burn_line"),
+                    action: burn
+                )
+            },
+        ]
+    }
+
+    @ViewBuilder
+    private func content(_ screen: CategoryScreen) -> some View {
+        KitSection {
+            KitRows(rows: screen.addresses) { address in
+                KitRow(
+                    title: burnerAddress(address.id),
+                    supporting: CategoryWords.address(address, state: screen.state),
+                    end: .act(KitAction(label: String(localized: "Copy")) { KitCopy.copy(address.id) })
+                )
+            }
+            if screen.state == SdkSidecarMailCategoryPaused {
+                KitNote(text: sidecarText("burner_category_pause_line"))
+                    .padding(.top, KitSpace.gap(.tight))
+            }
+        }
+        KitSection(
+            title: sidecarText("burner_sites", screen.loginCount),
+            action: screen.canAddLogin
+                ? KitAction(label: sidecarText("burner_category_add_site")) { controller?.openForm("") }
+                : nil
+        ) {
+            logins(screen)
+        }
+        KitSection(title: sidecarText("burner_folder_inbox")) {
+            mail(screen)
+        }
+    }
+
+    /// The login of each site.
+    @ViewBuilder
+    private func logins(_ screen: CategoryScreen) -> some View {
+        if !screen.vaultErrorId.isEmpty {
+            KitMessage(
+                text: BurnerSecretWords.vault(screen.vaultErrorId),
+                action: KitAction(label: String(localized: "Retry")) { controller?.retry() },
+                isInCard: true
+            )
+        } else {
+            if screen.canSearchLogins {
+                KitSearch(text: $query, label: sidecarText("burner_search_title"))
+                    .padding(.bottom, KitSpace.gap(.tight))
+                    .onChange(of: query) { controller?.searchLogins($0) }
+            }
+            KitRows(rows: screen.logins.rows) { login in
+                CategoryLoginCard(login: login, screen: screen, controller: controller)
+            }
+            BurnerMore(edges: screen.logins.edges, count: screen.logins.rows.count) {
+                controller?.loadMoreLogins()
+            }
+        }
+    }
+
+    /// The latest of its inbox, and the way to all of it.
+    @ViewBuilder
+    private func mail(_ screen: CategoryScreen) -> some View {
+        KitRows(rows: screen.mail.rows) { row in
+            MailRowView(
+                row: row,
+                day: "",
+                isSelected: false,
+                onOpen: { open(.message(id: row.id)) }
+            )
+        }
+        KitGroup {
+            KitRow(
+                title: sidecarText("burner_category_open_inbox"),
+                supporting: CategoryWords.mail(screen.mailShown.body),
+                end: .go(screen.mailUnread.flatMap { $0.isAny ? $0.words : nil }),
+                action: { open(.categoryInbox(label: screen.label)) }
+            )
+        }
+        .padding(.top, screen.mail.rows.isEmpty ? 0 : KitSpace.gap(.tight))
+    }
+}
+
+/// One login: its secrets, one shown at a time, and what can be changed of it.
+private struct CategoryLoginCard: View {
+    let login: CategoryScreen.Login
+    let screen: CategoryScreen
+    let controller: CategoryController?
+
+    private var isArchived: Bool { login.state == SdkSidecarMailLoginArchived }
+
+    private var reveal: CategoryScreen.Reveal? {
+        screen.reveal.flatMap { $0.loginId == login.id ? $0 : nil }
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            KitRow(
+                title: login.name.isEmpty ? burnerAddress(login.address) : login.name,
+                supporting: KitRules.facts([
+                    login.username,
+                    login.hasPasskey ? sidecarText("burner_category_passkey") : nil,
+                    isArchived ? sidecarText("burner_category_burned") : nil,
+                ]),
+                end: .menu(menu, label: sidecarText("burner_more"))
+            )
+            if login.state == SdkSidecarMailLoginEarlier {
+                KitRow(
+                    title: sidecarText("burner_rotate_update_site"),
+                    supporting: burnerAddress(login.address),
+                    end: .act(KitAction(label: String(localized: "Done")) { controller?.moveLogin(login.id) })
+                )
+            }
+            if login.hasPassword {
+                secret(SdkSidecarMailSecretPassword, String(localized: "Password"))
+            }
+            if login.hasCode, !isArchived {
+                secret(SdkSidecarMailSecretCode, sidecarText("burner_code"))
+            }
+            if reveal?.secret == SdkSidecarMailSecretNotes {
+                secret(SdkSidecarMailSecretNotes, sidecarText("burner_notes"))
+            }
+        }
+    }
+
+    private var menu: [KitAction] {
+        [
+            login.hasNotes
+                ? KitAction(label: sidecarText("burner_notes")) { toggle(SdkSidecarMailSecretNotes) } : nil,
+            screen.canEditLogins
+                ? KitAction(label: sidecarText("burner_category_edit_login")) { controller?.openForm(login.id) } : nil,
+            screen.canEditLogins && login.canRotate
+                ? KitAction(label: sidecarText("burner_category_rotate_password")) {
+                    controller?.openPasswordRotation(login.id)
+                } : nil,
+            KitAction(label: sidecarText("burner_login_mail_from")) { controller?.showUses(of: login.id) },
+        ].compactMap { $0 }
+    }
+
+    private func toggle(_ secret: String) {
+        if reveal?.secret == secret {
+            controller?.hideReveal()
+        } else {
+            controller?.reveal(secret, of: login.id)
+        }
+    }
+
+    /// One of its secrets, shown or not. The text is asked for as it is drawn.
+    @ViewBuilder
+    private func secret(_ secret: String, _ label: String) -> some View {
+        let reveal = self.reveal.flatMap { $0.secret == secret ? $0 : nil }
+        let show = KitAction(
+            label: reveal == nil ? sidecarText("burner_category_show") : String(localized: "Hide")
+        ) {
+            toggle(secret)
+        }
+        switch reveal?.shown.body {
+        case nil:
+            KitRow(title: label, end: .act(show))
+        case .skeleton:
+            KitRow(title: label, end: .busy)
+        case .content:
+            KitRow(title: label, end: .act(show))
+            if let reveal, let controller {
+                BurnerSecretText(
+                    text: controller.revealedText(reveal),
+                    isCode: secret != SdkSidecarMailSecretNotes
+                )
+                .padding(.bottom, KitSpace.s)
+            }
+        case .empty:
+            KitRow(title: label, supporting: sidecarText("burner_category_secret_unavailable"))
+        case .failed:
+            KitRow(
+                title: label,
+                supporting: String(localized: "Couldn't load. Check your connection and try again."),
+                end: .act(KitAction(label: String(localized: "Retry")) {
+                    controller?.reveal(secret, of: login.id)
+                })
+            )
+        case .locked, .unavailable, .notAllowed:
+            KitRow(title: label, supporting: BurnerSecretWords.unavailable)
+        }
+    }
+}
+
+enum CategoryWords {
+    static func date(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    /// What an address of a category's receives, nil for the one now while it
+    /// does.
+    static func address(_ address: CategoryScreen.Address, state: String) -> String? {
+        if address.isCurrent, state == SdkSidecarMailCategoryPaused {
+            return sidecarText("burner_paused")
+        }
+        if address.isCurrent, state != SdkSidecarMailCategoryBurned {
+            return nil
+        }
+        if !address.receives {
+            return sidecarText("burner_category_burned")
+        }
+        return address.endsAt.map { sidecarText("burner_address_receives_until", date($0)) }
+    }
+
+    static func mail(_ body: KitBody) -> String? {
+        switch body {
+        case .empty:
+            return sidecarText("burner_no_mail")
+        case .failed, .unavailable:
+            return String(localized: "Couldn't load. Check your connection and try again.")
+        default:
+            return nil
+        }
+    }
+
+    /// Why a login wasn't changed, by the sdk's id.
+    static func loginRefusal(_ errorId: String) -> String {
+        switch errorId {
+        case SdkSidecarMailErrorLogin:
+            return sidecarText("burner_category_login_unavailable")
+        case SdkSidecarMailErrorNotConsented:
+            return sidecarText("burner_logins_not_consented")
+        default:
+            return sidecarText("burner_unavailable")
+        }
+    }
+}

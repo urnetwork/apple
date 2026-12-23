@@ -64,3 +64,12 @@ enum BurnerRoute: SidecarRoute {
         nil
     }
 }
+
+extension SidecarOpen where Route == BurnerRoute {
+    /// Opens a screen in the place of this one: a form's, once it made the
+    /// thing.
+    func replace(with route: BurnerRoute) {
+        guard let origin, let index = navigator.path.lastIndex(of: origin) else { return }
+        navigator.set(Array(navigator.path[..<index]) + [route])
+    }
+}

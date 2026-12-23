@@ -58,6 +58,10 @@ struct BurnerArea: View {
             ComposeView(place: .kept(key: key), open: open)
         case .outbox:
             OutboxView(open: open)
+        case .category(let label, let isAddingSite):
+            CategoryView(label: label, isAddingSite: isAddingSite, open: open)
+        case .newCategory:
+            NewCategoryView(open: open, onPair: pair)
         default:
             SidecarComing(title: sidecarText("tab_burner"))
         }

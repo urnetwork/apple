@@ -52,18 +52,9 @@ enum StorageMoveWords {
         ]) ?? ""
     }
 
-    /// In whole minutes, and past ninety of them in hours; nil while it isn't
-    /// known.
+    /// Nil while it isn't known.
     static func timeLeft(millis: Int64) -> String? {
-        guard 0 < millis else { return nil }
-        let minutes = (millis + 59_999) / 60_000
-        let left: String
-        if minutes <= 90 {
-            left = Duration.seconds(minutes * 60).formatted(.units(allowed: [.minutes], width: .abbreviated))
-        } else {
-            left = Duration.seconds((minutes + 30) / 60 * 3600).formatted(.units(allowed: [.hours], width: .abbreviated))
-        }
-        return sidecarText("program_status_time_left", left)
+        StorageTimeLeft(millis: millis).map { sidecarText("program_status_time_left", $0.words) }
     }
 
     /// What it does right now, nil for nothing to name.

@@ -120,7 +120,8 @@ final class StorageMoveController: SidecarScreenController {
                 .init(id: $0.key, from: .init($0.from), to: $0.to.map { .init($0) }, byteCount: $0.byteCount)
             }
             next.move = snapshot.move.map(StorageMoveScreen.Move.init)
-            next.clash = snapshot.clash.map {
+            // a device that doesn't do the move has no answer to give
+            next.clash = next.move?.isNotHere == true ? nil : snapshot.clash.map {
                 .init(
                     version: $0.version,
                     number: $0.number,

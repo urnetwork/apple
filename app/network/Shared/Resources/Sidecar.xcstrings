@@ -174814,6 +174814,185 @@
         }
       }
     },
+    "storage_move_not_on_phone" : {
+      "comment" : "Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الهاتف نقل تخزينه بعد. سيبقى على هذا الهاتف."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento telefon zatím nemůže své úložiště přesunout. Zůstává v tomto telefonu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Telefon kann seinen Speicher noch nicht verschieben. Er bleibt auf diesem Telefon."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό το τηλέφωνο δεν μπορεί ακόμη να μετακινήσει τον χώρο του. Μένει σε αυτό το τηλέφωνο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This phone can’t move its storage yet. It stays on this phone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono todavía no puede trasladar su almacenamiento. Se queda en este teléfono."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono todavía no puede trasladar su almacenamiento. Se queda en este teléfono."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este teléfono todavía no puede trasladar su almacenamiento. Se queda en este teléfono."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این گوشی هنوز نمی‌تواند ذخیره‌اش را منتقل کند. روی همین گوشی می‌ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce téléphone ne peut pas encore déplacer son stockage. Il reste sur ce téléphone."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הטלפון הזה עדיין לא יכול להעביר את האחסון שלו. הוא נשאר בטלפון הזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह फ़ोन अभी अपना स्टोरेज नहीं ले जा सकता। वह इसी फ़ोन पर रहेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponsel ini belum bisa memindahkan penyimpanannya. Penyimpanan tetap di ponsel ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo telefono non può ancora spostare il suo spazio. Resta su questo telefono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このスマートフォンのストレージはまだ移動できません。このスマートフォンに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 휴대폰은 아직 저장소를 옮길 수 없습니다. 저장소는 이 휴대폰에 그대로 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze telefoon kan zijn opslag nog niet verplaatsen. Die blijft op deze telefoon."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten telefon nie może jeszcze przenieść swojej pamięci. Zostaje ona na tym telefonie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este telemóvel ainda não consegue mudar o seu armazenamento. Fica neste telemóvel."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este celular ainda não consegue mover o armazenamento dele. Ele fica neste celular."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este telemóvel ainda não consegue mudar o seu armazenamento. Fica neste telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот телефон пока не может перенести своё хранилище. Оно остаётся на этом телефоне."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här telefonen kan inte flytta sin lagring än. Den stannar på den här telefonen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โทรศัพท์เครื่องนี้ยังย้ายที่เก็บข้อมูลไม่ได้ ข้อมูลจะอยู่บนโทรศัพท์เครื่องนี้ต่อไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefon depolamasını henüz taşıyamıyor. Depolama bu telefonda kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей телефон поки не може перенести своє сховище. Воно залишається на цьому телефоні."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điện thoại này chưa thể chuyển bộ nhớ của nó. Bộ nhớ vẫn ở trên điện thoại này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手机暂时无法移动其存储。存储会留在此手机上。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手機暫時無法移動其儲存內容。內容會留在此手機上。"
+          }
+        }
+      }
+    },
     "storage_move_now" : {
       "comment" : "Moving storage: {name} is what is being copied now",
       "localizations" : {

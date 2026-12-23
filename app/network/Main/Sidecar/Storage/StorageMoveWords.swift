@@ -59,6 +59,7 @@ enum StorageMoveWords {
 
     /// What it does right now, nil for nothing to name.
     static func activity(_ move: StorageMoveScreen.Move) -> String? {
+        if move.notHereId == SdkSidecarStorageMoveNotHerePhone { return nil }
         if move.isWaiting {
             return sidecarText("storage_export_waits", sidecarName(move.doneByName))
         }
@@ -71,7 +72,11 @@ enum StorageMoveWords {
 
     /// What the person is to know at this step, each in its own words.
     static func notes(_ move: StorageMoveScreen.Move) -> [String] {
-        [
+        // nothing moves a phone's storage yet, so no step of it is said
+        if move.notHereId == SdkSidecarStorageMoveNotHerePhone {
+            return [sidecarText("storage_move_not_on_phone")]
+        }
+        return [
             step(move),
             move.hasNoRoom ? sidecarText("storage_move_no_room") : nil,
             whose(move),
@@ -94,7 +99,7 @@ enum StorageMoveWords {
             let name = sidecarName(move.doneByName)
             return move.isWaiting ? sidecarText("storage_export_waits", name) : sidecarText("storage_move_done_by", name)
         }
-        if move.isNotHere {
+        if !move.notHereId.isEmpty {
             return sidecarText("storage_move_not_here")
         }
         return move.canPause ? sidecarText("storage_export_open_app") : nil

@@ -37,6 +37,11 @@ struct BurnerArea: View {
         deepLinkRouter.open(.place(.account([.sidecar(.otherDevices(.home))])))
     }
 
+    /// Where people join the network, for a group to have them.
+    private func openTeam() {
+        deepLinkRouter.open(.place(.account([.sidecar(.team(.home))])))
+    }
+
     @ViewBuilder
     private func page(_ route: BurnerRoute, _ open: SidecarOpen<BurnerRoute>) -> some View {
         switch route {
@@ -62,6 +67,10 @@ struct BurnerArea: View {
             CategoryView(label: label, isAddingSite: isAddingSite, open: open)
         case .newCategory:
             NewCategoryView(open: open, onPair: pair)
+        case .newGroup:
+            NewGroupView(open: open, onTeam: openTeam, onPair: pair)
+        case .group(let address):
+            GroupView(address: address, open: open, onTeam: openTeam)
         default:
             SidecarComing(title: sidecarText("tab_burner"))
         }

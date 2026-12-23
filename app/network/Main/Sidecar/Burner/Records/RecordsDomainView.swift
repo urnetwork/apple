@@ -234,6 +234,8 @@ private struct RecordsPolicyView: View {
     @Binding var confirmation: KitConfirmation?
 
     @State private var isManaging = false
+    /// Approve and copy was pressed, and its value hasn't come yet
+    @State private var copiesStep = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -242,6 +244,14 @@ private struct RecordsPolicyView: View {
                 managed
             } else if page.canChange {
                 choice
+            }
+        }
+        // once for each press. Not as a secret: it goes into public DNS, and the
+        // way to the provider's page can take longer than a secret is kept
+        .onChange(of: page.step?.record ?? "") { record in
+            if copiesStep, !record.isEmpty {
+                copiesStep = false
+                KitCopy.copy(record)
             }
         }
     }
@@ -305,22 +315,21 @@ private struct RecordsPolicyView: View {
         }
     }
 
-    /// One step up of the policy: exactly what changes, approved once, and its
-    /// record copied.
+    /// The next step up of the policy, which the page finds by itself: exactly
+    /// what changes, approved once, and its record copied. Nothing where there
+    /// is none.
     @ViewBuilder
     private var step: some View {
         if let step = page.step {
             if step.isLoading {
                 KitSkeleton(count: 1)
-            } else if step.isNone {
-                KitNote(text: sidecarText("burner_records_reports"))
             } else if !step.record.isEmpty {
                 KitAttention(
                     title: sidecarText("burner_records_guided_done"),
                     command: step.owner + "\n" + step.record,
                     actions: [KitAction(label: String(localized: "Copy")) { KitCopy.copy(step.record) }]
                 )
-            } else {
+            } else if !step.id.isEmpty {
                 KitAttention(
                     title: step.current + " → " + step.next,
                     message: step.next == "quarantine"
@@ -331,19 +340,13 @@ private struct RecordsPolicyView: View {
                             label: sidecarText("burner_records_guided_approve"),
                             isEnabled: !screen.isBusy && screen.act != SdkSidecarMailRecordsActStep
                         ) {
+                            copiesStep = true
                             controller?.copyStep(step.id)
                         },
-                        KitAction(label: String(localized: "Cancel")) { controller?.closeStep() },
+                        KitAction(label: String(localized: "Not now")) { controller?.closeStep() },
                     ]
                 )
             }
-        } else {
-            KitButton(
-                action: KitAction(label: sidecarText("burner_records_approve"), isEnabled: !screen.isBusy) {
-                    controller?.openStep()
-                },
-                weight: .text
-            )
         }
     }
 }

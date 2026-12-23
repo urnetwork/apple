@@ -221,7 +221,6 @@ private struct MessagePage: View {
                     }
                     if message.isInTrash {
                         KitRow(title: sidecarText("burner_in_trash"))
-                            .kitSegment(message.isInSpam ? .last : .only)
                     }
                 }
             }

@@ -1,0 +1,165 @@
+//
+//  BotRequestCard.swift
+//  URnetwork
+//
+//  What a run waits for the person to say: a choice, a yes or no, a word, or a
+//  notice to read (DESIGN-UI T22); a plan at its limit (T23); and a delivery
+//  that did not pass its review (T70). An answer is chosen by its words and a
+//  paid model by its price, so none is cut.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct BotRequestCard: View {
+    let request: BotRequestsScreen.Request
+    let controller: BotRequestsController?
+    /// opens the whole of what is accepted
+    let onDisclosure: () -> Void
+
+    private var canAnswer: Bool { request.canAnswer && !request.isSending && controller != nil }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            if request.purposeId == SdkSidecarRunPurposeDeliveryReview {
+                review
+            } else {
+                asked
+            }
+            BotNotTaken(reasonId: request.failedReasonId)
+        }
+    }
+
+    // MARK: what is asked
+
+    @ViewBuilder
+    private var asked: some View {
+        switch request.kindId {
+        case SdkSidecarRunRequestSelect:
+            KitAttention(title: title, message: message(), actions: request.canCancel ? [cancel] : [])
+            KitGroup {
+                choices(request.options)
+                if request.canAlwaysWait {
+                    KitRow(
+                        title: sidecarText("plan_limit_always_wait"),
+                        end: .toggle(isOn: request.isAlwaysWait) { controller?.setAlwaysWait(plan: request.plan, $0) }
+                    )
+                }
+            }
+            if request.hasAlwaysWaitFailed {
+                KitNote(text: BotRunWords.notTaken(""))
+            }
+        case SdkSidecarRunRequestConfirm:
+            KitAttention(title: title, message: message(), actions: [
+                KitAction(label: sidecarText("yes"), isEnabled: canAnswer) { controller?.confirm(request.id, true) },
+            ], refuse: KitAction(label: sidecarText("no"), isEnabled: canAnswer) {
+                controller?.confirm(request.id, false)
+            })
+        case SdkSidecarRunRequestInput:
+            KitAttention(title: title, message: message(), actions: [])
+            BotAnswerField(
+                label: request.placeholder.isEmpty ? sidecarText("bot_thr_reply") : request.placeholder,
+                held: request.text,
+                isEnabled: !request.isSending
+            ) { controller?.setText(request.id, $0) }
+            KitActions(
+                actions: [
+                    KitAction(label: String(localized: "Send"), isEnabled: canAnswer) { controller?.sendText(request.id) },
+                    cancel,
+                ],
+                menuLabel: title
+            )
+        case SdkSidecarRunRequestDisclosure:
+            KitAttention(title: title, message: message(sidecarText("bot_run_notice_asks")), actions: [
+                KitAction(label: sidecarText("bot_run_read_notice"), isEnabled: !request.isSending, run: onDisclosure),
+                KitAction(label: sidecarText("bot_run_not_now"), isEnabled: cancel.isEnabled, run: cancel.run),
+            ])
+        default:
+            // a connection is made on its own page, and one this build doesn't
+            // know is answered elsewhere
+            KitAttention(title: title, message: message(sidecarText("bot_run_request_elsewhere")), actions: [cancel])
+        }
+    }
+
+    private var isLimit: Bool { request.purposeId == SdkSidecarRunPurposePlanLimit }
+
+    private var title: String {
+        if isLimit {
+            return sidecarText("plan_limit_title", sidecarName(request.plan))
+        }
+        return request.title.isEmpty ? sidecarText("bot_run_request_title") : request.title
+    }
+
+    private func message(_ last: String? = nil) -> String? {
+        let parts = [
+            request.isUntrusted ? sidecarText("bot_run_untrusted_text") : nil,
+            request.message.isEmpty ? nil : request.message,
+            isLimit ? limit : nil,
+            last,
+        ].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+    }
+
+    private var limit: String {
+        let reset = request.resetAt.map { sidecarText("plan_limit_resets", BotRunWords.clock($0)) }
+            ?? sidecarText("plan_limit_resets_unknown")
+        return reset + "\n" + sidecarText("plan_limit_nothing_yet")
+    }
+
+    private var cancel: KitAction {
+        KitAction(
+            label: String(localized: "Cancel"), isEnabled: request.canCancel && !request.isSending && controller != nil
+        ) { controller?.cancel(request.id) }
+    }
+
+    private func choices(_ options: [BotRequestsScreen.Option]) -> some View {
+        ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+            KitRow(title: Self.words(option), end: .go(), isEnabled: canAnswer, isWhole: true) {
+                controller?.choose(request.id, option.option)
+            }
+        }
+    }
+
+    /// An answer the app has words for; else the program's own.
+    static func words(_ option: BotRequestsScreen.Option) -> String {
+        switch option.choiceId {
+        case SdkSidecarRunChoicePaidModel:
+            guard let price = option.price else { return option.option }
+            return sidecarText(
+                "plan_limit_paid", sidecarName(price.model),
+                BotRunWords.price(price.inputNanoUsd), BotRunWords.price(price.outputNanoUsd)
+            )
+        case SdkSidecarRunChoiceRetry: return String(localized: "Retry")
+        case SdkSidecarRunChoiceWaitForReset: return sidecarText("plan_limit_wait")
+        case SdkSidecarRunChoiceStop: return sidecarText("bot_run_stop")
+        case SdkSidecarRunChoiceSteer: return sidecarText("plan_steer")
+        case SdkSidecarRunChoiceSendAnyway: return sidecarText("delivery_review_send_anyway")
+        default: return option.option
+        }
+    }
+
+    // MARK: what the run made did not pass its review (T70)
+
+    @ViewBuilder
+    private var review: some View {
+        KitAttention(
+            title: sidecarText("delivery_review_failed"), message: sidecarText("delivery_review_reading"), actions: []
+        )
+        if let review = request.review {
+            BotVerdictCard(verdict: review)
+        } else {
+            KitCode(text: request.message)
+        }
+        KitGroup {
+            choices(Self.reviewOrder(request.options))
+        }
+    }
+
+    /// T70's order. One that this app doesn't know stands first, in its own
+    /// words.
+    static func reviewOrder(_ options: [BotRequestsScreen.Option]) -> [BotRequestsScreen.Option] {
+        let known = [SdkSidecarRunChoiceSendAnyway, SdkSidecarRunChoiceRetry, SdkSidecarRunChoiceStop]
+        return options.filter { !known.contains($0.choiceId) }
+            + known.flatMap { choiceId in options.filter { $0.choiceId == choiceId } }
+    }
+}

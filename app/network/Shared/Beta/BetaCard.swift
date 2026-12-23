@@ -92,8 +92,10 @@ enum BetaCard: Equatable {
     case member(BetaMember)
 
     /// ur.io/app, where beta mode turns on for members on every platform
-    /// without a beta build (the desktop apps, direct-download Mac).
-    static let webAppURL = URL(string: "https://ur.io/app")!
+    /// without a beta build (the desktop apps, direct-download Mac). The page
+    /// suggests the desktop app on a computer, but not to who comes from an
+    /// app: `from=app` says so, and people read "ur.io/app".
+    static let webAppURL = URL(string: "https://ur.io/app?from=app")!
 
     /**
      * The card for this build and account. `showsBeta` is the build's answer

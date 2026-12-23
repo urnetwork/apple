@@ -38,6 +38,8 @@ final class SidecarNavigators: ObservableObject {
     let burner = SidecarNavigator<BurnerRoute>()
     let bot = SidecarNavigator<BotRoute>()
     let support = SidecarNavigator<SupportRoute>()
+    /// the session that the Bot tab shows, and its draft
+    let botRun = BotRunKept()
 
     func isAtHome(_ tab: MainNavigationTab) -> Bool {
         switch tab {
@@ -103,6 +105,15 @@ private struct SidecarLinkLanding: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // a link to a section, once the tabs are known: it may have come
+            // before the sign-in, or before the sdk's shell settled
+            .onAppear(perform: landSection)
+            .onChange(of: deepLinkRouter.pendingSection) { _ in
+                landSection()
+            }
+            .onChange(of: sidecarShell.screen) { _ in
+                landSection()
+            }
             .onReceive(deepLinkRouter.$pendingSidecarLink) { link in
                 guard link != nil, let link = deepLinkRouter.consumeSidecarLink() else { return }
                 switch link {
@@ -126,6 +137,14 @@ private struct SidecarLinkLanding: ViewModifier {
                     open(place)
                 }
             }
+            // over every tab, as a link is
+            .asksForHumanInput()
+    }
+
+    private func landSection() {
+        guard deepLinkRouter.pendingSection != nil, sidecarShell.isSettled,
+              let sectionId = deepLinkRouter.consumeSection() else { return }
+        land(sidecarShell.land(section: sectionId))
     }
 
     private func land(_ landing: SidecarShellLanding?) {

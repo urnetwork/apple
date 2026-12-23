@@ -174,8 +174,16 @@ struct KitRulesTests {
     @Test func aSupportingLineLeavesOutTheBlankFacts() throws {
         for vector in try cases("facts") {
             let facts = try #require(vector["facts"] as? [Any]).map { $0 as? String }
-            #expect(KitRules.facts(facts) == vector["text"] as? String)
+            #expect(KitRules.facts(facts, isRightToLeft: false) == vector["text"] as? String)
         }
+    }
+
+    @Test func aFactKeepsItsDirectionInARightToLeftLine() {
+        #expect(
+            KitRules.facts(["Example model", "", "9"], isRightToLeft: true)
+                == "\u{2068}Example model\u{2069} · \u{2068}9\u{2069}"
+        )
+        #expect(KitRules.facts([nil, " "], isRightToLeft: true) == nil)
     }
 
     @Test func moneyIsWrittenAsItsUseAsks() throws {
@@ -188,6 +196,24 @@ struct KitRulesTests {
     }
 
     // MARK: rules with no vectors yet
+
+    /// The zero of Arabic-Indic and of Persian digits looks like the dot.
+    @Test func aCommaJoinsFactsWhereTheDigitsLookLikeTheDot() {
+        for id in ["ar_EG", "fa_IR", "en_US@numbers=arab"] {
+            #expect(KitRules.facts(["a", nil, "b"], locale: Locale(identifier: id)) == "a\u{060C} b", "\(id)")
+        }
+        for id in ["en_US", "de_DE", "he_IL", "ar_MA", "ar_EG@numbers=latn"] {
+            #expect(KitRules.facts(["a", " ", "b"], locale: Locale(identifier: id)) == "a · b", "\(id)")
+        }
+    }
+
+    @Test func dollarsKeepTheirOrderFromRightToLeft() {
+        for form in [KitMoneyForm.balance, .price, .exact] {
+            let arabic = KitMoney.text(nanoUsd: 2_500_000_000, form: form, locale: Locale(identifier: "ar_EG"))
+            #expect(arabic.contains("US$\u{200E}"), "\(arabic)")
+            #expect(!KitMoney.text(nanoUsd: 2_500_000_000, form: form, locale: Locale(identifier: "en_CA")).contains("\u{200E}"))
+        }
+    }
 
     @Test func aReadStateTheAppDoesNotKnowIsUnavailable() {
         #expect(KitBody(readState: "loading") == .skeleton)

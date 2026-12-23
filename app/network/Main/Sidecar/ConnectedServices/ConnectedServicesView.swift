@@ -163,7 +163,7 @@ private struct ConnectionPage: View {
             if !connection.features.isEmpty {
                 KitSection(title: sidecarText("connections_features")) {
                     KitRows(rows: connection.features) { feature in
-                        KitRow(title: feature.words, end: end(feature))
+                        KitRow(title: feature.words, end: end(feature), isWhole: true)
                     }
                 }
             }
@@ -266,7 +266,8 @@ private struct ConnectServicePage: View {
                     KitRow(
                         title: feature.words,
                         end: .toggle(isOn: feature.isOn) { controller?.setFeature(feature, isOn: $0) },
-                        isEnabled: !isConnecting && controller != nil
+                        isEnabled: !isConnecting && controller != nil,
+                        isWhole: true
                     )
                 }
             }

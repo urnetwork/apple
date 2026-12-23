@@ -62,7 +62,8 @@ private struct MemoryPage: View {
                             end: screen.actId == SdkSidecarMemoryActSetEnabled
                                 ? .busy
                                 : .toggle(isOn: screen.isOn) { controller?.setOn($0) },
-                            isEnabled: screen.canAct
+                            isEnabled: screen.canAct,
+                            isWhole: true
                         )
                     }
                 }

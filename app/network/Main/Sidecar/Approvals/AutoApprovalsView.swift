@@ -48,7 +48,8 @@ private struct AutoApprovalsPage: View {
                     row.at.map { sidecarWhen($0) },
                     row.deviceName,
                     row.reviewText,
-                ])
+                ]),
+                isWhole: true
             )
         } head: {
             head(history: history)

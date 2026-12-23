@@ -34,16 +34,19 @@ enum KitEnd {
 }
 
 /// The one list element: an optional leading icon or avatar, a title on one
-/// line, at most one supporting line whose facts are joined by " · "
+/// line, at most one supporting line whose facts KitRules.facts joins
 /// (KitRules.facts), and one thing at its end. The whole row is the touch
 /// target.
 ///
 /// It draws no card: put it in a KitGroup, or list it with KitRows, which
-/// gives a long list one card without building it whole. A value or a state
-/// too long to stand beside the title goes under it (KitRules.split). The
+/// gives a long list one card without building it whole. A value, a state or
+/// an action too long to stand beside the title goes under it (KitRules.split). The
 /// supporting line wraps and is never cut, since a permission, a price or a
 /// warning may be in it; pass `supportingLines` for text someone else wrote,
-/// such as a message's first line.
+/// such as a message's first line. Where the line leaves something out before
+/// it wraps, `supportingShort` is what is left; a screen reader hears all of it.
+/// A title that a person decides by, such as
+/// an answer to choose or a price, is `isWhole`: it takes the lines it needs.
 struct KitRow<Leading: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     /// 100 at the person's own text size, for KitRules.titleLines
@@ -51,30 +54,36 @@ struct KitRow<Leading: View>: View {
 
     let title: String
     let supporting: String?
+    let supportingShort: String?
     let end: KitEnd
     /// the row whose detail is open beside the list
     let isSelected: Bool
     let isEnabled: Bool
     let supportingLines: Int?
+    let isWhole: Bool
     let action: (() -> Void)?
     let leading: Leading
 
     init(
         title: String,
         supporting: String? = nil,
+        supportingShort: String? = nil,
         end: KitEnd = .none,
         isSelected: Bool = false,
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
+        isWhole: Bool = false,
         action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading
     ) {
         self.title = title
         self.supporting = supporting
+        self.supportingShort = supportingShort
         self.end = end
         self.isSelected = isSelected
         self.isEnabled = isEnabled
         self.supportingLines = supportingLines
+        self.isWhole = isWhole
         self.action = action
         self.leading = leading()
     }
@@ -162,15 +171,29 @@ struct KitRow<Leading: View>: View {
                 .font(themeManager.currentTheme.kitBodyFont)
                 // the supporting line, which says why, keeps its contrast
                 .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
-                .lineLimit(KitRules.titleLines(fontScale: fontPercent / 100))
+                .lineLimit(isWhole ? nil : KitRules.titleLines(fontScale: fontPercent / 100))
             if let supporting {
-                Text(verbatim: supporting)
-                    .font(themeManager.currentTheme.kitDetailFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    .lineLimit(supportingLines)
+                if let supportingShort {
+                    ViewThatFits(in: .horizontal) {
+                        supportingText(supporting)
+                            .lineLimit(1)
+                        supportingText(supportingShort)
+                            .lineLimit(supportingLines)
+                            .accessibilityLabel(Text(verbatim: supporting))
+                    }
+                } else {
+                    supportingText(supporting)
+                        .lineLimit(supportingLines)
+                }
             }
         }
         .multilineTextAlignment(.leading)
+    }
+
+    private func supportingText(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(themeManager.currentTheme.kitDetailFont)
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
     }
 
     // an end made of words, which stands beside the title or goes under it
@@ -185,6 +208,10 @@ struct KitRow<Leading: View>: View {
             KitStatus(dot: dot, words: words)
         case .chip(let text, let tone):
             KitChip(text: text, tone: tone)
+        case .act(let act) where action == nil:
+            Text(verbatim: act.label)
+                .font(themeManager.currentTheme.kitBodyFont)
+                .foregroundColor(actColor(act))
         default:
             EmptyView()
         }
@@ -207,11 +234,6 @@ struct KitRow<Leading: View>: View {
                 .frame(width: KitSpace.icon)
                 .padding(.leading, KitSpace.m)
                 .accessibilityHidden(true)
-        case .act(let act) where action == nil:
-            Text(verbatim: act.label)
-                .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(actColor(act))
-                .padding(.leading, KitSpace.m)
         case .busy:
             ProgressView()
                 .controlSize(.small)
@@ -233,19 +255,23 @@ extension KitRow where Leading == EmptyView {
     init(
         title: String,
         supporting: String? = nil,
+        supportingShort: String? = nil,
         end: KitEnd = .none,
         isSelected: Bool = false,
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
+        isWhole: Bool = false,
         action: (() -> Void)? = nil
     ) {
         self.init(
             title: title,
             supporting: supporting,
+            supportingShort: supportingShort,
             end: end,
             isSelected: isSelected,
             isEnabled: isEnabled,
             supportingLines: supportingLines,
+            isWhole: isWhole,
             action: action,
             leading: { EmptyView() }
         )
@@ -392,7 +418,8 @@ struct KitSplitLayout: Layout {
     }
 }
 
-/// Rows on one card.
+/// Rows on one card, with a hairline between each two of its children: what is
+/// to stand without one goes in a stack of its own.
 struct KitGroup<Content: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -400,7 +427,15 @@ struct KitGroup<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // on several views a modifier is on each of them, however many
+            // show. The first one's line lies past the card's edge, where the
+            // card clips it
             content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .top) {
+                    KitHairline()
+                        .offset(y: -KitSpace.hairline)
+                }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
@@ -423,10 +458,24 @@ struct KitRows<Row: Identifiable, Content: View>: View {
 }
 
 extension View {
-    /// This row's part of its card: the fill, the corners that are the card's,
-    /// and the hairline from the row above.
+    /// This row's part of its card, for rows that aren't in a KitGroup: the
+    /// fill, the corners that are the card's, and the hairline from the row
+    /// above.
     func kitSegment(_ place: KitPlace) -> some View {
         modifier(KitSegment(place: place))
+    }
+}
+
+/// What parts two rows of a card.
+private struct KitHairline: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    var body: some View {
+        Rectangle()
+            .fill(themeManager.currentTheme.borderBaseColor)
+            .frame(height: KitSpace.hairline)
+            .padding(.leading, KitSpace.edge)
+            .accessibilityHidden(true)
     }
 }
 
@@ -440,10 +489,7 @@ private struct KitSegment: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .top) {
                 if !place.startsCard {
-                    Rectangle()
-                        .fill(themeManager.currentTheme.borderBaseColor)
-                        .frame(height: KitSpace.hairline)
-                        .padding(.leading, KitSpace.edge)
+                    KitHairline()
                 }
             }
             .background(themeManager.currentTheme.tintedBackgroundBase)

@@ -278,7 +278,6 @@ private struct RecordsPolicyView: View {
                         )
                     })
                 )
-                .kitSegment(.last)
             }
         }
     }

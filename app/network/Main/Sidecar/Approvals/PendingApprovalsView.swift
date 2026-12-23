@@ -54,6 +54,7 @@ private struct PendingApprovalsList: View {
                 ]),
                 end: .go(),
                 isSelected: row.id == besideId,
+                isWhole: true,
                 action: { controller?.open(row.id) }
             )
         } head: {
@@ -101,7 +102,8 @@ private struct PendingApprovalPage: View {
                             supporting: KitRules.facts([
                                 device.addedAt.map { sidecarText("approval_device_added", sidecarWhen($0)) },
                                 device.changedAt.map { sidecarText("bot_sessions_last_active", sidecarWhen($0)) },
-                            ])
+                            ]),
+                            isWhole: true
                         )
                     }
                 }
@@ -131,7 +133,8 @@ private struct PendingApprovalPage: View {
                         KitRow(
                             title: sidecarText("team_wait_compare"),
                             end: .toggle(isOn: approval.isCompared) { controller?.setCompared(approval, $0) },
-                            isEnabled: isIdle
+                            isEnabled: isIdle,
+                            isWhole: true
                         )
                     }
                 }
@@ -149,7 +152,8 @@ private struct PendingApprovalPage: View {
                 end: approval.offersApprove && 1 < approval.events.count
                     ? .toggle(isOn: event.isOn) { controller?.setEvent(event, isOn: $0) }
                     : .none,
-                isEnabled: isIdle
+                isEnabled: isIdle,
+                isWhole: true
             )
             KitFacts(facts: event.fields.map(PendingApprovalWords.fact))
             ForEach(Array(event.flags.enumerated()), id: \.offset) { _, flag in
@@ -161,9 +165,12 @@ private struct PendingApprovalPage: View {
 
     private var about: [KitFact] {
         var facts: [KitFact] = []
-        if let act = PendingApprovalWords.unnamedAct(kindId: approval.kindId, actionId: approval.actionId) {
-            facts.append(KitFact(label: sidecarText("approval_field_act"), value: act))
-        }
+        // an iPhone's bar cuts a long title, and this one says what is asked
+        facts.append(KitFact(
+            label: sidecarText("approval_field_act"),
+            value: PendingApprovalWords.unnamedAct(kindId: approval.kindId, actionId: approval.actionId)
+                ?? PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)
+        ))
         if !approval.deviceName.isEmpty {
             facts.append(KitFact(label: String(localized: "Device"), value: approval.deviceName))
         }

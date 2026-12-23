@@ -78,7 +78,8 @@ struct SupportAgentsSheet: View {
                         end: .toggle(isOn: agents.mayWrite) {
                             controller?.setAgents(mayWrite: $0, mayAttach: agents.mayAttach)
                         },
-                        isEnabled: !agents.isBusy && !agents.isWriteOff
+                        isEnabled: !agents.isBusy && !agents.isWriteOff,
+                        isWhole: true
                     )
                     KitRow(
                         title: sidecarText("support_agents_logs"),
@@ -86,7 +87,8 @@ struct SupportAgentsSheet: View {
                         end: .toggle(isOn: agents.mayAttach) {
                             controller?.setAgents(mayWrite: agents.mayWrite, mayAttach: $0)
                         },
-                        isEnabled: !agents.isBusy && agents.mayWrite && !agents.isWriteOff && !agents.isAttachOff
+                        isEnabled: !agents.isBusy && agents.mayWrite && !agents.isWriteOff && !agents.isAttachOff,
+                        isWhole: true
                     )
                 }
             }

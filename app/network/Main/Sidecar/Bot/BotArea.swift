@@ -2,33 +2,143 @@
 //  BotArea.swift
 //  URnetwork
 //
-//  The Bot tab: its screens and where each opens (DESIGN-UI T1 to T72).
+//  The Bot tab: its screens and where each opens (DESIGN-UI T1 to T72). The
+//  run is its first page, and every other one opens over it.
 //
 
 import SwiftUI
 import URnetworkSdk
 
-/// The screens under the list of sessions.
-enum BotRoute: SidecarRoute {
-    /// what waits on the person, across the network's devices
-    case needsYou
+struct BotArea: View {
+    /// A page is one thing's, on one Sidecar.
+    private struct PageId: Hashable {
+        let route: BotRoute
+        let sourceId: AnyHashable?
+    }
 
-    init?(screenId: String) {
-        switch screenId {
-        case SdkSidecarShellScreenNeedsYou:
-            self = .needsYou
-        default:
-            return nil
+    @EnvironmentObject private var themeManager: ThemeManager
+    @EnvironmentObject private var host: SidecarHost
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
+    @ObservedObject private var navigator: SidecarNavigator<BotRoute>
+    @StateObject private var pages: BotRunPages
+    @StateObject private var feed: BotFeedPages
+    @StateObject private var agents = BotAgentsOpen()
+    @State private var isFeedBeside = false
+
+    init(navigator: SidecarNavigator<BotRoute>, kept: BotRunKept) {
+        self.navigator = navigator
+        _pages = StateObject(wrappedValue: BotRunPages(kept: kept))
+        _feed = StateObject(wrappedValue: BotFeedPages(kept: kept))
+    }
+
+    var body: some View {
+        NavigationStack(path: Binding(get: { navigator.path }, set: { navigator.set($0) })) {
+            home
+                .navigationDestination(for: BotRoute.self) { route in
+                    page(route, SidecarOpen(navigator: navigator, origin: route, selected: nil, isHomeBeside: false))
+                        // another thing in the same place is another screen,
+                        // with a controller of its own
+                        .id(PageId(route: route, sourceId: host.ready.map { AnyHashable($0.id) }))
+                }
         }
+        .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+    }
+
+    private var home: some View {
+        BotHome(isFeedBeside: $isFeedBeside) {
+            BotRunView(pages: pages) { navigator.open($0, from: nil) }
+        } feed: {
+            BotFeedView(
+                pages: feed, onAgent: { navigator.open(.agent(name: $0), from: nil) }, onSession: run(agentId:)
+            )
+        }
+    }
+
+    /// T1 with another session, "" for a new one, over whatever is open.
+    private func run(agentId: String) {
+        pages.show(agentId: agentId)
+        navigator.popToHome()
+    }
+
+    /// T1 with what one of its commands opens there.
+    private func run(command: String) {
+        pages.command(command)
+        navigator.popToHome()
+    }
+
+    @ViewBuilder
+    private func page(_ route: BotRoute, _ open: SidecarOpen<BotRoute>) -> some View {
+        switch route {
+        case .sessions(let query):
+            BotSessionsView(
+                words: query,
+                currentAgentId: pages.agentId,
+                onOpen: run(agentId:),
+                onNew: { run(command: SdkSidecarBotCommandNew) },
+                onCompact: { run(command: SdkSidecarBotCommandCompact) }
+            )
+        case .harnesses:
+            BotHarnessesView { open(.skills) }
+        case .agents:
+            BotFeedView(pages: feed, onAgent: { open(.agent(name: $0)) }, onSession: run(agentId:))
+        case .agent(let name):
+            agent(name, part: nil, open)
+        case .agentPart(let name, let part):
+            agent(name, part: part, open)
+        case .leftOpen(let agentId, let runId, let itemId):
+            BotLeftOpenView(
+                at: BotLeftOpenAt(agentId: agentId, runId: runId, itemId: itemId),
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onSession: run(agentId:)
+            )
+        case .attachedRuns(let runId):
+            BotAttachedView(runId: runId)
+        // drawn by the tracks that have them (PORTING-BOT.md)
+        case .models:
+            SidecarComing(title: sidecarText("models_title"))
+        case .fallback:
+            SidecarComing(title: sidecarText("amp_fallback"))
+        case .programs:
+            SidecarComing(title: sidecarText("bot_programs_title"))
+        case .skills:
+            SidecarComing(title: sidecarText("skills_kind_skills"))
+        case .templates:
+            SidecarComing(title: sidecarText("templates"))
+        case .amplifiers:
+            SidecarComing(title: sidecarText("amp_title"))
+        case .plan:
+            SidecarComing(title: sidecarText("programs_plan_steps"))
+        }
+    }
+
+    private func agent(_ name: String, part: BotAgentPart?, _ open: SidecarOpen<BotRoute>) -> some View {
+        BotAgentView(name: name, part: part, open: agents, links: BotAgentLinks(
+            agent: { open(.agent(name: $0)) },
+            part: { open(.agentPart(name: name, part: $0)) },
+            message: {
+                feed.message(name)
+                if isFeedBeside {
+                    navigator.popToHome()
+                } else {
+                    open(.agents)
+                }
+            },
+            session: run(agentId:),
+            // an agent's reviewer is set where the programs are (T27)
+            reviewer: { open(.programs) },
+            amplifiers: { open(.amplifiers(agentId: $0)) }
+        ))
     }
 }
 
-struct BotArea: View {
-    let navigator: SidecarNavigator<BotRoute>
+/// The picker of a model for one thing alone (T4), which hands the choice
+/// back: the one place it is opened from inside a sheet. The models' track
+/// draws it.
+struct BotModelChoice: View {
+    let onChoose: (String) -> Void
 
     var body: some View {
-        NavigationStack {
-            SidecarComing(title: sidecarText("tab_bot"), line: sidecarText("coming_bot_line"))
-        }
+        SidecarComing(title: sidecarText("models_title"))
     }
 }

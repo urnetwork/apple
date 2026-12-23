@@ -83,6 +83,7 @@ private struct StorageMovePage: View {
                         title: StorageMoveWords.ends(from: choice.from, to: choice.to),
                         supporting: sidecarSize(choice.byteCount),
                         end: .choice(isChosen: choice.id == move.key),
+                        isWhole: true,
                         action: { controller?.choose(choice) }
                     )
                 }
@@ -98,6 +99,7 @@ private struct StorageMovePage: View {
                         supporting: StorageMoveWords.meaning(of: id, clash: clash, in: move),
                         end: .choice(isChosen: id == answer(to: clash)),
                         isEnabled: isIdle,
+                        isWhole: true,
                         action: { chosenAnswer = (clash.version, id) }
                     )
                 }
@@ -144,6 +146,7 @@ private struct StorageMovePage: View {
                         title: StorageMoveWords.place(place),
                         end: .choice(isChosen: place.id == placeKey(of: move)),
                         isEnabled: isIdle,
+                        isWhole: true,
                         action: { chosenPlace = (move.key, place.id) }
                     )
                 }

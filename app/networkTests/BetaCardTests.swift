@@ -135,6 +135,12 @@ struct BetaCardTests {
         #expect(card == .member(BetaMember(links: [BetaLink(platform: .web, url: BetaCard.webAppURL)])))
     }
 
+    /// ur.io/app suggests the desktop app on a computer, and skips that for
+    /// who comes from an app.
+    @Test func theWebRowSaysItComesFromTheApp() {
+        #expect(BetaCard.webAppURL.absoluteString == "https://ur.io/app?from=app")
+    }
+
     /// No desktop beta build ships (Q12): a desktop link gets no row here.
     @Test func aDesktopLinkGetsNoRow() {
         let desktop = URL(string: "https://example.com/desktop")!

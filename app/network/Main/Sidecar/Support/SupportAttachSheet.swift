@@ -50,7 +50,8 @@ struct SupportAttachSheet: View {
                     KitRow(
                         title: sidecarText("support_attach_bundle"),
                         supporting: sidecarText("support_attach_bundle_line"),
-                        end: .toggle(isOn: screen.selection.isBundleChecked) { controller?.setBundleChecked($0) }
+                        end: .toggle(isOn: screen.selection.isBundleChecked) { controller?.setBundleChecked($0) },
+                        isWhole: true
                     )
                     KitRow(title: sidecarText("support_preview"), end: .go(), action: { controller?.readBundle() })
                 }

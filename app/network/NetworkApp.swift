@@ -722,6 +722,10 @@ struct NetworkApp: App {
                     } else if let destination = OnboardingDestination(url: url) {
                         // an onboarding email's link, after the ur.io landing page
                         deepLinkRouter.open(destination)
+                    } else if let sectionId = SidecarSectionLink.section(of: url) {
+                        // a link to Burner, the Bot, Support or Account: the
+                        // tab view lands it, after the sign-in when signed out
+                        deepLinkRouter.openSection(sectionId)
                     } else if let link = Top200SignDestination(url: url) {
                         // the ur.io Top 200 page's "Open in the app": only
                         // fills the sign screen's field. Dropped while signed out
@@ -853,6 +857,10 @@ struct NetworkApp: App {
                     } else if let destination = OnboardingDestination(url: url) {
                         // an onboarding email's link, after the ur.io landing page
                         deepLinkRouter.open(destination)
+                    } else if let sectionId = SidecarSectionLink.section(of: url) {
+                        // a link to Burner, the Bot, Support or Account: the
+                        // tab view lands it, after the sign-in when signed out
+                        deepLinkRouter.openSection(sectionId)
                     } else if let link = Top200SignDestination(url: url) {
                         // the ur.io Top 200 page's "Open in the app": only
                         // fills the sign screen's field. Dropped while signed out

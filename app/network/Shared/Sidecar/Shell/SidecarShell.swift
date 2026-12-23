@@ -99,6 +99,17 @@ final class SidecarShell: ObservableObject {
         holder.controller?.land(link)
     }
 
+    /// The tabs are the answer for the sign-in held now. `screen` changes when
+    /// this does.
+    var isSettled: Bool {
+        holder.controller?.isSettled ?? false
+    }
+
+    /// Where a link to a section lands, asked once `isSettled`.
+    func land(section sectionId: String) -> SidecarShellLanding? {
+        land("open_" + sectionId)
+    }
+
     /// Where the survey is: a tab of its own, or Settings while the
     /// conversation has its tab.
     func landSurvey() -> SidecarShellLanding? {

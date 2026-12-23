@@ -30,8 +30,9 @@ enum SensitivePasteboard {
     #if os(iOS)
 
     /// Puts `secret` on `pasteboard`, local-only and expiring `lifetime` after
-    /// `now`.
-    static func copy(_ secret: String, to pasteboard: UIPasteboard = .general, now: Date = Date()) {
+    /// `now`. Always true: the pasteboard gives no answer.
+    @discardableResult
+    static func copy(_ secret: String, to pasteboard: UIPasteboard = .general, now: Date = Date()) -> Bool {
         pasteboard.setItems(
             [[UTType.utf8PlainText.identifier: secret]],
             options: [
@@ -39,6 +40,7 @@ enum SensitivePasteboard {
                 .expirationDate: now.addingTimeInterval(lifetime),
             ]
         )
+        return true
     }
 
     #elseif os(macOS)
@@ -60,11 +62,17 @@ enum SensitivePasteboard {
     }
 
     /// Puts `secret` on `pasteboard` for this Mac only, concealed, and clears
-    /// it after `lifetime` unless something else was copied since.
+    /// it after `lifetime` unless something else was copied since. False when
+    /// the pasteboard didn't take it.
     @MainActor
-    static func copy(_ secret: String, to pasteboard: NSPasteboard = .general, schedule: Schedule = scheduleOnMainQueue) {
+    @discardableResult
+    static func copy(
+        _ secret: String,
+        to pasteboard: NSPasteboard = .general,
+        schedule: Schedule = scheduleOnMainQueue
+    ) -> Bool {
         _ = pasteboard.prepareForNewContents(with: .currentHostOnly)
-        pasteboard.setString(secret, forType: .string)
+        let isTaken = pasteboard.setString(secret, forType: .string)
         pasteboard.setData(Data(), forType: concealedType)
         let written = pasteboard.changeCount
         schedule(lifetime) {
@@ -73,6 +81,7 @@ enum SensitivePasteboard {
                 pasteboard.clearContents()
             }
         }
+        return isTaken
     }
 
     #endif

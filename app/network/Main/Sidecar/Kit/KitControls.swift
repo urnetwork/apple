@@ -463,16 +463,25 @@ struct KitFilters<ID: Hashable>: View {
 /// itself and is hidden from clipboard managers (SensitivePasteboard).
 @MainActor
 enum KitCopy {
-    static func copy(_ text: String, isSecret: Bool = false) {
+    #if os(iOS)
+    typealias Pasteboard = UIPasteboard
+    #elseif os(macOS)
+    typealias Pasteboard = NSPasteboard
+    #endif
+
+    /// Whether the pasteboard took it: say "copied" only then. iOS gives no
+    /// answer, which counts as yes.
+    @discardableResult
+    static func copy(_ text: String, isSecret: Bool = false, to pasteboard: Pasteboard = .general) -> Bool {
         if isSecret {
-            SensitivePasteboard.copy(text)
-            return
+            return SensitivePasteboard.copy(text, to: pasteboard)
         }
         #if os(iOS)
-        UIPasteboard.general.string = text
+        pasteboard.string = text
+        return true
         #elseif os(macOS)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        pasteboard.clearContents()
+        return pasteboard.setString(text, forType: .string)
         #endif
     }
 }

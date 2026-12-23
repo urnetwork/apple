@@ -174,7 +174,8 @@ func TestSidecarShellNamesAreTheSdks(t *testing.T) {
 
 // Each row the sdk lists has a name, an icon and a page here: one that this app doesn't know is left out of the list.
 func TestSidecarRowNamesAreTheSdks(t *testing.T) {
-	// the rows of the other apps' lists, which this app never gets
+	// rows for pages of the other apps: Settings has blocked locations and balance codes here without the sdk's, and the
+	// rest have no page
 	others := []string{"provider", "blocked_locations", "pay_as_you_go", "balance_codes", "embed"}
 	account := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_account_rows_view_controller.go"), "SidecarAccountRow")
 	account = slices.DeleteFunc(account, func(id string) bool { return slices.Contains(others, id) })
@@ -185,7 +186,9 @@ func TestSidecarRowNamesAreTheSdks(t *testing.T) {
 
 	// the shell names Account's own rows too, until every app reads the list above
 	settings := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_shell_rules.go"), "SidecarShellRow")
-	settings = slices.DeleteFunc(settings, func(id string) bool { return slices.Contains(account, id) })
+	settings = slices.DeleteFunc(settings, func(id string) bool {
+		return slices.Contains(account, id) || slices.Contains(others, id)
+	})
 	got = sidecarFoundationSwiftCases(t, sidecarFoundationRead(t, "app/network/Main/Sidecar/Shell/SidecarSettingsRows.swift"), "SidecarSettingsRow")
 	if len(settings) == 0 || !slices.Equal(settings, got) {
 		t.Errorf("SidecarSettingsRow has %q, and the sdk's rows of Settings are %q", got, settings)

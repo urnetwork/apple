@@ -69,6 +69,17 @@ struct BotSessionsTests {
         #expect(BotSessionWords.when(at, periodId: SdkSidecarSessionPeriodToday, now: now) == sidecarWhen(at, now: now))
     }
 
+    @Test func aJoinedSessionSaysWhereItsPlanIs() {
+        func joined(_ deviceName: String) -> BotSessionsScreen.Joined {
+            .init(
+                key: "0123456789", label: "", deviceName: deviceName, stateId: SdkSidecarSessionJoinLive, isSending: false,
+                sentCount: 0
+            )
+        }
+        #expect(BotSessionWords.plan(of: joined("Office Mac")).contains("Office Mac"))
+        #expect(BotSessionWords.plan(of: joined("")) == sidecarText("bot_work_on_other_device"))
+    }
+
     @Test func aFileIsNamedByItsLastPart() {
         #expect(BotSessionWords.fileName("src/app/main.go") == "main.go")
         #expect(BotSessionWords.fileName("main.go") == "main.go")

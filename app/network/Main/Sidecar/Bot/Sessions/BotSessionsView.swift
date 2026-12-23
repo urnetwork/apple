@@ -263,6 +263,12 @@ enum BotSessionWords {
         return session.isHere || session.deviceName.isEmpty ? unnamed(isHere: session.isHere) : session.deviceName
     }
 
+    /// Only the device that runs a joined session has its plan.
+    static func plan(of joined: BotSessionsScreen.Joined) -> String {
+        joined.deviceName.isEmpty
+            ? sidecarText("bot_work_on_other_device") : sidecarText("bot_work_on_device", sidecarName(joined.deviceName))
+    }
+
     /// "Today · 8", over the sessions of that time.
     static func group(_ periodId: String, count: Int) -> String {
         let period: String

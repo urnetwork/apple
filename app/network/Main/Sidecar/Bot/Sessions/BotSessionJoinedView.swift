@@ -28,6 +28,10 @@ struct BotSessionJoinedView: View {
     var body: some View {
         BotConversation { _ in
             bar
+            if isLive {
+                // where a run of this device has its plan (T26)
+                KitNote(text: BotSessionWords.plan(of: joined))
+            }
         } transcript: {
             BotTranscript(
                 rows: rows,

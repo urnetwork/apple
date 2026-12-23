@@ -38,6 +38,9 @@ struct DisclosuresSheet: View {
                     }
                 }
         }
+        // it is a page of its own, whatever it was opened from
+        .environment(\.sidecarPages, nil)
+        .environment(\.kitIsBesideList, false)
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 480)
         #endif
@@ -45,6 +48,8 @@ struct DisclosuresSheet: View {
 }
 
 private struct DisclosuresList: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
     let screen: DisclosuresScreen
     let controller: DisclosuresController?
 
@@ -96,6 +101,7 @@ private struct DisclosuresList: View {
             title: row.label.isEmpty ? row.disclosureId : row.label,
             supporting: KitRules.facts([row.summary, isNeeded ? updated : nil]),
             end: end,
+            isSelected: row.id == besideId,
             action: { controller?.open(row.id) }
         )
     }

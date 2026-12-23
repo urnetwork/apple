@@ -19,34 +19,29 @@ private enum StorageDetail: String {
 struct StorageView: View {
     let open: SidecarAccountOpen
 
-    @State private var opened: StorageDetail?
-
     var body: some View {
         SidecarDetailScreen(
             open: StorageController.init,
-            detailId: { screen in
-                switch opened {
-                case .cap where screen.part != nil, .export where screen.canExport: return opened?.rawValue
+            detailId: { screen, openKey in
+                switch openKey.flatMap(StorageDetail.init) {
+                case .cap where screen.part != nil, .export where screen.canExport: return openKey
                 default: return nil
                 }
-            },
-            onCloseDetail: { _ in opened = nil }
-        ) { screen, controller in
+            }
+        ) { screen, controller, openDetail in
             StoragePage(
                 screen: screen ?? StorageScreen(),
                 controller: controller,
-                openDetail: { opened = $0 },
+                openDetail: { openDetail($0.rawValue) },
                 openPairing: { open(.storage(.pairing)) }
             )
-        } detail: { screen, controller in
-            switch opened {
+        } detail: { screen, openKey, controller in
+            switch openKey.flatMap(StorageDetail.init) {
             case .cap:
                 if let part = screen.part {
                     StorageCapPage(
                         part: part, isSaving: screen.actId == SdkSidecarStorageActCap, controller: controller
                     )
-                    // the choice is of the cap it was made over
-                    .id("\(part.id) \(part.capByteCount)")
                 }
             case .export:
                 StorageExportPage(screen: screen, controller: controller)
@@ -58,6 +53,8 @@ struct StorageView: View {
 }
 
 private struct StoragePage: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
     let screen: StorageScreen
     let controller: StorageController?
     let openDetail: (StorageDetail) -> Void
@@ -123,7 +120,7 @@ private struct StoragePage: View {
     @ViewBuilder
     private var thisDevice: some View {
         if screen.part != nil || screen.backup != nil {
-            KitSection(title: sidecarText("manage_devices_this_device")) {
+            KitSection(title: String(localized: "This device")) {
                 KitGroup {
                     if let part = screen.part {
                         row(part)
@@ -153,6 +150,7 @@ private struct StoragePage: View {
                 ? sidecarText("storage_size_and_room", used, sidecarSize(part.diskFreeByteCount))
                 : used,
             end: screen.actId == SdkSidecarStorageActCap ? .busy : .go(StorageWords.cap(part.capByteCount)),
+            isSelected: besideId == StorageDetail.cap.rawValue,
             action: { openDetail(.cap) }
         )
     }
@@ -174,6 +172,7 @@ private struct StoragePage: View {
                             title: sidecarText("programs_export"),
                             supporting: exportLine,
                             end: .go(),
+                            isSelected: besideId == StorageDetail.export.rawValue,
                             action: { openDetail(.export) }
                         )
                     }
@@ -218,20 +217,19 @@ struct StorageNotice: View {
 
 /// ST4: no cap or a size, with what follows from one below what is used.
 private struct StorageCapPage: View {
+    @EnvironmentObject private var fields: SidecarFields
+
     let part: StorageScreen.Part
     let isSaving: Bool
     let controller: StorageController?
 
-    @State private var chosen: Int64
-
-    init(part: StorageScreen.Part, isSaving: Bool, controller: StorageController?) {
-        self.part = part
-        self.isSaving = isSaving
-        self.controller = controller
-        _chosen = State(initialValue: part.capByteCount)
+    /// the choice is of the cap it was made over
+    private var choice: Binding<Int64> {
+        fields.binding("\(part.id) \(part.capByteCount)", part.capByteCount)
     }
 
     var body: some View {
+        let chosen = choice.wrappedValue
         let choices = StorageWords.capChoices(capByteCount: part.capByteCount, diskByteCount: part.diskByteCount)
         KitScreen(
             title: sidecarText("storage_cap"),
@@ -248,16 +246,16 @@ private struct StorageCapPage: View {
                             title: byteCount == 0 ? sidecarText("storage_cap_none") : sidecarSize(byteCount),
                             end: .choice(isChosen: byteCount == chosen),
                             isEnabled: !isSaving,
-                            action: { chosen = byteCount }
+                            action: { choice.wrappedValue = byteCount }
                         )
                     }
                 }
             }
-            KitPageNote(effect)
+            KitPageNote(effect(of: chosen))
         }
     }
 
-    private var effect: String {
+    private func effect(of chosen: Int64) -> String {
         switch controller?.capEffect(chosen) {
         case SdkSidecarStorageCapRefuses: return sidecarText("storage_cap_refuses")
         case SdkSidecarStorageCapLetsGo: return sidecarText("storage_cap_lets_go")

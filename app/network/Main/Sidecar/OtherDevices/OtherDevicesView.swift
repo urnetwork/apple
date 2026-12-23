@@ -14,6 +14,8 @@ struct OtherDevicesView: View {
         SidecarDetailScreen(
             open: OtherDevicesController.init,
             detailId: { $0.revocation?.deviceKey },
+            // while it is being signed there is no way back
+            canClose: { $0.revocation?.stepId != SdkSidecarRevokeStepRevoking },
             // from the plan to the reason, and from the reason to the devices
             onCloseDetail: {
                 $0.back()
@@ -30,6 +32,8 @@ struct OtherDevicesView: View {
 }
 
 private struct OtherDevicesList: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
     let screen: OtherDevicesScreen
     let controller: OtherDevicesController?
 
@@ -49,6 +53,7 @@ private struct OtherDevicesList: View {
                 title: OtherDevicesWords.name(device.name),
                 supporting: device.changedAt.map { sidecarText("bot_sessions_last_active", sidecarWhen($0)) },
                 end: end(device),
+                isSelected: device.id == besideId,
                 action: device.canRevoke ? { controller?.choose(device) } : nil
             )
         } head: {
@@ -113,26 +118,23 @@ private struct RevokeBack: View {
 
 /// Why the device goes, and for one that someone may have used, since when.
 private struct RevokeReasonStep: View {
+    /// the person's choice here, which the controller hears with Continue
+    @EnvironmentObject private var fields: SidecarFields
+
     let revocation: OtherDevicesScreen.Revocation
     let title: String
     let controller: OtherDevicesController?
 
-    /// the person's choice here, which the controller hears with Continue
-    @State private var reasonId: String
-    @State private var heldAt: Date?
-    @State private var isPicking = false
-
-    init(revocation: OtherDevicesScreen.Revocation, title: String, controller: OtherDevicesController?) {
-        self.revocation = revocation
-        self.title = title
-        self.controller = controller
-        _reasonId = State(initialValue: revocation.reasonId.isEmpty ? SdkSidecarRevokeLost : revocation.reasonId)
-        _heldAt = State(initialValue: revocation.heldAt)
-    }
-
-    private var isUsed: Bool { reasonId == SdkSidecarRevokeCompromise }
-
     var body: some View {
+        let reason = fields.binding(
+            "reason", revocation.reasonId.isEmpty ? SdkSidecarRevokeLost : revocation.reasonId
+        )
+        let held = fields.binding("held", revocation.heldAt)
+        let isPicking = fields.binding("picking", false)
+        let picked = fields.binding("picked", Date())
+        let reasonId = reason.wrappedValue
+        let heldAt = held.wrappedValue
+        let isUsed = reasonId == SdkSidecarRevokeCompromise
         KitScreen(
             title: title,
             primary: KitAction(
@@ -158,7 +160,7 @@ private struct RevokeReasonStep: View {
                         ),
                     ],
                     selected: reasonId,
-                    onSelect: { reasonId = $0 }
+                    onSelect: { reason.wrappedValue = $0 }
                 )
             }
             if isUsed {
@@ -167,18 +169,21 @@ private struct RevokeReasonStep: View {
                         KitRow(
                             title: sidecarText("other_device_last_held"),
                             end: .go(heldAt.map(OtherDevicesWords.time)),
-                            action: { isPicking = true }
+                            action: {
+                                picked.wrappedValue = heldAt ?? Date()
+                                isPicking.wrappedValue = true
+                            }
                         )
                     }
                 }
             }
         }
-        .sheetOffTheFold(isPresented: $isPicking) {
-            HeldTimeSheet(heldAt: heldAt) { picked in
-                heldAt = picked
-                isPicking = false
+        .sheetOffTheFold(isPresented: isPicking) {
+            HeldTimeSheet(date: picked) {
+                held.wrappedValue = min(picked.wrappedValue, Date())
+                isPicking.wrappedValue = false
             } onCancel: {
-                isPicking = false
+                isPicking.wrappedValue = false
             }
         }
     }
@@ -186,16 +191,9 @@ private struct RevokeReasonStep: View {
 
 /// When the person last had the device, never later than now.
 private struct HeldTimeSheet: View {
-    let onPicked: (Date) -> Void
+    @Binding var date: Date
+    let onPicked: () -> Void
     let onCancel: () -> Void
-
-    @State private var date: Date
-
-    init(heldAt: Date?, onPicked: @escaping (Date) -> Void, onCancel: @escaping () -> Void) {
-        self.onPicked = onPicked
-        self.onCancel = onCancel
-        _date = State(initialValue: heldAt ?? Date())
-    }
 
     var body: some View {
         let title = sidecarText("other_device_last_held")
@@ -210,7 +208,7 @@ private struct HeldTimeSheet: View {
         } foot: {
             KitButtonPair(
                 secondary: KitAction(label: String(localized: "Cancel"), run: onCancel),
-                primary: KitAction(label: String(localized: "Done")) { onPicked(min(date, Date())) }
+                primary: KitAction(label: String(localized: "Done"), run: onPicked)
             )
         }
     }
@@ -257,8 +255,6 @@ private struct RevokePlanStep: View {
                 isBusy: isRevoking
             )
         }
-        // while it is being signed there is no way back
-        .navigationBarBackButtonHidden(isRevoking)
         .kitConfirmation($confirmation)
     }
 

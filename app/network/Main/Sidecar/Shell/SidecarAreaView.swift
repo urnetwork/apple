@@ -42,8 +42,9 @@ struct SidecarAreaView<Route: SidecarRoute, Home: View, Page: View>: View {
     @ObservedObject var navigator: SidecarNavigator<Route>
     /// the area has screens of SidecarPane.list
     var hasLists = false
-    /// in the last column of a wider window, while nothing is chosen
-    let nothingChosen: String
+    /// the tab's asset, in the last column of a wider window while nothing is
+    /// chosen
+    let tabIcon: String
     @ViewBuilder let home: (SidecarOpen<Route>) -> Home
     @ViewBuilder let page: (Route, SidecarOpen<Route>) -> Page
 
@@ -52,13 +53,13 @@ struct SidecarAreaView<Route: SidecarRoute, Home: View, Page: View>: View {
     init(
         navigator: SidecarNavigator<Route>,
         hasLists: Bool = false,
-        nothingChosen: String,
+        tabIcon: String,
         @ViewBuilder home: @escaping (SidecarOpen<Route>) -> Home,
         @ViewBuilder page: @escaping (Route, SidecarOpen<Route>) -> Page
     ) {
         self.navigator = navigator
         self.hasLists = hasLists
-        self.nothingChosen = nothingChosen
+        self.tabIcon = tabIcon
         self.home = home
         self.page = page
     }
@@ -98,10 +99,7 @@ struct SidecarAreaView<Route: SidecarRoute, Home: View, Page: View>: View {
                                 count: count
                             )
                         } else {
-                            KitMessage(text: nothingChosen)
-                                .padding(.horizontal, KitSpace.edge)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+                            KitEmptyPane(icon: tabIcon)
                         }
                     }
                     .frame(maxWidth: .infinity)

@@ -10,20 +10,17 @@ import SwiftUI
 import URnetworkSdk
 
 struct PrivacyView: View {
-    /// an entry or a saved secret, by its key
-    @State private var openKey: String?
-
     var body: some View {
         SidecarDetailScreen(
             open: PrivacyController.init,
-            detailId: { screen in
+            // an entry or a saved secret, by its key
+            detailId: { screen, openKey in
                 let isHere = screen.entries.contains { $0.id == openKey } || screen.saved.contains { $0.id == openKey }
                 return isHere ? openKey : nil
-            },
-            onCloseDetail: { _ in openKey = nil }
-        ) { screen, controller in
-            PrivacyList(screen: screen ?? PrivacyScreen(), controller: controller) { openKey = $0 }
-        } detail: { screen, controller in
+            }
+        ) { screen, controller, open in
+            PrivacyList(screen: screen ?? PrivacyScreen(), controller: controller) { open($0) }
+        } detail: { screen, openKey, controller in
             if let entry = screen.entries.first(where: { $0.id == openKey }) {
                 PrivacyEntryPage(entry: entry, screen: screen, controller: controller)
             } else if let secret = screen.saved.first(where: { $0.id == openKey }) {
@@ -34,6 +31,8 @@ struct PrivacyView: View {
 }
 
 private struct PrivacyList: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
     let screen: PrivacyScreen
     let controller: PrivacyController?
     let onOpen: (String) -> Void
@@ -61,6 +60,7 @@ private struct PrivacyList: View {
                                 title: KitRules.facts([PrivacyWords.name(entry), entry.tail]) ?? "",
                                 supporting: KitRules.facts([entry.place, entry.run, entry.foundAt.map { sidecarWhen($0) }]),
                                 end: end(entry),
+                                isSelected: entry.id == besideId,
                                 action: { onOpen(entry.id) }
                             )
                         }
@@ -77,6 +77,7 @@ private struct PrivacyList: View {
                                 title: secret.label,
                                 supporting: sidecarAddress(secret.destination),
                                 end: .go(),
+                                isSelected: secret.id == besideId,
                                 action: { onOpen(secret.id) }
                             )
                         }

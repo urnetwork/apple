@@ -22,6 +22,9 @@ struct AccountNavStackView: View {
     // a regular-width window shows the list beside the chosen screen
     @Environment(\.isRegularWidth) private var isRegularWidth
     
+    // what the sidecar's pages have open, through a resize that moves them
+    // between the two layouts
+    @StateObject private var sidecarPages = SidecarPages()
     @StateObject var accountPreferencesViewModel: AccountPreferencesViewModel
     @StateObject var earningsViewModel: EarningsViewModel
     @StateObject var accountPointsStore: AccountPointsStore
@@ -118,6 +121,7 @@ struct AccountNavStackView: View {
             }
             #endif
         }
+        .environment(\.sidecarPages, sidecarPages)
         // a sidecar link that lands on pages of Account, in place of the ones
         // it showed
         .onReceive(deepLinkRouter.$pendingAccountLanding) { paths in
@@ -198,11 +202,7 @@ struct AccountNavStackView: View {
                             destination(selection, networkName: networkName)
                         } else {
                             // nothing chosen yet
-                            Image("ur.symbols.tab.account")
-                                .renderingMode(.template)
-                                .foregroundColor(themeManager.currentTheme.textFaintColor)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+                            KitEmptyPane(icon: "ur.symbols.tab.account")
                         }
                     }
                     .navigationDestination(for: AccountNavigationPath.self) { path in

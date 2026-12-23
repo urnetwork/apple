@@ -26,6 +26,8 @@ struct PendingApprovalsView: View {
 }
 
 private struct PendingApprovalsList: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
     let screen: PendingApprovalsScreen
     let controller: PendingApprovalsController?
 
@@ -51,6 +53,7 @@ private struct PendingApprovalsList: View {
                     row.isRefused ? sidecarText("approval_refused_here") : nil,
                 ]),
                 end: .go(),
+                isSelected: row.id == besideId,
                 action: { controller?.open(row.id) }
             )
         } head: {

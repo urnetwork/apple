@@ -45,6 +45,7 @@ extension View {
 
 private struct KitPage: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.kitIsBesideList) private var isBesideList
 
     let title: String
     let action: KitAction?
@@ -53,6 +54,25 @@ private struct KitPage: ViewModifier {
     let isBusy: Bool
 
     func body(content: Content) -> some View {
+        if isBesideList {
+            // the window's bar is the list's, so this page's is over its column
+            page(content)
+                .safeAreaInset(edge: .top, spacing: 0) { columnBar }
+        } else {
+            page(content)
+                .navigationTitle(Text(verbatim: title))
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .toolbar {
+                    ToolbarItemGroup(placement: .primaryAction) {
+                        actions
+                    }
+                }
+        }
+    }
+
+    private func page(_ content: Content) -> some View {
         content
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let primary {
@@ -63,29 +83,73 @@ private struct KitPage: ViewModifier {
                 }
             }
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-            .navigationTitle(Text(verbatim: title))
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    if let action {
-                        Button(action: action.run) {
-                            if let systemImage = action.systemImage {
-                                Image(systemName: systemImage)
-                            } else {
-                                Text(verbatim: action.label)
-                            }
-                        }
-                        .disabled(!action.isEnabled)
-                        .accessibilityLabel(Text(verbatim: action.label))
-                        .help(Text(verbatim: action.label))
-                    }
-                    if !menu.isEmpty {
-                        KitMenuButton(actions: menu, label: sidecarText("burner_more"))
-                    }
+    }
+
+    private var columnBar: some View {
+        HStack(spacing: KitSpace.s) {
+            Text(verbatim: title)
+                .font(themeManager.currentTheme.kitHeadingFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            actions
+        }
+        .padding(.horizontal, KitSpace.edge)
+        .frame(minHeight: KitSpace.row)
+        .tabletReadableColumn()
+        .background(themeManager.currentTheme.backgroundColor)
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        if let action {
+            Button(action: action.run) {
+                if let systemImage = action.systemImage {
+                    Image(systemName: systemImage)
+                } else {
+                    Text(verbatim: action.label)
                 }
             }
+            .disabled(!action.isEnabled)
+            .accessibilityLabel(Text(verbatim: action.label))
+            .help(Text(verbatim: action.label))
+        }
+        if !menu.isEmpty {
+            KitMenuButton(actions: menu, label: sidecarText("burner_more"))
+        }
+    }
+}
+
+private struct KitBesideListKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// The page stands beside the list it was opened from, under the window's
+    /// one bar, which has that list's title.
+    var kitIsBesideList: Bool {
+        get { self[KitBesideListKey.self] }
+        set { self[KitBesideListKey.self] = newValue }
+    }
+}
+
+/// The empty side of a tab's home that always has two: the tab's icon, faint,
+/// and no words. `icon` is the asset's name.
+struct KitEmptyPane: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let icon: String
+
+    var body: some View {
+        Image(icon)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: KitSpace.emptyIcon, height: KitSpace.emptyIcon)
+            .foregroundColor(themeManager.currentTheme.textFaintColor)
+            .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
     }
 }
 

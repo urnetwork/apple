@@ -16,7 +16,7 @@ enum StorageMoveWords {
         }
         switch place.storeId {
         case SdkSidecarStorageStoreHosted: return sidecarText("storage_hosted")
-        case SdkSidecarStorageStoreIsland: return sidecarText("manage_devices_this_device")
+        case SdkSidecarStorageStoreIsland: return String(localized: "This device")
         case SdkSidecarStorageStoreExport: return sidecarText("storage_move_from_export")
         default: return sidecarText("storage_indexer")
         }

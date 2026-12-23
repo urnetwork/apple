@@ -41,6 +41,8 @@ enum KitSpace {
     /// a row's icon, and the most its avatar may be
     static let icon: CGFloat = 24
     static let avatar: CGFloat = 40
+    /// the tab's icon on the empty side of its home
+    static let emptyIcon: CGFloat = 48
     static let dot: CGFloat = 8
     /// the progress bar's thickness, and the gap between its segments
     static let track: CGFloat = 6

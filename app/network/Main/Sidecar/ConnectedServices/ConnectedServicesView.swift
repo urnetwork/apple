@@ -10,27 +10,35 @@ import SwiftUI
 import URnetworkSdk
 
 struct ConnectedServicesView: View {
-    /// the connection whose page is open
-    @State private var openKey: String?
-
     var body: some View {
         SidecarDetailScreen(
             open: ConnectedServicesController.init,
-            detailId: { screen in
-                screen.service.map { "service:" + $0.id }
+            // a service to connect, else the connection the page opened
+            detailId: { screen, openKey in
+                screen.service.map { ConnectedServicesList.detailId(ofService: $0.id) }
                     ?? openKey.flatMap { key in screen.rows.rows.contains { $0.id == key } ? key : nil }
             },
             onCloseDetail: { controller in
-                openKey = nil
                 controller.cancelSignIn()
                 controller.closeService()
             }
-        ) { screen, controller in
-            ConnectedServicesList(screen: screen ?? ConnectedServicesScreen(), controller: controller) { connection in
-                controller?.closeService()
-                openKey = connection.id
-            }
-        } detail: { screen, controller in
+        ) { screen, controller, open in
+            // the sign-in of what was open beside them ends with it
+            ConnectedServicesList(
+                screen: screen ?? ConnectedServicesScreen(),
+                controller: controller,
+                openConnection: { connection in
+                    controller?.cancelSignIn()
+                    controller?.closeService()
+                    open(connection.id)
+                },
+                openService: { service in
+                    controller?.cancelSignIn()
+                    open(nil)
+                    controller?.chooseService(service)
+                }
+            )
+        } detail: { screen, openKey, controller in
             if let service = screen.service {
                 ConnectServicePage(screen: screen, service: service, controller: controller)
             } else if let connection = screen.rows.rows.first(where: { $0.id == openKey }) {
@@ -42,10 +50,16 @@ struct ConnectedServicesView: View {
 
 private struct ConnectedServicesList: View {
     @Environment(\.openURL) private var openURL
+    @Environment(\.sidecarBesideId) private var besideId
 
     let screen: ConnectedServicesScreen
     let controller: ConnectedServicesController?
-    let open: (ConnectedServicesScreen.Connection) -> Void
+    let openConnection: (ConnectedServicesScreen.Connection) -> Void
+    let openService: (ConnectedServicesScreen.Service) -> Void
+
+    static func detailId(ofService id: String) -> String {
+        "service:" + id
+    }
 
     var body: some View {
         let words = KitReadWords.page(
@@ -66,10 +80,12 @@ private struct ConnectedServicesList: View {
                     connection.accountName,
                 ]),
                 end: end(connection),
-                action: { open(connection) }
+                isSelected: connection.id == besideId,
+                action: { openConnection(connection) }
             )
         } head: {
-            KitOutcome(ConnectedServicesWords.notice(screen))
+            // what is open beside the list says it there
+            KitOutcome(besideId == nil ? ConnectedServicesWords.notice(screen) : nil)
             if screen.ending == nil, let url = URL(string: screen.pageUrl), !screen.pageUrl.isEmpty {
                 KitSection {
                     KitGroup {
@@ -106,7 +122,8 @@ private struct ConnectedServicesList: View {
                             title: service.name,
                             supporting: service.summary.isEmpty ? nil : service.summary,
                             end: .go(),
-                            action: { controller?.chooseService(service) }
+                            isSelected: Self.detailId(ofService: service.id) == besideId,
+                            action: { openService(service) }
                         )
                     }
                 }

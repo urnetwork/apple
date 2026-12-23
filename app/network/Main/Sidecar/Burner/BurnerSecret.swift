@@ -39,7 +39,10 @@ struct BurnerSecretText: View {
                 weight: .text
             )
         }
-        .padding(.horizontal, KitSpace.edge)
+        .padding(.leading, KitSpace.edge)
+        // Copy's own padding is part of the edge, so its word ends where a
+        // row's does
+        .padding(.trailing, KitSpace.edge - KitSpace.s)
         .padding(.vertical, KitSpace.xs)
         #if os(iOS)
         // not in a recording or on a mirrored screen, as the payout key

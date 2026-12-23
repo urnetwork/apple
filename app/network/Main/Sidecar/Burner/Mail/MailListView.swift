@@ -35,6 +35,10 @@ private struct MailListPage: View {
     let place: MailPlace
     let open: SidecarOpen<BurnerRoute>
 
+    @State private var isEditing = false
+    /// the address is gone, and this list with it
+    @State private var isDeleted = false
+
     private var shown: KitShown { screen?.shown ?? .loading }
 
     /// the inbox's or the group's address, "" for the other lists
@@ -60,6 +64,16 @@ private struct MailListPage: View {
                 )
             }
             .kitPage(title: title, action: newMessage, menu: menu)
+            .burnerSheet(isEditing ? address : nil, onClose: { isEditing = false }, onGone: {
+                if isDeleted {
+                    open.close()
+                }
+            }) { address in
+                InboxEditSheet(address: address) { isDeleted in
+                    self.isDeleted = isDeleted
+                    isEditing = false
+                }
+            }
     }
 
     @ViewBuilder
@@ -79,8 +93,8 @@ private struct MailListPage: View {
                     day: screen.days[row.id] ?? "",
                     isSelected: open.selected == .message(id: row.id),
                     onOpen: { open(.message(id: row.id)) },
-                    onNotSpam: row.spamReason.isEmpty
-                        ? nil : { controller?.change(SdkSidecarMailChangeNotSpam, of: row.id) }
+                    onNotSpam: row.canNotSpam
+                        ? { controller?.change(SdkSidecarMailChangeNotSpam, of: row.id) } : nil
                 )
             } head: {
                 head
@@ -121,10 +135,15 @@ private struct MailListPage: View {
         let tools = KitAction(label: sidecarText("burner_mail_tools")) {
             open(.mailTools(address: address, groupRepoId: groupRepoId))
         }
+        let edit = KitAction(label: sidecarText("burner_edit_inbox")) { isEditing = true }
         let trash = KitAction(label: sidecarText("burner_folder_trash")) {
             controller?.showFolder(SdkSidecarMailFolderTrash)
         }
-        return (screen.canManage && !address.isEmpty ? [tools] : []) + [trash]
+        return [
+            screen.canManage && !address.isEmpty ? tools : nil,
+            screen.canEditInbox && !address.isEmpty ? edit : nil,
+            trash,
+        ].compactMap { $0 }
     }
 
     // MARK: what stands over the messages
@@ -194,8 +213,8 @@ private struct MailListPage: View {
         }
     }
 
-    /// The folders of one list, or the addresses that All inboxes can be
-    /// narrowed to.
+    /// The folders of one list, and the addresses that All inboxes or a
+    /// category can be narrowed to.
     @ViewBuilder
     private func picker(_ screen: MailListScreen) -> some View {
         if place != .allInboxes {
@@ -218,7 +237,8 @@ private struct MailListPage: View {
                     }
                 )
             }
-        } else if !screen.chips.isEmpty {
+        }
+        if !screen.chips.isEmpty {
             KitSection {
                 KitFilters(
                     options: [KitOption(id: "", label: sidecarText("burner_all"))]

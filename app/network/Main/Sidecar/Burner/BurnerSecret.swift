@@ -16,7 +16,6 @@ struct BurnerSecretText: View {
     let text: String
     /// a password's own order, whatever is in it; notes as they were written
     var isCode = true
-    var canCopy = true
 
     #if os(iOS)
     @State private var isCaptured = false
@@ -25,7 +24,7 @@ struct BurnerSecretText: View {
     #endif
 
     /// the same for every secret, so it says nothing of the one it stands for
-    static let mask = "••••••••"
+    private static let mask = "••••••••"
 
     var body: some View {
         HStack(spacing: KitSpace.s) {
@@ -35,12 +34,10 @@ struct BurnerSecretText: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .privacySensitive()
-            if canCopy {
-                KitButton(
-                    action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(text, isSecret: true) },
-                    weight: .text
-                )
-            }
+            KitButton(
+                action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(text, isSecret: true) },
+                weight: .text
+            )
         }
         .padding(.horizontal, KitSpace.edge)
         .padding(.vertical, KitSpace.xs)

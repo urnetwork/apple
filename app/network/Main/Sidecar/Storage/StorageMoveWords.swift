@@ -22,9 +22,28 @@ enum StorageMoveWords {
         }
     }
 
+    /// This device without a name of its own. A sentence says it in words of
+    /// its own, since "This device" has a capital that belongs to a row.
+    private static func isHere(_ place: StorageMoveScreen.Place) -> Bool {
+        place.name.isEmpty && place.storeId == SdkSidecarStorageStoreIsland
+    }
+
     static func ends(from: StorageMoveScreen.Place, to: StorageMoveScreen.Place?) -> String {
         guard let to else { return place(from) }
+        if isHere(from) {
+            return sidecarText("storage_move_from_here", place(to))
+        }
+        if isHere(to) {
+            return sidecarText("storage_move_to_here", place(from))
+        }
         return sidecarText("storage_move_from_to", place(from), place(to))
+    }
+
+    /// The end of a move, with how much went where.
+    static func done(_ move: StorageMoveScreen.Move) -> String {
+        let size = sidecarSize(move.movedByteCount)
+        guard let to = move.to else { return sidecarText("storage_move_done", size, sidecarText("storage_hosted")) }
+        return isHere(to) ? sidecarText("storage_move_done_here", size) : sidecarText("storage_move_done", size, place(to))
     }
 
     static func facts(_ move: StorageMoveScreen.Move) -> [KitFact] {
@@ -59,19 +78,25 @@ enum StorageMoveWords {
 
     /// What it does right now, nil for nothing to name.
     static func activity(_ move: StorageMoveScreen.Move) -> String? {
+        if move.notHereId == SdkSidecarStorageMoveNotHerePhone { return nil }
         if move.isWaiting {
             return sidecarText("storage_export_waits", sidecarName(move.doneByName))
         }
         guard !move.nowRepoName.isEmpty else { return nil }
         let name = sidecarName(move.nowRepoName)
-        return move.isNowFreeing
-            ? sidecarText("storage_move_freeing", name, place(move.from))
-            : sidecarText("storage_move_now", name)
+        guard move.isNowFreeing else { return sidecarText("storage_move_now", name) }
+        return isHere(move.from)
+            ? sidecarText("storage_move_freeing_here", name)
+            : sidecarText("storage_move_freeing", name, place(move.from))
     }
 
     /// What the person is to know at this step, each in its own words.
     static func notes(_ move: StorageMoveScreen.Move) -> [String] {
-        [
+        // nothing moves a phone's storage yet, so no step of it is said
+        if move.notHereId == SdkSidecarStorageMoveNotHerePhone {
+            return [sidecarText("storage_move_not_on_phone")]
+        }
+        return [
             step(move),
             move.hasNoRoom ? sidecarText("storage_move_no_room") : nil,
             whose(move),
@@ -94,7 +119,7 @@ enum StorageMoveWords {
             let name = sidecarName(move.doneByName)
             return move.isWaiting ? sidecarText("storage_export_waits", name) : sidecarText("storage_move_done_by", name)
         }
-        if move.isNotHere {
+        if !move.notHereId.isEmpty {
             return sidecarText("storage_move_not_here")
         }
         return move.canPause ? sidecarText("storage_export_open_app") : nil
@@ -141,7 +166,10 @@ enum StorageMoveWords {
         switch id {
         case SdkSidecarMigrationKeepBoth: return sidecarText("storage_clash_keep_both_as", sidecarName(clash.keepBothName))
         case SdkSidecarMigrationMerge: return merge(clash.kindId)
-        case SdkSidecarMigrationSkip: return sidecarText("storage_clash_skip_means", place(move.from))
+        case SdkSidecarMigrationSkip:
+            return isHere(move.from)
+                ? sidecarText("storage_clash_skip_means_here")
+                : sidecarText("storage_clash_skip_means", place(move.from))
         default: return nil
         }
     }

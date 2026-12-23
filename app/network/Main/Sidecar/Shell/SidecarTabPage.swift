@@ -20,13 +20,11 @@ struct SidecarTabPage: View {
     let api: SdkApi
     let urApiService: UrApiServiceProtocol
     let device: SdkDeviceRemote
-    /// the profile's name, "" while it isn't known
-    let profileName: String
 
     var body: some View {
         switch tab.screenId {
         case SdkSidecarShellScreenBurner:
-            BurnerArea(navigator: navigators.burner, profileName: profileName)
+            BurnerArea(navigator: navigators.burner)
         case SdkSidecarShellScreenBot:
             BotArea(navigator: navigators.bot, kept: navigators.botRun)
         case SdkSidecarShellScreenConversation:

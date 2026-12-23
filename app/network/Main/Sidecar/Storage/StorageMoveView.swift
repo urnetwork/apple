@@ -130,14 +130,7 @@ private struct StorageMovePage: View {
                 activity: move.errorText.isEmpty ? sidecarText("storage_move_stopped") : move.errorText
             )
         case SdkSidecarStorageMoveStepDone:
-            KitProgressLines(
-                dot: .good,
-                words: sidecarText(
-                    "storage_move_done",
-                    sidecarSize(move.movedByteCount),
-                    move.to.map(StorageMoveWords.place) ?? sidecarText("storage_hosted")
-                )
-            )
+            KitProgressLines(dot: .good, words: StorageMoveWords.done(move))
         default:
             KitGroup { KitFacts(facts: StorageMoveWords.facts(move)) }
         }

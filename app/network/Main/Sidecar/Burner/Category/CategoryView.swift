@@ -52,6 +52,13 @@ private struct CategoryPage: View {
         }
         .kitConfirmation($confirmation)
         .modifier(CategorySheets(screen: screen, controller: controller))
+        .task(id: screen?.unlock) {
+            // the system's own prompt, once for each secret that is asked for
+            guard let unlock = screen?.unlock, let controller else { return }
+            let isUnlocked = await BittensorDeviceAuthenticator()
+                .authenticate(reason: CategoryWords.unlock(unlock))
+            controller.unlocked(unlock.number, isUnlocked)
+        }
         .onChange(of: screen?.canAddLogin) { canAdd in
             if isAddingSite, !hasOpenedForm, canAdd == true {
                 hasOpenedForm = true
@@ -119,12 +126,22 @@ private struct CategoryPage: View {
         ) {
             logins(screen)
         }
+        if screen.vaultErrorId.isEmpty {
+            ForEach(screen.loginDays) { day in
+                KitSection(title: day.id.isEmpty ? nil : CategoryWords.day(day.id)) {
+                    cards(day.logins, screen)
+                }
+            }
+            BurnerMore(edges: screen.logins.edges, count: screen.logins.rows.count) {
+                controller?.loadMoreLogins()
+            }
+        }
         KitSection(title: sidecarText("burner_folder_inbox")) {
             mail(screen)
         }
     }
 
-    /// The login of each site.
+    /// The login of each site, many of them under when they last changed.
     @ViewBuilder
     private func logins(_ screen: CategoryScreen) -> some View {
         if !screen.vaultErrorId.isEmpty {
@@ -139,12 +156,15 @@ private struct CategoryPage: View {
                     .padding(.bottom, KitSpace.gap(.tight))
                     .onChange(of: query) { controller?.searchLogins($0) }
             }
-            KitRows(rows: screen.logins.rows) { login in
-                CategoryLoginCard(login: login, screen: screen, controller: controller)
+            if screen.loginDays.isEmpty {
+                cards(screen.logins.rows, screen)
             }
-            BurnerMore(edges: screen.logins.edges, count: screen.logins.rows.count) {
-                controller?.loadMoreLogins()
-            }
+        }
+    }
+
+    private func cards(_ logins: [CategoryScreen.Login], _ screen: CategoryScreen) -> some View {
+        KitRows(rows: logins) { login in
+            CategoryLoginCard(login: login, screen: screen, controller: controller)
         }
     }
 
@@ -202,13 +222,13 @@ private struct CategoryLoginCard: View {
                 )
             }
             if login.hasPassword {
-                secret(SdkSidecarMailSecretPassword, String(localized: "Password"))
+                secret(SdkSidecarMailSecretPassword)
             }
             if login.hasCode, !isArchived {
-                secret(SdkSidecarMailSecretCode, sidecarText("burner_code"))
+                secret(SdkSidecarMailSecretCode)
             }
             if reveal?.secret == SdkSidecarMailSecretNotes {
-                secret(SdkSidecarMailSecretNotes, sidecarText("burner_notes"))
+                secret(SdkSidecarMailSecretNotes)
             }
         }
     }
@@ -228,7 +248,9 @@ private struct CategoryLoginCard: View {
     }
 
     private func toggle(_ secret: String) {
-        if reveal?.secret == secret {
+        // one that shows or is on its way is hidden, and one that failed is read
+        // again
+        if let reveal, reveal.secret == secret, [.content, .skeleton].contains(reveal.shown.body) {
             controller?.hideReveal()
         } else {
             controller?.reveal(secret, of: login.id)
@@ -237,7 +259,8 @@ private struct CategoryLoginCard: View {
 
     /// One of its secrets, shown or not. The text is asked for as it is drawn.
     @ViewBuilder
-    private func secret(_ secret: String, _ label: String) -> some View {
+    private func secret(_ secret: String) -> some View {
+        let label = CategoryWords.secret(secret)
         let reveal = self.reveal.flatMap { $0.secret == secret ? $0 : nil }
         let show = KitAction(
             label: reveal == nil ? sidecarText("burner_category_show") : String(localized: "Hide")
@@ -277,6 +300,27 @@ private struct CategoryLoginCard: View {
 enum CategoryWords {
     static func date(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    /// Which secret of which site the system's prompt is for.
+    static func unlock(_ unlock: CategoryScreen.Unlock) -> String {
+        KitRules.facts([unlock.name, secret(unlock.secret)]) ?? ""
+    }
+
+    static func secret(_ secret: String) -> String {
+        switch secret {
+        case SdkSidecarMailSecretPassword:
+            return String(localized: "Password")
+        case SdkSidecarMailSecretCode:
+            return sidecarText("burner_code")
+        default:
+            return sidecarText("burner_notes")
+        }
+    }
+
+    /// What logins stand under.
+    static func day(_ day: String) -> String {
+        day == SdkSidecarMailLoginArchived ? sidecarText("burner_category_burned") : BurnerDay.title(day)
     }
 
     /// What an address of a category's receives, nil for the one now while it

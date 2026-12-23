@@ -162,6 +162,18 @@ private struct MailToolsPage: View {
         }
     }
 
+    /// How the events an agent finds are approved, nil while it isn't known.
+    private func events(_ mode: String) -> String? {
+        switch mode {
+        case SdkSidecarAutoApprovalAsk:
+            return sidecarText("settings_auto_approval_ask")
+        case SdkSidecarAutoApprovalAuto:
+            return sidecarText("auto")
+        default:
+            return nil
+        }
+    }
+
     @ViewBuilder
     private func calendars(_ screen: MailToolsScreen) -> some View {
         KitSection(title: sidecarText("calendar_links_title")) {
@@ -193,7 +205,12 @@ private struct MailToolsPage: View {
         }
         KitSection {
             KitGroup {
-                KitRow(title: sidecarText("burner_mail_tools_events"), end: .go(), action: onApprovals)
+                KitRow(
+                    title: sidecarText("burner_mail_tools_events"),
+                    supporting: events(screen.eventsMode),
+                    end: .go(),
+                    action: onApprovals
+                )
             }
         }
     }

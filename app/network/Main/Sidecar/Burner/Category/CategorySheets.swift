@@ -246,13 +246,18 @@ private struct CategoryAddressSheet: View {
     }
 }
 
-/// Rotate password (B7). The one drawn is copied only once the login has it.
+/// Rotate password (B7). The new one shows, since the person has to give it to
+/// the site; the old one never does here (UI-90).
 private struct CategoryPasswordSheet: View {
     let rotation: CategoryScreen.PasswordRotation
     let controller: CategoryController?
     let onClose: () -> Void
 
-    @State private var shows = false
+    @State private var showsRules = false
+
+    /// what sites ask for, from the shortest limit in use to the longest a
+    /// person would type
+    private static let lengths = [12, 16, 24, 32]
 
     private enum Rule: Hashable {
         case capitals
@@ -261,6 +266,9 @@ private struct CategoryPasswordSheet: View {
     }
 
     private var isDone: Bool { rotation.task.state == SdkSidecarMailTaskDone }
+    /// One that was sent keeps its outcome over a screen that went, and not its
+    /// password.
+    private var isGone: Bool { !rotation.hasPassword && rotation.drawn.body == .content }
 
     var body: some View {
         KitSheet(heading: sidecarText("burner_category_rotate_password")) {
@@ -269,42 +277,23 @@ private struct CategoryPasswordSheet: View {
                     ? sidecarText("burner_rotate_password_update", rotation.name)
                     : sidecarText("burner_rotate_password_line", rotation.name)
             ) {
-                CategoryPart(shown: rotation.drawn, onRetry: { controller?.redrawPassword() }) {
-                    KitGroup {
-                        KitRow(
-                            title: String(localized: "Password"),
-                            end: .act(KitAction(
-                                label: shows ? String(localized: "Hide") : sidecarText("burner_category_show")
-                            ) { shows.toggle() })
-                        )
-                        if let controller {
-                            BurnerSecretText(
-                                text: shows ? controller.newPassword() : BurnerSecretText.mask,
-                                canCopy: false
-                            )
-                            .padding(.bottom, KitSpace.s)
-                            if isDone {
-                                KitRow(
-                                    title: String(localized: "Copy"),
-                                    action: { KitCopy.copy(controller.newPassword(), isSecret: true) }
-                                )
-                                .kitSegment(.last)
-                            }
-                        }
-                        if rotation.canDraw {
-                            KitRow(
-                                title: sidecarText("burner_rotate_another"),
-                                end: .go(),
-                                action: { controller?.redrawPassword() }
-                            )
-                            .kitSegment(.last)
-                        }
+                if !isGone {
+                    CategoryPart(shown: rotation.drawn, onRetry: { controller?.redrawPassword() }) {
+                        password
                     }
                 }
             }
             if rotation.canDraw {
                 KitSection {
-                    rules
+                    if showsRules {
+                        rules
+                    } else {
+                        // most sites take the one drawn first
+                        KitButton(
+                            action: KitAction(label: sidecarText("burner_password_rules")) { showsRules = true },
+                            weight: .text
+                        )
+                    }
                 }
             }
         } foot: {
@@ -336,13 +325,48 @@ private struct CategoryPasswordSheet: View {
         }
     }
 
+    private var password: some View {
+        KitGroup {
+            KitRow(title: String(localized: "Password"))
+            if let controller, rotation.hasPassword {
+                BurnerSecretText(text: controller.newPassword())
+                    .padding(.bottom, KitSpace.s)
+                    // each one drawn is read anew
+                    .id(rotation.drawNumber)
+            }
+            if rotation.canDraw {
+                KitRow(
+                    title: sidecarText("burner_rotate_another"),
+                    action: { controller?.redrawPassword() }
+                )
+                .kitSegment(.last)
+            }
+        }
+    }
+
+    @ViewBuilder
     private var rules: some View {
         let on = Set([
             rotation.hasCapitals ? Rule.capitals : nil,
             rotation.hasDigits ? .digits : nil,
             rotation.hasSymbols ? .symbols : nil,
         ].compactMap { $0 })
-        return KitFilters(
+        KitNote(text: sidecarText("burner_password_length"))
+            .padding(.bottom, KitSpace.gap(.tight))
+        KitFilters(
+            options: Self.lengths.map { KitOption(id: $0, label: $0.formatted()) },
+            selected: [rotation.length],
+            onToggle: { length in
+                controller?.setPasswordRules(
+                    length: length,
+                    hasCapitals: rotation.hasCapitals,
+                    hasDigits: rotation.hasDigits,
+                    hasSymbols: rotation.hasSymbols
+                )
+            }
+        )
+        .padding(.bottom, KitSpace.gap(.tight))
+        KitFilters(
             options: [
                 KitOption(id: Rule.capitals, label: sidecarText("burner_password_capitals")),
                 KitOption(id: Rule.digits, label: sidecarText("burner_password_numbers")),

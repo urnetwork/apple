@@ -12,8 +12,6 @@ import URnetworkSdk
 
 struct BurnerHomeView: View {
     let open: SidecarOpen<BurnerRoute>
-    /// the profile's name, "" while it isn't known
-    let profileName: String
     /// pairs this device with the one that has the mail
     let onPair: () -> Void
 
@@ -32,9 +30,6 @@ struct BurnerHomeView: View {
                     )
                 }
             }
-            .onAppear { controller?.setProfileName(profileName) }
-            .onChange(of: profileName) { controller?.setProfileName($0) }
-            .onChange(of: controller != nil) { _ in controller?.setProfileName(profileName) }
         }
     }
 }
@@ -52,10 +47,8 @@ private struct BurnerHomePage: View {
     var body: some View {
         KitScreen(
             title: sidecarText("tab_burner"),
-            action: screen?.canWrite == true ? newMessage : nil,
-            menu: records == nil ? [] : [
-                KitAction(label: sidecarText("burner_records_title")) { open(.records) },
-            ]
+            action: records == nil ? nil : settings,
+            primary: screen?.canWrite == true ? newMessage : nil
         ) {
             if let records, 0 < records.needCount {
                 // a record that needs the person, before the mail it may lose
@@ -89,10 +82,12 @@ private struct BurnerHomePage: View {
         }
     }
 
+    private var settings: KitAction {
+        KitAction(label: sidecarText("burner_settings"), systemImage: "gearshape") { open(.records) }
+    }
+
     private var newMessage: KitAction {
-        KitAction(label: sidecarText("burner_new_message"), systemImage: "square.and.pencil") {
-            open(.compose(from: ""))
-        }
+        KitAction(label: sidecarText("burner_new_message")) { open(.compose(from: "")) }
     }
 
     @ViewBuilder
@@ -354,7 +349,6 @@ private struct BurnerHomePage: View {
             case .code(let code, _):
                 KitRow(
                     title: burnerAddress(code.text),
-                    supporting: code.site.isEmpty ? nil : code.site,
                     end: .act(KitAction(label: sidecarText("burner_copy_code")) {
                         KitCopy.copy(code.code, isSecret: true)
                     })

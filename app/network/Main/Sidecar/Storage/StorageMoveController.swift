@@ -52,8 +52,9 @@ struct StorageMoveScreen: SidecarScreenValue {
         let canStart: Bool
         let canPause: Bool
         let canResume: Bool
-        /// this device can't do it
-        let isNotHere: Bool
+        /// why this device can't do it, an SdkSidecarStorageMoveNotHere*, ""
+        /// where it can
+        let notHereId: String
         let errorText: String
     }
 
@@ -121,7 +122,7 @@ final class StorageMoveController: SidecarScreenController {
             }
             next.move = snapshot.move.map(StorageMoveScreen.Move.init)
             // a device that doesn't do the move has no answer to give
-            next.clash = next.move?.isNotHere == true ? nil : snapshot.clash.map {
+            next.clash = next.move?.notHereId.isEmpty == false ? nil : snapshot.clash.map {
                 .init(
                     version: $0.version,
                     number: $0.number,
@@ -209,7 +210,7 @@ private extension StorageMoveScreen.Move {
         canStart = move.canStart
         canPause = move.canPause
         canResume = move.canResume
-        isNotHere = move.notHere
+        notHereId = move.notHereId
         errorText = move.errorText
     }
 }

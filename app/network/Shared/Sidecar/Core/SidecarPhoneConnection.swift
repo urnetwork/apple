@@ -224,6 +224,7 @@ final class SidecarPhoneConnection {
             canRetry: snapshot.canRetry,
             runs: snapshot.runs,
             shows: snapshot.shows,
+            forgets: snapshot.forgets,
             sessionId: snapshot.sessionId
         )
         var next: Ready?

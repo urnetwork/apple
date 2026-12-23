@@ -114,12 +114,21 @@ struct RecordsScreen: SidecarScreenValue {
         var canStopManaging = false
     }
 
-    /// Exactly what Fix changes.
+    /// The step of Fix that shows.
     struct Fix {
+        /// The one key this step puts back, and which it is of how many.
+        struct Key {
+            let record: Record
+            let number: Int
+            let count: Int
+        }
+
         let shown: KitShown
         let id: String
-        /// the keys it puts back, each approved by itself
-        let replacements: [Record]
+        /// a key is a step of its own, before the changes
+        let key: Key?
+        let canReplace: Bool
+        /// what is applied together, once no key is left
         let changes: [Record]
         let canApply: Bool
     }
@@ -193,18 +202,17 @@ final class RecordsController: SidecarScreenController {
         next.isChecking = snapshot.checking
         next.canCheck = snapshot.canCheck
         next.canSearch = snapshot.canSearch
-        next.fix = snapshot.fix.map {
+        next.fix = snapshot.fix.map { fix in
             .init(
-                shown: KitShown($0.read),
-                id: $0.id_,
-                replacements: list($0.replacements),
-                changes: list($0.changes),
-                canApply: $0.canApply
+                shown: KitShown(fix.read),
+                id: fix.id_,
+                key: fix.key.map { .init(record: .init($0), number: fix.keyNumber, count: fix.keyCount) },
+                canReplace: fix.canReplace,
+                changes: list(fix.changes),
+                canApply: fix.canApply
             )
         }
-        // Go's field has the name of NSObject's own method, so Swift knows it as
-        // a method too
-        next.copy = snapshot.copy().map {
+        next.copy = snapshot.copyRecords.map {
             .init(
                 act: $0.act,
                 isLoading: $0.loading,
@@ -295,6 +303,8 @@ final class RecordsController: SidecarScreenController {
     func closeFix() { records.closeFix() }
     func applyFix(_ id: String) { records.applyFix(id) }
     func replaceKey(_ key: String, of fixId: String) { records.replaceKey(fixId, key: key) }
+    /// Leaves the key as it is, and goes on to what is left.
+    func skipKey(_ key: String, of fixId: String) { records.skipKey(fixId, key: key) }
 
     /// `reviewId` names what the person read of the host.
     func allowHost(_ reviewId: String) { records.allowHost(reviewId) }

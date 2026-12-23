@@ -89,6 +89,19 @@ struct SidecarHostStateTests {
         #expect(!SidecarPhoneReading(state: "unenrolled", sessionId: 4).isShown(heldId: 4))
     }
 
+    /// With `shows` the next person's Sidecar is on its way, and the screens
+    /// start empty.
+    @Test func aScreenForgetsAPersonWhoLeft() {
+        #expect(!SidecarPhoneReading(state: "starting", shows: true, forgets: true, sessionId: 4).isShown(heldId: 4))
+        #expect(!SidecarPhoneReading(state: "online", runs: true, shows: true, forgets: true, sessionId: 4).isShown(heldId: 4))
+    }
+
+    @Test func aSignInThatNamesNobodyAsksForAnother() {
+        let state = SidecarPhoneReading(state: "unavailable", reason: "person_unknown", forgets: true).hostState
+        #expect(state.wordsId == "sidecar_state_not_signed_in")
+        #expect(state.action == nil)
+    }
+
     @Test func anOutlineStandsOnlyWhileSomethingIsOnItsWay() {
         #expect(SidecarHostState.starting.isWorking)
         #expect(SidecarHostState.paused.isWorking)

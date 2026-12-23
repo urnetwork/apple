@@ -43,6 +43,8 @@ struct MailToolsScreen: SidecarScreenValue {
     var cleanupCount = 0
     var calendarShown = KitShown.loading
     var calendars: [LinkedCalendar] = []
+    /// an SdkSidecarAutoApproval* value, "" while it isn't known
+    var eventsMode = ""
 }
 
 final class MailToolsController: SidecarScreenController {
@@ -95,6 +97,7 @@ final class MailToolsController: SidecarScreenController {
                 )
             }
         }
+        next.eventsMode = snapshot.eventsModeId
         let fits = next.inboxes.apply(snapshot.list) { index in
             snapshot.inboxes?.get(index).map {
                 .init(

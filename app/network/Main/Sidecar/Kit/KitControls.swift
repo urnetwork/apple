@@ -108,16 +108,18 @@ struct KitButtonPair: View {
     let secondary: KitAction
     let primary: KitAction
     var isBusy = false
+    /// the secondary's change is the one on its way
+    var isSecondaryBusy = false
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             KitEqualColumns(gap: KitSpace.s) {
-                KitButton(action: secondary, weight: .secondary, isFullWidth: true)
+                KitButton(action: secondary, weight: .secondary, isFullWidth: true, isBusy: isSecondaryBusy)
                 KitButton(action: primary, weight: .primary, isFullWidth: true, isBusy: isBusy)
             }
             VStack(spacing: KitSpace.s) {
                 KitButton(action: primary, weight: .primary, isFullWidth: true, isBusy: isBusy)
-                KitButton(action: secondary, weight: .secondary, isFullWidth: true)
+                KitButton(action: secondary, weight: .secondary, isFullWidth: true, isBusy: isSecondaryBusy)
             }
         }
     }

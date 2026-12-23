@@ -496,11 +496,11 @@ struct KitNote: View {
 }
 
 /// One labeled value.
-struct KitFact: Identifiable {
+struct KitFact {
     let label: String
     let value: String
-
-    var id: String { label }
+    /// what the value says by its color too, beside its words
+    var tone: KitTone?
 }
 
 /// Labels in the secondary text and values in the primary, the values at the
@@ -512,12 +512,12 @@ struct KitFacts: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
-            ForEach(facts) { fact in
+            ForEach(Array(facts.enumerated()), id: \.offset) { _, fact in
                 KitSplitLayout(gap: KitSpace.m) {
                     Text(verbatim: fact.label)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     Text(verbatim: fact.value)
-                        .foregroundColor(themeManager.currentTheme.textColor)
+                        .foregroundColor(fact.tone?.textColor ?? themeManager.currentTheme.textColor)
                         .textSelection(.enabled)
                 }
                 .font(themeManager.currentTheme.kitDetailFont)

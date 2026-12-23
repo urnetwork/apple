@@ -90,14 +90,10 @@ struct PaymentPastDueNotice: View {
         .accessibilityIdentifier("acceptance.paymentPastDue.updatePaymentMethod")
     }
 
-    /// The upgrade sheet, its method row on a coin: the one a tap on the
-    /// first coin tab that can be chosen picks. A coin chosen before stays.
+    /// The upgrade sheet, its method row on a coin.
     private func payWithCrypto() {
         #if DIRECT_DOWNLOAD
-        let row = cryptoInvoiceStore.methodRow(tabs: subscriptionBalanceViewModel.cryptoPaymentTabs(offerActive: false))
-        if !row.selected.isCoin, let coin = row.tabs.lazy.compactMap({ row.tabChoices[$0.id] }).first {
-            cryptoInvoiceStore.choose(coin)
-        }
+        cryptoInvoiceStore.chooseCoin(tabs: subscriptionBalanceViewModel.cryptoPaymentTabs(offerActive: false))
         #endif
         openUpgradeSheet()
     }

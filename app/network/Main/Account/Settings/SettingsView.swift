@@ -34,6 +34,8 @@ struct SettingsView: View {
     
     let api: UrApiServiceProtocol
     let navigate: (AccountNavigationPath) -> Void
+    // Get Pro on the hosted proxies row: the connect screen's upgrade sheet
+    let openUpgradeSheet: () -> Void
     let networkUserViewModel: NetworkUserViewModel?
     
     init(
@@ -41,12 +43,14 @@ struct SettingsView: View {
         clientId: SdkId?,
         accountPreferencesViewModel: AccountPreferencesViewModel,
         navigate: @escaping (AccountNavigationPath) -> Void,
+        openUpgradeSheet: @escaping () -> Void,
         networkUserViewModel: NetworkUserViewModel? = nil
     ) {
         _viewModel = StateObject(wrappedValue: ViewModel(api: api, networkUserViewModel: networkUserViewModel))
         self.clientId = clientId
         self.accountPreferencesViewModel = accountPreferencesViewModel
         self.navigate = navigate
+        self.openUpgradeSheet = openUpgradeSheet
         self.api = api
         self.networkUserViewModel = networkUserViewModel
     }
@@ -64,6 +68,7 @@ struct SettingsView: View {
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
+                openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
                 deviceName: viewModel.deviceName,
@@ -212,6 +217,7 @@ struct SettingsView: View {
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
+                openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
                 deviceName: viewModel.deviceName,
@@ -417,12 +423,13 @@ struct SettingsView: View {
     private func handleResult(_ result: Result<Void, Error>) {
         switch result {
         case .success:
-            // the network is gone, and so is its payout key on this device:
-            // removed on the store's queue, off the main actor, before the
-            // sign out
+            // the network is gone, and so are its payout key and its Top 200
+            // spot's key on this device: removed on the store's queue, off
+            // the main actor, before the sign out
             let networkId = deviceManager.parsedJwt?.networkId?.idStr
             BittensorLocalKeyStore.queue.async {
                 _ = BittensorLocalKeyStore.shared.forgetNetwork(networkId: networkId)
+                _ = SnFleetSpotKeyStore.shared.forgetNetwork(networkId: networkId)
             }
             BittensorKeyReminderNotice.withdraw()
             // and its subscription, which no longer charges at a trial's end

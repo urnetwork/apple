@@ -392,7 +392,11 @@ struct ConnectView_iOS: View {
                         },
                         isPurchasing: subscriptionManager.isPurchasing,
                         purchaseSuccess: subscriptionManager.purchaseSuccess,
-                        purchaseConfirmed: deviceManager.isPro,
+                        purchaseConfirmed: PurchaseCredit.confirmed(
+                            isPro: deviceManager.isPro,
+                            purchaseSuccess: subscriptionManager.purchaseSuccess,
+                            awaitsCredit: subscriptionManager.purchaseAwaitsCredit
+                        ),
                         purchasePending: subscriptionManager.purchasePending,
                         purchaseConfirmationTimedOut: subscriptionBalanceViewModel.purchaseConfirmationTimedOut,
                         purchaseError: subscriptionManager.purchaseError,

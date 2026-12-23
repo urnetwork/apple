@@ -744,7 +744,8 @@ struct ConnectActions: View {
      * The Pro features notice (ProFeaturesPrompt): the network's hosted
      * proxies hold SOCKS or WireGuard, which are part of Pro, and it has no
      * Pro. Before enforcement an upgrade keeps them working; after, they
-     * stopped, and an upgrade turns them back on. Get Pro opens the client
+     * stopped, and an upgrade turns them back on. Or hosted proxies as a whole
+     * are part of Pro, now or from a date. Get Pro opens the client
      * limit notice's upgrade sheet, which leaves the provide mode as it is,
      * and Manage devices the same device list, where a proxy can be removed.
      * The close withdraws the notice until its prompt changes (the sdk
@@ -778,6 +779,8 @@ struct ConnectActions: View {
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("acceptance.proFeatures.notice")
+
+        ProFeaturesEmbedPlanLink(prompt: prompt)
 
         // one row when it fits; else one under the other
         ViewThatFits(in: .horizontal) {

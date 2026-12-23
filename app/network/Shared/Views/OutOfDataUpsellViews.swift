@@ -46,18 +46,42 @@ struct OutOfDataFreeHeader: View {
 /// sheet uses (localizations key pro_benefits_tooltip, the one Android's Get
 /// Pro screens show; owner 2026-12-21, "Longer, with hosted proxies"): under
 /// the title of every Get Pro sheet and offer page. No price, so the billed
-/// amount stays the paywall's most prominent price.
+/// amount stays the paywall's most prominent price. Once the server reports
+/// hosted proxies as part of Pro, the sentence says that and names the browser
+/// extension (pro_benefits_with_extension): the free plan then has neither.
 struct ProBenefitsText: View {
 
     @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.hostedProxiesPartOfPro) private var hostedProxiesPartOfPro
 
     var body: some View {
-        Text("UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies.")
+        benefits
             .font(themeManager.currentTheme.secondaryBodyFont)
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("acceptance.getPro.benefits")
+    }
+
+    private var benefits: Text {
+        if hostedProxiesPartOfPro {
+            return Text("UR Pro adds 10 TiB a month, the quality tier of providers, the browser extension, and hosted proxies: HTTPS, SOCKS, WireGuard and OpenVPN.")
+        }
+        return Text("UR Pro adds 10 TiB a month, the quality tier of providers, WireGuard, OpenVPN and SOCKS profiles, and more hosted proxies.")
+    }
+}
+
+private struct HostedProxiesPartOfProEnvironmentKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Whether the server reports hosted proxies as part of Pro
+    /// (ProFeaturesNoticeStore.hostedProxiesPartOfPro), set at each window's
+    /// root; false where no one set it.
+    var hostedProxiesPartOfPro: Bool {
+        get { self[HostedProxiesPartOfProEnvironmentKey.self] }
+        set { self[HostedProxiesPartOfProEnvironmentKey.self] = newValue }
     }
 }
 
@@ -347,12 +371,13 @@ struct DataPackSheet: View {
  * (MainTabView, MainNavigationSplitView).
  *
  * - Pro: data packs (DataPackSheet).
- * - Free: the welcome offer, issued now (surface out_of_data) when none ever
- *   was and the in-app offer test shows offers here, waiting at most
- *   OutOfDataUpsell.offerIssueWait; on its own when it can be
- *   (WelcomeOfferSurface.sheetEnabled), else the upgrade sheet with its trial.
- *   Little data left (the low-data banner's and alert's Get Pro) opens the
- *   same without issuing an offer and without the out-of-data header.
+ * - Free: the welcome offer on its own when it can be
+ *   (WelcomeOfferSurface.sheetEnabled), else the upgrade sheet with its trial,
+ *   at once: a tap never waits for the server. When no offer ever was and the
+ *   in-app offer test shows offers here, one is issued meanwhile (surface
+ *   out_of_data), and its price lands on the open plans. Little data left (the
+ *   low-data banner's and alert's Get Pro) opens the same without the
+ *   out-of-data header.
  */
 struct OutOfDataUpsellPresenter: ViewModifier {
 
@@ -375,7 +400,6 @@ struct OutOfDataUpsellPresenter: ViewModifier {
     @State private var isPresentedWelcomeOffer = false
     @State private var welcomeOfferOutOfData = false
     @State private var isPresentedDataPacks = false
-    @State private var routing = false
 
     func body(content: Content) -> some View {
         content
@@ -466,64 +490,31 @@ struct OutOfDataUpsellPresenter: ViewModifier {
             isPresentedDataPacks = true
             return
         }
-        guard !routing else { return }
-        routing = true
         let balance = subscriptionBalanceViewModel
-        Task { @MainActor in
-            // the moment the data runs out and the low-data banner's Get Pro
-            // both issue the offer (surface out_of_data), with the same wait
-            // (SPEC P1, P2); only the out-of-data moment sends the upsell
-            // events (welcomeOfferOutOfData, openUpgradeSheet's flag)
-            if OutOfDataUpsell.issuesOffer(
-                isPro: false,
-                offerEverIssued: balance.onboardingOfferEverIssued,
-                offerScreenEnabled: balance.offerScreenEnabled
-            ) {
-                await Self.withDeadline(OutOfDataUpsell.offerIssueWait) {
-                    await balance.issueOnboardingOffer(surface: OutOfDataUpsell.offerSurface)
-                }
-            }
-            routing = false
-            let welcomeShows = WelcomeOfferSurface.sheetEnabled(
-                distribution: .current,
-                offerIssued: balance.onboardingOffer != nil,
-                stripeOfferEligible: stripeSubscriptionStore.offerEligible
-            )
-            switch OutOfDataUpsell.offer(isPro: deviceManager.isPro, welcomeOfferShows: welcomeShows) {
-            case .welcome:
-                connectViewModel.outOfDataUpsellRoutedAwayFromUpgradeSheet()
-                welcomeOfferOutOfData = outOfData
-                isPresentedWelcomeOffer = true
-            case .trial:
-                openUpgradeSheet(.outOfData, outOfData)
-            case .data:
-                // became Pro meanwhile
-                if outOfData {
-                    connectViewModel.outOfDataUpsellRoutedAwayFromUpgradeSheet()
-                    isPresentedDataPacks = true
-                }
+        // the moment the data runs out and the low-data banner's Get Pro both
+        // issue the offer (surface out_of_data) without waiting for the answer;
+        // only the out-of-data moment sends the upsell events
+        // (welcomeOfferOutOfData, openUpgradeSheet's flag)
+        if OutOfDataUpsell.issuesOffer(
+            isPro: false,
+            offerEverIssued: balance.onboardingOfferEverIssued,
+            offerScreenEnabled: balance.offerScreenEnabled
+        ) {
+            Task { @MainActor in
+                await balance.issueOnboardingOffer(surface: OutOfDataUpsell.offerSurface)
             }
         }
-    }
-
-    /// Runs `work`, returning when it finishes or after `seconds`, whichever
-    /// is first. The work goes on past the deadline: an offer issued late
-    /// shows on the next surface that reads it.
-    private static func withDeadline(_ seconds: TimeInterval, _ work: @escaping @MainActor () async -> Void) async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let done = DeadlineFlag()
-            Task { @MainActor in
-                await work()
-                if done.take() {
-                    continuation.resume()
-                }
-            }
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-                if done.take() {
-                    continuation.resume()
-                }
-            }
+        let welcomeShows = WelcomeOfferSurface.sheetEnabled(
+            distribution: .current,
+            offerIssued: balance.onboardingOffer != nil,
+            stripeOfferEligible: stripeSubscriptionStore.offerEligible
+        )
+        if OutOfDataUpsell.offer(isPro: false, welcomeOfferShows: welcomeShows) == .welcome {
+            connectViewModel.outOfDataUpsellRoutedAwayFromUpgradeSheet()
+            welcomeOfferOutOfData = outOfData
+            isPresentedWelcomeOffer = true
+        } else {
+            openUpgradeSheet(.outOfData, outOfData)
         }
     }
 }

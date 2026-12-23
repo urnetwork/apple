@@ -111,7 +111,9 @@ func TestNoViewDrawsFreeFromIsPro(t *testing.T) {
 }
 
 // The connect and Account plan cards switch on the shown plan: a spinner while
-// it loads, a retry once a read failed, and Get Pro only for Free.
+// it loads, a retry once a read failed. The connect card has Get Pro only for
+// Free; the Account card has the sdk's button (BuyProOffer), which a read that
+// is on its way or failed never hides.
 func TestThePlanCardsShowAnUnknownPlanAsNotKnown(t *testing.T) {
 	actionsSource := shownPlanRead(t, "app/network/Main/Connect/ConnectActions/ConnectActions.swift")
 	cardSource := shownPlanBetween(t, actionsSource, "private var planCard: some View {", "UsageBar(")
@@ -139,15 +141,18 @@ func TestThePlanCardsShowAnUnknownPlanAsNotKnown(t *testing.T) {
 	shownPlanContains(t, "the account plan card", planSource,
 		"switch shownPlan.load",
 		"ProgressView()",
-		"if (shownPlan.offersUpgrade && !isGuest) {",
+		"if let buyPro, let label = SubscriptionStateText.buyProLabel(buyPro.labelKey) {",
 		"if !isGuest && shownPlan.load == .failed {",
 		"SectionLoadFailedView(retry: {",
 	)
-	shownPlanLacks(t, "the account plan card", planSource, "if (!isPro && !isGuest)", "if isPro {")
+	shownPlanLacks(t, "the account plan card", planSource, "if (!isPro && !isGuest)", "if isPro {", "offersUpgrade")
 	// Free is drawn only once the server answered (.loaded)
 	loadedSource := shownPlanBetween(t, planSource, "case .loaded:", "Spacer()")
 	shownPlanContains(t, "the account plan card's .loaded", loadedSource, `Text("Free")`, "if shownPlan == .pro {")
-	shownPlanContains(t, "AccountRootView", accountSource, "let shownPlan = deviceManager.shownPlan")
+	shownPlanContains(t, "AccountRootView", accountSource,
+		"let shownPlan = deviceManager.shownPlan",
+		"let buyPro = !isGuest || subscriptionBalanceViewModel.guestCanPay\n            ? subscriptionBalanceViewModel.buyProOffer(shownPlan)\n            : nil",
+	)
 }
 
 // The mapping from the sdk's strings gives .free for the sdk's free alone, and

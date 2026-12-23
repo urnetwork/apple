@@ -95,6 +95,8 @@ protocol UrApiServiceProtocol {
      * Account Management — Auth Methods
      */
     func addAuth(_ args: SdkAddAuthArgs) async throws -> SdkAddAuthResult
+    /// The account with its sign-in methods (GET /network/user).
+    func networkUser() async throws -> SdkNetworkUser
     func removeAuth(authType: String) async throws -> SdkRemoveAuthResult
     /// The raw answer: a request error and the result's send error are both
     /// the caller's to judge (VerifySendNotice), so nothing is thrown.

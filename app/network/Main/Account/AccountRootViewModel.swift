@@ -18,6 +18,8 @@ extension AccountRootView {
         /// when it opens on something other than the plans (a paid invoice's
         /// success, an invoice in progress).
         @Published var upgradeSheetEntry: PaywallEntry? = .other
+        /// The change of a monthly card plan to yearly (the direct download).
+        @Published var isPresentedChangeToYearly: Bool = false
         @Published var isPresentedCreateAccount: Bool = false
         @Published var isPresentedRedeemBalanceCodeSheet: Bool = false
         @Published var balanceCodeRedeemed: Bool = false

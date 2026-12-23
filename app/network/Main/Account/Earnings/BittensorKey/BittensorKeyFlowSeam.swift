@@ -40,6 +40,9 @@ struct BittensorKeyCardInfo: Equatable {
     /// network has a coldkey before the wallet read lists one, so no card asks
     /// for a coldkey
     var paysKeyOnThisDevice = false
+    /// the key on this device can sign a conversion (sdk OffersConvert): the
+    /// card links to Convert to TAO
+    var offersConvert = false
 }
 
 /// What the Key screen shows (sdk BittensorLocalKeyScreen). Holds no secret:
@@ -235,7 +238,8 @@ final class SdkBittensorKeyFlow: NSObject, BittensorKeyFlowing, SdkBittensorLoca
             failureMessage: card.failureMessage,
             fundsDisclaimer: card.fundsDisclaimer,
             claimFundsDisclaimer: card.claimFundsDisclaimer,
-            paysKeyOnThisDevice: card.paysKeyOnThisDevice
+            paysKeyOnThisDevice: card.paysKeyOnThisDevice,
+            offersConvert: card.offersConvert
         )
     }
 

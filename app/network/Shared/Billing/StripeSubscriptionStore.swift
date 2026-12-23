@@ -78,6 +78,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
 
     @Published private(set) var isPurchasing: Bool = false
     @Published private(set) var purchaseSuccess: Bool = false
+    /// The account already was Pro when the purchase started: Pro says nothing
+    /// about this payment, only its report's credit does.
+    @Published private(set) var purchaseAwaitsCredit: Bool = false
     /// Stripe has no Ask to Buy; a purchase is never pending.
     let purchasePending: Bool = false
     @Published private(set) var purchaseError: String?
@@ -110,6 +113,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     private let openExternal: (URL) -> Bool
 
     private var onPurchaseSuccess: (() -> Void)?
+    /// Whether the account is Pro now (MainView: the device manager's).
+    var accountIsPro: () -> Bool = { false }
+    /// Runs when the server says a payment that awaited its credit has it
+    /// (MainView: the confirmation poll ends at the next read).
+    var onPurchaseCredited: (() -> Void)?
     /// Bumped per purchase attempt: an answer for an earlier attempt is dropped.
     private var attempt: Int = 0
     private var plan: PaymentOption = .yearly
@@ -187,10 +195,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         prices?.offerEligible ?? false
     }
 
+    /// Reads the prices each time a surface that sells opens, not only the
+    /// first: the trial they state depends on the account, and it is over once
+    /// there is paid time left (the server's yearly_trial_days). The prices
+    /// known so far stay until the answer, and when it fails.
     func retryLoadPlansIfNeeded(storefrontCountry: String?) {
-        guard prices == nil else {
-            return
-        }
         Task {
             await loadPrices(storefrontCountry: storefrontCountry)
         }
@@ -208,7 +217,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             self.plansLoadFailed = false
         } catch {
             print("[StripeSubscriptionStore] prices failed: \(error)")
-            self.plansLoadFailed = true
+            self.plansLoadFailed = self.prices == nil
         }
     }
 
@@ -231,6 +240,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         self.plan = plan
         isPurchasing = true
         purchaseSuccess = false
+        purchaseAwaitsCredit = accountIsPro()
         purchaseError = nil
         purchaseRetryPlan = nil
         purchaseConfirmingTitle = nil
@@ -343,10 +353,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             refuse(code: code, message: message)
         } catch {
             // no answer from the server: busy, or sign in again for a session
-            // refused before it was sent, by the sdk's kind; else the sheet's
-            // own line
+            // refused before it was sent, by the sdk's kind; else that nothing
+            // was charged
             guard attempt == self.attempt else { return }
-            fail(message: StripeBillingError.failureText(error, failed: Self.screenLine), errorClass: "transport")
+            fail(message: StripeBillingError.failureText(error, failed: CheckoutRefusal.startUnknownLine), errorClass: "transport")
         }
     }
 
@@ -439,12 +449,13 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         }
     }
 
-    /// The web content process died: it cannot take a payment.
+    /// The web content process died: it cannot take a payment any more, and
+    /// one it had sent may have gone through.
     func handleProcessTerminated() {
         guard checkout != nil else {
             return
         }
-        fail(message: nil, errorClass: "web_process")
+        fail(message: CheckoutRefusal.outcomeUnknownLine, errorClass: "web_process")
     }
 
     /// The user closed the checkout page.
@@ -493,6 +504,11 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
                     let storeId = report.map { $0.storeId.isEmpty ? purchaseId.storeId : $0.storeId } ?? purchaseId.storeId
                     ClientEvents.shared.endPurchase(attempt) { $0.complete(storeId) }
                 }
+                // the payment the success screen is about, not an earlier one
+                if credited, let confirmed = self.confirmedPurchase, confirmed.id == purchaseId, confirmed.attempt == self.attempt, self.purchaseAwaitsCredit {
+                    self.purchaseAwaitsCredit = false
+                    self.onPurchaseCredited?()
+                }
                 if !SdkIsPurchaseReportTerminal(report?.status) {
                     self.reportedPurchaseIds.remove(purchaseId)
                 }
@@ -504,6 +520,13 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// page named none, so no report and no refusal can come for it).
     private func confirm(_ purchaseId: StripePurchaseId?) {
         confirmedPurchase = purchaseId.map { ConfirmedPurchase(id: $0, plan: plan, attempt: attempt) }
+    }
+
+    /// The confirmation poll saw the payment's credit in the balance.
+    func purchaseCreditSeen() {
+        if purchaseSuccess && purchaseAwaitsCredit {
+            purchaseAwaitsCredit = false
+        }
     }
 
     /// The server refused a card payment after checkout: a yearly trial whose
@@ -527,7 +550,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
             return
         }
         confirmedPurchase = nil
-        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: Self.screenLine)
+        // the person has paid: a refusal without a line of its own doesn't say
+        // whether the money comes back
+        let message = CheckoutRefusal.reportMessage(code: refusal.code, words: refusal.message, screenLine: CheckoutRefusal.outcomeUnknownLine)
         // a purchase started since is not about this one
         let anotherOpen = isPurchasing || checkout != nil
         if !anotherOpen {
@@ -556,17 +581,13 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         guestSignInRequiredSequence += 1
     }
 
-    /// The sheet's own line for a failure it has no other words for.
-    private static var screenLine: String {
-        String(localized: "Something went wrong. Please try again later.")
-    }
-
+    /// `message` nil: a failure with no other words, before anything was paid.
     private func fail(message: String?, errorClass: String) {
         ClientEvents.shared.endPurchase(purchaseAttempt) { $0.fail(errorClass, storeId: self.purchaseId?.storeId ?? "") }
         attempt += 1
         checkout = nil
         isPurchasing = false
-        purchaseError = (message?.isEmpty == false ? message : nil) ?? Self.screenLine
+        purchaseError = (message?.isEmpty == false ? message : nil) ?? CheckoutRefusal.notChargedLine
         purchaseRetryPlan = nil
     }
 
@@ -575,7 +596,7 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
     /// offers Try again with the plan, a new payment form.
     private func refuse(code: String, message: String) {
         let cardRefused = CheckoutRefusal.isCardRefusal(code)
-        fail(message: CheckoutRefusal.message(code: code, words: message, screenLine: Self.screenLine), errorClass: cardRefused ? code : "transport")
+        fail(message: CheckoutRefusal.message(code: code, words: message, screenLine: CheckoutRefusal.notChargedLine), errorClass: cardRefused ? code : "transport")
         if cardRefused {
             purchaseRetryPlan = plan
         }

@@ -123,7 +123,8 @@ func TestSignInStackIsTheSdksWithoutTheApi(t *testing.T) {
 }
 
 // When the screens open they start nothing: the login screen runs no task or
-// appear action, and the sheet's appear action only wires its wallet flow.
+// appear action, the sheet's appear action only wires its wallet flow, and its
+// task only sends the code an added email or phone still waits for.
 func TestSignInScreensMakeNoRequestWhenTheyOpen(t *testing.T) {
 	login := signInStackRead(t, "app/network/Authenticate/LoginInitial/LoginInitialView.swift")
 	for _, start := range []string{".task {", ".task(id:", ".onAppear {", ".onAppear("} {
@@ -133,8 +134,15 @@ func TestSignInScreensMakeNoRequestWhenTheyOpen(t *testing.T) {
 	}
 
 	sheet := signInStackRead(t, "app/network/Main/Account/Settings/AddAuthSheet.swift")
-	if strings.Contains(sheet, ".task(id:") || strings.Contains(sheet, ".task {") {
-		t.Error("the add sign-in method sheet runs a task when it opens")
+	// the sheet's one task sends the code of an email or phone added before
+	// whose code was never entered, and nothing for a sheet that opens without
+	const firstCode = ".task { await verifyModel.sendFirstCode() }"
+	if strings.Contains(sheet, ".task(id:") || strings.Count(sheet, ".task {") != 1 || !strings.Contains(sheet, firstCode) {
+		t.Errorf("the add sign-in method sheet runs a task when it opens other than %q", firstCode)
+	}
+	verify := signInStackRead(t, "app/network/Main/Account/Settings/AddedSignInVerifyModel.swift")
+	if !strings.Contains(verify, "func sendFirstCode() async { guard awaitingCode, !firstCodeRequested else { return } firstCodeRequested = true await send() }") {
+		t.Error("the first code is sent without an email or phone that waits for one, or more than once")
 	}
 	if n := strings.Count(sheet, ".onAppear {"); n != 1 {
 		t.Fatalf("the add sign-in method sheet has %d appear actions, expected its wallet flow's", n)

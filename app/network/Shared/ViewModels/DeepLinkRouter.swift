@@ -45,6 +45,8 @@ final class DeepLinkRouter: ObservableObject {
     @Published private(set) var pendingEarningsTop200 = false
     /// The Earnings screen scrolls to its Top 200 tile once the tile shows.
     @Published private(set) var pendingEarningsTop200Scroll = false
+    /// The Earnings screen scrolls to its payout card once it is on screen.
+    @Published private(set) var pendingEarningsPayoutScroll = false
     /// The Earnings Top 200 tile's "See the Protocol leaderboard", until the
     /// tab view switches to the leaderboard.
     @Published private(set) var pendingProtocolLeaderboard = false
@@ -91,6 +93,13 @@ final class DeepLinkRouter: ObservableObject {
     /// Account › Earnings, scrolled to its Top 200 tile.
     func openEarningsTop200() {
         pendingEarningsTop200 = true
+    }
+
+    /// Account › Earnings at its payout card, for the Top 200 screen's Set up
+    /// payouts; the account tab shows already.
+    func openEarningsPayoutCard() {
+        pendingAccountPath = .earnings
+        pendingEarningsPayoutScroll = true
     }
 
     /// The leaderboard on its Protocol tab.
@@ -189,6 +198,13 @@ final class DeepLinkRouter: ObservableObject {
     func consumeEarningsTop200Scroll() -> Bool {
         guard pendingEarningsTop200Scroll else { return false }
         pendingEarningsTop200Scroll = false
+        return true
+    }
+
+    /// The Earnings screen takes the scroll to its payout card.
+    func consumeEarningsPayoutScroll() -> Bool {
+        guard pendingEarningsPayoutScroll else { return false }
+        pendingEarningsPayoutScroll = false
         return true
     }
 

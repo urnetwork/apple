@@ -22,6 +22,7 @@ final class FakeSubscriptionBalanceController: SubscriptionBalanceControlling {
         case setStorefrontCountry(String)
         case refresh
         case startPlanPurchaseConfirmation
+        case startPurchaseConfirmation
         case cancelPurchaseConfirmation
         case clearPurchaseConfirmation
     }
@@ -72,6 +73,7 @@ final class FakeSubscriptionBalanceController: SubscriptionBalanceControlling {
     }
 
     func startPlanPurchaseConfirmation() { calls.append(.startPlanPurchaseConfirmation) }
+    func startPurchaseConfirmation() { calls.append(.startPurchaseConfirmation) }
     func cancelPurchaseConfirmation() { calls.append(.cancelPurchaseConfirmation) }
     func clearPurchaseConfirmation() { calls.append(.clearPurchaseConfirmation) }
 

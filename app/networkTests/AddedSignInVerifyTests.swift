@@ -121,6 +121,42 @@ final class AddedSignInVerifyTests: XCTestCase {
         XCTAssertEqual(api.verifyArgs.first?.verifyCode, "123456")
     }
 
+    /// An email or phone added before whose code was never entered: the step
+    /// starts on its code and sends a new one, once.
+    func testAnEarlierAddressStartsOnItsCode() async {
+        let api = FakeApi()
+        let clock = Clock(start)
+        let model = AddedSignInVerifyModel(api: api, codeUserAuth: " a@example.com ", now: { clock.now })
+        XCTAssertEqual(model.step, .enterCode(userAuth: "a@example.com"))
+        XCTAssertTrue(model.awaitingCode)
+        XCTAssertTrue(api.sendArgs.isEmpty)
+
+        await model.sendFirstCode()
+        await model.sendFirstCode()
+        XCTAssertEqual(api.sendArgs.map(\.userAuth), ["a@example.com"])
+        XCTAssertTrue(model.codeSent)
+
+        model.otp = "123456"
+        let verified = await model.submit()
+        XCTAssertTrue(verified)
+        XCTAssertEqual(model.step, .verified)
+        XCTAssertEqual(api.verifyArgs.first?.userAuth, "a@example.com")
+    }
+
+    /// With none, or once an address was just added, the first code isn't the
+    /// screen's to send.
+    func testNoEarlierAddressSendsNoFirstCode() async {
+        let api = FakeApi()
+        let model = model(api, Clock(start))
+        await model.sendFirstCode()
+        XCTAssertTrue(api.sendArgs.isEmpty)
+        XCTAssertFalse(model.awaitingCode)
+
+        _ = await model.methodAdded(.email, userAuth: "a@example.com")
+        await model.sendFirstCode()
+        XCTAssertEqual(api.sendArgs.count, 1)
+    }
+
     func testRefusedCodeKeepsTheSignInUnverified() async {
         let api = FakeApi()
         api.verifyAccepts = false

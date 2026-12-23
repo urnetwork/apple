@@ -64,10 +64,28 @@ final class AddedSignInVerifyModel: ObservableObject {
     private let api: UrApiServiceProtocol
     private let now: () -> Date
     private var resendHoldUntil: Date?
+    /// The step's first code was asked for: by `methodAdded`, or by
+    /// `sendFirstCode` for a step this started on.
+    private var firstCodeRequested = false
 
-    init(api: UrApiServiceProtocol, now: @escaping () -> Date = Date.init) {
+    /// `codeUserAuth`: an email or phone added before whose code was never
+    /// entered, whose code step this starts on (sendFirstCode); "" for none.
+    init(api: UrApiServiceProtocol, codeUserAuth: String = "", now: @escaping () -> Date = Date.init) {
         self.api = api
         self.now = now
+        let userAuth = codeUserAuth.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !userAuth.isEmpty {
+            step = .enterCode(userAuth: userAuth)
+        }
+    }
+
+    /// Sends the code of a step this started on, once; nothing for any other.
+    func sendFirstCode() async {
+        guard awaitingCode, !firstCodeRequested else {
+            return
+        }
+        firstCodeRequested = true
+        await send()
     }
 
     var userAuth: String? {
@@ -98,6 +116,7 @@ final class AddedSignInVerifyModel: ObservableObject {
         cooldown = nil
         resendHoldUntil = nil
         sendErrorMessage = nil
+        firstCodeRequested = true
         await send()
         return false
     }

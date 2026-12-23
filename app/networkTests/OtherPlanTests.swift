@@ -40,6 +40,16 @@ private final class ClosableSubscriptionState: SubscriptionStateTracking {
         onChange?()
     }
 
+    func buyProOffer(shownPlan: String) -> BuyProOffer? { nil }
+
+    func planNote(yearly: Bool, card: Bool) -> String { "" }
+
+    let asksBeforeSignOut = false
+
+    func putOffGuestSignIn() {}
+
+    func guestSignInCodeUserAuth(_ user: SdkNetworkUser?) -> String { "" }
+
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
         .unchanged
     }
@@ -75,6 +85,12 @@ struct OtherPlanTests {
     private static func renews(_ store: String) -> String {
         "You have two active payments for Pro. Your crypto payment arrived, but your \(store) plan still renews. Cancel it so you aren't charged again."
     }
+
+    private static func cardRenews(_ store: String) -> String {
+        "You have two active payments for Pro. Your card payment arrived, but your \(store) plan still renews. Cancel it so you aren't charged again."
+    }
+
+    private static let cardRenewalOff = "Your card payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
 
     private static let renewalOff = "Your crypto payment arrived. We turned off the renewal of your other Pro plan, so you won't be charged for it again."
 
@@ -138,6 +154,21 @@ struct OtherPlanTests {
         #expect(offLink == nil)
     }
 
+    /// Beside a card payment the notice says so, in its own sentences.
+    @Test func aCardPaymentBesideAnotherPlanHasItsOwnWords() throws {
+        let messages = [
+            SdkOtherPlanCardMessageRenewalOff: Self.cardRenewalOff,
+            SdkOtherPlanCardMessageRenewsApple: Self.cardRenews("App Store"),
+            SdkOtherPlanCardMessageRenewsGoogle: Self.cardRenews("Google Play"),
+            SdkOtherPlanCardMessageRenewsGamma: Self.cardRenews("Gamma"),
+        ]
+        #expect(messages.count == 4)
+        for (key, words) in messages {
+            let notice = OtherPlan(renewalOff: key == SdkOtherPlanCardMessageRenewalOff, messageKey: key, cancelUrl: nil, cancelOnUrIo: false)
+            #expect(SubscriptionStateText.otherPlanMessage(notice) == Bundle.main.localizedString(forKey: words, value: nil, table: nil))
+        }
+    }
+
     // MARK: the close
 
     @Test func closingTheNoticeGoesToTheSdkAndHidesIt() {
@@ -191,6 +222,8 @@ struct OtherPlanTests {
 
         let keys = [Self.renewalOff, "Cancel the other plan"]
             + ["App Store", "Google Play", "card", "Gamma"].map(Self.renews)
+            + [Self.cardRenewalOff]
+            + ["App Store", "Google Play", "Gamma"].map(Self.cardRenews)
         for key in keys {
             let entry = try #require(strings[key] as? [String: Any], "\(key.debugDescription) is not in the catalog")
             let translations = try #require(entry["localizations"] as? [String: Any])

@@ -134,7 +134,7 @@ extension NetworkUserViewModel {
 /// The server's refusal of GET /network/user: its words are never shown.
 struct NetworkUserRefusedError: Error {}
 
-private class GetNetworkUserCallback: SdkCallback<SdkGetNetworkUserResult, SdkGetNetworkUserCallbackProtocol>, SdkGetNetworkUserCallbackProtocol {
+class GetNetworkUserCallback: SdkCallback<SdkGetNetworkUserResult, SdkGetNetworkUserCallbackProtocol>, SdkGetNetworkUserCallbackProtocol {
     func result(_ result: SdkGetNetworkUserResult?, err: Error?) {
         handleResult(result, err: err)
     }

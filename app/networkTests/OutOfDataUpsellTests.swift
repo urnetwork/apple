@@ -39,6 +39,22 @@ struct OutOfDataUpsellTests {
         #expect(!OutOfDataUpsell.issuesOffer(isPro: true, offerEverIssued: false, offerScreenEnabled: true))
     }
 
+    /// The tap opens the plans at once: it used to wait up to 4 s for the
+    /// server to issue the offer. The upgrade sheet reads the offer live, so
+    /// one that lands goes on the plans showing.
+    @Test func theTapNeverWaitsForTheOffer() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let views = try String(contentsOf: app.appendingPathComponent("network/Shared/Views/OutOfDataUpsellViews.swift"), encoding: .utf8)
+        let route = try #require(views.range(of: "private func route(_ request: OutOfDataUpsellRequest) {"))
+        let body = views[route.upperBound...]
+        let issue = try #require(body.range(of: "await balance.issueOnboardingOffer(surface: OutOfDataUpsell.offerSurface)"))
+        let opens = try #require(body.range(of: "openUpgradeSheet(.outOfData, outOfData)"))
+        #expect(issue.upperBound < opens.lowerBound)
+        #expect(body.components(separatedBy: "await ").count - 1 == 1, "only the issue in the background waits")
+        let sheet = try String(contentsOf: app.appendingPathComponent("network/Shared/Views/UpgradeSubscriptionSheet.swift"), encoding: .utf8)
+        #expect(sheet.contains("subscriptionBalanceViewModel.onboardingOffer"))
+    }
+
     @Test func theOfferSurfaceIsOutOfData() {
         #expect(OutOfDataUpsell.offerSurface == "out_of_data")
         #expect(IntroductionOfferView.paywallEntry(surface: OutOfDataUpsell.offerSurface) == .outOfData)

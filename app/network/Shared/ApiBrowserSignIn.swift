@@ -138,7 +138,7 @@ enum ApiBrowserSignIn {
         let message = error.localizedDescription
         switch SdkBrowserSignInErrorCodeOf(message) {
         case SdkBrowserSignInErrorCodeNotThisAttempt:
-            print("[\(provider.rawValue)] ignored a return: \(message)")
+            print("[\(provider.rawValue)] ignored a return that is not this attempt's")
             return .notThisAttempt
         case SdkBrowserSignInErrorCodeCancelled:
             return .cancelled
@@ -148,7 +148,8 @@ enum ApiBrowserSignIn {
             // as the direct-download build's own timeout says it
             return .failed(BrowserSso.Failure.expired.userMessage)
         default:
-            print("[\(provider.rawValue)] sign-in failed: \(message)")
+            // the code alone: the message can be the provider's own text
+            print("[\(provider.rawValue)] sign-in failed: \(SdkBrowserSignInErrorCodeOf(message))")
             // a refusal by the server or the provider in its own words (X: an
             // account without a confirmed email), the app's line without them
             // (SignInRefusal.swift)

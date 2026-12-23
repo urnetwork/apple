@@ -111,7 +111,7 @@ struct BotAnswerField: View {
     }
 }
 
-private struct BotFieldShape: ViewModifier {
+struct BotFieldShape: ViewModifier {
     @EnvironmentObject private var themeManager: ThemeManager
 
     func body(content: Content) -> some View {

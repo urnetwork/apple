@@ -11,6 +11,8 @@ import SwiftUI
 enum ModelsRoute: Hashable {
     case providers
     case models
+    /// how the calls to a provider's models leave (T24), "" for every one
+    case exits(provider: String)
 }
 
 struct ModelsArea: View {
@@ -22,7 +24,18 @@ struct ModelsArea: View {
         case .providers:
             SidecarComing(title: sidecarText("overrun_title"))
         case .models:
-            SidecarComing(title: sidecarText("models_title"))
+            // the models' track draws the rest of the page around this row
+            KitScreen(title: sidecarText("models_title")) {
+                KitSection {
+                    KitGroup {
+                        KitRow(title: sidecarText("models_exits_row"), end: .go()) {
+                            open(.models(.exits(provider: "")))
+                        }
+                    }
+                }
+            }
+        case .exits(let provider):
+            ModelExitsView(provider: provider)
         }
     }
 }

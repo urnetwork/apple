@@ -1,0 +1,421 @@
+//
+//  BotThreadController.swift
+//  URnetwork
+//
+//  A run's transcript (DESIGN-UI T1) over the sdk's
+//  SidecarSessionThreadViewController. All of its text is someone else's
+//  words: nothing here reads it as markup.
+//
+
+import Foundation
+import URnetworkSdk
+
+struct BotThreadScreen: SidecarScreenValue {
+    /// A part of a tool's whole output, `offset` bytes in.
+    struct Output: Equatable {
+        let key: String
+        let offset: Int64
+        let shown: KitShown
+        let text: String
+        let nextOffset: Int64
+        let byteCount: Int64
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// the connection to it is lost, and comes back by itself
+    var isReconnecting = false
+    var rows = SidecarRows<BotThreadRow>()
+    /// what waits on the person, whole
+    var waiting: [BotThreadRow] = []
+    var isRunning = false
+    /// what the person sent that the agent hasn't taken yet
+    var waitingToGo: [String] = []
+    var isOlderUnavailable = false
+    var output: Output?
+}
+
+/// One row. Its text is in the rows' `texts`, since it may still grow.
+struct BotThreadRow: SidecarRow, Equatable {
+    let id: String
+    let version: Int64
+    /// an SdkSidecarThread* kind
+    let kindId: String
+    /// the text goes on from the row before it
+    let continues: Bool
+    let isWriting: Bool
+    /// a person wrote it, not a program, a job or another agent
+    let isPerson: Bool
+    /// text from outside, which the run read
+    let isUntrusted: Bool
+    /// an SdkSidecarThreadGone* for a row whose text isn't there, "" for others
+    let goneId: String
+    let part: BotThreadPart?
+
+    /// The sdk never gives other content under the same key and version.
+    static func == (left: BotThreadRow, right: BotThreadRow) -> Bool {
+        left.id == right.id && left.version == right.version
+    }
+}
+
+/// What a row has beside or in place of its text.
+enum BotThreadPart {
+    case tool(BotThreadTool)
+    case status(BotThreadStatus)
+    case approval(BotThreadApproval)
+    case request(BotThreadRequest)
+    case plan(BotThreadPlan)
+    case review(BotThreadReview)
+    case result(BotThreadResult)
+    case line(BotThreadLine)
+}
+
+struct BotThreadTool {
+    struct DiffLine {
+        let text: String
+        let isAdded: Bool
+        let isRemoved: Bool
+    }
+
+    struct Diff {
+        let lines: [DiffLine]
+        let addedCount: Int
+        let removedCount: Int
+        let omittedLineCount: Int
+    }
+
+    /// `url` is an https link that opens when the person asks, or ""
+    struct Found {
+        let title: String
+        let url: String
+        let site: String
+        let excerpt: String
+    }
+
+    struct Search {
+        let results: [Found]
+        let nanoUsd: Int64
+        let disclosureId: String
+    }
+
+    let callId: String
+    let name: String
+    let summary: String
+    /// an SdkSidecarThreadTool* state
+    let stateId: String
+    /// -1 where it isn't known
+    let durationMillis: Int64
+    /// of the output's beginning, which the row leaves out
+    let omittedLineCount: Int
+    let canReadOutput: Bool
+    let diff: Diff?
+    let search: Search?
+    let jobReason: String
+    let jobError: String
+    /// what became of a parked one, once that was decided
+    let parkedOutcomeId: String
+}
+
+struct BotThreadStatus {
+    let model: String
+    /// how its model was seen: local, A1, A2, AP or none; "" where not known
+    let seenId: String
+    let nanoUsd: Int64
+    let runNanoUsd: Int64
+    let mentorCount: Int
+    let mentorNanoUsd: Int64
+    let attempt: Int
+}
+
+struct BotThreadApproval {
+    let approvalId: String
+    /// the whole of what is approved, unless it is shortened, which this
+    /// screen then can't approve
+    let text: String
+    let isShortened: Bool
+    let isTainted: Bool
+    /// "" while it waits, else approved, denied, expired, cancelled or resolved
+    let stateId: String
+    /// this device's own check decided it, not the person
+    let isAutomatic: Bool
+    let note: String
+    /// the agent goes on meanwhile
+    let isParked: Bool
+    /// a new request took its place
+    let isChanged: Bool
+}
+
+/// A dialog that was answered. The one that waits is BotRequestsScreen's.
+struct BotThreadRequest {
+    let title: String
+    let message: String
+    let isClosed: Bool
+}
+
+struct BotThreadPlan {
+    /// `stateId` is todo, doing, done, failed, skipped or blocked
+    struct Step: Identifiable {
+        let id: String
+        let title: String
+        let note: String
+        let stateId: String
+    }
+
+    let goal: String
+    let isNewGoal: Bool
+    let steps: [Step]
+    let totalCount: Int
+    let doneCount: Int
+    let addedCount: Int
+    let failedCount: Int
+    let skippedCount: Int
+    let blockedCount: Int
+    /// the steps at work at once, 0 for fewer than two
+    let togetherCount: Int
+}
+
+struct BotThreadReview {
+    let model: String
+    let nanoUsd: Int64
+    let isPassed: Bool
+    /// an SdkSidecarReviewSeverity*
+    let severityId: String
+    let reasons: [BotVerdict.Reason]
+}
+
+struct BotThreadResult {
+    struct Attempt {
+        let index: Int
+        let status: String
+        let nanoUsd: Int64
+    }
+
+    /// Something the run left open, which T35 has by its id where it can be
+    /// opened.
+    struct LeftOpen: Identifiable {
+        let id: String
+        let title: String
+        let why: String
+        let isUntrusted: Bool
+        let canOpen: Bool
+    }
+
+    /// passed, failed or none
+    let checkId: String
+    let checkDetail: String
+    let attempts: [Attempt]
+    let leftOpen: [LeftOpen]
+    let remembered: [String]
+    /// three tries failed: offer another with a stronger model
+    let canRetry: Bool
+}
+
+/// `whatId` is an SdkSidecarThreadLine*, which says what the others hold.
+struct BotThreadLine {
+    let whatId: String
+    let text: String
+    let detail: String
+    let first: Int64
+    let second: Int64
+}
+
+final class BotThreadController: SidecarScreenController {
+    private let thread: SdkSidecarSessionThreadViewController
+
+    /// The transcript of the session that `agentId` has open.
+    init?(_ source: SidecarSource, agentId: String) {
+        guard let thread = source.sidecar.openSessionThreadViewController(source.api, agentId: agentId, runId: "")
+        else { return nil }
+        self.thread = thread
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = thread.add(BotThreadChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { thread.start() }
+    func stop() { thread.stop() }
+    func close() { thread.close() }
+
+    func read(after held: BotThreadScreen?) -> BotThreadScreen? {
+        sidecarRead(after: held, from: BotThreadScreen(), since: thread.getSnapshotSince) { next, snapshot in
+            next.version = snapshot.version
+            next.shown = KitShown(snapshot.read)
+            next.isReconnecting = snapshot.follow == SdkSidecarThreadReconnecting
+            // an approval's whole text crosses once, not again with each word
+            // that is written beside it
+            let waiting = next.waiting
+            next.waiting = sidecarValues(snapshot.waiting?.len(), { snapshot.waiting?.get($0) }) { row in
+                waiting.first { row.version != 0 && $0.id == row.key && $0.version == row.version } ?? BotThreadRow(row)
+            }
+            next.isRunning = snapshot.running
+            next.waitingToGo = (snapshot.steering.map(sidecarStrings) ?? []) + (snapshot.followUp.map(sidecarStrings) ?? [])
+            next.isOlderUnavailable = snapshot.olderUnavailable
+            next.output = snapshot.output.map { BotThreadScreen.Output($0, held: next.output) }
+            return next.rows.apply(snapshot.list, texts: snapshot.texts) { index in
+                snapshot.rows?.get(index).map(BotThreadRow.init)
+            }
+        }
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func loadOlder() { thread.loadOlder() }
+    func loadNewer() { thread.loadNewer() }
+    func goToNewest() { thread.goToNewest() }
+    func setAtNewest(_ isAtNewest: Bool) { thread.setAtNewest(isAtNewest) }
+    func refresh() { thread.refresh() }
+    func readOutput(_ key: String, from offset: Int64 = 0) { thread.readOutput(key, offset: offset) }
+    func closeOutput() { thread.closeOutput() }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class BotThreadChanges: NSObject, SdkSidecarThreadListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func threadChanged() {
+        changed()
+    }
+}
+
+// MARK: from the sdk's rows
+
+private extension BotThreadScreen.Output {
+    /// The one held where its place and its size say that it is the same, so
+    /// that a long text crosses once.
+    init(_ output: SdkSidecarThreadOutput, held: BotThreadScreen.Output?) {
+        if let held, held.shown.body == .content, output.state == SdkSidecarReadContent, held.key == output.key,
+           held.offset == output.offset, held.nextOffset == output.nextOffset, held.byteCount == output.byteCount {
+            self = held
+            return
+        }
+        self.init(
+            key: output.key,
+            offset: output.offset,
+            shown: KitShown(body: KitBody(readState: output.state)),
+            text: output.text,
+            nextOffset: output.nextOffset,
+            byteCount: output.byteCount
+        )
+    }
+}
+
+extension BotThreadRow {
+    init(_ row: SdkSidecarThreadRow) {
+        id = row.key
+        version = row.version
+        kindId = row.kind
+        continues = row.continues
+        isWriting = row.writing
+        isPerson = row.person
+        isUntrusted = row.untrusted
+        goneId = row.gone
+        part = BotThreadPart(row)
+    }
+}
+
+private extension BotThreadPart {
+    init?(_ row: SdkSidecarThreadRow) {
+        if let tool = row.tool {
+            self = .tool(BotThreadTool(tool))
+        } else if let status = row.status {
+            self = .status(BotThreadStatus(
+                model: status.model, seenId: status.label, nanoUsd: status.nanoUsd, runNanoUsd: status.runNanoUsd,
+                mentorCount: status.mentorCount, mentorNanoUsd: status.mentorNanoUsd, attempt: status.attempt
+            ))
+        } else if let approval = row.approval {
+            self = .approval(BotThreadApproval(
+                approvalId: approval.approvalId, text: approval.text, isShortened: approval.shortened,
+                isTainted: approval.tainted, stateId: approval.state, isAutomatic: approval.automatic,
+                note: approval.note, isParked: approval.parked, isChanged: approval.changed
+            ))
+        } else if let request = row.request {
+            self = .request(BotThreadRequest(title: request.title, message: request.message, isClosed: request.closed))
+        } else if let plan = row.plan {
+            self = .plan(BotThreadPlan(plan))
+        } else if let review = row.review {
+            self = .review(BotThreadReview(
+                model: review.model, nanoUsd: review.nanoUsd, isPassed: review.passed, severityId: review.severity,
+                reasons: sidecarValues(review.reasons?.len(), { review.reasons?.get($0) }) {
+                    .init(criterion: $0.criterion, finding: $0.finding, evidence: $0.evidence)
+                }
+            ))
+        } else if let result = row.result {
+            self = .result(BotThreadResult(result))
+        } else if let line = row.line {
+            self = .line(BotThreadLine(
+                whatId: line.what, text: line.text, detail: line.detail, first: line.first, second: line.second
+            ))
+        } else {
+            return nil
+        }
+    }
+}
+
+private extension BotThreadTool {
+    init(_ tool: SdkSidecarThreadToolView) {
+        callId = tool.callId
+        name = tool.name
+        summary = tool.summary
+        stateId = tool.state
+        durationMillis = tool.durationMillis
+        omittedLineCount = tool.omittedLineCount
+        canReadOutput = tool.canReadOutput
+        diff = tool.diff.map { diff in
+            Diff(
+                lines: sidecarValues(diff.lines?.len(), { diff.lines?.get($0) }) {
+                    DiffLine(text: $0.text, isAdded: $0.added, isRemoved: $0.removed)
+                },
+                addedCount: diff.addedCount, removedCount: diff.removedCount, omittedLineCount: diff.omittedLineCount
+            )
+        }
+        search = tool.search.map { search in
+            Search(
+                results: sidecarValues(search.results?.len(), { search.results?.get($0) }) {
+                    Found(title: $0.title, url: $0.url, site: $0.site, excerpt: $0.excerpt)
+                },
+                nanoUsd: search.nanoUsd, disclosureId: search.disclosureId
+            )
+        }
+        jobReason = tool.jobReason
+        jobError = tool.jobError
+        parkedOutcomeId = tool.parkedOutcome
+    }
+}
+
+private extension BotThreadPlan {
+    init(_ plan: SdkSidecarThreadPlanView) {
+        goal = plan.goal
+        isNewGoal = plan.newGoal
+        steps = sidecarValues(plan.steps?.len(), { plan.steps?.get($0) }) {
+            Step(id: $0.id_, title: $0.title, note: $0.note, stateId: $0.state)
+        }
+        totalCount = plan.totalStepCount
+        doneCount = plan.doneCount
+        addedCount = plan.addedCount
+        failedCount = plan.failedCount
+        skippedCount = plan.skippedCount
+        blockedCount = plan.blockedCount
+        togetherCount = plan.togetherCount
+    }
+}
+
+private extension BotThreadResult {
+    init(_ result: SdkSidecarThreadResultView) {
+        checkId = result.check
+        checkDetail = result.checkDetail
+        attempts = sidecarValues(result.attempts?.len(), { result.attempts?.get($0) }) {
+            Attempt(index: $0.index, status: $0.status, nanoUsd: $0.nanoUsd)
+        }
+        leftOpen = sidecarValues(result.leftOpen?.len(), { result.leftOpen?.get($0) }) {
+            LeftOpen(id: $0.id_, title: $0.title, why: $0.why, isUntrusted: $0.untrusted, canOpen: $0.canPreview)
+        }
+        remembered = sidecarValues(result.remembered?.len(), { result.remembered?.get($0) }) { $0.text }
+        canRetry = result.canRetry
+    }
+}

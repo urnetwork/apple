@@ -156,6 +156,27 @@ struct KitEqualColumns: Layout {
     }
 }
 
+/// A question's no and yes on a card, as two outlined buttons of one weight:
+/// neither is pushed on the person. The `refuse` stands first, and on top
+/// where the two don't fit on one line and each takes the card's width.
+struct KitDecision: View {
+    let refuse: KitAction
+    let accept: KitAction
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: KitSpace.s) {
+                KitButton(action: refuse)
+                KitButton(action: accept)
+            }
+            VStack(spacing: KitSpace.s) {
+                KitButton(action: refuse, isFullWidth: true)
+                KitButton(action: accept, isFullWidth: true)
+            }
+        }
+    }
+}
+
 /// A card's or a page part's actions: the first two in view, the first as a
 /// `lead` button and the second as words, and the rest in a menu
 /// (KitRules.actionsShown). They stand at the start, under each other rather

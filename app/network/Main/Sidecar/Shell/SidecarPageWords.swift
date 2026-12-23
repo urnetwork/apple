@@ -61,15 +61,11 @@ func sidecarSize(_ byteCount: Int64) -> String {
 /// right in every language. The marks go in only where the page reads right to
 /// left, so elsewhere a copy of it is the id alone.
 func sidecarAddress(_ text: String) -> String {
-    isRightToLeft ? "\u{2066}\(text)\u{2069}" : text
+    KitRules.isRightToLeft ? "\u{2066}\(text)\u{2069}" : text
 }
 
 /// A name someone chose, inside a sentence: it keeps its own direction and
 /// moves nothing around it.
 func sidecarName(_ name: String) -> String {
     "\u{2068}\(name)\u{2069}"
-}
-
-private var isRightToLeft: Bool {
-    Locale.current.language.characterDirection == .rightToLeft
 }

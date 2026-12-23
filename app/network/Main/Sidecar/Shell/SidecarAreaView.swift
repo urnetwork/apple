@@ -20,6 +20,8 @@ struct SidecarOpen<Route: SidecarRoute> {
     /// what the screen has open beside it, for its row's selected look; nil
     /// where that covers it
     let selected: Route?
+    /// the area's home is in view beside this screen, with what it offers
+    let isHomeBeside: Bool
 
     func callAsFunction(_ route: Route) {
         navigator.open(route, from: origin)
@@ -175,14 +177,16 @@ struct SidecarAreaView<Route: SidecarRoute, Home: View, Page: View>: View {
 
     private func open(from origin: Route?, count: Int) -> SidecarOpen<Route> {
         var selected: Route?
+        var isHomeBeside = false
         if 1 < count {
             let path = navigator.path
+            isHomeBeside = origin != nil && SidecarColumns(path: path, count: count).leading.isEmpty
             if let origin {
                 selected = path.lastIndex(of: origin).flatMap { path.indices.contains($0 + 1) ? path[$0 + 1] : nil }
             } else {
                 selected = path.first
             }
         }
-        return SidecarOpen(navigator: navigator, origin: origin, selected: selected)
+        return SidecarOpen(navigator: navigator, origin: origin, selected: selected, isHomeBeside: isHomeBeside)
     }
 }

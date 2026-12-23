@@ -21,6 +21,13 @@ enum KitNewest {
     case first
 }
 
+/// A row the person asked for: `ask` counts, so the same one can be asked for
+/// again.
+struct KitWindowGoal: Equatable {
+    let rowId: String
+    let ask: Int
+}
+
 struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -40,6 +47,8 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
     let onAtNewest: (Bool) -> Void
     /// goes to the newest row each time it changes: the person asked for it
     let goToNewest: Int
+    /// goes to one of the rows here each time it changes
+    let goToRow: KitWindowGoal?
     let head: Head
     let content: (Row) -> RowContent
 
@@ -55,6 +64,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         onNewer: @escaping () -> Void,
         onAtNewest: @escaping (Bool) -> Void = { _ in },
         goToNewest: Int = 0,
+        goToRow: KitWindowGoal? = nil,
         @ViewBuilder content: @escaping (Row) -> RowContent,
         @ViewBuilder head: () -> Head
     ) {
@@ -67,6 +77,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         self.onNewer = onNewer
         self.onAtNewest = onAtNewest
         self.goToNewest = goToNewest
+        self.goToRow = goToRow
         self.content = content
         self.head = head()
     }
@@ -144,6 +155,15 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                     place.isFollowing = true
                     onAtNewest(true)
                     scrollToNewest(scroll)
+                }
+                .onChange(of: goToRow) { goal in
+                    guard let goal else { return }
+                    if place.isFollowing {
+                        place.isFollowing = false
+                        onAtNewest(false)
+                    }
+                    place.willScroll()
+                    scroll.scrollTo(goal.rowId, anchor: .top)
                 }
                 .onChange(of: viewport.size.height) { _ in
                     // the keyboard, a fold or a rotation moved the end, and

@@ -1,0 +1,272 @@
+//
+//  BotRunTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+/** What T1 draws of the sdk's values, and what it keeps (DESIGN-UI T1, T22, T23, T32, T33, T70). */
+struct BotRunTests {
+
+    // MARK: a long text folded
+
+    @Test func aTextFoldsToItsFirstOrItsLastLines() {
+        let text = "one\ntwo\nthree\nfour"
+        #expect(BotFold.lines(text, 2, fromEnd: false) == "one\ntwo")
+        #expect(BotFold.lines(text, 2, fromEnd: true) == "three\nfour")
+    }
+
+    @Test func aTextThatFitsHasNothingToOpen() {
+        #expect(BotFold.lines("one\ntwo", 2, fromEnd: false) == nil)
+        #expect(BotFold.lines("one\ntwo", 2, fromEnd: true) == nil)
+        #expect(BotFold.lines("", 2, fromEnd: true) == nil)
+        // blank lines at its end are no more to read
+        #expect(BotFold.lines("one\ntwo\n\n\n", 2, fromEnd: true) == nil)
+    }
+
+    @Test func aWindowsLineEndIsOneLine() {
+        #expect(BotFold.lines("one\r\ntwo\r\nthree", 2, fromEnd: true) == "two\r\nthree")
+    }
+
+    // MARK: rows of the transcript
+
+    private func row(
+        _ id: String, version: Int64 = 1, continues: Bool = false, part: BotThreadPart? = nil
+    ) -> BotThreadRow {
+        BotThreadRow(
+            id: id, version: version, kindId: SdkSidecarThreadAnswer, continues: continues, isWriting: false,
+            isPerson: false, isUntrusted: false, goneId: "", part: part
+        )
+    }
+
+    @MainActor
+    @Test func aWordThatComesTouchesItsOwnRowAlone() {
+        func view(_ row: BotThreadRow, _ text: String) -> BotThreadRowView {
+            BotThreadRowView(row: row, text: text, disclosure: nil, links: BotThreadLinks())
+        }
+        #expect(view(row("a"), "Hello") == view(row("a"), "Hello"))
+        #expect(view(row("a"), "Hello") != view(row("a"), "Hello you"))
+        #expect(view(row("a"), "Hello") != view(row("a", version: 2), "Hello"))
+        // and a wait's line, when the card it goes to comes or is gone
+        var wait = view(row("a"), "")
+        wait.callRowId = "tool"
+        #expect(wait != view(row("a"), ""))
+    }
+
+    @MainActor
+    @Test func textThatGoesOnStandsAtTheRowItGoesOnFrom() {
+        #expect(BotThreadRowView.gap(over: row("a", continues: true)) == 0)
+        let line = BotThreadLine(whatId: SdkSidecarThreadLineAborted, text: "", detail: "", first: 0, second: 0)
+        #expect(BotThreadRowView.gap(over: row("a", part: .line(line))) < BotThreadRowView.gap(over: row("a")))
+    }
+
+    /// The core's own words for it are English, and may be someone else's.
+    @Test func aWaitSaysItsTimeAndNothingOfTheCores() {
+        let line = BotThreadLine(
+            whatId: SdkSidecarThreadLineWaited, text: "the core's words", detail: "call-7", first: 240_000, second: 0
+        )
+        let time = BotRunWords.wait(millis: 240_000)
+        #expect(BotRunWords.line(line) == BotRunWords.waited(causeId: "", time: time))
+        #expect(BotRunWords.line(line)?.contains("core") == false)
+        #expect(BotRunWords.line(line)?.contains(time) == true)
+    }
+
+    @Test func eachCauseOfAWaitHasItsOwnSentence() {
+        let causes = [
+            "person", "approval", "job", "agent", "provider", "store", "session", "device", "key", "host", "a later one",
+        ]
+        #expect(Set(causes.map { BotRunWords.waited(causeId: $0, time: "4 min") }).count == causes.count)
+        #expect(
+            BotRunWords.waited(causeId: "a later one", time: "4 min") == BotRunWords.waited(causeId: "", time: "4 min")
+        )
+    }
+
+    // MARK: what waits on the person
+
+    private func approval(_ id: String) -> BotThreadApproval {
+        BotThreadApproval(
+            approvalId: id, text: "rm -r build", isShortened: false, isTainted: false, stateId: "",
+            isAutomatic: false, note: "", isParked: false, isChanged: false
+        )
+    }
+
+    private func approvals(of agentId: String, _ ids: [String]) -> BotApprovalsScreen {
+        var screen = BotApprovalsScreen()
+        screen.agentId = agentId
+        screen.approvals = ids.map {
+            .init(
+                id: $0, version: 1, agentId: agentId, runId: "run", at: nil, text: "rm -r build", isTainted: false,
+                canApprove: true, canDeny: true, isDeciding: false, outcomeId: "", outcomeText: ""
+            )
+        }
+        return screen
+    }
+
+    private func waiting(
+        agentId: String = "agent", thread: [BotThreadRow] = [], approvals: BotApprovalsScreen? = nil,
+        questions: BotQuestionsScreen? = nil
+    ) -> BotRunWaiting {
+        BotRunWaiting(
+            agentId: agentId, runId: "run", thread: thread, approvals: approvals, deliveries: nil, requests: nil,
+            questions: questions
+        )
+    }
+
+    @Test func anApprovalOfThisDeviceIsNotAlsoOneOfElsewhere() {
+        let thread = [row("a", part: .approval(approval("one"))), row("b", part: .approval(approval("two")))]
+        let shown = waiting(thread: thread, approvals: approvals(of: "agent", ["one"]))
+        #expect(shown.approvals.map(\.id) == ["one"])
+        #expect(shown.elsewhere.map(\.approvalId) == ["two"])
+        #expect(!shown.isEmpty)
+    }
+
+    @Test func whatIsOfTheSessionBeforeDoesNotShow() {
+        #expect(waiting(approvals: approvals(of: "before", ["one"])).isEmpty)
+        #expect(waiting(agentId: "", approvals: approvals(of: "", ["one"])).isEmpty)
+    }
+
+    private func question(_ stateId: String) -> BotQuestionsScreen.Question {
+        .init(
+            id: stateId, version: 1, stateId: stateId, isTainted: false, isWorking: false, deadlineAt: nil, parts: [],
+            isOneTap: false, canSend: false, canSendRecommended: false, failedReasonId: "", answers: [], why: ""
+        )
+    }
+
+    @Test func onlyAQuestionThatWaitsStandsOverTheComposer() {
+        var screen = BotQuestionsScreen()
+        screen.agentId = "agent"
+        screen.questions = [SdkSidecarRunQuestionWaiting, SdkSidecarRunQuestionDecided, SdkSidecarRunQuestionSending]
+            .map(question)
+        #expect(
+            waiting(questions: screen).questions.map(\.stateId)
+                == [SdkSidecarRunQuestionWaiting, SdkSidecarRunQuestionSending]
+        )
+    }
+
+    // MARK: a request's answers
+
+    @Test func aHeldDeliverysAnswersStandInTheirOrder() {
+        let options = [
+            SdkSidecarRunChoiceStop, SdkSidecarRunChoiceSendAnyway, "", SdkSidecarRunChoiceRetry,
+        ].map { BotRequestsScreen.Option(option: "option \($0)", choiceId: $0, price: nil) }
+        #expect(
+            BotRequestCard.reviewOrder(options).map(\.choiceId)
+                == ["", SdkSidecarRunChoiceSendAnyway, SdkSidecarRunChoiceRetry, SdkSidecarRunChoiceStop]
+        )
+    }
+
+    @Test func whatIsLeftOpenHasItsPartsByNameAndOneCount() throws {
+        var counts = BotLeftOpenCounts()
+        #expect(BotRunWords.leftOpen(counts) == nil)
+        counts.shown = KitShown(body: .content)
+        counts.openCount = 5
+        counts.questionCount = 1
+        counts.workCount = 3
+        counts.problemCount = 1
+        let words = try #require(BotRunWords.leftOpen(counts))
+        #expect(words.short == sidecarText("bot_thr_open", 5))
+        #expect(words.parts.contains(sidecarText("bot_thr_questions", 1)))
+        #expect(words.parts.contains(sidecarText("bot_thr_unmerged", 3)))
+        #expect(words.parts.contains(sidecarText("bot_thr_problems", 1)))
+    }
+
+    @Test func aPaidModelSaysBothOfItsPrices() {
+        let words = BotRequestCard.words(.init(
+            option: "3", choiceId: SdkSidecarRunChoicePaidModel,
+            price: .init(model: "a-model", inputNanoUsd: 3_000_000_000, outputNanoUsd: 15_000_000_000)
+        ))
+        #expect(words.contains("a-model"))
+        #expect(words.contains(BotRunWords.price(3_000_000_000)))
+        #expect(words.contains(BotRunWords.price(15_000_000_000)))
+    }
+
+    @Test func anAnswerThisBuildDoesNotKnowKeepsItsOwnWords() {
+        #expect(BotRequestCard.words(.init(option: "Use the other branch", choiceId: "", price: nil)) == "Use the other branch")
+    }
+
+    // MARK: the deadline
+
+    private func card(
+        phaseId: String = "", dueAt: Date? = nil, readyAt: Date? = nil, overdueMinutes: Int = 0,
+        remainingMinutes: Int = 0, laterCount: Int = 0, laterKeptCount: Int = 0, intent: BotDeadlineScreen.Intent? = nil
+    ) -> BotDeadlineScreen.Card {
+        .init(
+            runId: "run", revision: 1, phaseId: phaseId, dueAt: dueAt, dueFromId: "", readyAt: readyAt,
+            overdueMinutes: overdueMinutes, remainingMinutes: remainingMinutes, firstCount: 4, firstCheckedCount: 1,
+            laterCount: laterCount, laterKeptCount: laterKeptCount, isSkeletonWorking: false, canChangeDue: true,
+            canExtend: true, canStop: true, canReview: false, intent: intent, movable: [], cuts: [], passes: [],
+            hosts: [], cpuPercent: -1
+        )
+    }
+
+    @Test func aStoppedRunSaysThatBeforeItsTime() {
+        #expect(
+            BotDeadlineWords.title(card(phaseId: SdkSidecarRunStopped, overdueMinutes: 5))
+                == sidecarText("bot_run_stopped")
+        )
+        #expect(BotDeadlineWords.title(card(readyAt: Date())) == sidecarText("bot_deadline_ready"))
+    }
+
+    @Test func aReadyRunWithNoDeadlineDoesNotSayThatItHasNone() {
+        let none = sidecarText("bot_deadline_none")
+        #expect(BotDeadlineWords.facts(card())?.contains(none) == true)
+        #expect(BotDeadlineWords.facts(card(readyAt: Date()))?.contains(none) == false)
+    }
+
+    private var intent: BotDeadlineScreen.Intent {
+        .init(
+            goal: "Ship it", ask: "Ship it", done: "", asks: [], firstPass: [], firstPassMinutes: 0, later: [],
+            offers: [], unclear: []
+        )
+    }
+
+    private func time(_ card: BotDeadlineScreen.Card, of agentId: String, isRunning: Bool) -> BotRunTime? {
+        var screen = BotDeadlineScreen()
+        screen.agentId = agentId
+        screen.card = card
+        return BotRunTime(screen, agentId: "agent", isRunning: isRunning)
+    }
+
+    @Test func aRunWithoutADeadlineShowsWhatItUnderstoodWhileItWorks() {
+        if case .intent = time(card(intent: intent), of: "agent", isRunning: true) {} else { Issue.record("no intent") }
+        #expect(time(card(intent: intent), of: "agent", isRunning: false) == nil)
+        if case .card = time(card(dueAt: Date(), intent: intent), of: "agent", isRunning: true) {} else {
+            Issue.record("no card")
+        }
+    }
+
+    @Test func theDeadlineOfTheSessionBeforeDoesNotShow() {
+        #expect(time(card(dueAt: Date()), of: "before", isRunning: true) == nil)
+    }
+
+    // MARK: what the tab keeps
+
+    @MainActor
+    @Test func nothingTypedStaysForTheNextPerson() {
+        let kept = BotRunKept()
+        kept.belong(networkId: "network", deviceClientId: "device")
+        kept.type("Fix the login")
+        kept.show(agentId: "agent")
+        kept.belong(networkId: "network", deviceClientId: "device")
+        #expect(kept.draft == "Fix the login")
+        #expect(kept.agentId == "agent")
+        // another member of the same network
+        kept.belong(networkId: "network", deviceClientId: "other")
+        #expect(kept.draft.isEmpty)
+        #expect(kept.agentId.isEmpty)
+    }
+
+    // MARK: a command's page
+
+    @MainActor
+    @Test func openLooksForItsWords() {
+        #expect(
+            BotRunRoutes.route(.init(id: SdkSidecarBotCommandOpen, text: "login")) == .sessions(query: "login")
+        )
+        #expect(BotRunRoutes.route(.init(id: SdkSidecarBotCommandModel, text: "")) == .models)
+        #expect(BotRunRoutes.route(.init(id: "a newer one", text: "")) == nil)
+    }
+}

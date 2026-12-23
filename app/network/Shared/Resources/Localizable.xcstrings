@@ -31887,13 +31887,13 @@
         }
       }
     },
-    "A private bot that remembers, on local models or models in a TEE, with every agent's work in view." : {
+    "A private bot that remembers, on local models or models in a TEE, with every agent’s work in view." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Bot: what Bot is. A TEE is a trusted execution environment, a sealed machine.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A private bot that remembers, on local models or models in a TEE, with every agent's work in view."
+            "value" : "A private bot that remembers, on local models or models in a TEE, with every agent’s work in view."
           }
         }
       }
@@ -60079,13 +60079,13 @@
         }
       }
     },
-    "Burner and Bot are new and haven't been audited yet. Cure53's November 2026 audit covered URnetwork's connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified." : {
+    "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The honesty line at the foot of the beta card and of the Burner and Bot pages, until Burner and Bot are audited. Cure53 is an audit firm; the line names its audit only by what it covered.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burner and Bot are new and haven't been audited yet. Cure53's November 2026 audit covered URnetwork's connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified."
+            "value" : "Burner and Bot are new and haven’t been audited yet. Cure53’s November 2026 audit covered URnetwork’s connect protocol, data plane, session encryption and peer identity, with 9 findings fixed and verified."
           }
         }
       }
@@ -120357,13 +120357,13 @@
         }
       }
     },
-    "Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one's login." : {
+    "Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one’s login." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, beside the name Burner: what Burner is.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one's login."
+            "value" : "Encrypted email whose mail server runs on your own device. Fully searchable, a fresh address for every site, and a password manager that keeps each one’s login."
           }
         }
       }
@@ -343680,18 +343680,18 @@
         }
       }
     },
-    "We add people every day. When you're in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot." : {
+    "We add people every day. When you’re in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while the account waits: the line under the title. Nobody is emailed or notified when they get in; the card and the apps show it the next time they read the account.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We add people every day. When you're in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot."
+            "value" : "We add people every day. When you’re in, this card shows your beta links, and the apps and ur.io/app turn on Burner and Bot."
           }
         }
       }
     },
-    "We add people from the waitlist every day, %lld a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone." : {
+    "We add people from the waitlist every day, %lld a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card, under How people get in: the rule for who gets in. {count} is how many people the daily job lets in each day, from the server's configuration, never typed into the copy.",
       "localizations" : {
         "en" : {
@@ -343700,13 +343700,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "We add people from the waitlist every day, %lld a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone."
+                "value" : "We add people from the waitlist every day, %lld a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "We add people from the waitlist every day, %lld a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn't depend on your plan, a payment or inviting anyone."
+                "value" : "We add people from the waitlist every day, %lld a day, in the order they asked, with a small share picked at random. The beta is free. Getting in doesn’t depend on your plan, a payment or inviting anyone."
               }
             }
             }
@@ -349442,13 +349442,13 @@
         }
       }
     },
-    "We've paused adding people to the beta %@. You stay on the waitlist, and adding starts again once that's done." : {
+    "We’ve paused adding people to the beta %@. You stay on the waitlist, and adding starts again once that’s done." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card while adding people is paused, in place of the waiting line. {reason} is one of three clauses chosen with the pause: beta_pause_reason_capacity, beta_pause_reason_fixing or beta_pause_reason_review (\"while we add capacity\"); translate those clauses to fit this sentence.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We've paused adding people to the beta %@. You stay on the waitlist, and adding starts again once that's done."
+            "value" : "We’ve paused adding people to the beta %@. You stay on the waitlist, and adding starts again once that’s done."
           }
         }
       }
@@ -358147,46 +358147,46 @@
         }
       }
     },
-    "You need to be in the beta to turn on Bot, and guest accounts can't join. Create an account, then request the beta." : {
+    "You need to be in the beta to turn on Bot, and guest accounts can’t join. Create an account, then request the beta." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You need to be in the beta to turn on Bot, and guest accounts can't join. Create an account, then request the beta."
+            "value" : "You need to be in the beta to turn on Bot, and guest accounts can’t join. Create an account, then request the beta."
           }
         }
       }
     },
-    "You need to be in the beta to turn on Bot. Request the beta and we'll add you from the waitlist; we add people every day." : {
+    "You need to be in the beta to turn on Bot. Request the beta and we’ll add you from the waitlist; we add people every day." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta: the explainer, over Request beta.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You need to be in the beta to turn on Bot. Request the beta and we'll add you from the waitlist; we add people every day."
+            "value" : "You need to be in the beta to turn on Bot. Request the beta and we’ll add you from the waitlist; we add people every day."
           }
         }
       }
     },
-    "You need to be in the beta to turn on Burner, and guest accounts can't join. Create an account, then request the beta." : {
+    "You need to be in the beta to turn on Burner, and guest accounts can’t join. Create an account, then request the beta." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, signed in as a guest: the explainer, over a Create an account button.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You need to be in the beta to turn on Burner, and guest accounts can't join. Create an account, then request the beta."
+            "value" : "You need to be in the beta to turn on Burner, and guest accounts can’t join. Create an account, then request the beta."
           }
         }
       }
     },
-    "You need to be in the beta to turn on Burner. Request the beta and we'll add you from the waitlist; we add people every day." : {
+    "You need to be in the beta to turn on Burner. Request the beta and we’ll add you from the waitlist; we add people every day." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta: the explainer, over Request beta.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You need to be in the beta to turn on Burner. Request the beta and we'll add you from the waitlist; we add people every day."
+            "value" : "You need to be in the beta to turn on Burner. Request the beta and we’ll add you from the waitlist; we add people every day."
           }
         }
       }
@@ -359804,46 +359804,46 @@
         }
       }
     },
-    "You're in the beta" : {
+    "You’re in the beta" : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta once the account is in the beta: the title.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're in the beta"
+            "value" : "You’re in the beta"
           }
         }
       }
     },
-    "You're on the waitlist" : {
+    "You’re on the waitlist" : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card and Account › Beta while the account waits: the title.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're on the waitlist"
+            "value" : "You’re on the waitlist"
           }
         }
       }
     },
-    "You're on the waitlist. Your place: %@ of %@. We add people every day, and Bot turns on here when you're in." : {
+    "You’re on the waitlist. Your place: %@ of %@. We add people every day, and Bot turns on here when you’re in." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Bot selected, and a beta build's Bot tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're on the waitlist. Your place: %1$@ of %2$@. We add people every day, and Bot turns on here when you're in."
+            "value" : "You’re on the waitlist. Your place: %1$@ of %2$@. We add people every day, and Bot turns on here when you’re in."
           }
         }
       }
     },
-    "You're on the waitlist. Your place: %@ of %@. We add people every day, and Burner turns on here when you're in." : {
+    "You’re on the waitlist. Your place: %@ of %@. We add people every day, and Burner turns on here when you’re in." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. ur.io/app with Burner selected, and a beta build's Burner tab, for an account not in the beta, while the account waits: the explainer. {position} is this account's place in line and {waiting} the number of people waiting, both live counts from the server, already formatted by the app with the reader's digit grouping. The middle sentence is the owner-set short form of the place in line (the beta handoff's section 5).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're on the waitlist. Your place: %1$@ of %2$@. We add people every day, and Burner turns on here when you're in."
+            "value" : "You’re on the waitlist. Your place: %1$@ of %2$@. We add people every day, and Burner turns on here when you’re in."
           }
         }
       }
@@ -360564,13 +360564,13 @@
         }
       }
     },
-    "You're signed in as a guest. Guest accounts can't join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta." : {
+    "You’re signed in as a guest. Guest accounts can’t join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta." : {
       "comment" : "DRAFT (G13, owner approval pending). The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a guest account, under Join the beta, over a Create an account button. Apple and Google are sign-in methods.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You're signed in as a guest. Guest accounts can't join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta."
+            "value" : "You’re signed in as a guest. Guest accounts can’t join the beta, because the beta stays with your account across devices. Create an account with an email, a phone, Apple, Google or a wallet, then request the beta."
           }
         }
       }

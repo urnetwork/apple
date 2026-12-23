@@ -22,6 +22,9 @@ struct KitAction: Identifiable {
     /// it deletes, stops or signs out: drawn in the danger color
     var isDanger = false
     var isEnabled = true
+    /// a setting in a menu, with a check while it is on: `run` changes it.
+    /// Nil for an act
+    var isOn: Bool?
     let run: () -> Void
 
     var id: String { label }
@@ -186,18 +189,8 @@ struct KitMenuButton: View {
     var body: some View {
         Menu {
             ForEach(actions) { action in
-                Button(role: action.isDanger ? .destructive : nil, action: action.run) {
-                    if let systemImage = action.systemImage {
-                        Label {
-                            Text(verbatim: action.label)
-                        } icon: {
-                            Image(systemName: systemImage)
-                        }
-                    } else {
-                        Text(verbatim: action.label)
-                    }
-                }
-                .disabled(!action.isEnabled)
+                item(action)
+                    .disabled(!action.isEnabled)
             }
         } label: {
             Image(systemName: "ellipsis")
@@ -209,6 +202,27 @@ struct KitMenuButton: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel(Text(verbatim: label))
+    }
+
+    @ViewBuilder
+    private func item(_ action: KitAction) -> some View {
+        if let isOn = action.isOn {
+            Toggle(isOn: Binding(get: { isOn }, set: { _ in action.run() })) {
+                Text(verbatim: action.label)
+            }
+        } else {
+            Button(role: action.isDanger ? .destructive : nil, action: action.run) {
+                if let systemImage = action.systemImage {
+                    Label {
+                        Text(verbatim: action.label)
+                    } icon: {
+                        Image(systemName: systemImage)
+                    }
+                } else {
+                    Text(verbatim: action.label)
+                }
+            }
+        }
     }
 }
 

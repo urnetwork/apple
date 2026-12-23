@@ -681,6 +681,19 @@ enum ThemePalette {
         dark: Color(hex: 0x2A60FF),
         light: Color(hex: 0x2A60FF)
     )
+    /// The circle a message's sender is drawn on, by the sdk's number for the
+    /// sender: the brand's own light colors under both appearances, each with
+    /// #101010 on it. Android's BurnerSenderFills.
+    static let senderColors: [Color] = [
+        Color(hex: 0x87FB67),
+        Color(hex: 0xF5CEFF),
+        Color(hex: 0xE9F37D),
+        Color(hex: 0xFFCEC7),
+        Color(hex: 0xA4C4F4),
+        Color(hex: 0xB0FF97),
+        Color(hex: 0xED8FFF),
+        Color(hex: 0xE6EA23),
+    ]
     /// Text on a blue tint: the info blue #D6E6F4 under the dark appearance
     /// (blue text read at 4.4:1 on its tint on a card), the blue text #0039DE
     /// under the light one.

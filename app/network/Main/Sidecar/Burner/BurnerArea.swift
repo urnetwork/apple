@@ -7,19 +7,111 @@
 
 import SwiftUI
 
-/// The screens under the inbox.
-enum BurnerRoute: SidecarRoute {
-    init?(screenId: String) {
-        nil
-    }
-}
-
 struct BurnerArea: View {
+    /// A page is one thing's, on one Sidecar.
+    private struct PageId: Hashable {
+        let route: BurnerRoute
+        let sourceId: AnyHashable?
+    }
+
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    @EnvironmentObject private var host: SidecarHost
+
     let navigator: SidecarNavigator<BurnerRoute>
+    /// the profile's name, "" while it isn't known
+    let profileName: String
+
+    @StateObject private var lists = MailLists()
 
     var body: some View {
-        NavigationStack {
-            SidecarComing(title: sidecarText("tab_burner"))
+        SidecarAreaView(
+            navigator: navigator,
+            hasLists: true,
+            tabIcon: "ur.symbols.tab.burner"
+        ) { open in
+            BurnerHomeView(open: open, profileName: profileName, onPair: pair)
+        } page: { route, open in
+            page(route, open)
+                // another thing in the same place is another screen, with a
+                // controller of its own; and what is typed in a page goes with
+                // the controller that had it
+                .id(PageId(route: route, sourceId: host.ready.map { AnyHashable($0.id) }))
+        }
+        .environmentObject(lists)
+    }
+
+    /// ST18: this device's pairing with the one that has the mail.
+    private func pair() {
+        deepLinkRouter.open(.place(.account([.sidecar(.otherDevices(.home))])))
+    }
+
+    /// Where people join the network, for a group to have them.
+    private func openTeam() {
+        deepLinkRouter.open(.place(.account([.sidecar(.team(.home))])))
+    }
+
+    /// Settings, Automatic approvals: what is done without asking.
+    private func openApprovals() {
+        deepLinkRouter.open(.place(.account([.sidecar(.approvals(.automatic))])))
+    }
+
+    /// Storage, whose wizard moves the mail with it (ST7).
+    private func openStorage() {
+        deepLinkRouter.open(.place(.account([.sidecar(.storage(.home))])))
+    }
+
+    /// The credits that pay for an indexer's month.
+    private func openCredits() {
+        deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))])))
+    }
+
+    @ViewBuilder
+    private func page(_ route: BurnerRoute, _ open: SidecarOpen<BurnerRoute>) -> some View {
+        switch route {
+        case .allInboxes:
+            MailListView(place: .allInboxes, route: route, open: open)
+        case .inbox(let address, let groupRepoId):
+            MailListView(place: .inbox(address: address, groupRepoId: groupRepoId), route: route, open: open)
+        case .categoryInbox(let label):
+            MailListView(place: .category(label: label), route: route, open: open)
+        case .message(let id):
+            MessageView(id: id, open: open)
+        case .compose(let from):
+            ComposeView(place: .new(from: from), open: open)
+        case .reply(let id):
+            ComposeView(place: .reply(messageId: id), open: open)
+        case .forward(let id):
+            ComposeView(place: .forward(messageId: id), open: open)
+        case .kept(let key):
+            ComposeView(place: .kept(key: key), open: open)
+        case .outbox:
+            OutboxView(open: open)
+        case .category(let label, let isAddingSite):
+            CategoryView(label: label, isAddingSite: isAddingSite, open: open)
+        case .newCategory:
+            NewCategoryView(open: open, onPair: pair)
+        case .newGroup:
+            NewGroupView(open: open, onTeam: openTeam, onPair: pair)
+        case .group(let address):
+            GroupView(address: address, open: open, onTeam: openTeam)
+        case .mailTools(let address, let groupRepoId):
+            MailToolsView(address: address, groupRepoId: groupRepoId, open: open, onApprovals: openApprovals)
+        case .cleanup(let isSpam):
+            CleanupView(place: .senders(isSpam: isSpam), open: open)
+        case .blockSender(let messageId):
+            CleanupView(place: .sender(messageId: messageId), open: open)
+        case .changeSender(let key, let choice):
+            CleanupView(place: .change(key: key, choice: choice), open: open)
+        case .blocked:
+            BlockedView(open: open)
+        case .records:
+            RecordsView(open: open)
+        case .recordsDomain(let domain):
+            RecordsDomainView(domain: domain)
+        case .indexer:
+            IndexerView(places: IndexerPlaces(onPair: pair, onMove: openStorage, onCredits: openCredits))
+        case .search(let address, let category, let groupRepoId):
+            SearchView(address: address, category: category, groupRepoId: groupRepoId, open: open)
         }
     }
 }

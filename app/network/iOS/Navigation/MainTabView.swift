@@ -373,7 +373,8 @@ struct MainTabView: View {
                 navigators: sidecarNavigators,
                 api: api,
                 urApiService: urApiService,
-                device: device
+                device: device,
+                profileName: networkUserViewModel.networkUser?.userName ?? ""
             )
         }
     }

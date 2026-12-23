@@ -1,0 +1,77 @@
+//
+//  BurnerRoute.swift
+//  URnetwork
+//
+//  Burner's screens under its home, as its navigation names them. An address,
+//  a label or a message's id is in one; no code, password or text of a
+//  message ever is.
+//
+
+enum BurnerRoute: SidecarRoute {
+    /// B3
+    case allInboxes
+    /// B4 and B20, one inbox by its address. A group's names its repository
+    /// too, so another that takes its address isn't shown for it
+    case inbox(address: String, groupRepoId: String = "")
+    /// B14, every message of one category, by its label
+    case categoryInbox(label: String)
+    /// B12, by its id
+    case message(id: String)
+    /// B5, of one inbox or one category, or of everything
+    case search(address: String = "", category: String = "", groupRepoId: String = "")
+    /// B6 by its label, with the form of a new login over it (B8)
+    case category(label: String, isAddingSite: Bool = false)
+    /// B8's new category, inside the app
+    case newCategory
+    /// B15
+    case newGroup
+    /// B16
+    case group(address: String)
+    /// B18, of one inbox, or the inboxes to choose from with ""
+    case mailTools(address: String = "", groupRepoId: String = "")
+    /// B23 and B24, the senders of the inboxes or of Spam
+    case cleanup(isSpam: Bool)
+    /// B26, who sent a message, by its id
+    case blockSender(messageId: String)
+    /// B25
+    case blocked
+    /// one decision of B25 by its key, changed to `choice`
+    case changeSender(key: String, choice: String)
+    /// B21, every domain of the network's mail
+    case records
+    /// one of them, with its Fix (B22)
+    case recordsDomain(domain: String)
+    /// B10 and B11
+    case indexer
+    /// a new message, from an inbox's address or "" for none
+    case compose(from: String)
+    case reply(id: String)
+    case forward(id: String)
+    /// what was written and not sent, and what is on its way
+    case outbox
+    /// one of those, by its key
+    case kept(key: String)
+
+    var pane: SidecarPane {
+        switch self {
+        case .allInboxes, .inbox, .categoryInbox:
+            return .list
+        default:
+            return .detail
+        }
+    }
+
+    /// No link names a screen of Burner's yet: they open its home.
+    init?(screenId: String) {
+        nil
+    }
+}
+
+extension SidecarOpen where Route == BurnerRoute {
+    /// Opens a screen in the place of this one: a form's, once it made the
+    /// thing.
+    func replace(with route: BurnerRoute) {
+        guard let origin, let index = navigator.path.lastIndex(of: origin) else { return }
+        navigator.set(Array(navigator.path[..<index]) + [route])
+    }
+}

@@ -1,0 +1,313 @@
+//
+//  RecordsController.swift
+//  URnetwork
+//
+//  The mail records as plain values: every domain with what it needs, and one
+//  domain's records, set up and policy (DESIGN-UI B21, B22; sdk,
+//  sidecar_mail_records_view_controller.go).
+//
+
+import Foundation
+import URnetworkSdk
+
+struct RecordsScreen: SidecarScreenValue {
+    struct Domain: SidecarRow {
+        /// the domain
+        let id: String
+        let version: Int64
+        /// an SdkSidecarMailDomain* value
+        let promptId: String
+        let fixCount: Int
+        let device: String
+        let checkedAt: Date?
+
+        init(_ domain: SdkSidecarMailDomainRow) {
+            id = domain.key
+            version = domain.version
+            promptId = domain.promptId
+            fixCount = domain.fixCount
+            device = domain.device
+            checkedAt = sidecarDate(millis: domain.checkedMillis)
+        }
+    }
+
+    struct Record: SidecarRow {
+        let id: String
+        let version: Int64
+        /// SdkSidecarMailRecord* values: what it is for, and how it stands
+        let purposeId: String
+        let stateId: String
+        let owner: String
+        let type: String
+        let want: String
+        let have: String
+        let canCopy: Bool
+
+        init(_ record: SdkSidecarMailDnsRecord) {
+            id = record.key
+            version = record.version
+            purposeId = record.purposeId
+            stateId = record.stateId
+            owner = record.owner
+            type = record.type
+            want = record.want
+            have = record.have
+            canCopy = record.canCopy
+        }
+    }
+
+    /// One change of the last 30 days.
+    struct Event: Identifiable {
+        /// its place in the list
+        let id: Int
+        let purposeId: String
+        /// an SdkSidecarMailRecordEvent* value, or the state a check found
+        let actionId: String
+        let stage: String
+        let happenedAt: Date?
+    }
+
+    /// The mail host of the person's domain, to allow.
+    struct Host {
+        /// an SdkSidecarMailHost* value
+        let state: String
+        let reviewId: String
+        let name: String
+        let owner: String
+        let disclosureId: String
+    }
+
+    struct Policy {
+        let isManaged: Bool
+        let isLeaving: Bool
+        let stage: String
+        let since: Date?
+        /// an SdkSidecarMailPolicyHold* value
+        let holdId: String
+        let holdCount: Int
+        let holdNetwork: String
+    }
+
+    /// One step up of the policy, to approve.
+    struct PolicyStep {
+        let isLoading: Bool
+        let isNone: Bool
+        let id: String
+        let owner: String
+        let current: String
+        let next: String
+        /// the record to set, once it is approved
+        let record: String
+    }
+
+    struct Page {
+        var domain: Domain
+        var canFix = false
+        var canChange = false
+        var records = SidecarRows<Record>()
+        var events: [Event] = []
+        var needsSetUp = false
+        var canAddDelivery = false
+        var host: Host?
+        var policy: Policy?
+        var step: PolicyStep?
+        var canStopManaging = false
+    }
+
+    /// Exactly what Fix changes.
+    struct Fix {
+        let shown: KitShown
+        let id: String
+        /// the keys it puts back, each approved by itself
+        let replacements: [Record]
+        let changes: [Record]
+        let canApply: Bool
+    }
+
+    /// The records to set at the domain's DNS host.
+    struct Copy {
+        /// the SdkSidecarMailRecordsAct* value they are of
+        let act: String
+        let isLoading: Bool
+        let provider: String
+        let applyUrl: String
+        let applyHost: String
+        let records: [Record]
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// an SdkSidecarNetworkMail* value
+    var mailState = ""
+    var canTurnOn = false
+    var receiverName = ""
+    var isChecking = false
+    var canCheck = false
+    var domains = SidecarRows<Domain>()
+    var canSearch = false
+    var page: Page?
+    var fix: Fix?
+    var copy: Copy?
+    /// an SdkSidecarMailRecordsAct* value
+    var act = ""
+    var task = BurnerTask()
+
+    var isBusy: Bool { task.isRunning }
+    func isRunning(_ act: String) -> Bool { self.act == act && task.isRunning }
+}
+
+final class RecordsController: SidecarScreenController {
+    private let records: SdkSidecarMailRecordsViewController
+
+    /// `domain` is "" for the list of them.
+    init?(_ source: SidecarSource, domain: String = "") {
+        guard let records = source.sidecar.openMailRecordsViewController(source.api) else { return nil }
+        self.records = records
+        if !domain.isEmpty {
+            records.showDomain(domain)
+        }
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = records.add(RecordsChanged(changed))
+        return { sub?.close() }
+    }
+
+    func start() { records.start() }
+    func stop() { records.stop() }
+    func close() { records.close() }
+
+    func read(after held: RecordsScreen?) -> RecordsScreen? {
+        guard let snapshot = records.getSnapshotSince(held?.version ?? 0) else { return nil }
+        if let next = Self.next(held ?? RecordsScreen(), snapshot) { return next }
+        return records.getSnapshotSince(0).flatMap { Self.next(RecordsScreen(), $0) }
+    }
+
+    private static func next(_ held: RecordsScreen, _ snapshot: SdkSidecarMailRecordsSnapshot) -> RecordsScreen? {
+        var next = held
+        next.version = snapshot.version
+        next.shown = KitShown(snapshot.read)
+        next.mailState = snapshot.mailState
+        next.canTurnOn = snapshot.canTurnOn
+        next.receiverName = snapshot.receiver?.name ?? ""
+        next.isChecking = snapshot.checking
+        next.canCheck = snapshot.canCheck
+        next.canSearch = snapshot.canSearch
+        next.fix = snapshot.fix.map {
+            .init(
+                shown: KitShown($0.read),
+                id: $0.id_,
+                replacements: list($0.replacements),
+                changes: list($0.changes),
+                canApply: $0.canApply
+            )
+        }
+        // Go's field has the name of NSObject's own method, so Swift knows it as
+        // a method too
+        next.copy = snapshot.copy().map {
+            .init(
+                act: $0.act,
+                isLoading: $0.loading,
+                provider: $0.provider,
+                applyUrl: $0.applyUrl,
+                applyHost: $0.applyHost,
+                records: list($0.rows)
+            )
+        }
+        next.act = snapshot.act
+        next.task = BurnerTask(snapshot.task)
+        if let page = snapshot.page, let domain = page.domain {
+            guard let nextPage = Self.page(held.page, page, domain) else { return nil }
+            next.page = nextPage
+        } else {
+            next.page = nil
+        }
+        let fits = next.domains.apply(snapshot.domainList) { snapshot.domains?.get($0).map(RecordsScreen.Domain.init) }
+        return fits ? next : nil
+    }
+
+    private static func page(
+        _ held: RecordsScreen.Page?,
+        _ page: SdkSidecarMailDomainPage,
+        _ domain: SdkSidecarMailDomainRow
+    ) -> RecordsScreen.Page? {
+        var next = held ?? RecordsScreen.Page(domain: .init(domain))
+        next.domain = .init(domain)
+        next.canFix = page.canFix
+        next.canChange = page.canChange
+        next.events = burnerValues(page.events?.len()) { index in
+            page.events?.get(index).map {
+                .init(
+                    id: index,
+                    purposeId: $0.purposeId,
+                    actionId: $0.actionId,
+                    stage: $0.stage,
+                    happenedAt: sidecarDate(millis: $0.timeMillis)
+                )
+            }
+        }
+        next.needsSetUp = page.needsSetUp
+        next.canAddDelivery = page.canAddDelivery
+        next.host = page.host.map {
+            .init(state: $0.state, reviewId: $0.reviewId, name: $0.host, owner: $0.owner, disclosureId: $0.disclosureId)
+        }
+        next.policy = page.policy.map {
+            .init(
+                isManaged: $0.managed,
+                isLeaving: $0.leaving,
+                stage: $0.stage,
+                since: sidecarDate(millis: $0.sinceMillis),
+                holdId: $0.holdId,
+                holdCount: $0.holdCount,
+                holdNetwork: $0.holdNetwork
+            )
+        }
+        next.step = page.step.map {
+            .init(
+                isLoading: $0.loading,
+                isNone: $0.none,
+                id: $0.id_,
+                owner: $0.owner,
+                current: $0.current,
+                next: $0.next,
+                record: $0.record
+            )
+        }
+        next.canStopManaging = page.canStopManaging
+        let fits = next.records.apply(page.recordList) { page.records?.get($0).map(RecordsScreen.Record.init) }
+        return fits ? next : nil
+    }
+
+    private static func list(_ records: SdkSidecarMailDnsRecordList?) -> [RecordsScreen.Record] {
+        burnerValues(records?.len()) { records?.get($0).map(RecordsScreen.Record.init) }
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func retry() { records.refresh() }
+    func checkNow() { records.checkNow() }
+    func turnOn() { records.turnOnMail() }
+    func searchDomains(_ query: String) { records.searchDomains(query) }
+    func loadMoreDomains() { records.loadMoreDomains() }
+    func loadMoreRecords() { records.loadMoreRecords() }
+
+    func openFix() { records.openFix() }
+    func closeFix() { records.closeFix() }
+    func applyFix(_ id: String) { records.applyFix(id) }
+    func replaceKey(_ key: String, of fixId: String) { records.replaceKey(fixId, key: key) }
+
+    /// `reviewId` names what the person read of the host.
+    func allowHost(_ reviewId: String) { records.allowHost(reviewId) }
+    func setUp(_ domain: String, withDelivery: Bool) { records.setUpDomain(domain, withDelivery: withDelivery) }
+    func addDelivery(_ domain: String) { records.addDelivery(domain) }
+    func closeCopy() { records.closeCopy() }
+    /// The DNS host's own page opened: the check waits for the person's return.
+    func openedProvider() { records.openedProvider() }
+
+    func openStep() { records.openStep() }
+    func closeStep() { records.closeStep() }
+    func copyStep(_ id: String) { records.copyStep(id) }
+    func protect(_ domain: String) { records.protectDomain(domain) }
+    func manage(_ domain: String) { records.manageDomain(domain) }
+    func stopManaging(_ domain: String) { records.stopManaging(domain) }
+}

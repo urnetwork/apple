@@ -126,20 +126,20 @@ enum BotRunWords {
 
     // MARK: what is left open (T35)
 
-    /// Nil until it was read.
-    static func leftOpen(_ counts: BotLeftOpenCounts, isWide: Bool) -> String? {
+    /// The parts by their names, and one count for where they don't fit. Nil
+    /// until it was read.
+    static func leftOpen(_ counts: BotLeftOpenCounts) -> (parts: String, short: String)? {
         guard counts.shown.body == .content || counts.shown.body == .empty else { return nil }
         if counts.openCount == 0 {
-            return sidecarText("bot_thr_zero")
+            return (sidecarText("bot_thr_zero"), sidecarText("bot_thr_zero"))
         }
-        let parts = isWide
-            ? KitRules.facts([
-                counts.questionCount == 0 ? nil : sidecarText("bot_thr_questions", counts.questionCount),
-                counts.workCount == 0 ? nil : sidecarText("bot_thr_unmerged", counts.workCount),
-                counts.problemCount == 0 ? nil : sidecarText("bot_thr_problems", counts.problemCount),
-            ])
-            : nil
-        return parts ?? sidecarText("bot_thr_open", counts.openCount)
+        let short = sidecarText("bot_thr_open", counts.openCount)
+        let parts = KitRules.facts([
+            counts.questionCount == 0 ? nil : sidecarText("bot_thr_questions", counts.questionCount),
+            counts.workCount == 0 ? nil : sidecarText("bot_thr_unmerged", counts.workCount),
+            counts.problemCount == 0 ? nil : sidecarText("bot_thr_problems", counts.problemCount),
+        ])
+        return (parts ?? short, short)
     }
 
     // MARK: the transcript

@@ -88,7 +88,7 @@ struct BotRunHead: View {
         BotRunPills(
             run: run.screen,
             leftOpen: leftOpen.screen.flatMap { counts in
-                BotRunWords.leftOpen(counts, isWide: room.isWide).map { (text: $0, isAmber: counts.isAmber) }
+                BotRunWords.leftOpen(counts).map { (parts: $0.parts, short: $0.short, isAmber: counts.isAmber) }
             },
             isWide: room.isWide,
             ways: ways
@@ -114,9 +114,11 @@ struct BotRunHead: View {
     }
 }
 
-/// Each keeps its words, and where they don't fit beside each other the row
-/// scrolls; only a name wider than half of the row is cut. It opens at its
-/// start, and one that takes the keyboard's focus is scrolled into view.
+/// Each keeps its words. What is left open has its parts by name where the
+/// whole row then fits on one line, else one count; where that doesn't fit
+/// either the row scrolls, and only a name wider than half of it is cut. It
+/// opens at its start, and one that takes the keyboard's focus is scrolled into
+/// view.
 private struct BotRunPills: View {
     private enum Pill: Hashable {
         case harness, model, agents, balance, leftOpen
@@ -126,36 +128,25 @@ private struct BotRunPills: View {
     @State private var width: CGFloat = 0
 
     let run: BotRunScreen?
-    let leftOpen: (text: String, isAmber: Bool)?
+    let leftOpen: (parts: String, short: String, isAmber: Bool)?
     let isWide: Bool
     let ways: BotRunWays
 
     var body: some View {
-        ScrollViewReader { scroll in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: isWide ? KitSpace.s : KitSpace.xs) {
-                    pill(.harness, sidecarText("bot_run_this_device"), action: ways.harnesses)
-                    pill(
-                        .model,
-                        run?.model?.shortName ?? sidecarText("models_title"),
-                        spoken: run?.model.flatMap { KitRules.facts([$0.name, BotRunWords.seen($0)]) },
-                        action: ways.models
-                    )
-                    agents
-                    if let balance = run?.balanceNanoUsd {
-                        pill(.balance, KitMoney.text(nanoUsd: balance, form: .balance), action: ways.balance)
-                    }
-                    if let leftOpen {
-                        pill(.leftOpen, leftOpen.text, isAmber: leftOpen.isAmber, action: ways.leftOpen)
-                    }
+        ViewThatFits(in: .horizontal) {
+            pills(leftOpenText: leftOpen?.parts, widest: .infinity)
+            ScrollViewReader { scroll in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    pills(leftOpenText: leftOpen?.short, widest: 0 < width ? width / 2 : .infinity)
                 }
-            }
-            .onChange(of: focused) { focused in
-                if let focused {
-                    scroll.scrollTo(focused)
+                .onChange(of: focused) { focused in
+                    if let focused {
+                        scroll.scrollTo(focused)
+                    }
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             GeometryReader { row in
                 Color.clear
@@ -165,10 +156,33 @@ private struct BotRunPills: View {
         )
     }
 
+    private func pills(leftOpenText: String?, widest: CGFloat) -> some View {
+        HStack(spacing: isWide ? KitSpace.s : KitSpace.xs) {
+            pill(.harness, sidecarText("bot_run_this_device"), widest: widest, action: ways.harnesses)
+            pill(
+                .model,
+                run?.model?.shortName ?? sidecarText("models_title"),
+                spoken: run?.model.flatMap { KitRules.facts([$0.name, BotRunWords.seen($0)]) },
+                widest: widest,
+                action: ways.models
+            )
+            agents(widest: widest)
+            if let balance = run?.balanceNanoUsd {
+                pill(.balance, KitMoney.text(nanoUsd: balance, form: .balance), widest: widest, action: ways.balance)
+            }
+            if let leftOpen, let leftOpenText {
+                pill(
+                    .leftOpen, leftOpenText, isAmber: leftOpen.isAmber, spoken: leftOpen.parts, widest: widest,
+                    action: ways.leftOpen
+                )
+            }
+        }
+    }
+
     /// A number alone says nothing: it has its word where there is room, and
     /// the Bot's own mark where there isn't.
     @ViewBuilder
-    private var agents: some View {
+    private func agents(widest: CGFloat) -> some View {
         if let run, let count = run.agentCount {
             pill(
                 .agents,
@@ -177,10 +191,11 @@ private struct BotRunPills: View {
                 isAmber: run.agentsWait,
                 spoken: run.agentsWait
                     ? sidecarText("bot_run_agents_waiting", count) : sidecarText("bot_run_agents_active", count),
+                widest: widest,
                 action: ways.agents
             )
         } else {
-            pill(.agents, sidecarText("support_agents"), action: ways.agents)
+            pill(.agents, sidecarText("support_agents"), widest: widest, action: ways.agents)
         }
     }
 
@@ -190,11 +205,12 @@ private struct BotRunPills: View {
         icon: String? = nil,
         isAmber: Bool = false,
         spoken: String? = nil,
+        widest: CGFloat,
         action: @escaping () -> Void
     ) -> some View {
         BotPill(
             text: text, icon: icon, isAmber: isAmber, spoken: spoken,
-            side: isWide ? KitSpace.m : KitSpace.s, widest: 0 < width ? width / 2 : .infinity, action: action
+            side: isWide ? KitSpace.m : KitSpace.s, widest: widest, action: action
         )
         .focused($focused, equals: id)
         .id(id)

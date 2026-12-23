@@ -47,7 +47,7 @@ struct BotQuestionCard: View {
     private var facts: String? {
         KitRules.facts([
             question.isWorking ? sidecarText("plan_work_continues") : nil,
-            question.deadlineAt.map(BotRunWords.clock),
+            question.deadlineAt.map { sidecarText("bot_question_answer_by", BotRunWords.clock($0)) },
         ])
     }
 

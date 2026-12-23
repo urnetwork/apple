@@ -133,6 +133,21 @@ struct BotRunTests {
         )
     }
 
+    @Test func whatIsLeftOpenHasItsPartsByNameAndOneCount() throws {
+        var counts = BotLeftOpenCounts()
+        #expect(BotRunWords.leftOpen(counts) == nil)
+        counts.shown = KitShown(body: .content)
+        counts.openCount = 5
+        counts.questionCount = 1
+        counts.workCount = 3
+        counts.problemCount = 1
+        let words = try #require(BotRunWords.leftOpen(counts))
+        #expect(words.short == sidecarText("bot_thr_open", 5))
+        #expect(words.parts.contains(sidecarText("bot_thr_questions", 1)))
+        #expect(words.parts.contains(sidecarText("bot_thr_unmerged", 3)))
+        #expect(words.parts.contains(sidecarText("bot_thr_problems", 1)))
+    }
+
     @Test func aPaidModelSaysBothOfItsPrices() {
         let words = BotRequestCard.words(.init(
             option: "3", choiceId: SdkSidecarRunChoicePaidModel,

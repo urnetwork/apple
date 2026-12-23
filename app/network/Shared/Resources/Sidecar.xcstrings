@@ -36126,7 +36126,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fällig um %@"
+            "value" : "Fällig: %@"
           }
         },
         "el" : {
@@ -36144,19 +36144,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vence a las %@"
+            "value" : "Vence: %@"
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vence a las %@"
+            "value" : "Vence: %@"
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vence a las %@"
+            "value" : "Vence: %@"
           }
         },
         "fa" : {
@@ -36168,7 +36168,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Échéance à %@"
+            "value" : "Échéance : %@"
           }
         },
         "he" : {
@@ -36192,7 +36192,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scadenza alle %@"
+            "value" : "Scadenza: %@"
           }
         },
         "ja" : {
@@ -36222,19 +36222,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prazo às %@"
+            "value" : "Prazo: %@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prazo às %@"
+            "value" : "Prazo: %@"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prazo às %@"
+            "value" : "Prazo: %@"
           }
         },
         "ru" : {
@@ -42759,6 +42759,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "計劃"
+          }
+        }
+      }
+    },
+    "bot_question_answer_by" : {
+      "comment" : "The Bot tab, a question that an AI agent asks the person (T32 in DESIGN-UI.md): the quiet line under it says until when the agent waits for the answer; after that it goes on with what it recommends, or stops. {time} is a time of the day as the device writes it, such as “4:30 AM”, with the date before it where that isn’t today, such as “Dec 8, 2026 1:20 PM”, so the sentence has to read right before either.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أجب قبل %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpovězte do %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antworte bis %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απάντηση έως %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer by %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plazo para responder: %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plazo para responder: %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plazo para responder: %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پاسخ تا %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre avant : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש לענות עד %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ तक जवाब दें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawab sebelum %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispondi entro: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答期限: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@까지 답변"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwoord uiterlijk %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiedz do %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responda até: %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responda até: %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responda até: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответьте до %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Svara senast %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอบภายใน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son yanıt: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповісти до %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời trước %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 %@ 前回答"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 %@ 前回答"
           }
         }
       }
@@ -75521,7 +75700,7 @@
       }
     },
     "bot_thr_open" : {
-      "comment" : "Bot thread review (T35 through T37). Number of distinct open items, including questions and reported problems.",
+      "comment" : "The Bot tab’s run screen (T1 in DESIGN-UI.md): the last pill over an AI agent’s run, a count of all that is left for the person to look at: questions, work that isn’t merged and problems the agent reported. It stands where the parts by name (“1 question · 3 unmerged · 1 problem”) don’t fit on one line, so keep it short. {count} is a whole number, never zero.",
       "localizations" : {
         "ar" : {
           "variations" : {
@@ -75529,37 +75708,37 @@
             "zero" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "مفتوحة: %lld"
+                "value" : "للمراجعة: %lld"
               }
             },
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "مفتوحة: %lld"
+                "value" : "للمراجعة: %lld"
               }
             },
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "مفتوحة: %lld"
+                "value" : "للمراجعة: %lld"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "مفتوحة: %lld"
+                "value" : "للمراجعة: %lld"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "مفتوحة: %lld"
+                "value" : "للمراجعة: %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "مفتوحة: %lld"
+                "value" : "للمراجعة: %lld"
               }
             }
             }
@@ -75571,25 +75750,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otevřený"
+                "value" : "Ke kontrole: %lld"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otevřené"
+                "value" : "Ke kontrole: %lld"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otevřených"
+                "value" : "Ke kontrole: %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otevřených"
+                "value" : "Ke kontrole: %lld"
               }
             }
             }
@@ -75601,13 +75780,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld offen"
+                "value" : "%lld zu prüfen"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld offen"
+                "value" : "%lld zu prüfen"
               }
             }
             }
@@ -75619,13 +75798,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld ανοιχτό"
+                "value" : "Για έλεγχο: %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld ανοιχτά"
+                "value" : "Για έλεγχο: %lld"
               }
             }
             }
@@ -75637,13 +75816,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld open"
+                "value" : "%lld to check"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld open"
+                "value" : "%lld to check"
               }
             }
             }
@@ -75655,13 +75834,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld abierto"
+                "value" : "%lld por revisar"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld abiertos"
+                "value" : "%lld por revisar"
               }
             }
             }
@@ -75673,13 +75852,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld abierto"
+                "value" : "%lld por revisar"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld abiertos"
+                "value" : "%lld por revisar"
               }
             }
             }
@@ -75691,13 +75870,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld abierto"
+                "value" : "%lld por revisar"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld abiertos"
+                "value" : "%lld por revisar"
               }
             }
             }
@@ -75709,13 +75888,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld باز"
+                "value" : "%lld مورد برای بررسی"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld باز"
+                "value" : "%lld مورد برای بررسی"
               }
             }
             }
@@ -75727,13 +75906,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld ouvert"
+                "value" : "%lld à vérifier"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld ouverts"
+                "value" : "%lld à vérifier"
               }
             }
             }
@@ -75745,25 +75924,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld פתוח"
+                "value" : "%lld לבדיקה"
               }
             },
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld פתוחים"
+                "value" : "%lld לבדיקה"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld פתוחים"
+                "value" : "%lld לבדיקה"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld פתוחים"
+                "value" : "%lld לבדיקה"
               }
             }
             }
@@ -75775,13 +75954,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld खुला"
+                "value" : "जाँचने के लिए %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld खुले"
+                "value" : "जाँचने के लिए %lld"
               }
             }
             }
@@ -75793,7 +75972,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld terbuka"
+                "value" : "%lld perlu dicek"
               }
             }
             }
@@ -75805,13 +75984,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld aperto"
+                "value" : "%lld da controllare"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld aperti"
+                "value" : "%lld da controllare"
               }
             }
             }
@@ -75823,7 +76002,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "未完了 %lld"
+                "value" : "要確認 %lld 件"
               }
             }
             }
@@ -75835,7 +76014,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "열림 %lld개"
+                "value" : "확인할 항목 %lld개"
               }
             }
             }
@@ -75847,13 +76026,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld open"
+                "value" : "%lld te bekijken"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld open"
+                "value" : "%lld te bekijken"
               }
             }
             }
@@ -75865,25 +76044,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otwarty"
+                "value" : "Do sprawdzenia: %lld"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otwarte"
+                "value" : "Do sprawdzenia: %lld"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otwartych"
+                "value" : "Do sprawdzenia: %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld otwartego"
+                "value" : "Do sprawdzenia: %lld"
               }
             }
             }
@@ -75895,13 +76074,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld em aberto"
+                "value" : "%lld por verificar"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld em aberto"
+                "value" : "%lld por verificar"
               }
             }
             }
@@ -75913,13 +76092,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld em aberto"
+                "value" : "%lld para conferir"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld em aberto"
+                "value" : "%lld para conferir"
               }
             }
             }
@@ -75931,13 +76110,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld em aberto"
+                "value" : "%lld por verificar"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld em aberto"
+                "value" : "%lld por verificar"
               }
             }
             }
@@ -75949,25 +76128,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "открыто: %lld"
+                "value" : "Проверить: %lld"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "открыто: %lld"
+                "value" : "Проверить: %lld"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "открыто: %lld"
+                "value" : "Проверить: %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "открыто: %lld"
+                "value" : "Проверить: %lld"
               }
             }
             }
@@ -75979,13 +76158,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld öppen"
+                "value" : "%lld att granska"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld öppna"
+                "value" : "%lld att granska"
               }
             }
             }
@@ -75997,7 +76176,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "เปิดอยู่ %lld"
+                "value" : "รอตรวจดู %lld รายการ"
               }
             }
             }
@@ -76009,13 +76188,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld açık"
+                "value" : "Bakılacak: %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld açık"
+                "value" : "Bakılacak: %lld"
               }
             }
             }
@@ -76027,25 +76206,25 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "відкрито: %lld"
+                "value" : "Перевірити: %lld"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "відкрито: %lld"
+                "value" : "Перевірити: %lld"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "відкрито: %lld"
+                "value" : "Перевірити: %lld"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "відкрито: %lld"
+                "value" : "Перевірити: %lld"
               }
             }
             }
@@ -76057,7 +76236,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld đang mở"
+                "value" : "%lld mục cần xem"
               }
             }
             }
@@ -76069,7 +76248,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld 项未完成"
+                "value" : "%lld 项待查看"
               }
             }
             }
@@ -76081,7 +76260,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld 項未完成"
+                "value" : "%lld 項待查看"
               }
             }
             }
@@ -85227,6 +85406,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "bot_work_on_device" : {
+      "comment" : "The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. {device} is that device’s name, as the person gave it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إن كانت لهذه الجلسة خطة، فهي على %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud má tato relace plán, je na zařízení %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls es für diese Sitzung einen Plan gibt, liegt er auf %@."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν υπάρχει πλάνο για αυτή τη συνεδρία, βρίσκεται στη συσκευή %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any plan for this session is on %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si esta sesión tiene un plan, está en %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si esta sesión tiene un plan, está en %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si esta sesión tiene un plan, está en %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر این نشست طرحی داشته باشد، روی %@ است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cette session a un plan, il se trouve sur %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर इस सत्र की कोई योजना है, तो वह %@ पर है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika sesi ini punya rencana, rencananya ada di %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se questa sessione ha un piano, si trova su %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このセッションの計画がある場合は、%@ にあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 세션에 계획이 있다면 %@에 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als deze sessie een plan heeft, staat het op %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli ta sesja ma plan, jest on na urządzeniu %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se esta sessão tiver um plano, está em %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se esta sessão tiver um plano, ele está em %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se esta sessão tiver um plano, está em %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если у этого сеанса есть план, он находится на устройстве %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om den här sessionen har en plan finns den på %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากเซสชันนี้มีแผน แผนจะอยู่ใน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu oturumun bir planı varsa %@ cihazındadır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо цей сеанс має план, він на пристрої %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu phiên này có kế hoạch thì kế hoạch đó nằm trên %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果此会话有计划，计划在 %@ 上。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果此工作階段有計劃，計劃在 %@ 上。"
+          }
+        }
+      }
+    },
+    "bot_work_on_other_device" : {
+      "comment" : "The Bot tab, a session that an AI agent runs on another of the person’s devices and that they joined from here (T9 and T26 in DESIGN-UI.md): one quiet line where the plan’s progress would stand. A plan here is the agent’s list of steps toward a goal, not a paid plan. The plan is only on that device, and this app can’t know whether there is one, so it says “any”. Shown where that device’s name is not known.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إن كانت لهذه الجلسة خطة، فهي على جهاز آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud má tato relace plán, je na jiném zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls es für diese Sitzung einen Plan gibt, liegt er auf einem anderen Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν υπάρχει πλάνο για αυτή τη συνεδρία, βρίσκεται σε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any plan for this session is on another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si esta sesión tiene un plan, está en otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si esta sesión tiene un plan, está en otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si esta sesión tiene un plan, está en otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر این نشست طرحی داشته باشد، روی دستگاه دیگری است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si cette session a un plan, il se trouve sur un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם יש תוכנית להפעלה הזאת, היא נמצאת במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर इस सत्र की कोई योजना है, तो वह दूसरे डिवाइस पर है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika sesi ini punya rencana, rencananya ada di perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se questa sessione ha un piano, si trova su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このセッションの計画がある場合は、別のデバイスにあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 세션에 계획이 있다면 다른 기기에 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als deze sessie een plan heeft, staat het op een ander apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli ta sesja ma plan, jest on na innym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se esta sessão tiver um plano, está noutro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se esta sessão tiver um plano, ele está em outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se esta sessão tiver um plano, está noutro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если у этого сеанса есть план, он находится на другом устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om den här sessionen har en plan finns den på en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากเซสชันนี้มีแผน แผนจะอยู่ในอุปกรณ์อื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu oturumun bir planı varsa başka bir cihazdadır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо цей сеанс має план, він на іншому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu phiên này có kế hoạch thì kế hoạch đó nằm trên thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果此会话有计划，计划在另一台设备上。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果此工作階段有計劃，計劃在另一部裝置上。"
           }
         }
       }

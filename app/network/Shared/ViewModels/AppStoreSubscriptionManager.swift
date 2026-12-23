@@ -717,7 +717,7 @@ class AppStoreSubscriptionManager: ObservableObject {
      * app does not know) that the outcome is unknown, so the person looks at
      * their plan before buying again (owner 2026-12-22).
      */
-    static func failureLine(_ error: Error) -> String {
+    nonisolated static func failureLine(_ error: Error) -> String {
         if error is Product.PurchaseError {
             return CheckoutRefusal.notChargedLine
         }

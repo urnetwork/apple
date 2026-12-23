@@ -16,6 +16,9 @@ enum BotRoute: SidecarRoute {
     case harnesses
     /// every agent's messages, and what they ask (T5)
     case agents
+    /// one agent (T8), and what it has
+    case agent(name: String)
+    case agentPart(name: String, part: BotAgentPart)
     /// the model picker (T4), and the model for where the next session's own
     /// fails
     case models

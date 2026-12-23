@@ -21,10 +21,13 @@ struct BotArea: View {
 
     @ObservedObject private var navigator: SidecarNavigator<BotRoute>
     @StateObject private var pages: BotRunPages
+    @StateObject private var feed: BotFeedPages
+    @StateObject private var agents = BotAgentsOpen()
 
     init(navigator: SidecarNavigator<BotRoute>, kept: BotRunKept) {
         self.navigator = navigator
         _pages = StateObject(wrappedValue: BotRunPages(kept: kept))
+        _feed = StateObject(wrappedValue: BotFeedPages(kept: kept))
     }
 
     var body: some View {
@@ -66,9 +69,13 @@ struct BotArea: View {
         case .needsYou:
             SidecarComing(title: sidecarText("programs_group_needs_you"))
         case .harnesses:
-            SidecarComing(title: sidecarText("bot_harnesses_title"))
+            BotHarnessesView { open(.skills) }
         case .agents:
-            SidecarComing(title: sidecarText("support_agents"))
+            BotFeedView(pages: feed, onAgent: { open(.agent(name: $0)) }, onSession: run(agentId:))
+        case .agent(let name):
+            agent(name, part: nil, open)
+        case .agentPart(let name, let part):
+            agent(name, part: part, open)
         case .leftOpen:
             SidecarComing(title: sidecarText("bot_thr_title"))
         // drawn by the tracks that have them (PORTING-BOT.md)
@@ -87,6 +94,21 @@ struct BotArea: View {
         case .plan:
             SidecarComing(title: sidecarText("programs_plan_steps"))
         }
+    }
+
+    private func agent(_ name: String, part: BotAgentPart?, _ open: SidecarOpen<BotRoute>) -> some View {
+        BotAgentView(name: name, part: part, open: agents, links: BotAgentLinks(
+            agent: { open(.agent(name: $0)) },
+            part: { open(.agentPart(name: name, part: $0)) },
+            message: {
+                feed.message(name)
+                open(.agents)
+            },
+            session: run(agentId:),
+            // an agent's reviewer is set where the programs are (T27)
+            reviewer: { open(.programs) },
+            amplifiers: { open(.amplifiers(agentId: $0)) }
+        ))
     }
 }
 

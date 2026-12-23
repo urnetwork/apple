@@ -281,7 +281,8 @@ final class SupportController: SidecarScreenController {
     func delete(entry: String) { support.delete(entry) }
     func resend(_ clientRef: String) { support.resend(clientRef) }
     func discard(_ clientRef: String) { support.discard(clientRef) }
-    func eraseRecord() { support.eraseRecord() }
+    /// Of the item it was offered for, whichever delete ended last.
+    func eraseRecord(of erasure: SupportScreen.Erasure) { support.eraseRecord(erasure.entry) }
     func closeErasure() { support.closeErasure() }
 
     func openedNotice(_ text: DisclosureText) {

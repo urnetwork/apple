@@ -117,7 +117,7 @@ struct SupportErasureSheet: View {
                     secondary: KitAction(label: String(localized: "Not now")) { controller?.closeErasure() },
                     primary: KitAction(
                         label: hasFailed ? String(localized: "Retry") : sidecarText("support_erase"), isDanger: true
-                    ) { controller?.eraseRecord() }
+                    ) { controller?.eraseRecord(of: erasure) }
                 )
             } else {
                 KitButton(

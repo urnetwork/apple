@@ -128,6 +128,8 @@ private struct SidecarLinkLanding: ViewModifier {
                     open(place)
                 }
             }
+            // over every tab, as a link is
+            .asksForHumanInput()
     }
 
     private func land(_ landing: SidecarShellLanding?) {

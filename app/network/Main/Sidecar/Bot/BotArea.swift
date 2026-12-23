@@ -24,6 +24,7 @@ struct BotArea: View {
     @StateObject private var pages: BotRunPages
     @StateObject private var feed: BotFeedPages
     @StateObject private var agents = BotAgentsOpen()
+    @State private var isFeedBeside = false
 
     init(navigator: SidecarNavigator<BotRoute>, kept: BotRunKept) {
         self.navigator = navigator
@@ -33,7 +34,7 @@ struct BotArea: View {
 
     var body: some View {
         NavigationStack(path: Binding(get: { navigator.path }, set: { navigator.set($0) })) {
-            BotRunView(pages: pages) { navigator.open($0, from: nil) }
+            home
                 .navigationDestination(for: BotRoute.self) { route in
                     page(route, SidecarOpen(navigator: navigator, origin: route, selected: nil))
                         // another thing in the same place is another screen,
@@ -42,6 +43,16 @@ struct BotArea: View {
                 }
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+    }
+
+    private var home: some View {
+        BotHome(isFeedBeside: $isFeedBeside) {
+            BotRunView(pages: pages) { navigator.open($0, from: nil) }
+        } feed: {
+            BotFeedView(
+                pages: feed, onAgent: { navigator.open(.agent(name: $0), from: nil) }, onSession: run(agentId:)
+            )
+        }
     }
 
     /// T1 with another session, "" for a new one, over whatever is open.
@@ -67,8 +78,6 @@ struct BotArea: View {
                 onNew: { run(command: SdkSidecarBotCommandNew) },
                 onCompact: { run(command: SdkSidecarBotCommandCompact) }
             )
-        case .needsYou:
-            SidecarComing(title: sidecarText("programs_group_needs_you"))
         case .harnesses:
             BotHarnessesView { open(.skills) }
         case .agents:
@@ -109,7 +118,11 @@ struct BotArea: View {
             part: { open(.agentPart(name: name, part: $0)) },
             message: {
                 feed.message(name)
-                open(.agents)
+                if isFeedBeside {
+                    navigator.popToHome()
+                } else {
+                    open(.agents)
+                }
             },
             session: run(agentId:),
             // an agent's reviewer is set where the programs are (T27)

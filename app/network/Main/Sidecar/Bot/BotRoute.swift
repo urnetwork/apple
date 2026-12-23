@@ -9,12 +9,10 @@ import Foundation
 import URnetworkSdk
 
 enum BotRoute: SidecarRoute {
-    /// what waits on the person, across the network's devices
-    case needsYou
     /// the sessions, with what is looked for in them (T9)
     case sessions(query: String)
     case harnesses
-    /// every agent's messages, and what they ask (T5)
+    /// every agent's messages, and what they ask of the person (T5)
     case agents
     /// one agent (T8), and what it has
     case agent(name: String)
@@ -42,7 +40,8 @@ enum BotRoute: SidecarRoute {
     init?(screenId: String) {
         switch screenId {
         case SdkSidecarShellScreenNeedsYou:
-            self = .needsYou
+            // what waits on the person, of every agent on every device
+            self = .agents
         default:
             return nil
         }

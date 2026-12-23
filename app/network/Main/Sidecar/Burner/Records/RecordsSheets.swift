@@ -98,8 +98,8 @@ private struct RecordDetail: View {
     }
 }
 
-/// B22: exactly what Fix changes. A key that differs is put back by its own
-/// approval.
+/// B22: a key that differs is put back first, each one by itself (UI-90), and
+/// then exactly what Fix changes.
 private struct RecordsFixSheet: View {
     let fix: RecordsScreen.Fix
     let screen: RecordsScreen
@@ -125,24 +125,23 @@ private struct RecordsFixSheet: View {
                     }
                 }
             }
-            ForEach(fix.replacements) { record in
+            if let key = fix.key {
                 KitSection {
-                    KitAttention(
-                        title: RecordsWords.purpose(record.purposeId).name,
-                        message: sidecarText("burner_records_replace"),
-                        command: record.owner + "\n" + record.want,
-                        actions: [
-                            KitAction(
-                                label: sidecarText("burner_records_replace_button"),
-                                isEnabled: !screen.isBusy
-                            ) {
-                                controller?.replaceKey(record.id, of: fix.id)
-                            },
-                        ]
-                    )
+                    VStack(alignment: .leading, spacing: KitSpace.xs) {
+                        if 1 < key.count {
+                            KitNote(text: sidecarText(
+                                "burner_records_key_step",
+                                key.number.formatted(),
+                                key.count.formatted()
+                            ))
+                        }
+                        KitNote(text: sidecarText("burner_records_replace"))
+                    }
                 }
-            }
-            if !fix.changes.isEmpty {
+                KitSection {
+                    RecordDetail(record: key.record)
+                }
+            } else if !fix.changes.isEmpty {
                 KitSection {
                     KitNote(text: sidecarText("burner_records_only"))
                 }
@@ -154,7 +153,21 @@ private struct RecordsFixSheet: View {
             }
         } foot: {
             BurnerSaid(words: RecordsWords.task(screen.task)) {
-                if fix.canApply {
+                if let key = fix.key {
+                    KitButtonPair(
+                        secondary: KitAction(label: String(localized: "Not now"), isEnabled: !screen.isBusy) {
+                            controller?.skipKey(key.record.id, of: fix.id)
+                        },
+                        primary: KitAction(
+                            label: sidecarText("burner_records_replace_button"),
+                            isEnabled: fix.canReplace && !screen.isBusy
+                        ) {
+                            controller?.replaceKey(key.record.id, of: fix.id)
+                        },
+                        isBusy: screen.isBusy
+                    )
+                    KitButton(action: cancel, weight: .text)
+                } else if fix.canApply {
                     KitButtonPair(
                         secondary: cancel,
                         primary: KitAction(label: sidecarText("burner_records_fix"), isEnabled: !screen.isBusy) {

@@ -45,6 +45,8 @@ struct MailRow: SidecarRow, CustomStringConvertible {
     /// where that isn't known
     let spamReason: String
     let spamPercent: Int
+    /// Not spam is offered: the person didn't say themselves that it is
+    let canNotSpam: Bool
 
     init(_ row: SdkSidecarMailRow) {
         id = row.key
@@ -65,6 +67,7 @@ struct MailRow: SidecarRow, CustomStringConvertible {
         codeText = row.codeText
         spamReason = row.spamReason
         spamPercent = row.spamPercent
+        canNotSpam = row.canNotSpam
     }
 
     var description: String { "MailRow" }
@@ -91,7 +94,8 @@ struct MailNotice: Equatable {
 }
 
 struct MailListScreen: SidecarScreenValue {
-    /// One address that All inboxes can be narrowed to.
+    /// One address that All inboxes, or a category that was rotated, can be
+    /// narrowed to.
     struct Chip: Equatable {
         let address: String
         let name: String
@@ -110,6 +114,8 @@ struct MailListScreen: SidecarScreenValue {
     var chips: [Chip] = []
     var chip = ""
     var canManage = false
+    /// Edit inbox opens for it
+    var canEditInbox = false
     var mail = SidecarRows<MailRow>()
     /// the day each message stands under, by its id
     var days: [String: String] = [:]
@@ -176,6 +182,7 @@ final class MailListController: SidecarScreenController {
         }
         next.chip = snapshot.chip
         next.canManage = snapshot.canManage
+        next.canEditInbox = snapshot.canEditInbox
         next.isPaused = snapshot.paused
         next.isUnreadable = snapshot.unreadable
         next.notice = snapshot.notice.map(MailNotice.init)
@@ -196,7 +203,7 @@ final class MailListController: SidecarScreenController {
 
     func retry() { list.refresh() }
     func showFolder(_ folder: String) { list.showFolder(folder) }
-    /// All inboxes, narrowed to one of its chips; "" for every one.
+    /// The list, narrowed to one of its chips; "" for every one.
     func narrow(_ address: String) { list.narrow(address) }
     func setAtNewest(_ isAtNewest: Bool) { list.setAtNewest(isAtNewest) }
     func goToNewest() { list.goToNewest() }

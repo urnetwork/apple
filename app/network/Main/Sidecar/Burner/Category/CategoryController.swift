@@ -35,6 +35,24 @@ struct CategoryScreen: SidecarScreenValue {
         let canRotate: Bool
     }
 
+    /// The logins that changed on one day.
+    struct LoginDay: Identifiable {
+        /// an SdkSidecarDay* value, a month as "2026-11",
+        /// SdkSidecarMailLoginArchived, or "" where it isn't known
+        let id: String
+        let logins: [Login]
+    }
+
+    /// The device is to be unlocked once, for one look at one secret, and
+    /// `number` answered (UI-90).
+    struct Unlock: Equatable {
+        let number: Int64
+        /// the login's site
+        let name: String
+        /// an SdkSidecarMailSecret* value
+        let secret: String
+    }
+
     /// What shows of one secret. Its text is asked for by `number`.
     struct Reveal: Equatable {
         let number: Int64
@@ -73,6 +91,9 @@ struct CategoryScreen: SidecarScreenValue {
         let loginId: String
         let name: String
         let drawn: KitShown
+        /// the sdk still holds the one drawn: it shows until its answer is
+        /// known, or the screen went
+        let hasPassword: Bool
         /// rises with each password drawn
         let drawNumber: Int64
         let length: Int
@@ -95,10 +116,13 @@ struct CategoryScreen: SidecarScreenValue {
     var task = BurnerTask()
     var vaultErrorId = ""
     var logins = SidecarRows<Login>()
+    /// the same under when they last changed, none for a few
+    var loginDays: [LoginDay] = []
     var loginCount = 0
     var canSearchLogins = false
     var canAddLogin = false
     var canEditLogins = false
+    var unlock: Unlock?
     var reveal: Reveal?
     var form: Form?
     var addressRotation: AddressRotation?
@@ -126,7 +150,13 @@ final class CategoryController: SidecarScreenController {
         return { sub?.close() }
     }
 
-    func start() { category.start() }
+    func start() {
+        // where the person is now: the days are theirs
+        let zone = BurnerZone()
+        category.setTimeZone(zone.name, offsetSeconds: zone.offsetSeconds)
+        category.start()
+    }
+
     func stop() { category.stop() }
     func close() { category.close() }
 
@@ -160,6 +190,7 @@ final class CategoryController: SidecarScreenController {
         next.canSearchLogins = snapshot.canSearchLogins
         next.canAddLogin = snapshot.canAddLogin
         next.canEditLogins = snapshot.canEditLogins
+        next.unlock = snapshot.unlock.map { .init(number: $0.number, name: $0.name, secret: $0.secret) }
         next.reveal = snapshot.reveal.map {
             .init(number: $0.number, loginId: $0.entryId, secret: $0.secret, shown: KitShown($0.read))
         }
@@ -194,7 +225,25 @@ final class CategoryController: SidecarScreenController {
         next.mailUnread = snapshot.mailUnread.map(BurnerCount.init)
         let fits = next.logins.apply(snapshot.loginList) { snapshot.logins?.get($0).map(login) }
             && next.mail.apply(snapshot.mailList) { snapshot.mail?.get($0).map(MailRow.init) }
+        next.loginDays = days(snapshot.loginDays, of: next.logins.rows)
         return fits ? next : nil
+    }
+
+    // each day counts the logins under it, from the first
+    private static func days(
+        _ days: SdkSidecarMailDayList?,
+        of logins: [CategoryScreen.Login]
+    ) -> [CategoryScreen.LoginDay] {
+        var index = 0
+        var headed: [CategoryScreen.LoginDay] = []
+        for day in burnerValues(days?.len(), { days?.get($0) }) {
+            let count = max(0, day.count)
+            headed.append(.init(id: day.day, logins: Array(logins.dropFirst(index).prefix(count))))
+            index += count
+        }
+        // a list and its days are of one snapshot, and are drawn whole if they
+        // ever were not
+        return index == logins.count ? headed : []
     }
 
     private static func login(_ login: SdkSidecarMailLogin) -> CategoryScreen.Login {
@@ -218,6 +267,7 @@ final class CategoryController: SidecarScreenController {
             loginId: rotation.entryId,
             name: rotation.name,
             drawn: KitShown(rotation.drawn),
+            hasPassword: rotation.hasPassword,
             drawNumber: rotation.drawNumber,
             length: rotation.length,
             hasCapitals: rotation.capital,
@@ -248,6 +298,8 @@ final class CategoryController: SidecarScreenController {
     /// `secret` is an SdkSidecarMailSecret* value.
     func reveal(_ secret: String, of loginId: String) { category.reveal(loginId, secret: secret) }
     func hideReveal() { category.hideReveal() }
+    /// What came of the system's prompt for the unlock with this number.
+    func unlocked(_ number: Int64, _ isUnlocked: Bool) { category.unlocked(number, ok: isUnlocked) }
     func showUses(of loginId: String) { category.showUses(loginId) }
     func hideUses() { category.hideUses() }
 

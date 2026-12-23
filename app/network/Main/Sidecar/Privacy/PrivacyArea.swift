@@ -22,7 +22,7 @@ struct PrivacyArea: View {
         case .privacy:
             SidecarComing(title: sidecarText("private_title"))
         case .disclosures:
-            SidecarComing(title: sidecarText("disclosures_title"))
+            DisclosuresView()
         }
     }
 }

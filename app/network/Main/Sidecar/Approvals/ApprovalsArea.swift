@@ -19,9 +19,9 @@ struct ApprovalsArea: View {
     var body: some View {
         switch route {
         case .pending:
-            SidecarComing(title: sidecarText("settings_pending_approvals"))
+            PendingApprovalsView()
         case .automatic:
-            SidecarComing(title: sidecarText("settings_auto_approval_title"))
+            AutoApprovalsView()
         }
     }
 }

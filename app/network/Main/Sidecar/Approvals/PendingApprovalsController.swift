@@ -1,0 +1,234 @@
+//
+//  PendingApprovalsController.swift
+//  URnetwork
+//
+//  Settings > Pending approvals over the sdk's SidecarApprovalsViewController.
+//
+
+import Foundation
+import URnetworkSdk
+
+struct PendingApprovalsScreen: SidecarScreenValue {
+    struct Row: SidecarRow {
+        let id: String
+        let version: Int64
+        /// an SdkSidecarApprovalKind*, and a request's act
+        let kindId: String
+        let actionId: String
+        let deviceName: String
+        let at: Date?
+        /// this device refused it before
+        let isRefused: Bool
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    var rows = SidecarRows<Row>()
+    var detail: PendingApproval?
+    /// why the item that was open closed by itself, an SdkSidecarApprovalsClosed*
+    var closedId = ""
+    /// the decision that is out, "" for none
+    var decidingId = ""
+    /// what came of the last one, an SdkSidecarApprovalsOutcome*
+    var outcomeId = ""
+    var outcomeText = ""
+}
+
+/// One item whole, as a decision signs it.
+struct PendingApproval {
+    /// `id` names the line, an SdkSidecarApprovalField*; `before` is what a
+    /// change replaces
+    struct Field {
+        let id: String
+        let text: String
+        let before: String
+        let isChange: Bool
+    }
+
+    /// an event of a calendar write
+    struct Event: Identifiable {
+        let id: Int64
+        let isOn: Bool
+        let operationId: String
+        let title: String
+        let fields: [Field]
+        let flags: [String]
+    }
+
+    /// one of the old browser devices a cleanup removes
+    struct OldDevice: Identifiable {
+        let id: String
+        let addedAt: Date?
+        let changedAt: Date?
+    }
+
+    /// what a decision names, so that it is of what the person read
+    let version: Int64
+    let key: String
+    let kindId: String
+    let actionId: String
+    let approvalId: String
+    let deviceName: String
+    let deviceId: String
+    let memberId: String
+    let at: Date?
+    /// lines of digit groups, "" for none
+    let safetyNumber: String
+    /// the core's own rendering of the act, with what an agent wrote in it:
+    /// shown, never followed
+    let text: String
+    let useCount: Int64
+    let isTemplate: Bool
+    let refusedText: String
+    let fields: [Field]
+    let flags: [String]
+    let events: [Event]
+    let oldDevices: [OldDevice]
+    let asksPresence: Bool
+    /// a device is let in only once the person says they compared its number
+    let asksCompare: Bool
+    let isCompared: Bool
+    /// this device takes an approval of it, and whether it does as it stands
+    let offersApprove: Bool
+    let canApprove: Bool
+    let canDeny: Bool
+    let canRevoke: Bool
+}
+
+final class PendingApprovalsController: SidecarScreenController {
+    private let approvals: SdkSidecarApprovalsViewController
+
+    init?(_ source: SidecarSource) {
+        guard let approvals = source.sidecar.openApprovalsViewController(source.api) else { return nil }
+        self.approvals = approvals
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = approvals.add(PendingApprovalsChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { approvals.start() }
+    func stop() { approvals.stop() }
+    func close() { approvals.close() }
+
+    func read(after held: PendingApprovalsScreen?) -> PendingApprovalsScreen? {
+        sidecarRead(after: held, from: PendingApprovalsScreen(), since: approvals.getSnapshotSince) { next, snapshot in
+            next.version = snapshot.version
+            next.shown = KitShown(snapshot.read)
+            if next.detail?.version != snapshot.detail?.version {
+                next.detail = snapshot.detail.map(PendingApproval.init)
+            }
+            next.closedId = snapshot.closedId
+            next.decidingId = snapshot.decidingId
+            next.outcomeId = snapshot.outcomeId
+            next.outcomeText = snapshot.outcomeText
+            return next.rows.apply(snapshot.list) { index in
+                snapshot.rows?.get(index).map {
+                    .init(
+                        id: $0.key,
+                        version: $0.version,
+                        kindId: $0.kindId,
+                        actionId: $0.actionId,
+                        deviceName: $0.deviceName,
+                        at: sidecarDate(millis: $0.atMillis),
+                        isRefused: $0.refused
+                    )
+                }
+            }
+        }
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func refresh() { approvals.refresh() }
+    func loadOlder() { approvals.loadOlder() }
+    func loadNewer() { approvals.loadNewer() }
+    func setAtNewest(_ isAtNewest: Bool) { approvals.setAtNewest(isAtNewest) }
+    func open(_ key: String) { approvals.open(key) }
+    func closeDetail() { approvals.closeDetail() }
+
+    func setCompared(_ approval: PendingApproval, _ isCompared: Bool) {
+        approvals.setCompared(approval.version, compared: isCompared)
+    }
+
+    func setEvent(_ event: PendingApproval.Event, isOn: Bool) {
+        approvals.setEventOn(event.id, on: isOn)
+    }
+
+    func approve(_ approval: PendingApproval) {
+        approvals.decide(approval.version, decision: SdkSidecarDecisionApprove)
+    }
+
+    func deny(_ approval: PendingApproval) {
+        approvals.decide(approval.version, decision: SdkSidecarDecisionDeny)
+    }
+
+    func revoke(_ approval: PendingApproval) {
+        approvals.decide(approval.version, decision: SdkSidecarDecisionRevoke)
+    }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class PendingApprovalsChanges: NSObject, SdkSidecarApprovalsViewListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func approvalsViewChanged() {
+        changed()
+    }
+}
+
+private extension PendingApproval {
+    init(_ detail: SdkSidecarApprovalDetail) {
+        version = detail.version
+        key = detail.key
+        kindId = detail.kindId
+        actionId = detail.actionId
+        approvalId = detail.approvalId
+        deviceName = detail.deviceName
+        deviceId = detail.deviceId
+        memberId = detail.memberId
+        at = sidecarDate(millis: detail.atMillis)
+        safetyNumber = detail.safetyNumber
+        text = detail.text
+        useCount = detail.useCount
+        isTemplate = detail.template
+        refusedText = detail.refusedText
+        fields = Self.fields(detail.fields)
+        flags = detail.flags.map(sidecarStrings) ?? []
+        events = sidecarValues(detail.events?.len(), { detail.events?.get($0) }) {
+            Event(
+                id: $0.index,
+                isOn: $0.on,
+                operationId: $0.operationId,
+                title: $0.title,
+                fields: Self.fields($0.fields),
+                flags: $0.flags.map(sidecarStrings) ?? []
+            )
+        }
+        oldDevices = sidecarValues(detail.workers?.len(), { detail.workers?.get($0) }) {
+            OldDevice(
+                id: $0.deviceId,
+                addedAt: sidecarDate(millis: $0.admittedAtMillis),
+                changedAt: sidecarDate(millis: $0.changedAtMillis)
+            )
+        }
+        asksPresence = detail.asksPresence
+        asksCompare = detail.asksCompare
+        isCompared = detail.compared
+        offersApprove = detail.offersApprove
+        canApprove = detail.canApprove
+        canDeny = detail.canDeny
+        canRevoke = detail.canRevoke
+    }
+
+    static func fields(_ list: SdkSidecarApprovalFieldList?) -> [Field] {
+        sidecarValues(list?.len(), { list?.get($0) }) {
+            Field(id: $0.labelId, text: $0.text, before: $0.before, isChange: $0.changes)
+        }
+    }
+}

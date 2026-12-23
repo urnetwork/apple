@@ -55,6 +55,19 @@ struct SupportAttachSheet: View {
                     KitRow(title: sidecarText("support_preview"), end: .go(), action: { controller?.readBundle() })
                 }
             }
+            #if os(iOS)
+            if UIDevice.current.userInterfaceIdiom == .phone {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("support_attach_device_logs"),
+                            supporting: sidecarText("coming_soon"),
+                            isEnabled: false
+                        )
+                    }
+                }
+            }
+            #endif
             KitPageNote(sidecarText("support_attach_note"))
         } foot: {
             KitButton(

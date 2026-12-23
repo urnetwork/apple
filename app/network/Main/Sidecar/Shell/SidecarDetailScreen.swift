@@ -24,7 +24,9 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
     private let detail: (Controller.Screen, Controller?) -> Detail
 
     /// `detailId` names what is open, nil for nothing; `onCloseDetail` runs
-    /// when the person goes back from it. The rest is SidecarScreen's.
+    /// when the person goes back from it, and again at each change while the
+    /// controller still holds it, as it may while an act of it is out. The rest
+    /// is SidecarScreen's.
     init(
         open: @escaping (SidecarSource) -> Controller?,
         detailId: @escaping (Controller.Screen) -> String?,
@@ -66,6 +68,11 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
         .onChange(of: openId) { _ in
             leftId = nil
         }
+        .onChange(of: holder.screen?.version) { _ in
+            if let leftId, leftId == openId, let controller = holder.controller {
+                onCloseDetail(controller)
+            }
+        }
     }
 }
 
@@ -75,24 +82,24 @@ private struct SidecarDetailPage<Controller: SidecarScreenController, Detail: Vi
     let detailId: (Controller.Screen) -> String?
     let detail: (Controller.Screen, Controller?) -> Detail
 
-    @StateObject private var last = SidecarLastScreen<Controller.Screen>()
+    @StateObject private var last = SidecarLast<Controller.Screen>()
 
     var body: some View {
         let now = holder.screen.flatMap { detailId($0) == nil ? nil : $0 }
         let _ = last.keep(now)
-        if let screen = now ?? last.screen {
+        if let screen = now ?? last.value {
             detail(screen, now == nil ? nil : holder.controller)
         }
     }
 }
 
 /// Nobody draws from its changes: it is written while the page is drawn.
-private final class SidecarLastScreen<Screen>: ObservableObject {
-    private(set) var screen: Screen?
+final class SidecarLast<Value>: ObservableObject {
+    private(set) var value: Value?
 
-    func keep(_ screen: Screen?) {
-        if let screen {
-            self.screen = screen
+    func keep(_ value: Value?) {
+        if let value {
+            self.value = value
         }
     }
 }

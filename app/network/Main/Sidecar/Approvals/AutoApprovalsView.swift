@@ -147,14 +147,19 @@ private struct AutoApprovalReviewPage: View {
             isBusy: isSaving
         ) {
             if !review.canSave {
-                KitOutcome(sidecarText("auto_approvals_read_first"))
+                KitPageNote(sidecarText("auto_approvals_read_first"))
             }
             if let disclosure = review.disclosure {
                 DisclosureSections(text: disclosure)
             }
         }
-        .navigationDestination(isPresented: $isReadingDisclosures) {
-            DisclosuresView()
+        // back from it the choice is made again, as the review was of what was
+        // read before
+        .signedInSheet(isPresented: $isReadingDisclosures, onDismiss: {
+            controller?.cancelReview()
+            controller?.refresh()
+        }) {
+            DisclosuresSheet()
         }
     }
 }

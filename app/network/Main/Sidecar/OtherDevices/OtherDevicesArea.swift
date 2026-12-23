@@ -18,7 +18,7 @@ struct OtherDevicesArea: View {
     var body: some View {
         switch route {
         case .home:
-            SidecarComing(title: sidecarText("other_device_title"))
+            OtherDevicesView()
         }
     }
 }

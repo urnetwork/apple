@@ -41,6 +41,23 @@ struct KitOutcome: View {
     }
 }
 
+/// Quiet words between the parts of a page, a block of their own. Nothing at
+/// all for nil or no words.
+struct KitPageNote: View {
+    let text: String?
+
+    init(_ text: String?) {
+        self.text = text
+    }
+
+    var body: some View {
+        if let text, !text.isEmpty {
+            KitNote(text: text)
+                .padding(.top, KitSpace.gap(.block))
+        }
+    }
+}
+
 /// A text whole on its card, to read and to copy: what an act does, or a
 /// number to compare, which reads left to right in every language.
 struct KitCardText: View {
@@ -67,5 +84,21 @@ struct KitCardText: View {
             words
                 .font(isLarge ? themeManager.currentTheme.kitBodyFont : themeManager.currentTheme.kitDetailFont)
         }
+    }
+}
+
+/// A sentence or two on the page itself, not on a card: what a sheet asks, or
+/// what a page is for.
+struct KitPlainText: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(themeManager.currentTheme.kitBodyFont)
+            .foregroundColor(themeManager.currentTheme.textColor)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

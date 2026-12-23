@@ -25,6 +25,25 @@ struct DisclosuresView: View {
     }
 }
 
+/// The same over a page that waits until the person has read them.
+struct DisclosuresSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            DisclosuresView()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close") { dismiss() }
+                    }
+                }
+        }
+        #if os(macOS)
+        .frame(minWidth: 480, minHeight: 480)
+        #endif
+    }
+}
+
 private struct DisclosuresList: View {
     let screen: DisclosuresScreen
     let controller: DisclosuresController?

@@ -76,7 +76,7 @@ private struct PendingApprovalPage: View {
     var body: some View {
         KitScreen(title: PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)) {
             KitOutcome(PendingApprovalWords.outcome(id: screen.outcomeId, text: screen.outcomeText))
-            KitOutcome(approval.refusedText)
+            KitPageNote(approval.refusedText)
             facts(about)
             safety
             if !approval.text.isEmpty {
@@ -85,7 +85,7 @@ private struct PendingApprovalPage: View {
                 }
             }
             ForEach(Array(approval.flags.enumerated()), id: \.offset) { _, flag in
-                KitOutcome(flag)
+                KitPageNote(flag)
             }
             ForEach(approval.events) { event in
                 KitSection { card(event) }

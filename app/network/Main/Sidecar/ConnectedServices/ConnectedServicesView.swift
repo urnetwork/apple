@@ -1,0 +1,347 @@
+//
+//  ConnectedServicesView.swift
+//  URnetwork
+//
+//  Settings > Connected services: the accounts the person's agents may use,
+//  connecting one, and ending one.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct ConnectedServicesView: View {
+    /// the connection whose page is open
+    @State private var openKey: String?
+
+    var body: some View {
+        SidecarDetailScreen(
+            open: ConnectedServicesController.init,
+            detailId: { screen in
+                screen.service.map { "service:" + $0.id }
+                    ?? openKey.flatMap { key in screen.rows.rows.contains { $0.id == key } ? key : nil }
+            },
+            onCloseDetail: { controller in
+                openKey = nil
+                controller.cancelSignIn()
+                controller.closeService()
+            }
+        ) { screen, controller in
+            ConnectedServicesList(screen: screen ?? ConnectedServicesScreen(), controller: controller) { connection in
+                controller?.closeService()
+                openKey = connection.id
+            }
+        } detail: { screen, controller in
+            if let service = screen.service {
+                ConnectServicePage(screen: screen, service: service, controller: controller)
+            } else if let connection = screen.rows.rows.first(where: { $0.id == openKey }) {
+                ConnectionPage(screen: screen, connection: connection, controller: controller)
+            }
+        }
+    }
+}
+
+private struct ConnectedServicesList: View {
+    @Environment(\.openURL) private var openURL
+
+    let screen: ConnectedServicesScreen
+    let controller: ConnectedServicesController?
+    let open: (ConnectedServicesScreen.Connection) -> Void
+
+    var body: some View {
+        let words = KitReadWords.page(
+            empty: sidecarText("connections_none"),
+            failed: sidecarText("connections_failed")
+        )
+        KitWindowList(
+            rows: screen.rows,
+            newest: .first,
+            failed: words.failed,
+            onOlder: { controller?.loadOlder() },
+            onNewer: { controller?.loadNewer() }
+        ) { connection in
+            KitRow(
+                title: connection.label,
+                supporting: KitRules.facts([
+                    connection.serviceName == connection.label ? nil : connection.serviceName,
+                    connection.accountName,
+                ]),
+                end: end(connection),
+                action: { open(connection) }
+            )
+        } head: {
+            KitOutcome(ConnectedServicesWords.notice(screen))
+            if screen.ending == nil, let url = URL(string: screen.pageUrl), !screen.pageUrl.isEmpty {
+                KitSection {
+                    KitGroup {
+                        KitRow(title: sidecarText("connections_provider_page"), end: .go(), action: { openURL(url) })
+                    }
+                }
+            }
+            // connecting comes first where there is nothing connected
+            if screen.shown.body == .content || screen.shown.body == .empty {
+                services
+            }
+            KitRead(shown: screen.shown, words: words, onRetry: { controller?.refresh() }) {}
+                .padding(.top, KitSpace.gap(.block))
+        }
+        .kitPage(title: sidecarText("settings_connected_services"))
+    }
+
+    private var services: some View {
+        KitSection(title: sidecarText("connections_connect_title")) {
+            if !screen.canConnect {
+                KitNote(text: sidecarText("connections_no_browser"))
+            } else {
+                KitRead(
+                    shown: screen.servicesShown,
+                    words: .page(
+                        empty: sidecarText("connections_no_services"),
+                        failed: sidecarText("connections_services_failed")
+                    ),
+                    isInCard: true,
+                    onRetry: { controller?.refresh() }
+                ) {
+                    KitRows(rows: screen.services) { service in
+                        KitRow(
+                            title: service.name,
+                            supporting: service.summary.isEmpty ? nil : service.summary,
+                            end: .go(),
+                            action: { controller?.chooseService(service) }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private func end(_ connection: ConnectedServicesScreen.Connection) -> KitEnd {
+        if screen.actKey == connection.id {
+            return .busy
+        }
+        switch connection.stateId {
+        case SdkSidecarConnectionActive: return .go()
+        case SdkSidecarConnectionElsewhere: return .chip(sidecarText("connections_elsewhere"))
+        case SdkSidecarConnectionSuspended: return .chip(sidecarText("connections_suspended"), .caution)
+        default: return .chip(sidecarText("connections_rejected"), .caution)
+        }
+    }
+}
+
+/// One connection: what an agent may do with it, and ending it.
+private struct ConnectionPage: View {
+    let screen: ConnectedServicesScreen
+    let connection: ConnectedServicesScreen.Connection
+    let controller: ConnectedServicesController?
+
+    private var isIdle: Bool { screen.actId.isEmpty && controller != nil }
+
+    var body: some View {
+        KitScreen(title: connection.label) {
+            KitOutcome(ConnectedServicesWords.notice(screen))
+            SignInQuestion(screen: screen)
+            KitPageNote(state)
+            KitSection {
+                KitGroup { KitFacts(facts: facts) }
+            }
+            if !connection.features.isEmpty {
+                KitSection(title: sidecarText("connections_features")) {
+                    KitRows(rows: connection.features) { feature in
+                        KitRow(title: feature.words, end: end(feature))
+                    }
+                }
+            }
+        }
+        .kitFoot { foot }
+        .sidecarSheet(
+            screen.ending,
+            id: \.key,
+            onClose: { controller?.keepConnection() }
+        ) { ending in
+            SidecarQuestion(
+                title: sidecarText("connections_disconnect_title", sidecarName(ending.label)),
+                message: ConnectedServicesWords.ending(ending),
+                confirm: KitAction(
+                    label: ending.isNotRevoked
+                        ? sidecarText("connections_remove_anyway")
+                        : String(localized: "Disconnect"),
+                    isDanger: true,
+                    isEnabled: ending.version != 0 && !ending.isFailed
+                ) { controller?.disconnect(ending) },
+                isBusy: screen.actId == SdkSidecarConnectionActDisconnect || (ending.version == 0 && !ending.isFailed),
+                onCancel: { controller?.keepConnection() }
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var foot: some View {
+        let disconnect = KitAction(label: String(localized: "Disconnect"), isDanger: true, isEnabled: isIdle) {
+            controller?.askDisconnect(connection)
+        }
+        if !screen.disclosureId.isEmpty {
+            SignInAnswers(controller: controller)
+        } else if let signIn, screen.canConnect {
+            KitButtonPair(secondary: disconnect, primary: signIn, isBusy: screen.actKey == connection.id)
+        } else {
+            KitButton(action: disconnect, weight: .secondary, isFullWidth: true)
+        }
+    }
+
+    private var signIn: KitAction? {
+        switch connection.stateId {
+        case SdkSidecarConnectionRejected:
+            return KitAction(label: String(localized: "Reconnect"), isEnabled: isIdle) { controller?.reconnect(connection) }
+        case SdkSidecarConnectionElsewhere:
+            return KitAction(label: sidecarText("connections_use_here"), isEnabled: isIdle) { controller?.useHere(connection) }
+        default:
+            return nil
+        }
+    }
+
+    private var state: String? {
+        switch connection.stateId {
+        case SdkSidecarConnectionRejected: return sidecarText("connections_rejected_detail")
+        case SdkSidecarConnectionSuspended: return sidecarText("connections_suspended_detail")
+        case SdkSidecarConnectionElsewhere: return sidecarText("connections_elsewhere_detail")
+        default: return nil
+        }
+    }
+
+    private var facts: [KitFact] {
+        var facts = [KitFact(label: sidecarText("connections_service"), value: connection.serviceName)]
+        if !connection.accountName.isEmpty {
+            facts.append(KitFact(label: String(localized: "Account"), value: sidecarAddress(connection.accountName)))
+        }
+        if let at = connection.connectedAt {
+            facts.append(KitFact(label: String(localized: "Connected"), value: sidecarWhen(at)))
+        }
+        if connection.isDirect {
+            facts.append(KitFact(label: String(localized: "Network"), value: sidecarText("connections_direct")))
+        }
+        return facts
+    }
+
+    private func end(_ feature: ConnectedServicesScreen.Feature) -> KitEnd {
+        if feature.canAdd && screen.canConnect {
+            return .act(KitAction(label: sidecarText("add"), isEnabled: isIdle) {
+                controller?.addFeature(feature, to: connection)
+            })
+        }
+        return .value(feature.isOn ? String(localized: "On") : String(localized: "Off"))
+    }
+}
+
+/// A service to connect: what an agent may do with it is the person's choice,
+/// none at first.
+private struct ConnectServicePage: View {
+    let screen: ConnectedServicesScreen
+    let service: ConnectedServicesScreen.Service
+    let controller: ConnectedServicesController?
+
+    var body: some View {
+        let isConnecting = screen.actId == SdkSidecarConnectionActConnect
+        KitScreen(title: service.name) {
+            KitOutcome(ConnectedServicesWords.notice(screen))
+            SignInQuestion(screen: screen)
+            KitPageNote(service.summary)
+            KitSection(title: sidecarText("connections_features")) {
+                KitRows(rows: service.features) { feature in
+                    KitRow(
+                        title: feature.words,
+                        end: .toggle(isOn: feature.isOn) { controller?.setFeature(feature, isOn: $0) },
+                        isEnabled: !isConnecting && controller != nil
+                    )
+                }
+            }
+        }
+        .kitFoot {
+            if screen.disclosureId.isEmpty {
+                KitButton(
+                    action: KitAction(
+                        label: String(localized: "Connect"),
+                        isEnabled: service.features.contains { $0.isOn } && controller != nil
+                    ) { controller?.connect(service) },
+                    weight: .primary,
+                    isFullWidth: true,
+                    isBusy: isConnecting
+                )
+            } else {
+                SignInAnswers(controller: controller)
+            }
+        }
+    }
+}
+
+/// What the service sees is read before the browser opens.
+private struct SignInQuestion: View {
+    let screen: ConnectedServicesScreen
+
+    @State private var isReadingDisclosures = false
+
+    var body: some View {
+        // a sheet and not a pushed page, which would end the sign-in that waits
+        Group {
+            if !screen.disclosureId.isEmpty {
+                KitSection {
+                    KitAttention(
+                        title: sidecarText("connections_read_first"),
+                        message: sidecarText("connections_read_first_body"),
+                        actions: [KitAction(label: sidecarText("settings_auto_approval_review")) {
+                            isReadingDisclosures = true
+                        }]
+                    )
+                }
+            }
+        }
+        .signedInSheet(isPresented: $isReadingDisclosures) {
+            DisclosuresSheet()
+        }
+    }
+}
+
+private struct SignInAnswers: View {
+    let controller: ConnectedServicesController?
+
+    var body: some View {
+        KitButtonPair(
+            secondary: KitAction(label: String(localized: "Cancel")) { controller?.cancelSignIn() },
+            primary: KitAction(label: String(localized: "Continue")) { controller?.continueSignIn() }
+        )
+    }
+}
+
+enum ConnectedServicesWords {
+    /// How the last act went; nil for nothing to say.
+    static func notice(_ screen: ConnectedServicesScreen) -> String? {
+        let name = sidecarName(screen.noticeName)
+        switch screen.noticeId {
+        case SdkSidecarConnectionNoticeNone: return nil
+        case SdkSidecarConnectionNoticeConnected: return sidecarText("connections_connected", name)
+        case SdkSidecarConnectionNoticeFeaturesOff: return sidecarText("connections_features_off", name)
+        case SdkSidecarConnectionNoticeDisconnected: return sidecarText("connections_disconnected", name)
+        case SdkSidecarConnectionNoticeCheck: return sidecarText("connections_check")
+        default: break
+        }
+        switch screen.noticeErrorId {
+        case SdkSidecarConnectionErrorExpired: return sidecarText("connections_expired")
+        case SdkSidecarConnectionErrorMaxCount: return sidecarText("connections_max")
+        case SdkSidecarConnectionErrorChanged: return sidecarText("connections_changed")
+        case SdkSidecarConnectionErrorNoBrowser: return sidecarText("connections_no_browser")
+        default: return screen.noticeText.isEmpty ? sidecarText("connections_refused") : screen.noticeText
+        }
+    }
+
+    static func ending(_ ending: ConnectedServicesScreen.Ending) -> String {
+        if ending.isFailed {
+            return sidecarText("connections_ending_failed")
+        }
+        if ending.isNotRevoked {
+            return sidecarText("connections_not_revoked")
+        }
+        guard !ending.calendarNames.isEmpty else {
+            return sidecarText("connections_disconnect_body")
+        }
+        let names = ending.calendarNames.map(sidecarName).formatted(.list(type: .and))
+        return sidecarText("connections_disconnect_body") + " " + sidecarText("connections_calendars_go", names)
+    }
+}

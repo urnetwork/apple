@@ -35398,13 +35398,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تأجيل %@ إلى لاحقًا"
+            "value" : "تم تأجيل %@ إلى وقت لاحق"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odložit %@ na později"
+            "value" : "%@ odloženo na později"
           }
         },
         "de" : {
@@ -35422,7 +35422,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cut %@ → later"
+            "value" : "%@ moved to later"
           }
         },
         "es" : {
@@ -35446,7 +35446,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "انتقال %@ به بعد"
+            "value" : "%@ به بعد موکول شد"
           }
         },
         "fr" : {
@@ -35458,7 +35458,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "העברת %@ להמשך"
+            "value" : "%@ הועבר להמשך"
           }
         },
         "hi" : {
@@ -35554,7 +35554,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuyển %@ sang sau"
+            "value" : "Đã chuyển %@ sang sau"
           }
         },
         "zh-Hans" : {

@@ -15,6 +15,8 @@ struct BotSessionJoinedView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     /// kept where its prompt didn't arrive
     @State private var draft = ""
+    /// the person read back, so they know what the session is
+    @State private var hasReadBack = false
 
     let joined: BotSessionsScreen.Joined
     let rows: SidecarRows<BotThreadRow>
@@ -35,11 +37,14 @@ struct BotSessionJoinedView: View {
                 onOlder: { controller?.loadOlderJoined() },
                 onNewer: { controller?.loadNewerJoined() },
                 onNewest: { controller?.setAtNewestJoined(true) },
-                onAtNewest: { controller?.setAtNewestJoined($0) }
+                onAtNewest: {
+                    controller?.setAtNewestJoined($0)
+                    hasReadBack = hasReadBack || !$0
+                }
             ) {
                 switch joined.stateId {
                 case SdkSidecarSessionJoinLive:
-                    KitPageNote(sidecarText("bot_sessions_join_scope"))
+                    EmptyView()
                 case SdkSidecarSessionJoinEnded:
                     let ended = sidecarText("bot_agents_live_unavailable")
                     KitMessage(text: ended)
@@ -50,6 +55,10 @@ struct BotSessionJoinedView: View {
             }
         } foot: { _ in
             if isLive {
+                // where the person writes: over a long thread nobody sees it
+                if joined.sentCount == 0 && !hasReadBack {
+                    KitNote(text: sidecarText("bot_sessions_join_scope"))
+                }
                 BotComposer(
                     text: $draft,
                     prompt: sidecarText("bot_run_reply_to", sidecarName(name)),

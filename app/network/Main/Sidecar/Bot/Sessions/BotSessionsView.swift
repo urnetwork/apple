@@ -186,6 +186,7 @@ private struct BotSessionRow: View {
             KitRow(
                 title: BotSessionWords.name(session.label, key: session.id),
                 supporting: BotSessionWords.facts(session, now: now),
+                supportingShort: session.isCurrent ? BotSessionWords.facts(session, now: now, hasTime: false) : nil,
                 end: end
             )
             ForEach(Array(session.files.enumerated()), id: \.offset) { _, file in
@@ -228,27 +229,35 @@ enum BotSessionWords {
         isHere ? sidecarText("bot_run_this_device") : sidecarText("bot_sessions_another_device")
     }
 
-    static func facts(_ session: BotSessionsScreen.Session, now: Date) -> String? {
+    /// Without its time for the current session's row, where there is no room
+    /// for all of it.
+    static func facts(_ session: BotSessionsScreen.Session, now: Date, hasTime: Bool = true) -> String? {
         KitRules.facts([
             session.isCurrent ? sidecarText("bot_sessions_current") : nil,
             session.actionId == SdkSidecarSessionActionUnavailable ? sidecarText("remote_harnesses_state_unknown") : nil,
-            // the current one is in use here
-            session.isCurrent ? nil : place(session),
+            place(session),
             // how full it is shows only once that is a reason to compact it
             session.isContextNearFull
                 ? sidecarText("bot_sessions_context_used", BotRunWords.share(percent: session.contextPercent)) : nil,
-            session.lastAt.map { sidecarWhen($0, now: now) },
+            hasTime ? session.lastAt.map { when($0, periodId: session.periodId, now: now) } : nil,
         ])
     }
 
+    /// Under Yesterday the hour alone: the heading says the day.
+    static func when(_ at: Date, periodId: String, now: Date) -> String {
+        periodId == SdkSidecarSessionPeriodYesterday
+            ? at.formatted(date: .omitted, time: .shortened) : sidecarWhen(at, now: now)
+    }
+
     private static func place(_ session: BotSessionsScreen.Session) -> String {
-        if session.isHeld {
+        // Current says that it is in use
+        if !session.isCurrent && session.isHeld {
             return sidecarText(
                 "bot_sessions_join_holder",
                 session.holderName.isEmpty ? sidecarText("bot_sessions_another_device") : sidecarName(session.holderName)
             )
         }
-        if session.isInUseHere {
+        if !session.isCurrent && session.isInUseHere {
             return sidecarText("bot_sessions_in_use_here")
         }
         return session.isHere || session.deviceName.isEmpty ? unnamed(isHere: session.isHere) : session.deviceName

@@ -29,6 +29,17 @@ struct BotSessionsTests {
         let facts = BotSessionWords.facts(session(isCurrent: true, isInUseHere: true, isHere: true), now: now)
         #expect(facts?.hasPrefix(sidecarText("bot_sessions_current")) == true)
         #expect(facts?.contains(sidecarText("bot_sessions_in_use_here")) == false)
+        #expect(facts?.contains(sidecarText("bot_run_this_device")) == true)
+    }
+
+    @Test func theCurrentSessionLeavesOutItsTimeAndNeverItsDevice() {
+        let current = session(isCurrent: true, isNearFull: true, deviceName: "Office Mac")
+        let time = BotSessionWords.when(now.addingTimeInterval(-60), periodId: "", now: now)
+        let whole = BotSessionWords.facts(current, now: now)
+        let short = BotSessionWords.facts(current, now: now, hasTime: false)
+        #expect(whole?.contains("Office Mac") == true && whole?.hasSuffix(time) == true)
+        #expect(short?.contains("Office Mac") == true && short?.contains(time) == false)
+        #expect(short?.contains(BotRunWords.share(percent: 93)) == true)
     }
 
     @Test func theContextShowsOnceItIsNearlyFull() {
@@ -48,6 +59,14 @@ struct BotSessionsTests {
     @Test func aSessionWithoutANameHasTheStartOfItsId() {
         #expect(BotSessionWords.name("", key: "0123456789") == sidecarText("bot_sessions_run_id", "01234567"))
         #expect(BotSessionWords.name("Login", key: "0123456789") == "Login")
+    }
+
+    @Test func underYesterdayASessionSaysTheHourAlone() {
+        let now = Date()
+        let at = now.addingTimeInterval(-20 * 60 * 60)
+        #expect(BotSessionWords.when(at, periodId: SdkSidecarSessionPeriodYesterday, now: now)
+            == at.formatted(date: .omitted, time: .shortened))
+        #expect(BotSessionWords.when(at, periodId: SdkSidecarSessionPeriodToday, now: now) == sidecarWhen(at, now: now))
     }
 
     @Test func aFileIsNamedByItsLastPart() {

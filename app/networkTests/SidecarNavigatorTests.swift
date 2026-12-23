@@ -142,7 +142,7 @@ struct SidecarNavigatorTests {
     // MARK: window classes
 
     @Test func aWindowsWidthAndItsFoldSayHowManyColumns() {
-        let settings = SidecarPaneSettings.default()
+        let settings = SidecarPaneSettings.touch()
         #expect(settings.count(width: 599, hasVerticalFold: false, hasLists: true) == 1)
         #expect(settings.count(width: 600, hasVerticalFold: false, hasLists: true) == 2)
         #expect(settings.count(width: 959, hasVerticalFold: false, hasLists: true) == 2)
@@ -152,8 +152,22 @@ struct SidecarNavigatorTests {
         #expect(settings.count(width: 1400, hasVerticalFold: true, hasLists: true) == 2)
     }
 
+    @Test func aMacsColumnsLeaveItsPagesTheirWidth() {
+        let settings = SidecarPaneSettings.desktop()
+        #expect(settings.count(width: 679, hasVerticalFold: false, hasLists: true) == 1)
+        #expect(settings.count(width: 680, hasVerticalFold: false, hasLists: true) == 2)
+        #expect(settings.count(width: 959, hasVerticalFold: false, hasLists: true) == 2)
+        #expect(settings.count(width: 960, hasVerticalFold: false, hasLists: true) == 3)
+        #expect(settings.isHomeFixed)
+        #expect(settings.homeWidth == 280)
+        #expect(settings.listWidth(width: 960) == 280)
+        #expect(settings.listWidth(width: 3000) == 280)
+        #expect(400 <= 680 - settings.homeWidth)
+        #expect(400 <= 960 - settings.homeWidth - settings.listWidth(width: 960))
+    }
+
     @Test func theListKeepsItsBoundsAndLeavesTheMessageRoom() {
-        let settings = SidecarPaneSettings.default()
+        let settings = SidecarPaneSettings.touch()
         #expect(settings.listWidth(width: 960) == 300)
         #expect(settings.listWidth(width: 1200) == 360)
         #expect(settings.listWidth(width: 3000) == 400)

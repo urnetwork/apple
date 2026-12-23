@@ -34,6 +34,7 @@ struct UrButton: View {
     // a label already in the person's language, drawn as it is in the place
     // of `text`
     var words: String? = nil
+    var height: CGFloat = 48
     
     var body: some View {
         
@@ -63,7 +64,7 @@ struct UrButton: View {
                 }
             }
             .frame(maxWidth: isFullWidth ? .infinity : nil)
-            .frame(height: 48)
+            .frame(height: height)
             .padding(.horizontal, 32)
             .contentShape(Rectangle())
         }

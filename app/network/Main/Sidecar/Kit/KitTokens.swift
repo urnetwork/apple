@@ -23,15 +23,21 @@ enum KitSpace {
     /// from the pane's edge to its content, and from a card's edge to its text
     static let edge = l
 
-    /// the least a control takes: to touch, and to a mouse
+    // the Mac is made for a pointer, as Windows and Linux are, and has their
+    // sizes (DESIGN-UI "Sizes")
     #if os(macOS)
+    /// the least a control takes
     static let target: CGFloat = 32
+    /// a filled or outlined button's height
+    static let button: CGFloat = 36
+    /// a row's least height
+    static let row: CGFloat = 48
     #else
     static let target: CGFloat = 44
+    static let button: CGFloat = 48
+    static let row: CGFloat = 56
     #endif
 
-    /// a row's least height
-    static let row: CGFloat = 56
     /// a row's icon, and the most its avatar may be
     static let icon: CGFloat = 24
     static let avatar: CGFloat = 40

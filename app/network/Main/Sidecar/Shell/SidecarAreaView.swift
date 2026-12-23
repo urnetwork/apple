@@ -133,6 +133,8 @@ struct SidecarAreaView<Route: SidecarRoute, Home: View, Page: View>: View {
         switch count {
         case 1:
             return Widths()
+        case 2 where settings.isHomeFixed:
+            return Widths(home: settings.homeWidth)
         case 2:
             let panes = SplitLayout.panes(size: size, sideBySide: true, fold: fold)
             return Widths(home: panes.firstEnd, gap: panes.secondStart - panes.firstEnd)

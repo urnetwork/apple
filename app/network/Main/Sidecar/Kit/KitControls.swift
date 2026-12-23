@@ -60,7 +60,8 @@ struct KitButton: View {
                 enabled: action.isEnabled,
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
-                words: action.label
+                words: action.label,
+                height: KitSpace.button
             )
         case .secondary:
             UrButton(
@@ -70,7 +71,8 @@ struct KitButton: View {
                 enabled: action.isEnabled,
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
-                words: action.label
+                words: action.label,
+                height: KitSpace.button
             )
         case .text:
             Button(role: action.isDanger ? .destructive : nil, action: action.run) {

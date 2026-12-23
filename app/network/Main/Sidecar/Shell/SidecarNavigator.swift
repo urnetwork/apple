@@ -123,29 +123,57 @@ final class SidecarNavigator<Route: SidecarRoute>: ObservableObject {
     }
 }
 
-/// The window classes a sidecar area lays out by (DESIGN-UI "Window classes").
+/// The window classes a sidecar area, and Account with it, lays out by
+/// (DESIGN-UI "Window classes" and "Sizes").
 struct SidecarPaneSettings {
     /// from here two columns
     var twoPaneMinWidth: Double
     /// from here three, where the area has lists
     var threePaneMinWidth: Double
     var homeWidth: Double
+    /// the home keeps `homeWidth` in two columns as in three, rather than its
+    /// share of the window (SplitLayout.panes)
+    var isHomeFixed: Bool
     /// the list's share of what the home leaves
     var listFraction: Double
     var listMinWidth: Double
     var listMaxWidth: Double
 
     static func `default`() -> SidecarPaneSettings {
+        #if os(macOS)
+        return desktop()
+        #else
+        return touch()
+        #endif
+    }
+
+    /// iPhone's and iPad's.
+    static func touch() -> SidecarPaneSettings {
         SidecarPaneSettings(
             twoPaneMinWidth: 600,
             // a home and a list of 300 each and a thing of 360. Android's
-            // 1,040 counts its rail, which the tab bar and the Mac's sidebar
-            // keep outside the area
+            // 1,040 counts its rail, which the tab bar keeps outside the area
             threePaneMinWidth: 960,
             homeWidth: 300,
+            isHomeFixed: false,
             listFraction: 0.4,
             listMinWidth: 300,
             listMaxWidth: 400
+        )
+    }
+
+    /// The Mac's, as Windows' and Linux's: a list is 280 wide, and a page is
+    /// at least 400, which the Mac's shipped pages need. The sidebar is
+    /// outside the area.
+    static func desktop() -> SidecarPaneSettings {
+        SidecarPaneSettings(
+            twoPaneMinWidth: 680,
+            threePaneMinWidth: 960,
+            homeWidth: 280,
+            isHomeFixed: true,
+            listFraction: 0.4,
+            listMinWidth: 280,
+            listMaxWidth: 280
         )
     }
 

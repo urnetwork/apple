@@ -35,8 +35,8 @@ struct BotAttachedCards: View {
     }
 }
 
-/// A harness's prompt as it shows it, for this once (T21). Allow is one of two
-/// equal buttons, and never a key's.
+/// A harness's prompt as it shows it, for this once (T21). Deny is first, and
+/// Allow is never a key's.
 struct BotAttachedAsk: View {
     let run: BotAttachedScreen.Run
     let controller: BotAttachedController?
@@ -45,14 +45,14 @@ struct BotAttachedAsk: View {
         if let prompt = run.prompt {
             let title = KitRules.facts([run.harness, prompt.deviceName, run.session]) ?? ""
             let canAnswer = prompt.canAnswer && controller != nil
-            KitAttention(title: title, message: prompt.text, actions: [
-                KitAction(label: String(localized: "Allow"), isEnabled: canAnswer) {
-                    controller?.answer(run, prompt, isAllowed: true)
-                },
+            KitAttention(title: title, command: prompt.text, actions: [
                 KitAction(label: sidecarText("bot_run_deny"), isEnabled: canAnswer) {
                     controller?.answer(run, prompt, isAllowed: false)
                 },
-            ])
+                KitAction(label: String(localized: "Allow"), isEnabled: canAnswer) {
+                    controller?.answer(run, prompt, isAllowed: true)
+                },
+            ], leadIndex: 1)
             // another prompt of the same run is another card
             .id(prompt.id)
             .onAppear { KitAnnouncement.say(title) }

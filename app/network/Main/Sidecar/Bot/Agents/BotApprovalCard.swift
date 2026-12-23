@@ -21,7 +21,8 @@ struct BotApprovalCard: View {
                 title: sidecarText("bot_agents_needs_approval"),
                 message: approval.isTainted ? sidecarText("private_outside") : nil,
                 command: approval.text,
-                actions: actions
+                actions: actions,
+                leadIndex: approval.canApprove && approval.canDeny ? 1 : 0
             )
             if let line {
                 KitNote(text: line)
@@ -31,17 +32,18 @@ struct BotApprovalCard: View {
         }
     }
 
+    /// Deny first, as on the approval's own page.
     private var actions: [KitAction] {
         let isEnabled = !approval.isDeciding && controller != nil
         var actions: [KitAction] = []
-        if approval.canApprove {
-            actions.append(KitAction(label: sidecarText("bot_run_approve"), isEnabled: isEnabled) {
-                controller?.approve(approval)
-            })
-        }
         if approval.canDeny {
             actions.append(KitAction(label: sidecarText("bot_run_deny"), isEnabled: isEnabled) {
                 controller?.deny(approval)
+            })
+        }
+        if approval.canApprove {
+            actions.append(KitAction(label: sidecarText("bot_run_approve"), isEnabled: isEnabled) {
+                controller?.approve(approval)
             })
         }
         return actions

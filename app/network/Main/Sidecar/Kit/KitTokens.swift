@@ -160,4 +160,7 @@ enum KitColor {
     static let failed = ThemePalette.warningIconColor
     /// a selected row's fill, a step up from its card
     static let selected = ThemePalette.connectShapeHoverColor
+    /// over a card: a message the person wrote, and one their agent did
+    static let mine = Color("UrPink").opacity(0.12)
+    static let agent = ThemePalette.accentMarkColor.opacity(0.10)
 }

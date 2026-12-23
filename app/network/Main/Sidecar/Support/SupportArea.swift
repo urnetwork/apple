@@ -20,7 +20,7 @@ struct SupportArea: View {
 
     var body: some View {
         NavigationStack {
-            SidecarComing(title: String(localized: "Support"))
+            SupportView()
         }
     }
 }

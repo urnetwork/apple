@@ -38,6 +38,8 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
     /// the person came to the newest row or left it: the controller then drops
     /// no row that is being read (the sdk's SetAtNewest)
     let onAtNewest: (Bool) -> Void
+    /// goes to the newest row each time it changes: the person asked for it
+    let goToNewest: Int
     let head: Head
     let content: (Row) -> RowContent
 
@@ -52,6 +54,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         onOlder: @escaping () -> Void,
         onNewer: @escaping () -> Void,
         onAtNewest: @escaping (Bool) -> Void = { _ in },
+        goToNewest: Int = 0,
         @ViewBuilder content: @escaping (Row) -> RowContent,
         @ViewBuilder head: () -> Head
     ) {
@@ -63,6 +66,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         self.onOlder = onOlder
         self.onNewer = onNewer
         self.onAtNewest = onAtNewest
+        self.goToNewest = goToNewest
         self.content = content
         self.head = head()
     }
@@ -93,9 +97,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         GeometryReader { viewport in
             ScrollViewReader { scroll in
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        mark(.first)
-                        head
+                    column(minHeight: viewport.size.height) {
                         endLine(firstEnd)
                         ForEach(Array(rows.rows.enumerated()), id: \.element.id) { index, row in
                             VStack(alignment: .leading, spacing: 0) {
@@ -138,6 +140,11 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                     keepPlace(viewportHeight: viewport.size.height, scroll: scroll)
                     askNearEnds()
                 }
+                .onChange(of: goToNewest) { _ in
+                    place.isFollowing = true
+                    onAtNewest(true)
+                    scrollToNewest(scroll)
+                }
                 .onChange(of: viewport.size.height) { _ in
                     // the keyboard, a fold or a rotation moved the end, and
                     // the person didn't
@@ -146,6 +153,31 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                     }
                 }
             }
+        }
+    }
+
+    /// What is over the rows, and the rows. A thread shorter than its view
+    /// stands at the end, by the field it is written in, and what is over it
+    /// stays at the top.
+    @ViewBuilder
+    private func column<Rows: View>(minHeight: CGFloat, @ViewBuilder rows: () -> Rows) -> some View {
+        switch newest {
+        case .first:
+            LazyVStack(alignment: .leading, spacing: 0) {
+                mark(.first)
+                head
+                rows()
+            }
+        case .last:
+            VStack(alignment: .leading, spacing: 0) {
+                mark(.first)
+                head
+                Spacer(minLength: 0)
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    rows()
+                }
+            }
+            .frame(minHeight: minHeight)
         }
     }
 

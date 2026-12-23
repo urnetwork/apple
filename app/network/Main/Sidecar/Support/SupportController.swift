@@ -1,0 +1,397 @@
+//
+//  SupportController.swift
+//  URnetwork
+//
+//  The Support tab over the sdk's SidecarSupportViewController.
+//
+
+import Foundation
+import URnetworkSdk
+
+struct SupportScreen: SidecarScreenValue {
+    struct File: Identifiable {
+        let id: String
+        let name: String
+        let path: String
+        let byteCount: Int64
+    }
+
+    struct Row: SidecarRow {
+        let id: String
+        let version: Int64
+        /// the item it belongs to, by support's number; "" while it has none
+        let entry: String
+        /// an SdkSidecarSupportSender*
+        let senderId: String
+        let agentName: String
+        let showsSender: Bool
+        let text: String
+        let at: Date?
+        let isUnread: Bool
+        let files: [File]
+        /// the events of the support bundle it carries, nil for none
+        let bundleEventCount: Int64?
+        let isItemEnd: Bool
+        /// an SdkSidecarSupportStatus*
+        let statusId: String
+        let fixedVersion: String
+        /// an SdkSidecarSupportOutbox*, "" for a message support has
+        let outboxId: String
+        let clientRef: String
+        let canReply: Bool
+        let canDelete: Bool
+        let canResend: Bool
+        let canDiscard: Bool
+    }
+
+    /// how many items stand at a status, an SdkSidecarSupportStatus*
+    struct StatusCount {
+        let statusId: String
+        let count: Int
+    }
+
+    struct Attachments {
+        var files: [File] = []
+        var areFilesChecked = false
+        var isBundleChecked = false
+        var checkedCount = 0
+    }
+
+    /// the support bundle whole, as support would read it
+    struct Bundle {
+        let shown: KitShown
+        let eventCount: Int
+        let omittedCount: Int
+        let lines: [String]
+    }
+
+    struct Agents {
+        var isKnown = false
+        var mayWrite = false
+        var mayAttach = false
+        /// the network's policy keeps it off
+        var isWriteOff = false
+        var isAttachOff = false
+        var isBusy = false
+    }
+
+    /// the erasure of the person's own record of an item they deleted
+    struct Erasure {
+        /// an SdkSidecarSupportErasure*
+        let stateId: String
+        let entry: String
+        let isKeptByTeam: Bool
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    var rows = SidecarRows<Row>()
+    /// the day each row stands under, empty where days don't show
+    var days: [String: String] = [:]
+    var showsFilters = false
+    var unreadCount = 0
+    var statusCounts: [StatusCount] = []
+    var filterStatusId = ""
+    /// an SdkSidecarSupportBanner*
+    var bannerId = ""
+    /// an SdkSidecarSupportComposer*, and why it is closed
+    var composerId = ""
+    var closedReasonId = ""
+    var canSend = false
+    var isSending = false
+    /// what the field holds, wherever `draftVersion` is another: the message
+    /// was sent, or the last one came back
+    var draft = ""
+    var draftVersion: Int64 = 0
+    var replyEntry = ""
+    /// an SdkSidecarSupportRefused*
+    var refusalId = ""
+    var refusalDetail = ""
+    var retryAt: Date?
+    var notice: DisclosureText?
+    var isNoticeBusy = false
+    /// an SdkSidecarSupportNoticeError*
+    var noticeErrorId = ""
+    /// the message waits for the notice to be read
+    var isNoticeWaiting = false
+    var asksSecret = false
+    var secretFileName = ""
+    var attached = Attachments()
+    var isAttaching = false
+    var selection = Attachments()
+    var isSelectionBusy = false
+    /// an SdkSidecarSupportFileError*
+    var selectionErrorId = ""
+    var fileMaxCount = 0
+    var bundle: Bundle?
+    var agents = Agents()
+    /// the entries and the messages something is being done to
+    var busyIds: Set<String> = []
+    /// an SdkSidecarSupportAct*, and on what
+    var failedActId = ""
+    var failedId = ""
+    var erasure: Erasure?
+}
+
+final class SupportController: SidecarScreenController {
+    private let support: SdkSidecarSupportViewController
+
+    init?(_ source: SidecarSource) {
+        guard let support = source.sidecar.openSupportViewController(source.api) else { return nil }
+        self.support = support
+        if let directory = SupportPictures.shared.directory {
+            support.setFileRoot(directory.path)
+        }
+        let kept = SupportDraft.take()
+        if !kept.isEmpty {
+            support.restore(kept)
+        }
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = support.add(SupportChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() {
+        // this one goes on with the message itself
+        SupportDraft.drop(of: self)
+        support.start()
+    }
+
+    /// The message outlives this controller, which may close now: the Mac
+    /// makes a tab's screens again at each visit.
+    func stop() {
+        SupportDraft.keep(support.save(), of: self)
+        support.stop()
+    }
+
+    func close() {
+        support.close()
+        SupportPictures.shared.release(by: self)
+    }
+
+    func read(after held: SupportScreen?) -> SupportScreen? {
+        let screen = sidecarRead(after: held, from: SupportScreen(), since: support.getSnapshotSince) { next, snapshot in
+            Self.read(snapshot, into: &next)
+        }
+        if let screen {
+            let files = screen.attached.files + screen.selection.files
+            SupportPictures.shared.hold(
+                Set(files.map(\.path)), by: self, isSettled: !screen.isSending && !screen.isSelectionBusy
+            )
+        }
+        return screen
+    }
+
+    private static func read(_ snapshot: SdkSidecarSupportSnapshot, into next: inout SupportScreen) -> Bool {
+        next.version = snapshot.version
+        next.shown = KitShown(snapshot.read)
+        next.showsFilters = snapshot.showsFilters
+        next.unreadCount = snapshot.counts?.unreadCount ?? 0
+        next.statusCounts = statusCounts(snapshot.counts)
+        next.filterStatusId = snapshot.filterStatusId
+        next.bannerId = snapshot.bannerId
+        next.composerId = snapshot.composerId
+        next.closedReasonId = snapshot.closedReasonId
+        next.canSend = snapshot.canSend
+        next.isSending = snapshot.sending
+        next.draft = snapshot.draft
+        next.draftVersion = snapshot.draftVersion
+        next.replyEntry = snapshot.replyEntry
+        next.refusalId = snapshot.refusalId
+        next.refusalDetail = snapshot.refusalDetail
+        next.retryAt = sidecarDate(millis: snapshot.retryAtMillis)
+        next.notice = snapshot.notice.map { DisclosureText($0) }
+        next.isNoticeBusy = snapshot.noticeBusy
+        next.noticeErrorId = snapshot.noticeErrorId
+        next.isNoticeWaiting = snapshot.noticeWaits
+        next.asksSecret = snapshot.asksSecret
+        next.secretFileName = snapshot.secretFileName
+        next.attached = .init(snapshot.attached)
+        next.isAttaching = snapshot.attachOpen
+        next.selection = .init(snapshot.selection)
+        next.isSelectionBusy = snapshot.selectionBusy
+        next.selectionErrorId = snapshot.selectionErrorId
+        next.fileMaxCount = snapshot.fileMaxCount
+        next.bundle = snapshot.bundle.map {
+            .init(
+                shown: KitShown($0.read),
+                eventCount: Int($0.eventCount),
+                omittedCount: Int($0.omittedCount),
+                lines: $0.text.components(separatedBy: "\n")
+            )
+        }
+        next.agents = snapshot.agents.map {
+            .init(
+                isKnown: $0.known,
+                mayWrite: $0.mayWrite,
+                mayAttach: $0.mayAttach,
+                isWriteOff: $0.networkWriteOff,
+                isAttachOff: $0.networkAttachOff,
+                isBusy: $0.busy
+            )
+        } ?? .init()
+        next.busyIds = Set(snapshot.busyIds.map(sidecarStrings) ?? [])
+        next.failedActId = snapshot.failedActId
+        next.failedId = snapshot.failedId
+        next.erasure = snapshot.erasure.flatMap {
+            $0.stateId == SdkSidecarSupportErasureNone
+                ? nil
+                : .init(stateId: $0.stateId, entry: $0.entry, isKeptByTeam: $0.teamKeepsRow)
+        }
+        guard next.rows.apply(snapshot.list, row: { snapshot.rows?.get($0).map(SupportScreen.Row.init) }) else {
+            return false
+        }
+        next.days = snapshot.showsDays ? SupportDays.names(next.rows.rows.map { (id: $0.id, at: $0.at) }) : [:]
+        return true
+    }
+
+    private static func statusCounts(_ counts: SdkSidecarSupportCounts?) -> [SupportScreen.StatusCount] {
+        guard let counts else { return [] }
+        return [
+            (SdkSidecarSupportStatusReceived, counts.receivedCount),
+            (SdkSidecarSupportStatusInProgress, counts.inProgressCount),
+            (SdkSidecarSupportStatusFixed, counts.fixedCount),
+            (SdkSidecarSupportStatusNotPlanned, counts.notPlannedCount),
+            (SdkSidecarSupportStatusClosed, counts.closedCount),
+        ]
+        .filter { 0 < $0.1 }
+        .map { .init(statusId: $0.0, count: $0.1) }
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func refresh() { support.refresh() }
+    func loadOlder() { support.loadOlder() }
+    func loadNewer() { support.loadNewer() }
+    func showNewest() { support.showNewest() }
+    func setAtNewest(_ isAtNewest: Bool) { support.setAtNewest(isAtNewest) }
+    func setFilter(_ statusId: String) { support.setFilter(statusId) }
+    func search(_ query: String) { support.search(query) }
+    func markSeen(_ row: SupportScreen.Row) { support.markSeen(row.id) }
+
+    func setDraft(_ text: String) { support.setDraft(text) }
+    func send() { support.send() }
+    func sendAnyway() { support.sendAnyway() }
+    func keepEditing() { support.keepEditing() }
+    func reply(to entry: String) { support.reply(to: entry) }
+    func clearReply() { support.clearReply() }
+
+    func delete(entry: String) { support.delete(entry) }
+    func resend(_ clientRef: String) { support.resend(clientRef) }
+    func discard(_ clientRef: String) { support.discard(clientRef) }
+    func eraseRecord() { support.eraseRecord() }
+    func closeErasure() { support.closeErasure() }
+
+    func openedNotice(_ text: DisclosureText) {
+        support.openedNotice(text.textVersion, textRevision: text.textRevision, locale: text.locale)
+    }
+    func acknowledge(_ text: DisclosureText) {
+        support.acknowledgeNotice(text.textVersion, textRevision: text.textRevision, locale: text.locale)
+    }
+    func closeNotice() { support.closeNotice() }
+
+    func openAttach() { support.openAttach() }
+    func closeAttach() { support.closeAttach() }
+    func attach() { support.attach() }
+    func addFile(_ file: URL) { support.addFile(file.lastPathComponent, path: file.path) }
+    func removeFile(_ file: SupportScreen.File) { support.removeFile(file.id) }
+    func setFilesChecked(_ isChecked: Bool) { support.setFilesChecked(isChecked) }
+    func setBundleChecked(_ isChecked: Bool) { support.setBundleChecked(isChecked) }
+    func removeBundle() { support.removeBundle() }
+    func readBundle() { support.readBundle() }
+    func closeBundle() { support.closeBundle() }
+    func setAgents(mayWrite: Bool, mayAttach: Bool) { support.setAgents(mayWrite, mayAttach: mayAttach) }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class SupportChanges: NSObject, SdkSidecarSupportViewListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func supportChanged() {
+        changed()
+    }
+}
+
+/// The message being written, between two controllers. Only the app's memory
+/// has it, since it is the person's own words, and the sdk gives it back to
+/// the same person alone.
+private enum SupportDraft {
+    private static let lock = NSLock()
+    private static var saved = ""
+    private static var ownerId: ObjectIdentifier?
+
+    static func keep(_ message: String, of owner: SupportController) {
+        lock.withLock {
+            saved = message
+            ownerId = ObjectIdentifier(owner)
+        }
+    }
+
+    static func drop(of owner: SupportController) {
+        lock.withLock {
+            guard ownerId == ObjectIdentifier(owner) else { return }
+            saved = ""
+            ownerId = nil
+        }
+    }
+
+    static func take() -> String {
+        lock.withLock {
+            defer {
+                saved = ""
+                ownerId = nil
+            }
+            return saved
+        }
+    }
+}
+
+private extension SupportScreen.Row {
+    init(_ row: SdkSidecarSupportRow) {
+        id = row.key
+        version = row.version
+        entry = row.entry
+        senderId = row.senderId
+        agentName = row.agentName
+        showsSender = row.showsSender
+        text = row.text
+        at = sidecarDate(millis: row.atMillis)
+        isUnread = row.unread
+        files = SupportScreen.files(row.files)
+        bundleEventCount = row.hasBundle ? row.bundleEventCount : nil
+        isItemEnd = row.endsItem
+        statusId = row.statusId
+        fixedVersion = row.fixedVersion
+        outboxId = row.outboxId
+        clientRef = row.clientRef
+        canReply = row.canReply
+        canDelete = row.canDelete
+        canResend = row.canResend
+        canDiscard = row.canDiscard
+    }
+}
+
+private extension SupportScreen {
+    static func files(_ list: SdkSidecarSupportFileList?) -> [File] {
+        sidecarValues(list?.len(), { list?.get($0) }) {
+            .init(id: $0.key, name: $0.name, path: $0.path, byteCount: $0.byteCount)
+        }
+    }
+}
+
+private extension SupportScreen.Attachments {
+    init(_ attached: SdkSidecarSupportAttachments?) {
+        self.init(
+            files: SupportScreen.files(attached?.files),
+            areFilesChecked: attached?.filesChecked ?? false,
+            isBundleChecked: attached?.bundleChecked ?? false,
+            checkedCount: attached?.checkedCount ?? 0
+        )
+    }
+}

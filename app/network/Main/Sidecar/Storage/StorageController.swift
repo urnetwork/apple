@@ -1,0 +1,191 @@
+//
+//  StorageController.swift
+//  URnetwork
+//
+//  Account > Storage over the sdk's SidecarStorageViewController.
+//
+
+import Foundation
+import URnetworkSdk
+
+struct StorageScreen: SidecarScreenValue {
+    /// where the network's data lives
+    struct Place {
+        /// an SdkSidecarStorageWhere*
+        let id: String
+        let holderName: String
+        let providerName: String
+        let cloudId: String
+        let accountName: String
+        /// when a grace or a provider's disk ends, nil for none
+        let endsAt: Date?
+    }
+
+    /// what of it this device holds
+    struct Part {
+        /// an SdkSidecarStoragePart*
+        let id: String
+        let usedByteCount: Int64
+        /// 0 for no cap
+        let capByteCount: Int64
+        /// 0 when not known
+        let diskByteCount: Int64
+        let diskFreeByteCount: Int64
+    }
+
+    struct Sync {
+        let isOffline: Bool
+        let holderName: String
+        let queuedCount: Int64
+    }
+
+    struct Backup {
+        let isOn: Bool
+        /// this device's backup has the store in it
+        let isApplied: Bool
+    }
+
+    /// the export this app runs, or the last it ran
+    struct Export {
+        /// an SdkSidecarStorageExport*
+        let stateId: String
+        let byteCount: Int64
+        let errorText: String
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// nil when the storage doesn't say enough of it
+    var place: Place?
+    var part: Part?
+    var sync: Sync?
+    var fullHolderName = ""
+    /// nil where this device's store goes into no backup, which is then not
+    /// spoken of
+    var backup: Backup?
+    var isMissingKeys = false
+    var canPair = false
+    var pairedCount: Int64 = 0
+    var canExport = false
+    var exportWaitsForName = ""
+    var export: Export?
+    /// some of it couldn't be read
+    var hasUnreadParts = false
+    /// an SdkSidecarStorageAct*, being saved
+    var actId = ""
+    /// an SdkSidecarStorageNotice*, with the core's words
+    var noticeId = ""
+    var noticeText = ""
+}
+
+final class StorageController: SidecarScreenController {
+    private let storage: SdkSidecarStorageViewController
+
+    init?(_ source: SidecarSource) {
+        guard let storage = source.sidecar.openStorageViewController(source.api) else { return nil }
+        self.storage = storage
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = storage.add(StorageChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { storage.start() }
+    func stop() { storage.stop() }
+    func close() { storage.close() }
+
+    func read(after held: StorageScreen?) -> StorageScreen? {
+        sidecarRead(after: held, from: StorageScreen(), since: storage.getSnapshotSince) { next, snapshot in
+            next = StorageScreen(
+                version: snapshot.version,
+                shown: KitShown(snapshot.read),
+                place: snapshot.where.map {
+                    .init(
+                        id: $0.id_,
+                        holderName: $0.holderName,
+                        providerName: $0.providerName,
+                        cloudId: $0.cloudId,
+                        accountName: $0.accountName,
+                        endsAt: sidecarDate(millis: $0.endsAtMillis) ?? sidecarDate(millis: $0.graceEndsAtMillis)
+                    )
+                },
+                part: snapshot.part.map {
+                    .init(
+                        id: $0.id_,
+                        usedByteCount: $0.usedByteCount,
+                        capByteCount: $0.capByteCount,
+                        diskByteCount: $0.diskByteCount,
+                        diskFreeByteCount: $0.diskFreeByteCount
+                    )
+                },
+                sync: snapshot.sync.map {
+                    .init(
+                        isOffline: $0.stateId == SdkSidecarStorageSyncOffline,
+                        holderName: $0.holderName,
+                        queuedCount: $0.queuedCount
+                    )
+                },
+                fullHolderName: snapshot.fullHolderName,
+                backup: snapshot.backup.map { .init(isOn: $0.on, isApplied: $0.applied) },
+                isMissingKeys: snapshot.keysMissing,
+                canPair: snapshot.canPair,
+                pairedCount: snapshot.pairedCount,
+                canExport: snapshot.canExport,
+                exportWaitsForName: snapshot.exportWaitsForName,
+                export: snapshot.export.map {
+                    .init(stateId: $0.stateId, byteCount: $0.byteCount, errorText: $0.errorText)
+                },
+                hasUnreadParts: 0 < (snapshot.unreadPartIds?.len() ?? 0),
+                actId: snapshot.actId,
+                noticeId: snapshot.noticeId,
+                noticeText: snapshot.noticeText
+            )
+            return true
+        }
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func refresh() { storage.refresh() }
+    /// What follows from a cap, an SdkSidecarStorageCap*.
+    func capEffect(_ byteCount: Int64) -> String { storage.getCapEffect(byteCount) }
+    func saveCap(_ byteCount: Int64, of part: StorageScreen.Part) { storage.saveCap(part.id, byteCount: byteCount) }
+    func setBackup(isOn: Bool) { storage.setBackupOn(isOn) }
+    func startExport(in folder: URL) {
+        StorageExportFolder.hold(folder)
+        storage.startExport(folder.path)
+    }
+    func resumeExport() { storage.resumeExport() }
+    func dismissNotice() { storage.dismissNotice() }
+}
+
+/// The folder an export writes to. The system lets this app into a folder of
+/// the person's only while it says that it uses it, and an export goes on
+/// after its page closes: the last folder stays in use until another is
+/// chosen.
+private enum StorageExportFolder {
+    private static let lock = NSLock()
+    private static var held: URL?
+
+    static func hold(_ folder: URL) {
+        let isHeld = folder.startAccessingSecurityScopedResource()
+        lock.withLock {
+            held?.stopAccessingSecurityScopedResource()
+            held = isHeld ? folder : nil
+        }
+    }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class StorageChanges: NSObject, SdkSidecarStorageViewListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func storageViewChanged() {
+        changed()
+    }
+}

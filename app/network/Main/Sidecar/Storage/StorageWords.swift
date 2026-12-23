@@ -1,0 +1,107 @@
+//
+//  StorageWords.swift
+//  URnetwork
+//
+//  What the ids of the storage pages say. The storage page, its pairings and
+//  its moves share the notices.
+//
+
+import Foundation
+import URnetworkSdk
+
+enum StorageWords {
+
+    /// What an act that didn't simply succeed says; nil for nothing.
+    static func notice(_ id: String, _ text: String) -> String? {
+        switch id {
+        case SdkSidecarStorageNoticeNone: return nil
+        case SdkSidecarStorageNoticeRefused: return text.isEmpty ? sidecarText("storage_act_refused") : text
+        default: return sidecarText("storage_act_check")
+        }
+    }
+
+    static func place(_ place: StorageScreen.Place) -> String {
+        switch place.id {
+        case SdkSidecarStorageWhereHosted: return sidecarText("storage_hosted")
+        case SdkSidecarStorageWhereIsland: return sidecarText("storage_on_this_device")
+        case SdkSidecarStorageWhereIndexer: return sidecarText("storage_on_indexer", sidecarName(place.holderName))
+        case SdkSidecarStorageWhereCloudVm: return place.holderName
+        default: return sidecarText("storage_on_enclave")
+        }
+    }
+
+    /// Whose machine a cloud VM is, nil for another place.
+    static func cloud(_ place: StorageScreen.Place) -> String? {
+        guard place.id == SdkSidecarStorageWhereCloudVm else { return nil }
+        let holder = sidecarName(place.holderName)
+        let account = sidecarName(place.accountName)
+        return place.cloudId == SdkSidecarStorageCloudAws
+            ? sidecarText("storage_on_cloud_vm_aws", holder, account)
+            : sidecarText("storage_on_cloud_vm_gcp", holder, account)
+    }
+
+    /// ST2: "12 changes waiting for nas", or that nas is away.
+    static func sync(_ sync: StorageScreen.Sync) -> String {
+        let count = Int(sync.queuedCount)
+        let holder = sidecarName(sync.holderName)
+        if !sync.isOffline {
+            return sidecarText("storage_sync_waiting_for_holder", count, holder)
+        }
+        return count == 0
+            ? sidecarText("storage_sync_offline", holder)
+            : sidecarText("storage_sync_offline_waiting", holder, count)
+    }
+
+    /// What the place means for the person's data: who else sees what of it,
+    /// and until when it is there.
+    static func about(_ screen: StorageScreen) -> [String] {
+        guard let place = screen.place else { return [] }
+        return [
+            meaning(of: place, backup: screen.backup),
+            place.endsAt.map { sidecarText("storage_ends_on", day($0)) },
+            screen.canPair ? sidecarText("storage_devices_own") : nil,
+        ].compactMap { $0 }
+    }
+
+    private static func meaning(of place: StorageScreen.Place, backup: StorageScreen.Backup?) -> String? {
+        let isAws = place.cloudId == SdkSidecarStorageCloudAws
+        switch place.id {
+        case SdkSidecarStorageWhereHosted:
+            return sidecarText("storage_hosted_line")
+        case SdkSidecarStorageWhereIsland:
+            // it is spoken of as backed up only once the backup has it
+            let isBackedUp = backup.map { $0.isOn && $0.isApplied } ?? false
+            return isBackedUp ? sidecarText("storage_where_devices") : sidecarText("storage_where_devices_only")
+        case SdkSidecarStorageWhereCloudVm:
+            return isAws ? sidecarText("storage_cloud_vm_memory_aws") : sidecarText("storage_cloud_vm_memory_gcp")
+        case SdkSidecarStorageWhereProviderEnclave:
+            return sidecarText("storage_enclave_provider", sidecarName(place.providerName))
+        case SdkSidecarStorageWhereCloudEnclave:
+            let account = sidecarName(place.accountName)
+            return isAws
+                ? sidecarText("storage_enclave_cloud_aws", account)
+                : sidecarText("storage_enclave_cloud_gcp", account)
+        default:
+            return nil
+        }
+    }
+
+    static func cap(_ byteCount: Int64) -> String {
+        byteCount == 0 ? sidecarText("storage_cap_none") : sidecarText("storage_cap_of", sidecarSize(byteCount))
+    }
+
+    /// The day a grace or a provider's disk ends.
+    static func day(_ date: Date) -> String {
+        date.formatted(date: .abbreviated, time: .omitted)
+    }
+
+    /// The sizes a cap can have: whole ones up to the disk's, and the one it
+    /// has now. 0 is no cap.
+    static func capChoices(capByteCount: Int64, diskByteCount: Int64) -> [Int64] {
+        let gigabyte: Int64 = 1_000_000_000
+        let sizes = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+            .map { $0 * gigabyte }
+            .filter { diskByteCount == 0 || $0 <= diskByteCount }
+        return [0] + Set(sizes + [capByteCount]).subtracting([0]).sorted()
+    }
+}

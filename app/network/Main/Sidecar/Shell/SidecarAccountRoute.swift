@@ -118,6 +118,8 @@ extension AccountNavigationPath {
             self = .sidecar(.survey)
         case SdkSidecarShellScreenStorage:
             self = .sidecar(.storage(.home))
+        case SdkSidecarShellScreenStorageMove:
+            self = .sidecar(.storage(.move))
         default:
             return nil
         }

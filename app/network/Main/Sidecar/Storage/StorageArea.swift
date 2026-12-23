@@ -9,6 +9,10 @@ import SwiftUI
 
 enum StorageRoute: Hashable {
     case home
+    /// the devices this one pairs with
+    case pairing
+    /// moving stores, which the migration bar opens
+    case move
 }
 
 struct StorageArea: View {
@@ -18,7 +22,11 @@ struct StorageArea: View {
     var body: some View {
         switch route {
         case .home:
-            SidecarComing(title: sidecarText("account_storage"), line: sidecarText("coming_storage_line"))
+            StorageView(open: open)
+        case .pairing:
+            StoragePairingView()
+        case .move:
+            StorageMoveView()
         }
     }
 }

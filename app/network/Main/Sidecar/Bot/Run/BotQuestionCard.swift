@@ -15,7 +15,7 @@ struct BotQuestionCard: View {
 
     var body: some View {
         if question.isOpen {
-            VStack(alignment: .leading, spacing: KitSpace.s) {
+            KitPinned {
                 if question.isTainted {
                     KitNote(text: sidecarText("bot_run_untrusted_text"))
                 }
@@ -30,6 +30,7 @@ struct BotQuestionCard: View {
                 if let facts {
                     KitNote(text: facts)
                 }
+            } acts: {
                 BotNotTaken(reasonId: question.failedReasonId)
                 KitActions(actions: actions, menuLabel: String(localized: "Send"))
             }

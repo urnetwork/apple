@@ -18,12 +18,13 @@ struct BotDeliveryCard: View {
     let onOpenRun: ((String) -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: KitSpace.s) {
+        KitPinned(name: sidecarText("delivery_request")) {
             if let review = delivery.review {
                 BotVerdictCard(verdict: review)
             } else {
-                KitCode(text: delivery.text)
+                KitCode(text: delivery.text, isWords: true)
             }
+        } acts: {
             KitAttention(
                 title: sidecarText("delivery_review_failed"),
                 message: BotLines.joined([

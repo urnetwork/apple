@@ -4,8 +4,9 @@
 //
 //  The Bot tab's first page (DESIGN-UI T1): the session and what it runs on,
 //  the run's transcript, what waits on the person, and the composer. All of
-//  the last scrolls among itself and takes at most half of the window. Each
-//  part watches its own controller, so a word that comes touches one row.
+//  the last scrolls among itself, and leaves two lines of the transcript in
+//  view. Each part watches its own controller, so a word that comes touches one
+//  row.
 //
 
 import SwiftUI
@@ -20,13 +21,16 @@ struct BotRunView: View {
 
     /// what the page itself opened over the run
     @State private var opened: BotRunOpened?
+    /// something waits for the person's word
+    @State private var isWaiting = false
 
     var body: some View {
         BotConversation { room in
-            BotRunHead(
-                run: pages.run, leftOpen: pages.leftOpen, room: room, ways: ways, onCommand: pages.command
-            )
-            BotRunWork(plan: pages.plan, onOpen: openPlan)
+            // where a decision waits in a low window it has the room, and the
+            // head stands under it
+            if !room.isLow || !isWaiting {
+                named(room)
+            }
             if !room.isLow {
                 BotRunDeadline(
                     agentId: pages.agentId, deadline: pages.deadline, thread: pages.thread, room: room, opened: $opened
@@ -39,14 +43,18 @@ struct BotRunView: View {
             )
             // another session starts at its newest row, with nothing open
             .id(pages.agentId)
-        } foot: { room in
+        } cards: { room in
             BotRunCards(
-                pages: pages, room: room, opened: $opened,
+                pages: pages, room: room, opened: $opened, isWaiting: $isWaiting,
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
                 onAttached: { open(.attachedRuns(runId: $0)) }
-            )
+            ) {
+                named(room)
+            }
+        } foot: { room in
             BotRunFoot(
-                run: pages.run, thread: pages.thread, kept: pages.kept, onType: pages.type, onCommand: pages.command
+                run: pages.run, thread: pages.thread, kept: pages.kept, most: room.mostForLines(isWaiting: isWaiting),
+                onType: pages.type, onCommand: pages.command
             )
         }
         .modifier(BotRedacting(privacy: pages.privacy, redaction: pages.redaction, runId: pages.runId))
@@ -61,6 +69,15 @@ struct BotRunView: View {
         // its own head stands there, with the session's name
         .toolbar(.hidden, for: .navigationBar)
         #endif
+    }
+
+    /// The session, what it runs on, and how far along its run is.
+    @ViewBuilder
+    private func named(_ room: BotRoom) -> some View {
+        BotRunHead(
+            run: pages.run, leftOpen: pages.leftOpen, room: room, ways: ways, onCommand: pages.command
+        )
+        BotRunWork(plan: pages.plan, isShort: room.isLow, onOpen: openPlan)
     }
 
     private var ways: BotRunWays {
@@ -124,7 +141,7 @@ private struct BotRunTranscript: View {
     let links: BotThreadLinks
 
     var body: some View {
-        if host.ready == nil, !host.state.isWorking {
+        if host.isOff {
             // what the device can't do, and what helps where something does
             SidecarHostStateView()
         } else {
@@ -179,14 +196,15 @@ private struct BotRunTranscript: View {
 /// (T26). A run without a goal has no bar.
 private struct BotRunWork: View {
     @ObservedObject var plan: BotHolder<BotRunPlanController>
+    let isShort: Bool
     let onOpen: () -> Void
 
     var body: some View {
         if let status = plan.screen?.status, status.stateId == SdkSidecarWorkRun,
            status.kindId != SdkSidecarWorkKindNoGoal {
             Button(action: onOpen) {
-                BotWorkLines(status: status)
-                    .padding(.vertical, KitSpace.s)
+                BotWorkLines(status: status, isShort: isShort)
+                    .padding(.vertical, isShort ? KitSpace.xs : KitSpace.s)
                     .frame(minHeight: KitSpace.target)
                     .contentShape(Rectangle())
             }
@@ -232,12 +250,13 @@ private struct BotRunDeadline: View {
                         deadline: screen,
                         card: card,
                         controller: deadline.controller,
+                        isFolded: room.isFolded,
                         isBeside: room.isLow && room.isWide,
                         onOpen: { opened = .details },
                         onChange: { opened = .due(runId: card.runId) }
                     )
                 case .intent(let intent):
-                    BotIntentRow(intent: intent) { opened = .details }
+                    BotIntentRow(intent: intent, isShort: room.isFolded) { opened = .details }
                 }
             }
             .padding(.vertical, room.isLow ? 0 : KitSpace.s)
@@ -245,8 +264,10 @@ private struct BotRunDeadline: View {
     }
 }
 
-/// What waits on the person, over the composer.
-private struct BotRunCards: View {
+/// What waits on the person, over the composer. In a low window the deadline
+/// stands there too, and while something waits also `under`, which is what
+/// heads the transcript otherwise.
+private struct BotRunCards<Under: View>: View {
     @ObservedObject var pages: BotRunPages
     @ObservedObject private var thread: BotHolder<BotThreadController>
     @ObservedObject private var approvals: BotHolder<BotApprovalsController>
@@ -259,12 +280,14 @@ private struct BotRunCards: View {
     @ObservedObject private var run: BotHolder<BotRunController>
     let room: BotRoom
     @Binding var opened: BotRunOpened?
+    @Binding var isWaiting: Bool
     let onPrivacy: () -> Void
     let onAttached: (_ runId: String) -> Void
+    let under: Under
 
     init(
-        pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>,
-        onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void
+        pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>, isWaiting: Binding<Bool>,
+        onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void, @ViewBuilder under: () -> Under
     ) {
         self.pages = pages
         thread = pages.thread
@@ -278,8 +301,10 @@ private struct BotRunCards: View {
         run = pages.run
         self.room = room
         _opened = opened
+        _isWaiting = isWaiting
         self.onPrivacy = onPrivacy
         self.onAttached = onAttached
+        self.under = under()
     }
 
     var body: some View {
@@ -300,34 +325,47 @@ private struct BotRunCards: View {
         let secrets = privacy.screen.flatMap { !pages.runId.isEmpty && $0.run == pages.runId ? $0 : nil }
         let hasSecrets = secrets?.entries.contains(where: \.canKeep) == true
         let elsewhere = attached.screen?.open ?? []
-        if hasTime || !waiting.isEmpty || hasSecrets || !elsewhere.isEmpty {
-            BotCards(most: room.mostForCards) {
-                if hasTime {
-                    BotRunDeadline(
-                        agentId: pages.agentId, deadline: deadline, thread: thread, room: room, opened: $opened
-                    )
-                }
-                ForEach(waiting.approvals) { BotApprovalCard(approval: $0, controller: approvals.controller) }
-                ForEach(waiting.deliveries) {
-                    BotDeliveryCard(delivery: $0, controller: deliveries.controller, onOpenRun: nil)
-                }
-                ForEach(waiting.elsewhere, id: \.approvalId) { BotApprovalElsewhere(approval: $0) }
-                ForEach(waiting.requests) { request in
-                    BotRequestCard(request: request, controller: requests.controller) {
-                        opened = .disclosure(requestId: request.id)
+        let asks = waiting.count + (hasSecrets ? 1 : 0) + elsewhere.filter(\.isAsking).count
+        let hasMore = room.isLow || 1 < asks || elsewhere.contains { !$0.isAsking }
+        // it stays when nothing is in it, and says that then
+        VStack(spacing: 0) {
+            if hasTime || 0 < asks || !elsewhere.isEmpty {
+                BotCards(most: room.cards) {
+                    ForEach(waiting.approvals) { BotApprovalCard(approval: $0, controller: approvals.controller) }
+                    ForEach(waiting.deliveries) {
+                        BotDeliveryCard(delivery: $0, controller: deliveries.controller, onOpenRun: nil)
+                    }
+                    ForEach(waiting.elsewhere, id: \.approvalId) { BotApprovalElsewhere(approval: $0) }
+                    ForEach(waiting.requests) { request in
+                        BotRequestCard(request: request, controller: requests.controller) {
+                            opened = .disclosure(requestId: request.id)
+                        }
+                    }
+                    ForEach(waiting.questions) { BotQuestionCard(question: $0, controller: questions.controller) }
+                    if let secrets, hasSecrets {
+                        BotPrivacyCard(
+                            screen: secrets, runName: run.screen?.session?.name ?? "", controller: privacy.controller,
+                            onPrivacy: onPrivacy
+                        )
+                        .id(secrets.run)
+                    }
+                    BotAttachedCards(runs: elsewhere, controller: attached.controller, onOpen: onAttached)
+                    if room.isLow && 0 < asks {
+                        VStack(alignment: .leading, spacing: 0) { under }
+                    }
+                    if hasTime {
+                        BotRunDeadline(
+                            agentId: pages.agentId, deadline: deadline, thread: thread, room: room, opened: $opened
+                        )
                     }
                 }
-                ForEach(waiting.questions) { BotQuestionCard(question: $0, controller: questions.controller) }
-                if let secrets, hasSecrets {
-                    BotPrivacyCard(
-                        screen: secrets, runName: run.screen?.session?.name ?? "", controller: privacy.controller,
-                        onPrivacy: onPrivacy
-                    )
-                    .id(secrets.run)
-                }
-                BotAttachedCards(runs: elsewhere, controller: attached.controller, onOpen: onAttached)
+                // the edge of what stands under a card is seen
+                .environment(\.kitCardRoom, room.cards - (hasMore ? KitSpace.l : 0))
+                .padding(.top, KitSpace.s)
             }
         }
+        .onAppear { isWaiting = 0 < asks }
+        .onChange(of: 0 < asks) { isWaiting = $0 }
     }
 }
 
@@ -371,8 +409,8 @@ struct BotRunWaiting {
         self.questions = (questions?.agentId == agentId ? questions?.questions ?? [] : []).filter(\.isOpen)
     }
 
-    var isEmpty: Bool {
-        approvals.isEmpty && deliveries.isEmpty && elsewhere.isEmpty && requests.isEmpty && questions.isEmpty
+    var count: Int {
+        approvals.count + deliveries.count + elsewhere.count + requests.count + questions.count
     }
 }
 

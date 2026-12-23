@@ -4,7 +4,7 @@
 //
 //  T1's head: the session, which opens the others (DESIGN-UI T9), and under
 //  it the harness, the model, the agents, the balance and what is left open;
-//  all of it on one line in a low window.
+//  all of it on one line in a low window that is wide enough for both.
 //
 
 import SwiftUI
@@ -39,9 +39,9 @@ struct BotRunHead: View {
     private var session: BotRunScreen.Session? { run.screen?.session }
 
     var body: some View {
-        if room.isLow {
+        if room.isOneLine {
             HStack(spacing: KitSpace.s) {
-                BotAtMost(width: room.size.width / 3) { name }
+                BotAtMost(width: room.width / 3) { name }
                 pills
                 menu
             }

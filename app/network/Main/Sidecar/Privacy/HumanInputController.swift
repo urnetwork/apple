@@ -10,9 +10,10 @@
 import Foundation
 import URnetworkSdk
 
-struct HumanInputScreen: SidecarScreenValue {
-    struct Field {
+struct HumanInputScreen: SidecarScreenValue, Equatable {
+    struct Field: Equatable {
         let label: String
+        let kindId: String
         /// the person saved it before, so nothing is typed
         let isSaved: Bool
         let canUseForRun: Bool
@@ -26,6 +27,7 @@ struct HumanInputScreen: SidecarScreenValue {
     var agent = ""
     /// the agent wrote it
     var task = ""
+    var tool = ""
     /// what the values go into, exactly
     var call = ""
     /// the run read content from outside
@@ -35,12 +37,25 @@ struct HumanInputScreen: SidecarScreenValue {
     var provider = ""
     var label = ""
     var egress = ""
+    var notAfterMillis: Int64 = 0
     var fields: [Field] = []
     /// why the last request ended without the person's word, an
     /// SdkSidecarHumanInput*, "" for none
     var endedId = ""
 
     var isShown: Bool { canSubmit || !endedId.isEmpty }
+
+    /// The request that shows is the one that showed before: only what waits
+    /// behind it changed. The sdk gives a request no id yet, so all that is
+    /// known of the two is compared, their deadline's millisecond too, and what
+    /// was typed for one never stands under another's words.
+    func isSameRequest(as other: HumanInputScreen) -> Bool {
+        guard canSubmit, other.canSubmit else { return false }
+        var (this, that) = (self, other)
+        (this.version, that.version) = (0, 0)
+        (this.endedId, that.endedId) = ("", "")
+        return this == that
+    }
 }
 
 /// How often a value may be used. Neither of the two that keep it is chosen
@@ -77,6 +92,7 @@ final class HumanInputController: SidecarScreenController {
             canSubmit: snapshot.canSubmit,
             agent: snapshot.agent,
             task: snapshot.task,
+            tool: snapshot.tool,
             call: snapshot.call,
             isTainted: snapshot.tainted,
             destination: snapshot.destination,
@@ -84,8 +100,12 @@ final class HumanInputController: SidecarScreenController {
             provider: snapshot.provider,
             label: snapshot.label,
             egress: snapshot.egress,
+            notAfterMillis: snapshot.notAfterMs,
             fields: sidecarValues(snapshot.fields?.len(), { snapshot.fields?.get($0) }) {
-                .init(label: $0.label, isSaved: $0.saved, canUseForRun: $0.canUseForRun, canSave: $0.canSave)
+                .init(
+                    label: $0.label, kindId: $0.kind, isSaved: $0.saved, canUseForRun: $0.canUseForRun,
+                    canSave: $0.canSave
+                )
             },
             endedId: snapshot.endedReason
         )

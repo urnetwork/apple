@@ -233,6 +233,40 @@ import UIKit
 @MainActor
 struct HumanInputEntryTests {
 
+    private func request(_ change: (inout HumanInputScreen) -> Void = { _ in }) -> HumanInputScreen {
+        var request = HumanInputScreen()
+        request.version = 3
+        request.canSubmit = true
+        request.agent = "scout"
+        request.call = "ssh dana@example.com"
+        request.destination = "https://example.com"
+        request.notAfterMillis = 1_000
+        request.fields = [.init(label: "Password", kindId: "password", isSaved: false, canUseForRun: true, canSave: true)]
+        change(&request)
+        return request
+    }
+
+    @Test func whatWaitsBehindARequestLeavesItAsItIs() {
+        #expect(request { $0.version = 4 }.isSameRequest(as: request()))
+        #expect(request { $0.endedId = SdkSidecarHumanInputExpired }.isSameRequest(as: request()))
+    }
+
+    @Test func anotherRequestIsAnotherEvenWhenItAsksNearlyTheSame() {
+        let changes: [(inout HumanInputScreen) -> Void] = [
+            { $0.notAfterMillis = 1_001 },
+            { $0.agent = "helper" },
+            { $0.call = "ssh dana@example.org" },
+            { $0.destination = "https://example.org" },
+            { $0.isTainted = true },
+            { $0.warning = "This address is new" },
+            { $0.fields = [.init(label: "Password", kindId: "code", isSaved: false, canUseForRun: true, canSave: true)] },
+            { $0.canSubmit = false },
+        ]
+        for change in changes {
+            #expect(!request(change).isSameRequest(as: request()))
+        }
+    }
+
     @Test func submitTakesTheValuesAndEmptiesTheFields() {
         let entry = HumanInputEntry(count: 2)
         let field = UITextField()
@@ -242,8 +276,8 @@ struct HumanInputEntryTests {
         entry.uses[0] = .run
 
         let taken = entry.take([
-            .init(label: "Password", isSaved: false, canUseForRun: true, canSave: true),
-            .init(label: "User", isSaved: true, canUseForRun: false, canSave: false),
+            .init(label: "Password", kindId: "password", isSaved: false, canUseForRun: true, canSave: true),
+            .init(label: "User", kindId: "login", isSaved: true, canUseForRun: false, canSave: false),
         ])
 
         #expect(taken.count == 2)

@@ -70,14 +70,7 @@ private struct HumanInputPrompts: ViewModifier {
             over.hide()
             return
         }
-        over.show(
-            HumanInputPage(request: request, controller: requests.controller)
-                // a request that changed, or another one, has fields of its
-                // own: what was typed is never sent with it
-                .id(request.version)
-                .environmentObject(ThemeManager.sheet),
-            over: hostingWindow.window
-        )
+        over.show(request, controller: requests.controller, over: hostingWindow.window)
     }
 }
 
@@ -86,8 +79,30 @@ private struct HumanInputPrompts: ViewModifier {
 private final class HumanInputWindow: ObservableObject {
     private var window: UIWindow?
     private weak var under: UIWindow?
+    private var page: UIHostingController<AnyView>?
+    private var request: HumanInputScreen?
+    /// whose request it is: a controller is one person's
+    private weak var controller: HumanInputController?
 
-    func show<Page: View>(_ page: Page, over under: UIWindow?) {
+    func show(_ request: HumanInputScreen, controller: HumanInputController?, over under: UIWindow?) {
+        let view = AnyView(
+            HumanInputPage(request: request, controller: controller).environmentObject(ThemeManager.sheet)
+        )
+        let shown = self.controller === controller ? self.request : nil
+        self.request = request
+        self.controller = controller
+        if let page, let shown, request == shown || request.isSameRequest(as: shown) {
+            // the fields keep what was typed, and Submit answers the version of
+            // now
+            page.rootView = view
+            return
+        }
+        // another request has fields of its own: what was typed for the one
+        // before is never sent with it
+        show(view, over: under)
+    }
+
+    private func show(_ view: AnyView, over under: UIWindow?) {
         guard let scene = under?.windowScene else { return }
         let window = self.window ?? UIWindow(windowScene: scene)
         window.windowLevel = .alert
@@ -95,9 +110,10 @@ private final class HumanInputWindow: ObservableObject {
         window.overrideUserInterfaceStyle = under?.overrideUserInterfaceStyle ?? .unspecified
         // a screen reader stays in it
         window.accessibilityViewIsModal = true
-        let host = UIHostingController(rootView: AnyView(page))
-        host.view.backgroundColor = .clear
-        window.rootViewController = host
+        let page = UIHostingController(rootView: view)
+        page.view.backgroundColor = .clear
+        window.rootViewController = page
+        self.page = page
         self.window = window
         self.under = under
         window.makeKeyAndVisible()
@@ -105,6 +121,8 @@ private final class HumanInputWindow: ObservableObject {
     }
 
     func hide() {
+        request = nil
+        page = nil
         guard let window else { return }
         window.endEditing(true)
         window.isHidden = true

@@ -33,7 +33,7 @@ final class Top200ClaimWalletFlow: ObservableObject {
         )
         self.connector = connector
         connector.onProof = { [weak self] proof in
-            await self?.signed(proof)
+            self?.signed(proof)
         }
         connector.onIgnoredReturn = { [weak connector] url in
             if Self.isRefusalOfUnknownPurpose(url) {

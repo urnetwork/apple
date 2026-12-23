@@ -14,7 +14,7 @@ import URnetworkSdk
 struct BotSessionJoinedView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     /// kept where its prompt didn't arrive
-    @State private var draft = BotDraft()
+    @State private var draft = BotSentDraft()
     /// the person read back, so they know what the session is
     @State private var hasReadBack = false
 

@@ -65,7 +65,7 @@ struct BotComposer: View {
 /// What is typed for a conversation that keeps no draft of its own, and what
 /// of it is on its way. What arrived empties the field only while that still
 /// holds exactly what was sent: anything else is the next message.
-struct BotDraft {
+struct BotSentDraft {
     var text = ""
     private var sent: String?
 

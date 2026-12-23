@@ -81,7 +81,7 @@ struct BotSessionsTests {
     }
 
     @Test func aPromptThatArrivedEmptiesTheFieldOfItAlone() {
-        var draft = BotDraft()
+        var draft = BotSentDraft()
         draft.text = "Run the tests"
         #expect(draft.send() == "Run the tests")
         #expect(draft.text == "Run the tests")
@@ -90,7 +90,7 @@ struct BotSessionsTests {
     }
 
     @Test func whatWasTypedWhileAPromptWasSentStays() {
-        var draft = BotDraft()
+        var draft = BotSentDraft()
         draft.text = "Run the tests"
         _ = draft.send()
         draft.text = "Run the tests, and then the linter"

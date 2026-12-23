@@ -22,9 +22,11 @@ struct BotPrivacyCard: View {
         let asked = screen.entries.filter(\.canKeep)
         if !asked.isEmpty {
             KitGroup {
-                KitRow(title: Self.title(count: asked.count, runName: runName), end: isOpen ? .none : .go()) {
-                    isOpen.toggle()
-                }
+                KitRow(
+                    title: Self.title(count: asked.count, runName: runName),
+                    end: isOpen ? .none : .go(),
+                    isWhole: true
+                ) { isOpen.toggle() }
             }
             if isOpen {
                 ForEach(asked) { question($0) }
@@ -85,7 +87,9 @@ enum BotPrivacyWords {
     /// not reach there.
     static func copy(_ copy: PrivacyScreen.Copy) -> String {
         [
-            KitRules.facts([copy.who, copy.at.map { sidecarWhen($0) }]),
+            KitRules.facts([
+                copy.provider, copy.model, BotRunWords.seen(label: copy.label), copy.at.map { sidecarWhen($0) },
+            ]),
             copy.isExposed ? sidecarText("private_sent") : nil,
         ].compactMap { $0 }.joined(separator: "\n")
     }

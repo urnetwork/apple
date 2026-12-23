@@ -50,15 +50,19 @@ enum BotRunWords {
 
     // MARK: a model
 
-    /// How a model's answer was protected, from its attestation's label. Nil
-    /// where it isn't known.
-    static func seen(label: String) -> String? {
+    /// How what a model or a machine is given is protected, from its
+    /// evidence's label. One this build doesn't know shows as it is, so that
+    /// it isn't missed; nil for none. With `isAlone` nothing behind the words
+    /// says more, so they also say that a TEE's holder is known.
+    static func seen(label: String, isAlone: Bool = false) -> String? {
         switch label {
+        case "": return nil
         case "local": return sidecarText("bot_run_badge_local")
-        case "A1", "A2": return sidecarText("bot_run_badge_tee")
+        case "A1": return sidecarText("bot_run_badge_tee")
+        case "A2": return isAlone ? sidecarText("bot_run_badge_tee_holder") : sidecarText("bot_run_badge_tee")
         case "AP": return sidecarText("bot_run_badge_provider")
         case "none": return sidecarText("bot_run_badge_none")
-        default: return nil
+        default: return label
         }
     }
 

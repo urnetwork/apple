@@ -72,8 +72,26 @@ struct HumanInputForm: View {
         if !request.warning.isEmpty {
             words(request.warning, color: KitTone.caution.textColor)
         }
-        if let facts = KitRules.facts([request.provider, request.label, request.egress]) {
+        if let facts = Self.facts(request) {
             KitNote(text: facts)
+        }
+    }
+
+    /// What the machine that gets it is, for an enclave: how it was seen, and
+    /// how it reaches the internet. This is all the person has of it.
+    static func facts(_ request: HumanInputScreen) -> String? {
+        KitRules.facts([
+            request.provider, BotRunWords.seen(label: request.label, isAlone: true), egress(request.egress),
+        ])
+    }
+
+    /// Nil for a way that this build doesn't know: no words would be true.
+    private static func egress(_ way: String) -> String? {
+        switch way {
+        case "none": return sidecarText("private_egress_none")
+        case "direct": return sidecarText("private_egress_direct")
+        case "auto", "exits": return sidecarText("private_egress_network")
+        default: return nil
         }
     }
 

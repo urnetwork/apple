@@ -80,7 +80,7 @@ struct BotPagesTests {
     }
 
     @Test func aRunsStateIsADotAndAWord() {
-        #expect(BotAttachedWords.dot(run(SdkSidecarAttachedWorking)) == .good)
+        #expect(BotAttachedWords.dot(run(SdkSidecarAttachedWorking)) == .working)
         #expect(BotAttachedWords.dot(run(SdkSidecarAttachedWaiting)) == .caution)
         #expect(BotAttachedWords.dot(run(SdkSidecarAttachedQueued, isAway: true)) == .caution)
         #expect(BotAttachedWords.dot(run(SdkSidecarAttachedFailed, isAway: true)) == .failed)
@@ -191,7 +191,7 @@ struct BotPagesTests {
     private func preview(isComplete: Bool) -> PrivacyScreen.Preview {
         .init(
             version: 3, placeCount: 4, runCount: 2, exportCount: 1, isComplete: isComplete, repositories: ["ur/sidecar"],
-            copies: [.init(who: "A provider", at: nil, isExposed: true)]
+            copies: [.init(provider: "A provider", model: "", label: "", at: nil, isExposed: true)]
         )
     }
 
@@ -232,6 +232,63 @@ import UIKit
 /** T42's fields: the values leave them once, in order, and nothing is chosen for the person. */
 @MainActor
 struct HumanInputEntryTests {
+
+    private func goesTo(label: String = "", egress: String = "") -> String? {
+        HumanInputForm.facts(request {
+            $0.provider = "Example provider"
+            $0.label = label
+            $0.egress = egress
+        })
+    }
+
+    /** Every level of evidence, on T38's card, on the page of one value and in T42. */
+    @Test func howAMachineWasSeenIsSaidInWords() {
+        let tee = sidecarText("bot_run_badge_tee")
+        let holder = sidecarText("bot_run_badge_tee_holder")
+        let provider = sidecarText("bot_run_badge_provider")
+        let open = sidecarText("bot_run_badge_none")
+        let here = sidecarText("bot_run_badge_local")
+        let levels: [(label: String, card: String?, page: [String?], request: String?)] = [
+            ("A2", tee, [holder, "A2"], holder),
+            ("A1", tee, [tee, "A1"], tee),
+            ("AP", provider, [provider, "AP"], provider),
+            ("none", open, [open], open),
+            ("local", here, [here], here),
+            // one of a newer core
+            ("Z9", "Z9", ["Z9"], "Z9"),
+            ("", nil, [], nil),
+        ]
+        for level in levels {
+            let copy = PrivacyScreen.Copy(
+                provider: "Example provider", model: "Example model", label: level.label, at: nil, isExposed: false
+            )
+            let who = ["Example provider", "Example model"]
+            #expect(BotPrivacyWords.copy(copy) == KitRules.facts(who + [level.card]), "\(level.label) on the card")
+            #expect(PrivacyWords.who(copy) == KitRules.facts(who + level.page), "\(level.label) on its page")
+            #expect(
+                goesTo(label: level.label) == KitRules.facts(["Example provider", level.request]),
+                "\(level.label) in a request"
+            )
+        }
+        #expect(Set([tee, holder, provider, open, here]).count == 5)
+    }
+
+    @Test func howAMachineReachesTheInternetIsSaidInWords() {
+        let ways: [(way: String, words: String?)] = [
+            ("none", sidecarText("private_egress_none")),
+            ("direct", sidecarText("private_egress_direct")),
+            ("auto", sidecarText("private_egress_network")),
+            ("exits", sidecarText("private_egress_network")),
+            // no words would be true
+            ("another", nil),
+            ("", nil),
+        ]
+        for (way, words) in ways {
+            #expect(goesTo(egress: way) == KitRules.facts(["Example provider", words]), "\(way)")
+        }
+        // a service's has none of them
+        #expect(HumanInputForm.facts(request { _ in }) == nil)
+    }
 
     private func request(_ change: (inout HumanInputScreen) -> Void = { _ in }) -> HumanInputScreen {
         var request = HumanInputScreen()

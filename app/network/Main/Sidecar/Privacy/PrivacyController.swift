@@ -38,7 +38,10 @@ struct PrivacyScreen: SidecarScreenValue {
     /// Someone who was sent the value before it was redacted, or may have
     /// been.
     struct Copy {
-        let who: String
+        let provider: String
+        let model: String
+        /// its evidence's: A1, A2, AP, none or local
+        let label: String
         let at: Date?
         /// the secret should be changed where it is used
         let isExposed: Bool
@@ -235,7 +238,9 @@ private extension PrivacyScreen.Copy {
     static func copies(_ list: SdkSidecarPrivacyCaveatList?) -> [PrivacyScreen.Copy] {
         sidecarValues(list?.len(), { list?.get($0) }) {
             .init(
-                who: KitRules.facts([$0.provider, $0.model, $0.label]) ?? "",
+                provider: $0.provider,
+                model: $0.model,
+                label: $0.label,
                 at: sidecarDate(millis: $0.atMs),
                 isExposed: $0.rotate || $0.possible
             )

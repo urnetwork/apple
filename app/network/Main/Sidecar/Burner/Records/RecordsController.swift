@@ -202,9 +202,9 @@ final class RecordsController: SidecarScreenController {
                 canApply: $0.canApply
             )
         }
-        // Go's field is named as NSObject's own method, so Swift only knows it
-        // as that, typed Any: the field's getter is what answers, nil for none
-        next.copy = (snapshot.copy() as? SdkSidecarMailCopy).map {
+        // Go's field has the name of NSObject's own method, so Swift knows it as
+        // a method too
+        next.copy = snapshot.copy().map {
             .init(
                 act: $0.act,
                 isLoading: $0.loading,

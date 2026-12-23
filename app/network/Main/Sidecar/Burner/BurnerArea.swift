@@ -47,6 +47,16 @@ struct BurnerArea: View {
         deepLinkRouter.open(.place(.account([.sidecar(.approvals(.automatic))])))
     }
 
+    /// Storage, whose wizard moves the mail with it (ST7).
+    private func openStorage() {
+        deepLinkRouter.open(.place(.account([.sidecar(.storage(.home))])))
+    }
+
+    /// The credits that pay for an indexer's month.
+    private func openCredits() {
+        deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))])))
+    }
+
     @ViewBuilder
     private func page(_ route: BurnerRoute, _ open: SidecarOpen<BurnerRoute>) -> some View {
         switch route {
@@ -90,8 +100,10 @@ struct BurnerArea: View {
             RecordsView(open: open)
         case .recordsDomain(let domain):
             RecordsDomainView(domain: domain)
-        default:
-            SidecarComing(title: sidecarText("tab_burner"))
+        case .indexer:
+            IndexerView(places: IndexerPlaces(onPair: pair, onMove: openStorage, onCredits: openCredits))
+        case .search(let address, let category, let groupRepoId):
+            SearchView(address: address, category: category, groupRepoId: groupRepoId, open: open)
         }
     }
 }

@@ -43,10 +43,10 @@ struct BurnerHomeScreen: SidecarScreenValue {
         let unread: BurnerCount?
     }
 
-    /// A live one-time code. It is gone from the screen at its end.
+    /// A live code that came by mail. One that a login makes shows in its
+    /// category, after the unlock.
     struct Code: Equatable {
         let category: String
-        let site: String
         let code: String
         /// as a person reads it
         let text: String
@@ -199,7 +199,7 @@ final class BurnerHomeController: SidecarScreenController {
         next.isBurnedOpen = snapshot.burnedOpen
         next.codes = burnerValues(snapshot.codes?.len()) { index in
             snapshot.codes?.get(index).map {
-                .init(category: $0.categoryKey, site: $0.site, code: $0.code, text: $0.codeText)
+                .init(category: $0.categoryKey, code: $0.code, text: $0.codeText)
             }
         }
         next.inboxesErrorId = snapshot.inboxesErrorId
@@ -247,8 +247,6 @@ final class BurnerHomeController: SidecarScreenController {
     // MARK: what the person does. Each returns at once
 
     func retry() { home.refresh() }
-    /// what the first address is suggested from
-    func setProfileName(_ name: String) { home.setProfileName(name) }
 
     func editName(_ text: String) { home.editName(text) }
     func checkNameAgain() { home.checkNameAgain() }

@@ -263,7 +263,7 @@ private struct IndexerReviewSheet: View {
                 return (
                     sidecarText("burner_indexer_mail_allow"),
                     sidecarText("burner_indexer_mail_allow_line"),
-                    sidecarText("hotspot_proxy_allow")
+                    String(localized: "Allow")
                 )
             }
             let title = sidecarText("burner_indexer_mail_stop")

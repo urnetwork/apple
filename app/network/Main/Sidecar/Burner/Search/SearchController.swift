@@ -89,6 +89,8 @@ struct SearchScreen: SidecarScreenValue {
 
     var version: Int64 = 0
     var shown = KitShown.loading
+    /// what the matches are of
+    var text = ""
     /// there is something typed
     var hasText = false
     /// where, "" for everywhere
@@ -160,6 +162,7 @@ final class SearchController: SidecarScreenController {
         var next = held
         next.version = snapshot.version
         next.shown = KitShown(snapshot.read)
+        next.text = snapshot.text
         next.hasText = !snapshot.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         next.scopeName = snapshot.scopeName
         next.time = snapshot.time

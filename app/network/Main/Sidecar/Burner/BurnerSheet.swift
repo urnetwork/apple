@@ -31,6 +31,8 @@ private final class BurnerSheetLast<Value> {
 }
 
 private struct BurnerSheet<Value, Sheet: View>: ViewModifier {
+    @Environment(\.presentationActive) private var presentationActive
+
     let value: Value?
     let onClose: () -> Void
     let onGone: () -> Void
@@ -57,6 +59,8 @@ private struct BurnerSheet<Value, Sheet: View>: ViewModifier {
             ) {
                 if let shown {
                     sheet(shown)
+                        // a SidecarScreen in it runs while the app shows
+                        .environment(\.presentationActive, presentationActive)
                 }
             }
     }

@@ -38,6 +38,7 @@ private struct CleanupPage: View {
     var body: some View {
         KitScreen(
             title: isOneSender ? sidecarText("burner_cleanup_sender") : sidecarText("burner_cleanup_title"),
+            action: later,
             menu: isOneSender ? [] : [history]
         ) {
             if let said = screen.flatMap({ SenderWords.task($0.task) }) {
@@ -66,6 +67,13 @@ private struct CleanupPage: View {
                 foot(screen)
             }
         }
+    }
+
+    /// The third choice of a card, away from the two it is about.
+    private var later: KitAction? {
+        guard let screen, let card = screen.card, shown.body == .content,
+              screen.page == SdkSidecarMailCleanupPageCard else { return nil }
+        return choice(SdkSidecarMailCleanupLater, card, screen)
     }
 
     private var hasFoot: Bool {
@@ -151,16 +159,15 @@ private struct CleanupPage: View {
         case SdkSidecarMailCleanupPageCard:
             if let card = screen.card {
                 VStack(spacing: KitSpace.xs) {
-                    KitButton(action: choice(card.primary, card, screen), weight: .primary, isFullWidth: true)
-                    KitFlow(gap: KitSpace.s) {
-                        if screen.canGoBack {
-                            KitButton(
-                                action: KitAction(label: String(localized: "Back")) { controller?.back() },
-                                weight: .text
-                            )
-                        }
-                        KitButton(action: choice(SdkSidecarMailCleanupKeep, card, screen), weight: .text)
-                        KitButton(action: choice(SdkSidecarMailCleanupLater, card, screen), weight: .text)
+                    KitButtonPair(
+                        secondary: choice(SdkSidecarMailCleanupKeep, card, screen),
+                        primary: choice(card.primary, card, screen)
+                    )
+                    if screen.canGoBack {
+                        KitButton(
+                            action: KitAction(label: String(localized: "Back")) { controller?.back() },
+                            weight: .text
+                        )
                     }
                 }
             }

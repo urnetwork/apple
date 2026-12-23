@@ -2,8 +2,8 @@
 //  RecordsView.swift
 //  URnetwork
 //
-//  Mail records (DESIGN-UI B21): whether the mail is on, and each domain with
-//  what it needs.
+//  Burner settings (DESIGN-UI B21): whether the mail is on, where it is, the
+//  mail tools, and the mail records of each domain with what it needs.
 //
 
 import SwiftUI
@@ -30,7 +30,7 @@ private struct RecordsPage: View {
     private var shown: KitShown { screen?.shown ?? .loading }
 
     var body: some View {
-        KitScreen(title: sidecarText("burner_records_title")) {
+        KitScreen(title: sidecarText("burner_settings")) {
             if let said = screen.flatMap({ RecordsWords.task($0.task) }) {
                 KitNote(text: said)
                     .padding(.top, KitSpace.gap(.tight))
@@ -43,10 +43,18 @@ private struct RecordsPage: View {
                         end: .go(screen.flatMap { $0.receiverName.isEmpty ? nil : $0.receiverName }),
                         action: { open(.indexer) }
                     )
-                    .kitSegment(.last)
+                    .kitSegment(isMailOn ? .middle : .last)
+                    if isMailOn {
+                        KitRow(
+                            title: sidecarText("burner_mail_tools"),
+                            end: .go(),
+                            action: { open(.mailTools(address: "", groupRepoId: "")) }
+                        )
+                        .kitSegment(.last)
+                    }
                 }
             }
-            KitSection {
+            KitSection(title: sidecarText("burner_records_title")) {
                 KitRead(
                     shown: shown,
                     words: burnerReadWords(shown, empty: sidecarText("burner_records_empty")),
@@ -65,6 +73,8 @@ private struct RecordsPage: View {
         }
         .kitConfirmation($confirmation)
     }
+
+    private var isMailOn: Bool { screen?.mailState == SdkSidecarNetworkMailOn }
 
     private var mail: String {
         switch screen?.mailState {

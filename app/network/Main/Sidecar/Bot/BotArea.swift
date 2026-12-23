@@ -18,6 +18,7 @@ struct BotArea: View {
 
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var host: SidecarHost
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
 
     @ObservedObject private var navigator: SidecarNavigator<BotRoute>
     @StateObject private var pages: BotRunPages
@@ -76,8 +77,12 @@ struct BotArea: View {
             agent(name, part: nil, open)
         case .agentPart(let name, let part):
             agent(name, part: part, open)
-        case .leftOpen:
-            SidecarComing(title: sidecarText("bot_thr_title"))
+        case .leftOpen(let agentId, let runId, let itemId):
+            BotLeftOpenView(
+                at: BotLeftOpenAt(agentId: agentId, runId: runId, itemId: itemId),
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onSession: run(agentId:)
+            )
         // drawn by the tracks that have them (PORTING-BOT.md)
         case .models:
             SidecarComing(title: sidecarText("models_title"))

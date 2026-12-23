@@ -28,7 +28,7 @@ struct SidecarTabPage: View {
         case SdkSidecarShellScreenBurner:
             BurnerArea(navigator: navigators.burner, profileName: profileName)
         case SdkSidecarShellScreenBot:
-            BotArea(navigator: navigators.bot)
+            BotArea(navigator: navigators.bot, kept: navigators.botRun)
         case SdkSidecarShellScreenConversation:
             SupportArea(navigator: navigators.support)
         case SdkSidecarShellScreenBurnerExplainer, SdkSidecarShellScreenBotExplainer:

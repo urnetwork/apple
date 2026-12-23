@@ -38,6 +38,8 @@ final class SidecarNavigators: ObservableObject {
     let burner = SidecarNavigator<BurnerRoute>()
     let bot = SidecarNavigator<BotRoute>()
     let support = SidecarNavigator<SupportRoute>()
+    /// the session that the Bot tab shows, and its draft
+    let botRun = BotRunKept()
 
     func isAtHome(_ tab: MainNavigationTab) -> Bool {
         switch tab {

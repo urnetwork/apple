@@ -1,0 +1,43 @@
+//
+//  BotRoute.swift
+//  URnetwork
+//
+//  The Bot tab's screens over the run (DESIGN-UI T1 to T72).
+//
+
+import Foundation
+import URnetworkSdk
+
+enum BotRoute: SidecarRoute {
+    /// what waits on the person, across the network's devices
+    case needsYou
+    /// the sessions, with what is looked for in them (T9)
+    case sessions(query: String)
+    case harnesses
+    /// every agent's messages, and what they ask (T5)
+    case agents
+    /// the model picker (T4), and the model for where the next session's own
+    /// fails
+    case models
+    case fallback
+    case programs
+    case skills
+    case templates
+    /// what an agent has beside its model, "" for the default (T31)
+    case amplifiers(agentId: String)
+    /// the plan of a run that this device's harness holds (T25)
+    case plan(agentId: String, runId: String)
+    /// what is left open (T35), of every run and at its top where these are ""
+    case leftOpen(agentId: String, runId: String, itemId: String)
+
+    static let everythingLeftOpen = BotRoute.leftOpen(agentId: "", runId: "", itemId: "")
+
+    init?(screenId: String) {
+        switch screenId {
+        case SdkSidecarShellScreenNeedsYou:
+            self = .needsYou
+        default:
+            return nil
+        }
+    }
+}

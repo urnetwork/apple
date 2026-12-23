@@ -117,8 +117,9 @@ struct BotRunHead: View {
 /// Each keeps its words. What is left open has its parts by name where the
 /// whole row then fits on one line, else one count; where that doesn't fit
 /// either the row scrolls, and only a name wider than half of it is cut. It
-/// opens at its start, and one that takes the keyboard's focus is scrolled into
-/// view.
+/// opens at its start, fades where it goes on, and one that takes the
+/// keyboard's focus is scrolled into view. All are as high as the highest word
+/// among them: an Arabic one needs a higher line than a model's Latin name.
 private struct BotRunPills: View {
     private enum Pill: Hashable {
         case harness, model, agents, balance, leftOpen
@@ -126,6 +127,9 @@ private struct BotRunPills: View {
 
     @FocusState private var focused: Pill?
     @State private var width: CGFloat = 0
+    @State private var height: CGFloat = 0
+    /// where the pills begin and end, in the row
+    @State private var span: ClosedRange<CGFloat> = 0...0
 
     let run: BotRunScreen?
     let leftOpen: (parts: String, short: String, isAmber: Bool)?
@@ -138,7 +142,17 @@ private struct BotRunPills: View {
             ScrollViewReader { scroll in
                 ScrollView(.horizontal, showsIndicators: false) {
                     pills(leftOpenText: leftOpen?.short, widest: 0 < width ? width / 2 : .infinity)
+                        .background(
+                            GeometryReader { pills in
+                                let frame = pills.frame(in: .named(Self.row))
+                                Color.clear
+                                    .onAppear { span = frame.minX...frame.maxX }
+                                    .onChange(of: frame) { span = $0.minX...$0.maxX }
+                            }
+                        )
                 }
+                .coordinateSpace(name: Self.row)
+                .modifier(BotFading(isLeft: span.lowerBound < -1, isRight: 0 < width && width + 1 < span.upperBound))
                 .onChange(of: focused) { focused in
                     if let focused {
                         scroll.scrollTo(focused)
@@ -146,6 +160,7 @@ private struct BotRunPills: View {
                 }
             }
         }
+        .onPreferenceChange(BotPillHeight.self) { height = $0 }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             GeometryReader { row in
@@ -155,6 +170,8 @@ private struct BotRunPills: View {
             }
         )
     }
+
+    private static let row = "pills"
 
     private func pills(leftOpenText: String?, widest: CGFloat) -> some View {
         HStack(spacing: isWide ? KitSpace.s : KitSpace.xs) {
@@ -210,7 +227,7 @@ private struct BotRunPills: View {
     ) -> some View {
         BotPill(
             text: text, icon: icon, isAmber: isAmber, spoken: spoken,
-            side: isWide ? KitSpace.m : KitSpace.s, widest: widest, action: action
+            side: isWide ? KitSpace.m : KitSpace.s, widest: widest, height: height, action: action
         )
         .focused($focused, equals: id)
         .id(id)
@@ -227,6 +244,8 @@ private struct BotPill: View {
     let spoken: String?
     let side: CGFloat
     let widest: CGFloat
+    /// the highest one's words, for all of them
+    let height: CGFloat
     let action: () -> Void
 
     var body: some View {
@@ -245,6 +264,12 @@ private struct BotPill: View {
                         .font(themeManager.currentTheme.kitDetailFont)
                         .lineLimit(1)
                 }
+                .background(
+                    GeometryReader { words in
+                        Color.clear.preference(key: BotPillHeight.self, value: words.size.height)
+                    }
+                )
+                .frame(minHeight: height)
                 .foregroundColor(color)
                 .padding(.horizontal, side)
                 .padding(.vertical, KitSpace.xs)
@@ -257,5 +282,45 @@ private struct BotPill: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: spoken ?? text))
+    }
+}
+
+private struct BotPillHeight: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+/// A row that goes on fades into the page at that end. With more contrast the
+/// edge cuts it: half a word in half its colour says nothing then.
+private struct BotFading: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.layoutDirection) private var direction
+
+    let isLeft: Bool
+    let isRight: Bool
+
+    func body(content: Content) -> some View {
+        let isTurned = direction == .rightToLeft
+        content.mask(
+            HStack(spacing: 0) {
+                edge(isTurned ? isRight : isLeft, from: .leading, to: .trailing)
+                shown
+                edge(isTurned ? isLeft : isRight, from: .trailing, to: .leading)
+            }
+        )
+    }
+
+    /// any colour that hides nothing
+    private var shown: Color { themeManager.currentTheme.backgroundColor }
+
+    private func edge(_ goesOn: Bool, from: UnitPoint, to: UnitPoint) -> some View {
+        LinearGradient(
+            colors: [goesOn && contrast != .increased ? .clear : shown, shown], startPoint: from, endPoint: to
+        )
+        .frame(width: KitSpace.xl)
     }
 }

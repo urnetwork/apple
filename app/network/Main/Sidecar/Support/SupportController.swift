@@ -272,7 +272,7 @@ final class SupportController: SidecarScreenController {
     func markSeen(_ row: SupportScreen.Row) { support.markSeen(row.id) }
 
     func setDraft(_ text: String) { support.setDraft(text) }
-    func send() { support.send() }
+    func sendMessage() { support.send() }
     func sendAnyway() { support.sendAnyway() }
     func keepEditing() { support.keepEditing() }
     func reply(to entry: String) { support.reply(to: entry) }

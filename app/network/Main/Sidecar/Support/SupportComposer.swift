@@ -194,9 +194,11 @@ struct SupportComposer: View {
                     "arrow.up",
                     label: String(localized: "Send"),
                     fill: canSend ? .urPink : themeManager.currentTheme.tintedBackgroundBase,
-                    ink: canSend ? .urBlack : themeManager.currentTheme.textFaintColor,
+                    ink: canSend
+                        ? themeManager.currentTheme.onAccentTextColor
+                        : themeManager.currentTheme.textFaintColor,
                     isEnabled: canSend
-                ) { controller?.send() }
+                ) { controller?.sendMessage() }
                     .keyboardShortcut(.return, modifiers: .command)
             }
         }

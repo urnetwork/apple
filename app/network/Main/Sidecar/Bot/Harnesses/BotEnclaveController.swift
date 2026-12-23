@@ -28,6 +28,8 @@ struct BotEnclaveScreen: SidecarScreenValue {
         let id: String
         /// "" for a cloud of the person's own
         let provider: String
+        /// what the screens call it
+        let providerName: String
         let label: String
         /// where the seller says it is, which proves nothing
         let regionClaim: String
@@ -47,6 +49,7 @@ struct BotEnclaveScreen: SidecarScreenValue {
         let name: String
         let shape: String
         let provider: String
+        let providerName: String
         let label: String
         let regionClaim: String
         let hourNanoUsd: Int64
@@ -207,7 +210,8 @@ private extension BotEnclaveScreen {
         shapes = snapshot.shapes.map(sidecarStrings) ?? []
         sellers = sidecarValues(snapshot.sellers?.len(), { snapshot.sellers?.get($0) }) {
             Seller(
-                id: $0.key, provider: $0.provider, label: $0.label, regionClaim: $0.regionClaim,
+                id: $0.key, provider: $0.provider, providerName: $0.providerName, label: $0.label,
+                regionClaim: $0.regionClaim,
                 hourNanoUsd: $0.hourNanoUsd, moreNanoUsd: $0.moreNanoUsd, isChosen: $0.chosen, cloud: $0.cloud,
                 cloudHolder: $0.cloudHolder, cloudLineId: $0.cloudLine
             )
@@ -241,8 +245,9 @@ private extension BotEnclaveScreen.Launch {
         sellerCount = Int(launch.sellerCount)
         terms = launch.terms.map {
             BotEnclaveScreen.Terms(
-                name: $0.name, shape: $0.shape, provider: $0.provider, label: $0.label, regionClaim: $0.regionClaim,
-                hourNanoUsd: $0.hourNanoUsd, isReserved: $0.reserve, reserveNanoUsd: $0.reserveNanoUsd
+                name: $0.name, shape: $0.shape, provider: $0.provider, providerName: $0.providerName,
+                label: $0.label, regionClaim: $0.regionClaim, hourNanoUsd: $0.hourNanoUsd,
+                isReserved: $0.reserve, reserveNanoUsd: $0.reserveNanoUsd
             )
         }
         disclosure = launch.disclosure.map {

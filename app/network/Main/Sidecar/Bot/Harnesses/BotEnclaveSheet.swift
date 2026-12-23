@@ -216,7 +216,7 @@ private struct BotEnclaveChoice: View {
                 KitRows(rows: screen.sellers) { seller in
                     KitRow(
                         title: seller.cloud.isEmpty
-                            ? seller.provider : KitRules.facts([seller.label, seller.cloudHolder]) ?? "",
+                            ? seller.providerName : KitRules.facts([seller.label, seller.cloudHolder]) ?? "",
                         supporting: BotEnclaveWords.seller(seller),
                         end: seller.cloud.isEmpty ? .choice(isChosen: seller.isChosen) : .go(),
                         isWhole: true
@@ -255,7 +255,7 @@ private struct BotOwnCloudRow: View {
 // MARK: the terms
 
 /// The terms the device answered. The button starts these and nothing else.
-private struct BotEnclaveReview: View {
+struct BotEnclaveReview: View {
     let terms: BotEnclaveScreen.Terms
     let disclosure: BotEnclaveScreen.Disclosure?
     let controller: BotEnclaveController?
@@ -378,7 +378,7 @@ enum BotEnclaveWords {
             KitFact(label: sidecarText("compute_launch_name"), value: terms.name),
             KitFact(label: sidecarText("compute_launch_machine"), value: terms.shape),
             KitFact(label: sidecarText("compute_launch_sellers"), value: KitRules.facts([
-                terms.provider, terms.label, terms.provider == cathedral ? nil : sidecarText("models_holder"),
+                terms.providerName, terms.label, terms.provider == cathedral ? nil : sidecarText("models_holder"),
             ]) ?? ""),
             KitFact(label: sidecarText("compute_launch_price"), value: hour(terms.hourNanoUsd)),
         ]

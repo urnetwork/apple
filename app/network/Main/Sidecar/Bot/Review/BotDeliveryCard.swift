@@ -40,7 +40,7 @@ struct BotDeliveryCard: View {
         .sidecarSheet(isWhole ? delivery : nil, id: \.id, onClose: { isWhole = false }) { delivery in
             KitSheet(heading: sidecarText("delivery_request")) {
                 KitSection {
-                    KitCode(text: delivery.text)
+                    KitCode(text: delivery.text, isWords: true)
                 }
             } foot: {}
         }

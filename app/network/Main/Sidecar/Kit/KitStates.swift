@@ -248,23 +248,19 @@ struct KitAttention: View {
     }
 }
 
-/// A command, a path or a key, exactly: selectable, wrapped and never cut, and
-/// left to right in every language.
+/// A command, a path or a key, exactly: selectable, wrapped as KitCodeText has
+/// it and never cut, and left to right in every language. `isWords` is for what
+/// someone wrote, such as a mail, which keeps its own direction.
 struct KitCode: View {
-    @EnvironmentObject private var themeManager: ThemeManager
-
     let text: String
+    var isWords = false
 
     var body: some View {
-        Text(verbatim: text)
-            .font(themeManager.currentTheme.kitCodeFont)
-            .foregroundColor(themeManager.currentTheme.textColor)
-            .textSelection(.enabled)
+        KitCodeText(text: text, isWords: isWords)
             .padding(.horizontal, KitSpace.m)
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(KitColor.selected, in: RoundedRectangle(cornerRadius: KitRadius.small))
-            .environment(\.layoutDirection, .leftToRight)
     }
 }
 

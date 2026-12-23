@@ -30,6 +30,7 @@ struct BotThreadLinks {
 /// in one row leaves the others alone.
 struct BotThreadRowView: View, Equatable {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.botRedaction) private var redaction
 
     let row: BotThreadRow
     let text: String
@@ -165,7 +166,7 @@ struct BotThreadRowView: View, Equatable {
             if approval.isTainted {
                 detail(sidecarText("private_outside"), color: KitTone.caution.textColor)
             }
-            BotCodeText(text: approval.text, isMuted: true)
+            KitCodeText(text: approval.text, isMuted: true, selectionAction: redaction?.selectionAction)
             if approval.isShortened {
                 BotCodeText(text: "…", isMuted: true)
             }

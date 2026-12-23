@@ -148,7 +148,7 @@ struct BotRequestCard: View {
         if let review = request.review {
             BotVerdictCard(verdict: review)
         } else {
-            KitCode(text: request.message)
+            KitCode(text: request.message, isWords: true)
         }
         KitGroup {
             choices(Self.reviewOrder(request.options))

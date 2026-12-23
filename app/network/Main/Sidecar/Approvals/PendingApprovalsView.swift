@@ -85,7 +85,7 @@ private struct PendingApprovalPage: View {
             safety
             if !approval.text.isEmpty {
                 KitSection {
-                    KitGroup { KitCardText(text: approval.text) }
+                    KitGroup { KitCardText(text: approval.text, isExact: true) }
                 }
             }
             ForEach(Array(approval.flags.enumerated()), id: \.offset) { _, flag in

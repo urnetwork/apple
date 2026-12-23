@@ -188,19 +188,34 @@ struct BotLeftOpenEffectRow: View {
             KitRow(title: loss.title, supporting: BotLeftOpenReviewWords.loss(loss), isWhole: true)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                KitRow(
-                    title: effect.text,
-                    supporting: KitRules.facts([
-                        BotLeftOpenReviewWords.effect(effect), effect.about, BotLeftOpenReviewWords.size(effect.byteCount),
-                    ]),
-                    isWhole: true
-                )
+                if isExact {
+                    KitCodeRow(text: effect.text, supporting: facts)
+                } else {
+                    KitRow(title: effect.text, supporting: facts, isWhole: true)
+                }
                 if !effect.preview.isEmpty {
-                    BotCodeText(text: effect.preview)
+                    KitCode(text: effect.preview, isWords: true)
                         .padding(.horizontal, KitSpace.edge)
                         .padding(.bottom, KitSpace.m)
                 }
             }
+        }
+    }
+
+    private var facts: String? {
+        KitRules.facts([
+            BotLeftOpenReviewWords.effect(effect), effect.about, BotLeftOpenReviewWords.size(effect.byteCount),
+        ])
+    }
+
+    /// A command, a check or a path, and no words about one.
+    private var isExact: Bool {
+        switch effect.kindId {
+        case SdkSidecarLeftOpenEffectCommand, SdkSidecarLeftOpenEffectCheck, SdkSidecarLeftOpenEffectCommitFile,
+             SdkSidecarLeftOpenEffectFile, SdkSidecarLeftOpenEffectIgnoredFile:
+            return true
+        default:
+            return false
         }
     }
 }

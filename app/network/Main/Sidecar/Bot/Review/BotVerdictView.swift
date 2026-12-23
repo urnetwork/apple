@@ -80,7 +80,7 @@ struct BotVerdictCard: View {
                         self.act(act)
                     }
                 } else {
-                    KitCode(text: verdict.actText)
+                    KitCode(text: verdict.actText, isWords: true)
                 }
                 BotLabeled(label: sidecarText("programs_reviewer"), value: verdict.model)
             }

@@ -303,7 +303,7 @@ final class ComposeController: SidecarScreenController {
     func setText(_ text: String, number: Int64) { compose.setText(text, number: number) }
     func checkAgain() { compose.checkAgain() }
     func setSendWhenApproved(_ isOn: Bool) { compose.setSendWhenApproved(isOn) }
-    func send() { compose.send() }
+    func sendMail() { compose.send() }
     func edit() { compose.edit() }
     func discard() { compose.discard() }
     func retryOutcomes() { compose.retryOutcomes() }

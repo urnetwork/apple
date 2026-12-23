@@ -221,7 +221,7 @@ private struct ComposeFoot: View {
                         ? sidecarText("burner_send_again") : sidecarText("burner_send"),
                     isEnabled: screen.canSend
                 ) {
-                    controller?.send()
+                    controller?.sendMail()
                 },
                 weight: .primary,
                 isFullWidth: true,

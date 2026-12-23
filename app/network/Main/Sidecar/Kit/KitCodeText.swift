@@ -65,10 +65,10 @@ struct KitSelectionAction {
 
 /// The text by itself, whole, selectable, and left to right in every language;
 /// `isWords` is for what someone wrote, such as a mail, which keeps the
-/// direction of its own lines. A line that goes on has a small arrow at its end, and where a word goes on
-/// the next line begins with one. The arrows stand in the caller's margin,
-/// KitSpace.m wide, and are no part of the text: what is selected and copied is
-/// `text`.
+/// direction of its own lines. A line that goes on has a small arrow at its
+/// end, and where a word goes on the next line begins with one. The arrows
+/// stand in the caller's margin, KitSpace.m wide, and are no part of the text:
+/// what is selected and copied is `text`.
 struct KitCodeText: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -288,7 +288,12 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         _ layoutManager: NSLayoutManager, shouldUse action: NSLayoutManager.ControlCharacterAction,
         forControlCharacterAt character: Int
     ) -> NSLayoutManager.ControlCharacterAction {
-        action.contains(.horizontalTab) ? .whitespace : action
+        // what is over the end of a page in a book is over the next line here:
+        // there is no next page to go on in
+        if action.contains(.containerBreak) {
+            return .lineBreak
+        }
+        return action.contains(.horizontalTab) ? .whitespace : action
     }
 
     func layoutManager(

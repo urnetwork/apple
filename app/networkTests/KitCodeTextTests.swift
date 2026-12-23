@@ -50,7 +50,7 @@ struct KitCodeTextTests {
     @Test func eachWidthHasTheRulesLines() {
         let texts = [
             Self.command, "cp a host:/srv --to=/b \"/c d\"", "echo one\n  rm -rf /srv/b\n/srv/c", "a\tb\tc/d/e\tf",
-            "echo \u{1F600}\u{1F600} é /srv/ñ", "发送 /srv/这封邮件 a",
+            "echo \u{1F600}\u{1F600} é /srv/ñ", "发送 /srv/这封邮件 a", "echo a\u{0C}rm -rf /srv/b",
         ]
         for text in texts {
             for columns in 4...60 {
@@ -59,7 +59,7 @@ struct KitCodeTextTests {
                 #expect(shown.joined() == text, "\(columns)")
                 // one arrow at the end of each line that goes on, and one more
                 // where a word does
-                let goingOn = shown.dropLast().filter { !$0.hasSuffix("\n") }.count
+                let goingOn = shown.dropLast().filter { $0.last?.isNewline != true }.count
                 #expect(goingOn <= layout.marks().count, "\(columns): \(shown)")
                 #expect(layout.marks().filter(\.isOnRight).count == goingOn, "\(columns): \(shown)")
             }

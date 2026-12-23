@@ -59,7 +59,6 @@ struct KitCodeBreaks {
     /// Where the line that begins at `from` goes on, or nil where the rest of
     /// its line fits.
     func next(from: Int, room: Double) -> KitCodeBreak? {
-        let start = line(of: from).lowerBound
         let end = line(of: from).upperBound
         var at = from
         var width = 0.0
@@ -74,7 +73,7 @@ struct KitCodeBreaks {
             }
             at += 1
             // a line of nothing but its indent says nothing
-            if at == end || !hasBegun || widths[at] == 0 || spaces[at] || endsAtFirstSlash(at, start: start) { continue }
+            if at == end || !hasBegun || widths[at] == 0 || spaces[at] || endsAtFirstSlash(at, from: from) { continue }
             letter = at
             if spaces[at - 1] || between.contains(at) {
                 word = at
@@ -90,7 +89,7 @@ struct KitCodeBreaks {
         } else {
             // where not even one character fits, one stands there all the same
             next = (at + 1..<max(end, at + 1)).first {
-                0 < widths[$0] && !endsAtFirstSlash($0, start: start)
+                0 < widths[$0] && !endsAtFirstSlash($0, from: from)
             } ?? end
         }
         return next == end ? nil : KitCodeBreak(at: next, isInWord: next != word)
@@ -136,14 +135,15 @@ struct KitCodeBreaks {
     var ownLines: [Range<Int>] { lines }
 
     /// A line that ends before `at` would end with "/", "~/", "./" or "../",
-    /// and its path would stand on the next line.
-    private func endsAtFirstSlash(_ at: Int, start: Int) -> Bool {
+    /// and its path would stand on the next line. So would one that begins at
+    /// `from` with a slash inside a path and has nothing else.
+    private func endsAtFirstSlash(_ at: Int, from: Int) -> Bool {
         guard units[at - 1] == Self.slash, at < units.count, !spaces[at] else { return false }
         var i = at - 1
-        while start <= i, Self.pathBegins.contains(units[i]) {
+        while from <= i, Self.pathBegins.contains(units[i]) {
             i -= 1
         }
-        return i < start || spaces[i] || Self.wordBeginsAfter.contains(units[i])
+        return i < from || spaces[i] || Self.wordBeginsAfter.contains(units[i])
     }
 
     private func line(of at: Int) -> Range<Int> {

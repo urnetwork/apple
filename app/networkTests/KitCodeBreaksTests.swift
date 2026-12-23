@@ -61,6 +61,10 @@ struct KitCodeBreaksTests {
         }
     }
 
+    @Test func aLineThatGoesOnWithASlashHasMoreThanTheSlash() {
+        #expect(lines("/srv/web/a", 4) == ["/srv", "/web", "/a"])
+    }
+
     @Test func aSlashThatIsAWordStaysWhereItIs() {
         #expect(lines("ls / /srv", 6) == ["ls / ", "/srv"])
         #expect(lines("ls / ", 4) == ["ls / "])

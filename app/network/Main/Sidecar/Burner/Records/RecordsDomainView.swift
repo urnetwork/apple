@@ -165,15 +165,14 @@ private struct RecordsHostReview: View {
                 isInCard: true
             )
         case SdkSidecarMailHostReview:
-            let label = sidecarText("burner_records_policy_allow")
             // words this build doesn't have are never agreed to
             let isKnown = host.disclosureId == SdkSidecarMailHostDisclosureWeak
             KitAttention(
-                title: label,
+                title: sidecarText("burner_records_policy_allow"),
                 message: isKnown ? sidecarText("burner_records_policy_disclosure") : sidecarText("burner_unavailable"),
                 command: host.name + "\n" + host.owner,
                 actions: isKnown
-                    ? [KitAction(label: label, isEnabled: !isBusy) { controller?.allowHost(host.reviewId) }] : []
+                    ? [KitAction(label: String(localized: "Allow"), isEnabled: !isBusy) { controller?.allowHost(host.reviewId) }] : []
             )
         case SdkSidecarMailHostApproved:
             KitNote(text: sidecarText("burner_records_policy_allowed"))

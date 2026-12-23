@@ -46,6 +46,22 @@ private struct SearchPage: View {
     @State private var text = ""
     @State private var isChoosing = false
 
+    /// The search that is done, nil until one is.
+    private struct Ended: Equatable {
+        let text: String
+        let scopeName: String
+        let time: String
+        let isOlder: Bool
+    }
+
+    private var ended: Ended? {
+        screen.flatMap { screen in
+            screen.isDone
+                ? Ended(text: screen.text, scopeName: screen.scopeName, time: screen.time, isOlder: screen.isOlder)
+                : nil
+        }
+    }
+
     private var shown: KitShown { screen?.shown ?? .loading }
 
     var body: some View {
@@ -72,9 +88,9 @@ private struct SearchPage: View {
                 controller?.setScope(scope)
             }
         }
-        .onChange(of: screen?.isDone) { isDone in
-            // once for each search
-            if isDone == true, let screen, let status = SearchWords.status(screen) {
+        .onChange(of: ended) { ended in
+            // once for each search, and not again with each page of what it found
+            if ended != nil, let screen, let status = SearchWords.status(screen) {
                 KitAnnouncement.say(status)
             }
         }

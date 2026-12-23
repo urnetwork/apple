@@ -52,10 +52,8 @@ private struct BurnerHomePage: View {
     var body: some View {
         KitScreen(
             title: sidecarText("tab_burner"),
-            action: screen?.canWrite == true ? newMessage : nil,
-            menu: records == nil ? [] : [
-                KitAction(label: sidecarText("burner_records_title")) { open(.records) },
-            ]
+            action: records == nil ? nil : settings,
+            primary: screen?.canWrite == true ? newMessage : nil
         ) {
             if let records, 0 < records.needCount {
                 // a record that needs the person, before the mail it may lose
@@ -89,10 +87,12 @@ private struct BurnerHomePage: View {
         }
     }
 
+    private var settings: KitAction {
+        KitAction(label: sidecarText("burner_settings"), systemImage: "gearshape") { open(.records) }
+    }
+
     private var newMessage: KitAction {
-        KitAction(label: sidecarText("burner_new_message"), systemImage: "square.and.pencil") {
-            open(.compose(from: ""))
-        }
+        KitAction(label: sidecarText("burner_new_message")) { open(.compose(from: "")) }
     }
 
     @ViewBuilder

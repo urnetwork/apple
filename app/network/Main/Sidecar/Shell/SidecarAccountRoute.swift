@@ -11,7 +11,9 @@ import SwiftUI
 import URnetworkSdk
 
 enum SidecarAccountRoute: Hashable {
-    // the rows on top of Account
+    // the rows of Account
+    /// the person's own pages: Profile, Sessions, API keys and Referrals
+    case account
     case leaderboard
     case computeBalance(ComputeBalanceRoute)
     case team(TeamRoute)
@@ -59,6 +61,8 @@ struct SidecarAccountPage: View {
 
     var body: some View {
         switch route {
+        case .account:
+            SidecarPersonPage(urApiService: urApiService, open: open.page)
         case .leaderboard:
             LeaderboardView(api: urApiService, device: device, isPushed: true)
         case .computeBalance(let route):

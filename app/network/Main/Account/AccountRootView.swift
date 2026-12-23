@@ -58,20 +58,6 @@ struct AccountRootView: View {
     @ObservedObject var referralLinkViewModel: ReferralLinkViewModel
     @ObservedObject var accountPointsStore: AccountPointsStore
 
-    private let urnetworkAppStoreID = "6741000606"
-    
-    private func appStoreWriteReviewURL(appID: String) -> URL? {
-        #if os(iOS)
-        // Opens App Store app directly on iOS
-        return URL(string: "itms-apps://itunes.apple.com/app/id\(appID)?action=write-review")
-        #elseif os(macOS)
-        // Opens Mac App Store directly on macOS
-        return URL(string: "macappstore://itunes.apple.com/app/id\(appID)?action=write-review")
-        #else
-        return nil
-        #endif
-    }
-    
     init(
         navigate: @escaping (AccountNavigationPath) -> Void,
         logout: @escaping () -> Void,
@@ -110,42 +96,13 @@ struct AccountRootView: View {
         }
     }
 
-    private func openReview() {
-        if let url = appStoreWriteReviewURL(appID: urnetworkAppStoreID) {
-            openURL(url)
-        }
-    }
-
-    private func openCheckIp() {
-        if let url = URL(string: "https://ur.io/ip") {
-            
-            #if canImport(UIKit)
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
-            #endif
-            
-            #if canImport(AppKit)
-            NSWorkspace.shared.open(url)
-            #endif
-            
-        }
-    }
-
-    /// A row of the sidecar's list, which opens what the row did in the
-    /// shipped one.
+    /// A row of the sidecar's list. A guest makes an account before the
+    /// pages that ask for one in the shipped list.
     private func openRow(_ row: SidecarAccountRow, isGuest: Bool) {
         if isGuest && row.needsAccount {
             viewModel.isPresentedCreateAccount = true
-            return
-        }
-        switch row {
-        case .review:
-            openReview()
-        case .checkIp:
-            openCheckIp()
-        default:
-            if let page = row.page {
-                navigate(page)
-            }
+        } else {
+            navigate(row.page)
         }
     }
 
@@ -429,8 +386,9 @@ struct AccountRootView: View {
                      * Navigation items
                      */
                     VStack(spacing: 0) {
-                        // the sidecar's list, while its tabs show: every row
-                        // below is in it. Early access's preview has its one
+                        // the sidecar's list, while its tabs show, in place
+                        // of the rows below, which are in it, in its Account
+                        // or in Settings. Early access's preview has its one
                         // row above them
                         if sidecarShell.screen.isOpen || sidecarShell.screen.isPreview {
                             SidecarAccountRows(
@@ -581,7 +539,11 @@ struct AccountRootView: View {
                             /**
                              * Review
                              */
-                            Button(action: openReview) {
+                            Button(action: {
+                                if let url = AccountOutsidePage.review.url {
+                                    openURL(url)
+                                }
+                            }) {
                                 
                                 VStack(spacing: 0) {
                                     HStack {
@@ -614,7 +576,19 @@ struct AccountRootView: View {
                             /**
                              * Check IP
                              */
-                            Button(action: openCheckIp) {
+                            Button(action: {
+                                if let url = AccountOutsidePage.checkIp.url {
+                                    
+                                    #if canImport(UIKit)
+                                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                                    #endif
+                                    
+                                    #if canImport(AppKit)
+                                    NSWorkspace.shared.open(url)
+                                    #endif
+                                    
+                                }
+                            }) {
                                 
                                 VStack(spacing: 0) {
                                     HStack {
@@ -949,6 +923,8 @@ struct AccountNavLink<End: View>: View {
     // the screen
     let helpTopic: HelpTopic?
     let end: End
+    // the least height, nil for the content's own
+    let minHeight: CGFloat?
     
     @EnvironmentObject var themeManager: ThemeManager
     
@@ -959,7 +935,7 @@ struct AccountNavLink<End: View>: View {
         icon: Image,
         action: @escaping () -> Void,
         isSelected: Bool,
-        helpTopic: HelpTopic?,
+        minHeight: CGFloat? = nil,
         @ViewBuilder end: () -> End
     ) {
         self.name = Text(verbatim: title)
@@ -967,8 +943,9 @@ struct AccountNavLink<End: View>: View {
         self.iconWidth = 24
         self.action = action
         self.isSelected = isSelected
-        self.helpTopic = helpTopic
+        self.helpTopic = nil
         self.end = end()
+        self.minHeight = minHeight
     }
     
     var body: some View {
@@ -1002,6 +979,7 @@ struct AccountNavLink<End: View>: View {
                 }
                 .padding(.vertical, 8)
                 .padding(.horizontal)
+                .frame(minHeight: minHeight)
                 .background(
                     RoundedRectangle(cornerRadius: 10)
                         .fill(isSelected ? themeManager.currentTheme.tintedBackgroundBase : Color.clear)
@@ -1039,6 +1017,7 @@ extension AccountNavLink where End == EmptyView {
         self.isSelected = isSelected
         self.helpTopic = helpTopic
         self.end = EmptyView()
+        self.minHeight = nil
     }
 }
 

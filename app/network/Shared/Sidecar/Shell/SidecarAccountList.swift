@@ -3,7 +3,8 @@
 //  URnetwork
 //
 //  Account's list with the five tabs, as the sdk's controller says it: which
-//  rows show, in their groups and their order, and what each says at its end
+//  rows show, in their groups and their order, what each says at its end, and
+//  the pages behind its first row, Account
 //  (sidecar_account_rows_view_controller.go). One for the app, which
 //  SidecarShell keeps on the sign-in and the Sidecar, so every window shows
 //  the same rows and the list is there when Account opens again.
@@ -69,6 +70,12 @@ final class SidecarAccountList: ObservableObject {
         holder.controller?.setBeta(on)
     }
 
+    /// The row to mark while the page `pageId` shows beside the list: a row's
+    /// own name, or a row of Settings'. Nil for none.
+    func row(for pageId: String) -> String? {
+        holder.controller?.row(for: pageId)
+    }
+
     /// The list shows in the window `viewer`. Its first appearance in any
     /// reads the values again.
     func setShown(_ isShown: Bool, in viewer: UUID) {
@@ -131,6 +138,8 @@ struct SidecarAccountListScreen: SidecarScreenValue, Equatable {
 
     var version: Int64
     var groups: [Group]
+    /// the pages behind the row Account
+    var pages: [Row]
 }
 
 final class SidecarAccountListController: SidecarScreenController {
@@ -185,6 +194,11 @@ final class SidecarAccountListController: SidecarScreenController {
     func setBeta(_ on: Bool) {
         list.setBeta(on)
     }
+
+    func row(for pageId: String) -> String? {
+        let row = list.row(forPage: pageId)
+        return row.isEmpty ? nil : row
+    }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -203,19 +217,25 @@ private final class SidecarAccountListChanged: NSObject, SdkSidecarAccountRowsVi
 extension SidecarAccountListScreen {
     init(_ snapshot: SdkSidecarAccountRowsSnapshot) {
         var groups: [Group] = []
-        if let rows = snapshot.rows {
-            for index in 0..<rows.len() {
-                guard let row = rows.get(index) else { continue }
-                // the rows of one group are together
-                if groups.last?.id != row.groupId {
-                    groups.append(Group(id: row.groupId, rows: []))
-                }
-                groups[groups.count - 1].rows.append(
-                    Row(id: row.id_, isEnabled: row.enabled, value: Value(row))
-                )
+        for row in Self.rows(snapshot.rows) {
+            // the rows of one group are together
+            if groups.last?.id != row.groupId {
+                groups.append(Group(id: row.groupId, rows: []))
             }
+            groups[groups.count - 1].rows.append(Row(row))
         }
-        self.init(version: snapshot.version, groups: groups)
+        self.init(version: snapshot.version, groups: groups, pages: Self.rows(snapshot.pageRows).map { Row($0) })
+    }
+
+    private static func rows(_ list: SdkSidecarAccountRowList?) -> [SdkSidecarAccountRow] {
+        guard let list else { return [] }
+        return (0..<list.len()).compactMap { list.get($0) }
+    }
+}
+
+private extension SidecarAccountListScreen.Row {
+    init(_ row: SdkSidecarAccountRow) {
+        self.init(id: row.id_, isEnabled: row.enabled, value: SidecarAccountListScreen.Value(row))
     }
 }
 

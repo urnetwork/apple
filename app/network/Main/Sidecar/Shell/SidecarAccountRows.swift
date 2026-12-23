@@ -12,6 +12,8 @@ import SwiftUI
 
 /// A row by its sdk name (SdkSidecarAccountRow…).
 enum SidecarAccountRow: String, CaseIterable {
+    /// the person's own pages, in one page
+    case account
     case leaderboard
     case computeBalance = "compute_balance"
     case team
@@ -19,16 +21,12 @@ enum SidecarAccountRow: String, CaseIterable {
     case connectedApps = "connected_apps"
     case plans
     case storage
-    // the pages Account had before
     case beta
+    // behind Account
     case profile
     case sessions
     case apiKeys = "api_keys"
     case referrals
-    case widgets
-    case extenders
-    case review
-    case checkIp = "check_ip"
     // the app's group
     case network
     case earnings
@@ -37,6 +35,8 @@ enum SidecarAccountRow: String, CaseIterable {
 
     var title: String {
         switch self {
+        case .account:
+            return String(localized: "Account")
         case .leaderboard:
             return String(localized: "Leaderboard")
         case .computeBalance:
@@ -61,14 +61,6 @@ enum SidecarAccountRow: String, CaseIterable {
             return String(localized: "API keys")
         case .referrals:
             return String(localized: "Referrals")
-        case .widgets:
-            return String(localized: "Widgets")
-        case .extenders:
-            return String(localized: "Extenders")
-        case .review:
-            return String(localized: "Review URnetwork")
-        case .checkIp:
-            return String(localized: "Check my IP")
         case .network:
             return String(localized: "Network")
         case .earnings:
@@ -80,9 +72,10 @@ enum SidecarAccountRow: String, CaseIterable {
         }
     }
 
-    /// The page the row opens; nil for one that opens outside the app.
-    var page: AccountNavigationPath? {
+    var page: AccountNavigationPath {
         switch self {
+        case .account:
+            return .sidecar(.account)
         case .leaderboard:
             return .sidecar(.leaderboard)
         case .computeBalance:
@@ -107,12 +100,6 @@ enum SidecarAccountRow: String, CaseIterable {
             return .apiKeys
         case .referrals:
             return .referrals
-        case .widgets:
-            return .widgets
-        case .extenders:
-            return .extenders
-        case .review, .checkIp:
-            return nil
         case .network:
             return .sidecar(.network)
         case .earnings:
@@ -141,7 +128,7 @@ enum SidecarAccountRow: String, CaseIterable {
             return Image(systemName: "rectangle.stack.person.crop")
         case .storage:
             return Image(systemName: "externaldrive")
-        case .beta, .profile:
+        case .account, .beta, .profile:
             return Image("ur.symbols.user.circle")
         case .sessions:
             return Image("ur.symbols.session.face")
@@ -149,14 +136,6 @@ enum SidecarAccountRow: String, CaseIterable {
             return Image("ur.symbols.api.key")
         case .referrals:
             return Image("ur.symbols.heart")
-        case .widgets:
-            return Image("ur.symbols.widgets")
-        case .extenders:
-            return Image("ur.symbols.extenders")
-        case .review:
-            return Image(systemName: "pencil")
-        case .checkIp:
-            return Image(systemName: "dot.scope")
         case .network:
             return Image(systemName: "globe")
         case .earnings:
@@ -178,9 +157,24 @@ enum SidecarAccountRow: String, CaseIterable {
             return false
         }
     }
+
+    /// The shipped rows', and the others named after them.
+    var accessibilityIdentifier: String {
+        "acceptance.account." + rawValue.replacingOccurrences(of: "_", with: "")
+    }
 }
 
-/// The rows, in their groups, in the shipped rows' look.
+extension AccountNavigationPath {
+    /// The sdk's name of the row this page is behind, for the page beside the
+    /// list; nil for a page of none.
+    var sidecarRowId: String? {
+        SidecarAccountRow.allCases.first { $0.page == self }?.rawValue
+            ?? SidecarSettingsRow.allCases.first { $0.destination == .page(self) }?.rawValue
+    }
+}
+
+/// The rows, in their groups, in the shipped rows' look at the sidecar's
+/// height.
 struct SidecarAccountRows: View {
     @EnvironmentObject private var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
     @ObservedObject private var betaChannel = BetaChannelGate.shared
@@ -196,6 +190,7 @@ struct SidecarAccountRows: View {
     var body: some View {
         let hasBeta = betaChannel.showsBeta && subscriptionBalanceViewModel.earlyAccess != nil
         let groups = list.screen?.groups ?? []
+        let selected = selection?.sidecarRowId.flatMap { list.row(for: $0) }
         VStack(spacing: 0) {
             ForEach(groups) { group in
                 if group.id != groups.first?.id {
@@ -208,13 +203,13 @@ struct SidecarAccountRows: View {
                             title: known.title,
                             icon: known.icon,
                             action: { open(known) },
-                            isSelected: selection != nil && selection == known.page,
-                            helpTopic: known == .extenders ? .extender : nil
+                            isSelected: row.id == selected,
+                            minHeight: KitSpace.row
                         ) {
                             SidecarAccountRowEnd(row: known, value: row.value)
                         }
                         .disabled(!row.isEnabled)
-                        .accessibilityIdentifier("acceptance.account." + row.id.replacingOccurrences(of: "_", with: ""))
+                        .accessibilityIdentifier(known.accessibilityIdentifier)
                     }
                 }
             }

@@ -23,7 +23,19 @@ enum SidecarSettingsRow: String, CaseIterable {
     case models
     case memory
     case defaultMentor = "default_mentor"
+    // in Account's list while the tabs don't show
+    case widgets
+    case extenders
+    case checkIp = "check_ip"
+    case review
     case survey
+
+    /// What a row opens.
+    enum Destination: Equatable {
+        case page(AccountNavigationPath)
+        /// outside the app
+        case outside(AccountOutsidePage)
+    }
 
     var title: String {
         switch self {
@@ -51,51 +63,68 @@ enum SidecarSettingsRow: String, CaseIterable {
             return sidecarText("amp_memory")
         case .defaultMentor:
             return sidecarText("amp_default")
+        case .widgets:
+            return String(localized: "Widgets")
+        case .extenders:
+            return String(localized: "Extenders")
+        case .checkIp:
+            return String(localized: "Check my IP")
+        case .review:
+            return String(localized: "Review URnetwork")
         case .survey:
             return sidecarText("settings_rate_urnetwork")
         }
     }
 
-    var page: SidecarAccountRoute {
+    var destination: Destination {
         switch self {
         case .pendingApprovals:
-            return .approvals(.pending)
+            return .page(.sidecar(.approvals(.pending)))
         case .automaticApprovals:
-            return .approvals(.automatic)
+            return .page(.sidecar(.approvals(.automatic)))
         case .modelProviders:
-            return .models(.providers)
+            return .page(.sidecar(.models(.providers)))
         case .privacy:
-            return .privacy(.privacy)
+            return .page(.sidecar(.privacy(.privacy)))
         case .disclosures:
-            return .privacy(.disclosures)
+            return .page(.sidecar(.privacy(.disclosures)))
         case .otherDevices:
-            return .otherDevices(.home)
+            return .page(.sidecar(.otherDevices(.home)))
         case .connectedServices:
-            return .connectedServices(.home)
+            return .page(.sidecar(.connectedServices(.home)))
         case .calendars:
-            return .calendars(.home)
+            return .page(.sidecar(.calendars(.home)))
         case .agents:
-            return .agents(.home)
+            return .page(.sidecar(.agents(.home)))
         case .models:
-            return .models(.models)
+            return .page(.sidecar(.models(.models)))
         case .memory:
-            return .memory(.memory)
+            return .page(.sidecar(.memory(.memory)))
         case .defaultMentor:
-            return .memory(.defaultMentor)
+            return .page(.sidecar(.memory(.defaultMentor)))
+        case .widgets:
+            return .page(.widgets)
+        case .extenders:
+            return .page(.extenders)
+        case .checkIp:
+            return .outside(.checkIp)
+        case .review:
+            return .outside(.review)
         case .survey:
-            return .survey
+            return .page(.sidecar(.survey))
         }
     }
 }
 
-/// The title over a group's rows (SdkSidecarShellGroup…).
+/// The title over a group's rows (SdkSidecarShellGroup…), nil for none.
 enum SidecarSettingsGroup: String, CaseIterable {
     case approvals
     case privacy
     case devices
     case agents
+    case more
 
-    var title: String {
+    var title: String? {
         switch self {
         case .approvals:
             return sidecarText("settings_group_approvals")
@@ -105,6 +134,8 @@ enum SidecarSettingsGroup: String, CaseIterable {
             return sidecarText("settings_group_devices")
         case .agents:
             return sidecarText("bot_agents_title")
+        case .more:
+            return nil
         }
     }
 }
@@ -114,6 +145,7 @@ enum SidecarSettingsGroup: String, CaseIterable {
 struct SidecarSettingsRows: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var sidecarShell: SidecarShell
+    @Environment(\.openURL) private var openURL
 
     let navigate: (AccountNavigationPath) -> Void
 
@@ -167,7 +199,14 @@ struct SidecarSettingsRows: View {
     private func link(_ row: SidecarShellScreen.Row) -> some View {
         if let known = SidecarSettingsRow(rawValue: row.id) {
             Button {
-                navigate(.sidecar(known.page))
+                switch known.destination {
+                case .page(let page):
+                    navigate(page)
+                case .outside(let page):
+                    if let url = page.url {
+                        openURL(url)
+                    }
+                }
             } label: {
                 HStack {
                     Text(verbatim: known.title)
@@ -175,6 +214,9 @@ struct SidecarSettingsRows: View {
                         .foregroundColor(
                             row.isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor
                         )
+                    if known == .extenders {
+                        HelpButton(topic: .extender)
+                    }
                     Spacer()
                     Image(systemName: "chevron.right")
                         .foregroundColor(themeManager.currentTheme.textMutedColor)

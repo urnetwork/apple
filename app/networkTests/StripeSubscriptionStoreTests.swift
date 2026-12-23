@@ -24,13 +24,13 @@ struct StripeSubscriptionStoreTests {
             return try prices.get()
         }
 
-        func paymentSheet(plan: String, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {
-            calls.append("paymentSheet:\(plan)")
+        func paymentSheet(plan: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {
+            calls.append("paymentSheet:\(plan)" + (skipTrial ? ":skipTrial" : ""))
             return try paymentSheet.get()
         }
 
-        func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {
-            calls.append("session:\(itemId):\(uiMode)" + (redirectOnCompletion.isEmpty ? "" : ":\(redirectOnCompletion)"))
+        func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {
+            calls.append("session:\(itemId):\(uiMode)" + (redirectOnCompletion.isEmpty ? "" : ":\(redirectOnCompletion)") + (skipTrial ? ":skipTrial" : ""))
             return try (uiMode == "embedded" ? embedded : hosted).get()
         }
 
@@ -68,9 +68,11 @@ struct StripeSubscriptionStoreTests {
 
         func subscribe() { calls.append("subscribe") }
         func notNow() { calls.append("notNow") }
+        func takeOtherWay() { calls.append("takeOtherWay") }
         func close() { calls.append("close") }
 
-        func become(_ phase: String, textKey: String = "", confirmUrl: String = "") {
+        func become(_ phase: String, textKey: String = "", confirmUrl: String = "", skipTrial: Bool = false) {
+            state.skipTrial = skipTrial
             state.phase = phase
             state.textKey = textKey
             state.confirmUrl = confirmUrl
@@ -972,6 +974,86 @@ struct StripeSubscriptionStoreTests {
         #expect(store.trialQuestion == nil)
         #expect(!store.purchaseSuccess)
         #expect(store.purchaseError == "You already have Pro, so nothing was charged. Manage your subscription from your account.")
+    }
+
+    /// The question's other way is a new purchase by card: with the trial for a way
+    /// to pay that was none, and at once after the saved one couldn't be charged.
+    @Test(arguments: [false, true]) @MainActor func theQuestionsOtherWayStartsANewPurchase(skipTrial: Bool) async {
+        let client = FakeClient()
+        let question = FakeQuestion()
+        var polled = 0
+        let store = await Self.refusedTrial(client, question: question, onSuccess: { polled += 1 })
+        store.takeTrialQuestionOtherWay()
+        #expect(question.calls == ["takeOtherWay"])
+
+        client.paymentSheet = .success(StripePaymentSheetResponse(paymentIntentClientSecret: "pi_2", publishableKey: "pk_1", subscriptionId: "sub_test_2"))
+        question.become(SdkTrialQuestionPhaseCheckout, skipTrial: skipTrial)
+        await Self.settle()
+        #expect(store.trialQuestion == nil)
+        #expect(question.calls == ["takeOtherWay", "close"], "the question never pays")
+        #expect(client.calls == ["paymentSheet:yearly", "paymentSheet:yearly" + (skipTrial ? ":skipTrial" : "")])
+        #expect(store.isPurchasing)
+        #expect(store.checkout?.stage == .paySheet)
+
+        // its payment is confirmed as any other
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        #expect(client.reports == [.subscription("sub_test_1"), .subscription("sub_test_2")])
+        #expect(store.purchaseSuccess)
+        #expect(polled == 2)
+    }
+
+    /// "Skip the trial and pay now": every stage of the purchase asks the server to
+    /// leave the trial out, and a trial's purchase asks at none.
+    @Test(arguments: [false, true]) @MainActor func aYearPaidAtOnceLeavesTheTrialOutAtEveryStage(skipTrial: Bool) async {
+        let client = FakeClient()
+        client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.stripe.com/c/1", sessionId: "cs_test_1"))
+        let store = Self.store(client)
+        if skipTrial {
+            await store.purchaseWithoutTrial(onSuccess: {})
+        } else {
+            await store.purchase(plan: .yearly, onSuccess: {})
+        }
+        let stages = [
+            "paymentSheet:yearly",
+            "session:pro_yearly:embedded:never",
+            "session:pro_yearly:hosted",
+        ]
+        #expect(client.calls == stages.map { $0 + (skipTrial ? ":skipTrial" : "") })
+        #expect(store.purchaseSuccess)
+    }
+
+    /// Try again after a refused card repeats what was bought: a year paid at once
+    /// doesn't come back as a free trial, and the next purchase starts clean.
+    @Test @MainActor func tryAgainRepeatsTheYearPaidAtOnce() async {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(paymentIntentClientSecret: "pi_1", publishableKey: "pk_1", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        await store.purchaseWithoutTrial(onSuccess: {})
+        store.handlePayMessage(["type": "ur-pay", "status": "succeeded"])
+        client.reportDones[0](Self.cvcRefusal)
+        await Self.settle()
+        #expect(store.purchaseRetryPlan == .yearly)
+        #expect(store.purchaseRetrySkipsTrial)
+
+        client.paymentSheet = .failure(StripeBillingError.refusal(code: "incorrect_cvc", message: ""))
+        await store.purchase(plan: .yearly, onSuccess: {})
+        #expect(store.purchaseRetryPlan == .yearly)
+        #expect(!store.purchaseRetrySkipsTrial)
+        await store.purchaseWithoutTrial(onSuccess: {})
+        #expect(store.purchaseRetrySkipsTrial)
+        #expect(client.calls == ["paymentSheet:yearly:skipTrial", "paymentSheet:yearly", "paymentSheet:yearly:skipTrial"])
+    }
+
+    /// The button's room is kept until the prices say whether it comes.
+    @Test @MainActor func theSkipTrialButtonsRoomIsKeptUntilThePricesArrive() async {
+        let client = FakeClient()
+        let store = Self.store(client)
+        func presence() -> SkipTrialButton.Presence? {
+            store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.skipTrialButton.presence(.yearly, card: true)
+        }
+        #expect(presence() == .room)
+        await store.loadPrices(storefrontCountry: nil)
+        #expect(presence() == SkipTrialButton.Presence.none)
     }
 
     @Test @MainActor func whereTheQuestionCanNotBeAskedTheRefusalSaysWhyAndTryAgainStays() async {

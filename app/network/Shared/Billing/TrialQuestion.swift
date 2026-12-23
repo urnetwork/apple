@@ -31,6 +31,10 @@ struct TrialQuestionState: Equatable {
     var renewPrice: PlanChangeAmount? = nil
     /// The page of the bank's confirmation.
     var confirmUrl: String = ""
+    /// The button for a new purchase by card instead.
+    var otherWayKey: String = ""
+    /// That purchase is charged at once, without the trial.
+    var skipTrial: Bool = false
 }
 
 extension TrialQuestionState {
@@ -43,7 +47,9 @@ extension TrialQuestionState {
             termsKey: state?.termsKey ?? "",
             amountDue: PlanChangeAmount(state?.amountDue),
             renewPrice: PlanChangeAmount(state?.renewPrice),
-            confirmUrl: state?.confirmUrl ?? ""
+            confirmUrl: state?.confirmUrl ?? "",
+            otherWayKey: state?.otherWayKey ?? "",
+            skipTrial: state?.skipTrial ?? false
         )
     }
 
@@ -127,6 +133,23 @@ enum TrialQuestionText {
         return String(localized: "Pay \(amount)")
     }
 
+    /// The button for a new purchase by card: the free trial with a card, for a way
+    /// to pay that was none, and another way once the saved one couldn't be charged.
+    /// Nil for no button, and while an answer is on its way.
+    static func otherWay(_ state: TrialQuestionState) -> String? {
+        guard state.phase == SdkTrialQuestionPhaseAsking else {
+            return nil
+        }
+        switch state.otherWayKey {
+        case "trial_start_with_card":
+            return String(localized: "Start the free trial with a card")
+        case "crypto_invoice_pay_another_way":
+            return String(localized: "Pay another way")
+        default:
+            return nil
+        }
+    }
+
     private static func price(_ amount: PlanChangeAmount, _ locale: Locale) -> String {
         SubscriptionStateText.price(amountMicros: amount.amountMicros, currency: amount.currency, locale: locale)
     }
@@ -142,6 +165,8 @@ protocol TrialQuestionAsking: AnyObject {
     func subscribe()
     /// Leaves the account on the free plan.
     func notNow()
+    /// Leaves the question for a new purchase by card (SdkTrialQuestionPhaseCheckout).
+    func takeOtherWay()
     func close()
 }
 
@@ -194,6 +219,10 @@ final class TrialQuestionController: TrialQuestionAsking {
 
     func notNow() {
         controller.notNow()
+    }
+
+    func takeOtherWay() {
+        controller.takeOtherWay()
     }
 
     func close() {

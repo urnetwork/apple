@@ -70,6 +70,10 @@ final class StoreKitSubscriptionStore: SubscriptionStore {
         )
     }
 
+    /// The App Store applies its trial by itself: its pages have no button for this
+    /// (SkipTrialButton).
+    func purchaseWithoutTrial(onSuccess: @escaping () -> Void) async {}
+
     var isPurchasing: Bool { manager.isPurchasing }
     var purchaseSuccess: Bool { manager.purchaseSuccess }
     var purchaseAwaitsCredit: Bool { manager.purchaseAwaitsCredit }
@@ -77,6 +81,7 @@ final class StoreKitSubscriptionStore: SubscriptionStore {
     var purchaseError: String? { manager.purchaseError }
     // a StoreKit failure keeps its own remedy (Restore purchases)
     var purchaseRetryPlan: PaymentOption? { nil }
+    var purchaseRetrySkipsTrial: Bool { false }
     var purchaseConfirmingTitle: String? { nil }
     var purchaseConfirmingMessage: String? { nil }
     var checkoutView: AnyView? { nil }

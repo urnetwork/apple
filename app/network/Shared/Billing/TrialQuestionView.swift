@@ -4,7 +4,7 @@
 //
 //  The question after a free trial that didn't start, inside the sheet that sells
 //  Pro (macOS, direct-download build), where the checkout page was: why, what a
-//  yes charges, and the two buttons (see TrialQuestion).
+//  yes charges, and its buttons (see TrialQuestion).
 //
 
 #if os(macOS)
@@ -53,6 +53,14 @@ struct TrialQuestionView: View {
                         enabled: !state.isAnswering,
                         isProcessing: state.isAnswering,
                         accessibilityIdentifier: "acceptance.trialQuestion.pay"
+                    )
+                }
+                if let otherWay = TrialQuestionText.otherWay(state) {
+                    UrButton(
+                        text: LocalizedStringKey(otherWay),
+                        action: { store.takeTrialQuestionOtherWay() },
+                        style: .outlineSecondary,
+                        accessibilityIdentifier: "acceptance.trialQuestion.otherWay"
                     )
                 }
                 UrButton(

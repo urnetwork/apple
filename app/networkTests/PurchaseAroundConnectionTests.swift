@@ -71,6 +71,11 @@ struct PurchaseAroundConnectionTests {
             await whileOpen?()
         }
 
+        func purchaseWithoutTrial(onSuccess: @escaping () -> Void) async {
+            events.append("store without trial")
+            await whileOpen?()
+        }
+
         var storeName: String { "fake" }
         var distribution: BillingDistribution { .direct }
         func presentation(tier: PlanTier?, offer: PlanOffer?, storefrontCountryName: String?) -> PlanPresentation? { nil }
@@ -83,6 +88,7 @@ struct PurchaseAroundConnectionTests {
         var purchasePending: Bool { true }
         var purchaseError: String? { "error" }
         var purchaseRetryPlan: PaymentOption? { .yearly }
+        var purchaseRetrySkipsTrial: Bool { true }
         var purchaseConfirmingTitle: String? { "title" }
         var purchaseConfirmingMessage: String? { "message" }
         var checkoutView: AnyView? { AnyView(EmptyView()) }
@@ -222,6 +228,14 @@ struct PurchaseAroundConnectionTests {
         await flow.buying.redeemOffer(Self.offer, onSuccess: {})
         await flow.model.connectCommandsSettled()
         #expect(flow.events.all == ["notice", "disconnect", "store offer", "connect"])
+    }
+
+    /// So is the year paid at once, without its trial.
+    @Test func theYearWithoutItsTrialGoesThroughTheSameFlow() async {
+        let flow = Self.flow(status: .connected, rpcUp: true)
+        await flow.buying.purchaseWithoutTrial(onSuccess: {})
+        await flow.model.connectCommandsSettled()
+        #expect(flow.events.all == ["notice", "disconnect", "store without trial", "connect"])
     }
 
     // MARK: a connection nobody requested
@@ -569,6 +583,7 @@ struct PurchaseAroundConnectionTests {
         #expect(store.purchasePending)
         #expect(store.purchaseError == "error")
         #expect(store.purchaseRetryPlan == .yearly)
+        #expect(store.purchaseRetrySkipsTrial)
         #expect(store.purchaseConfirmingTitle == "title")
         #expect(store.purchaseConfirmingMessage == "message")
         #expect(store.checkoutView != nil)

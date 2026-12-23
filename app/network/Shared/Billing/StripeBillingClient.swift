@@ -144,11 +144,13 @@ enum StripeBillingError: LocalizedError, Equatable {
 
 protocol StripeBillingClient {
     func prices(storefrontCountry: String?) async throws -> StripePlanPrices
-    func paymentSheet(plan: String, storefrontCountry: String?) async throws -> StripePaymentSheetResponse
+    /// `skipTrial`, here and below: the yearly plan is charged now, without its
+    /// free trial.
+    func paymentSheet(plan: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripePaymentSheetResponse
     /// `redirectOnCompletion` is "never" (SdkStripeRedirectOnCompletionNever) for
     /// an embedded session that hands back from Stripe's onComplete, empty to
     /// leave it unset.
-    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse
+    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse
     func customerPortalURL() async throws -> URL
     /// Tells the server a card payment finished, so it credits the plan
     /// without waiting for Stripe's webhook. Returns at once: the sdk asks
@@ -187,10 +189,11 @@ final class SdkStripeBillingClient: StripeBillingClient {
         return StripePlanPrices(result)
     }
 
-    func paymentSheet(plan: String, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {
+    func paymentSheet(plan: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {
         guard let api else { throw StripeBillingError.unavailable }
         let args = SdkStripePaymentSheetArgs()
         args.plan = plan
+        args.skipTrial = skipTrial
         args.storefrontCountry = storefrontCountry ?? ""
         let result: SdkStripePaymentSheetResult = try await withCheckedThrowingContinuation { continuation in
             api.stripePaymentSheet(args, callback: StripePaymentSheetCallback { result, err in
@@ -218,12 +221,13 @@ final class SdkStripeBillingClient: StripeBillingClient {
         )
     }
 
-    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {
+    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {
         guard let api else { throw StripeBillingError.unavailable }
         let args = SdkStripeCreateCheckoutSessionArgs()
         args.itemId = itemId
         args.uiMode = uiMode
         args.redirectOnCompletion = redirectOnCompletion
+        args.skipTrial = skipTrial
         args.storefrontCountry = storefrontCountry ?? ""
         let result: SdkStripeCreateCheckoutSessionResult = try await withCheckedThrowingContinuation { continuation in
             api.createStripeCheckoutSession(args, callback: StripeCheckoutSessionCallback { result, err in

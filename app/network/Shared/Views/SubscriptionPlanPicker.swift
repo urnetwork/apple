@@ -68,6 +68,8 @@ struct SubscriptionPlanPicker: View {
     @Binding var selectedPaymentOption: PaymentOption
     /// Buys the selected plan.
     let purchase: () -> Void
+    /// Buys the yearly plan at once, without its free trial.
+    let payNow: () -> Void
     /// A plan card was tapped (the offer surfaces record it).
     var onCardTapped: (PaymentOption) -> Void = { _ in }
     /// The method row (the direct-download build); Card alone shows none.
@@ -205,6 +207,12 @@ struct SubscriptionPlanPicker: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("acceptance.plans.note")
             }
+
+            SkipTrialButtonView(
+                presentation: presentation,
+                presence: presentation.skipTrialButton.presence(selectedPaymentOption, card: !methodRow.selected.isCoin),
+                payNow: payNow
+            )
         }
         #if DIRECT_DOWNLOAD
         // a coin sells no monthly: the selection moves to yearly

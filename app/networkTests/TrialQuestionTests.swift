@@ -50,6 +50,30 @@ struct TrialQuestionTests {
         #expect(TrialQuestionText.text(state) == CheckoutRefusal.outcomeUnknownLine)
     }
 
+    /// The button between the two others: only while the question is asked.
+    @Test func theOtherWayIsNamedWhileTheQuestionIsAsked() {
+        var state = Self.asking
+        #expect(TrialQuestionText.otherWay(state) == nil)
+        for (key, label) in ["trial_start_with_card": "Start the free trial with a card", "crypto_invoice_pay_another_way": "Pay another way"] {
+            state.otherWayKey = key
+            state.phase = SdkTrialQuestionPhaseAsking
+            #expect(TrialQuestionText.otherWay(state) == label)
+            for phase in [SdkTrialQuestionPhaseAnswering, SdkTrialQuestionPhaseConfirm, SdkTrialQuestionPhaseClosed] {
+                state.phase = phase
+                #expect(TrialQuestionText.otherWay(state) == nil, "\(phase)")
+            }
+        }
+    }
+
+    @Test func theButtonsAreTranslatedIntoEveryLanguage() throws {
+        try CatalogCopy.expectTranslated([
+            "Skip the trial and pay now",
+            "Start the free trial with a card",
+            "Pay another way",
+            "The free trial needs a card. One free trial per account and per card.",
+        ])
+    }
+
     @Test func theButtonsRestWhileAnAnswerIsOnItsWay() {
         var state = Self.asking
         #expect(!state.isAnswering)

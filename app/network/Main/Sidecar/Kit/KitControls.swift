@@ -158,8 +158,9 @@ struct KitEqualColumns: Layout {
 
 /// A card's or a page part's actions: the first two in view, the first as a
 /// `lead` button and the second as words, and the rest in a menu
-/// (KitRules.actionsShown). They go under each other rather than leave the
-/// card's edge. `menuLabel` names the menu to a screen reader.
+/// (KitRules.actionsShown). They stand at the start, under each other rather
+/// than leave the card's edge, and the menu at the end of the row, as a page's
+/// does. `menuLabel` names the menu to a screen reader.
 struct KitActions: View {
     let actions: [KitAction]
     let menuLabel: String
@@ -167,12 +168,21 @@ struct KitActions: View {
 
     var body: some View {
         let shown = KitRules.actionsShown(actions.count)
+        if shown < actions.count {
+            HStack(spacing: KitSpace.s) {
+                buttons(shown)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                KitMenuButton(actions: Array(actions.dropFirst(shown)), label: menuLabel)
+            }
+        } else {
+            buttons(shown)
+        }
+    }
+
+    private func buttons(_ shown: Int) -> some View {
         KitFlow(gap: KitSpace.s) {
             ForEach(Array(actions.prefix(shown).enumerated()), id: \.element.id) { index, action in
                 KitButton(action: action, weight: index == 0 ? lead : .text)
-            }
-            if shown < actions.count {
-                KitMenuButton(actions: Array(actions.dropFirst(shown)), label: menuLabel)
             }
         }
     }

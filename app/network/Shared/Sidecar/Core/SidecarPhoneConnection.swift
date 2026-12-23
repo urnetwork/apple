@@ -130,6 +130,7 @@ final class SidecarPhoneConnection {
         guard let host = SdkNewSidecarAppHost(settings, SidecarKeychainStore(), nil) else { return nil }
         self.host = host
         host.setLocale(SidecarHost.languageTag)
+        host.setConnect(SidecarConnectBrowser())
         listenerSub = host.add(SidecarPhoneChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {

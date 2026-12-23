@@ -323,12 +323,18 @@ enum KitRules {
         ).clean)
     }
 
+    static var isRightToLeft: Bool {
+        Locale.current.language.characterDirection == .rightToLeft
+    }
+
     /// The facts of a row's one supporting line, the blank ones left out:
-    /// "This device · 9 min. ago". Nil for none.
-    static func facts(_ facts: [String?]) -> String? {
+    /// "This device · 9 min. ago". Nil for none. Where the page reads right to
+    /// left each keeps its own direction, or a Latin name would take the time
+    /// beside it apart.
+    static func facts(_ facts: [String?], isRightToLeft: Bool = KitRules.isRightToLeft) -> String? {
         let kept = facts.compactMap { fact -> String? in
             guard let fact, !fact.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-            return fact
+            return isRightToLeft ? "\u{2068}\(fact)\u{2069}" : fact
         }
         return kept.isEmpty ? nil : kept.joined(separator: " · ")
     }

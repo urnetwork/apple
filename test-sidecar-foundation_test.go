@@ -21,6 +21,7 @@ import (
 //   - the names the sdk's shell and daemon controllers use for tabs, rows, taps
 //     and states are the ones the app knows, where the sdk is beside this
 //     repository;
+//   - Info.plist has the scheme a plan's sign-in comes back to the phone on;
 //   - the kit's rules are held to Android's own vectors, where android is;
 //   - the sidecar's keychain store is made in one place, which hands it to the
 //     sdk: its calls block, and the sdk makes them off the main actor.
@@ -244,6 +245,18 @@ func TestSidecarKitVectorsAreAndroids(t *testing.T) {
 	got := sidecarFoundationRead(t, "app/networkTests/Fixtures/kit-vectors.json")
 	if !bytes.Equal([]byte(want), []byte(got)) {
 		t.Error("app/networkTests/Fixtures/kit-vectors.json is not android's: copy it again and make KitRules pass it")
+	}
+}
+
+// A plan's sign-in returns to an address of the sdk's own (A6: ChatGPT), whose scheme the app has to have.
+func TestSidecarPlanSchemeIsInInfoPlist(t *testing.T) {
+	plans := sidecarFoundationBeside(t, "sdk/sidecar_plans.go")
+	scheme := regexp.MustCompile(`SidecarPlanAppScheme\s*=\s*"([^"]+)"`).FindStringSubmatch(plans)
+	if scheme == nil {
+		t.Skip("the sdk beside this repository has no scheme for a plan's sign-in")
+	}
+	if !strings.Contains(sidecarFoundationRead(t, "app/URnetwork-Info.plist"), "<string>"+scheme[1]+"</string>") {
+		t.Errorf("URnetwork-Info.plist has no URL scheme %q", scheme[1])
 	}
 }
 

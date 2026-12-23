@@ -8,7 +8,14 @@
 import SwiftUI
 
 struct BurnerArea: View {
+    /// A page is one thing's, on one Sidecar.
+    private struct PageId: Hashable {
+        let route: BurnerRoute
+        let sourceId: AnyHashable?
+    }
+
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    @EnvironmentObject private var host: SidecarHost
 
     let navigator: SidecarNavigator<BurnerRoute>
     /// the profile's name, "" while it isn't known
@@ -26,8 +33,9 @@ struct BurnerArea: View {
         } page: { route, open in
             page(route, open)
                 // another thing in the same place is another screen, with a
-                // controller of its own
-                .id(route)
+                // controller of its own; and what is typed in a page goes with
+                // the controller that had it
+                .id(PageId(route: route, sourceId: host.ready.map { AnyHashable($0.id) }))
         }
         .environmentObject(lists)
     }

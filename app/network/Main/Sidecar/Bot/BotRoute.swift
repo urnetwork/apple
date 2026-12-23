@@ -33,6 +33,10 @@ enum BotRoute: SidecarRoute {
     /// what is left open (T35), of every run and at its top where these are ""
     case leftOpen(agentId: String, runId: String, itemId: String)
 
+    /// the runs in sessions of other harnesses (T19), at one of them, "" for
+    /// the list
+    case attachedRuns(runId: String)
+
     static let everythingLeftOpen = BotRoute.leftOpen(agentId: "", runId: "", itemId: "")
 
     init?(screenId: String) {

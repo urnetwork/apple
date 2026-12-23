@@ -40,14 +40,19 @@ struct BotRunView: View {
             // another session starts at its newest row, with nothing open
             .id(pages.agentId)
         } foot: { room in
-            BotRunCards(pages: pages, room: room, opened: $opened)
+            BotRunCards(
+                pages: pages, room: room, opened: $opened,
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onAttached: { open(.attachedRuns(runId: $0)) }
+            )
             BotRunFoot(
                 run: pages.run, thread: pages.thread, kept: pages.kept, onType: pages.type, onCommand: pages.command
             )
         }
+        .modifier(BotRedacting(privacy: pages.privacy, redaction: pages.redaction, runId: pages.runId))
         .modifier(BotRunOver(
             pages: pages, run: pages.run, thread: pages.thread, deadline: pages.deadline, requests: pages.requests,
-            ways: ways, opened: $opened
+            attached: pages.attached, ways: ways, opened: $opened
         ))
         .modifier(BotRunOpens(run: pages.run, open: open))
         .modifier(BotRunFollowing(pages: pages))
@@ -249,10 +254,18 @@ private struct BotRunCards: View {
     @ObservedObject private var requests: BotHolder<BotRequestsController>
     @ObservedObject private var questions: BotHolder<BotQuestionsController>
     @ObservedObject private var deadline: BotHolder<BotDeadlineController>
+    @ObservedObject private var privacy: BotHolder<PrivacyController>
+    @ObservedObject private var attached: BotHolder<BotAttachedController>
+    @ObservedObject private var run: BotHolder<BotRunController>
     let room: BotRoom
     @Binding var opened: BotRunOpened?
+    let onPrivacy: () -> Void
+    let onAttached: (_ runId: String) -> Void
 
-    init(pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>) {
+    init(
+        pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>,
+        onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void
+    ) {
         self.pages = pages
         thread = pages.thread
         approvals = pages.approvals
@@ -260,8 +273,13 @@ private struct BotRunCards: View {
         requests = pages.requests
         questions = pages.questions
         deadline = pages.deadline
+        privacy = pages.privacy
+        attached = pages.attached
+        run = pages.run
         self.room = room
         _opened = opened
+        self.onPrivacy = onPrivacy
+        self.onAttached = onAttached
     }
 
     var body: some View {
@@ -278,7 +296,11 @@ private struct BotRunCards: View {
         let hasTime = room.isLow && BotRunTime(
             deadline.screen, agentId: pages.agentId, isRunning: thread.screen?.isRunning == true
         ) != nil
-        if hasTime || !waiting.isEmpty {
+        // what is still held of the run before it doesn't show
+        let secrets = privacy.screen.flatMap { !pages.runId.isEmpty && $0.run == pages.runId ? $0 : nil }
+        let hasSecrets = secrets?.entries.contains(where: \.canKeep) == true
+        let elsewhere = attached.screen?.open ?? []
+        if hasTime || !waiting.isEmpty || hasSecrets || !elsewhere.isEmpty {
             BotCards(most: room.mostForCards) {
                 if hasTime {
                     BotRunDeadline(
@@ -296,6 +318,14 @@ private struct BotRunCards: View {
                     }
                 }
                 ForEach(waiting.questions) { BotQuestionCard(question: $0, controller: questions.controller) }
+                if let secrets, hasSecrets {
+                    BotPrivacyCard(
+                        screen: secrets, runName: run.screen?.session?.name ?? "", controller: privacy.controller,
+                        onPrivacy: onPrivacy
+                    )
+                    .id(secrets.run)
+                }
+                BotAttachedCards(runs: elsewhere, controller: attached.controller, onOpen: onAttached)
             }
         }
     }
@@ -354,6 +384,7 @@ private struct BotRunOver: ViewModifier {
     @ObservedObject var thread: BotHolder<BotThreadController>
     @ObservedObject var deadline: BotHolder<BotDeadlineController>
     @ObservedObject var requests: BotHolder<BotRequestsController>
+    @ObservedObject var attached: BotHolder<BotAttachedController>
     let ways: BotRunWays
     @Binding var opened: BotRunOpened?
 
@@ -365,6 +396,7 @@ private struct BotRunOver: ViewModifier {
         case due(BotDeadlineScreen.Card)
         case details(BotRunScreen.Session, BotDeadlineScreen?)
         case next(BotRunScreen.Next)
+        case send(BotAttachedScreen.Send)
 
         var id: String {
             switch self {
@@ -375,6 +407,7 @@ private struct BotRunOver: ViewModifier {
             case .due(let card): return "due \(card.runId)"
             case .details(let session, _): return "details \(session.agentId)"
             case .next: return "next"
+            case .send: return "send"
             }
         }
     }
@@ -404,6 +437,9 @@ private struct BotRunOver: ViewModifier {
         if let output = thread.screen?.output {
             return .output(output)
         }
+        if let send = attached.screen?.send, send.needsPerson {
+            return .send(send)
+        }
         switch opened {
         case .disclosure(let requestId):
             return requests.screen
@@ -424,6 +460,7 @@ private struct BotRunOver: ViewModifier {
         case .compact: run.controller?.closeCompact()
         case .modelChange: run.controller?.cancelModel()
         case .output: thread.controller?.closeOutput()
+        case .send: attached.controller?.cancelSend()
         default: opened = nil
         }
     }
@@ -454,6 +491,8 @@ private struct BotRunOver: ViewModifier {
                 onFallback: { leave(ways.fallback) },
                 onAmplifiers: { leave { ways.amplifiers("") } }
             )
+        case .send(let send):
+            BotAttachedSendSheet(send: send, controller: attached.controller)
         }
     }
 

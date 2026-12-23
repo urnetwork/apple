@@ -83,6 +83,8 @@ struct BotArea: View {
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
                 onSession: run(agentId:)
             )
+        case .attachedRuns(let runId):
+            BotAttachedView(runId: runId)
         // drawn by the tracks that have them (PORTING-BOT.md)
         case .models:
             SidecarComing(title: sidecarText("models_title"))

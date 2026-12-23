@@ -25,6 +25,8 @@ final class BotRunPages: ObservableObject {
     /// what runs would send although their review failed (T71)
     let deliveries = BotHolder(BotDeliveriesController.init)
     let leftOpen = BotHolder(BotLeftOpenCountController.init)
+    /// the runs in sessions of other harnesses (T19)
+    let attached = BotHolder(BotAttachedController.init)
 
     /// the session shown, "" for none, and its run, "" before the first
     @Published private(set) var agentId = ""
@@ -32,6 +34,9 @@ final class BotRunPages: ObservableObject {
     /// of the session shown: with none they never open
     @Published private(set) var thread: BotHolder<BotThreadController>
     @Published private(set) var plan: BotHolder<BotRunPlanController>
+    /// the secrets that were found in the run shown (T38)
+    @Published private(set) var privacy: BotHolder<PrivacyController>
+    let redaction = BotRedaction()
 
     let kept: BotRunKept
 
@@ -51,6 +56,7 @@ final class BotRunPages: ObservableObject {
         self.kept = kept
         thread = Self.thread(of: "")
         plan = Self.plan(of: "", runId: "")
+        privacy = Self.privacy(ofRun: "")
         run.$screen
             .sink { [weak self] in self?.follow($0) }
             .store(in: &subscriptions)
@@ -92,8 +98,10 @@ final class BotRunPages: ObservableObject {
         approvals.follow(source, id: sourceId, isShown: isShown)
         deliveries.follow(source, id: sourceId, isShown: isShown)
         leftOpen.follow(source, id: sourceId, isShown: isShown)
+        attached.follow(source, id: sourceId, isShown: isShown)
         thread.follow(source, id: sourceId, isShown: isShown)
         plan.follow(source, id: sourceId, isShown: isShown)
+        privacy.follow(source, id: sourceId, isShown: isShown)
     }
 
     /// Agents of a phone answer only while the app is in front.
@@ -130,7 +138,8 @@ final class BotRunPages: ObservableObject {
         }
         let runId = screen?.session?.runId ?? ""
         let isOther = agentId != self.agentId
-        guard isOther || runId != self.runId else { return }
+        let isOtherRun = runId != self.runId
+        guard isOther || isOtherRun else { return }
         self.agentId = agentId
         self.runId = runId
         if isOther {
@@ -141,6 +150,11 @@ final class BotRunPages: ObservableObject {
         plan.follow(nil, id: nil, isShown: false)
         plan = Self.plan(of: agentId, runId: runId)
         plan.follow(source, id: sourceId, isShown: isShown)
+        if isOtherRun {
+            privacy.follow(nil, id: nil, isShown: false)
+            privacy = Self.privacy(ofRun: runId)
+            privacy.follow(source, id: sourceId, isShown: isShown)
+        }
     }
 
     private static func thread(of agentId: String) -> BotHolder<BotThreadController> {
@@ -149,6 +163,10 @@ final class BotRunPages: ObservableObject {
 
     private static func plan(of agentId: String, runId: String) -> BotHolder<BotRunPlanController> {
         BotHolder { agentId.isEmpty || runId.isEmpty ? nil : BotRunPlanController($0, agentId: agentId, runId: runId) }
+    }
+
+    private static func privacy(ofRun runId: String) -> BotHolder<PrivacyController> {
+        BotHolder { runId.isEmpty ? nil : PrivacyController($0, run: runId) }
     }
 
     // MARK: what the person does

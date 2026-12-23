@@ -112,13 +112,12 @@ struct BotThreadRowView: View, Equatable {
                 .foregroundColor(themeManager.currentTheme.accentTextColor)
                 .opacity(row.continues ? 0 : 1)
                 .accessibilityHidden(true)
-            Text(verbatim: text)
-                .fontWeight(row.isPerson ? .medium : nil)
-                .foregroundColor(
-                    row.isPerson ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor
-                )
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            BotRunText(
+                text: text,
+                isStrong: row.isPerson,
+                color: row.isPerson ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .font(themeManager.currentTheme.kitBodyFont)
     }
@@ -130,14 +129,13 @@ struct BotThreadRowView: View, Equatable {
                 .controlSize(.small)
                 .accessibilityLabel(Text(verbatim: sidecarText("bot_work_working")))
         } else {
-            let words = Text(verbatim: text)
-                .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(themeManager.currentTheme.textColor)
             // a selection in what still grows would not hold
             if row.isWriting {
-                words
+                Text(verbatim: text)
+                    .font(themeManager.currentTheme.kitBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
             } else {
-                words.textSelection(.enabled)
+                BotRunText(text: text, color: themeManager.currentTheme.textColor)
             }
         }
     }
@@ -179,8 +177,7 @@ struct BotThreadRowView: View, Equatable {
                     color: color(of: line)
                 )
                 if let more = Self.more(of: line) {
-                    detail(more, color: themeManager.currentTheme.textColor)
-                        .textSelection(.enabled)
+                    BotRunText(text: more, style: .detail, color: themeManager.currentTheme.textColor)
                 }
             }
         }
@@ -218,12 +215,13 @@ struct BotCodeText: View {
     var isMuted = false
 
     var body: some View {
-        Text(verbatim: text)
-            .font(themeManager.currentTheme.kitCodeFont)
-            .foregroundColor(isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor)
-            .textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .environment(\.layoutDirection, .leftToRight)
+        BotRunText(
+            text: text,
+            style: .code,
+            color: isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor
+        )
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -246,7 +244,9 @@ private struct BotFoldable<Head: View, Folded: View, Whole: View>: View {
                     VStack(alignment: .leading, spacing: KitSpace.xs) {
                         head
                         if !isOpen {
+                            // a text view of the system's would take the touch
                             folded
+                                .environment(\.botRedaction, nil)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)

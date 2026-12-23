@@ -36,10 +36,15 @@ struct BotThreadRowView: View, Equatable {
     /// the line of who saw a search, from the signed policy. Nil until it is
     /// read, and then no result shows
     let disclosure: String?
+    /// the card of the call that the run waited for, where it is still here
+    var callRowId: String?
     let links: BotThreadLinks
+    /// goes to another row of the transcript
+    var onRow: (String) -> Void = { _ in }
 
     nonisolated static func == (left: Self, right: Self) -> Bool {
         left.row == right.row && left.text == right.text && left.disclosure == right.disclosure
+            && left.callRowId == right.callRowId
     }
 
     /// Text that goes on stands at the row it goes on from, and a line about
@@ -86,7 +91,16 @@ struct BotThreadRowView: View, Equatable {
             case .line(let line) where line.whatId == SdkSidecarThreadLinePlanCut:
                 BotPlanCutCard(line: line, onOpen: links.plan)
             case .line(let line):
-                self.line(line)
+                if let callRowId {
+                    Button { onRow(callRowId) } label: {
+                        self.line(line)
+                            .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    self.line(line)
+                }
             case nil:
                 switch row.kindId {
                 case SdkSidecarThreadUser: prompt
@@ -176,7 +190,7 @@ struct BotThreadRowView: View, Equatable {
         if let words = BotRunWords.line(line) {
             VStack(alignment: .leading, spacing: 0) {
                 detail(
-                    KitRules.facts([words, row.isUntrusted ? sidecarText("bot_run_untrusted_text") : nil]) ?? "",
+                    KitRules.facts([words, isOthers(line) ? sidecarText("bot_run_untrusted_text") : nil]) ?? "",
                     color: color(of: line)
                 )
                 if let more = Self.more(of: line) {
@@ -184,6 +198,11 @@ struct BotThreadRowView: View, Equatable {
                 }
             }
         }
+    }
+
+    /// Someone else's words are among it. Of a wait only its time shows.
+    private func isOthers(_ line: BotThreadLine) -> Bool {
+        row.isUntrusted && line.whatId != SdkSidecarThreadLineWaited
     }
 
     private func color(of line: BotThreadLine) -> Color? {

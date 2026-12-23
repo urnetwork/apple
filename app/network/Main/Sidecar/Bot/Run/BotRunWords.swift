@@ -224,6 +224,24 @@ enum BotRunWords {
         ])
     }
 
+    /// How long a run waited, and for what: one sentence for each cause the
+    /// core has, and the time alone for one it has since.
+    static func waited(causeId: String, time: String) -> String {
+        switch causeId {
+        case "person": return sidecarText("bot_waited_person", time)
+        case "approval": return sidecarText("bot_waited_approval", time)
+        case "job": return sidecarText("bot_waited_job", time)
+        case "agent": return sidecarText("bot_waited_agent", time)
+        case "provider": return sidecarText("bot_waited_provider", time)
+        case "store": return sidecarText("bot_waited_store", time)
+        case "session": return sidecarText("bot_waited_session", time)
+        case "device": return sidecarText("bot_waited_device", time)
+        case "key": return sidecarText("bot_waited_key", time)
+        case "host": return sidecarText("bot_waited_host", time)
+        default: return sidecarText("bot_waited_other", time)
+        }
+    }
+
     /// Nil for a line of a newer core, whose meaning isn't known here.
     static func line(_ line: BotThreadLine) -> String? {
         switch line.whatId {
@@ -235,7 +253,9 @@ enum BotRunWords {
         case SdkSidecarThreadLineAborted: return sidecarText("bot_run_stopped")
         case SdkSidecarThreadLineProblem: return sidecarText("bot_run_problem_reported")
         case SdkSidecarThreadLineWaited:
-            return sidecarText("bot_wait_waited", wait(millis: line.first), sidecarName(line.text))
+            // its cause isn't in the sdk's line yet, and what it has of it is
+            // the core's English
+            return waited(causeId: "", time: wait(millis: line.first))
         case SdkSidecarThreadLineFailed: return sidecarText("bot_run_run_failed")
         case SdkSidecarThreadLineRetrying: return sidecarText("bot_run_retrying", line.first, line.second)
         case SdkSidecarThreadLineSpawned: return sidecarText("bot_run_spawned", sidecarName(line.text))

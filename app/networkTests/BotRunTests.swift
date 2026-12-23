@@ -50,6 +50,10 @@ struct BotRunTests {
         #expect(view(row("a"), "Hello") == view(row("a"), "Hello"))
         #expect(view(row("a"), "Hello") != view(row("a"), "Hello you"))
         #expect(view(row("a"), "Hello") != view(row("a", version: 2), "Hello"))
+        // and a wait's line, when the card it goes to comes or is gone
+        var wait = view(row("a"), "")
+        wait.callRowId = "tool"
+        #expect(wait != view(row("a"), ""))
     }
 
     @MainActor
@@ -57,6 +61,27 @@ struct BotRunTests {
         #expect(BotThreadRowView.gap(over: row("a", continues: true)) == 0)
         let line = BotThreadLine(whatId: SdkSidecarThreadLineAborted, text: "", detail: "", first: 0, second: 0)
         #expect(BotThreadRowView.gap(over: row("a", part: .line(line))) < BotThreadRowView.gap(over: row("a")))
+    }
+
+    /// The core's own words for it are English, and may be someone else's.
+    @Test func aWaitSaysItsTimeAndNothingOfTheCores() {
+        let line = BotThreadLine(
+            whatId: SdkSidecarThreadLineWaited, text: "the core's words", detail: "call-7", first: 240_000, second: 0
+        )
+        let time = BotRunWords.wait(millis: 240_000)
+        #expect(BotRunWords.line(line) == BotRunWords.waited(causeId: "", time: time))
+        #expect(BotRunWords.line(line)?.contains("core") == false)
+        #expect(BotRunWords.line(line)?.contains(time) == true)
+    }
+
+    @Test func eachCauseOfAWaitHasItsOwnSentence() {
+        let causes = [
+            "person", "approval", "job", "agent", "provider", "store", "session", "device", "key", "host", "a later one",
+        ]
+        #expect(Set(causes.map { BotRunWords.waited(causeId: $0, time: "4 min") }).count == causes.count)
+        #expect(
+            BotRunWords.waited(causeId: "a later one", time: "4 min") == BotRunWords.waited(causeId: "", time: "4 min")
+        )
     }
 
     // MARK: what waits on the person

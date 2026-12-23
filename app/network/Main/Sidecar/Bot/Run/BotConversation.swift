@@ -71,6 +71,7 @@ struct BotTranscript<Head: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @State private var isAtNewest = true
     @State private var newestAsks = 0
+    @State private var goal: KitWindowGoal?
 
     let rows: SidecarRows<BotThreadRow>
     let disclosures: [String: String]
@@ -94,13 +95,16 @@ struct BotTranscript<Head: View>: View {
                 isAtNewest = $0
                 onAtNewest($0)
             },
-            goToNewest: newestAsks
+            goToNewest: newestAsks,
+            goToRow: goal
         ) { row in
             BotThreadRowView(
                 row: row,
                 text: rows.texts[row.id] ?? "",
                 disclosure: row.disclosureId.flatMap { disclosures[$0] },
-                links: links
+                callRowId: row.waitedCallId.flatMap(rowId(ofCall:)),
+                links: links,
+                onRow: { goal = KitWindowGoal(rowId: $0, ask: (goal?.ask ?? 0) + 1) }
             )
             .equatable()
         } head: {
@@ -111,6 +115,14 @@ struct BotTranscript<Head: View>: View {
                 newestButton
             }
         }
+    }
+
+    /// The card of a call, where it is still among the rows here.
+    private func rowId(ofCall callId: String) -> String? {
+        rows.rows.last { row in
+            guard case .tool(let tool) = row.part else { return false }
+            return tool.callId == callId
+        }?.id
     }
 
     private var newestButton: some View {
@@ -145,6 +157,13 @@ private extension BotThreadRow {
     var disclosureId: String? {
         guard case .tool(let tool) = part else { return nil }
         return tool.search?.disclosureId
+    }
+
+    /// the call that a line about a long wait is of
+    var waitedCallId: String? {
+        guard case .line(let line) = part, line.whatId == SdkSidecarThreadLineWaited, !line.detail.isEmpty
+        else { return nil }
+        return line.detail
     }
 }
 

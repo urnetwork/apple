@@ -98,6 +98,7 @@ struct BotThreadTool {
         let disclosureId: String
     }
 
+    let callId: String
     let name: String
     let summary: String
     /// an SdkSidecarThreadTool* state
@@ -358,6 +359,7 @@ private extension BotThreadPart {
 
 private extension BotThreadTool {
     init(_ tool: SdkSidecarThreadToolView) {
+        callId = tool.callId
         name = tool.name
         summary = tool.summary
         stateId = tool.state

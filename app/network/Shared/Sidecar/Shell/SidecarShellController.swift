@@ -10,7 +10,8 @@ import URnetworkSdk
 
 final class SidecarShellController: SidecarScreenController {
 
-    private let shell: SdkSidecarShellViewController
+    /// what a phone's connection hands to the sdk's host (SidecarHost)
+    let shell: SdkSidecarShellViewController
 
     /// Opens the shell over a network space's api, closed until the sdk has an
     /// answer for the sign-in it holds.

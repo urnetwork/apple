@@ -48,7 +48,10 @@ final class SidecarShell: ObservableObject {
         isDeveloperShellOn = SidecarShellBuild.isDeveloperShellOn
         holder = Holder { SidecarShellController(api: $0) }
         host.onReady = { [weak self] ready in
+            #if os(macOS)
+            // a phone's host hands its Sidecar to the shell itself
             self?.holder.controller?.attach(ready?.sidecar)
+            #endif
             self?.accountList.attach(ready?.sidecar)
         }
         holder.$screen
@@ -63,10 +66,11 @@ final class SidecarShell: ObservableObject {
         self.deviceManager = deviceManager
         // a published property tells of a change before it holds it, and a
         // sign-in changes several, so they are read once the turn is over
-        Publishers.Merge3(
+        Publishers.Merge4(
             deviceManager.$networkSpace.map { _ in () },
             deviceManager.$device.map { _ in () },
-            deviceManager.$parsedJwt.map { _ in () }
+            deviceManager.$parsedJwt.map { _ in () },
+            deviceManager.$accountSignInNotice.map { _ in () }
         )
         .receive(on: DispatchQueue.main)
         .sink { [weak self] in
@@ -138,28 +142,33 @@ final class SidecarShell: ObservableObject {
             if beta?.device !== device {
                 beta = nil
             }
-            host.setAccount(nil, isGateOpen: false)
+            host.setAccount(nil, isGateOpen: false, shell: nil)
         }
         accountList.follow(
             device == nil ? nil : api,
             id: device.map { [AnyHashable(apiCount), AnyHashable(ObjectIdentifier($0))] }
         )
         holder.controller?.refreshAvailability()
+        host.signInChanged()
         check()
     }
 
     /// The controller's next screen, or nil once its network space is gone.
     private func follow(_ next: SidecarShellScreen?) {
         let next = next ?? .closed
+        #if os(macOS)
         let isFirst = screen.version == 0
+        #endif
         if next != screen {
             screen = next
         }
         accountList.setPreview(next.isPreview)
+        #if os(macOS)
         if isFirst {
             // its controller has just opened, and heard nothing yet
             holder.controller?.attach(host.ready?.sidecar)
         }
+        #endif
         check()
     }
 
@@ -171,7 +180,7 @@ final class SidecarShell: ObservableObject {
         let id = checkCount
         guard let device, let controller = holder.controller,
               let networkId = deviceManager?.parsedJwt?.networkId?.idStr else {
-            host.setAccount(nil, isGateOpen: false)
+            host.setAccount(nil, isGateOpen: false, shell: nil)
             return
         }
         let question = SidecarSignInCheck(
@@ -183,7 +192,8 @@ final class SidecarShell: ObservableObject {
             self.host.setAccount(
                 clientId.isEmpty ? nil : SidecarHost.Account(
                     networkId: networkId, deviceClientId: clientId, device: device),
-                isGateOpen: isOpen
+                isGateOpen: isOpen,
+                shell: controller.shell
             )
         }
         queue.async {

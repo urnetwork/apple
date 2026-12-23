@@ -11,6 +11,20 @@
 
 import Foundation
 
+/// A network signed in on this device. A sign-in is one device client, since
+/// each sign-in mints a new one.
+struct SidecarAccount<Device: AnyObject> {
+    /// as the sdk prints an Id
+    let networkId: String
+    let deviceClientId: String
+    /// the app's device, which the sidecar is a child of
+    let device: Device
+
+    func isSameSignIn(_ other: SidecarAccount<Device>) -> Bool {
+        networkId == other.networkId && deviceClientId == other.deviceClientId
+    }
+}
+
 /// The sdk's SidecarDaemon of one sign-in. Every call returns at once.
 protocol SidecarDaemonSession: AnyObject {
     associatedtype Device: AnyObject
@@ -22,8 +36,9 @@ protocol SidecarDaemonSession: AnyObject {
     /// connection's to close.
     func sidecar() -> Sidecar?
 
-    /// Hands the app's device to `sidecar` for the forwarding the VPN does.
-    func setForwardingDevice(_ device: Device, of sidecar: Sidecar)
+    /// Gives `sidecar` what the app has for it: the device, for the forwarding
+    /// the VPN does, and the person's language.
+    func hand(_ device: Device, to sidecar: Sidecar)
 
     /// Looks for ur now.
     func retry()
@@ -156,7 +171,7 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
             // the same sign-in on a new device object, whose VPN forwards now
             current?.account = account
             if let session = current?.session, let ready {
-                session.setForwardingDevice(account.device, of: ready.sidecar)
+                session.hand(account.device, to: ready.sidecar)
             }
         }
         if let current {
@@ -167,7 +182,7 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
     private func read(of id: Int) {
         guard let current, current.id == id else { return }
         guard let session = current.session else {
-            publish(.unavailable(code: SidecarUnavailableCode.openFailed, message: ""), ready: nil)
+            publish(.unavailable(code: SidecarPhoneName.unavailableOpenFailed, canRetry: true), ready: nil)
             return
         }
         let reading = session.read()
@@ -185,7 +200,7 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
         if reading.generation != current.generation || ready == nil {
             self.current?.generation = reading.generation
             readyCount += 1
-            session.setForwardingDevice(current.account.device, of: sidecar)
+            session.hand(current.account.device, to: sidecar)
         }
         publish(.daemon(reading.standing), ready: Ready(id: readyCount, sidecar: sidecar, account: current.account))
     }

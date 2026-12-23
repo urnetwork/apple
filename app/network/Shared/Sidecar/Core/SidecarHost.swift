@@ -4,7 +4,7 @@
 //
 //  The app's one connection to the sidecar, for every window. SidecarShell
 //  says when there may be one and for whom. A phone runs the core in the app
-//  (SidecarLifecycle), and a Mac in ur daemon (SidecarDaemonConnection). The
+//  (SidecarPhoneConnection), and a Mac in ur daemon (SidecarDaemonConnection). The
 //  screens open their view controllers on `ready`.
 //
 
@@ -16,7 +16,7 @@ final class SidecarHost: ObservableObject {
     #if os(macOS)
     typealias Connection = SidecarDaemonConnection<SdkSidecarDaemonSession>
     #else
-    typealias Connection = SidecarLifecycle<SdkSidecarRuntime>
+    typealias Connection = SidecarPhoneConnection
     #endif
     typealias Account = Connection.Account
 
@@ -27,30 +27,53 @@ final class SidecarHost: ObservableObject {
     @Published private(set) var state = SidecarHostState.off
     @Published private(set) var ready: Ready?
 
-    /// Each change of `ready`, before the Sidecar that was ready closes.
+    /// Each change of `ready`: on a Mac before the Sidecar that was ready
+    /// closes, on a phone once the sdk's host has let go of it.
     var onReady: (Ready?) -> Void = { _ in }
 
     private let connection: Connection
 
     init() {
-        let post: (@escaping @MainActor () -> Void) -> Void = { block in
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated(block)
-            }
-        }
         #if os(macOS)
-        connection = Connection(open: { SdkSidecarDaemonSession(account: $0, onChange: $1) }, post: post)
+        connection = Connection(
+            open: { SdkSidecarDaemonSession(account: $0, onChange: $1) },
+            post: { block in
+                DispatchQueue.main.async {
+                    MainActor.assumeIsolated(block)
+                }
+            }
+        )
         #else
-        connection = Connection(runtime: SdkSidecarRuntime(), post: post)
+        connection = Connection()
         #endif
         connection.onChange = { [weak self] in
             self?.publish()
         }
     }
 
-    func setAccount(_ account: Account?, isGateOpen: Bool) {
+    /// The sign-in, nil signed out, and whether `shell`, the sdk's, is open
+    /// for it.
+    func setAccount(_ account: Account?, isGateOpen: Bool, shell: SdkSidecarShellViewController?) {
+        #if os(macOS)
         connection.setGateOpen(isGateOpen)
         connection.setAccount(account)
+        #else
+        connection.setAccount(account, isGateOpen: isGateOpen, shell: shell)
+        #endif
+    }
+
+    /// The credential changed, or its account asks for a new sign-in. A Mac's
+    /// connection reads it from the api it opened on.
+    func signInChanged() {
+        #if os(iOS)
+        connection.signInChanged()
+        #endif
+    }
+
+    /// The language the app shows its words in, for the texts the sdk has in
+    /// several (BCP 47). iOS and macOS start the app again when it changes.
+    nonisolated static var languageTag: String {
+        Bundle.main.preferredLocalizations.first ?? ""
     }
 
     func setForeground(_ foreground: Bool) {
@@ -88,12 +111,6 @@ final class SidecarHost: ObservableObject {
         }
     }
 }
-
-#if os(iOS)
-extension SidecarLifecycle.Ready where Runtime == SdkSidecarRuntime {
-    var sidecar: SdkSidecar { session.sidecar }
-}
-#endif
 
 /// What a screen's view controller opens on.
 struct SidecarSource {

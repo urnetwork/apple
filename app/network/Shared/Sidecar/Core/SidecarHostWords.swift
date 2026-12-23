@@ -18,7 +18,7 @@ extension SidecarHostState {
     /// What the sdk wrote for a person beside it, "" for nothing.
     var message: String {
         switch self {
-        case .unavailable(_, let message):
+        case .unavailable(_, let message, _):
             return message
         case .daemon(let standing) where !standing.errorWordsId.isEmpty:
             return sidecarText(standing.errorWordsId)
@@ -31,10 +31,8 @@ extension SidecarHostState {
     /// helps.
     var action: SidecarHostAction? {
         switch self {
-        case .unavailable(SidecarUnavailableCode.notPreview, _), .unavailable(SidecarUnavailableCode.unknownState, _):
-            return nil
-        case .unavailable:
-            return .retry
+        case .unavailable(_, _, let canRetry):
+            return canRetry ? .retry : nil
         case .daemon(let standing):
             return standing.button
         default:
@@ -72,32 +70,35 @@ extension SidecarHostState {
         case .unenrolled(let reason):
             return Self.unenrolledWordsId(reason)
         case .offline(let reason):
-            return reason == SidecarCoreName.reasonSubprotocolStoreFailed
+            return reason == Self.reasonStoreFailed
                 ? "sidecar_state_store_failed"
                 : "sidecar_state_offline"
         case .online:
             return "sidecar_state_online"
         case .revoked:
             return "sidecar_state_revoked"
-        case .unavailable(let code, _):
+        case .unavailable(let code, _, _):
             return Self.unavailableWordsId(code)
         case .daemon(let standing):
             return standing.wordsId
         }
     }
 
+    /// the core's own reason, which the sdk doesn't export
+    private static let reasonStoreFailed = "subprotocol_store_failed"
+
     private static func unenrolledWordsId(_ reason: String) -> String {
         switch reason {
         case "":
             // before the first enrollment, which the host runs now
             return "sidecar_state_setting_up"
-        case SidecarCoreName.reasonExpired, SidecarCoreName.reasonRefused, SidecarCoreName.reasonParentLost:
+        case SidecarPhoneName.unenrolledExpired, SidecarPhoneName.unenrolledRefused, SidecarPhoneName.unenrolledParentLost:
             // the host enrolls again now
             return "sidecar_state_signing_in_again"
-        case SidecarCoreName.reasonSessionEnded:
+        case SidecarPhoneName.unenrolledSessionEnded:
             // only a new sign-in enrolls it again
             return "sidecar_state_session_ended"
-        case SidecarCoreName.reasonKeystoreLost:
+        case SidecarPhoneName.unenrolledKeyStoreLost:
             return "sidecar_state_keystore_lost"
         default:
             return "sidecar_state_unenrolled"
@@ -106,13 +107,13 @@ extension SidecarHostState {
 
     private static func unavailableWordsId(_ code: String) -> String {
         switch code {
-        case SidecarUnavailableCode.notPreview:
+        case SidecarPhoneName.unavailableNotPreview:
             return "sidecar_state_not_preview"
-        case SidecarUnavailableCode.enrollRefused:
+        case SidecarPhoneName.unavailableEnrollRefused:
             return "sidecar_state_enroll_refused"
-        case SidecarUnavailableCode.keystoreFailed:
+        case SidecarPhoneName.unavailableKeyStoreFailed:
             return "sidecar_state_keystore_failed"
-        case SidecarUnavailableCode.openFailed:
+        case SidecarPhoneName.unavailableOpenFailed:
             return "sidecar_state_open_failed"
         default:
             return "sidecar_state_unavailable"

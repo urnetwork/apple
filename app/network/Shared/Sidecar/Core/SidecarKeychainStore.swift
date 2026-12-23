@@ -11,7 +11,7 @@
 //  - The items are in the app's own group, its application identifier, so the
 //    tunnel extension and the widgets can't read them.
 //  - They stay on this device: not synced, not in a backup, as the sealed
-//    state beside them (SdkSidecarRuntime) is not.
+//    state beside them (SidecarPhoneConnection) is not.
 //  - Absent is only ever the Keychain saying it has no such item, since the
 //    core may make a new root key on it. A locked Keychain is Locked, and
 //    everything else is Failed.

@@ -70,7 +70,7 @@ struct SidecarDaemonConnectionTests {
         let world = World()
         world.opensNone = true
         world.start(Self.networkA)
-        #expect(world.connection.state == .unavailable(code: SidecarUnavailableCode.openFailed, message: ""))
+        #expect(world.connection.state == .unavailable(code: SidecarPhoneName.unavailableOpenFailed, canRetry: true))
         #expect(world.connection.state.action == .retry)
         world.opensNone = false
         world.connection.perform(.retry)
@@ -88,7 +88,7 @@ struct SidecarDaemonConnectionTests {
         world.run()
         let first = try #require(world.connection.ready)
         #expect(first.sidecar === session.held)
-        #expect(session.calls == ["forwarding"])
+        #expect(session.calls == ["handed"])
 
         // the same one while ur doesn't answer
         session.set(SidecarDaemonStanding(state: "reconnecting", reason: "no_daemon", action: "retry"))
@@ -100,7 +100,7 @@ struct SidecarDaemonConnectionTests {
         let second = try #require(world.connection.ready)
         #expect(second.id != first.id)
         #expect(second.sidecar === session.held)
-        #expect(session.calls == ["forwarding", "forwarding"])
+        #expect(session.calls == ["handed", "handed"])
 
         session.set(SidecarDaemonStanding(state: "unavailable", reason: "locked", action: "unlock"))
         world.run()
@@ -126,7 +126,7 @@ struct SidecarDaemonConnectionTests {
         let next = world.account(Self.networkA)
         world.connection.setAccount(next)
         #expect(world.sessions.count == 1)
-        #expect(world.sessions[0].calls == ["forwarding", "forwarding"])
+        #expect(world.sessions[0].calls == ["handed", "handed"])
         #expect(world.connection.ready?.id == id)
         #expect(world.connection.ready?.account.device === next.device)
     }
@@ -166,7 +166,7 @@ struct SidecarDaemonConnectionTests {
         #expect(standing("moved_house", "call_someone").wordsId == "sidecar_state_unavailable")
         #expect(standing("moved_house", "call_someone").action == nil)
         #expect(standing("other_version", "downgrade").wordsId == "sidecar_state_unavailable")
-        #expect(!SidecarHostState.daemon(SidecarDaemonStanding(state: "napping")).isReady)
+        #expect(!SidecarDaemonStanding(state: "napping").isAttached)
     }
 
     @Test func anActionUnderWaySaysSoAndHasNoButtonUntilItEnds() {
@@ -214,7 +214,7 @@ private final class FakeDaemon: SidecarDaemonSession {
 
     func read() -> SidecarDaemonReading { reading }
     func sidecar() -> FakeSidecar? { held }
-    func setForwardingDevice(_ device: FakeDevice, of sidecar: FakeSidecar) { calls.append("forwarding") }
+    func hand(_ device: FakeDevice, to sidecar: FakeSidecar) { calls.append("handed") }
     func retry() { calls.append("retry") }
     func restart() { calls.append("restart") }
     func pair() { calls.append("pair") }

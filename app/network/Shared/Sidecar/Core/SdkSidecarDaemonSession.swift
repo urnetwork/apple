@@ -73,8 +73,10 @@ final class SdkSidecarDaemonSession: SidecarDaemonSession {
         daemon.getSidecar()
     }
 
-    func setForwardingDevice(_ device: SdkDeviceRemote, of sidecar: SdkSidecar) {
+    func hand(_ device: SdkDeviceRemote, to sidecar: SdkSidecar) {
+        let language = SidecarHost.languageTag
         queue.async {
+            sidecar.setDisclosureLocale(language)
             sidecar.setForwardingDevice(device)
         }
     }

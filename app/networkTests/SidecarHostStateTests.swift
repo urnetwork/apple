@@ -32,30 +32,61 @@ struct SidecarHostStateTests {
             (.offline(reason: "subprotocol_store_failed"), "sidecar_state_store_failed"),
             (.online, "sidecar_state_online"),
             (.revoked, "sidecar_state_revoked"),
-            (.unavailable(code: "not_preview", message: ""), "sidecar_state_not_preview"),
-            (.unavailable(code: "enroll_refused", message: ""), "sidecar_state_enroll_refused"),
-            (.unavailable(code: "keystore_failed", message: ""), "sidecar_state_keystore_failed"),
-            (.unavailable(code: "open_failed", message: ""), "sidecar_state_open_failed"),
-            (.unavailable(code: "a newer code", message: ""), "sidecar_state_unavailable"),
+            (.unavailable(code: "not_preview"), "sidecar_state_not_preview"),
+            (.unavailable(code: "enroll_refused"), "sidecar_state_enroll_refused"),
+            (.unavailable(code: "keystore_failed"), "sidecar_state_keystore_failed"),
+            (.unavailable(code: "open_failed"), "sidecar_state_open_failed"),
+            (.unavailable(code: "a newer code"), "sidecar_state_unavailable"),
         ]
         for (state, id) in words {
             #expect(state.wordsId == id)
         }
     }
 
-    @Test func retryIsOfferedWhereTheHostHasGivenUp() {
-        #expect(SidecarHostState.unavailable(code: "open_failed", message: "").action == .retry)
-        #expect(SidecarHostState.unavailable(code: "enroll_refused", message: "").action == .retry)
-        #expect(SidecarHostState.unavailable(code: "not_preview", message: "").action == nil)
-        #expect(SidecarHostState.unavailable(code: "unknown_state", message: "").action == nil)
+    @Test func retryIsOfferedWhereItMayHelp() {
+        #expect(SidecarHostState.unavailable(code: "open_failed", canRetry: true).action == .retry)
+        #expect(SidecarHostState.unavailable(code: "not_preview").action == nil)
         #expect(SidecarHostState.offline(reason: "").action == nil)
     }
 
-    @Test func aStateNobodyKnowsIsNeitherReadyNorOnItsWay() {
-        let state = SidecarHostState.ofCore(state: "napping", reason: "")
-        #expect(state == .unavailable(code: SidecarUnavailableCode.unknownState, message: ""))
-        #expect(!state.isReady)
+    @Test func aPhonesStatesAreTheHostsOwn() {
+        let states: [(SidecarPhoneReading, SidecarHostState)] = [
+            (SidecarPhoneReading(state: "off"), .off),
+            (SidecarPhoneReading(state: "not_signed_in"), .notSignedIn),
+            (SidecarPhoneReading(state: "paused"), .paused),
+            (SidecarPhoneReading(state: "starting"), .starting),
+            (SidecarPhoneReading(state: "locked"), .locked),
+            (SidecarPhoneReading(state: "unenrolled", reason: "expired"), .unenrolled(reason: "expired")),
+            (SidecarPhoneReading(state: "offline", reason: "a reason"), .offline(reason: "a reason")),
+            (SidecarPhoneReading(state: "online"), .online),
+            (SidecarPhoneReading(state: "revoked"), .revoked),
+            (
+                SidecarPhoneReading(state: "unavailable", reason: "enroll_refused", message: "no", canRetry: true),
+                .unavailable(code: "enroll_refused", message: "no", canRetry: true)
+            ),
+        ]
+        for (reading, state) in states {
+            #expect(reading.hostState == state)
+        }
+    }
+
+    @Test func aStateNobodyKnowsIsNotOneToActIn() {
+        let state = SidecarPhoneReading(state: "napping", canRetry: true).hostState
+        #expect(state == .unavailable(code: "unknown_state"))
+        #expect(state.action == nil)
         #expect(!state.isWorking)
+    }
+
+    /// The screens keep what they had through a pause, and never open on a
+    /// Sidecar that isn't set up for this sign-in.
+    @Test func aScreenHoldsItsSidecarThroughAPauseAlone() {
+        #expect(SidecarPhoneReading(state: "online", runs: true, shows: true, sessionId: 4).isShown(heldId: nil))
+        #expect(SidecarPhoneReading(state: "paused", shows: true, sessionId: 4).isShown(heldId: 4))
+        #expect(!SidecarPhoneReading(state: "paused", shows: true, sessionId: 4).isShown(heldId: nil))
+        // closed while the person was away, and opened again
+        #expect(!SidecarPhoneReading(state: "starting", shows: true, sessionId: 5).isShown(heldId: 4))
+        #expect(!SidecarPhoneReading(state: "starting", shows: true, sessionId: 0).isShown(heldId: 4))
+        #expect(!SidecarPhoneReading(state: "unenrolled", sessionId: 4).isShown(heldId: 4))
     }
 
     @Test func anOutlineStandsOnlyWhileSomethingIsOnItsWay() {

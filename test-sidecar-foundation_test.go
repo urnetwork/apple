@@ -222,6 +222,20 @@ func TestSidecarDaemonNamesAreTheSdks(t *testing.T) {
 	}
 }
 
+func TestSidecarPhoneNamesAreTheSdks(t *testing.T) {
+	source := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarPhoneReading.swift")
+	_, source, _ = strings.Cut(source, "enum SidecarPhoneName {")
+	source, _, _ = strings.Cut(source, "\n}")
+	declared := []string{}
+	for _, match := range regexp.MustCompile(`static let \w+ = "([^"]+)"`).FindAllStringSubmatch(source, -1) {
+		declared = append(declared, match[1])
+	}
+	slices.Sort(declared)
+	if want := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_app_host.go"), "SidecarAppHost"); len(want) == 0 || !slices.Equal(declared, want) {
+		t.Errorf("the app knows a phone's ids %q, and the sdk has %q", declared, want)
+	}
+}
+
 func TestSidecarKitVectorsAreAndroids(t *testing.T) {
 	want := sidecarFoundationBeside(t, "android/app/app/src/test/resources/kit/kit-vectors.json")
 	got := sidecarFoundationRead(t, "app/networkTests/Fixtures/kit-vectors.json")
@@ -237,7 +251,7 @@ func TestSidecarKeychainStoreIsMadeForTheSdkAlone(t *testing.T) {
 			made = append(made, path)
 		}
 	}
-	if want := []string{"app/network/Shared/Sidecar/Core/SdkSidecarRuntime.swift"}; !slices.Equal(made, want) {
+	if want := []string{"app/network/Shared/Sidecar/Core/SidecarPhoneConnection.swift"}; !slices.Equal(made, want) {
 		t.Errorf("the sidecar's keychain store is made in %q, want %q", made, want)
 	}
 }

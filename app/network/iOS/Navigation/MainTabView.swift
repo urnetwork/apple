@@ -37,9 +37,12 @@ struct MainTabView: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var connectViewModel: ConnectViewModel
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
+    @EnvironmentObject var sidecarShell: SidecarShell
     @Environment(\.presentationActive) private var presentationActive
 
-    @State private var selectedTab = 0
+    @State private var selectedTab: MainNavigationTab = .connect
+    // where the sidecar's tabs stand, over the tabs
+    @StateObject private var sidecarNavigators = SidecarNavigators()
     @State private var displayIntroduction: Bool
     // an email's offer link: the welcome offer on its own, while it is active
     @State private var presentOnboardingOffer = false
@@ -95,115 +98,33 @@ struct MainTabView: View {
         TabView(selection: Binding(
             get: { selectedTab },
             set: { newValue in
-                if newValue == 0 {
+                if newValue == .connect {
                     selectConnectTab()
                 } else {
-                    selectedTab = newValue
+                    selectTab(newValue)
                 }
             }
         )) {
 
-            /**
-             * Connect View
-             */
-            ConnectView_iOS(
-                api: api,
-                urApiService: urApiService,
-                logout: logout,
-                device: device,
-                providerListSheetViewModel: providerListSheetViewModel,
-                referralLinkViewModel: referralLinkViewModel,
-                providerStore: self.providerListStore,
-                promptMoreDataFlow: {
-                    self.displayIntroduction = true
-                },
-                meanReliabilityWeight: networkReliabilityStore.reliabilityWindow?.meanReliabilityWeight ?? 0,
-                isPro: isPro,
-                collapseDrawerSignal: connectTabReselectCount
-            )
-            .background(themeManager.currentTheme.backgroundColor)
-            .tabItem {
-                VStack {
-                    Image(selectedTab == 0 ? "ur.symbols.tab.connect.fill" : "ur.symbols.tab.connect")
-                        .renderingMode(.template)
+            // the shipped app's four, or the sidecar's five, as the sdk's
+            // shell says. A tab that stays keeps its place through a change
+            ForEach(sidecarShell.screen.tabs) { tab in
+                page(tab)
+                    .migrationBar()
+                    .background(themeManager.currentTheme.backgroundColor)
+                    .tabItem {
+                        VStack {
+                            tab.id.image(isSelected: selectedTab == tab.id)
+                                .renderingMode(.template)
 
-                    Text("Connect")
-        
-                }
-                .foregroundColor(themeManager.currentTheme.textColor)
-                
+                            tab.id.title
+                        }
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                    }
+                    .badge(tab.badge.map { Text(verbatim: $0) })
+                    .tag(tab.id)
             }
-            .tag(0)
-            
-            /**
-             * Account View
-             */
-            AccountNavStackView(
-                api: api,
-                urApiService: urApiService,
-                device: device,
-                earningsSession: earningsSession,
-                logout: logout,
-                networkUserViewModel: networkUserViewModel,
-                referralLinkViewModel: referralLinkViewModel,
-                networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
-                fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
-                isPro: isPro,
-                // the device list's Get Pro: Pro raises the client limit
-                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) }
-            )
-            .background(themeManager.currentTheme.backgroundColor)
-            .tabItem {
-                VStack {
-                    Image(selectedTab == 1 ? "ur.symbols.tab.account.fill" : "ur.symbols.tab.account")
-                        .renderingMode(.template)
-                                            
-                    Text("Account")
 
-                }
-                .foregroundColor(themeManager.currentTheme.textColor)
-            }
-            .tag(1)
-            
-            /**
-             * Leaderboard View
-             */
-            LeaderboardView(
-                api: urApiService,
-                device: device
-            )
-            .background(themeManager.currentTheme.backgroundColor)
-            .tabItem {
-                VStack {
-                    
-                    Image(systemName: "chart.line.uptrend.xyaxis")
-                    
-                    Text("Leaderboard")
-                        
-                }
-                .foregroundColor(themeManager.currentTheme.textColor)
-            }
-            .tag(2)
-            
-            /**
-             * Feedback View
-             */
-            FeedbackView(
-                urApiService: urApiService
-            )
-            .background(themeManager.currentTheme.backgroundColor)
-            .tabItem {
-                VStack {
-                    Image(selectedTab == 3 ? "ur.symbols.tab.support.fill" : "ur.symbols.tab.support")
-                        .renderingMode(.template)
-                    
-                    Text("Support")
-                        
-                }
-                .foregroundColor(themeManager.currentTheme.textColor)
-            }
-            .tag(3)
-                
         }
         .opacity(opacity)
         // a widget tap lands on the connect tab. The dashboard widget does
@@ -215,7 +136,7 @@ struct MainTabView: View {
             if destination == .connect {
                 selectConnectTab()
             } else {
-                selectedTab = 0
+                selectedTab = .connect
             }
         }
         // an onboarding email's link: the connect tab, Account > Widgets, the
@@ -228,39 +149,52 @@ struct MainTabView: View {
         // the binding filled in (never signed)
         .onReceive(deepLinkRouter.$pendingTop200Sign) { link in
             guard link != nil, let link = deepLinkRouter.consumeTop200Sign() else { return }
-            selectedTab = 1
+            selectedTab = .account
             deepLinkRouter.pushAccount(.top200Sign(link))
         }
         // the Protocol leaderboard's Claim on Earnings: Account › Earnings at
         // its Top 200 tile
         .onReceive(deepLinkRouter.$pendingEarningsTop200) { pending in
             guard pending, deepLinkRouter.consumeEarningsTop200() else { return }
-            selectedTab = 1
+            selectedTab = .account
         }
         // Back up first, and the key reminder's notification: Account ›
         // Earnings, its Key screen open
         .onReceive(deepLinkRouter.$pendingEarningsKey) { pending in
             guard pending, deepLinkRouter.consumeEarningsKey() else { return }
-            selectedTab = 1
+            selectedTab = .account
         }
         // the trial reminder's notification: Account, whose plan card shows
         // the trial and Manage subscription
         .onReceive(TrialReminderTaps.shared.$pending) { pending in
             guard pending, TrialReminderTaps.shared.consume() else { return }
-            selectedTab = 1
+            selectedTab = .account
         }
         // a hotspot proxy join notification, tapped: the Hotspot proxy screen
         // of Settings, opened on Account as the other links open theirs, which
         // shows the notification's device first (HotspotProxyLinks)
         .onReceive(HotspotProxyLinks.shared.$pendingScreen) { pending in
             guard pending, HotspotProxyLinks.shared.consumeScreen() else { return }
-            selectedTab = 1
+            selectedTab = .account
             deepLinkRouter.pushAccount(.hotspotProxy)
         }
         // the Earnings Top 200 tile's "See the Protocol leaderboard"
         .onReceive(deepLinkRouter.$pendingProtocolLeaderboard) { pending in
             guard pending, deepLinkRouter.consumeProtocolLeaderboard() else { return }
-            selectedTab = 2
+            deepLinkRouter.open(.leaderboard)
+        }
+        // a link to one of the sidecar's screens
+        .landsSidecarLinks(sidecarNavigators) { tab, isTap in
+            if isTap, tab == .connect {
+                selectConnectTab()
+            } else {
+                selectedTab = tab
+            }
+        }
+        .onChange(of: sidecarShell.screen.tabs.map(\.id)) { tabs in
+            if !tabs.contains(selectedTab) {
+                selectedTab = sidecarShell.tab(afterGateChange: selectedTab)
+            }
         }
         // the screens' objects handed to the sheet (signedInSheet): the iOS
         // app on a Mac presents without them
@@ -282,10 +216,10 @@ struct MainTabView: View {
             api: api,
             urApiService: urApiService,
             openUpgradeSheet: { entry, outOfData in
-                selectedTab = 0
+                selectedTab = .connect
                 connectViewModel.presentUpgradeSheet(entry, outOfDataUpsell: outOfData)
             },
-            openAccount: { selectedTab = 1 }
+            openAccount: { selectedTab = .account }
         ))
         .onAppear {
             setPresentationActive(presentationActive)
@@ -380,18 +314,79 @@ struct MainTabView: View {
         .reengagementPrompts(
             suppressed: displayIntroduction || presentOnboardingOffer,
             connect: {
-                selectedTab = 0
+                selectedTab = .connect
                 connectViewModel.connect()
             },
-            openFeedback: {
-                selectedTab = 3
-            },
+            openFeedback: { deepLinkRouter.open(.survey) },
             openProductUpdatesSettings: {
-                selectedTab = 1
+                selectedTab = .account
                 deepLinkRouter.openProductUpdatesSettings()
             }
         )
 
+    }
+
+    @ViewBuilder
+    private func page(_ tab: SidecarShellScreen.Tab) -> some View {
+        switch tab.id {
+        case .connect:
+            ConnectView_iOS(
+                api: api,
+                urApiService: urApiService,
+                logout: logout,
+                device: device,
+                providerListSheetViewModel: providerListSheetViewModel,
+                referralLinkViewModel: referralLinkViewModel,
+                providerStore: self.providerListStore,
+                promptMoreDataFlow: {
+                    self.displayIntroduction = true
+                },
+                meanReliabilityWeight: networkReliabilityStore.reliabilityWindow?.meanReliabilityWeight ?? 0,
+                isPro: isPro,
+                collapseDrawerSignal: connectTabReselectCount
+            )
+        case .account:
+            AccountNavStackView(
+                api: api,
+                urApiService: urApiService,
+                device: device,
+                earningsSession: earningsSession,
+                logout: logout,
+                networkUserViewModel: networkUserViewModel,
+                referralLinkViewModel: referralLinkViewModel,
+                networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
+                fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
+                isPro: isPro,
+                // the device list's Get Pro: Pro raises the client limit
+                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) },
+                providerListStore: providerListStore,
+                openConnect: { selectedTab = .connect }
+            )
+        case .leaderboard:
+            LeaderboardView(
+                api: urApiService,
+                device: device
+            )
+        case .burner, .bot, .support:
+            SidecarTabPage(
+                tab: tab,
+                navigators: sidecarNavigators,
+                api: api,
+                urApiService: urApiService,
+                device: device
+            )
+        }
+    }
+
+    /// A tap on a tab other than Connect's: the tab, and back to its first
+    /// screen where it already shows. The system does that for the shipped
+    /// tabs' own stacks.
+    private func selectTab(_ tab: MainNavigationTab) {
+        let tap = sidecarShell.tap(on: tab, selected: selectedTab, isAtHome: sidecarNavigators.isAtHome(tab))
+        if tap == .popToHome {
+            sidecarNavigators.popToHome(tab)
+        }
+        selectedTab = tab
     }
 
     private func routeOnboarding(_ destination: OnboardingDestination) {
@@ -399,7 +394,7 @@ struct MainTabView: View {
         case .connect:
             selectConnectTab()
         case .widgets:
-            selectedTab = 1
+            selectedTab = .account
             deepLinkRouter.pushAccount(.widgets)
         case .offer:
             if subscriptionBalanceViewModel.onboardingOffer != nil {
@@ -409,7 +404,7 @@ struct MainTabView: View {
                 openUpgradeSheet(.emailLink)
             }
         case .feedback(let rating, let reason, let token):
-            selectedTab = 3
+            deepLinkRouter.open(.survey)
             deepLinkRouter.prefillFeedback(FeedbackPrefill(rating: rating, reason: reason, token: token))
         }
     }
@@ -418,7 +413,7 @@ struct MainTabView: View {
     /// where the sheet presents, with the sheet. An email's offer link without
     /// an offer, and the Account device list's Get Pro, from `entry`.
     private func openUpgradeSheet(_ entry: PaywallEntry) {
-        selectedTab = 0
+        selectedTab = .connect
         connectViewModel.presentUpgradeSheet(entry)
     }
 
@@ -426,10 +421,10 @@ struct MainTabView: View {
     /// is already selected, collapse the connect drawer. The tab item and the
     /// dashboard widget both go through here so the two cannot diverge.
     private func selectConnectTab() {
-        if selectedTab == 0 {
+        if selectedTab == .connect {
             connectTabReselectCount += 1
         }
-        selectedTab = 0
+        selectedTab = .connect
     }
 
     private func setPresentationActive(_ active: Bool) {

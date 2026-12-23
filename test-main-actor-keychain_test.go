@@ -90,6 +90,7 @@ const (
 	keychainIoTunnel        = "app/network/Shared/ViewModels/TunnelKeychain.swift"
 	keychainIoNetworkApp    = "app/network/NetworkApp.swift"
 	keychainIoBittensor     = "app/network/Main/Account/Earnings/BittensorKey/BittensorLocalKeyStore.swift"
+	keychainIoSidecar       = "app/network/Shared/Sidecar/Core/SidecarKeychainStore.swift"
 )
 
 // The code of a swift source: comments and the text of string literals are
@@ -366,6 +367,10 @@ func keychainIoDebugOnly(code string, offset int) bool {
 // (TestNoPayoutKeyStoreCallOnTheMainActor).
 const keychainIoWalletKeychain = "struct SystemBittensorKeychain: BittensorKeychain {"
 
+// The sidecar's secrets are the sdk's to read and write, each on a goroutine of
+// its own (test-sidecar-foundation_test.go holds the app to that).
+const keychainIoSidecarKeychain = "struct SystemSidecarKeychain: SidecarKeychain {"
+
 // No app code calls the keychain outside the keychain queue: every keychain
 // call is in a store, and every call of a store's keychain functions is in a
 // closure the keychain queue runs, so none runs on the main actor.
@@ -392,6 +397,9 @@ func TestNoKeychainCallOutsideTheKeychainQueue(t *testing.T) {
 		}
 		if rel == keychainIoBittensor {
 			layers = append(layers, keychainIoBody(t, rel, code, keychainIoWalletKeychain))
+		}
+		if rel == keychainIoSidecar {
+			layers = append(layers, keychainIoBody(t, rel, code, keychainIoSidecarKeychain))
 		}
 		exempt := [][2]int{}
 		if rel == keychainIoNetworkApp {

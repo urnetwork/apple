@@ -187,6 +187,7 @@ struct MainView: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         )
+        .tellsSidecarOfBeta(device: device)
         .environmentObject(subscriptionBalanceViewModel)
         .environmentObject(subscriptionManager)
         .environmentObject(stripeSubscriptionStore)

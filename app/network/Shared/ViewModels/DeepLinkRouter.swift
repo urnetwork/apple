@@ -59,6 +59,11 @@ final class DeepLinkRouter: ObservableObject {
     /// product-updates row once it is on screen, and a tick turned on in
     /// that visit counts as turned on from the prompt.
     @Published private(set) var pendingProductUpdatesRow = false
+    /// A link to one of the sidecar's screens, until the tab view lands it
+    /// (SidecarLinkLanding).
+    @Published private(set) var pendingSidecarLink: SidecarLink? = nil
+    /// Account's whole path, for a link that lands on more than one page of it.
+    @Published private(set) var pendingAccountLanding: [AccountNavigationPath]? = nil
 
     func open(_ destination: WidgetDestination) {
         pending = destination
@@ -86,6 +91,15 @@ final class DeepLinkRouter: ObservableObject {
 
     func pushAccount(_ path: AccountNavigationPath) {
         pendingAccountPath = path
+    }
+
+    func open(_ link: SidecarLink) {
+        pendingSidecarLink = link
+    }
+
+    /// Account with these pages over its list, in place of what it showed.
+    func landAccount(_ paths: [AccountNavigationPath]) {
+        pendingAccountLanding = paths
     }
 
     /// Account › Earnings, scrolled to its Top 200 tile.
@@ -116,6 +130,18 @@ final class DeepLinkRouter: ObservableObject {
     }
 
     // Every consume below writes only when there is something to take: see consume().
+
+    func consumeSidecarLink() -> SidecarLink? {
+        guard let link = pendingSidecarLink else { return nil }
+        pendingSidecarLink = nil
+        return link
+    }
+
+    func consumeAccountLanding() -> [AccountNavigationPath]? {
+        guard let paths = pendingAccountLanding else { return nil }
+        pendingAccountLanding = nil
+        return paths
+    }
 
     func consumeOnboarding() -> OnboardingDestination? {
         guard let destination = pendingOnboarding else { return nil }

@@ -18,6 +18,7 @@ struct AccountNavStackView: View {
     // the main screen's notice of the network's Pro features in use, read
     // again when the device list closes
     @EnvironmentObject var proFeaturesNoticeStore: ProFeaturesNoticeStore
+    @EnvironmentObject var sidecarShell: SidecarShell
     // a regular-width window shows the list beside the chosen screen
     @Environment(\.isRegularWidth) private var isRegularWidth
     
@@ -38,6 +39,11 @@ struct AccountNavStackView: View {
     // Get Pro on an Account screen (the device list's Pro features notice):
     // the connect screen's upgrade sheet
     let openUpgradeSheet: () -> Void
+    // the sidecar's Network page: the list it shows, and the Connect tab a
+    // choice there leads to
+    let providerListStore: ProviderListStore
+    let openConnect: () -> Void
+    private let sidecarPanes = SidecarPaneSettings.default()
     
     /// `earningsSession`: the signed-in session's claims and capture the flag
     /// lines, which outlive these screens (on macOS leaving Account drops
@@ -55,7 +61,9 @@ struct AccountNavStackView: View {
         networkReliabilityWindow: NetworkReliabilityReading?,
         fetchNetworkReliability: @escaping () async -> Void,
         isPro: Bool,
-        openUpgradeSheet: @escaping () -> Void
+        openUpgradeSheet: @escaping () -> Void,
+        providerListStore: ProviderListStore,
+        openConnect: @escaping () -> Void
     ) {
         self.api = api
         _accountPreferencesViewModel = StateObject.init(wrappedValue: AccountPreferencesViewModel(
@@ -77,6 +85,8 @@ struct AccountNavStackView: View {
         self.fetchNetworkReliability = fetchNetworkReliability
         self.isPro = isPro
         self.openUpgradeSheet = openUpgradeSheet
+        self.providerListStore = providerListStore
+        self.openConnect = openConnect
     }
     
     var body: some View {
@@ -85,22 +95,61 @@ struct AccountNavStackView: View {
         let networkName = parsedJwt?.networkName ?? ""
 
         Group {
+            #if os(macOS)
+            // the Mac's list is beside the page while the sidecar's tabs
+            // show, in a window with room for both
+            if sidecarShell.screen.isOpen {
+                GeometryReader { geometry in
+                    let columns = sidecarPanes.count(width: geometry.size.width, hasVerticalFold: false, hasLists: false)
+                    if columns == 2 {
+                        listDetail(networkName: networkName)
+                    } else {
+                        stack(networkName: networkName)
+                    }
+                }
+            } else {
+                stack(networkName: networkName)
+            }
+            #else
             if isRegularWidth {
                 listDetail(networkName: networkName)
             } else {
                 stack(networkName: networkName)
             }
+            #endif
+        }
+        // a sidecar link that lands on pages of Account, in place of the ones
+        // it showed
+        .onReceive(deepLinkRouter.$pendingAccountLanding) { paths in
+            guard paths != nil, let paths = deepLinkRouter.consumeAccountLanding() else { return }
+            viewModel.land(paths)
         }
         // an onboarding email's widgets link lands on Account > Widgets, a
         // Top 200 sign link on Account > Sign fleet binding
         .onReceive(deepLinkRouter.$pendingAccountPath) { path in
             guard path != nil, let path = deepLinkRouter.consumeAccountPath() else { return }
-            if isRegularWidth {
+            if opensLinksAlone {
                 viewModel.select(path)
             } else {
                 viewModel.open(path)
             }
         }
+    }
+
+    /// A link's page is the one chosen from the list, in place of the others.
+    private var opensLinksAlone: Bool {
+        #if os(macOS)
+        return sidecarShell.screen.isOpen
+        #else
+        return isRegularWidth
+        #endif
+    }
+
+    private var isGuest: Bool {
+        GuestAccount.isGuest(
+            guestModeClaim: deviceManager.parsedJwt?.guestMode,
+            serverGuest: subscriptionBalanceViewModel.isGuest
+        )
     }
 
     /// The phone's layout: the list, and each screen pushed over it.
@@ -109,7 +158,7 @@ struct AccountNavStackView: View {
             path: $viewModel.navigationPath
         ) {
             
-            accountRoot(networkName: networkName, navigate: viewModel.navigate)
+            accountRoot(networkName: networkName, navigate: viewModel.navigate, selection: nil)
                 .navigationDestination(for: AccountNavigationPath.self) { path in
                     destination(path, networkName: networkName)
                 }
@@ -118,18 +167,21 @@ struct AccountNavStackView: View {
 
     /**
      * A regular-width window: the list on the left and the chosen screen on
-     * the right, split at the fold of a foldable, else 40/60. The screens the
-     * chosen one opens push over it on the right.
+     * the right, split at the fold of a foldable, else 40/60, or beside the
+     * Mac's list of one width. The screens the chosen one opens push over it
+     * on the right.
      */
     private func listDetail(networkName: String) -> some View {
         GeometryReader { geometry in
 
-            let panes = SplitLayout.panes(size: geometry.size, sideBySide: true, fold: geometry.windowFold)
+            let panes = sidecarPanes.isHomeFixed
+                ? SplitPanes(firstEnd: sidecarPanes.homeWidth, secondStart: sidecarPanes.homeWidth)
+                : SplitLayout.panes(size: geometry.size, sideBySide: true, fold: geometry.windowFold)
 
             ZStack {
 
                 NavigationStack {
-                    accountRoot(networkName: networkName, navigate: viewModel.select)
+                    accountRoot(networkName: networkName, navigate: viewModel.select, selection: viewModel.selection)
                 }
                 .frame(width: panes.firstEnd)
                 .overlay(alignment: .trailing) {
@@ -165,7 +217,12 @@ struct AccountNavStackView: View {
     }
 
     /// The list: the plan, points and the Account screens.
-    private func accountRoot(networkName: String, navigate: @escaping (AccountNavigationPath) -> Void) -> some View {
+    /// `selection` is the page beside it, nil where a page covers it.
+    private func accountRoot(
+        networkName: String,
+        navigate: @escaping (AccountNavigationPath) -> Void,
+        selection: AccountNavigationPath?
+    ) -> some View {
         AccountRootView(
             navigate: navigate,
             logout: logout,
@@ -176,7 +233,7 @@ struct AccountNavStackView: View {
             networkName: networkName,
             meanReliabilityWeight: networkReliabilityWindow?.meanReliabilityWeight ?? 0,
             isPro: isPro,
-            selection: isRegularWidth ? viewModel.selection : nil
+            selection: selection
         )
         .navigationTitle("Account")
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
@@ -235,15 +292,19 @@ struct AccountNavStackView: View {
                 .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
         case .settings:
-            SettingsView(
-                api: urApiService,
-                clientId: device.getClientId(),
-                accountPreferencesViewModel: accountPreferencesViewModel,
-                navigate: viewModel.navigate,
-                networkUserViewModel: networkUserViewModel
-            )
-            .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-            .navigationTitle("Settings")
+            if sidecarShell.screen.isOpen && isGuest {
+                SidecarGuestSettings(urApiService: urApiService, navigate: viewModel.navigate)
+            } else {
+                SettingsView(
+                    api: urApiService,
+                    clientId: device.getClientId(),
+                    accountPreferencesViewModel: accountPreferencesViewModel,
+                    navigate: viewModel.navigate,
+                    networkUserViewModel: networkUserViewModel
+                )
+                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+                .navigationTitle("Settings")
+            }
 
         case .earnings:
             EarningsView(
@@ -253,10 +314,7 @@ struct AccountNavStackView: View {
                 fetchNetworkReliability: fetchNetworkReliability,
                 viewModel: earningsViewModel,
                 consentClient: NetworkConsentSdkClient(api: api),
-                isGuest: GuestAccount.isGuest(
-                    guestModeClaim: deviceManager.parsedJwt?.guestMode,
-                    serverGuest: subscriptionBalanceViewModel.isGuest
-                ),
+                isGuest: isGuest,
                 makeKeyFlow: { [api, networkId = deviceManager.parsedJwt?.networkId?.idStr] in
                     SdkBittensorKeyFlow(api: api, networkId: networkId, store: .shared)
                 }
@@ -372,6 +430,17 @@ struct AccountNavStackView: View {
             LicenseDetailView(entry: entry)
                 .navigationTitle(entry.name)
                 .background(themeManager.currentTheme.backgroundColor)
+
+        case .sidecar(let route):
+
+            SidecarAccountPage(
+                route: route,
+                open: SidecarAccountOpen(page: viewModel.navigate, back: viewModel.back),
+                urApiService: urApiService,
+                device: device,
+                providerListStore: providerListStore,
+                openConnect: openConnect
+            )
 
         }
     }

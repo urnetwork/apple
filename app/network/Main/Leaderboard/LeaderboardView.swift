@@ -31,7 +31,15 @@ struct LeaderboardView: View {
     @EnvironmentObject var themeManager: ThemeManager
     // a regular-width window shows the network's own standing beside the
     // ranking instead of above it
-    @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.isRegularWidth) private var hasRegularWidth
+
+    // one of Account's pages while the sidecar's shell is open (DESIGN-UI
+    // A2): in Account's stack, and in one pane beside Account's list
+    private let isPushed: Bool
+
+    private var isRegularWidth: Bool {
+        hasRegularWidth && !isPushed
+    }
     
     @StateObject private var viewModel: ViewModel
     
@@ -54,7 +62,8 @@ struct LeaderboardView: View {
     @State private var scrollResetToken: Int = 0
     
     // the Data tab's list is the sdk's, on the signed-in `device`
-    init(api: UrApiServiceProtocol, device: SdkDeviceRemote) {
+    init(api: UrApiServiceProtocol, device: SdkDeviceRemote, isPushed: Bool = false) {
+        self.isPushed = isPushed
         _viewModel = .init(wrappedValue: .init(apiService: api, device: device))
     }
     
@@ -67,7 +76,7 @@ struct LeaderboardView: View {
     
     var body: some View {
         
-        NavigationStack {
+        PageStack(isPushed: isPushed) {
 
             GeometryReader { geometry in
 

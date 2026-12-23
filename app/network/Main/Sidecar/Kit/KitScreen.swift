@@ -1,0 +1,218 @@
+//
+//  KitScreen.swift
+//  URnetwork
+//
+//  A page of a sidecar area: its bar, its one scrolling column, and the one
+//  primary action at its foot. A page is always inside a NavigationStack
+//  (SidecarAreaView, or Account's), which gives it Back.
+//
+
+import SwiftUI
+
+/// A page with one scrolling column of sections. The foot stays in view, so
+/// what it does is never under the fold.
+struct KitScreen<Content: View>: View {
+    /// four words or fewer
+    let title: String
+    var action: KitAction?
+    var menu: [KitAction] = []
+    var primary: KitAction?
+    /// the primary's change is on its way
+    var isBusy = false
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        KitColumn {
+            content
+        }
+        .kitPage(title: title, action: action, menu: menu, primary: primary, isBusy: isBusy)
+    }
+}
+
+extension View {
+    /// The bar and the foot of a page whose content scrolls by itself, such as
+    /// a KitWindowList.
+    func kitPage(
+        title: String,
+        action: KitAction? = nil,
+        menu: [KitAction] = [],
+        primary: KitAction? = nil,
+        isBusy: Bool = false
+    ) -> some View {
+        modifier(KitPage(title: title, action: action, menu: menu, primary: primary, isBusy: isBusy))
+    }
+}
+
+private struct KitPage: ViewModifier {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let title: String
+    let action: KitAction?
+    let menu: [KitAction]
+    let primary: KitAction?
+    let isBusy: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let primary {
+                    KitButton(action: primary, weight: .primary, isFullWidth: true, isBusy: isBusy)
+                        .padding(KitSpace.edge)
+                        .tabletReadableColumn()
+                        .background(themeManager.currentTheme.backgroundColor)
+                }
+            }
+            .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+            .navigationTitle(Text(verbatim: title))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    if let action {
+                        Button(action: action.run) {
+                            if let systemImage = action.systemImage {
+                                Image(systemName: systemImage)
+                            } else {
+                                Text(verbatim: action.label)
+                            }
+                        }
+                        .disabled(!action.isEnabled)
+                        .accessibilityLabel(Text(verbatim: action.label))
+                        .help(Text(verbatim: action.label))
+                    }
+                    if !menu.isEmpty {
+                        KitMenuButton(actions: menu, label: sidecarText("burner_more"))
+                    }
+                }
+            }
+    }
+}
+
+/// The page's one lazy column at the readable width. Give it KitSections, and
+/// the gaps between them are the kit's.
+struct KitColumn<Content: View>: View {
+    @State private var isWidePane = false
+
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                content
+            }
+            .padding(.horizontal, KitSpace.edge)
+            .padding(.bottom, KitSpace.xl)
+            .tabletReadableColumn()
+        }
+        .environment(\.kitIsWidePane, isWidePane)
+        .background(
+            GeometryReader { pane in
+                Color.clear
+                    .onAppear { isWidePane = KitSpace.widePane <= pane.size.width }
+                    .onChange(of: pane.size.width) { isWidePane = KitSpace.widePane <= $0 }
+            }
+        )
+    }
+}
+
+/// One block of a page: a name where the page needs one, what it holds, and
+/// a note under it. A long list in it stays lazy: put KitRows in it.
+struct KitSection<Content: View>: View {
+    var title: String?
+    var action: KitAction?
+    var note: String?
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if let title {
+            KitSectionTitle(text: title, action: action)
+                .padding(.top, gap(after: .card, before: .title))
+                .padding(.bottom, gap(after: .title, before: .card))
+        } else {
+            Color.clear
+                .frame(height: gap(after: .card, before: .card))
+                .accessibilityHidden(true)
+        }
+        content
+        if let note {
+            KitNote(text: note)
+                .padding(.top, gap(after: .card, before: .note))
+        }
+    }
+
+    private func gap(after previous: KitBlock, before next: KitBlock) -> CGFloat {
+        KitSpace.gap(KitRules.gap(after: previous, before: next))
+    }
+}
+
+/// A choice, a review or a short form over a page: its heading and its foot
+/// stay in view and the middle scrolls, so a price or a warning is never under
+/// the button that agrees to it. Present it with `sheetOffTheFold` or
+/// `signedInSheet`, which give it a sheet's colors.
+struct KitSheet<Content: View, Foot: View>: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let heading: String
+    @ViewBuilder let content: Content
+    @ViewBuilder let foot: Foot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: heading)
+                .font(themeManager.currentTheme.kitHeadingFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, KitSpace.edge)
+                .padding(.top, KitSpace.xl)
+            KitColumn {
+                content
+            }
+            foot
+                .padding(KitSpace.edge)
+        }
+        .frame(maxWidth: TabletLayout.contentWidth)
+        .frame(maxWidth: .infinity)
+        .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+        #if os(macOS)
+        .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 320)
+        #endif
+    }
+}
+
+/// What can't be undone or costs money, asked first.
+struct KitConfirmation {
+    /// asks: "Delete limiter-fix?"
+    let title: String
+    /// what goes and what stays, in full
+    let message: String
+    /// names the act, never "OK"
+    let action: KitAction
+}
+
+extension View {
+    /// Asks before `confirmation`'s act, Cancel first. The item is what it was
+    /// asked about: the act it carries is of that one, whatever the page shows
+    /// by then.
+    func kitConfirmation(_ confirmation: Binding<KitConfirmation?>) -> some View {
+        alert(
+            Text(verbatim: confirmation.wrappedValue?.title ?? ""),
+            isPresented: Binding(
+                get: { confirmation.wrappedValue != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        confirmation.wrappedValue = nil
+                    }
+                }
+            ),
+            presenting: confirmation.wrappedValue
+        ) { asked in
+            Button("Cancel", role: .cancel) {}
+            Button(role: asked.action.isDanger ? .destructive : nil, action: asked.action.run) {
+                Text(verbatim: asked.action.label)
+            }
+        } message: { asked in
+            Text(verbatim: asked.message)
+        }
+    }
+}

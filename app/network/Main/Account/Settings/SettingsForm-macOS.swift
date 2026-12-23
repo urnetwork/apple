@@ -16,6 +16,7 @@ struct SettingsForm_macOS: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
+    @EnvironmentObject var sidecarShell: SidecarShell
     #if DIRECT_DOWNLOAD
     // the direct-download build updates itself from the official releases
     // (DirectUpdater); the App Store build updates through the store
@@ -790,6 +791,9 @@ struct SettingsForm_macOS: View {
                     
                     Spacer().frame(height: 32)
                     
+                    // the sidecar's, while its shell is open
+                    SidecarSettingsRows(navigate: navigate)
+                    
                     /**
                      * Developer
                      */
@@ -822,21 +826,24 @@ struct SettingsForm_macOS: View {
                             navigate(.logViewer)
                         }
 
-                        Spacer().frame(height: 16)
-                        Divider()
-                        Spacer().frame(height: 16)
+                        // a row of Account while the sidecar's tabs show
+                        if !sidecarShell.screen.isOpen {
+                            Spacer().frame(height: 16)
+                            Divider()
+                            Spacer().frame(height: 16)
 
-                        HStack {
-                            Text("Open developer tools")
-                                .font(themeManager.currentTheme.bodyFont)
-                                .foregroundColor(themeManager.currentTheme.textColor)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            navigate(.developer)
+                            HStack {
+                                Text("Open developer tools")
+                                    .font(themeManager.currentTheme.bodyFont)
+                                    .foregroundColor(themeManager.currentTheme.textColor)
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            }
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                navigate(.developer)
+                            }
                         }
                     }
                     .padding()

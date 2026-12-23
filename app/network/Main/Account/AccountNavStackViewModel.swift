@@ -51,6 +51,8 @@ enum AccountNavigationPath: Hashable {
     case logViewer
     case licenses
     case licenseDetail(LicenseEntry)
+    /// the sidecar's pages, which each area keeps in its own folder
+    case sidecar(SidecarAccountRoute)
 }
 
 extension AccountNavStackView {
@@ -73,6 +75,13 @@ extension AccountNavStackView {
             let opened = AccountNavigationPaths.opening(path, in: navigationPath)
             if opened != navigationPath {
                 navigationPath = opened
+            }
+        }
+
+        /// A link's pages over the list, in place of what was there.
+        func land(_ paths: [AccountNavigationPath]) {
+            if paths != navigationPath {
+                navigationPath = paths
             }
         }
 

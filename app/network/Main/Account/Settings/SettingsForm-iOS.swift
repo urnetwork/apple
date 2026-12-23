@@ -16,6 +16,7 @@ struct SettingsForm_iOS: View {
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
+    @EnvironmentObject var sidecarShell: SidecarShell
 
     let urApiService: UrApiServiceProtocol
     let clientId: SdkId?;
@@ -587,6 +588,9 @@ struct SettingsForm_iOS: View {
                 }
             }
 
+            // the sidecar's, while its shell is open
+            SidecarSettingsRows(navigate: navigate)
+
             Section("Developer") {
                 // the logs "send feedback with logs" uploads, to the share
                 // sheet, and their last lines (LogExport.swift)
@@ -604,16 +608,19 @@ struct SettingsForm_iOS: View {
                     navigate(.logViewer)
                 }
 
-                HStack {
-                    Text("Open developer tools")
-                        .font(themeManager.currentTheme.bodyFont)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    navigate(.developer)
+                // a row of Account while the sidecar's tabs show
+                if !sidecarShell.screen.isOpen {
+                    HStack {
+                        Text("Open developer tools")
+                            .font(themeManager.currentTheme.bodyFont)
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        navigate(.developer)
+                    }
                 }
             }
 

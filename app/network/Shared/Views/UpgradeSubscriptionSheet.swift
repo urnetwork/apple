@@ -171,7 +171,7 @@ struct UpgradeSubscriptionSheet: View {
     /// The failed attempt's words: the store's, else a refused crypto start's.
     private var failureMessage: String? {
         #if DIRECT_DOWNLOAD
-        return purchaseError ?? cryptoInvoiceStore.refusal.map(CryptoPayCopy.refusal)
+        return purchaseError ?? cryptoInvoiceStore.refusal.map(CheckoutRefusal.refusal)
         #else
         return purchaseError
         #endif

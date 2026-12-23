@@ -324,7 +324,7 @@ struct CryptoInvoiceStoreTests {
         #expect(store.unavailableMethods.isEmpty)
         #expect(!store.isPresented)
         // the surface words it as the card checkout's refusals read
-        #expect(store.refusal.map(CryptoPayCopy.refusal) == "\(CheckoutRefusal.notChargedLine)\nThe welcome offer has ended.")
+        #expect(store.refusal.map(CheckoutRefusal.refusal) == "\(CheckoutRefusal.notChargedLine)\nThe welcome offer has ended.")
 
         // a new pick or a reset clears it
         store.choose(.card)
@@ -337,7 +337,7 @@ struct CryptoInvoiceStoreTests {
         controller.emit(Self.failed("", "timeout"))
         #expect(store.refusal == CryptoPurchaseRefusal(code: "", message: "timeout"))
         // no invoice was shown, so nothing was charged; never the call's text
-        #expect(store.refusal.map(CryptoPayCopy.refusal) == CheckoutRefusal.startUnknownLine)
+        #expect(store.refusal.map(CheckoutRefusal.refusal) == CheckoutRefusal.startUnknownLine)
         #expect(log.events == [CryptoPurchaseEvent(kind: .failed(errorClass: "transport"), method: .xmr, plan: "yearly", priceUsd: -1)])
     }
 

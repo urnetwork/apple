@@ -51,28 +51,6 @@ enum CryptoPayCopy {
         String(localized: "We're confirming your purchase. Your plan will update automatically.")
     }
 
-    /// A start that did not go through, in the surface's own words: a
-    /// refusal by its code (CheckoutRefusal, as the card checkout's refusals
-    /// read). A start whose call failed carries the sdk's kind of the call's
-    /// error as its code (CryptoInvoiceState.errorCode) and the call's own
-    /// text as its message, which is never shown (owner decision 5): busy, or
-    /// sign in again for a start refused before it was sent, else that
-    /// checkout may not have started and nothing was charged, as on Android
-    /// and Windows. No code is an answer that could not be read: the same line.
-    static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {
-        if refusal.code.isEmpty {
-            return CheckoutRefusal.startUnknownLine
-        }
-        if ApiFailure.isKind(refusal.code) {
-            return ApiFailure(kind: refusal.code).text(failed: CheckoutRefusal.startUnknownLine)
-        }
-        return CheckoutRefusal.message(
-            code: refusal.code,
-            words: refusal.message,
-            screenLine: CheckoutRefusal.notChargedLine
-        )
-    }
-
     /// A coin's or a tab's name by its string id in the localizations store
     /// (the SDK's LabelKey), or the SDK's English (`english`) for an id this
     /// app has no string for: a coin is never shown under another coin's

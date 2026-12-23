@@ -80,6 +80,27 @@ struct BotSessionsTests {
         #expect(BotSessionWords.plan(of: joined("")) == sidecarText("bot_work_on_other_device"))
     }
 
+    @Test func aPromptThatArrivedEmptiesTheFieldOfItAlone() {
+        var draft = BotDraft()
+        draft.text = "Run the tests"
+        #expect(draft.send() == "Run the tests")
+        #expect(draft.text == "Run the tests")
+        draft.arrived()
+        #expect(draft.text.isEmpty)
+    }
+
+    @Test func whatWasTypedWhileAPromptWasSentStays() {
+        var draft = BotDraft()
+        draft.text = "Run the tests"
+        _ = draft.send()
+        draft.text = "Run the tests, and then the linter"
+        draft.arrived()
+        #expect(draft.text == "Run the tests, and then the linter")
+        // and a prompt that this field did not send empties nothing
+        draft.arrived()
+        #expect(draft.text == "Run the tests, and then the linter")
+    }
+
     @Test func aFileIsNamedByItsLastPart() {
         #expect(BotSessionWords.fileName("src/app/main.go") == "main.go")
         #expect(BotSessionWords.fileName("main.go") == "main.go")

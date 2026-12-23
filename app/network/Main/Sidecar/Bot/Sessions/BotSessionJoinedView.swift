@@ -14,7 +14,7 @@ import URnetworkSdk
 struct BotSessionJoinedView: View {
     @EnvironmentObject private var themeManager: ThemeManager
     /// kept where its prompt didn't arrive
-    @State private var draft = ""
+    @State private var draft = BotDraft()
     /// the person read back, so they know what the session is
     @State private var hasReadBack = false
 
@@ -64,16 +64,16 @@ struct BotSessionJoinedView: View {
                     KitNote(text: sidecarText("bot_sessions_join_scope"))
                 }
                 BotComposer(
-                    text: $draft,
+                    text: $draft.text,
                     prompt: sidecarText("bot_run_reply_to", sidecarName(name)),
-                    canSend: !BotFold.trimmed(draft).isEmpty && !joined.isSending,
+                    canSend: !BotFold.trimmed(draft.text).isEmpty && !joined.isSending,
                     isSending: joined.isSending,
-                    onSend: { controller?.sendToJoined(draft) }
+                    onSend: { controller?.sendToJoined(draft.send()) }
                 )
             }
         }
         .onChange(of: joined.sentCount) { _ in
-            draft = ""
+            draft.arrived()
         }
     }
 

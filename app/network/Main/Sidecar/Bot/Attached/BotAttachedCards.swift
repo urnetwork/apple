@@ -85,7 +85,7 @@ enum BotAttachedWords {
         if run.stateId == SdkSidecarAttachedWaiting || run.isAway {
             return .caution
         }
-        return run.stateId == SdkSidecarAttachedWorking ? .good : .idle
+        return run.stateId == SdkSidecarAttachedWorking ? .working : .idle
     }
 
     /// Where a run is, in a word.

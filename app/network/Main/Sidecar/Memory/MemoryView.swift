@@ -13,6 +13,8 @@ struct MemoryView: View {
     var body: some View {
         SidecarScreen(open: MemoryController.init) { screen, controller in
             MemoryPage(screen: screen ?? MemoryScreen(), controller: controller)
+                // what the person typed and opened is of one controller
+                .id(controller.map { ObjectIdentifier($0) })
         }
     }
 }

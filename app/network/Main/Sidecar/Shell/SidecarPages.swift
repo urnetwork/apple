@@ -85,8 +85,24 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
     /// the detail has room beside the list. Written while the page is drawn
     var isBeside = false
 
+    /// the sidecar that all of it is of
+    private var sourceId: AnyHashable?
+
     init(_ open: @escaping (SidecarSource) -> Controller?) {
         holder = SidecarScreenHolder(open)
+    }
+
+    /// The holder's, whose controller goes with its sidecar. The next one may
+    /// be another person's, so what was open and typed goes too.
+    func follow(_ source: SidecarSource?, id: AnyHashable?, isShown: Bool) {
+        if sourceId != nil, id != sourceId {
+            openKey = nil
+            leftId = nil
+            last.forget()
+            fields.forget()
+        }
+        sourceId = id
+        holder.follow(source, id: id, isShown: isShown)
     }
 }
 
@@ -113,6 +129,13 @@ final class SidecarFields: ObservableObject {
         detailId = id
     }
 
+    func forget() {
+        objectWillChange.send()
+        values = [:]
+        detailId = nil
+        isOpen = false
+    }
+
     /// `start` stands until the person changes it.
     func binding<Value>(_ name: String, _ start: Value) -> Binding<Value> {
         Binding(
@@ -136,6 +159,10 @@ final class SidecarLast<Value>: ObservableObject {
         if let value {
             self.value = value
         }
+    }
+
+    func forget() {
+        value = nil
     }
 }
 

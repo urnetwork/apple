@@ -13,6 +13,8 @@ struct StorageMoveView: View {
     var body: some View {
         SidecarScreen(open: StorageMoveController.init) { screen, controller in
             StorageMovePage(screen: screen ?? StorageMoveScreen(), controller: controller)
+                // what the person typed and opened is of one controller
+                .id(controller.map { ObjectIdentifier($0) })
         }
     }
 }

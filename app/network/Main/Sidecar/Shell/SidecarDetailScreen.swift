@@ -259,7 +259,7 @@ private struct SidecarPageFollowing<Controller: SidecarScreenController>: ViewMo
 
     @MainActor
     private func follow(isActive: Bool) {
-        state.holder.follow(
+        state.follow(
             host.source,
             id: host.ready.map { AnyHashable($0.id) },
             isShown: state.presence.isOnScreen && isActive

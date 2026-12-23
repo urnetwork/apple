@@ -43,6 +43,37 @@ struct SidecarPagesTests {
         #expect(fields.binding("held", start).wrappedValue == nil)
     }
 
+    private struct Screen: SidecarScreenValue {
+        let version: Int64
+    }
+
+    private final class Controller: SidecarScreenController {
+        func listen(_ changed: @escaping () -> Void) -> () -> Void { {} }
+        func start() {}
+        func stop() {}
+        func close() {}
+        func read(after held: Screen?) -> Screen? { nil }
+    }
+
+    @Test func anotherSidecarStartsWithNothingOfTheOneBefore() {
+        let state = SidecarDetailState<Controller> { _ in nil }
+        state.follow(nil, id: 1, isShown: false)
+        state.openKey = "cap"
+        state.last.keep((screen: Screen(version: 1), openKey: "cap"))
+        state.fields.belong(to: "cap")
+        state.fields.binding("cap", 0).wrappedValue = 5
+
+        state.follow(nil, id: 1, isShown: true)
+        #expect(state.openKey == "cap")
+        #expect(state.fields.binding("cap", 0).wrappedValue == 5)
+
+        // it may be another person's
+        state.follow(nil, id: 2, isShown: true)
+        #expect(state.openKey == nil)
+        #expect(state.last.value == nil)
+        #expect(state.fields.binding("cap", 0).wrappedValue == 0)
+    }
+
     private final class PageState {}
 
     @Test func aPageBuiltAnewGoesOnWithTheSameState() {

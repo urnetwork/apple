@@ -231,6 +231,18 @@ final class MailLists: ObservableObject {
 
     /// published as a list changes, since a message's neighbors change with it
     @Published private var lists: [BurnerRoute: Held] = [:]
+    /// the ones on the screen
+    @Published private var shown: Set<BurnerRoute> = []
+
+    func isShown(_ route: BurnerRoute) -> Bool { shown.contains(route) }
+
+    func show(_ route: BurnerRoute, _ isShown: Bool) {
+        if isShown {
+            shown.insert(route)
+        } else {
+            shown.remove(route)
+        }
+    }
 
     func note(_ route: BurnerRoute, _ controller: MailListController?, version: Int64) {
         lists = lists.filter { $0.value.controller != nil }

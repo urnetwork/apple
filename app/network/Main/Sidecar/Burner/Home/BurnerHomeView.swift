@@ -411,7 +411,12 @@ private struct BurnerCreateAddress: View {
                     .accessibilityAddTraits(.isHeader)
                 BurnerLine(text: sidecarText("burner_create_line"))
                 BurnerAddressField(form: form, actions: actions)
-                BurnerAddressButton(form: form, label: sidecarText("burner_create_button"), actions: actions)
+                KitButton(
+                    action: form.create(sidecarText("burner_create_button"), actions),
+                    weight: .primary,
+                    isFullWidth: true,
+                    isBusy: form.isCreating
+                )
             }
             .padding(KitSpace.edge)
             if let sendWhenApproved {
@@ -476,17 +481,14 @@ private struct BurnerNewInboxSheet: View {
                 }
             }
         } foot: {
-            if isMade {
-                // the inbox stands: only its settings are sent again
-                KitButton(
-                    action: KitAction(label: String(localized: "Retry")) { controller?.saveNewInboxSettings() },
-                    weight: .primary,
-                    isFullWidth: true,
-                    isBusy: inbox.settings == SdkSidecarNewInboxSettingsSaving
-                )
-            } else {
-                BurnerAddressButton(form: inbox.form, label: sidecarText("burner_create_inbox"), actions: actions)
-            }
+            KitButtonPair(
+                secondary: KitAction(label: String(localized: "Cancel")) { controller?.closeNewInbox() },
+                // once the inbox stands, only its settings are sent again
+                primary: isMade
+                    ? KitAction(label: String(localized: "Retry")) { controller?.saveNewInboxSettings() }
+                    : inbox.form.create(sidecarText("burner_create_inbox"), actions),
+                isBusy: inbox.form.isCreating || inbox.settings == SdkSidecarNewInboxSettingsSaving
+            )
         }
     }
 }

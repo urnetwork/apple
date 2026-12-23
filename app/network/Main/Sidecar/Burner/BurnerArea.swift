@@ -46,6 +46,18 @@ struct BurnerArea: View {
             MailListView(place: .inbox(address: address, groupRepoId: groupRepoId), route: route, open: open)
         case .categoryInbox(let label):
             MailListView(place: .category(label: label), route: route, open: open)
+        case .message(let id):
+            MessageView(id: id, open: open)
+        case .compose(let from):
+            ComposeView(place: .new(from: from), open: open)
+        case .reply(let id):
+            ComposeView(place: .reply(messageId: id), open: open)
+        case .forward(let id):
+            ComposeView(place: .forward(messageId: id), open: open)
+        case .kept(let key):
+            ComposeView(place: .kept(key: key), open: open)
+        case .outbox:
+            OutboxView(open: open)
         default:
             SidecarComing(title: sidecarText("tab_burner"))
         }

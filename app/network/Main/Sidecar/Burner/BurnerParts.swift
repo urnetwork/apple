@@ -66,6 +66,30 @@ struct BurnerMore: View {
     }
 }
 
+/// Words that may be many over what must stay in reach: as tall as they are,
+/// and scrolled from `maxHeight` on.
+struct BurnerCapped<Content: View>: View {
+    let maxHeight: CGFloat
+    @ViewBuilder let content: Content
+
+    @State private var height: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear
+                            .onAppear { height = proxy.size.height }
+                            .onChange(of: proxy.size.height) { height = $0 }
+                    }
+                )
+        }
+        .frame(height: min(maxHeight, height))
+    }
+}
+
 /// Words in one tone, a line that says how a thing stands.
 struct BurnerLine: View {
     @EnvironmentObject private var themeManager: ThemeManager

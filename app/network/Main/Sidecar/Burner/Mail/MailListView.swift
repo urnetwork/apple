@@ -23,6 +23,8 @@ struct MailListView: View {
                 .onChange(of: screen?.version) { version in
                     lists.note(route, controller, version: version ?? 0)
                 }
+                .onAppear { lists.show(route, true) }
+                .onDisappear { lists.show(route, false) }
         }
     }
 }

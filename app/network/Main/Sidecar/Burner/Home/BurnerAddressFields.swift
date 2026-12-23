@@ -117,23 +117,14 @@ struct BurnerAddressField: View {
     }
 }
 
-/// The form's button. After an approval given elsewhere the same address is
-/// asked for again.
-struct BurnerAddressButton: View {
-    let form: BurnerAddressForm
-    let label: String
-    let actions: BurnerAddressActions
-
-    var body: some View {
-        KitButton(
-            action: KitAction(
-                label: form.result == SdkSidecarAddressResultWaiting ? String(localized: "Retry") : label,
-                isEnabled: form.canCreate,
-                run: actions.create
-            ),
-            weight: .primary,
-            isFullWidth: true,
-            isBusy: form.isCreating
+extension BurnerAddressForm {
+    /// The form's button. After an approval given elsewhere the same address
+    /// is asked for again.
+    func create(_ label: String, _ actions: BurnerAddressActions) -> KitAction {
+        KitAction(
+            label: result == SdkSidecarAddressResultWaiting ? String(localized: "Retry") : label,
+            isEnabled: canCreate,
+            run: actions.create
         )
     }
 }

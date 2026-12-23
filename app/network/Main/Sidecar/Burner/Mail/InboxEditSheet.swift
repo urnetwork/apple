@@ -118,12 +118,10 @@ private struct InboxEditForm: View {
 
     /// What the last Save or Delete came to.
     private var said: String? {
-        guard let screen else { return nil }
-        let failed = sidecarText("burner_inbox_settings_failed")
-        return screen.act == SdkSidecarMailInboxActDelete
-            ? screen.task.words(unknown: sidecarText("burner_category_write_unknown")) { _ in
-                sidecarText("burner_unavailable")
-            }
-            : screen.task.words(unknown: failed) { _ in failed }
+        screen?.task.words(unknown: sidecarText("burner_group_write_unknown")) { _ in
+            screen?.act == SdkSidecarMailInboxActDelete
+                ? sidecarText("burner_unavailable")
+                : sidecarText("models_change_failed")
+        }
     }
 }

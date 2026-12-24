@@ -16,8 +16,8 @@ import AppKit
 struct KitAction: Identifiable {
     /// the label, in the person's language
     let label: String
-    /// an SF Symbol, shown in place of the label in a page's bar and beside it
-    /// in a menu
+    /// an SF Symbol, shown in place of the label in a page's bar, and beside it
+    /// in a menu and on a text button
     var systemImage: String?
     /// it deletes, stops or signs out: drawn in the danger color
     var isDanger = false
@@ -97,6 +97,11 @@ struct KitButton: View {
                     if isBusy {
                         ProgressView()
                             .controlSize(.small)
+                    } else if let systemImage = action.systemImage {
+                        Image(systemName: systemImage)
+                            .font(themeManager.currentTheme.kitBodyFont)
+                            .foregroundColor(textColor)
+                            .accessibilityHidden(true)
                     }
                     Text(verbatim: action.label)
                         .font(themeManager.currentTheme.kitBodyFont)

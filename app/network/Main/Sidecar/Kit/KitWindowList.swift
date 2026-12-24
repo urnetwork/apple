@@ -45,6 +45,9 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
     /// the person came to the newest row or left it: the controller then drops
     /// no row that is being read (the sdk's SetAtNewest)
     let onAtNewest: (Bool) -> Void
+    /// the rows on the screen, each time one of them comes or goes (the sdk's
+    /// SetVisible); nil where nobody asks
+    let onInView: ((KitWindowInView) -> Void)?
     /// goes to the newest row each time it changes: the person asked for it
     let goToNewest: Int
     /// goes to one of the rows here each time it changes
@@ -63,6 +66,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         onOlder: @escaping () -> Void,
         onNewer: @escaping () -> Void,
         onAtNewest: @escaping (Bool) -> Void = { _ in },
+        onInView: ((KitWindowInView) -> Void)? = nil,
         goToNewest: Int = 0,
         goToRow: KitWindowGoal? = nil,
         @ViewBuilder content: @escaping (Row) -> RowContent,
@@ -76,6 +80,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         self.onOlder = onOlder
         self.onNewer = onNewer
         self.onAtNewest = onAtNewest
+        self.onInView = onInView
         self.goToNewest = goToNewest
         self.goToRow = goToRow
         self.content = content
@@ -122,13 +127,14 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                                     content(row)
                                 }
                             }
-                            .background(measure(row.id))
+                            .background(measure(row.id, viewportHeight: viewport.size.height))
                             .onAppear {
                                 place.appeared(row.id)
                                 askNearEnds()
                             }
                             .onDisappear {
                                 place.disappeared(row.id)
+                                look(viewportHeight: viewport.size.height)
                             }
                         }
                         endLine(lastEnd)
@@ -151,6 +157,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                 .onChange(of: token) { _ in
                     keepPlace(viewportHeight: viewport.size.height, scroll: scroll)
                     askNearEnds()
+                    look(viewportHeight: viewport.size.height)
                 }
                 .onChange(of: goToNewest) { _ in
                     place.isFollowing = true
@@ -166,12 +173,13 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                     place.willScroll()
                     scroll.scrollTo(goal.rowId, anchor: .top)
                 }
-                .onChange(of: viewport.size.height) { _ in
+                .onChange(of: viewport.size.height) { height in
                     // the keyboard, a fold or a rotation moved the end, and
                     // the person didn't
                     if place.isFollowing {
                         scrollToNewest(scroll)
                     }
+                    look(viewportHeight: height)
                 }
             }
         }
@@ -302,12 +310,33 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
 
     // MARK: keeping the row being read
 
-    private func measure(_ id: Row.ID) -> some View {
+    private func measure(_ id: Row.ID, viewportHeight: CGFloat) -> some View {
         GeometryReader { proxy in
             let frame = proxy.frame(in: .named(KitWindowPlace.space))
             Color.clear
-                .onAppear { place.frames[id] = frame }
-                .onChange(of: frame) { place.frames[id] = $0 }
+                .onAppear {
+                    place.frames[id] = frame
+                    look(viewportHeight: viewportHeight)
+                }
+                .onChange(of: frame) {
+                    place.frames[id] = $0
+                    look(viewportHeight: viewportHeight)
+                }
+        }
+    }
+
+    /// Tells which rows are on the screen, once all of them lie where this
+    /// change puts them.
+    private func look(viewportHeight: CGFloat) {
+        guard let onInView else { return }
+        place.willLook {
+            let inView = KitWindowInView(
+                rowIds: rows.rows.map(\.id), frames: place.frames, viewportHeight: viewportHeight
+            )
+            if place.inView != inView {
+                place.inView = inView
+                onInView(inView)
+            }
         }
     }
 
@@ -399,6 +428,9 @@ private final class KitWindowPlace: ObservableObject {
     var askedFirst: String?
     var askedLast: String?
 
+    /// the rows that were last told to be on the screen
+    var inView = KitWindowInView()
+
     private var drawnTop: KitWindowTop?
     private var framesBefore: [String: CGRect] = [:]
 
@@ -411,6 +443,21 @@ private final class KitWindowPlace: ObservableObject {
         isScrolling = true
         DispatchQueue.main.async { [weak self] in
             self?.isScrolling = false
+        }
+    }
+
+    private var look: (() -> Void)?
+
+    /// Runs the last look of this turn of the main loop in the next one: a
+    /// scroll moves each row by itself.
+    func willLook(_ look: @escaping () -> Void) {
+        let isWaiting = self.look != nil
+        self.look = look
+        guard !isWaiting else { return }
+        DispatchQueue.main.async { [weak self] in
+            let look = self?.look
+            self?.look = nil
+            look?()
         }
     }
 

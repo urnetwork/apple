@@ -26,6 +26,8 @@ final class SidecarHost: ObservableObject {
 
     @Published private(set) var state = SidecarHostState.off
     @Published private(set) var ready: Ready?
+    /// for Support's form, on a phone: a Mac's ur has no such answer yet
+    @Published private(set) var help = SidecarHelp()
     /// who the shell is open for, with or without a sidecar
     @Published private var account: Account?
 
@@ -116,6 +118,11 @@ final class SidecarHost: ObservableObject {
         if state != connection.state {
             state = connection.state
         }
+        #if os(iOS)
+        if help != connection.help {
+            help = connection.help
+        }
+        #endif
         let next = connection.ready
         if next?.id != ready?.id || next?.account.device !== ready?.account.device {
             let isOther = next?.id != ready?.id

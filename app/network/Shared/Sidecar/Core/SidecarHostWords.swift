@@ -117,6 +117,10 @@ extension SidecarHostState {
             return "sidecar_state_other_sign_in"
         case SidecarPhoneName.unavailableEnrollRefused:
             return "sidecar_state_enroll_refused"
+        case SidecarPhoneName.unavailableNoConnection:
+            return "sidecar_state_no_connection"
+        case SidecarPhoneName.unavailableNoAnswer:
+            return "sidecar_state_no_answer"
         case SidecarPhoneName.unavailableKeyStoreFailed:
             return "sidecar_state_keystore_failed"
         case SidecarPhoneName.unavailableOpenFailed:

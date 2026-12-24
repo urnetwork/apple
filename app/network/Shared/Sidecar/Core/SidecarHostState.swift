@@ -18,6 +18,15 @@ enum SidecarHostAction {
     case pair
 }
 
+/// What Support has in the place of a Sidecar, as the sdk's host says it.
+struct SidecarHelp: Equatable {
+    /// why there is none to write with, an id that goes with the message; ""
+    /// while there is one or may soon be
+    var reasonId = ""
+    /// the phone has no network at all
+    var isOffline = false
+}
+
 enum SidecarHostState: Equatable {
     /// the gate is closed, or this build has no host
     case off

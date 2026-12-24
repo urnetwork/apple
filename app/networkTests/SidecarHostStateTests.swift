@@ -35,6 +35,8 @@ struct SidecarHostStateTests {
             (.unavailable(code: "not_preview"), "sidecar_state_not_preview"),
             (.unavailable(code: "other_sign_in"), "sidecar_state_other_sign_in"),
             (.unavailable(code: "enroll_refused"), "sidecar_state_enroll_refused"),
+            (.unavailable(code: "no_connection"), "sidecar_state_no_connection"),
+            (.unavailable(code: "no_answer"), "sidecar_state_no_answer"),
             (.unavailable(code: "keystore_failed"), "sidecar_state_keystore_failed"),
             (.unavailable(code: "open_failed"), "sidecar_state_open_failed"),
             (.unavailable(code: "a newer code"), "sidecar_state_unavailable"),

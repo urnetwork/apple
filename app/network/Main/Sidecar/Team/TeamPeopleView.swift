@@ -228,7 +228,11 @@ private struct TeamRemovalSheet: View {
             KitSection { KitPlainText(text: outcome) }
             KitPageNote(removal.doesKeyStillAdmit ? sidecarText("team_remove_key_admits") : nil)
         default:
-            KitSection { KitPlainText(text: sidecarText("team_remove_effect")) }
+            KitSection {
+                KitPlainText(text: sidecarText("team_remove_effect"))
+                KitPlainText(text: sidecarText("team_remove_invites"))
+                    .padding(.top, KitSpace.m)
+            }
             KitSection {
                 KitGroup { KitFacts(facts: facts) }
             }

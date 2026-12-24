@@ -124,7 +124,46 @@ struct MailListScreen: SidecarScreenValue {
     var isPaused = false
     /// some of it can't be read on this device
     var isUnreadable = false
+    /// nil in every other folder, and where Trash is emptied after its 30 days
+    var trash: MailTrash?
     var notice: MailNotice?
+}
+
+/// What Trash keeps past its 30 days.
+struct MailTrash: Equatable {
+    /// an SdkSidecarMailTrash* value
+    var state = ""
+    /// the device that empties it is another one, "" where its name is not known
+    var isElsewhere = false
+    var deviceName = ""
+    /// the messages that could not be erased whole
+    var unerasedCount = 0
+
+    /// Why messages stay and what helps, nil where the state names nothing.
+    var words: String? {
+        switch state {
+        case SdkSidecarMailTrashEmptied:
+            return nil
+        case SdkSidecarMailTrashClock:
+            guard isElsewhere else { return sidecarText("burner_trash_clock") }
+            return deviceName.isEmpty ? sidecarText("burner_trash_clock_other") : sidecarText("burner_trash_clock_device", deviceName)
+        case SdkSidecarMailTrashOffline:
+            guard isElsewhere else { return sidecarText("burner_trash_offline") }
+            return deviceName.isEmpty ? sidecarText("burner_trash_offline_other") : sidecarText("burner_trash_offline_device", deviceName)
+        case SdkSidecarMailTrashBusy:
+            return sidecarText("burner_trash_busy")
+        case SdkSidecarMailTrashQueued:
+            return sidecarText("burner_trash_queued")
+        case SdkSidecarMailTrashUnreadable:
+            return sidecarText("burner_trash_unreadable")
+        default:
+            return sidecarText("burner_trash_failed")
+        }
+    }
+
+    var unerasedWords: String? {
+        unerasedCount <= 0 ? nil : sidecarText("burner_trash_unerased", unerasedCount)
+    }
 }
 
 final class MailListController: SidecarScreenController {
@@ -185,6 +224,9 @@ final class MailListController: SidecarScreenController {
         next.canEditInbox = snapshot.canEditInbox
         next.isPaused = snapshot.paused
         next.isUnreadable = snapshot.unreadable
+        next.trash = snapshot.trash.map {
+            MailTrash(state: $0.state, isElsewhere: $0.elsewhere, deviceName: $0.deviceName, unerasedCount: $0.unerasedCount)
+        }
         next.notice = snapshot.notice.map(MailNotice.init)
         guard next.mail.apply(snapshot.list, row: { snapshot.rows?.get($0).map(MailRow.init) }) else { return nil }
         next.days = [:]

@@ -126,7 +126,10 @@ struct BotRequestCard: View {
     static func title(_ request: BotRequestsScreen.Request) -> String? {
         switch request.purposeId {
         case SdkSidecarRunPurposeModelFailure:
-            return request.model.isEmpty ? nil : sidecarText("bot_run_model_stopped", sidecarName(request.model))
+            // a run on another device doesn't say which model it was
+            return request.model.isEmpty
+                ? sidecarText("bot_run_model_stopped_unnamed")
+                : sidecarText("bot_run_model_stopped", sidecarName(request.model))
         case SdkSidecarRunPurposeModel: return sidecarText("bot_run_another_model")
         case SdkSidecarRunPurposeProvider: return sidecarText("bot_run_another_provider")
         case SdkSidecarRunPurposeProviderScope:

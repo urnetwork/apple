@@ -318,8 +318,12 @@ struct BotRunTests {
         #expect(BotRequestCard.title(failure(SdkSidecarRunPurposePaidModel)) == sidecarText("bot_run_choose_paid"))
         let scope = BotRequestCard.title(failure(SdkSidecarRunPurposeProviderScope, provider: "Example"))
         #expect(scope?.contains("a-model") == true && scope?.contains("Example") == true)
-        // without the name its own title says more, and so does a tool's
-        #expect(BotRequestCard.title(failure(SdkSidecarRunPurposeModelFailure, model: "")) == nil)
+        // a run on another device names no model
+        #expect(
+            BotRequestCard.title(failure(SdkSidecarRunPurposeModelFailure, model: ""))
+                == sidecarText("bot_run_model_stopped_unnamed")
+        )
+        // without the names its own title says more, and so does a tool's
         #expect(BotRequestCard.title(failure(SdkSidecarRunPurposeProviderScope)) == nil)
         #expect(BotRequestCard.title(failure("")) == nil)
     }

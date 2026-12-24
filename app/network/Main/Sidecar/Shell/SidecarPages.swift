@@ -2,9 +2,10 @@
 //  SidecarPages.swift
 //  URnetwork
 //
-//  What a page with a detail holds apart from its views: its controller, what
-//  is open, and what was chosen there. A window that grows or shrinks can
-//  build the page anew in another column, and the new view goes on with it.
+//  What a page holds apart from its views: its controller, whether it runs,
+//  what is open, and what was chosen there. A window that grows or shrinks, or
+//  a phone that is turned, can build the page anew in another column, and the
+//  new view goes on with it.
 //
 
 import SwiftUI
@@ -18,15 +19,21 @@ final class SidecarPages: ObservableObject {
         weak var state: AnyObject?
     }
 
-    private var held: [ObjectIdentifier: Held] = [:]
+    private struct Key: Hashable {
+        let kind: ObjectIdentifier
+        let id: AnyHashable?
+    }
 
-    fileprivate func state<State: AnyObject>(_ make: () -> State) -> State {
-        let id = ObjectIdentifier(State.self)
-        if let state = held[id]?.state as? State {
+    private var held: [Key: Held] = [:]
+
+    fileprivate func state<State: AnyObject>(_ id: AnyHashable?, _ make: () -> State) -> State {
+        let key = Key(kind: ObjectIdentifier(State.self), id: id)
+        if let state = held[key]?.state as? State {
             return state
         }
+        held = held.filter { $0.value.state != nil }
         let state = make()
-        held[id] = Held(state: state)
+        held[key] = Held(state: state)
         return state
     }
 }
@@ -60,11 +67,12 @@ extension EnvironmentValues {
 final class SidecarTaken<State: AnyObject>: ObservableObject {
     private var state: State?
 
-    func take(from pages: SidecarPages?, _ make: () -> State) -> State {
+    /// `id` tells pages of one kind apart, such as the sign-ins of two names.
+    func take(from pages: SidecarPages?, id: AnyHashable? = nil, _ make: () -> State) -> State {
         if let state {
             return state
         }
-        let taken = pages?.state(make) ?? make()
+        let taken = pages?.state(id, make) ?? make()
         state = taken
         return taken
     }
@@ -104,9 +112,36 @@ enum SidecarPageOpen<Controller> {
     }
 }
 
+/// A page's state, whose controller runs while one of the page's views is on
+/// the screen.
 @MainActor
-final class SidecarDetailState<Controller: SidecarScreenController>: ObservableObject {
+protocol SidecarPageState: AnyObject {
+    associatedtype Controller: SidecarScreenController
+
     /// its source is the opener on what there is now (SidecarPageOpen)
+    var holder: SidecarScreenHolder<() -> Controller?, Controller> { get }
+    var presence: SidecarScreenPresence { get }
+
+    func follow(_ open: (() -> Controller?)?, id: AnyHashable?, isShown: Bool)
+}
+
+/// The state of a page without a detail.
+@MainActor
+final class SidecarScreenState<Controller: SidecarScreenController>: SidecarPageState {
+    let holder = SidecarScreenHolder<() -> Controller?, Controller> { $0() }
+    let presence = SidecarScreenPresence()
+
+    init() {
+        presence.follows(holder)
+    }
+
+    func follow(_ open: (() -> Controller?)?, id: AnyHashable?, isShown: Bool) {
+        holder.follow(open, id: id, isShown: isShown)
+    }
+}
+
+@MainActor
+final class SidecarDetailState<Controller: SidecarScreenController>: ObservableObject, SidecarPageState {
     let holder = SidecarScreenHolder<() -> Controller?, Controller> { $0() }
     let fields = SidecarFields()
     let presence = SidecarScreenPresence()
@@ -126,6 +161,10 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
 
     /// the sidecar, or the sign-in, that all of it is of
     private var sourceId: AnyHashable?
+
+    init() {
+        presence.follows(holder)
+    }
 
     /// The holder's, whose controller goes with its source. The next one may
     /// be another person's, so what was open and typed goes too.
@@ -211,19 +250,80 @@ final class SidecarLast<Value>: ObservableObject {
     }
 }
 
-/// Which views of a page are on the screen: its list, its detail, and for a
-/// moment both the old and the new one of either.
+/// Which views of a page are on the screen: its list, its detail, a sheet over
+/// it, and for a moment both the old and the new one of any. The page's
+/// controller runs by it.
 @MainActor
 final class SidecarScreenPresence {
+    /// How long a page with a secret that is given once may be without a view:
+    /// its controller's stop would take the secret away, and a resize may need
+    /// more than one turn to build the page in the other layout.
+    static let onceGivenGrace = 0.5
+
     private var viewIds: Set<UUID> = []
+    private var isActive = false
+    private var run: ((Bool) -> Void)?
 
     var isOnScreen: Bool { !viewIds.isEmpty }
 
-    func set(_ viewId: UUID, isOnScreen: Bool) {
-        if isOnScreen {
-            viewIds.insert(viewId)
-        } else {
-            viewIds.remove(viewId)
+    /// The app is in front too, or what the page holds stays without that
+    /// (SidecarOnceGiven).
+    var isRunning: Bool { isOnScreen && isActive }
+
+    func follows<Source, Controller>(_ holder: SidecarScreenHolder<Source, Controller>) {
+        run = { [weak holder] isShown in
+            holder?.setShown(isShown)
         }
+    }
+
+    /// A sheet over the page, which runs on as it did.
+    func enter(_ viewId: UUID) {
+        viewIds.insert(viewId)
+        run?(isRunning)
+    }
+
+    /// A view of the page itself, which follows its source next.
+    func enter(_ viewId: UUID, isActive: Bool) {
+        viewIds.insert(viewId)
+        self.isActive = isActive
+    }
+
+    func set(isActive: Bool) {
+        self.isActive = isActive
+    }
+
+    /// The view is gone, and the page only if none has come by the next turn
+    /// of the main loop: one view may leave before the other comes. `page` is
+    /// kept until then, for the view that is built anew to find.
+    func leave(_ viewId: UUID, of page: AnyObject? = nil, holdsOnceGiven: Bool = false) {
+        viewIds.remove(viewId)
+        if holdsOnceGiven {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.onceGivenGrace) { [self] in
+                settle(page)
+            }
+        } else {
+            DispatchQueue.main.async { [self] in
+                settle(page)
+            }
+        }
+    }
+
+    private func settle(_ page: AnyObject?) {
+        withExtendedLifetime(page) {
+            run?(isRunning)
+        }
+    }
+}
+
+private struct SidecarPresenceKey: EnvironmentKey {
+    static let defaultValue: SidecarScreenPresence? = nil
+}
+
+extension EnvironmentValues {
+    /// The page's, for a sheet over it, which may take the page itself off the
+    /// screen, as on a phone on its side.
+    var sidecarPresence: SidecarScreenPresence? {
+        get { self[SidecarPresenceKey.self] }
+        set { self[SidecarPresenceKey.self] = newValue }
     }
 }

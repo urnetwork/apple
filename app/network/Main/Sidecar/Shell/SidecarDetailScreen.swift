@@ -145,6 +145,8 @@ private struct SidecarDetailPanes<
 
     private let settings = SidecarPaneSettings.default()
 
+    private var holdsOnceGiven: Bool { holder.screen?.holdsOnceGiven == true }
+
     var body: some View {
         let openId = holder.screen.flatMap { parts.detailId($0, state.openKey) }
         let shownId = openId == state.leftId ? nil : openId
@@ -209,7 +211,7 @@ private struct SidecarDetailPanes<
             }
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-        .modifier(SidecarPageFollowing(state: state, open: open, host: host))
+        .modifier(SidecarPageFollowing(state: state, open: open, host: host, holdsOnceGiven: holdsOnceGiven))
         .onChange(of: openId) { _ in
             state.leftId = nil
         }
@@ -301,10 +303,12 @@ private struct SidecarPushedDetail<
             .navigationDestination(isPresented: isInnerPushed) {
                 SidecarInnerPage(state: state, holder: holder, parts: parts)
                     .environmentObject(state.fields)
-                    .modifier(SidecarPageFollowing(state: state, open: open, host: host))
+                    .modifier(SidecarPageFollowing(state: state, open: open, host: host, holdsOnceGiven: holdsOnceGiven))
             }
-            .modifier(SidecarPageFollowing(state: state, open: open, host: host))
+            .modifier(SidecarPageFollowing(state: state, open: open, host: host, holdsOnceGiven: holdsOnceGiven))
     }
+
+    private var holdsOnceGiven: Bool { holder.screen?.holdsOnceGiven == true }
 
     private var isInnerPushed: Binding<Bool> {
         let innerId = holder.screen.flatMap(parts.innerId)
@@ -355,43 +359,5 @@ private struct SidecarInnerPage<
             parts.inner(shown, now == nil ? nil : holder.controller)
                 .id(parts.innerId(shown))
         }
-    }
-}
-
-/// Runs the controller while the list or the detail shows.
-private struct SidecarPageFollowing<Controller: SidecarScreenController>: ViewModifier {
-    @Environment(\.presentationActive) private var presentationActive
-    @State private var viewId = UUID()
-
-    let state: SidecarDetailState<Controller>
-    let open: SidecarPageOpen<Controller>
-    @ObservedObject var host: SidecarHost
-
-    func body(content: Content) -> some View {
-        content
-            .onAppear {
-                state.presence.set(viewId, isOnScreen: true)
-                follow(isActive: presentationActive)
-            }
-            .onDisappear {
-                state.presence.set(viewId, isOnScreen: false)
-                // one view may leave before the other comes. It also holds
-                // the state until then, for a page that is built anew
-                DispatchQueue.main.async {
-                    follow(isActive: presentationActive)
-                }
-            }
-            .onChange(of: presentationActive) { isActive in
-                follow(isActive: isActive)
-            }
-            .onChange(of: open.now(host)?.id) { _ in
-                follow(isActive: presentationActive)
-            }
-    }
-
-    @MainActor
-    private func follow(isActive: Bool) {
-        let now = open.now(host)
-        state.follow(now?.open, id: now?.id, isShown: state.presence.isOnScreen && isActive)
     }
 }

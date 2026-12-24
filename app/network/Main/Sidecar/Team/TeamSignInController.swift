@@ -10,6 +10,9 @@ import Foundation
 import URnetworkSdk
 
 struct TeamSignInScreen: SidecarScreenValue {
+    /// the new token, or the client's secret that was typed
+    var holdsOnceGiven: Bool { sync?.secret != nil || form?.hasSecret == true }
+
     struct Provider: Identifiable {
         let id: String
         let issuer: String

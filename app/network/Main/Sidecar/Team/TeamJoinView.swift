@@ -11,7 +11,7 @@ import URnetworkSdk
 
 struct TeamJoinView: View {
     var body: some View {
-        SidecarScreen(on: .signIn(TeamJoinController.init)) { screen, controller in
+        SidecarScreen(pageId: "", on: .signIn(TeamJoinController.init)) { screen, controller in
             TeamJoinPage(screen: screen ?? TeamJoinScreen(), controller: controller)
                 // the invitation is one person's
                 .id(controller.map { ObjectIdentifier($0) })

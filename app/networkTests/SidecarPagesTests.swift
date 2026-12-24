@@ -101,15 +101,149 @@ struct SidecarPagesTests {
         #expect(gone == nil)
     }
 
+    @Test func pagesOfOneKindAreToldApartByTheirId() {
+        let pages = SidecarPages()
+        let one = SidecarTaken<PageState>()
+        let other = SidecarTaken<PageState>()
+        let state = one.take(from: pages, id: "a") { PageState() }
+        #expect(other.take(from: pages, id: "b") { PageState() } !== state)
+    }
+
+    /// Counts what the holder asks of it.
+    private final class RunningController: SidecarScreenController, @unchecked Sendable {
+        private let lock = NSLock()
+        private var log: [String] = []
+
+        var calls: [String] { lock.withLock { log } }
+
+        func listen(_ changed: @escaping () -> Void) -> () -> Void { {} }
+        func start() { lock.withLock { log.append("start") } }
+        func stop() { lock.withLock { log.append("stop") } }
+        func close() { lock.withLock { log.append("close") } }
+        func read(after held: Screen?) -> Screen? { nil }
+    }
+
+    /// One page on its controller, as SidecarPageFollowing runs it.
+    @MainActor
+    private struct Page {
+        let state = SidecarScreenState<RunningController>()
+        let controller = RunningController()
+
+        func enter(_ viewId: UUID, isActive: Bool = true) {
+            state.presence.enter(viewId, isActive: isActive)
+            follow()
+        }
+
+        func set(isActive: Bool) {
+            state.presence.set(isActive: isActive)
+            follow()
+        }
+
+        private func follow() {
+            let controller = controller
+            state.follow({ controller }, id: 1, isShown: state.presence.isRunning)
+        }
+
+        func settled(after seconds: Double = 0) async {
+            try? await Task.sleep(nanoseconds: UInt64((seconds + 0.05) * 1_000_000_000))
+        }
+    }
+
+    @Test func aPageThatComesBackAtOnceNeverStopped() async {
+        let page = Page()
+        let view = UUID()
+        page.enter(view)
+        await page.settled()
+        page.state.presence.leave(view)
+        page.enter(view)
+        await page.settled()
+        #expect(page.controller.calls == ["start"])
+
+        page.state.presence.leave(view)
+        await page.settled()
+        #expect(page.controller.calls == ["start", "stop"])
+        page.enter(view)
+        await page.settled()
+        #expect(page.controller.calls == ["start", "stop", "start"])
+    }
+
+    @Test func aPageWithASecretWaitsForTheOtherLayoutAndGoesIfItIsLeft() async {
+        let page = Page()
+        let old = UUID()
+        let new = UUID()
+        page.enter(old)
+        page.state.presence.leave(old, of: page.state, holdsOnceGiven: true)
+        // some turns of the main loop, and then the other layout's view
+        await page.settled()
+        page.enter(new)
+        await page.settled(after: SidecarScreenPresence.onceGivenGrace)
+        #expect(page.controller.calls == ["start"])
+
+        page.state.presence.leave(new, of: page.state, holdsOnceGiven: true)
+        await page.settled(after: SidecarScreenPresence.onceGivenGrace)
+        #expect(page.controller.calls == ["start", "stop"])
+    }
+
+    @Test func aPageThatLeftLateDoesNotRunBehindTheLock() async {
+        let page = Page()
+        let old = UUID()
+        let new = UUID()
+        page.enter(old)
+        page.state.presence.leave(old, holdsOnceGiven: true)
+        page.enter(new)
+        page.set(isActive: false)
+        await page.settled(after: SidecarScreenPresence.onceGivenGrace)
+        #expect(page.controller.calls == ["start", "stop"])
+    }
+
+    @Test func aSheetKeepsThePageUnderItRunning() async {
+        let page = Page()
+        let view = UUID()
+        let sheet = UUID()
+        page.enter(view)
+        page.state.presence.enter(sheet)
+        page.state.presence.leave(view)
+        await page.settled()
+        #expect(page.controller.calls == ["start"])
+        page.enter(view)
+        page.state.presence.leave(sheet)
+        await page.settled()
+        #expect(page.controller.calls == ["start"])
+    }
+
+    @Test func aSheetThatWentWithItsPageIsNotOneThePersonClosed() async {
+        var closed = 0
+        let gone = SidecarSheetClosing()
+        gone.set(isOnScreen: true)
+        gone.ask { closed += 1 }
+        gone.set(isOnScreen: false)
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        #expect(closed == 0)
+
+        let stays = SidecarSheetClosing()
+        stays.set(isOnScreen: true)
+        stays.ask { closed += 1 }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        #expect(closed == 1)
+
+        // the sheet had covered the page, which is back a moment later
+        stays.set(isOnScreen: false)
+        stays.ask { closed += 1 }
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        #expect(closed == 1)
+        stays.set(isOnScreen: true)
+        #expect(closed == 2)
+    }
+
     @Test func aViewThatLeavesLateDoesNotTakeTheNewOneOffTheScreen() {
         let presence = SidecarScreenPresence()
         let old = UUID()
         let new = UUID()
-        presence.set(old, isOnScreen: true)
-        presence.set(new, isOnScreen: true)
-        presence.set(old, isOnScreen: false)
+        presence.enter(old, isActive: true)
+        presence.enter(new, isActive: true)
+        presence.leave(old)
         #expect(presence.isOnScreen)
-        presence.set(new, isOnScreen: false)
+        presence.leave(new)
         #expect(!presence.isOnScreen)
     }
 }

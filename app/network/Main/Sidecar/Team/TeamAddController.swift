@@ -10,6 +10,8 @@ import Foundation
 import URnetworkSdk
 
 struct TeamAddScreen: SidecarScreenValue {
+    var holdsOnceGiven: Bool { form?.secret != nil }
+
     struct Way: Identifiable {
         /// an SdkSidecarTeamWay*
         let id: String

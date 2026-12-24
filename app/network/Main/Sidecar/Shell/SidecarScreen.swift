@@ -12,9 +12,10 @@ import SwiftUI
 import URnetworkSdk
 
 struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
-    @EnvironmentObject private var host: SidecarHost
-    @StateObject private var holder = SidecarScreenHolder<() -> Controller?, Controller> { $0() }
+    @Environment(\.sidecarPages) private var pages
+    @StateObject private var taken = SidecarTaken<SidecarScreenState<Controller>>()
 
+    private let pageId: AnyHashable?
     private let open: SidecarPageOpen<Controller>
     private let content: (Controller.Screen?, Controller?) -> Content
 
@@ -22,21 +23,42 @@ struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
     /// off the main actor. The content gets nil for the screen until the
     /// controller first answers, which it draws as KitShown.loading, and nil
     /// for the controller while there is none to act on.
+    ///
+    /// `pageId` names the page among those of its controller. With it, a resize
+    /// that builds the page anew in the other layout goes on with the same
+    /// controller, which a page with a secret that is given once needs.
     init(
+        pageId: AnyHashable? = nil,
         open: @escaping (SidecarSource) -> Controller?,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
     ) {
-        self.init(on: .sidecar(open), content: content)
+        self.init(pageId: pageId, on: .sidecar(open), content: content)
     }
 
     /// The same, for a page that may open on the sign-in alone.
     init(
+        pageId: AnyHashable? = nil,
         on open: SidecarPageOpen<Controller>,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
     ) {
+        self.pageId = pageId
         self.open = open
         self.content = content
     }
+
+    var body: some View {
+        let state = taken.take(from: pageId == nil ? nil : pages, id: pageId) { SidecarScreenState() }
+        SidecarScreenBody(state: state, holder: state.holder, open: open, content: content)
+    }
+}
+
+private struct SidecarScreenBody<Controller: SidecarScreenController, Content: View>: View {
+    @EnvironmentObject private var host: SidecarHost
+
+    let state: SidecarScreenState<Controller>
+    @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
+    let open: SidecarPageOpen<Controller>
+    @ViewBuilder let content: (Controller.Screen?, Controller?) -> Content
 
     var body: some View {
         Group {
@@ -46,41 +68,61 @@ struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
                 content(holder.screen, holder.controller)
             }
         }
-        .modifier(SidecarScreenFollowing(open: open, host: host, holder: holder))
+        .modifier(SidecarPageFollowing(
+            state: state, open: open, host: host, holdsOnceGiven: holder.screen?.holdsOnceGiven == true
+        ))
     }
 }
 
-/// Runs a screen's controller while the screen shows: not under another
-/// screen, not behind another tab, and not with the app in the background.
-private struct SidecarScreenFollowing<Controller: SidecarScreenController>: ViewModifier {
-    @Environment(\.presentationActive) private var presentationActive
-    @State private var isOnScreen = false
+private struct SidecarOnceGivenKey: EnvironmentKey {
+    static let defaultValue = SidecarOnceGiven.stops
+}
 
-    let open: SidecarPageOpen<Controller>
+extension EnvironmentValues {
+    /// What becomes of a page with a secret that is given once, while the app
+    /// isn't in front.
+    var sidecarOnceGiven: SidecarOnceGiven {
+        get { self[SidecarOnceGivenKey.self] }
+        set { self[SidecarOnceGivenKey.self] = newValue }
+    }
+}
+
+/// Runs a page's controller while one of its views shows: not under another
+/// screen, not behind another tab, and not with the app in the background,
+/// save for a secret that the person is about to paste (SidecarOnceGiven).
+struct SidecarPageFollowing<Page: SidecarPageState>: ViewModifier {
+    @Environment(\.presentationActive) private var presentationActive
+    @Environment(\.sidecarOnceGiven) private var onceGiven
+    @State private var viewId = UUID()
+
+    let state: Page
+    let open: SidecarPageOpen<Page.Controller>
     @ObservedObject var host: SidecarHost
-    let holder: SidecarScreenHolder<() -> Controller?, Controller>
+    let holdsOnceGiven: Bool
 
     func body(content: Content) -> some View {
+        let isActive = onceGiven.runs(isActive: presentationActive, holdsOne: holdsOnceGiven)
         content
+            .environment(\.sidecarPresence, state.presence)
             .onAppear {
-                isOnScreen = true
-                follow(isOnScreen: true, isActive: presentationActive)
+                state.presence.enter(viewId, isActive: isActive)
+                follow()
             }
             .onDisappear {
-                isOnScreen = false
-                follow(isOnScreen: false, isActive: presentationActive)
+                state.presence.leave(viewId, of: state, holdsOnceGiven: holdsOnceGiven)
             }
-            .onChange(of: presentationActive) { isActive in
-                follow(isOnScreen: isOnScreen, isActive: isActive)
+            .onChange(of: isActive) { isActive in
+                state.presence.set(isActive: isActive)
+                follow()
             }
             .onChange(of: open.now(host)?.id) { _ in
-                follow(isOnScreen: isOnScreen, isActive: presentationActive)
+                follow()
             }
     }
 
-    private func follow(isOnScreen: Bool, isActive: Bool) {
+    private func follow() {
         let now = open.now(host)
-        holder.follow(now?.open, id: now?.id, isShown: isOnScreen && isActive)
+        state.follow(now?.open, id: now?.id, isShown: state.presence.isRunning)
     }
 }
 

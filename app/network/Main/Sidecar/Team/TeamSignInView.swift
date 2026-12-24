@@ -11,7 +11,7 @@ import URnetworkSdk
 
 struct TeamSignInView: View {
     var body: some View {
-        SidecarScreen(open: TeamSignInController.init) { screen, controller in
+        SidecarScreen(pageId: "", open: TeamSignInController.init) { screen, controller in
             TeamSignInPage(screen: screen ?? TeamSignInScreen(), controller: controller)
         }
     }
@@ -137,10 +137,17 @@ private struct TeamProviderSheet: View {
         .onChange(of: issuer) { controller?.set(form, issuer: $0) }
         .onChange(of: clientId) { controller?.set(form, clientId: $0) }
         .onChange(of: secret) { controller?.set(form, clientSecret: $0) }
-        .onChange(of: form.stateId) { stateId in
-            // the controller let go of a refused one, so it is typed again
-            if stateId == SdkSidecarTeamStepFailed, !form.hasSecret {
+        .onChange(of: form.hasSecret) { hasSecret in
+            // the controller let go of it, as after a refusal, or once the
+            // person had left the app: it is typed again
+            if !hasSecret {
                 secret = ""
+            }
+        }
+        .onAppear {
+            // a resize built the field anew, and an empty one sends nothing
+            if form.hasSecret, secret.isEmpty {
+                controller?.set(form, clientSecret: "")
             }
         }
     }

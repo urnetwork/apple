@@ -28,8 +28,11 @@ private struct SidecarHeldSheet<Item, Sheet: View>: ViewModifier {
     let onClose: () -> Void
     @ViewBuilder let sheet: (Item) -> Sheet
 
+    @Environment(\.sidecarPresence) private var presence
     @StateObject private var last = SidecarLast<Item>()
+    @StateObject private var closing = SidecarSheetClosing()
     @State private var leftId: String?
+    @State private var viewId = UUID()
 
     func body(content: Content) -> some View {
         content
@@ -38,18 +41,55 @@ private struct SidecarHeldSheet<Item, Sheet: View>: ViewModifier {
                 set: { isPresented in
                     guard !isPresented, let itemId, itemId != leftId else { return }
                     leftId = itemId
-                    onClose()
+                    closing.ask(onClose)
                 }
             )) {
                 // while it slides away it keeps what it showed
                 let _ = last.keep(item)
                 if let shown = item ?? last.value {
+                    // the page goes on under it, and through a resize that
+                    // takes the page away with the sheet still open
                     sheet(shown)
+                        .onAppear { presence?.enter(viewId) }
+                        .onDisappear { presence?.leave(viewId) }
                 }
             }
             .onChange(of: itemId) { _ in
                 leftId = nil
             }
+            .onAppear { closing.set(isOnScreen: true) }
+            .onDisappear { closing.set(isOnScreen: false) }
+    }
+}
+
+/// Tells a sheet the person put away from one that went with the page under
+/// it, as when a resize builds the page anew: the new page opens it again, so
+/// the controller must not let go of the item.
+@MainActor
+final class SidecarSheetClosing: ObservableObject {
+    private var isOnScreen = false
+    private var asked: (() -> Void)?
+
+    func set(isOnScreen: Bool) {
+        self.isOnScreen = isOnScreen
+        if isOnScreen {
+            settle()
+        }
+    }
+
+    /// Runs `close` a turn of the main loop later, if the page is still there,
+    /// else once it is back from under the sheet.
+    func ask(_ close: @escaping () -> Void) {
+        asked = close
+        DispatchQueue.main.async { [weak self] in
+            self?.settle()
+        }
+    }
+
+    private func settle() {
+        guard isOnScreen, let close = asked else { return }
+        asked = nil
+        close()
     }
 }
 

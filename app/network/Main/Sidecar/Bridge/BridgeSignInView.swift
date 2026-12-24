@@ -14,7 +14,7 @@ struct BridgeSignInView: View {
     let port: Int64
 
     var body: some View {
-        SidecarScreen(open: { BridgeSignInController($0, host: host, port: port) }) { screen, controller in
+        SidecarScreen(pageId: "\(host):\(port)", open: { BridgeSignInController($0, host: host, port: port) }) { screen, controller in
             BridgeSignInPage(host: host, screen: screen ?? BridgeSignInScreen(), controller: controller)
         }
     }

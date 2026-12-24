@@ -124,7 +124,7 @@ private struct TeamAddFrame<Content: View>: View {
     @ViewBuilder let content: (TeamAddScreen, TeamAddController?) -> Content
 
     var body: some View {
-        SidecarScreen(open: TeamAddController.init) { held, controller in
+        SidecarScreen(pageId: newWayId ?? "", open: TeamAddController.init) { held, controller in
             let screen = held ?? TeamAddScreen()
             let new = newWayId.flatMap(screen.way)
             KitScreen(title: title) {

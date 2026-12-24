@@ -3,8 +3,8 @@
 //  URnetwork
 //
 //  The pages that bring a device into its network: the first set-up, the page
-//  of a device that waits to be let in, and the ways back for one that lost its
-//  keys. They open over the signed-in
+//  of a device that waits to be let in, the ways back for one that lost its
+//  keys, and the restore from an export. They open over the signed-in
 //  window from every place that waits for the sidecar, and closing one leads
 //  back there.
 //
@@ -19,6 +19,8 @@ enum SidecarEntryPage: Equatable {
     case lostKeys
     /// the way back from having started new, on the page of a device that waits
     case takeBack
+    /// a storage from an export, on a device that holds none yet
+    case restore
 }
 
 private struct SidecarEntryKey: EnvironmentKey {
@@ -67,6 +69,8 @@ struct SidecarEntryHost: ViewModifier {
                         LostKeysView(close: close)
                     case .takeBack:
                         TakeBackView(back: { self.page = .waiting }, close: close)
+                    case .restore:
+                        RestoreView(back: { self.page = .setUp }, close: close)
                     }
                 }
                 // from the one to the other, in the sheet that is open

@@ -40,7 +40,14 @@ extension SidecarHostState {
         case .setUp(let isAsked):
             return isAsked ? nil : .setUp
         case .waiting(let by, let signIn):
-            return by == SidecarEntryName.removed ? signIn : .showWaiting
+            switch by {
+            case SidecarEntryName.removed:
+                return signIn
+            case SidecarEntryName.restore, SidecarEntryName.restoreWords:
+                return .showRestore
+            default:
+                return .showWaiting
+            }
         case .locked(let canRetry):
             return canRetry ? .retry : nil
         default:
@@ -125,6 +132,10 @@ extension SidecarHostState {
             return "waiting_nobody"
         case SidecarEntryName.removed:
             return "waiting_code_removed"
+        case SidecarEntryName.restore:
+            return "storage_restore_waiting"
+        case SidecarEntryName.restoreWords:
+            return "storage_restore_admitted"
         default:
             return ""
         }

@@ -120,6 +120,7 @@ private struct SetUpPage: View {
         }
         KitPageNote(screen.isOffline ? sidecarText("sidecar_state_no_connection") : nil)
         if screen.stateId == SetUpName.intro {
+            RestoreOffer()
             LeftStorageGroup()
         }
     }

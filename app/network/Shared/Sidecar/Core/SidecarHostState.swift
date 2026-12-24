@@ -22,6 +22,8 @@ enum SidecarHostAction {
     case setUp
     /// opens the page of a device that waits to be let into its network
     case showWaiting
+    /// opens the page of a restore from an export, which has begun
+    case showRestore
     /// opens the ways back for a device that lost its keys
     case showLostKeys
 }

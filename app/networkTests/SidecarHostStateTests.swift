@@ -35,6 +35,8 @@ struct SidecarHostStateTests {
             (.waiting(by: "code"), "waiting_code_now"),
             (.waiting(by: "nobody"), "waiting_nobody"),
             (.waiting(by: "removed"), "waiting_code_removed"),
+            (.waiting(by: "restore"), "storage_restore_waiting"),
+            (.waiting(by: "restore_words"), "storage_restore_admitted"),
             (.waiting(by: ""), ""),
             (.offline(reason: ""), "sidecar_state_offline"),
             (.offline(reason: "subprotocol_store_failed"), "sidecar_state_store_failed"),
@@ -70,6 +72,8 @@ struct SidecarHostStateTests {
         for by in ["device", "admin", "code", "nobody", ""] {
             #expect(SidecarHostState.waiting(by: by).action == .showWaiting)
         }
+        #expect(SidecarHostState.waiting(by: "restore").action == .showRestore)
+        #expect(SidecarHostState.waiting(by: "restore_words").action == .showRestore)
         #expect(SidecarHostState.waiting(by: "removed").action == nil)
         #expect(SidecarHostState.waiting(by: "removed", signIn: .signInAgain).action == .signInAgain)
         // one that lost its keys has two ways back, before any new sign-in

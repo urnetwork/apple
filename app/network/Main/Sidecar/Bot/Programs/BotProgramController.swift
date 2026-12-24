@@ -43,6 +43,12 @@ struct BotProgramScreen: SidecarScreenValue {
         let host: String
         let hasHistory: Bool
         let createdAt: Date?
+        // whom it was made for, and whom the network lets in now, "" for no one:
+        // SdkSidecarShare* values
+        let audienceId: String
+        let audienceNowId: String
+        /// whether a device answers it, an SdkSidecarShare* value; "" for one that does
+        let warningId: String
     }
 
     struct Problem: Identifiable {
@@ -270,6 +276,8 @@ final class BotProgramController: SidecarScreenController {
     func stopProgram() { program.stopProgram() }
     func unschedule(_ times: BotProgramScreen.Times) { program.unschedule(times.key) }
     func revoke(_ link: BotProgramScreen.Link) { program.revoke(link.id) }
+    /// Leaves a link that is for any account to the network's own members, for good.
+    func narrow(_ link: BotProgramScreen.Link) { program.narrow(link.id) }
     func setParallel(_ models: BotProgramScreen.Models, _ isParallel: Bool) {
         program.setParallelAttempts(models.versionId, parallel: isParallel)
     }
@@ -327,7 +335,11 @@ private extension BotProgramScreen.Page {
                 )
             },
             links: sidecarValues(page.links?.len(), { page.links?.get($0) }) {
-                .init(id: $0.key, host: $0.host, hasHistory: $0.history, createdAt: sidecarDate(millis: $0.createdAtMillis))
+                .init(
+                    id: $0.key, host: $0.host, hasHistory: $0.history,
+                    createdAt: sidecarDate(millis: $0.createdAtMillis), audienceId: $0.audience,
+                    audienceNowId: $0.audienceNow, warningId: $0.warning
+                )
             },
             problems: sidecarValues(page.problems?.len(), { page.problems?.get($0) }) {
                 .init(id: $0.key, title: $0.title, reason: $0.reason, runCount: $0.runCount)

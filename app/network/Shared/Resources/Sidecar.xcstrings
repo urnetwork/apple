@@ -354758,6 +354758,901 @@
         }
       }
     },
+    "programs_share_closed" : {
+      "comment" : "The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that opens for nobody at the moment: the network’s own setting has turned the sharing of programs off, or this device has not read that setting yet.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لأحد فتحه الآن: أوقفت شبكتك المشاركة، أو لم يقرأ هذا الجهاز إعدادها بعد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď ho nemůže otevřít nikdo: vaše síť sdílení vypnula nebo toto zařízení její nastavení ještě nenačetlo"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derzeit kann ihn niemand öffnen: Dein Netzwerk hat das Teilen ausgeschaltet oder dieses Gerät hat die Einstellung noch nicht gelesen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανείς δεν μπορεί να τον ανοίξει τώρα: το δίκτυό σας έχει απενεργοποιήσει την κοινοποίηση ή αυτή η συσκευή δεν έχει διαβάσει ακόμη τη ρύθμισή του"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can open it now: your network has turned sharing off, or this device hasn’t read its setting yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora nadie puede abrirlo: tu red desactivó el uso compartido o este dispositivo aún no ha leído su configuración"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora nadie puede abrirlo: tu red desactivó el uso compartido o este dispositivo aún no ha leído su configuración"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora nadie puede abrirlo: tu red desactivó el uso compartido o este dispositivo aún no ha leído su configuración"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اکنون هیچ‌کس نمی‌تواند آن را باز کند: شبکهٔ شما اشتراک‌گذاری را خاموش کرده یا این دستگاه هنوز تنظیم آن را نخوانده است"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne peut l’ouvrir pour l’instant : votre réseau a désactivé le partage, ou cet appareil n’a pas encore lu son réglage"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אף אחד לא יכול לפתוח אותו כרגע: הרשת שלך כיבתה את השיתוף, או שהמכשיר הזה עדיין לא קרא את ההגדרה שלה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी इसे कोई नहीं खोल सकता: आपके नेटवर्क ने शेयर करना बंद कर दिया है, या इस डिवाइस ने उसकी सेटिंग अभी नहीं पढ़ी है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat ini tidak ada yang dapat membukanya: jaringan Anda mematikan berbagi, atau perangkat ini belum membaca setelannya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per ora nessuno può aprirlo: la tua rete ha disattivato la condivisione oppure questo dispositivo non ne ha ancora letto l’impostazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今は誰も開けません。あなたのネットワークが共有をオフにしているか、この端末がまだ設定を読み取っていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 아무도 열 수 없습니다. 내 네트워크에서 공유를 껐거나 이 기기가 아직 설정을 읽지 못했습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand kan hem nu openen: je netwerk heeft delen uitgezet, of dit apparaat heeft de instelling nog niet gelezen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teraz nikt nie może go otworzyć: Twoja sieć wyłączyła udostępnianie albo to urządzenie nie odczytało jeszcze jej ustawienia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por agora ninguém o pode abrir: a sua rede desativou a partilha ou este dispositivo ainda não leu a definição"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No momento ninguém pode abrir o link: sua rede desativou o compartilhamento ou este dispositivo ainda não leu a configuração"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por agora ninguém a pode abrir: a sua rede desativou a partilha ou este dispositivo ainda não leu a definição"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас её никто не может открыть: ваша сеть отключила общий доступ или это устройство ещё не прочитало её настройку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kan öppna den just nu: nätverket har stängt av delning, eller så har enheten inte läst inställningen än"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอนนี้ไม่มีใครเปิดได้: เครือข่ายของคุณปิดการแชร์ หรืออุปกรณ์นี้ยังไม่ได้อ่านการตั้งค่าของเครือข่าย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anda kimse açamaz: ağınız paylaşımı kapattı veya bu cihaz ayarı henüz okumadı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз його ніхто не може відкрити: ваша мережа вимкнула спільний доступ або цей пристрій ще не прочитав її налаштування"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện không ai mở được: mạng của bạn đã tắt chia sẻ hoặc thiết bị này chưa đọc cài đặt đó"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前谁都无法打开：您的网络已关闭分享，或此设备尚未读取其设置"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前誰都無法開啟：你的網絡已關閉分享，或此裝置尚未讀取其設定"
+          }
+        }
+      }
+    },
+    "programs_share_held" : {
+      "comment" : "The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Beside a link that was shared with anyone with a URnetwork account, while the network’s own setting lets only its members open shared programs. The link opens to everyone again if the setting changes back.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعداد شبكتك يسمح الآن لأعضائها فقط بفتحه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení vaší sítě ho teď dovoluje otevřít jen jejím členům"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellung deines Netzwerks lässt ihn derzeit nur Mitglieder öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η ρύθμιση του δικτύου σας επιτρέπει τώρα μόνο στα μέλη του να τον ανοίξουν"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s setting lets only its members open it now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración de tu red solo permite abrirlo a sus miembros por ahora"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración de tu red solo permite abrirlo a sus miembros por ahora"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración de tu red solo permite abrirlo a sus miembros por ahora"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیم شبکهٔ شما اکنون فقط به اعضایش اجازهٔ باز کردن آن را می‌دهد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le réglage de votre réseau ne laisse actuellement que ses membres l’ouvrir"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההגדרה של הרשת שלך מאפשרת כרגע רק לחברים בה לפתוח אותו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके नेटवर्क की सेटिंग अभी इसे केवल उसके सदस्यों को खोलने देती है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelan jaringan Anda kini hanya mengizinkan anggotanya membukanya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’impostazione della tua rete per ora consente di aprirlo solo ai suoi membri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、あなたのネットワークの設定により、開けるのはメンバーだけです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "현재 내 네트워크 설정에서는 구성원만 열 수 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De instelling van je netwerk laat nu alleen leden de link openen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienie Twojej sieci pozwala go teraz otworzyć tylko jej członkom"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A definição da sua rede só permite, por agora, que os seus membros o abram"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No momento, a configuração da sua rede só permite que os membros dela abram o link"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A definição da sua rede só permite, por agora, que os seus membros a abram"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройка вашей сети сейчас позволяет открыть её только участникам"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nätverkets inställning låter just nu bara medlemmar öppna den"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ขณะนี้การตั้งค่าเครือข่ายของคุณให้เฉพาะสมาชิกเปิดได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağınızın ayarı şu anda yalnızca üyelerinin açmasına izin veriyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштування вашої мережі зараз дозволяє відкрити його лише учасникам"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt mạng của bạn hiện chỉ cho thành viên mở liên kết này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您的网络设置目前只允许其成员打开"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的網絡設定目前只允許其成員開啟"
+          }
+        }
+      }
+    },
+    "programs_share_narrow" : {
+      "comment" : "The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The button beside a link that anyone with a URnetwork account may open: from then on only the network’s own members can. Also the button of the question that follows (programs_share_narrow_title).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "للأعضاء فقط"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen pro členy"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Mitglieder"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μόνο μέλη"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members only"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo miembros"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo miembros"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo miembros"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فقط اعضا"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membres uniquement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חברים בלבד"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल सदस्य"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya anggota"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo membri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバーのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성원만"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen leden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko członkowie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só membros"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só membros"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só membros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только участники"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endast medlemmar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เฉพาะสมาชิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca üyeler"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише учасники"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ thành viên"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅限成员"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅限成員"
+          }
+        }
+      }
+    },
+    "programs_share_narrow_body" : {
+      "comment" : "The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. Under programs_share_narrow_title: what changes and what doesn’t. A link can never be opened to more people again; that takes a new link.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُرفض كل من سواهم من الآن فصاعدًا. لا يمكن استرجاع ما فتحه أحد أو حفظه بالفعل. لمشاركته مع أي حساب مرة أخرى، أنشئ رابطًا جديدًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všichni ostatní budou od této chvíle odmítnuti. Co si už někdo otevřel nebo uložil, nelze vzít zpět. Chcete-li ho znovu sdílet s jakýmkoli účtem, vytvořte nový odkaz."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anderen werden ab jetzt abgewiesen. Was jemand schon geöffnet oder gespeichert hat, lässt sich nicht zurückholen. Um es wieder mit jedem Konto zu teilen, erstelle einen neuen Link."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλοι οι άλλοι απορρίπτονται από εδώ και πέρα. Ό,τι έχει ήδη ανοίξει ή αποθηκεύσει κάποιος δεν μπορεί να ανακληθεί. Για να το κοινοποιήσετε ξανά σε οποιονδήποτε λογαριασμό, δημιουργήστε νέο σύνδεσμο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone else is refused from now on. What someone already opened or saved can’t be taken back. To share it with any account again, make a new link."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora se rechazará a todos los demás. Lo que alguien ya abrió o guardó no se puede recuperar. Para volver a compartirlo con cualquier cuenta, crea un enlace nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora se rechazará a todos los demás. Lo que alguien ya abrió o guardó no se puede recuperar. Para volver a compartirlo con cualquier cuenta, crea un enlace nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora se rechazará a todos los demás. Lo que alguien ya abrió o guardó no se puede recuperar. Para volver a compartirlo con cualquier cuenta, crea un enlace nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "از این پس دیگران پذیرفته نمی‌شوند. آنچه کسی پیش‌تر باز یا ذخیره کرده پس گرفته نمی‌شود. برای اشتراک‌گذاری دوباره با هر حساب، پیوند تازه‌ای بسازید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les autres personnes sont refusées à partir de maintenant. Ce que quelqu’un a déjà ouvert ou enregistré ne peut pas être repris. Pour le partager de nouveau avec n’importe quel compte, créez un nouveau lien."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כל השאר נדחים מעכשיו. אי אפשר להחזיר את מה שמישהו כבר פתח או שמר. כדי לשתף שוב עם כל חשבון, יש ליצור קישור חדש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अब से बाकी सभी को मना कर दिया जाएगा। जो कोई पहले ही खोल या सहेज चुका है, उसे वापस नहीं लिया जा सकता। इसे फिर से किसी भी खाते के साथ शेयर करने के लिए नया लिंक बनाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semua orang lain ditolak mulai sekarang. Yang sudah dibuka atau disimpan seseorang tidak dapat ditarik kembali. Untuk membagikannya lagi kepada akun mana pun, buat tautan baru."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da ora in poi tutti gli altri vengono rifiutati. Ciò che qualcuno ha già aperto o salvato non si può riprendere. Per condividerlo di nuovo con qualsiasi account, crea un nuovo link."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今後、ほかの人は拒否されます。すでに誰かが開いたり保存したりしたものは取り戻せません。もう一度すべてのアカウントと共有するには、新しいリンクを作成してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제부터 다른 사람은 모두 거부됩니다. 누군가 이미 열거나 저장한 내용은 되돌릴 수 없습니다. 다시 모든 계정과 공유하려면 새 링크를 만드세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle anderen worden vanaf nu geweigerd. Wat iemand al heeft geopend of opgeslagen, is niet terug te halen. Maak een nieuwe link om het weer met elk account te delen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od teraz wszyscy inni będą odrzucani. Tego, co ktoś już otworzył lub zapisał, nie da się cofnąć. Aby znów udostępnić go każdemu kontu, utwórz nowy link."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora, todos os outros são recusados. O que alguém já abriu ou guardou não pode ser recuperado. Para voltar a partilhá-lo com qualquer conta, crie um novo link."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora, todas as outras pessoas são recusadas. O que alguém já abriu ou salvou não pode ser recuperado. Para compartilhar de novo com qualquer conta, crie um novo link."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora, todos os outros são recusados. O que alguém já abriu ou guardou não pode ser recuperado. Para voltar a partilhá-lo com qualquer conta, crie uma nova ligação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всем остальным с этого момента будет отказано. То, что кто-то уже открыл или сохранил, вернуть нельзя. Чтобы снова поделиться с любым аккаунтом, создайте новую ссылку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla andra nekas från och med nu. Det som någon redan har öppnat eller sparat går inte att ta tillbaka. Skapa en ny länk för att dela det med alla konton igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งแต่นี้ไปคนอื่นทั้งหมดจะถูกปฏิเสธ สิ่งที่มีคนเปิดหรือบันทึกไปแล้วเรียกคืนไม่ได้ หากต้องการแชร์กับบัญชีใดก็ได้อีกครั้ง ให้สร้างลิงก์ใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra diğer herkes reddedilir. Birinin zaten açtığı veya kaydettiği şey geri alınamaz. Yeniden her hesapla paylaşmak için yeni bir bağlantı oluşturun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усім іншим відтепер буде відмовлено. Те, що хтось уже відкрив або зберіг, повернути не можна. Щоб знову поділитися з будь-яким обліковим записом, створіть нове посилання."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ giờ mọi người khác đều bị từ chối. Không thể lấy lại những gì ai đó đã mở hoặc đã lưu. Để chia sẻ lại với mọi tài khoản, hãy tạo liên kết mới."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从现在起，其他人都会被拒绝。别人已经打开或保存的内容无法收回。要再次与任意账户分享，请创建新链接。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從現在起，其他人都會被拒絕。別人已經開啟或儲存的內容無法收回。要再次與任何帳戶分享，請建立新連結。"
+          }
+        }
+      }
+    },
+    "programs_share_narrow_title" : {
+      "comment" : "The Bot tab’s program page (T14 in DESIGN-UI.md), in its list of the links the program is shared at. The question before a link that anyone with a URnetwork account may open is left to the network’s own members alone.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد قصر هذا الرابط على أعضاء شبكتك فقط؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponechat tento odkaz jen členům vaší sítě?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Link nur noch Mitgliedern deines Netzwerks überlassen?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να μείνει αυτός ο σύνδεσμος μόνο για τα μέλη του δικτύου σας;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave this link to your network’s members only?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dejar este enlace solo para los miembros de tu red?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dejar este enlace solo para los miembros de tu red?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dejar este enlace solo para los miembros de tu red?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این پیوند فقط برای اعضای شبکهٔ شما بماند؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réserver ce lien aux membres de votre réseau ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להשאיר את הקישור הזה לחברי הרשת שלך בלבד?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्या यह लिंक केवल आपके नेटवर्क के सदस्यों के लिए रखें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batasi tautan ini hanya untuk anggota jaringan Anda?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riservare questo link ai soli membri della tua rete?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリンクをあなたのネットワークのメンバーだけに限定しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 링크를 내 네트워크 구성원에게만 열어 둘까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze link alleen voor leden van je netwerk houden?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostawić ten link tylko członkom Twojej sieci?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar este link só para os membros da sua rede?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar este link só para os membros da sua rede?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixar esta ligação só para os membros da sua rede?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить эту ссылку только участникам вашей сети?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låta länken gälla bara för medlemmar i ditt nätverk?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จำกัดลิงก์นี้ไว้เฉพาะสมาชิกในเครือข่ายของคุณหรือไม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bağlantı yalnızca ağınızın üyelerine mi kalsın?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишити це посилання лише учасникам вашої мережі?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ để liên kết này cho thành viên trong mạng của bạn?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要将此链接仅限您的网络成员使用吗？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要將此連結僅限你的網絡成員使用嗎？"
+          }
+        }
+      }
+    },
     "programs_share_none" : {
       "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: every device that could answer the link is offline, so opening it shows nothing yet.",
       "localizations" : {

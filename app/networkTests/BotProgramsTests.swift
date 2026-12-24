@@ -132,6 +132,35 @@ struct BotProgramsTests {
         #expect(!screen.shareReview.canAct)
     }
 
+    @Test func whomALinkIsForIsChosenOnlyWhereThereIsAChoice() {
+        var screen = BotArchiveScreen()
+        screen.audience = .team
+        screen.audiences = [.team]
+        #expect(!screen.isChoosingAudience)
+        screen.audiences = [.team, .anyone]
+        #expect(screen.isChoosingAudience)
+        // a word of a later version is no choice to show
+        screen.audience = BotShareAudience("a word of a later version")
+        #expect(!screen.isChoosingAudience)
+        // and what was sent stands
+        screen.audience = .anyone
+        screen.review.stageId = SdkSidecarReviewStageDone
+        #expect(!screen.isChoosingAudience)
+    }
+
+    @Test func aLinkThatWasMadeSaysWhomItIsForAndWhatStandsNow() {
+        let team = SdkSidecarShareTeam
+        let anyone = SdkSidecarShareAnyone
+        #expect(BotArchiveWords.audience(team, now: team) == BotArchiveWords.name(of: .team))
+        #expect(BotArchiveWords.audience(anyone, now: anyone) == BotArchiveWords.name(of: .anyone))
+        #expect(BotArchiveWords.audience(anyone, now: team)?.contains(sidecarText("programs_share_held")) == true)
+        #expect(BotArchiveWords.audience(anyone, now: "")?.contains(sidecarText("programs_share_closed")) == true)
+        // nothing is said of who can open one that this version doesn't know
+        #expect(BotArchiveWords.audience("later", now: team) == nil)
+        #expect(BotArchiveWords.audience(anyone, now: "later") == nil)
+        #expect(BotArchiveWords.audience(team, now: anyone) == nil)
+    }
+
     private func canShare(for audience: BotShareAudience?) -> Bool {
         var screen = BotArchiveScreen()
         screen.review.stageId = SdkSidecarReviewStageReview
@@ -143,7 +172,7 @@ struct BotProgramsTests {
     private func contents(for audience: BotShareAudience? = nil) -> BotArchiveScreen.Contents {
         .init(
             name: "a program", about: "", goal: "", agents: [], hasHistory: false, counts: [], binary: [], removed: [],
-            removedCount: 0, byteCount: 0, audience: audience, link: "", warningId: "", isUntilIndexer: false,
+            removedCount: 0, byteCount: 0, audience: audience, audiences: [.team, .anyone], link: "", warningId: "", isUntilIndexer: false,
             lines: [], servers: []
         )
     }

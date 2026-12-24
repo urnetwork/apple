@@ -56,6 +56,10 @@ private struct BotArchivePage: View {
             if screen.isChoosing {
                 choices
             }
+            // of the whole program it stands among what to take
+            if isSharing, screen.isForGoal, screen.contents != nil {
+                audiences
+            }
             if let contents = screen.contents {
                 BotArchiveContentsPage(
                     screen: screen, contents: contents, isSharing: isSharing, controller: controller
@@ -148,6 +152,9 @@ private struct BotArchivePage: View {
                 }
             }
         } else {
+            if isSharing {
+                audiences
+            }
             KitSection(note: isSharing ? BotArchiveWords.history(for: screen.contents?.audience) : nil) {
                 KitGroup {
                     KitRow(
@@ -157,6 +164,27 @@ private struct BotArchivePage: View {
                         isWhole: true
                     )
                 }
+            }
+        }
+    }
+
+    /// Whom the link is for, where the network allows more than its members. What
+    /// that means is said with what leaves, as it was reviewed.
+    @ViewBuilder
+    private var audiences: some View {
+        if screen.isChoosingAudience, let audience = screen.audience {
+            KitSection(title: sidecarText("programs_audience")) {
+                KitChoice(
+                    label: sidecarText("programs_audience"),
+                    options: screen.audiences.map {
+                        KitOption(
+                            id: $0, label: BotArchiveWords.name(of: $0),
+                            isEnabled: screen.contents != nil && !screen.review.isActing
+                        )
+                    },
+                    selected: audience,
+                    onSelect: { controller?.setAudience($0) }
+                )
             }
         }
     }
@@ -458,18 +486,23 @@ private struct BotArchiveContentsPage: View {
     /// anything will answer it.
     @ViewBuilder
     private func audience(_ audience: BotShareAudience) -> some View {
+        let answers = KitRules.facts([
+            BotArchiveWords.warning(contents.warningId),
+            contents.isUntilIndexer ? sidecarText("programs_share_until_indexer") : nil,
+        ])
         KitPageNote(BotArchiveWords.link(for: audience))
-        KitSection(note: BotArchiveWords.notice(for: audience)) {
-            KitGroup {
-                KitRow(
-                    title: sidecarText("programs_audience"),
-                    supporting: KitRules.facts([
-                        BotArchiveWords.warning(contents.warningId),
-                        contents.isUntilIndexer ? sidecarText("programs_share_until_indexer") : nil,
-                    ]),
-                    end: .value(BotArchiveWords.name(of: audience)),
-                    isWhole: true
-                )
+        if screen.isChoosingAudience {
+            // the choice above names it
+            KitPageNote(BotArchiveWords.notice(for: audience))
+            KitPageNote(answers)
+        } else {
+            KitSection(note: BotArchiveWords.notice(for: audience)) {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("programs_audience"), supporting: answers,
+                        end: .value(BotArchiveWords.name(of: audience)), isWhole: true
+                    )
+                }
             }
         }
     }
@@ -587,6 +620,21 @@ enum BotArchiveWords {
         case "web searches": return sidecarText("programs_count_searches")
         case "connected services": return sidecarText("settings_connected_services")
         default: return kindId
+        }
+    }
+
+    /// Whom a link that was made is for, and what the network's own setting makes
+    /// of it now. Nil where this version doesn't know one of the two: nothing is
+    /// then said of who can open it.
+    static func audience(_ id: String, now nowId: String) -> String? {
+        guard let audience = BotShareAudience(id) else { return nil }
+        if nowId.isEmpty {
+            return KitRules.facts([name(of: audience), sidecarText("programs_share_closed")])
+        }
+        switch (audience, BotShareAudience(nowId)) {
+        case (.team, .team), (.anyone, .anyone): return name(of: audience)
+        case (.anyone, .team): return KitRules.facts([name(of: audience), sidecarText("programs_share_held")])
+        default: return nil
         }
     }
 

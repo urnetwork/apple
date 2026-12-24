@@ -38,6 +38,14 @@ enum BotShareAudience {
         default: return nil
         }
     }
+
+    /// the sdk's word for it
+    var id: String {
+        switch self {
+        case .team: return SdkSidecarShareTeam
+        case .anyone: return SdkSidecarShareAnyone
+        }
+    }
 }
 
 struct BotArchiveScreen: SidecarScreenValue {
@@ -129,6 +137,9 @@ struct BotArchiveScreen: SidecarScreenValue {
         let byteCount: Int64
         /// nil for a file, and for a link that this version can't say it of
         let audience: BotShareAudience?
+        /// those the network lets a link take now, the narrowest first; none for a
+        /// file
+        let audiences: [BotShareAudience]
         let link: String
         /// of a link, an SdkSidecarShare* value; "" for none
         let warningId: String
@@ -151,6 +162,12 @@ struct BotArchiveScreen: SidecarScreenValue {
     /// an SdkSidecarReviewProblem*
     var proposalProblemId = ""
     var hasHistory = false
+    /// whom the person says a link is for; nil for a word that this version
+    /// doesn't know
+    var audience: BotShareAudience?
+    /// what there is to say. They stay while the choice is reviewed again, so that
+    /// it keeps its place
+    var audiences: [BotShareAudience] = []
     /// of what leaves, and what does
     var review = BotReview()
     var contents: Contents?
@@ -164,6 +181,12 @@ struct BotArchiveScreen: SidecarScreenValue {
         isForGoal
             ? editorTerms == nil && proposal == nil && contents == nil
             : !review.isPending && !review.isDone
+    }
+
+    /// Whom a link is for can be said here: the network allows more than its own
+    /// members, and nothing was sent.
+    var isChoosingAudience: Bool {
+        audience != nil && 1 < audiences.count && !review.isPending && !review.isDone
     }
 
     /// The review as a link's page acts on it: none is made before the page can
@@ -197,6 +220,7 @@ final class BotArchiveController: SidecarScreenController {
 
     func read(after held: BotArchiveScreen?) -> BotArchiveScreen? {
         guard let snapshot = archive.getSnapshot() else { return nil }
+        let contents = snapshot.contents.map(BotArchiveScreen.Contents.init)
         return BotArchiveScreen(
             version: snapshot.version,
             isForGoal: snapshot.forGoal,
@@ -210,8 +234,10 @@ final class BotArchiveController: SidecarScreenController {
             isDeciding: snapshot.deciding,
             proposalProblemId: snapshot.proposalProblem,
             hasHistory: snapshot.history,
+            audience: BotShareAudience(snapshot.audience),
+            audiences: contents?.audiences ?? held?.audiences ?? [],
             review: BotReview(snapshot.review),
-            contents: snapshot.contents.map(BotArchiveScreen.Contents.init),
+            contents: contents,
             writtenByteCount: snapshot.writtenByteCount
         )
     }
@@ -244,6 +270,10 @@ final class BotArchiveController: SidecarScreenController {
     func setCitation(_ proposal: BotArchiveScreen.Proposal, _ id: String, _ isIncluded: Bool) {
         archive.setCitation(proposal.version, key: id, included: isIncluded)
     }
+
+    /// Whom the link is for. What leaves is reviewed again, for any account with
+    /// no history in it.
+    func setAudience(_ audience: BotShareAudience) { archive.setAudience(audience.id) }
 
     func review() { archive.review() }
     func setBinary(_ review: BotReview, _ id: String, _ isIncluded: Bool) {
@@ -320,6 +350,7 @@ private extension BotArchiveScreen.Contents {
             removedCount: contents.removedCount,
             byteCount: contents.byteCount,
             audience: BotShareAudience(contents.audience),
+            audiences: (contents.audiences.map(sidecarStrings) ?? []).compactMap(BotShareAudience.init),
             link: contents.link,
             warningId: contents.warning,
             isUntilIndexer: contents.untilIndexer,

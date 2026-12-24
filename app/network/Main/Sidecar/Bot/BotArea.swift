@@ -122,7 +122,14 @@ struct BotArea: View {
                 deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))])))
             }
         case .file(let target):
-            FileEditorView(target: target, onClose: open.close)
+            FileEditorView(target: target, onClose: open.close) { path in
+                open.close()
+                // it goes back to the build that it was opened from
+                if case .programPage(.goAppSource)? = navigator.path.last {
+                    return
+                }
+                navigator.set(navigator.path + [.programPage(.goAppSource(key: path))])
+            }
         case .programs, .plan, .templates, .skills, .programPage:
             BotProgramsArea(
                 route: route,
@@ -135,7 +142,8 @@ struct BotArea: View {
                 },
                 onSession: run(agentId:),
                 onMemory: { deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))]))) },
-                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) }
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onAccount: { deepLinkRouter.open(.place(.account([.sidecar($0)]))) }
             )
         }
     }

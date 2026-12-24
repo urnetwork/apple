@@ -38,6 +38,14 @@ enum BotProgramPage: Hashable {
     case skillCopy(name: String)
     /// one import (T57)
     case skillImport(String)
+    // Go apps, by a row's key, a folder or a file in it
+    /// all of them, where the programs fill the page
+    case goApps
+    case goApp(String)
+    /// its source and its build (T73)
+    case goAppSource(key: String)
+    /// what it printed on one device, "" for this one (T76)
+    case goAppLog(key: String, deviceId: String, deviceName: String)
 }
 
 /// Where the pages of programs lead beyond themselves.
@@ -63,6 +71,8 @@ struct BotProgramsArea: View {
     let onSession: (_ agentId: String) -> Void
     let onMemory: () -> Void
     let onPrivacy: () -> Void
+    /// a page of Account, in its own tab
+    let onAccount: (SidecarAccountRoute) -> Void
 
     var body: some View {
         page
@@ -78,6 +88,12 @@ struct BotProgramsArea: View {
             run: { sessions.controller?.openRun($0, label: $1) },
             session: onSession,
             memory: onMemory
+        )
+    }
+
+    private var goAppLinks: GoAppLinks {
+        GoAppLinks(
+            open: open, approvals: { onAccount(.approvals(.pending)) }, moveStorage: { onAccount(.storage(.move)) }
         )
     }
 
@@ -145,6 +161,14 @@ struct BotProgramsArea: View {
             BotSkillGetView(of: .copy(name: name, isFeatured: false), onOpen: openImport)
         case .skillImport(let id):
             BotSkillImportView(id: id, links: links) { onClose(nil) }
+        case .goApps:
+            GoAppsView { open(.programPage(.goApp($0))) }
+        case .goApp(let key):
+            GoAppView(key: key, links: goAppLinks)
+        case .goAppSource(let key):
+            GoAppSourceView(key: key, links: goAppLinks)
+        case .goAppLog(let key, let deviceId, let deviceName):
+            GoAppLogView(key: key, deviceId: deviceId, deviceName: deviceName)
         }
     }
 }

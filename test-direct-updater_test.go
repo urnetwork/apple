@@ -14,10 +14,9 @@ import (
 // com.apple.security.files.user-selected.read-write) and an app-scoped
 // bookmark entitlement so the choice persists; both are sandbox entitlements,
 // not profile-granted ones, so the Developer ID profile is unaffected. The
-// App Store target has both for other reasons: a program is exported to the
-// file the person picks in a save panel (DESIGN-UI T15), and the folders they
-// pick for their agents stay usable after the app quits. It updates through
-// the store and does not compile the updater.
+// App Store target has both for other reasons, which
+// TestMacAppsHoldExactlyThesePermissions gives with the whole list. It updates
+// through the store and does not compile the updater.
 func TestDirectTargetCanReplaceItselfUnderApplications(t *testing.T) {
 	for _, configuration := range []string{"Debug", "Release"} {
 		direct := targetBuildSettings(t, "URnetworkDirect", configuration)
@@ -36,12 +35,6 @@ func TestDirectTargetCanReplaceItselfUnderApplications(t *testing.T) {
 	direct := plistJSON(t, filepath.Join(repoRoot(t), "app", "network", "network-macOS-direct.entitlements"))
 	if direct["com.apple.security.files.bookmarks.app-scope"] != true {
 		t.Fatalf("network-macOS-direct.entitlements lacks com.apple.security.files.bookmarks.app-scope = true: %v", direct)
-	}
-	store := plistJSON(t, filepath.Join(repoRoot(t), "app", "network", "network-macOS.entitlements"))
-	// the store's app has the bookmark for the folders the person picks for their agents (PickedFolders), not to update
-	// itself, which TestUpdaterIsDirectDownloadOnly holds
-	if store["com.apple.security.files.bookmarks.app-scope"] != true {
-		t.Fatalf("network-macOS.entitlements lacks com.apple.security.files.bookmarks.app-scope = true, so a picked folder is lost when the app quits: %v", store)
 	}
 }
 

@@ -105,25 +105,32 @@ func contains(list []string, want string) bool {
 // configuration list of the named target.
 func targetBuildSettings(t *testing.T, target, configuration string) map[string]string {
 	t.Helper()
+	return buildSettingsOf(t, `PBXNativeTarget "`+target+`"`, configuration)
+}
+
+// The settings that owner itself sets, a target or the project whose settings
+// every target inherits, named as Xcode's comments name it.
+func buildSettingsOf(t *testing.T, owner, configuration string) map[string]string {
+	t.Helper()
 	pbx, err := os.ReadFile(filepath.Join(repoRoot(t), "app", "app.xcodeproj", "project.pbxproj"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	text := string(pbx)
-	listRe := regexp.MustCompile(`(?s)/\* Build configuration list for PBXNativeTarget "` + regexp.QuoteMeta(target) + `" \*/ = \{.*?buildConfigurations = \((.*?)\);`)
+	listRe := regexp.MustCompile(`(?s)/\* Build configuration list for ` + regexp.QuoteMeta(owner) + ` \*/ = \{.*?buildConfigurations = \((.*?)\);`)
 	list := listRe.FindStringSubmatch(text)
 	if list == nil {
-		t.Fatalf("target %s has no configuration list", target)
+		t.Fatalf("%s has no configuration list", owner)
 	}
 	idRe := regexp.MustCompile(`([0-9A-F]{24}) /\* ` + regexp.QuoteMeta(configuration) + ` \*/`)
 	id := idRe.FindStringSubmatch(list[1])
 	if id == nil {
-		t.Fatalf("target %s has no %s configuration", target, configuration)
+		t.Fatalf("%s has no %s configuration", owner, configuration)
 	}
 	blockRe := regexp.MustCompile(`(?s)\t\t` + id[1] + ` /\* ` + regexp.QuoteMeta(configuration) + ` \*/ = \{.*?buildSettings = \{\n(.*?)\n\t\t\t\};`)
 	block := blockRe.FindStringSubmatch(text)
 	if block == nil {
-		t.Fatalf("configuration %s of %s has no buildSettings", id[1], target)
+		t.Fatalf("configuration %s of %s has no buildSettings", id[1], owner)
 	}
 	settings := map[string]string{}
 	for _, line := range strings.Split(block[1], "\n") {

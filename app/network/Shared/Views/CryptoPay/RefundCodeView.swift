@@ -33,11 +33,12 @@ struct RefundCodeView: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
     }
-    /// Saves the file's text where the buyer picks (the save panel).
-    var saveText: (String) -> Void = RefundCodeView.saveWithPanel
+    /// Saves the file's text where the buyer picks (the save panel), and calls
+    /// back once the file is there.
+    var saveText: (String, @escaping () -> Void) -> Void = RefundCodeView.saveWithPanel
 
     @State private var copied = false
-    /// copied at least once: the buyer has the code
+    /// copied or saved at least once: the buyer has the code
     @State private var kept = false
 
     /// The label and the line, in the app's language: on screen and in the
@@ -114,7 +115,9 @@ struct RefundCodeView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Button(action: {
-                saveText(CryptoRefundCode.fileText(code: code, label: label, why: why))
+                saveText(CryptoRefundCode.fileText(code: code, label: label, why: why)) {
+                    kept = true
+                }
             }) {
                 Text("Save as a text file")
                     .font(themeManager.currentTheme.secondaryBodyFont)
@@ -136,22 +139,28 @@ struct RefundCodeView: View {
     /// The save panel, with URnetwork-refund-code.txt suggested: the text is
     /// written only where the buyer picks, as UTF-8. Cancel does nothing; a
     /// write that fails says why in the system's words.
-    static func saveWithPanel(_ text: String) {
+    static func saveWithPanel(_ text: String, saved: @escaping () -> Void) {
         let panel = NSSavePanel()
         panel.nameFieldStringValue = CryptoRefundCode.fileName
         panel.allowedContentTypes = [.plainText]
         panel.canCreateDirectories = true
         panel.isExtensionHidden = false
         panel.begin { response in
-            guard response == .OK, let url = panel.url else {
-                return
-            }
             do {
-                try Data(text.utf8).write(to: url, options: .atomic)
+                try write(text, to: response == .OK ? panel.url : nil, saved: saved)
             } catch {
                 NSAlert(error: error).runModal()
             }
         }
+    }
+
+    /// Writes the file; nil is Cancel. `saved` runs only once it is written.
+    static func write(_ text: String, to url: URL?, saved: () -> Void) throws {
+        guard let url else {
+            return
+        }
+        try Data(text.utf8).write(to: url, options: .atomic)
+        saved()
     }
 }
 

@@ -261,7 +261,11 @@ struct ReferralCelebrationOverlay: View {
                 .ignoresSafeArea()
                 // absorb touches so taps cannot fall through to the screen
                 // behind the overlay
-                .onTapGesture {}
+                .onTapGesture {
+                    #if os(macOS)
+                    onDismiss()
+                    #endif
+                }
 
             ScrollView {
                 VStack(alignment: .center) {
@@ -307,8 +311,20 @@ struct ReferralCelebrationOverlay: View {
                 }
                 .padding(24)
                 .frame(maxWidth: 400)
+                #if os(macOS)
+                // a click on the column stays in it
+                .contentShape(Rectangle())
+                .onTapGesture {}
+                #endif
                 .frame(maxWidth: .infinity)
             }
+            #if os(macOS)
+            // beside the column is outside: it closes, as the x and Escape do
+            .contentShape(Rectangle())
+            .onTapGesture {
+                onDismiss()
+            }
+            #endif
             // the column keeps to one pane while a fold divides the window
             // (apple/DUO.md item 11); the backdrop still covers it all
             .overlayOffTheFold()
@@ -321,6 +337,9 @@ struct ReferralCelebrationOverlay: View {
                             .foregroundColor(.white)
                     }
                     .buttonStyle(.plain)
+                    #if os(macOS)
+                    .keyboardShortcut(.cancelAction)
+                    #endif
                     .padding()
                 }
                 Spacer()

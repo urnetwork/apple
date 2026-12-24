@@ -3493,6 +3493,9 @@ extension DeviceManager {
 
     func logout() {
         guard beginLogout(), let owner = logoutOwner else { return }
+        #if os(macOS)
+        SheetDrafts.shared.clearAll()
+        #endif
         // The server half first, while the API still holds the network
         // credential that setByJwt(nil) clears: the sdk removes this device's
         // client and revokes the session. Sign out has already disconnected

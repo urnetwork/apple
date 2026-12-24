@@ -310,6 +310,8 @@ struct SettingsView: View {
                     }
                 )
                 .environmentObject(ThemeManager.sheet)
+                // the phrase is shown once
+                .sheetHeld(true)
             }
             .confirmationDialog(
                 "Generate a recovery seedphrase?",

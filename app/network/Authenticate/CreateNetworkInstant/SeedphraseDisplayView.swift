@@ -61,7 +61,8 @@ struct SeedphraseDisplayView: View {
                 .tabletReadableColumn()
             }
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-            .interactiveDismissDisabled(true)
+            // the phrase is shown once
+            .sheetHeld(true)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Secure Your Account")

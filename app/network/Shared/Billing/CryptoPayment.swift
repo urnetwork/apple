@@ -339,6 +339,15 @@ enum CryptoRefundCode {
         "\(label): \(code)\n\n\(why)\n"
     }
 
+    /// Writes the file; nil is Cancel. `saved` runs only once it is written.
+    static func write(_ text: String, to url: URL?, saved: () -> Void) throws {
+        guard let url else {
+            return
+        }
+        try Data(text.utf8).write(to: url, options: .atomic)
+        saved()
+    }
+
     /// The code an invoice's state shows: while the invoice is open, and once
     /// it is paid while the state still carries it; none while starting,
     /// failed, or for an invoice the server no longer knows (ur.io's

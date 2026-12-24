@@ -411,7 +411,7 @@ struct EarningsView: View {
             )
             .environmentObject(ThemeManager.sheet)
             // a signed consent on its way to the server is not abandoned
-            .interactiveDismissDisabled(consentFlow.stage == .submitting)
+            .sheetWaits(consentFlow.stage == .submitting)
             #if os(iOS)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
@@ -431,7 +431,11 @@ struct EarningsView: View {
         )) {
             BittensorKeyScreen(model: keyModel, dismiss: keyModel.closeScreen)
                 .environmentObject(ThemeManager.sheet)
-                .interactiveDismissDisabled(keyModel.screen.busy)
+                .sheetWaits(keyModel.screen.busy)
+                #if os(macOS)
+                // the phrase is only in memory: closing would discard it
+                .sheetHeld(keyModel.screen.saveNow)
+                #endif
                 #if os(iOS)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)

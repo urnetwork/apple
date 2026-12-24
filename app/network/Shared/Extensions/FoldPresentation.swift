@@ -16,6 +16,9 @@
 //  around the fold, and a full-screen cover is the whole window, so those
 //  present as before.
 //
+//  On the Mac every sheet closes on a click outside and on Escape
+//  (SheetDismissal).
+//
 //  Every sheet also draws with the sheet's surfaces (sheetSurface): its
 //  content's theme is ThemeManager.sheet, the raised color for its page and
 //  the page color for its cards under the light appearance, and its
@@ -54,6 +57,9 @@ extension View {
             content()
                 .modifier(SheetOffTheFold())
                 .sheetSurface()
+                #if os(macOS)
+                .modifier(SheetDismissal())
+                #endif
         }
     }
 
@@ -68,6 +74,9 @@ extension View {
             content(item)
                 .modifier(SheetOffTheFold())
                 .sheetSurface()
+                #if os(macOS)
+                .modifier(SheetDismissal())
+                #endif
         }
     }
 

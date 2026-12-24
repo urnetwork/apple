@@ -147,7 +147,8 @@ struct CreateNetworkInstantView: View {
                 }
             )
             .environmentObject(ThemeManager.sheet)
-            .interactiveDismissDisabled(true)
+            // the only sign-in of the new account, shown once
+            .sheetHeld(true)
         }
         #endif
     }

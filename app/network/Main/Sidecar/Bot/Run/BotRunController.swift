@@ -27,6 +27,8 @@ struct BotRunScreen: SidecarScreenValue {
         let contextWindow: Int64
         let contextPercent: Int64
         let isContextNearFull: Bool
+        /// the app closed while its agent was at work, and nothing went on since
+        var isCutOff = false
     }
 
     struct Model {
@@ -120,6 +122,8 @@ struct BotRunScreen: SidecarScreenValue {
     /// the agent is at work: a message can also wait for all of it
     var canQueue = false
     var canStop = false
+    /// the session was cut off and can go on now
+    var canGoOn = false
     var isSending = false
     var notice: Notice?
     var modelChange: ModelChange?
@@ -165,6 +169,7 @@ final class BotRunController: SidecarScreenController {
         next.canSend = snapshot.canSend
         next.canQueue = snapshot.canQueue
         next.canStop = snapshot.canStop
+        next.canGoOn = snapshot.canGoOn
         next.isSending = !snapshot.sendingMode.isEmpty
         next.notice = snapshot.notice.map { .init(id: $0.id_, text: $0.text) }
         next.modelChange = snapshot.modelChange.map(BotRunScreen.ModelChange.init)
@@ -186,6 +191,9 @@ final class BotRunController: SidecarScreenController {
     /// The message waits for all of the work under way.
     func queue() { run.queue() }
     func stopTurn() { run.stopTurn() }
+    /// Has a session that was cut off go on, with `words` as the person's message.
+    /// What the composer holds stays.
+    func goOn(_ words: String) { run.go(on: words) }
     func dismissNotice() { run.dismissNotice() }
     func runCommand(_ id: String) { run.runCommand(id) }
     /// The page that a command asked for is open.
@@ -253,6 +261,7 @@ private extension BotRunScreen.Session {
         contextWindow = session.contextWindow
         contextPercent = session.contextPercent
         isContextNearFull = session.contextNearFull
+        isCutOff = session.cutOff
     }
 }
 

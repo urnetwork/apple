@@ -39,6 +39,8 @@ struct BotSessionsScreen: SidecarScreenValue {
         /// known; "" for none
         var harnessId = ""
         var harnessAgentId = ""
+        /// the app closed while its agent here was at work
+        var isCutOff = false
         /// an SdkSidecarSessionAction*
         let actionId: String
         let files: [File]
@@ -215,6 +217,7 @@ private extension BotSessionsScreen.Session {
         holderName = row.holderName
         harnessId = row.harnessId
         harnessAgentId = row.harnessAgentId
+        isCutOff = row.cutOff
         actionId = row.action
         files = sidecarValues(row.files?.len(), { row.files?.get($0) }) { File(path: $0.path, agentId: $0.agentId) }
     }

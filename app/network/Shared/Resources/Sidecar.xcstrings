@@ -290601,6 +290601,2365 @@
         }
       }
     },
+    "burner_trash_busy" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. More was deleted than can be erased in a day, so some messages stay a little longer. It goes on by itself.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى بعض الرسائل في المهملات أكثر من 30 يومًا. تُمحى تباعًا، ولا يلزمك فعل شيء."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Některé zprávy zůstávají v koši déle než 30 dní. Mažou se postupně, nemusíte nic dělat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Nachrichten bleiben länger als 30 Tage im Papierkorb. Sie werden nach und nach gelöscht. Du musst nichts tun."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ορισμένα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες. Διαγράφονται σταδιακά. Δεν χρειάζεται να κάνετε κάτι."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some messages stay in Trash longer than 30 days. They’re erased bit by bit. You don’t have to do anything."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos mensajes siguen en la papelera más de 30 días. Se borran poco a poco. No tienes que hacer nada."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos mensajes siguen en la papelera más de 30 días. Se borran poco a poco. No tienes que hacer nada."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos mensajes siguen en la papelera más de 30 días. Se borran poco a poco. No tienes que hacer nada."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعضی پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند. به‌تدریج پاک می‌شوند و لازم نیست کاری بکنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Certains messages restent dans la corbeille plus de 30 jours. Ils sont effacés peu à peu. Vous n’avez rien à faire."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלק מההודעות נשארות באשפה יותר מ-30 יום. הן נמחקות בהדרגה, ואין צורך לעשות דבר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं। वे धीरे-धीरे मिटाए जा रहे हैं। आपको कुछ करने की ज़रूरत नहीं है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beberapa pesan tetap di Sampah lebih dari 30 hari. Pesan dihapus sedikit demi sedikit. Anda tidak perlu melakukan apa pun."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcuni messaggi restano nel cestino più di 30 giorni. Vengono eliminati poco alla volta. Non devi fare nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部のメールが30日を過ぎてもゴミ箱に残っています。順番に消去されます。操作は必要ありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일부 메시지가 30일이 지나도 휴지통에 남아 있습니다. 차례로 삭제되므로 따로 할 일은 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommige berichten blijven langer dan 30 dagen in de prullenbak. Ze worden stap voor stap gewist. Je hoeft niets te doen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niektóre wiadomości zostają w koszu dłużej niż 30 dni. Są usuwane stopniowo. Nie musisz nic robić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas mensagens ficam no lixo mais de 30 dias. São apagadas aos poucos. Não precisa de fazer nada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas mensagens ficam na lixeira por mais de 30 dias. Elas são apagadas aos poucos. Você não precisa fazer nada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas mensagens ficam no lixo mais de 30 dias. São apagadas aos poucos. Não precisa de fazer nada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некоторые письма остаются в корзине дольше 30 дней. Они стираются постепенно. Делать ничего не нужно."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vissa meddelanden ligger kvar i papperskorgen längre än 30 dagar. De raderas efter hand. Du behöver inte göra något."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บางข้อความอยู่ในถังขยะนานกว่า 30 วัน ระบบกำลังลบทีละส่วน คุณไม่ต้องทำอะไร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazı iletiler 30 günden uzun süre çöp kutusunda kalıyor. Azar azar siliniyorlar. Bir şey yapmanız gerekmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деякі листи лишаються в кошику довше ніж 30 днів. Вони стираються поступово. Нічого робити не потрібно."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một số thư nằm trong Thùng rác quá 30 ngày. Chúng đang được xóa dần. Bạn không cần làm gì."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分邮件在回收站中停留超过 30 天。它们会被逐步清除，你无需进行任何操作。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分郵件在垃圾桶停留超過 30 日。系統會逐步清除，你無需做任何事。"
+          }
+        }
+      }
+    },
+    "burner_trash_clock" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the device in the person's hands is set to a time in the future. The person can set it right.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: ساعة هذا الجهاز متقدمة. اضبطها على الوقت الصحيح."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: hodiny tohoto zařízení jdou napřed. Nastavte správný čas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Die Uhr dieses Geräts geht vor. Stelle sie auf die richtige Zeit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: το ρολόι αυτής της συσκευής πηγαίνει μπροστά. Ρυθμίστε τη σωστή ώρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: this device’s clock is ahead. Set it to the right time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de este dispositivo está adelantado. Ponlo en hora."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de este dispositivo está adelantado. Ponlo en hora."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de este dispositivo está adelantado. Ponlo en hora."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: ساعت این دستگاه جلو است. آن را روی زمان درست تنظیم کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : l’horloge de cet appareil avance. Réglez-la à la bonne heure."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: השעון של המכשיר הזה מקדים. יש לכוון אותו לשעה הנכונה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: इस डिवाइस की घड़ी आगे है। इसे सही समय पर सेट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: jam perangkat ini terlalu cepat. Atur ke waktu yang benar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: l’orologio di questo dispositivo è avanti. Impostalo sull’ora giusta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。このデバイスの時計が進んでいます。正しい時刻に合わせてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. 이 기기의 시계가 앞서 있습니다. 올바른 시간으로 맞추세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: de klok van dit apparaat loopt voor. Zet hem op de juiste tijd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: zegar tego urządzenia się spieszy. Ustaw właściwą godzinę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o relógio deste dispositivo está adiantado. Acerte-o."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: o relógio deste dispositivo está adiantado. Ajuste para a hora certa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o relógio deste dispositivo está adiantado. Acerte-o."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: часы этого устройства спешат. Установите правильное время."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: enhetens klocka går före. Ställ den rätt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของอุปกรณ์นี้เดินเร็วไป โปรดตั้งเวลาให้ถูกต้อง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: bu cihazın saati ileri. Doğru saate ayarlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: годинник цього пристрою поспішає. Установіть правильний час."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: đồng hồ của thiết bị này chạy nhanh. Hãy đặt lại đúng giờ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：此设备的时钟快了。请将其调到正确时间。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：此裝置的時鐘快了。請調校至正確時間。"
+          }
+        }
+      }
+    },
+    "burner_trash_clock_device" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of the named device, which receives the mail, is set to a time in the future. The person can set it right on that device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: ساعة %@ متقدمة. اضبطها هناك على الوقت الصحيح."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: hodiny zařízení %@ jdou napřed. Nastavte na něm správný čas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Die Uhr von %@ geht vor. Stelle sie dort auf die richtige Zeit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: το ρολόι της συσκευής %@ πηγαίνει μπροστά. Ρυθμίστε εκεί τη σωστή ώρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: the clock of %@ is ahead. Set it to the right time there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de %@ está adelantado. Ponlo en hora allí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de %@ está adelantado. Ponlo en hora allí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de %@ está adelantado. Ponlo en hora allí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: ساعت %@ جلو است. آن را در همان دستگاه روی زمان درست تنظیم کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : l’horloge de %@ avance. Réglez-la à la bonne heure sur cet appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: השעון של %@ מקדים. יש לכוון אותו שם לשעה הנכונה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: %@ की घड़ी आगे है। उसे वहाँ सही समय पर सेट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: jam %@ terlalu cepat. Atur ke waktu yang benar di sana."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: l’orologio di %@ è avanti. Impostalo lì sull’ora giusta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。%@の時計が進んでいます。そのデバイスで正しい時刻に合わせてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. %@의 시계가 앞서 있습니다. 해당 기기에서 올바른 시간으로 맞추세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: de klok van %@ loopt voor. Zet hem daar op de juiste tijd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: zegar urządzenia %@ się spieszy. Ustaw na nim właściwą godzinę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o relógio de %@ está adiantado. Acerte-o nesse dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: o relógio de %@ está adiantado. Ajuste para a hora certa nesse dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o relógio de %@ está adiantado. Acerte-o nesse dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: часы устройства %@ спешат. Установите на нём правильное время."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: klockan på %@ går före. Ställ den rätt där."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของ %@ เดินเร็วไป โปรดตั้งเวลาบนอุปกรณ์นั้นให้ถูกต้อง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: %@ cihazının saati ileri. O cihazda doğru saate ayarlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: годинник пристрою %@ поспішає. Установіть на ньому правильний час."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: đồng hồ của %@ chạy nhanh. Hãy đặt lại đúng giờ trên thiết bị đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：%@ 的时钟快了。请在该设备上将其调到正确时间。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：%@ 的時鐘快了。請在該裝置調校至正確時間。"
+          }
+        }
+      }
+    },
+    "burner_trash_clock_other" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They are not erased now, because the clock of another device of the person's, which receives the mail and whose name is not known here, is set to a time in the future. The person can set it right on that device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: ساعة جهازك الآخر متقدمة. اضبطها هناك على الوقت الصحيح."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: hodiny vašeho druhého zařízení jdou napřed. Nastavte na něm správný čas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Die Uhr deines anderen Geräts geht vor. Stelle sie dort auf die richtige Zeit."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: το ρολόι της άλλης συσκευής σας πηγαίνει μπροστά. Ρυθμίστε εκεί τη σωστή ώρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: your other device’s clock is ahead. Set it to the right time there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de tu otro dispositivo está adelantado. Ponlo en hora allí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de tu otro dispositivo está adelantado. Ponlo en hora allí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: el reloj de tu otro dispositivo está adelantado. Ponlo en hora allí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: ساعت دستگاه دیگر شما جلو است. آن را در همان دستگاه روی زمان درست تنظیم کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : l’horloge de votre autre appareil avance. Réglez-la à la bonne heure sur cet appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: השעון של המכשיר האחר שלך מקדים. יש לכוון אותו שם לשעה הנכונה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: आपके दूसरे डिवाइस की घड़ी आगे है। उसे वहाँ सही समय पर सेट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: jam perangkat Anda yang lain terlalu cepat. Atur ke waktu yang benar di sana."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: l’orologio del tuo altro dispositivo è avanti. Impostalo lì sull’ora giusta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。もう一方のデバイスの時計が進んでいます。そのデバイスで正しい時刻に合わせてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. 다른 기기의 시계가 앞서 있습니다. 해당 기기에서 올바른 시간으로 맞추세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: de klok van je andere apparaat loopt voor. Zet hem daar op de juiste tijd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: zegar Twojego drugiego urządzenia się spieszy. Ustaw na nim właściwą godzinę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o relógio do seu outro dispositivo está adiantado. Acerte-o nesse dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: o relógio do seu outro dispositivo está adiantado. Ajuste para a hora certa nesse dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o relógio do seu outro dispositivo está adiantado. Acerte-o nesse dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: часы другого вашего устройства спешат. Установите на нём правильное время."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: klockan på din andra enhet går före. Ställ den rätt där."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะนาฬิกาของอุปกรณ์อีกเครื่องของคุณเดินเร็วไป โปรดตั้งเวลาบนอุปกรณ์นั้นให้ถูกต้อง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: diğer cihazınızın saati ileri. O cihazda doğru saate ayarlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: годинник іншого вашого пристрою поспішає. Установіть на ньому правильний час."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: đồng hồ của thiết bị kia của bạn chạy nhanh. Hãy đặt lại đúng giờ trên thiết bị đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：你的另一台设备时钟快了。请在该设备上将其调到正确时间。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：你另一部裝置的時鐘快了。請在該裝置調校至正確時間。"
+          }
+        }
+      }
+    },
+    "burner_trash_failed" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, for a reason that the app can't name to the person. It keeps trying.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: لم ينجح محوها. يعيد التطبيق المحاولة كل بضع دقائق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: smazání se nepodařilo. Aplikace to zkouší znovu každých pár minut."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Das Löschen hat nicht geklappt. Die App versucht es alle paar Minuten wieder."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: η διαγραφή απέτυχε. Η εφαρμογή ξαναδοκιμάζει κάθε λίγα λεπτά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: erasing them failed. The app tries again every few minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: no se han podido borrar. La app lo intenta de nuevo cada pocos minutos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: no se han podido borrar. La app lo intenta de nuevo cada pocos minutos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: no se han podido borrar. La app lo intenta de nuevo cada pocos minutos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: پاک‌کردنشان ناموفق بود. برنامه هر چند دقیقه دوباره تلاش می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : leur effacement a échoué. L’application réessaie toutes les quelques minutes."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: המחיקה נכשלה. האפליקציה מנסה שוב כל כמה דקות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: उन्हें मिटाया नहीं जा सका। ऐप हर कुछ मिनट में फिर कोशिश करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: penghapusan gagal. Aplikasi mencoba lagi setiap beberapa menit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: l’eliminazione non è riuscita. L’app riprova ogni pochi minuti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。消去できませんでした。アプリが数分ごとに再試行します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. 삭제하지 못했습니다. 앱이 몇 분마다 다시 시도합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: het wissen is mislukt. De app probeert het om de paar minuten opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: nie udało się ich usunąć. Aplikacja próbuje ponownie co kilka minut."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: não foi possível apagá-las. A aplicação tenta de novo a cada poucos minutos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: não foi possível apagá-las. O app tenta de novo a cada poucos minutos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: não foi possível apagá-las. A aplicação tenta de novo a cada poucos minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: стереть их не удалось. Приложение повторяет попытку каждые несколько минут."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: de gick inte att radera. Appen försöker igen med några minuters mellanrum."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะลบไม่สำเร็จ แอปจะลองใหม่ทุกสองสามนาที"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: silinemediler. Uygulama birkaç dakikada bir yeniden dener."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: стерти їх не вдалося. Застосунок повторює спробу кожні кілька хвилин."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: không xóa được. Ứng dụng sẽ thử lại sau mỗi vài phút."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：清除失败。应用会每隔几分钟重试一次。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：清除失敗。應用程式會每隔幾分鐘再試。"
+          }
+        }
+      }
+    },
+    "burner_trash_offline" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the device in the person's hands could not reach URnetwork's servers, which it needs for the right time. The person can connect it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: لم يتمكن هذا الجهاز من الوصول إلينا. صِله بالإنترنت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: toto zařízení se k nám nedostalo. Připojte ho k internetu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Dieses Gerät hat uns nicht erreicht. Verbinde es mit dem Internet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: αυτή η συσκευή δεν μπόρεσε να επικοινωνήσει μαζί μας. Συνδέστε την στο διαδίκτυο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: this device hasn’t reached us. Connect it to the internet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: este dispositivo no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: este dispositivo no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: este dispositivo no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: این دستگاه به ما نرسیده است. آن را به اینترنت وصل کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : cet appareil n’a pas pu nous joindre. Connectez-le à Internet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: המכשיר הזה לא הצליח להתחבר אלינו. יש לחבר אותו לאינטרנט."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: यह डिवाइस हम तक नहीं पहुँच पाया। इसे इंटरनेट से जोड़ें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: perangkat ini belum bisa menghubungi kami. Sambungkan ke internet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: questo dispositivo non è riuscito a contattarci. Collegalo a internet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。このデバイスがサーバーに接続できていません。インターネットに接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. 이 기기가 서버에 연결하지 못했습니다. 인터넷에 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: dit apparaat heeft ons niet bereikt. Verbind het met internet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: to urządzenie nie połączyło się z nami. Połącz je z internetem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: este dispositivo não conseguiu contactar-nos. Ligue-o à internet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: este dispositivo não conseguiu falar com a gente. Conecte-o à internet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: este dispositivo não conseguiu contactar-nos. Ligue-o à internet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: это устройство не смогло связаться с нами. Подключите его к интернету."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: enheten har inte nått oss. Anslut den till internet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอุปกรณ์นี้ติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: bu cihaz bize ulaşamadı. İnternete bağlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: цей пристрій не зміг зв’язатися з нами. Підключіть його до інтернету."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: thiết bị này chưa kết nối được với chúng tôi. Hãy kết nối internet."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：此设备一直无法连接到我们。请将其连接到互联网。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：此裝置一直未能連接到我們。請將它連接互聯網。"
+          }
+        }
+      }
+    },
+    "burner_trash_offline_device" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because the named device, which receives the mail, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: لم يتمكن %@ من الوصول إلينا. صِله بالإنترنت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: zařízení %@ se k nám nedostalo. Připojte ho k internetu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: %@ hat uns nicht erreicht. Verbinde das Gerät mit dem Internet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: η συσκευή %@ δεν μπόρεσε να επικοινωνήσει μαζί μας. Συνδέστε την στο διαδίκτυο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: %@ hasn’t reached us. Connect it to the internet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: %@ no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: %@ no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: %@ no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: %@ به ما نرسیده است. آن را به اینترنت وصل کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : %@ n’a pas pu nous joindre. Connectez cet appareil à Internet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: %@ לא הצליח להתחבר אלינו. יש לחבר אותו לאינטרנט."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: %@ हम तक नहीं पहुँच पाया। उसे इंटरनेट से जोड़ें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: %@ belum bisa menghubungi kami. Sambungkan ke internet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: %@ non è riuscito a contattarci. Collegalo a internet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。%@がサーバーに接続できていません。インターネットに接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. %@이(가) 서버에 연결하지 못했습니다. 인터넷에 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: %@ heeft ons niet bereikt. Verbind het apparaat met internet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: urządzenie %@ nie połączyło się z nami. Połącz je z internetem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: %@ não conseguiu contactar-nos. Ligue-o à internet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: %@ não conseguiu falar com a gente. Conecte-o à internet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: %@ não conseguiu contactar-nos. Ligue-o à internet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: устройство %@ не смогло связаться с нами. Подключите его к интернету."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: %@ har inte nått oss. Anslut enheten till internet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะ %@ ติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ตบนอุปกรณ์นั้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: %@ bize ulaşamadı. O cihazı internete bağlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: пристрій %@ не зміг зв’язатися з нами. Підключіть його до інтернету."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: %@ chưa kết nối được với chúng tôi. Hãy kết nối internet cho thiết bị đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：%@ 一直无法连接到我们。请将其连接到互联网。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：%@ 一直未能連接到我們。請將它連接互聯網。"
+          }
+        }
+      }
+    },
+    "burner_trash_offline_other" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because another device of the person's, which receives the mail and whose name is not known here, could not reach URnetwork's servers, which it needs for the right time. The person can connect that device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: لم يتمكن جهازك الآخر من الوصول إلينا. صِله بالإنترنت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: vaše druhé zařízení se k nám nedostalo. Připojte ho k internetu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Dein anderes Gerät hat uns nicht erreicht. Verbinde es mit dem Internet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: η άλλη συσκευή σας δεν μπόρεσε να επικοινωνήσει μαζί μας. Συνδέστε την στο διαδίκτυο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: your other device hasn’t reached us. Connect it to the internet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: tu otro dispositivo no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: tu otro dispositivo no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: tu otro dispositivo no ha podido contactar con nosotros. Conéctalo a internet."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: دستگاه دیگر شما به ما نرسیده است. آن را به اینترنت وصل کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : votre autre appareil n’a pas pu nous joindre. Connectez-le à Internet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: המכשיר האחר שלך לא הצליח להתחבר אלינו. יש לחבר אותו לאינטרנט."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: आपका दूसरा डिवाइस हम तक नहीं पहुँच पाया। उसे इंटरनेट से जोड़ें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: perangkat Anda yang lain belum bisa menghubungi kami. Sambungkan ke internet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: il tuo altro dispositivo non è riuscito a contattarci. Collegalo a internet."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。もう一方のデバイスがサーバーに接続できていません。インターネットに接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. 다른 기기가 서버에 연결하지 못했습니다. 인터넷에 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: je andere apparaat heeft ons niet bereikt. Verbind het met internet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: Twoje drugie urządzenie nie połączyło się z nami. Połącz je z internetem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o seu outro dispositivo não conseguiu contactar-nos. Ligue-o à internet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: seu outro dispositivo não conseguiu falar com a gente. Conecte-o à internet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: o seu outro dispositivo não conseguiu contactar-nos. Ligue-o à internet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: другое ваше устройство не смогло связаться с нами. Подключите его к интернету."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: din andra enhet har inte nått oss. Anslut den till internet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอุปกรณ์อีกเครื่องของคุณติดต่อเราไม่ได้ โปรดเชื่อมต่ออินเทอร์เน็ตบนอุปกรณ์นั้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: diğer cihazınız bize ulaşamadı. O cihazı internete bağlayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: інший ваш пристрій не зміг зв’язатися з нами. Підключіть його до інтернету."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: thiết bị kia của bạn chưa kết nối được với chúng tôi. Hãy kết nối internet cho thiết bị đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：你的另一台设备一直无法连接到我们。请将其连接到互联网。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：你另一部裝置一直未能連接到我們。請將它連接互聯網。"
+          }
+        }
+      }
+    },
+    "burner_trash_queued" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because a change to the mail, made on one device, has not reached the place where the mail is stored, which may be another of the person's devices. It arrives once those devices are online.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: لم يُحفظ تغيير في بريدك بعد. صِل كل أجهزتك بالإنترنت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: jedna změna v poště ještě není uložená. Připojte všechna svá zařízení k internetu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Eine Änderung an deinen E-Mails ist noch nicht gespeichert. Bringe alle deine Geräte online."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: μια αλλαγή στην αλληλογραφία σας δεν έχει αποθηκευτεί ακόμη. Συνδέστε όλες τις συσκευές σας στο διαδίκτυο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: a change to your mail isn’t saved yet. Go online with all your devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: un cambio en tu correo aún no se ha guardado. Conecta todos tus dispositivos a internet."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: un cambio en tu correo aún no se ha guardado. Conecta todos tus dispositivos a internet."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: un cambio en tu correo aún no se ha guardado. Conecta todos tus dispositivos a internet."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: تغییری در ایمیل شما هنوز ذخیره نشده است. همهٔ دستگاه‌هایتان را آنلاین کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : une modification de votre courrier n’est pas encore enregistrée. Connectez tous vos appareils à Internet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: שינוי בדואר שלך עדיין לא נשמר. יש לחבר את כל המכשירים שלך לאינטרנט."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: आपके मेल का एक बदलाव अभी सेव नहीं हुआ है। अपने सभी डिवाइस ऑनलाइन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: satu perubahan pada email Anda belum tersimpan. Sambungkan semua perangkat Anda ke internet."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: una modifica alla tua posta non è ancora salvata. Metti online tutti i tuoi dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。メールへの変更がまだ保存されていません。すべてのデバイスをオンラインにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. 메일의 변경 사항이 아직 저장되지 않았습니다. 모든 기기를 온라인으로 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: een wijziging in je mail is nog niet opgeslagen. Breng al je apparaten online."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: zmiana w Twojej poczcie nie jest jeszcze zapisana. Połącz wszystkie swoje urządzenia z internetem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: uma alteração ao seu correio ainda não foi guardada. Ligue todos os seus dispositivos à internet."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: uma alteração no seu e-mail ainda não foi salva. Conecte todos os seus dispositivos à internet."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: uma alteração ao seu correio ainda não foi guardada. Ligue todos os seus dispositivos à internet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: одно изменение в вашей почте ещё не сохранено. Подключите все свои устройства к интернету."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: en ändring i din e-post är inte sparad än. Anslut alla dina enheter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะการเปลี่ยนแปลงในอีเมลของคุณยังไม่ถูกบันทึก โปรดเชื่อมต่ออุปกรณ์ทั้งหมดของคุณกับอินเทอร์เน็ต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: postanızdaki bir değişiklik henüz kaydedilmedi. Tüm cihazlarınızı çevrimiçi yapın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: одну зміну у вашій пошті ще не збережено. Підключіть усі свої пристрої до інтернету."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: một thay đổi trong thư của bạn chưa được lưu. Hãy kết nối mạng cho tất cả thiết bị của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：你的邮件有一处更改尚未保存。请让你的所有设备联网。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：你的郵件有一項更改尚未儲存。請將你所有裝置連接互聯網。"
+          }
+        }
+      }
+    },
+    "burner_trash_unerased" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. This many messages are past their 30 days, but could not be erased whole, or not provably: most are in no list any more, a few may still stand in Trash. The app keeps trying.",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+            "zero" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "مُحيت كل الرسائل المحذوفة بالكامل."
+              }
+            },
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تعذّر محو رسالة محذوفة واحدة بالكامل. يعيد التطبيق المحاولة كل يوم."
+              }
+            },
+            "two" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تعذّر محو رسالتين محذوفتين بالكامل. يعيد التطبيق المحاولة كل يوم."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تعذّر محو %lld رسائل محذوفة بالكامل. يعيد التطبيق المحاولة كل يوم."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تعذّر محو %lld رسالة محذوفة بالكامل. يعيد التطبيق المحاولة كل يوم."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "تعذّر محو %lld رسالة محذوفة بالكامل. يعيد التطبيق المحاولة كل يوم."
+              }
+            }
+            }
+          }
+        },
+        "cs" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld smazanou zprávu se nepodařilo úplně vymazat. Aplikace to zkouší každý den."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld smazané zprávy se nepodařilo úplně vymazat. Aplikace to zkouší každý den."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld smazané zprávy se nepodařilo úplně vymazat. Aplikace to zkouší každý den."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld smazaných zpráv se nepodařilo úplně vymazat. Aplikace to zkouší každý den."
+              }
+            }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld gelöschte Nachricht konnte nicht vollständig gelöscht werden. Die App versucht es jeden Tag wieder."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld gelöschte Nachrichten konnten nicht vollständig gelöscht werden. Die App versucht es jeden Tag wieder."
+              }
+            }
+            }
+          }
+        },
+        "el" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld διαγραμμένο μήνυμα δεν διαγράφηκε πλήρως. Η εφαρμογή ξαναδοκιμάζει κάθε μέρα."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld διαγραμμένα μηνύματα δεν διαγράφηκαν πλήρως. Η εφαρμογή ξαναδοκιμάζει κάθε μέρα."
+              }
+            }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld deleted message couldn’t be erased completely. The app tries again every day."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld deleted messages couldn’t be erased completely. The app tries again every day."
+              }
+            }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mensaje eliminado no se ha podido borrar por completo. La app lo intenta de nuevo cada día."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mensajes eliminados no se han podido borrar por completo. La app lo intenta de nuevo cada día."
+              }
+            }
+            }
+          }
+        },
+        "es-419" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mensaje eliminado no se ha podido borrar por completo. La app lo intenta de nuevo cada día."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mensajes eliminados no se han podido borrar por completo. La app lo intenta de nuevo cada día."
+              }
+            }
+            }
+          }
+        },
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mensaje eliminado no se ha podido borrar por completo. La app lo intenta de nuevo cada día."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld mensajes eliminados no se han podido borrar por completo. La app lo intenta de nuevo cada día."
+              }
+            }
+            }
+          }
+        },
+        "fa" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld پیام حذف‌شده کاملاً پاک نشد. برنامه هر روز دوباره تلاش می‌کند."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld پیام حذف‌شده کاملاً پاک نشدند. برنامه هر روز دوباره تلاش می‌کند."
+              }
+            }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld message supprimé n’a pas pu être entièrement effacé. L’application réessaie chaque jour."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld messages supprimés n’ont pas pu être entièrement effacés. L’application réessaie chaque jour."
+              }
+            }
+            }
+          }
+        },
+        "he" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "הודעה אחת שנמחקה לא נמחקה לגמרי. האפליקציה מנסה שוב בכל יום."
+              }
+            },
+            "two" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "שתי הודעות שנמחקו לא נמחקו לגמרי. האפליקציה מנסה שוב בכל יום."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld הודעות שנמחקו לא נמחקו לגמרי. האפליקציה מנסה שוב בכל יום."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld הודעות שנמחקו לא נמחקו לגמרי. האפליקציה מנסה שוב בכל יום."
+              }
+            }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "हटाया गया %lld संदेश पूरी तरह मिटाया नहीं जा सका। ऐप हर दिन फिर कोशिश करता है।"
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "हटाए गए %lld संदेश पूरी तरह मिटाए नहीं जा सके। ऐप हर दिन फिर कोशिश करता है।"
+              }
+            }
+            }
+          }
+        },
+        "id" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld pesan yang dihapus belum bisa dihapus sepenuhnya. Aplikasi mencoba lagi setiap hari."
+              }
+            }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld messaggio eliminato non è stato cancellato del tutto. L’app riprova ogni giorno."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld messaggi eliminati non sono stati cancellati del tutto. L’app riprova ogni giorno."
+              }
+            }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "削除したメール%lld件を完全に消去できませんでした。アプリが毎日再試行します。"
+              }
+            }
+            }
+          }
+        },
+        "ko" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "삭제한 메시지 %lld개를 완전히 지우지 못했습니다. 앱이 매일 다시 시도합니다."
+              }
+            }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld verwijderd bericht kon niet volledig worden gewist. De app probeert het elke dag opnieuw."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld verwijderde berichten konden niet volledig worden gewist. De app probeert het elke dag opnieuw."
+              }
+            }
+            }
+          }
+        },
+        "pl" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Nie udało się całkowicie usunąć %lld skasowanej wiadomości. Aplikacja próbuje ponownie codziennie."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Nie udało się całkowicie usunąć %lld skasowanych wiadomości. Aplikacja próbuje ponownie codziennie."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Nie udało się całkowicie usunąć %lld skasowanych wiadomości. Aplikacja próbuje ponownie codziennie."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Nie udało się całkowicie usunąć %lld skasowanej wiadomości. Aplikacja próbuje ponownie codziennie."
+              }
+            }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Não foi possível apagar por completo %lld mensagem eliminada. A aplicação tenta de novo todos os dias."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Não foi possível apagar por completo %lld mensagens eliminadas. A aplicação tenta de novo todos os dias."
+              }
+            }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Não foi possível apagar por completo %lld mensagem excluída. O app tenta de novo todos os dias."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Não foi possível apagar por completo %lld mensagens excluídas. O app tenta de novo todos os dias."
+              }
+            }
+            }
+          }
+        },
+        "pt-PT" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Não foi possível apagar por completo %lld mensagem eliminada. A aplicação tenta de novo todos os dias."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Não foi possível apagar por completo %lld mensagens eliminadas. A aplicação tenta de novo todos os dias."
+              }
+            }
+            }
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не удалось полностью стереть %lld удалённое письмо. Приложение пробует снова каждый день."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не удалось полностью стереть %lld удалённых письма. Приложение пробует снова каждый день."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не удалось полностью стереть %lld удалённых писем. Приложение пробует снова каждый день."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не удалось полностью стереть %lld удалённого письма. Приложение пробует снова каждый день."
+              }
+            }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld borttaget meddelande gick inte att radera helt. Appen försöker igen varje dag."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "%lld borttagna meddelanden gick inte att radera helt. Appen försöker igen varje dag."
+              }
+            }
+            }
+          }
+        },
+        "th" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "ลบข้อความที่ทิ้งไปแล้ว %lld ข้อความได้ไม่หมด แอปจะลองใหม่ทุกวัน"
+              }
+            }
+            }
+          }
+        },
+        "tr" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Sildiğiniz %lld ileti tamamen yok edilemedi. Uygulama her gün yeniden dener."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Sildiğiniz %lld ileti tamamen yok edilemedi. Uygulama her gün yeniden dener."
+              }
+            }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+            "one" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не вдалося повністю стерти %lld видалений лист. Застосунок пробує знову щодня."
+              }
+            },
+            "few" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не вдалося повністю стерти %lld видалені листи. Застосунок пробує знову щодня."
+              }
+            },
+            "many" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не вдалося повністю стерти %lld видалених листів. Застосунок пробує знову щодня."
+              }
+            },
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Не вдалося повністю стерти %lld видаленого листа. Застосунок пробує знову щодня."
+              }
+            }
+            }
+          }
+        },
+        "vi" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "Không xóa hết được %lld thư đã xóa. Ứng dụng sẽ thử lại mỗi ngày."
+              }
+            }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "有 %lld 封已删除的邮件未能彻底清除。应用会每天重试。"
+              }
+            }
+            }
+          }
+        },
+        "zh-HK" : {
+          "variations" : {
+            "plural" : {
+            "other" : {
+              "stringUnit" : {
+                "state" : "translated",
+                "value" : "有 %lld 封已刪除的郵件未能徹底清除。應用程式會每日再試。"
+              }
+            }
+            }
+          }
+        }
+      }
+    },
+    "burner_trash_unreadable" : {
+      "comment" : "A list of mail in the Burner tab (B4 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A note in the Trash folder, whose messages are erased for good after 30 days there. They have not been erased for days, because some of the mail is stored in a form that the device can't read, most likely since a newer version of the app wrote it. Updating the app may help.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تبقى الرسائل في المهملات أكثر من 30 يومًا: لا يمكن قراءة جزء من بريدك. حدّث التطبيق على كل أجهزتك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy zůstávají v koši déle než 30 dní: část vaší pošty nejde přečíst. Aktualizujte aplikaci na všech svých zařízeních."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten bleiben länger als 30 Tage im Papierkorb: Ein Teil deiner E-Mails lässt sich nicht lesen. Aktualisiere die App auf allen deinen Geräten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα μένουν στον Κάδο πάνω από 30 ημέρες: μέρος της αλληλογραφίας σας δεν μπορεί να διαβαστεί. Ενημερώστε την εφαρμογή σε όλες τις συσκευές σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages stay in Trash longer than 30 days: part of your mail can’t be read. Update the app on all your devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: parte de tu correo no se puede leer. Actualiza la app en todos tus dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: parte de tu correo no se puede leer. Actualiza la app en todos tus dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mensajes siguen en la papelera más de 30 días: parte de tu correo no se puede leer. Actualiza la app en todos tus dispositivos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها بیش از ۳۰ روز در زباله‌دان می‌مانند: بخشی از ایمیل شما خوانده نمی‌شود. برنامه را در همهٔ دستگاه‌هایتان به‌روز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des messages restent dans la corbeille plus de 30 jours : une partie de votre courrier est illisible. Mettez à jour l’application sur tous vos appareils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות נשארות באשפה יותר מ-30 יום: אי אפשר לקרוא חלק מהדואר שלך. יש לעדכן את האפליקציה בכל המכשירים שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश 30 दिनों से ज़्यादा ट्रैश में रह रहे हैं: आपके मेल का एक हिस्सा पढ़ा नहीं जा सकता। अपने सभी डिवाइस पर ऐप अपडेट करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan tetap di Sampah lebih dari 30 hari: sebagian email Anda tidak dapat dibaca. Perbarui aplikasi di semua perangkat Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I messaggi restano nel cestino più di 30 giorni: una parte della tua posta non può essere letta. Aggiorna l’app su tutti i tuoi dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールが30日を過ぎてもゴミ箱に残っています。メールの一部を読み取れません。すべてのデバイスでアプリを更新してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지가 30일이 지나도 휴지통에 남아 있습니다. 메일 일부를 읽을 수 없습니다. 모든 기기에서 앱을 업데이트하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten blijven langer dan 30 dagen in de prullenbak: een deel van je mail kan niet worden gelezen. Werk de app bij op al je apparaten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości zostają w koszu dłużej niż 30 dni: części Twojej poczty nie da się odczytać. Zaktualizuj aplikację na wszystkich swoich urządzeniach."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: parte do seu correio não pode ser lida. Atualize a aplicação em todos os seus dispositivos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam na lixeira por mais de 30 dias: parte do seu e-mail não pode ser lida. Atualize o app em todos os seus dispositivos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens ficam no lixo mais de 30 dias: parte do seu correio não pode ser lida. Atualize a aplicação em todos os seus dispositivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма остаются в корзине дольше 30 дней: часть вашей почты не удаётся прочитать. Обновите приложение на всех своих устройствах."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden ligger kvar i papperskorgen längre än 30 dagar: en del av din e-post går inte att läsa. Uppdatera appen på alla dina enheter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความอยู่ในถังขยะนานกว่า 30 วัน เพราะอ่านอีเมลบางส่วนของคุณไม่ได้ โปรดอัปเดตแอปบนอุปกรณ์ทั้งหมดของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İletiler 30 günden uzun süre çöp kutusunda kalıyor: postanızın bir kısmı okunamıyor. Uygulamayı tüm cihazlarınızda güncelleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Листи лишаються в кошику довше ніж 30 днів: частину вашої пошти не вдається прочитати. Оновіть застосунок на всіх своїх пристроях."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư nằm trong Thùng rác quá 30 ngày: không đọc được một phần thư của bạn. Hãy cập nhật ứng dụng trên tất cả thiết bị của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件在回收站中停留超过 30 天：你的部分邮件无法读取。请在你的所有设备上更新应用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件在垃圾桶停留超過 30 日：你的部分郵件無法讀取。請在你所有裝置更新應用程式。"
+          }
+        }
+      }
+    },
     "burner_unavailable" : {
       "comment" : "The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. Mail did not answer. The app's own reason may follow.",
       "localizations" : {

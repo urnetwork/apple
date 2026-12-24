@@ -110,7 +110,7 @@ func TestEachWayOutOfTheWindowIsNamed(t *testing.T) {
 	_, ways, found := strings.Cut(window, "switch way {")
 	ways, _, _ = strings.Cut(ways, "} }")
 	want := "case .signOut: sidecarHost.signOut.begin { signOutOfApp(started: started, finished: finished) } " +
-		"case .switching: sidecarHost.signOut.begin(onlyIfLost: true) { signOutOfApp(started: started, finished: finished) } " +
+		"case .switching: sidecarHost.signOut.begin( onlyIfLost: true, signedOut: { signOutOfApp(started: started, finished: finished) }, stays: stays ) " +
 		"case .signInAgain: signOutOfApp(started: started, finished: finished)"
 	if !found || strings.TrimSpace(ways) != want {
 		t.Errorf("the ways out are\n%s\nwant\n%s", ways, want)

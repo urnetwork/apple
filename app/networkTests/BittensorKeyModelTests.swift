@@ -414,18 +414,25 @@ struct BittensorKeyModelTests {
         #expect(signOut.pending == nil)
 
         needsBackup = true
-        signOut.request(networkId: "network") { ran += 1 }
+        var stayed = 0
+        signOut.request(networkId: "network", signOut: { ran += 1 }, stays: { stayed += 1 })
         await storeSettled()
         #expect(ran == 1)
         #expect(signOut.pending != nil)
+        #expect(stayed == 0)
+        signOut.cancel()
+        // the dialog says it again as it closes
         signOut.cancel()
         #expect(ran == 1)
+        #expect(stayed == 1)
         #expect(signOut.pending == nil)
 
-        signOut.request(networkId: "network") { ran += 1 }
+        signOut.request(networkId: "network", signOut: { ran += 1 }, stays: { stayed += 1 })
         await storeSettled()
         signOut.confirm()
+        signOut.cancel()
         #expect(ran == 2)
+        #expect(stayed == 1)
         #expect(signOut.pending == nil)
     }
 

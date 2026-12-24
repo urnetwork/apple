@@ -105,40 +105,47 @@ struct SidecarSignOutTests {
     /// and where nothing would be, nothing comes up and goes again.
     @Test func aSwitchAsksOnlyWhereSomethingWouldBeLost() async {
         let asking = Asking()
-        asking.next = SignOutScreen(version: 1, stepId: "reading")
         var ends = 0
+        var stays = 0
         let signOut = SidecarSignOut { asking }
-        signOut.begin(onlyIfLost: true) { ends += 1 }
+        // the sdk shows no step until the question, or until it takes long
+        signOut.begin(onlyIfLost: true, signedOut: { ends += 1 }, stays: { stays += 1 })
         #expect(asking.calls == ["start", "ask if lost"])
         #expect(signOut.screen == nil)
-        await asking.say(SignOutScreen(version: 2, stepId: "signing_out"))
-        #expect(signOut.screen == nil)
-        await asking.say(SignOutScreen(version: 3, stepId: "done"))
+        await asking.say(SignOutScreen(version: 2, stepId: "done"))
         #expect(ends == 1)
+        #expect(stays == 0)
 
-        asking.next = SignOutScreen(version: 1, stepId: "reading")
-        signOut.begin(onlyIfLost: true) { ends += 1 }
+        asking.next = SignOutScreen(version: 1)
+        signOut.begin(onlyIfLost: true, signedOut: { ends += 1 }, stays: { stays += 1 })
         await asking.say(SignOutScreen(version: 2, stepId: "ask", unsavedId: "known", unsavedSessionCount: 1))
         #expect(signOut.screen?.stepId == "ask")
-        // from then on it is seen to its end
-        await asking.say(SignOutScreen(version: 3, stepId: "signing_out"))
-        #expect(signOut.screen?.stepId == "signing_out")
         #expect(ends == 1)
     }
 
-    /// One that takes long shows that it goes on.
-    @Test func aSwitchThatTakesLongIsSeen() async throws {
+    /// Whoever cancels a switch can choose again on the page they came from.
+    @Test func aCancelledSwitchTellsThePageOnce() async {
         let asking = Asking()
-        asking.next = SignOutScreen(version: 1, stepId: "reading")
+        asking.next = SignOutScreen(version: 1, stepId: "ask", isLastDevice: true)
+        var ends = 0
+        var stays = 0
         let signOut = SidecarSignOut { asking }
-        signOut.begin(onlyIfLost: true) {}
-        #expect(signOut.screen == nil)
-        for _ in 0..<100 where signOut.screen == nil {
-            try await Task.sleep(nanoseconds: SidecarSignOut.unseenNanoseconds / 10)
-        }
-        #expect(signOut.screen?.stepId == "reading")
+        signOut.begin(onlyIfLost: true, signedOut: { ends += 1 }, stays: { stays += 1 })
         signOut.cancel()
-        #expect(signOut.screen == nil)
+        // the sheet says it again as it closes
+        signOut.cancel()
+        #expect(stays == 1)
+        #expect(ends == 0)
+
+        // on its way it can't be taken back, so nobody stays
+        asking.next = SignOutScreen(version: 1, stepId: "signing_out")
+        signOut.begin(onlyIfLost: true, signedOut: { ends += 1 }, stays: { stays += 1 })
+        signOut.cancel()
+        #expect(stays == 1)
+        // and another sign-in is no answer
+        signOut.forget()
+        #expect(stays == 1)
+        #expect(ends == 0)
     }
 
     /// The sign-in ended by itself: nobody is signed out for it.

@@ -126,7 +126,7 @@ struct ContentView: View {
                         // before, which its sign-in ended
                         .id(ObjectIdentifier(earningsSession))
                         .opacity(opacity)
-                        .environment(\.switchNetwork, SwitchNetworkAction { switchNetwork(to: $0) })
+                        .environment(\.switchNetwork, SwitchNetworkAction { switchNetwork(to: $0, stays: $1) })
                         .environment(\.signOutHere, SignOutHereAction { signOut(.signOut, isKeyWarned: $0) })
 
                     } else {
@@ -336,16 +336,20 @@ struct ContentView: View {
     /// something would be lost or left. `isKeyWarned` for a page that said
     /// itself that the payout key isn't saved. `started` runs once the
     /// sign-out has begun, which the person can refuse until then, and
-    /// `finished` once a sign-in can start again.
+    /// `finished` once a sign-in can start again; `stays` runs in their place
+    /// when the person does refuse.
     private func signOut(
-        _ way: WayOut, isKeyWarned: Bool = false, started: (() -> Void)? = nil, finished: (() -> Void)? = nil
+        _ way: WayOut, isKeyWarned: Bool = false, stays: (() -> Void)? = nil,
+        started: (() -> Void)? = nil, finished: (() -> Void)? = nil
     ) {
         let leave = {
             switch way {
             case .signOut:
                 sidecarHost.signOut.begin { signOutOfApp(started: started, finished: finished) }
             case .switching:
-                sidecarHost.signOut.begin(onlyIfLost: true) { signOutOfApp(started: started, finished: finished) }
+                sidecarHost.signOut.begin(
+                    onlyIfLost: true, signedOut: { signOutOfApp(started: started, finished: finished) }, stays: stays
+                )
             case .signInAgain:
                 signOutOfApp(started: started, finished: finished)
             }
@@ -354,7 +358,7 @@ struct ContentView: View {
             leave()
         } else {
             // warned first while the payout key isn't saved
-            BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr, signOut: leave)
+            BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr, signOut: leave, stays: stays)
         }
     }
 
@@ -381,8 +385,8 @@ struct ContentView: View {
     /// Leaves this network for another of the person's (Team, DESIGN-UI A3 and
     /// TM2), as a sign-out and a sign-in with what the server gave for it. One
     /// that fails says so on the sign-in screen and isn't tried again.
-    private func switchNetwork(to byJwt: TeamSecret) {
-        signOut(.switching, started: { isSwitchingNetwork = true }, finished: {
+    private func switchNetwork(to byJwt: TeamSecret, stays: @escaping () -> Void) {
+        signOut(.switching, stays: stays, started: { isSwitchingNetwork = true }, finished: {
             Task {
                 await signInAfterSwitch(byJwt)
                 isSwitchingNetwork = false

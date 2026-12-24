@@ -2,8 +2,10 @@
 //  TakeBackScreen.swift
 //  URnetwork
 //
-//  The way back from having started new, as its page draws it: what is deleted
-//  first, then what brings the old device back. The same as on Android
+//  The way back from having started new, as its page draws it: what goes
+//  first, then what brings the old device back. Where this device started a
+//  storage of its own and that holds anything, there is no way back (owner
+//  decision 1245). The same as on Android
 //  (TakeBackScreen.kt); the sdk's controller decides
 //  (sidecar_take_back_view_controller.go).
 //
@@ -26,8 +28,12 @@ struct TakeBackScreen {
     var stateId = TakeBackName.choose
     /// when this device started new
     var startedAt: Date?
-    /// the storage is on this device alone, so all of it goes
-    var losesAll = false
+    /// its storage holds something since then, which going back would delete
+    var isStored = false
+    /// whether it does couldn't be read
+    var isUnread = false
+    /// the storage is elsewhere, and what this device kept for itself goes
+    var losesSince = false
     /// what brings it back: the passphrase it had, whose field comes first, and
     /// the recovery code
     var hasPassField = false
@@ -39,6 +45,11 @@ struct TakeBackScreen {
     var wordPosition = 0
     var tryCount = 0
 
+    /// What shows, of the read and of what the storage holds.
+    var page: KitShown {
+        isUnread && shown.body == .content ? KitShown(body: .failed, canRetry: true) : shown
+    }
+
     /// There is no old device any more, or never was, and nothing to say of it.
     var isNothing: Bool { shown.body == .empty && errorId.isEmpty }
 }
@@ -46,10 +57,11 @@ struct TakeBackScreen {
 // MARK: what it says
 
 extension TakeBackScreen {
-    /// `day` is this device's date and clock: what is deleted counts from
-    /// there.
-    func loses(day: (Date) -> String) -> String {
-        sidecarText(losesAll ? "take_back_loses_all" : "take_back_loses", startedAt.map(day) ?? "")
+    /// What it would take, or why it can't be done; nil where nothing goes.
+    /// `day` is this device's date and clock: it counts from there.
+    func loses(day: (Date) -> String) -> String? {
+        guard isStored || losesSince else { return nil }
+        return sidecarText(isStored ? "take_back_stored" : "take_back_loses", startedAt.map(day) ?? "")
     }
 
     /// Why the last try changed nothing, nil for none. It stands in the place

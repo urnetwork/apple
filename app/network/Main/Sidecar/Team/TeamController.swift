@@ -204,6 +204,8 @@ final class TeamController: SidecarScreenController {
     /// Reads the person's networks, each time their page shows.
     func openNetworks() { team.openNetworks() }
     func go(to network: TeamScreen.Network) { team.switchNetwork(network.id) }
+    /// They stay in this network after all, and can choose again.
+    func stayHere() { team.stayHere() }
 
     /// On is sent at once; off is asked first, as a change to confirm.
     func setCharges(isAllowed: Bool) { team.openCharges(isAllowed) }

@@ -2,8 +2,8 @@
 //  TakeBackView.swift
 //  URnetwork
 //
-//  The way back from having started new: what this device stored since is
-//  deleted, and the old device opens here again.
+//  The way back from having started new, where this device stored nothing
+//  since: the old device opens here again.
 //
 
 import SwiftUI
@@ -57,7 +57,7 @@ private struct TakeBackPage: View {
         if screen == nil, host.opened == nil {
             SidecarHostStateView()
         } else {
-            let shown = screen?.shown ?? .loading
+            let shown = screen?.page ?? .loading
             KitColumn {
                 KitRead(
                     shown: shown,
@@ -80,7 +80,16 @@ private struct TakeBackPage: View {
 
     @ViewBuilder
     private func content(_ screen: TakeBackScreen) -> some View {
-        KitSection { KitPlainText(text: screen.loses(day: Self.day)) }
+        if let loses = screen.loses(day: Self.day) {
+            KitSection { KitPlainText(text: loses) }
+        }
+        if !screen.isStored {
+            fields(screen)
+        }
+    }
+
+    @ViewBuilder
+    private func fields(_ screen: TakeBackScreen) -> some View {
         KitSection { KitPlainText(text: sidecarText("take_back_opens")) }
         if screen.hasPassField {
             KitSection {

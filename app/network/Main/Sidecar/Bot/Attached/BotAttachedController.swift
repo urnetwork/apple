@@ -227,7 +227,7 @@ private extension BotAttachedScreen.Run {
         session = run.session
         project = run.project
         harness = run.harness
-        model = run.model
+        model = run.modelName
         effort = run.effort
         task = run.task
         sentAt = sidecarDate(millis: run.sentMillis)
@@ -261,7 +261,7 @@ private extension BotAttachedScreen.Session {
         project = session.project
         self.session = session.session
         harness = session.harness
-        model = session.model
+        model = session.modelName
         effort = session.effort
         permission = session.permission
         isBusy = session.busy

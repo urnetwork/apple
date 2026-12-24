@@ -230,7 +230,7 @@ struct BotThreadRowView: View, Equatable {
         switch line.whatId {
         case SdkSidecarThreadLineFailed, SdkSidecarThreadLineCompactFailed:
             return themeManager.currentTheme.dangerColor
-        case SdkSidecarThreadLinePickWarning, SdkSidecarThreadLinePlanLimit:
+        case SdkSidecarThreadLinePickWarning, SdkSidecarThreadLinePlanLimit, SdkSidecarThreadLineNotesNotStored:
             return KitTone.caution.textColor
         default:
             return nil

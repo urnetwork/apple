@@ -74,6 +74,18 @@ struct BotRunTests {
         #expect(BotRunWords.line(line)?.contains(time) == true)
     }
 
+    /// A reason that isn't known promises nothing about the next time.
+    @Test func notesThatWereNotSavedSayWhy() {
+        func words(_ detail: String) -> String? {
+            BotRunWords.line(.init(
+                whatId: SdkSidecarThreadLineNotesNotStored, text: "", detail: detail, first: 3, second: 0
+            ))
+        }
+        #expect(words(SdkSidecarThreadNotesNotRead) == sidecarText("bot_run_notes_not_read"))
+        #expect(words(SdkSidecarThreadNotesUnavailable) == sidecarText("bot_run_notes_unavailable"))
+        #expect(words("of a newer core") == sidecarText("bot_run_notes_unavailable"))
+    }
+
     @Test func eachCauseOfAWaitHasItsOwnSentence() {
         let causes = [
             "person", "approval", "job", "agent", "provider", "store", "session", "device", "key", "host", "a later one",

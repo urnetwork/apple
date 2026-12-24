@@ -237,8 +237,8 @@ private extension BotSessionsScreen.Switching {
         canSwitch = switching.canSwitch
         deviceName = switching.deviceName
         isHere = switching.here
-        model = switching.model
-        oldModel = switching.oldModel
+        model = switching.modelName
+        oldModel = switching.oldModelName
         isOldModelHere = switching.oldModelHere
         isTainted = switching.tainted
         isPrivate = switching.private

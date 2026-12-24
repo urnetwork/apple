@@ -12,6 +12,8 @@ import URnetworkSdk
 
 /// What a row of the transcript opens.
 struct BotThreadLinks {
+    /// where the run is, "" for this device
+    var deviceName = ""
     /// a search result's https page, in the person's browser
     var page: (String) -> Void = { _ in }
     /// the whole output of a tool, by its row
@@ -442,9 +444,17 @@ private struct BotToolCard: View {
             tool.diff.map { "+\($0.addedCount.formatted()) −\($0.removedCount.formatted())" },
             tool.jobReason,
             tool.jobError,
-            tool.stateId == SdkSidecarThreadToolParked ? sidecarText("bot_run_carries_on") : nil,
+            waits.isEmpty ? nil : waits,
             BotRunWords.parkedOutcome(tool.parkedOutcomeId),
         ])
+    }
+
+    /// Two sentences where the run goes on meanwhile.
+    private var waits: String {
+        [
+            BotRunWords.needs(tool.needsId, of: tool.needsOf, deviceName: links.deviceName),
+            tool.stateId == SdkSidecarThreadToolParked ? sidecarText("bot_run_carries_on") : nil,
+        ].compactMap { $0 }.joined(separator: " ")
     }
 
     private func changes(_ lines: [BotThreadTool.DiffLine]) -> some View {

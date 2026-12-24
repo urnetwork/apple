@@ -30,6 +30,10 @@ struct BotApprovalsScreen: SidecarScreenValue {
         /// core's own line for one it refused
         let outcomeId: String
         let outcomeText: String
+        /// the person's other devices that can decide it, and whether there are
+        /// more. Nobody knows whether one of them is on
+        var devices: [String] = []
+        var hasMoreDevices = false
     }
 
     var version: Int64 = 0
@@ -112,5 +116,7 @@ private extension BotApprovalsScreen.Approval {
         isDeciding = !approval.decidingId.isEmpty
         outcomeId = approval.outcomeId
         outcomeText = approval.outcomeText
+        devices = approval.answerDevices.map(sidecarStrings) ?? []
+        hasMoreDevices = approval.answerDevicesMore
     }
 }

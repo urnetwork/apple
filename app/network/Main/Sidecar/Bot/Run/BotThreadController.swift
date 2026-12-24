@@ -114,6 +114,10 @@ struct BotThreadTool {
     let jobError: String
     /// what became of a parked one, once that was decided
     let parkedOutcomeId: String
+    /// what it waits for, or was refused for want of, an
+    /// SdkSidecarThreadNeeds*, and for a file its path
+    var needsId = ""
+    var needsOf = ""
 }
 
 struct BotThreadStatus {
@@ -143,6 +147,10 @@ struct BotThreadApproval {
     let isParked: Bool
     /// a new request took its place
     let isChanged: Bool
+    /// the person's other devices that can decide it, and whether there are
+    /// more
+    var devices: [String] = []
+    var hasMoreDevices = false
 }
 
 /// A dialog that was answered. The one that waits is BotRequestsScreen's.
@@ -217,6 +225,8 @@ struct BotThreadLine {
     let detail: String
     let first: Int64
     let second: Int64
+    /// what the run waited for, "" where nobody said
+    var causeId = ""
 }
 
 final class BotThreadController: SidecarScreenController {
@@ -325,14 +335,15 @@ private extension BotThreadPart {
             self = .tool(BotThreadTool(tool))
         } else if let status = row.status {
             self = .status(BotThreadStatus(
-                model: status.model, seenId: status.label, nanoUsd: status.nanoUsd, runNanoUsd: status.runNanoUsd,
+                model: status.modelName, seenId: status.label, nanoUsd: status.nanoUsd, runNanoUsd: status.runNanoUsd,
                 mentorCount: status.mentorCount, mentorNanoUsd: status.mentorNanoUsd, attempt: status.attempt
             ))
         } else if let approval = row.approval {
             self = .approval(BotThreadApproval(
                 approvalId: approval.approvalId, text: approval.text, isShortened: approval.shortened,
                 isTainted: approval.tainted, stateId: approval.state, isAutomatic: approval.automatic,
-                note: approval.note, isParked: approval.parked, isChanged: approval.changed
+                note: approval.note, isParked: approval.parked, isChanged: approval.changed,
+                devices: approval.answerDevices.map(sidecarStrings) ?? [], hasMoreDevices: approval.answerDevicesMore
             ))
         } else if let request = row.request {
             self = .request(BotThreadRequest(title: request.title, message: request.message, isClosed: request.closed))
@@ -340,7 +351,7 @@ private extension BotThreadPart {
             self = .plan(BotThreadPlan(plan))
         } else if let review = row.review {
             self = .review(BotThreadReview(
-                model: review.model, nanoUsd: review.nanoUsd, isPassed: review.passed, severityId: review.severity,
+                model: review.modelName, nanoUsd: review.nanoUsd, isPassed: review.passed, severityId: review.severity,
                 reasons: sidecarValues(review.reasons?.len(), { review.reasons?.get($0) }) {
                     .init(criterion: $0.criterion, finding: $0.finding, evidence: $0.evidence)
                 }
@@ -349,7 +360,8 @@ private extension BotThreadPart {
             self = .result(BotThreadResult(result))
         } else if let line = row.line {
             self = .line(BotThreadLine(
-                whatId: line.what, text: line.text, detail: line.detail, first: line.first, second: line.second
+                whatId: line.what, text: line.text, detail: line.detail, first: line.first, second: line.second,
+                causeId: line.waitCause
             ))
         } else {
             return nil
@@ -385,6 +397,8 @@ private extension BotThreadTool {
         jobReason = tool.jobReason
         jobError = tool.jobError
         parkedOutcomeId = tool.parkedOutcome
+        needsId = tool.needs
+        needsOf = tool.needsOf
     }
 }
 

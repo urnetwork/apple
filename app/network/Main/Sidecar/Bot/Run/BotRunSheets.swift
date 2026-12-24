@@ -73,7 +73,7 @@ struct BotModelChangeSheet: View {
         KitSheet(heading: sidecarText("bot_run_models_title")) {
             KitSection {
                 KitGroup {
-                    KitRow(title: change.toModel, supporting: change.fromModel, isWhole: true)
+                    KitRow(title: change.toModelName, supporting: change.fromModelName, isWhole: true)
                 }
             }
             switch change.stateId {

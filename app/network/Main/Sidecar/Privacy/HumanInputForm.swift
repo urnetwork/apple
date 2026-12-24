@@ -28,21 +28,34 @@ struct HumanInputForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.m) {
             asked
-            ForEach(Array(request.fields.enumerated()), id: \.offset) { index, field in
-                self.field(field, at: index)
-            }
-            // no key submits, and Submit is not the default one
-            KitButtonPair(
-                secondary: KitAction(label: String(localized: "Cancel"), isEnabled: controller != nil) {
-                    entry.clear()
-                    controller?.decline(version: request.version)
-                },
-                primary: KitAction(label: sidecarText("private_submit"), isEnabled: controller != nil) {
-                    controller?.submit(entry.take(request.fields), version: request.version)
+            if request.canSubmit {
+                ForEach(Array(request.fields.enumerated()), id: \.offset) { index, field in
+                    self.field(field, at: index)
                 }
-            )
+                // no key submits, and Submit is not the default one
+                KitButtonPair(
+                    secondary: cancel,
+                    primary: KitAction(label: sidecarText("private_submit"), isEnabled: controller != nil) {
+                        controller?.submit(entry.take(request.fields), version: request.requestVersion)
+                    }
+                )
+            } else {
+                // no field that would look as if it could be answered here
+                KitNote(text: sidecarText("private_cannot_answer"))
+                KitButton(action: cancel, isFullWidth: true)
+            }
+            if 1 < request.pendingCount {
+                KitNote(text: sidecarText("private_more_waiting", request.pendingCount - 1))
+            }
         }
         .onDisappear { entry.clear() }
+    }
+
+    private var cancel: KitAction {
+        KitAction(label: String(localized: "Cancel"), isEnabled: controller != nil) {
+            entry.clear()
+            controller?.decline(version: request.requestVersion)
+        }
     }
 
     @ViewBuilder
@@ -68,12 +81,36 @@ struct HumanInputForm: View {
             }
         }
         KitCode(text: request.call)
-        words(sidecarAddress(request.destination), color: theme.textColor)
-        if !request.warning.isEmpty {
-            words(request.warning, color: KitTone.caution.textColor)
+        if Self.longCall < request.callCharacterCount {
+            // its end is out of sight
+            KitNote(text: sidecarText("private_call_length", request.callCharacterCount))
+        }
+        if 0 < request.hiddenCount {
+            words(sidecarText("programs_hidden_characters", request.hiddenCount), color: KitTone.caution.textColor)
+        }
+        if !request.destination.isEmpty {
+            words(sidecarAddress(request.destination), color: theme.textColor)
+        }
+        if let why = Self.address(flagId: request.destinationFlagId) {
+            words(why, color: KitTone.caution.textColor)
         }
         if let facts = Self.facts(request) {
             KitNote(text: facts)
+        }
+    }
+
+    /// about what a phone shows of it at once
+    private static let longCall = 600
+
+    /// Why to read the address twice. One this build doesn't know says so too.
+    static func address(flagId: String) -> String? {
+        switch flagId {
+        case "": return nil
+        case SdkSidecarHumanInputAddressPlainHttp: return sidecarText("private_address_http")
+        case SdkSidecarHumanInputAddressPunycode: return sidecarText("private_address_letters")
+        case SdkSidecarHumanInputAddressLookalike: return sidecarText("private_address_lookalike")
+        case SdkSidecarHumanInputAddressIp: return sidecarText("private_address_number")
+        default: return sidecarText("private_address_unreadable")
         }
     }
 

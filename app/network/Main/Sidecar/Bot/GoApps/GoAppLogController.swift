@@ -64,7 +64,7 @@ final class GoAppLogController: SidecarScreenController {
             next.search = snapshot.search
             return next.lines.apply(snapshot.list) { index in
                 snapshot.rows?.get(index).map {
-                    .init(
+                    GoAppLogScreen.Line(
                         id: $0.key, version: $0.version, isOurs: $0.streamId == SdkSidecarGoAppLogApp, text: $0.text
                     )
                 }

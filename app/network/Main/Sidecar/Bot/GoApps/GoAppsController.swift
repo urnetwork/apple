@@ -105,7 +105,7 @@ final class GoAppsController: SidecarScreenController {
             next.foundCount = snapshot.found
             next.canMake = snapshot.canMake
             next.make = snapshot.make.map {
-                .init(
+                GoAppsScreen.Make(
                     name: $0.name, isMaking: $0.making, errorId: $0.errorId, errorText: $0.errorText, key: $0.key
                 )
             }

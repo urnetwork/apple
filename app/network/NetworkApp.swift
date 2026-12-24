@@ -458,6 +458,7 @@ struct NetworkApp: App {
             // and drops the trial reminder: both local notification families
             // go at sign-out
             TrialReminderNotice.withdraw()
+            BotProgramNotice.withdraw()
             // and the Pro-ending notification the data and plan alerts keep
             DataPlanAlertsModel.shared.signedOut()
         }

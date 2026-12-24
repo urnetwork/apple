@@ -139,6 +139,7 @@ private struct SidecarLinkLanding: ViewModifier {
             }
             // over every tab, as a link is
             .asksForHumanInput()
+            .tellsOfPrograms()
     }
 
     private func landSection() {

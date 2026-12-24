@@ -78,6 +78,80 @@ struct CloudTests {
         #expect(CloudWords.error("new", text: "", cloudId: "") == sidecarText("storage_act_refused"))
     }
 
+    private func enclave(_ id: String = "a", isUnfinished: Bool = true) -> CloudMachine {
+        CloudMachine(
+            id: id, cloudId: SdkSidecarCloudGoogle, accountName: "", regionId: "us-east1",
+            kindId: SdkSidecarCloudKindAgentsEnclave, sizeId: "", diskGib: 0, confidentialId: "",
+            stateId: SdkSidecarCloudMachineFailed, reasonText: "", holdsStore: false, monthlyMicros: 0,
+            errorId: "", errorText: "", isUnfinished: isUnfinished
+        )
+    }
+
+    @Test func anUnfinishedEnclaveHasItsDeleteOnTheListAndNoPage() {
+        var screen = CloudMachinesScreen()
+        screen.machines = [enclave(), enclave("b", isUnfinished: false)]
+        #expect(screen.detailId == nil)
+        // known by the list alone, as when its own read failed
+        screen.openId = "a"
+        #expect(screen.detailId == nil)
+        screen.machine = enclave()
+        #expect(screen.detailId == nil)
+        screen.openId = "b"
+        screen.machine = enclave("b", isUnfinished: false)
+        #expect(screen.detailId == "b")
+
+        let card = CloudUnfinished(enclave(), in: screen)
+        #expect(card.line == sidecarText("cloud_unfinished_line", sidecarText("cloud_google")))
+        #expect(card.note == nil)
+        #expect(!card.asksSignIn)
+        #expect(!card.isBusy)
+    }
+
+    /// The read after a refused delete can succeed, since the record is the
+    /// network's own: the refusal alone says that the cloud wants a sign-in.
+    @Test func aDeleteThatWantsASignInAsksForItOnItsOwnCardAlone() {
+        var screen = CloudMachinesScreen()
+        screen.machines = [enclave(), enclave("b")]
+        screen.openId = "a"
+        screen.machine = enclave()
+        screen.notice = CloudNotice(
+            id: SdkSidecarCloudMachineNoticeRefused, errorId: SdkSidecarCloudErrorSignIn, text: ""
+        )
+        let refused = CloudUnfinished(enclave(), in: screen)
+        #expect(refused.asksSignIn)
+        #expect(refused.line == sidecarText("cloud_unfinished_signin", sidecarText("cloud_google")))
+        #expect(refused.note == nil)
+        #expect(!CloudUnfinished(enclave("b"), in: screen).asksSignIn)
+
+        screen.actId = SdkSidecarCloudMachineActSignIn
+        #expect(CloudUnfinished(enclave(), in: screen).isBusy)
+        #expect(!CloudUnfinished(enclave("b"), in: screen).isBusy)
+
+        // signed in: what is left is deleted by the person's next Delete
+        screen.actId = ""
+        screen.notice = CloudNotice(id: SdkSidecarCloudMachineNoticeSignedIn, errorId: "", text: "")
+        let signedIn = CloudUnfinished(enclave(), in: screen)
+        #expect(!signedIn.asksSignIn)
+        #expect(signedIn.note == sidecarText("cloud_notice_signed_in"))
+    }
+
+    @Test func aDeleteThatRunsOrHasNoAnswerIsSaidOnTheCard() {
+        var screen = CloudMachinesScreen()
+        screen.machines = [enclave()]
+        screen.openId = "a"
+        screen.machine = enclave()
+        screen.needsSignIn = true
+        screen.actId = SdkSidecarCloudMachineActDelete
+        let running = CloudUnfinished(enclave(), in: screen)
+        #expect(running.isBusy)
+        #expect(!running.asksSignIn)
+
+        screen.needsSignIn = false
+        screen.actId = ""
+        screen.notice = CloudNotice(id: SdkSidecarCloudMachineNoticeCheck, errorId: "", text: "")
+        #expect(CloudUnfinished(enclave(), in: screen).note == sidecarText("storage_act_check"))
+    }
+
     #if os(iOS)
     @Test func aKeyIsNamedByItsMachineAlone() throws {
         let id = "0b1e0d6e-3b0f-4f3a-9d0c-5b0a7f1c2d3e"

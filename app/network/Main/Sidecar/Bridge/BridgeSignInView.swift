@@ -48,6 +48,8 @@ private struct BridgeSignInPage: View {
                 onRetry: { controller?.refresh() }
             ) {
                 KitOutcome(screen.isEditDropped ? sidecarText("team_error_changed") : nil)
+                // "off" alone would say that nobody pays any more
+                KitPageNote(screen.isEndingCharges ? sidecarText("bridge_visitor_pending") : nil)
                 audience
                 if screen.isSignInOn {
                     pays
@@ -72,7 +74,7 @@ private struct BridgeSignInPage: View {
                 }
             }
         }
-        .kitFoot(isShown: screen.isEdited) {
+        .kitFoot(isShown: screen.hasSave) {
             TeamFoot(
                 note: nil,
                 action: KitAction(label: String(localized: "Save"), isEnabled: screen.canSave && controller != nil) {

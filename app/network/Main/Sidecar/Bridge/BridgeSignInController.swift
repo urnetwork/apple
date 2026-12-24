@@ -58,9 +58,15 @@ struct BridgeSignInScreen: SidecarScreenValue {
     var inviteErrorId = ""
     var isEdited = false
     var canSave = false
+    /// what visitors agreed to pay is off here and still ends at the server.
+    /// The sdk goes on ending it by itself, and a save ends it too
+    var isEndingCharges = false
     /// an edit was dropped, since it was changed elsewhere
     var isEditDropped = false
     var save: Save?
+
+    /// There is something to save.
+    var hasSave: Bool { isEdited || isEndingCharges }
 }
 
 final class BridgeSignInController: SidecarScreenController {
@@ -101,6 +107,7 @@ final class BridgeSignInController: SidecarScreenController {
         next.inviteErrorId = snapshot.inviteErrorId
         next.isEdited = snapshot.edited
         next.canSave = snapshot.canSave
+        next.isEndingCharges = snapshot.chargesPending
         next.isEditDropped = snapshot.editDropped
         next.save = snapshot.save.map { save in
             .init(

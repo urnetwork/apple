@@ -76,6 +76,10 @@ final class SidecarShellController: SidecarScreenController {
         shell.setBeta(stateId, signInId: signInId)
     }
 
+    func setForeground(_ foreground: Bool) {
+        shell.setForeground(foreground)
+    }
+
     func attach(_ sidecar: SdkSidecar?) {
         shell.attach(sidecar)
     }
@@ -157,7 +161,8 @@ extension SidecarShellScreen {
                 tabs.append(Tab(
                     id: id,
                     screenId: tab.screenId,
-                    badge: tab.hasBadge ? Self.badge(count: tab.badgeCount, over: tab.badgeOver) : nil
+                    badge: tab.hasBadge ? Self.badge(count: tab.badgeCount, over: tab.badgeOver) : nil,
+                    isWorking: tab.working
                 ))
             }
         }

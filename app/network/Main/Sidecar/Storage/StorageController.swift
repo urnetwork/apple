@@ -28,6 +28,8 @@ struct StorageScreen: SidecarScreenValue {
         let usedByteCount: Int64
         /// 0 for no cap
         let capByteCount: Int64
+        /// what the cap can be, smallest first; 0 is no cap
+        let capChoices: [Int64]
         /// 0 when not known
         let diskByteCount: Int64
         let diskFreeByteCount: Int64
@@ -57,6 +59,9 @@ struct StorageScreen: SidecarScreenValue {
     var shown = KitShown.loading
     /// nil when the storage doesn't say enough of it
     var place: Place?
+    /// there is no `place` because the network's plan isn't known yet, which
+    /// isn't a failed read and goes by itself
+    var isPlaceNotKnown = false
     var part: Part?
     var sync: Sync?
     var fullHolderName = ""
@@ -110,13 +115,15 @@ final class StorageController: SidecarScreenController {
                         endsAt: sidecarDate(millis: $0.endsAtMillis) ?? sidecarDate(millis: $0.graceEndsAtMillis)
                     )
                 },
-                part: snapshot.part.map {
+                isPlaceNotKnown: snapshot.whereNotKnown,
+                part: snapshot.part.map { part in
                     .init(
-                        id: $0.id_,
-                        usedByteCount: $0.usedByteCount,
-                        capByteCount: $0.capByteCount,
-                        diskByteCount: $0.diskByteCount,
-                        diskFreeByteCount: $0.diskFreeByteCount
+                        id: part.id_,
+                        usedByteCount: part.usedByteCount,
+                        capByteCount: part.capByteCount,
+                        capChoices: (0..<(part.capChoices?.len() ?? 0)).compactMap { part.capChoices?.get($0) },
+                        diskByteCount: part.diskByteCount,
+                        diskFreeByteCount: part.diskFreeByteCount
                     )
                 },
                 sync: snapshot.sync.map {

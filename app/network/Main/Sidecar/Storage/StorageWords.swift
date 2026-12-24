@@ -94,14 +94,4 @@ enum StorageWords {
     static func day(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .omitted)
     }
-
-    /// The sizes a cap can have: whole ones up to the disk's, and the one it
-    /// has now. 0 is no cap.
-    static func capChoices(capByteCount: Int64, diskByteCount: Int64) -> [Int64] {
-        let gigabyte: Int64 = 1_000_000_000
-        let sizes = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
-            .map { $0 * gigabyte }
-            .filter { diskByteCount == 0 || $0 <= diskByteCount }
-        return [0] + Set(sizes + [capByteCount]).subtracting([0]).sorted()
-    }
 }

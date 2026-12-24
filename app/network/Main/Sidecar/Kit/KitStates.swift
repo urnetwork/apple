@@ -217,11 +217,7 @@ struct KitAttention: View {
     var refuse: KitAction?
 
     var body: some View {
-        KitPinned(name: title, request: AnyHashable([title, message ?? "", command ?? ""]), around: 2 * KitSpace.m) {
-            Text(verbatim: title)
-                .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(KitTone.caution.textColor)
-                .accessibilityAddTraits(.isHeader)
+        KitAttentionCard(title: title, request: AnyHashable([title, message ?? "", command ?? ""])) {
             if let message {
                 Text(verbatim: message)
                     .font(themeManager.currentTheme.kitDetailFont)
@@ -236,6 +232,29 @@ struct KitAttention: View {
             } else if !actions.isEmpty {
                 KitActions(actions: actions, menuLabel: title)
             }
+        }
+    }
+}
+
+/// The same card round words of any kind. `request` is all that `acts` decide:
+/// it is another request as this changes.
+struct KitAttentionCard<Words: View, Acts: View>: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let title: String
+    let request: AnyHashable
+    @ViewBuilder let words: Words
+    @ViewBuilder let acts: Acts
+
+    var body: some View {
+        KitPinned(name: title, request: request, around: 2 * KitSpace.m) {
+            Text(verbatim: title)
+                .font(themeManager.currentTheme.kitBodyFont)
+                .foregroundColor(KitTone.caution.textColor)
+                .accessibilityAddTraits(.isHeader)
+            words
+        } acts: {
+            acts
         }
         .padding(.horizontal, KitSpace.edge)
         .padding(.vertical, KitSpace.m)
@@ -257,9 +276,10 @@ struct KitAttention: View {
 struct KitCode: View {
     let text: String
     var isWords = false
+    var selectionAction: KitSelectionAction?
 
     var body: some View {
-        KitCodeText(text: text, isWords: isWords)
+        KitCodeText(text: text, isWords: isWords, selectionAction: selectionAction)
             .padding(.horizontal, KitSpace.m)
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, alignment: .leading)

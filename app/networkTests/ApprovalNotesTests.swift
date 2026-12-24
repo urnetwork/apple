@@ -1,0 +1,120 @@
+//
+//  ApprovalNotesTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+/// What a request's page says by the sdk's ids. Whatever this build has no
+/// words for still shows, in the core's English.
+struct ApprovalNotesTests {
+
+    private func note(_ id: String, field: String = "", values: [ApprovalValue] = []) -> ApprovalNote {
+        ApprovalNote(id: id, fieldId: field, values: values, text: "The core's English.")
+    }
+
+    private func line(
+        _ id: String, name: String = "", values: [ApprovalValue] = [], text: String = "", isOutside: Bool = false,
+        entryNumber: Int64 = 0
+    ) -> ApprovalLine {
+        ApprovalLine(
+            id: id, name: name, values: values, text: text, isOutside: isOutside, entryNumber: entryNumber,
+            before: "", isChange: false
+        )
+    }
+
+    private func value(_ kindId: String, id: String = "", text: String = "", number: Int64 = 0) -> ApprovalValue {
+        ApprovalValue(id: id, kindId: kindId, text: text, number: number)
+    }
+
+    // MARK: sentences
+
+    @Test func aSentenceIsInThePersonsWords() {
+        #expect(ApprovalNoteWords.sentence(note("does_send_mail")) != "The core's English.")
+        let hidden = ApprovalNoteWords.sentence(note("event_hidden", field: "title"))
+        #expect(hidden.contains(PendingApprovalWords.label("title")))
+        #expect(!hidden.contains("%"))
+    }
+
+    @Test func aSentenceWithoutWordsIsTheCores() {
+        #expect(ApprovalNoteWords.sentence(note("")) == "The core's English.")
+        #expect(ApprovalNoteWords.sentence(note("a_newer_note")) == "The core's English.")
+        // its words want the name of a line, which it doesn't bring
+        #expect(ApprovalNoteWords.sentence(note("event_hidden")) == "The core's English.")
+    }
+
+    @Test func whatTheRequestHoldsStandsBesideTheSentence() {
+        let link = note("event_link", values: [value("content", id: "url", text: "https://example.com/")])
+        #expect(!ApprovalNoteWords.sentence(link).contains("example.com"))
+        #expect(ApprovalNoteWords.quoted(link).map(\.value) == ["https://example.com/"])
+    }
+
+    // MARK: lines
+
+    @Test func aLineWithoutALabelGoesByItsName() {
+        #expect(PendingApprovalWords.fact(line("a_newer_line", name: "newer line", text: "x")).label == "newer line")
+        #expect(PendingApprovalWords.fact(line("record_name", name: "name", text: "x")).label != "name")
+        #expect(PendingApprovalWords.fact(line("path", text: "x", entryNumber: 2)).label.hasSuffix(2.formatted()))
+    }
+
+    @Test func aValueIsWrittenAsItsKindIs() {
+        #expect(ApprovalNoteWords.value(value("count", number: 12)) == 12.formatted())
+        #expect(ApprovalNoteWords.value(value("amount", text: "USD", number: 1_500_000_000))?.contains("1") == true)
+        #expect(ApprovalNoteWords.value(value("word", id: "per_day", text: "the core's")) != "the core's")
+        #expect(ApprovalNoteWords.value(value("word", id: "a_newer_word", text: "the core's")) == "the core's")
+        #expect(ApprovalNoteWords.value(value("a newer kind", text: "whole")) == "whole")
+    }
+
+    /// A count or a time of a newer kind is no text.
+    @Test func aLineWithAValueNobodyKnowsShowsWhole() {
+        let newer = line("budget", values: [value("content", text: "5"), value("a newer kind", number: 7)], text: "5 of 7")
+        #expect(PendingApprovalWords.fact(newer).value == "5 of 7")
+    }
+
+    @Test func everyValueOfALineShows() {
+        let to = line("to", values: ["ada@example.com", "bob@example.com"].map { value("content", text: $0) })
+        #expect(PendingApprovalWords.fact(to).value == "ada@example.com\nbob@example.com")
+    }
+
+    /// Or it could pass for the page's own words.
+    @Test func whatSomebodyElseWroteStandsInABoxOfItsOwn() {
+        #expect(PendingApprovalWords.isBoxed(line("agent_reason", values: [value("content", text: "Go on")], isOutside: true)))
+        #expect(PendingApprovalWords.isBoxed(line("content", values: [value("content", text: "one\ntwo")])))
+        #expect(!PendingApprovalWords.isBoxed(line("record_type", values: [value("content", text: "TXT")])))
+    }
+
+    // MARK: the core's text
+
+    @Test func theCoresTextShowsUnlessThePartsSayAllOfIt() {
+        for isWorded in [false, true] {
+            let shown = isWorded ? "" : "send mail"
+            let detail = SdkSidecarApprovalDetail()
+            detail.text = "send mail"
+            detail.worded = isWorded
+            #expect(PendingApproval(detail).text == shown)
+
+            let asked = SdkSidecarThreadApprovalView()
+            asked.approvalKind = "mail_send"
+            asked.text = "send mail"
+            asked.worded = isWorded
+            #expect(PendingApproval(asked).text == shown)
+            #expect(PendingApproval(asked).actionId == "mail_send")
+        }
+    }
+}
+
+extension PendingApproval {
+    /// An agent's request that this device may decide.
+    static func asked(text: String, lines: [ApprovalLine] = []) -> PendingApproval {
+        .init(
+            version: 1, key: "one", kindId: "request", actionId: "mail_send", approvalId: "", deviceName: "",
+            deviceId: "", memberId: "", at: nil, safetyNumber: "", text: text, useCount: 1, isTemplate: false,
+            reasons: [], meanings: [], warnings: [], lines: lines, supportLines: [], events: [], oldDevices: [],
+            asksPresence: false, asksCompare: false, isCompared: false, offersApprove: true, canApprove: true,
+            canDeny: true, canRevoke: false
+        )
+    }
+}

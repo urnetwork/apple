@@ -18,6 +18,15 @@ enum SidecarHostAction {
     case pair
 }
 
+/// What Support has in the place of a Sidecar, as the sdk's host says it.
+struct SidecarHelp: Equatable {
+    /// why there is none to write with, an id that goes with the message; ""
+    /// while there is one or may soon be
+    var reasonId = ""
+    /// the phone has no network at all
+    var isOffline = false
+}
+
 enum SidecarHostState: Equatable {
     /// the gate is closed, or this build has no host
     case off
@@ -27,8 +36,9 @@ enum SidecarHostState: Equatable {
     case paused
     /// the host is opening the Sidecar and has no state from the core yet
     case starting
-    /// the keychain is closed until the person unlocks the device
-    case locked
+    /// the keychain is closed until the person unlocks the device, or uses
+    /// the app. `canRetry` where asking for it once more may help
+    case locked(canRetry: Bool = false)
     /// not a member of the network yet, or no longer, and why
     case unenrolled(reason: String)
     case offline(reason: String)

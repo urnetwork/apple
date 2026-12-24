@@ -173,10 +173,9 @@ struct BotThreadRowView: View, Equatable {
             if approval.isTainted {
                 detail(sidecarText("private_outside"), color: KitTone.caution.textColor)
             }
-            KitCodeText(text: approval.text, isMuted: true, selectionAction: redaction?.selectionAction)
-            if approval.isShortened {
-                BotCodeText(text: "…", isMuted: true)
-            }
+            ApprovalRequest(
+                approval: approval.request, isCut: approval.isShortened, selectionAction: redaction?.selectionAction
+            )
         }
     }
 

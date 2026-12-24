@@ -31,7 +31,7 @@ extension SidecarHostState {
     /// helps.
     var action: SidecarHostAction? {
         switch self {
-        case .unavailable(_, _, let canRetry):
+        case .unavailable(_, _, let canRetry), .locked(let canRetry):
             return canRetry ? .retry : nil
         case .daemon(let standing):
             return standing.button
@@ -112,8 +112,15 @@ extension SidecarHostState {
         case SidecarPhoneName.unavailablePersonUnknown:
             // the sign-in names nobody, which only a new one mends
             return "sidecar_state_not_signed_in"
+        case SidecarPhoneName.unavailableOtherSignIn:
+            // it is another member's of the network, and asking again won't help
+            return "sidecar_state_other_sign_in"
         case SidecarPhoneName.unavailableEnrollRefused:
             return "sidecar_state_enroll_refused"
+        case SidecarPhoneName.unavailableNoConnection:
+            return "sidecar_state_no_connection"
+        case SidecarPhoneName.unavailableNoAnswer:
+            return "sidecar_state_no_answer"
         case SidecarPhoneName.unavailableKeyStoreFailed:
             return "sidecar_state_keystore_failed"
         case SidecarPhoneName.unavailableOpenFailed:

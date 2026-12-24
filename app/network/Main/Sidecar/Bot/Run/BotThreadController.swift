@@ -133,9 +133,9 @@ struct BotThreadStatus {
 
 struct BotThreadApproval {
     let approvalId: String
-    /// the whole of what is approved, unless it is shortened, which this
-    /// screen then can't approve
-    let text: String
+    /// all of what is approved. Its text is cut where it is shortened, which
+    /// the card says
+    let request: PendingApproval
     let isShortened: Bool
     let isTainted: Bool
     /// "" while it waits, else approved, denied, expired, cancelled or resolved
@@ -340,7 +340,7 @@ private extension BotThreadPart {
             ))
         } else if let approval = row.approval {
             self = .approval(BotThreadApproval(
-                approvalId: approval.approvalId, text: approval.text, isShortened: approval.shortened,
+                approvalId: approval.approvalId, request: PendingApproval(approval), isShortened: approval.shortened,
                 isTainted: approval.tainted, stateId: approval.state, isAutomatic: approval.automatic,
                 note: approval.note, isParked: approval.parked, isChanged: approval.changed,
                 devices: approval.answerDevices.map(sidecarStrings) ?? [], hasMoreDevices: approval.answerDevicesMore

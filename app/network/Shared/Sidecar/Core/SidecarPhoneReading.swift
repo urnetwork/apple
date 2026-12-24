@@ -24,7 +24,13 @@ enum SidecarPhoneName {
 
     static let unavailableNotPreview = "not_preview"
     static let unavailablePersonUnknown = "person_unknown"
+    static let unavailableOtherSignIn = "other_sign_in"
     static let unavailableEnrollRefused = "enroll_refused"
+    /// it isn't set up and the phone has no network: it goes on by itself once
+    /// there is one
+    static let unavailableNoConnection = "no_connection"
+    /// the server didn't answer the set-up: the sdk asks again by itself
+    static let unavailableNoAnswer = "no_answer"
     static let unavailableKeyStoreFailed = "keystore_failed"
     static let unavailableOpenFailed = "open_failed"
     static let unavailableUnknownState = "unknown_state"
@@ -71,7 +77,7 @@ struct SidecarPhoneReading: Equatable {
         case SidecarPhoneName.stateStarting:
             return .starting
         case SidecarPhoneName.stateLocked:
-            return .locked
+            return .locked(canRetry: canRetry)
         case SidecarPhoneName.stateUnenrolled:
             return .unenrolled(reason: reason)
         case SidecarPhoneName.stateOffline:

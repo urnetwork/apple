@@ -33,6 +33,13 @@ enum KitEnd {
     case menu([KitAction], label: String)
     /// a change to the row is on its way
     case busy
+
+    var isToggle: Bool {
+        if case .toggle = self {
+            return true
+        }
+        return false
+    }
 }
 
 /// The one list element: an optional leading icon or avatar, a title on one
@@ -49,6 +56,7 @@ enum KitEnd {
 /// it wraps, `supportingShort` is what is left; a screen reader hears all of it.
 /// A title that a person decides by, such as
 /// an answer to choose or a price, is `isWhole`: it takes the lines it needs.
+/// So does the title of a switch, which the person agrees to with it.
 struct KitRow<Leading: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     /// 100 at the person's own text size, for KitRules.titleLines
@@ -179,7 +187,9 @@ struct KitRow<Leading: View>: View {
                 .font(themeManager.currentTheme.kitBodyFont)
                 // the supporting line, which says why, keeps its contrast
                 .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
-                .lineLimit(isWhole ? nil : max(titleLines, KitRules.titleLines(fontScale: fontPercent / 100)))
+                .lineLimit(
+                    isWhole || end.isToggle ? nil : max(titleLines, KitRules.titleLines(fontScale: fontPercent / 100))
+                )
             if let supporting {
                 if let supportingShort {
                     ViewThatFits(in: .horizontal) {
@@ -477,7 +487,7 @@ extension View {
 }
 
 /// What parts two rows of a card.
-private struct KitHairline: View {
+struct KitHairline: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {

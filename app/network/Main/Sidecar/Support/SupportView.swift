@@ -12,11 +12,17 @@ import SwiftUI
 import URnetworkSdk
 
 struct SupportView: View {
+    @EnvironmentObject private var host: SidecarHost
+
     var body: some View {
-        SidecarScreen(open: SupportController.init) { screen, controller in
-            SupportPage(screen: screen ?? SupportScreen(), controller: controller)
-                // what the person typed and opened is of one controller
-                .id(controller.map { ObjectIdentifier($0) })
+        if host.help.reasonId.isEmpty {
+            SidecarScreen(open: SupportController.init) { screen, controller in
+                SupportPage(screen: screen ?? SupportScreen(), controller: controller)
+                    // what the person typed and opened is of one controller
+                    .id(controller.map { ObjectIdentifier($0) })
+            }
+        } else {
+            SupportForm()
         }
     }
 }
@@ -41,6 +47,11 @@ private enum SupportSheet {
     }
 }
 
+/// The rows on the screen. Nothing draws them, so it publishes nothing.
+private final class SupportInView {
+    var ids: Set<String> = []
+}
+
 private struct SupportPage: View {
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
 
@@ -57,11 +68,7 @@ private struct SupportPage: View {
     @State private var confirmation: KitConfirmation?
     @State private var query = ""
     @State private var text: String
-    /// the controller's draft on its way into the field, which is no change of
-    /// the person's
-    @State private var taken: String?
-    @State private var isAtNewest = true
-    @State private var newestAsks = 0
+    @State private var inView = SupportInView()
 
     init(screen: SupportScreen, controller: SupportController?) {
         self.screen = screen
@@ -83,25 +90,12 @@ private struct SupportPage: View {
                 screen: screen,
                 controller: controller,
                 text: $text,
-                showsNewest: !isAtNewest,
-                onNotice: { opened = .notice },
-                onNewest: {
-                    newestAsks += 1
-                    controller?.showNewest()
-                }
+                onNotice: { opened = .notice }
             )
         }
-        .onChange(of: screen.draftVersion) { _ in
-            taken = screen.draft
-            text = screen.draft
-        }
-        .onChange(of: text) { typed in
-            let isTaken = typed == taken
-            taken = nil
-            if !isTaken {
-                controller?.setDraft(typed)
-            }
-        }
+        .modifier(SupportTyping(text: $text, draft: screen.draft, draftVersion: screen.draftVersion) {
+            controller?.setDraft($0)
+        })
         .onChange(of: query) { controller?.search($0) }
         .sidecarSheet(sheet, id: \.id, onClose: closeSheet) { sheet in
             content(of: sheet)
@@ -133,14 +127,15 @@ private struct SupportPage: View {
             group: { screen.days[$0.id] ?? "" },
             onOlder: { controller?.loadOlder() },
             onNewer: { controller?.loadNewer() },
-            onAtNewest: {
-                isAtNewest = $0
-                controller?.setAtNewest($0)
+            onAtNewest: { controller?.setAtNewest($0) },
+            onInView: {
+                inView.ids = Set($0.ids)
+                controller?.setInView($0)
+                screen.rows.rows.forEach(see)
             },
-            goToNewest: newestAsks
+            goToRow: screen.goal
         ) { row in
             SupportMessage(row: row, acts: acts(on: row), isBusy: isBusy(row))
-                .onAppear { see(row) }
                 .onChange(of: row.isUnread) { _ in see(row) }
         } head: {
             if screen.showsFilters {
@@ -177,8 +172,9 @@ private struct SupportPage: View {
         }
     }
 
+    /// A reply is read once it was on the screen.
     private func see(_ row: SupportScreen.Row) {
-        if row.isUnread {
+        if row.isUnread && inView.ids.contains(row.id) {
             controller?.markSeen(row)
         }
     }

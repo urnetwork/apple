@@ -18,12 +18,10 @@ struct BotApprovalsScreen: SidecarScreenValue {
         let version: Int64
         let agentId: String
         let runId: String
-        let at: Date?
-        let text: String
+        /// what is asked, as the decision signs it, nil for nothing to decide on
+        let request: PendingApproval?
         /// its run read content from outside
         let isTainted: Bool
-        let canApprove: Bool
-        let canDeny: Bool
         /// the decision is on its way
         let isDeciding: Bool
         /// what came of the last one, an SdkSidecarApprovalsOutcome*, and the
@@ -34,6 +32,9 @@ struct BotApprovalsScreen: SidecarScreenValue {
         /// more. Nobody knows whether one of them is on
         var devices: [String] = []
         var hasMoreDevices = false
+
+        var canApprove: Bool { request?.canApprove ?? false }
+        var canDeny: Bool { request?.canDeny ?? false }
     }
 
     var version: Int64 = 0
@@ -107,12 +108,8 @@ private extension BotApprovalsScreen.Approval {
         version = approval.version
         agentId = approval.agentId
         runId = approval.runId
-        at = sidecarDate(millis: approval.detail?.atMillis ?? 0)
-        text = approval.detail?.text ?? ""
+        request = approval.detail.map(PendingApproval.init)
         isTainted = approval.tainted
-        // a request without its text shows nothing to decide on
-        canApprove = approval.detail?.canApprove ?? false
-        canDeny = approval.detail?.canDeny ?? false
         isDeciding = !approval.decidingId.isEmpty
         outcomeId = approval.outcomeId
         outcomeText = approval.outcomeText

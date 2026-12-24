@@ -94,11 +94,15 @@ struct UpdateReferralNetworkSheet: View {
                     supportingText: viewModel.codeInputSupportingText
 
                 )
+                .keepsSheetDraft($viewModel.referralCode, as: SheetDraftName.referralCode)
 
                 Button(
                     "Update",
                     action: {
                         viewModel.updateReferralNetwork(referralLinkViewModel) {
+                            #if os(macOS)
+                            SheetDrafts.shared.clear(SheetDraftName.referralCode)
+                            #endif
                             // linking a referral network is the royal
                             // welcome moment
                             withAnimation {

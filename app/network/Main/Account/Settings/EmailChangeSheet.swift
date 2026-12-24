@@ -98,6 +98,7 @@ struct EmailChangeSheet: View {
             isEnabled: !model.isBusy,
             disableCapitalization: true
         )
+        .keepsSheetDraft($model.newEmail, as: SheetDraftName.changeEmail)
         #endif
 
         UrButton(
@@ -128,6 +129,9 @@ struct EmailChangeSheet: View {
             action: {
                 Task {
                     if await model.confirm() {
+                        #if os(macOS)
+                        SheetDrafts.shared.clear(SheetDraftName.changeEmail)
+                        #endif
                         // the account's sign-in methods show the new email
                         _ = await networkUserViewModel?.refreshNetworkUser()
                     }

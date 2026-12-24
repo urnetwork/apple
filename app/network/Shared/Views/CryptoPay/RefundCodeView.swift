@@ -37,6 +37,8 @@ struct RefundCodeView: View {
     var saveText: (String) -> Void = RefundCodeView.saveWithPanel
 
     @State private var copied = false
+    /// copied at least once: the buyer has the code
+    @State private var kept = false
 
     /// The label and the line, in the app's language: on screen and in the
     /// saved file alike.
@@ -87,6 +89,7 @@ struct RefundCodeView: View {
                 Button(action: {
                     copyToPasteboard(code)
                     copied = true
+                    kept = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                         copied = false
                     }
@@ -125,6 +128,9 @@ struct RefundCodeView: View {
         .padding(.bottom, 16)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("acceptance.refundCode")
+        // the paid invoice's code shows nowhere else; an open invoice shows
+        // it again
+        .sheetHeld(onCard && !kept)
     }
 
     /// The save panel, with URnetwork-refund-code.txt suggested: the text is

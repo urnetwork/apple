@@ -110,6 +110,7 @@ struct NetworkServerSheet: View {
                 supportingText: "Example: bringyour.com or your custom domain.",
                 isEnabled: managerAvailable
             )
+            .keepsSheetDraft($viewModel.hostName, as: SheetDraftName.networkServerHost)
 
             Spacer().frame(height: 16)
 
@@ -120,6 +121,7 @@ struct NetworkServerSheet: View {
                 supportingText: "Leave blank to derive from the network domain.",
                 isEnabled: managerAvailable
             )
+            .keepsSheetDraft($viewModel.apiUrl, as: SheetDraftName.networkServerApi)
 
             Spacer().frame(height: 16)
 
@@ -130,6 +132,7 @@ struct NetworkServerSheet: View {
                 supportingText: "Use wss:// for secure custom connect servers.",
                 isEnabled: managerAvailable
             )
+            .keepsSheetDraft($viewModel.connectUrl, as: SheetDraftName.networkServerConnect)
 
             if viewModel.showInsecureEndpointWarning {
                 Spacer().frame(height: 12)
@@ -252,6 +255,13 @@ struct NetworkServerSheet: View {
 
         let applied = onApply(normalizedHost, normalizedApiUrl, normalizedConnectUrl)
         if applied {
+            #if os(macOS)
+            SheetDrafts.shared.clear(
+                SheetDraftName.networkServerHost,
+                SheetDraftName.networkServerApi,
+                SheetDraftName.networkServerConnect
+            )
+            #endif
             viewModel.setStatusMessage("Switched to \(normalizedHost)")
             dismiss()
         } else {

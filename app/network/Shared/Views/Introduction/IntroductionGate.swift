@@ -39,3 +39,65 @@ enum IntroductionGate {
         }
     }
 }
+
+#if os(macOS)
+/// The introduction closed on the Mac by a click outside or Escape, which is
+/// neither Skip nor its end: it comes back once, at the app's next start, and
+/// closed again it counts as finished. Remembered on this Mac for the one
+/// network; the SDK's flag, which the phones share, changes only as it
+/// finishes.
+@MainActor
+struct IntroductionReturn {
+
+    enum Closing {
+        /// finished before it closed, or opened by hand
+        case nothing
+        /// closed for the first time
+        case returns
+        /// closed again
+        case finishes
+    }
+
+    /// One start of the app: every window and every rebuilt view shares it.
+    @MainActor
+    final class Start {
+        static let current = Start()
+        fileprivate var closedNetworkId: String?
+    }
+
+    static let defaultsKey = "introduction.closedNetworkId"
+
+    var defaults = UserDefaults.standard
+    var start = Start.current
+
+    /// Whether this start shows the introduction again to `networkId`.
+    func isDue(networkId: String?) -> Bool {
+        guard let networkId, !networkId.isEmpty else {
+            return false
+        }
+        return defaults.string(forKey: Self.defaultsKey) == networkId
+            && start.closedNetworkId != networkId
+    }
+
+    /// The sheet is gone. A network that isn't known can't come back to it.
+    func closed(networkId: String?, introductionComplete: Bool) -> Closing {
+        if isDue(networkId: networkId) {
+            return .finishes
+        }
+        if introductionComplete {
+            return .nothing
+        }
+        guard let networkId, !networkId.isEmpty else {
+            return .finishes
+        }
+        defaults.set(networkId, forKey: Self.defaultsKey)
+        start.closedNetworkId = networkId
+        return .returns
+    }
+
+    /// Finished: nothing comes back.
+    func clear() {
+        defaults.removeObject(forKey: Self.defaultsKey)
+    }
+}
+#endif

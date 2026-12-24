@@ -160,10 +160,7 @@ struct LoginInitialView: View {
                     signButtonText: "Sign in with Solana",
                     signButtonLabelText: "Sign in",
                     message: viewModel.solanaChallengeMessage ?? "",
-                    dismiss: {
-                        if let request = solanaRequest { viewModel.finishSolanaAttempt(request: request) }
-                        solanaAttempt = nil
-                    },
+                    dismiss: closeSolanaSignIn,
                     beginSigning: {
                         guard let request = solanaRequest, request.isCurrent,
                               let message = viewModel.solanaChallengeMessage else { return nil }
@@ -173,6 +170,7 @@ struct LoginInitialView: View {
                     },
                     onFailure: failSolanaSignIn
                 )
+                .onSheetClose(closeSolanaSignIn)
                 .environmentObject(ThemeManager.sheet)
                 .environmentObject(connectWalletProviderViewModel)
                 #if os(iOS)
@@ -756,6 +754,16 @@ struct LoginInitialView: View {
         }
         viewModel.isSigningForCreateNetwork = false
         viewModel.bittensorConnector.presentChooser()
+    }
+
+    /// Closes the Solana sheet and ends its wallet attempt.
+    private func closeSolanaSignIn() {
+        if let request = solanaRequest { viewModel.finishSolanaAttempt(request: request) }
+        solanaAttempt = nil
+        #if os(macOS)
+        // a request that ended meanwhile leaves the sheet open
+        viewModel.presentSigninWithSolanaSheet = false
+        #endif
     }
 
     private func cancelBittensorSignIn() {

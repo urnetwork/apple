@@ -35,6 +35,9 @@ enum SetUpName {
 
     // why a press changed nothing
     static let errorPresence = "presence"
+    /// this computer has no way to ask who is there: the network is started, and
+    /// the code is off
+    static let errorNoUnlock = "no_unlock"
     static let errorOffline = "offline"
     static let errorSignIn = "sign_in"
     static let errorFailed = "failed"
@@ -148,6 +151,8 @@ extension SetUpScreen {
             return nil
         case SetUpName.errorPresence:
             return sidecarText("set_up_error_presence")
+        case SetUpName.errorNoUnlock:
+            return sidecarText("set_up_error_no_unlock")
         case SetUpName.errorOffline:
             // the page's own line for that stands under it already
             return isOffline ? nil : sidecarText("sidecar_state_no_connection")

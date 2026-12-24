@@ -120,7 +120,7 @@ private struct WaitingPage: View {
         code(screen)
         if screen.hasOldDevice, let enter {
             KitSection {
-                KitButton(action: KitAction(label: sidecarText("take_back_title")) { enter(.takeBack) }, weight: .text)
+                KitButton(action: KitAction(label: sidecarText("take_back_title")) { enter(.takeBack()) }, weight: .text)
             }
         }
         KitPageNote(screen.isOffline ? sidecarText("sidecar_state_no_connection") : nil)

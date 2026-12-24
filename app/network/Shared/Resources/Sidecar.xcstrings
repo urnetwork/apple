@@ -421691,6 +421691,185 @@
         }
       }
     },
+    "lost_keys_start_kept" : {
+      "comment" : "A paragraph after \"You can go back to the old device …\" and before a device that lost its keys starts as a new one. It names the exception to \"what it kept here is gone\", and that going back loses nothing either.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أما مساحة التخزين التي كانت على هذا الجهاز وحده فتبقى هنا إلى أن تحذفها. وإذا عدت، يبقى هنا أيضًا ما يكون هذا الجهاز قد خزّنه حتى ذلك الحين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úložiště, které bylo jen na tomto zařízení, zde zůstane, dokud ho nesmažete. Když se vrátíte, zůstane zde i to, co toto zařízení do té doby uložilo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher, der nur auf diesem Gerät war, bleibt hier, bis du ihn löschst. Gehst du zurück, bleibt auch hier, was dieses Gerät bis dahin gespeichert hat."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο χώρος αποθήκευσης που ήταν μόνο σε αυτή τη συσκευή μένει εδώ μέχρι να τον διαγράψετε. Αν επιστρέψετε, μένουν κι εδώ όσα θα έχει αποθηκεύσει αυτή η συσκευή ως τότε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage that was only on this device stays here until you delete it. If you go back, what this device has stored by then stays here too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento que solo estaba en este dispositivo se queda aquí hasta que lo borres. Si vuelves, también se queda aquí lo que este dispositivo haya guardado hasta entonces."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento que solo estaba en este dispositivo se queda aquí hasta que lo borres. Si vuelves, también se queda aquí lo que este dispositivo haya guardado hasta entonces."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento que solo estaba en este dispositivo se queda aquí hasta que lo borres. Si vuelves, también se queda aquí lo que este dispositivo haya guardado hasta entonces."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضای ذخیره‌سازی‌ای که فقط روی این دستگاه بود تا زمانی که حذفش کنید همین‌جا می‌ماند. اگر برگردید، آنچه این دستگاه تا آن زمان ذخیره کرده است نیز همین‌جا می‌ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stockage qui n’était que sur cet appareil reste ici jusqu’à ce que vous le supprimiez. Si vous revenez en arrière, ce que cet appareil aura enregistré d’ici là reste ici aussi."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחסון שהיה רק במכשיר הזה נשאר כאן עד שיימחק. אם חוזרים, גם מה שהמכשיר הזה שמר עד אז נשאר כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जो स्टोरेज सिर्फ़ इसी डिवाइस पर था, वह तब तक यहीं रहेगा जब तक आप उसे मिटाते नहीं। अगर आप लौटते हैं, तो इस डिवाइस ने तब तक जो सहेजा होगा, वह भी यहीं रहेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan yang hanya ada di perangkat ini tetap di sini sampai Anda menghapusnya. Jika Anda kembali, yang sudah disimpan perangkat ini sampai saat itu juga tetap di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo spazio di archiviazione che era solo su questo dispositivo resta qui finché non lo elimini. Se torni indietro, resta qui anche ciò che questo dispositivo avrà salvato fino ad allora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスだけにあったストレージは、削除するまでここに残ります。古いデバイスに戻しても、それまでにこのデバイスが保存した内容はここに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에만 있던 저장소는 삭제할 때까지 여기에 남습니다. 이전 기기로 돌아가더라도 그때까지 이 기기가 저장한 내용도 여기에 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag die alleen op dit apparaat stond, blijft hier tot je die verwijdert. Ga je terug, dan blijft ook hier wat dit apparaat tot dan heeft opgeslagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć, która była tylko na tym urządzeniu, zostaje tutaj, dopóki jej nie usuniesz. Jeśli wrócisz, zostanie tu też to, co to urządzenie do tego czasu zapisze."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O armazenamento que estava só neste dispositivo fica aqui até o eliminar. Se voltar, o que este dispositivo tiver guardado até então também fica aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O armazenamento que estava só neste dispositivo fica aqui até você excluí-lo. Se você voltar, o que este dispositivo tiver armazenado até então também fica aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O armazenamento que estava só neste dispositivo fica aqui até o eliminar. Se voltar, o que este dispositivo tiver guardado até então também fica aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище, которое было только на этом устройстве, останется здесь, пока вы его не удалите. Если вы вернётесь, здесь останется и то, что это устройство к тому времени сохранит."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagring som bara fanns på den här enheten stannar här tills du raderar den. Om du går tillbaka stannar även det som den här enheten har sparat fram till dess."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่จัดเก็บที่มีอยู่เฉพาะในอุปกรณ์นี้จะยังอยู่ที่นี่จนกว่าคุณจะลบออก หากคุณกลับไป สิ่งที่อุปกรณ์นี้จัดเก็บไว้ถึงตอนนั้นจะยังอยู่ที่นี่เช่นกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu cihazda olan depolama alanı, siz silene kadar burada kalır. Geri dönerseniz, bu cihazın o zamana kadar depoladıkları da burada kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховище, яке було лише на цьому пристрої, залишиться тут, доки ви його не видалите. Якщо ви повернетеся, тут залишиться й те, що цей пристрій до того часу збереже."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ chỉ có trên thiết bị này vẫn ở đây cho đến khi bạn xóa. Nếu bạn quay lại, những gì thiết bị này đã lưu đến lúc đó cũng vẫn ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在此设备上的存储会留在这里，直到你将其删除。如果你返回，此设备到那时为止存储的内容也会留在这里。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在此裝置上的儲存空間會留在這裡，直至你將其刪除。如果你返回，此裝置到那時為止儲存的內容也會留在這裡。"
+          }
+        }
+      }
+    },
     "lost_keys_start_title" : {
       "comment" : "The phone apps' page of a device that lost its keys: its secure storage lost them, so what this device kept for the network stays closed. The page offers two ways back: the recovery code, or to start new. The question before that button's act.",
       "localizations" : {
@@ -551568,6 +551747,185 @@
         }
       }
     },
+    "set_up_error_no_unlock" : {
+      "comment" : "The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. \"The words\" are the 12 words of that code, and the button is set_up_without_words.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع هذا الكمبيوتر التأكد من هويتك، ورمز الاسترداد يتطلب ذلك. تابع الآن من دون الكلمات، وأنشئ رمزًا لاحقًا على جهاز آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento počítač nedokáže ověřit, že jste to vy, a kód pro obnovu to vyžaduje. Pokračujte zatím bez slov a kód si vytvořte později na jiném zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Computer kann nicht prüfen, ob du es bist, und ein Wiederherstellungscode braucht das. Mach erst einmal ohne die Wörter weiter und erstelle später auf einem anderen Gerät einen Code."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο υπολογιστής δεν μπορεί να ελέγξει ότι είστε εσείς, και ο κωδικός ανάκτησης το χρειάζεται. Συνεχίστε προς το παρόν χωρίς τις λέξεις και δημιουργήστε κωδικό αργότερα σε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این رایانه نمی‌تواند هویت شما را تأیید کند و کد بازیابی به آن نیاز دارد. فعلاً بدون کلمه‌ها ادامه دهید و بعداً روی دستگاه دیگری کد بسازید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet ordinateur ne peut pas vérifier que c’est bien vous, et un code de récupération l’exige. Continuez sans les mots pour l’instant, et créez un code plus tard sur un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב הזה לא יכול לוודא שזה אתם, וקוד שחזור דורש זאת. אפשר להמשיך בינתיים בלי המילים וליצור קוד מאוחר יותר במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कंप्यूटर जाँच नहीं सकता कि यह आप ही हैं, और रिकवरी कोड के लिए यह ज़रूरी है। अभी शब्दों के बिना जारी रखें और बाद में किसी दूसरे डिवाइस पर कोड बनाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputer ini tidak bisa memastikan bahwa ini Anda, padahal kode pemulihan memerlukannya. Lanjutkan dulu tanpa kata-kata itu, lalu buat kode nanti di perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo computer non può verificare che sia tu, e un codice di recupero lo richiede. Per ora continua senza le parole e crea un codice più tardi su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターでは本人確認ができませんが、復元コードには本人確認が必要です。今は単語なしで続け、後で別のデバイスでコードを作成してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터에서는 본인 확인을 할 수 없는데, 복구 코드를 만들려면 본인 확인이 필요합니다. 지금은 단어 없이 계속하고 나중에 다른 기기에서 코드를 만드세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze computer kan niet controleren of jij het bent, en een herstelcode heeft dat nodig. Ga nu verder zonder de woorden en maak later een code op een ander apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten komputer nie może sprawdzić, że to Ty, a kod odzyskiwania tego wymaga. Na razie kontynuuj bez słów i utwórz kod później na innym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue confirmar que é você, e um código de recuperação precisa disso. Continue por agora sem as palavras e crie um código mais tarde noutro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue confirmar que é você, e um código de recuperação precisa disso. Continue sem as palavras por enquanto e crie um código depois em outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue confirmar que é você, e um código de recuperação precisa disso. Continue por agora sem as palavras e crie um código mais tarde noutro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот компьютер не может проверить, что это вы, а для кода восстановления это нужно. Пока продолжите без слов, а код создайте позже на другом устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här datorn kan inte kontrollera att det är du, och det krävs för en återställningskod. Fortsätt utan orden så länge och skapa en kod senare på en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คอมพิวเตอร์นี้ตรวจสอบไม่ได้ว่าเป็นคุณ แต่รหัสกู้คืนต้องใช้การตรวจสอบนี้ ดำเนินการต่อโดยไม่มีคำเหล่านี้ไปก่อน แล้วค่อยสร้างรหัสในอุปกรณ์อื่นภายหลัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayar siz olduğunuzu doğrulayamıyor, kurtarma kodu ise bunu gerektiriyor. Şimdilik kelimeler olmadan devam edin ve daha sonra başka bir cihazda kod oluşturun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей комп’ютер не може перевірити, що це ви, а для коду відновлення це потрібно. Поки продовжте без слів, а код створіть пізніше на іншому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy tính này không thể kiểm tra đó có phải là bạn không, mà mã khôi phục thì cần điều đó. Tạm thời hãy tiếp tục mà không cần các từ, rồi tạo mã sau trên thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续，稍后在其他设备上创建恢复码。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此電腦無法確認是你本人，而復原碼需要確認。請先不使用單字繼續，稍後在其他裝置上建立復原碼。"
+          }
+        }
+      }
+    },
     "set_up_error_presence" : {
       "comment" : "The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.",
       "localizations" : {
@@ -588638,6 +588996,543 @@
         }
       }
     },
+    "storage_aside_delete_body" : {
+      "comment" : "Under \"Delete this storage for good?\". The storage is this device's own, from before its person went back to an older one. {date} is a day.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتوي على ما خزّنه هذا الجهاز حتى %@: الملفات والبريد وبيانات الدخول المحفوظة والجلسات."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je v něm to, co toto zařízení uložilo do %@: soubory, pošta, uložená přihlášení i relace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darin ist, was dieses Gerät bis %@ gespeichert hat: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περιέχει όσα αποθήκευσε αυτή η συσκευή έως %@: αρχεία, αλληλογραφία, αποθηκευμένα στοιχεία σύνδεσης και συνεδρίες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It holds what this device stored until %@: files, mail, saved logins and sessions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que este dispositivo guardó hasta %@: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que este dispositivo guardó hasta %@: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que este dispositivo guardó hasta %@: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آنچه این دستگاه تا %@ ذخیره کرده بود در آن است: فایل‌ها، ایمیل‌ها، اطلاعات ورود ذخیره‌شده و نشست‌ها."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il contient ce que cet appareil a enregistré jusqu’à cette date (%@) : fichiers, e-mails, identifiants enregistrés et sessions."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש בו מה שהמכשיר הזה שמר עד %@: קבצים, דואר, פרטי כניסה שמורים וסשנים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसमें वह सब है जो इस डिवाइस ने %@ तक सहेजा था: फ़ाइलें, मेल, सहेजे गए लॉगिन और सत्र।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isinya adalah yang disimpan perangkat ini sampai %@: file, email, info masuk tersimpan, dan sesi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene ciò che questo dispositivo ha salvato fino a questa data (%@): file, posta, accessi salvati e sessioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスが %@ までに保存した、ファイル、メール、保存したログイン情報、セッションが入っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기가 %@까지 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hierin staat wat dit apparaat tot %@ heeft opgeslagen: bestanden, e-mail, opgeslagen inloggegevens en sessies."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawiera to, co to urządzenie zapisało do %@: pliki, pocztę, zapisane loginy i sesje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contém o que este dispositivo guardou até %@: ficheiros, correio, inícios de sessão guardados e sessões."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele contém o que este dispositivo armazenou até %@: arquivos, e-mails, logins salvos e sessões."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contém o que este dispositivo guardou até %@: ficheiros, correio, inícios de sessão guardados e sessões."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В нём то, что это устройство сохранило до %@: файлы, почта, сохранённые логины и сеансы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den innehåller det som den här enheten sparade fram till %@: filer, e-post, sparade inloggningar och sessioner."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในนี้มีสิ่งที่อุปกรณ์นี้จัดเก็บไว้จนถึง %@ ได้แก่ ไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın %@ tarihine kadar depoladıkları burada: dosyalar, e-postalar, kayıtlı girişler ve oturumlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У ньому те, що цей пристрій зберіг до %@: файли, пошта, збережені логіни та сеанси."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ này chứa những gì thiết bị này đã lưu đến %@: tệp, thư, thông tin đăng nhập đã lưu và phiên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中是此设备在 %@ 之前存储的内容：文件、邮件、已保存的登录信息和会话。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中是此裝置在 %@ 之前儲存的內容：檔案、郵件、已儲存的登入資料和工作階段。"
+          }
+        }
+      }
+    },
+    "storage_aside_delete_final" : {
+      "comment" : "The second paragraph under \"Delete this storage for good?\", for a storage of this device's own that it could use again. \"It\" is the storage.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ذلك لا يمكن لهذا الجهاز العودة إليها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potom se k němu toto zařízení už nemůže vrátit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach kann dieses Gerät nicht mehr zu ihm zurück."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετά από αυτό, αυτή η συσκευή δεν μπορεί να επιστρέψει σε αυτόν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After this, this device can’t go back to it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, este dispositivo no podrá volver a él."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, este dispositivo no podrá volver a él."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, este dispositivo no podrá volver a él."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پس از آن، این دستگاه نمی‌تواند به آن برگردد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensuite, cet appareil ne pourra plus y revenir."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחרי זה המכשיר הזה לא יוכל לחזור אליו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके बाद यह डिवाइस उस पर वापस नहीं लौट सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah ini, perangkat ini tidak bisa kembali ke penyimpanan itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo, questo dispositivo non potrà più tornarci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その後、このデバイスはこのストレージに戻せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 후에는 이 기기가 이 저장소로 돌아갈 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daarna kan dit apparaat er niet meer naar terug."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potem to urządzenie nie będzie mogło do niej wrócić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois disso, este dispositivo não poderá voltar a ele."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois disso, este dispositivo não poderá voltar a ele."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois disso, este dispositivo não poderá voltar a ele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После этого устройство не сможет к нему вернуться."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter det kan den här enheten inte gå tillbaka till den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หลังจากนั้น อุปกรณ์นี้จะกลับไปใช้พื้นที่นี้ไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra bu cihaz ona geri dönemez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після цього пристрій не зможе до нього повернутися."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau đó, thiết bị này không thể quay lại bộ nhớ này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此后，此设备无法再回到该存储。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此後，此裝置無法再返回該儲存空間。"
+          }
+        }
+      }
+    },
+    "storage_aside_row" : {
+      "comment" : "A row on Storage: a storage of this device's own that it doesn't use now, since its person went back to an older one. They can use it again.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة تخزين استخدمها هذا الجهاز سابقًا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úložiště, které toto zařízení používalo dřív"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher, den dieses Gerät vorher genutzt hat"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χώρος αποθήκευσης που χρησιμοποιούσε πριν αυτή η συσκευή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage this device used before"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento que este dispositivo usaba antes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento que este dispositivo usaba antes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento que este dispositivo usaba antes"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضای ذخیره‌سازی‌ای که این دستگاه پیش‌تر استفاده می‌کرد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage que cet appareil utilisait avant"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחסון שהמכשיר הזה השתמש בו קודם"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह स्टोरेज जिसे यह डिवाइस पहले इस्तेमाल करता था"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan yang dipakai perangkat ini sebelumnya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio di archiviazione usato prima da questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスが以前使用していたストレージ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기가 이전에 사용한 저장소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag die dit apparaat eerder gebruikte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć, z której to urządzenie korzystało wcześniej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento que este dispositivo usava antes"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento que este dispositivo usava antes"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento que este dispositivo usava antes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище, которым это устройство пользовалось раньше"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagring som den här enheten använde tidigare"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่จัดเก็บที่อุปกรณ์นี้เคยใช้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın daha önce kullandığı depolama alanı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховище, яким цей пристрій користувався раніше"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ mà thiết bị này đã dùng trước đây"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备以前使用的存储"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置以前使用的儲存空間"
+          }
+        }
+      }
+    },
     "storage_backup_line" : {
       "comment" : "Account › Storage (ST3 in DESIGN-UI.md), under the switch that puts this phone's storage in its operating-system backup with Google: the backup holds only sealed (encrypted) copies, and the keys that open them go with it only if the phone's own backup carries them. Google is a company name.",
       "localizations" : {
@@ -596331,6 +597226,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存索引器"
+          }
+        }
+      }
+    },
+    "storage_kept_shared" : {
+      "comment" : "In the row of a storage that this device keeps beside the one it uses, after a try to delete it: other devices or people use it, so nothing was deleted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدمها آخرون، لذلك تبقى هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používají ho i další, takže zde zůstane."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere nutzen ihn, deshalb bleibt er hier."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τον χρησιμοποιούν άλλοι, γι’ αυτό μένει εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Others use it, so it stays here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros lo usan, así que se queda aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros lo usan, así que se queda aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros lo usan, así que se queda aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دیگران از آن استفاده می‌کنند، پس همین‌جا می‌ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres l’utilisent, il reste donc ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחרים משתמשים בו, ולכן הוא נשאר כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरे लोग इसे इस्तेमाल करते हैं, इसलिए यह यहीं रहेगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pihak lain memakainya, jadi tetap di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri lo usano, quindi resta qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほかのデバイスやユーザーが使用しているため、ここに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기나 사용자가 사용하고 있어 여기에 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen gebruiken deze opslag, dus die blijft hier."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korzystają z niej inni, więc zostaje tutaj."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros usam-no, por isso fica aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros o usam, então ele fica aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros usam-no, por isso fica aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Им пользуются другие, поэтому оно остаётся здесь."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andra använder den, så den stannar här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีผู้อื่นใช้อยู่ จึงยังอยู่ที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başkaları da kullandığı için burada kalıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ним користуються інші, тому воно залишається тут."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Người khác đang dùng nên bộ nhớ này vẫn ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他人正在使用，因此它会留在这里。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他人正在使用，因此它會留在這裡。"
+          }
+        }
+      }
+    },
+    "storage_kept_unread" : {
+      "comment" : "In the row of a storage that this device keeps beside the one it uses, after a try to delete it: the device can't look into it, so it can't tell who uses it, and nothing was deleted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتعذّر قراءتها الآن، لذلك تبقى هنا. حاول مرة أخرى لاحقًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď ho nejde přečíst, takže zde zůstane. Zkuste to později."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kann gerade nicht gelesen werden, deshalb bleibt er hier. Versuche es später erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορεί να διαβαστεί τώρα, γι’ αυτό μένει εδώ. Δοκιμάστε ξανά αργότερα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can’t be read right now, so it stays here. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo no se puede leer, así que se queda aquí. Vuelve a intentarlo más tarde."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo no se puede leer, así que se queda aquí. Vuelve a intentarlo más tarde."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo no se puede leer, así que se queda aquí. Vuelve a intentarlo más tarde."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اکنون نمی‌توان آن را خواند، پس همین‌جا می‌ماند. بعداً دوباره تلاش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est illisible pour le moment, il reste donc ici. Réessayez plus tard."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אי אפשר לקרוא אותו כרגע, ולכן הוא נשאר כאן. אפשר לנסות שוב מאוחר יותר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे अभी पढ़ा नहीं जा सकता, इसलिए यह यहीं रहेगा। बाद में दोबारा कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat ini tidak bisa dibaca, jadi tetap di sini. Coba lagi nanti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento non è leggibile, quindi resta qui. Riprova più tardi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今は読み取れないため、ここに残ります。後でもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 읽을 수 없어 여기에 남습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze opslag kan nu niet worden gelezen en blijft daarom hier. Probeer het later opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można jej teraz odczytać, więc zostaje tutaj. Spróbuj ponownie później."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível lê-lo agora, por isso fica aqui. Tente novamente mais tarde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível lê-lo agora, então ele fica aqui. Tente novamente mais tarde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não é possível lê-lo agora, por isso fica aqui. Tente novamente mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас его не прочитать, поэтому оно остаётся здесь. Попробуйте позже."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den kan inte läsas just nu, så den stannar här. Försök igen senare."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตอนนี้อ่านไม่ได้ จึงยังอยู่ที่นี่ ลองอีกครั้งในภายหลัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anda okunamadığı için burada kalıyor. Daha sonra tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз його не прочитати, тому воно залишається тут. Спробуйте пізніше."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện không đọc được nên bộ nhớ này vẫn ở đây. Hãy thử lại sau."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前无法读取，因此它会留在这里。请稍后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前無法讀取，因此它會留在這裡。請稍後再試。"
           }
         }
       }
@@ -631878,6 +633131,185 @@
         }
       }
     },
+    "take_back_shared" : {
+      "comment" : "The answer of the page \"Go back to the old device\" while other devices or people use the storage that this device keeps: they would lose it. \"Remove\" is to take a device out of the network, on the page Devices.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم آخرون مساحة التخزين على هذا الجهاز. أزل أجهزتهم أولًا، ثم حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úložiště na tomto zařízení používají i další. Nejdřív odeberte jejich zařízení a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere nutzen den Speicher auf diesem Gerät. Entferne zuerst ihre Geräte und versuche es dann erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άλλοι χρησιμοποιούν τον χώρο αποθήκευσης σε αυτή τη συσκευή. Αφαιρέστε πρώτα τις συσκευές τους και δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Others use the storage on this device. Remove their devices first, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros usan el almacenamiento de este dispositivo. Quita primero sus dispositivos y vuelve a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros usan el almacenamiento de este dispositivo. Quita primero sus dispositivos y vuelve a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otros usan el almacenamiento de este dispositivo. Quita primero sus dispositivos y vuelve a intentarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دیگران از فضای ذخیره‌سازی این دستگاه استفاده می‌کنند. ابتدا دستگاه‌هایشان را بردارید و دوباره تلاش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’autres utilisent le stockage de cet appareil. Supprimez d’abord leurs appareils, puis réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחרים משתמשים באחסון שבמכשיר הזה. צריך להסיר קודם את המכשירים שלהם ואז לנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरे लोग इस डिवाइस का स्टोरेज इस्तेमाल करते हैं। पहले उनके डिवाइस हटाएँ, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan di perangkat ini dipakai pihak lain. Hapus dulu perangkat mereka, lalu coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altri usano lo spazio di archiviazione su questo dispositivo. Rimuovi prima i loro dispositivi, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのストレージはほかのデバイスやユーザーも使用しています。先にそのデバイスを削除してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기나 사용자가 이 기기의 저장소를 사용합니다. 먼저 해당 기기를 제거한 후 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen gebruiken de opslag op dit apparaat. Verwijder eerst hun apparaten en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z pamięci na tym urządzeniu korzystają inni. Najpierw usuń ich urządzenia, a potem spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros usam o armazenamento deste dispositivo. Remova primeiro os dispositivos deles e tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros usam o armazenamento deste dispositivo. Remova primeiro os dispositivos deles e tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outros usam o armazenamento deste dispositivo. Remova primeiro os dispositivos deles e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилищем на этом устройстве пользуются другие. Сначала удалите их устройства, затем попробуйте снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andra använder lagringen på den här enheten. Ta bort deras enheter först och försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีผู้อื่นใช้พื้นที่จัดเก็บในอุปกรณ์นี้อยู่ นำอุปกรณ์ของพวกเขาออกก่อน แล้วลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazdaki depolama alanını başkaları da kullanıyor. Önce onların cihazlarını kaldırın, sonra tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховищем на цьому пристрої користуються інші. Спершу приберіть їхні пристрої, а потім спробуйте знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Người khác đang dùng bộ nhớ trên thiết bị này. Hãy gỡ thiết bị của họ trước rồi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他人正在使用此设备上的存储。请先移除他们的设备，然后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他人正在使用此裝置上的儲存空間。請先移除他們的裝置，然後再試。"
+          }
+        }
+      }
+    },
     "take_back_stays" : {
       "comment" : "On \"Go back to the old device\": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.",
       "localizations" : {
@@ -632590,6 +634022,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此操作需要在線上檢查。請先連接網絡，然後再試。"
+          }
+        }
+      }
+    },
+    "take_back_unread" : {
+      "comment" : "On \"Go back to the old device\", in place of the field for the recovery code, with a button \"Try again\": the storage made since can't be read, so nobody can say that nothing in it would be lost.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الجهاز معرفة ما إذا كان الرجوع سيحذف شيئًا، لذلك فهو غير ممكن الآن."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení nedokáže zjistit, jestli by návrat něco nesmazal, a tak teď není možný."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät kann nicht feststellen, ob beim Zurückgehen etwas gelöscht würde. Darum ist es gerade nicht möglich."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή δεν μπορεί να διαπιστώσει αν η επιστροφή θα διέγραφε κάτι, οπότε δεν είναι δυνατή αυτή τη στιγμή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t tell whether going back would delete something, so it isn’t possible right now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede saber si volver borraría algo, así que ahora mismo no es posible."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede saber si volver borraría algo, así que ahora mismo no es posible."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede saber si volver borraría algo, así que ahora mismo no es posible."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه نمی‌تواند تشخیص دهد که برگشتن چیزی را حذف می‌کند یا نه، بنابراین اکنون ممکن نیست."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil ne peut pas savoir si revenir en arrière supprimerait quelque chose : ce n’est donc pas possible pour le moment."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה לא יכול לדעת אם החזרה תמחק משהו, ולכן היא לא אפשרית כרגע."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह डिवाइस नहीं बता सकता कि लौटने से कुछ मिटेगा या नहीं, इसलिए यह अभी मुमकिन नहीं है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini tidak bisa memastikan apakah kembali akan menghapus sesuatu, jadi saat ini belum bisa dilakukan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo non riesce a stabilire se tornare indietro eliminerebbe qualcosa, quindi al momento non è possibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻ると何かが削除されるかどうかをこのデバイスで確認できないため、今は戻れません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돌아가면 삭제되는 내용이 있는지 이 기기에서 확인할 수 없어 지금은 돌아갈 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat kan niet vaststellen of teruggaan iets zou verwijderen, dus het kan nu niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie nie może sprawdzić, czy powrót czegoś nie usunie, więc nie jest on teraz możliwy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não consegue saber se voltar eliminaria alguma coisa, por isso não é possível neste momento."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não consegue saber se voltar excluiria algo, então isso não é possível agora."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não consegue saber se voltar eliminaria alguma coisa, por isso não é possível neste momento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство не может определить, удалится ли что-нибудь при возврате, поэтому сейчас вернуться нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten kan inte avgöra om något skulle raderas om du går tillbaka, så det går inte just nu."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้บอกไม่ได้ว่าการกลับไปจะลบอะไรหรือไม่ ตอนนี้จึงยังกลับไปไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz, geri dönmenin bir şey silip silmeyeceğini belirleyemiyor; bu yüzden şu anda mümkün değil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей пристрій не може визначити, чи видалиться щось у разі повернення, тому зараз повернутися не можна."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này không thể biết việc quay lại có xóa thứ gì hay không, nên hiện chưa thể thực hiện."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备无法确定返回是否会删除某些内容，因此目前无法返回。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置無法確定返回是否會刪除某些內容，因此目前無法返回。"
           }
         }
       }

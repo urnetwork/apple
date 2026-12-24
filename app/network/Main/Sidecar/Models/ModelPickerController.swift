@@ -373,7 +373,10 @@ private extension ModelPickerScreen {
 
 private extension ModelPickerScreen.Tag {
     init(_ tag: SdkSidecarModelTag?) {
-        guard let tag else { return }
+        guard let tag else {
+            self.init()
+            return
+        }
         self.init(stateId: tag.state, text: tag.text, detail: tag.detail, measured: tag.measured)
     }
 }

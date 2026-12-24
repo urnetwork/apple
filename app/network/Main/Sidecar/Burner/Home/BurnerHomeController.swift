@@ -87,6 +87,14 @@ struct BurnerHomeScreen: SidecarScreenValue {
     var groupsErrorId = ""
     var categoriesErrorId = ""
     var loginsErrorId = ""
+    /// every saved login while mail is off, else those that no category holds
+    var logins = SidecarRows<CategoryScreen.Login>()
+    /// of all of those, before a search
+    var loginCount = 0
+    /// what opens the page that adds one, "" where none can be added
+    var addLoginKey = ""
+    /// mail was never on, so there is no place for a login yet
+    var loginsNeedMail = false
 }
 
 /// The device the mail is on, where it isn't this one.
@@ -206,10 +214,14 @@ final class BurnerHomeController: SidecarScreenController {
         next.groupsErrorId = snapshot.groupsErrorId
         next.categoriesErrorId = snapshot.categoriesErrorId
         next.loginsErrorId = snapshot.loginsErrorId
+        next.loginCount = snapshot.loginCount
+        next.addLoginKey = snapshot.addLoginKey
+        next.loginsNeedMail = snapshot.loginsNeedMail
         let fits = next.inboxes.apply(snapshot.inboxList) { snapshot.inboxes?.get($0).map(inbox) }
             && next.groups.apply(snapshot.groupList) { snapshot.groups?.get($0).map(inbox) }
             && next.categories.apply(snapshot.categoryList) { snapshot.categories?.get($0).map(category) }
             && next.burned.apply(snapshot.burnedList) { snapshot.burned?.get($0).map(category) }
+            && next.logins.apply(snapshot.loginList) { snapshot.logins?.get($0).map(CategoryController.login) }
         return fits ? next : nil
     }
 
@@ -268,6 +280,7 @@ final class BurnerHomeController: SidecarScreenController {
     func loadMoreCategories() { home.loadMoreCategories() }
     func setBurnedOpen(_ isOpen: Bool) { home.setBurnedOpen(isOpen) }
     func loadMoreBurned() { home.loadMoreBurned() }
+    func loadMoreLogins() { home.loadMoreLogins() }
 }
 
 /// On an sdk thread.

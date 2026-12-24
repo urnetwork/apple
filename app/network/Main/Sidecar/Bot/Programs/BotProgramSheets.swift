@@ -179,7 +179,8 @@ struct BotProgramRefineSheet: View {
     var body: some View {
         KitSheet(
             heading: isOff ? sidecarText("programs_refine_off") : sidecarText("programs_refine_runs"),
-            request: review.isReviewed ? review.asked : nil
+            // turning it off costs nothing and shows nobody anything, so it doesn't wait
+            request: review.isReviewed && !isOff ? review.asked : nil
         ) {
             if let refine {
                 if isOff {

@@ -287,6 +287,19 @@ struct BotProgramsTests {
         #expect(!FileManager.default.fileExists(atPath: first.url.deletingLastPathComponent().path))
     }
 
+    // MARK: an import of a skill (T57)
+
+    @Test func onlyAnActThatTakesInAnothersWordsWaitsForTheirEnd() {
+        let acts = [
+            SdkSidecarSkillActUpdate: true, SdkSidecarSkillActPull: true, SdkSidecarSkillActKeep: true,
+            SdkSidecarSkillActStop: false, SdkSidecarSkillActRemove: false, SdkSidecarSkillActRetry: false,
+            SdkSidecarSkillActRaise: false,
+        ]
+        for (actId, waits) in acts {
+            #expect(BotSkillWords.waits(actId: actId) == waits)
+        }
+    }
+
     // MARK: templates (T51 to T53)
 
     @Test func whyATemplateCannotBeInstalledIsSaid() {

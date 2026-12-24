@@ -346,7 +346,10 @@ private struct BotSkillActSheet: View {
     }
 
     var body: some View {
-        KitSheet(heading: act, request: screen.review.isReviewed ? screen.review.asked : nil) {
+        KitSheet(
+            heading: act,
+            request: screen.review.isReviewed && BotSkillWords.waits(actId: actId) ? screen.review.asked : nil
+        ) {
             if !screen.resultId.isEmpty {
                 KitSection {
                     KitMessage(

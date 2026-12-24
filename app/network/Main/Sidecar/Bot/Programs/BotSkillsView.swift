@@ -311,6 +311,18 @@ struct BotSkillPrices: View {
 }
 
 enum BotSkillWords {
+    /// Whether an act on an import waits until all it does was on the screen
+    /// (decision 1155): what takes in or keeps another's words does. Stopping,
+    /// removing, trying again and a higher limit don't.
+    static func waits(actId: String) -> Bool {
+        switch actId {
+        case SdkSidecarSkillActStop, SdkSidecarSkillActRemove, SdkSidecarSkillActRetry, SdkSidecarSkillActRaise:
+            return false
+        default:
+            return true
+        }
+    }
+
     /// "$0.12 an hour", a price and not a balance.
     static func perHour(_ nanoUsd: Int64) -> String {
         sidecarText("skills_an_hour", KitMoney.text(nanoUsd: nanoUsd, form: .price))

@@ -78,6 +78,19 @@ struct BotProgramsTests {
         #expect(!screen.isChoosing)
     }
 
+    /// The core's own names of what a file's history holds.
+    @Test(arguments: [
+        "messages", "untrusted", "omitted", "private runs", "files", "binary files", "outside mail", "calendar events",
+        "fetched pages", "file reads", "web searches", "connected services",
+    ])
+    func eachKindThatIsCountedHasItsWords(kindId: String) {
+        #expect(BotArchiveWords.count(kindId) != kindId)
+    }
+
+    @Test func aKindOfALaterVersionKeepsItsName() {
+        #expect(BotArchiveWords.count("a later kind") == "a later kind")
+    }
+
     // MARK: whom a link is for (T16)
 
     @Test func aLinkForTheNetworkSaysOnlyMembersCanOpenIt() throws {
@@ -133,6 +146,15 @@ struct BotProgramsTests {
             removedCount: 0, byteCount: 0, audience: audience, link: "", warningId: "", isUntilIndexer: false,
             lines: [], servers: []
         )
+    }
+
+    // MARK: a plan (T25)
+
+    @Test func whyThereIsNoPlanIsSaid() {
+        #expect(BotPlanWords.unavailable(errorId: SdkSidecarPlanRunNotHere) == sidecarText("bot_work_not_here"))
+        #expect(BotPlanWords.unavailable(errorId: "not_known") == sidecarText("bot_work_not_known"))
+        #expect(BotPlanWords.unavailable(errorId: "") == sidecarText("bot_work_unavailable"))
+        #expect(BotPlanWords.unavailable(errorId: "one of a later version") == sidecarText("bot_work_unavailable"))
     }
 
     // MARK: the notification of a finish (T14)

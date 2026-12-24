@@ -574,6 +574,18 @@ enum BotArchiveWords {
         case "edges": return String(localized: "Connections")
         case "inputs": return sidecarText("programs_inputs")
         case "sessions": return String(localized: "Sessions")
+        case "messages": return sidecarText("programs_count_messages")
+        case "untrusted": return sidecarText("programs_count_untrusted")
+        case "omitted": return sidecarText("programs_count_omitted")
+        case "private runs": return sidecarText("programs_count_private")
+        case "files": return sidecarText("templates_new_files")
+        case "binary files": return sidecarText("programs_unread_files")
+        case "outside mail": return sidecarText("programs_count_mail")
+        case "calendar events": return sidecarText("programs_count_calendar")
+        case "fetched pages": return sidecarText("programs_count_pages")
+        case "file reads": return sidecarText("programs_count_reads")
+        case "web searches": return sidecarText("programs_count_searches")
+        case "connected services": return sidecarText("settings_connected_services")
         default: return kindId
         }
     }

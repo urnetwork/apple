@@ -67,6 +67,7 @@ final class SdkSidecarDaemonSession: SidecarDaemonSession {
         return SidecarDaemonReading(
             standing: standing,
             generation: snapshot.generation,
+            helpReasonId: snapshot.helpReasonId,
             background: SidecarBackground(
                 stateId: snapshot.background, errorId: snapshot.backgroundError, standing: standing
             )

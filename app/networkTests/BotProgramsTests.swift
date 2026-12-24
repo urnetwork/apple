@@ -139,19 +139,11 @@ struct BotProgramsTests {
         #expect(!screen.isChoosingAudience)
         screen.audiences = [.team, .anyone]
         #expect(screen.isChoosingAudience)
-        // a word of a later version is no choice to show
-        screen.audience = BotShareAudience("a word of a later version")
+        // the sdk has neither once a review names one that isn't known
+        screen.audience = nil
+        screen.audiences = []
         #expect(!screen.isChoosingAudience)
-        // nor is one over a review that says such a word, whatever was picked
-        screen.audience = .team
-        screen.contents = contents(for: nil)
-        #expect(!screen.isChoosingAudience)
-        #expect(!screen.shareReview.canAct)
-        // it keeps its place while what was picked is reviewed again
-        screen.contents = nil
-        #expect(screen.isChoosingAudience)
-        screen.contents = contents(for: .team)
-        #expect(screen.isChoosingAudience)
+        screen.audiences = [.team, .anyone]
         // and what was sent stands
         screen.audience = .anyone
         screen.review.stageId = SdkSidecarReviewStageDone
@@ -182,7 +174,7 @@ struct BotProgramsTests {
     private func contents(for audience: BotShareAudience? = nil) -> BotArchiveScreen.Contents {
         .init(
             name: "a program", about: "", goal: "", agents: [], hasHistory: false, counts: [], binary: [], removed: [],
-            removedCount: 0, byteCount: 0, audience: audience, audiences: [.team, .anyone], link: "", warningId: "", isUntilIndexer: false,
+            removedCount: 0, byteCount: 0, audience: audience, link: "", warningId: "", isUntilIndexer: false,
             lines: [], servers: []
         )
     }

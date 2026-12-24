@@ -137,9 +137,6 @@ struct BotArchiveScreen: SidecarScreenValue {
         let byteCount: Int64
         /// nil for a file, and for a link that this version can't say it of
         let audience: BotShareAudience?
-        /// those the network lets a link take now, the narrowest first; none for a
-        /// file
-        let audiences: [BotShareAudience]
         let link: String
         /// of a link, an SdkSidecarShare* value; "" for none
         let warningId: String
@@ -162,11 +159,10 @@ struct BotArchiveScreen: SidecarScreenValue {
     /// an SdkSidecarReviewProblem*
     var proposalProblemId = ""
     var hasHistory = false
-    /// whom the person says a link is for; nil for a word that this version
-    /// doesn't know
+    /// whom a link is asked for, and those to pick from, the narrowest first. The
+    /// sdk keeps both while a pick is reviewed again, and has neither once a review
+    /// names one that isn't known. Whom a link is for is said by the contents alone
     var audience: BotShareAudience?
-    /// what there is to say. They stay while the choice is reviewed again, so that
-    /// it keeps its place
     var audiences: [BotShareAudience] = []
     /// of what leaves, and what does
     var review = BotReview()
@@ -184,11 +180,9 @@ struct BotArchiveScreen: SidecarScreenValue {
     }
 
     /// Whom a link is for can be said here: the network allows more than its own
-    /// members, and nothing was sent. Not over a review that says a word this
-    /// version doesn't know: the page then names nobody.
+    /// members, and nothing was sent.
     var isChoosingAudience: Bool {
         audience != nil && 1 < audiences.count && !review.isPending && !review.isDone
-            && (contents == nil || contents?.audience != nil)
     }
 
     /// The review as a link's page acts on it: none is made before the page can
@@ -222,7 +216,6 @@ final class BotArchiveController: SidecarScreenController {
 
     func read(after held: BotArchiveScreen?) -> BotArchiveScreen? {
         guard let snapshot = archive.getSnapshot() else { return nil }
-        let contents = snapshot.contents.map(BotArchiveScreen.Contents.init)
         return BotArchiveScreen(
             version: snapshot.version,
             isForGoal: snapshot.forGoal,
@@ -237,9 +230,9 @@ final class BotArchiveController: SidecarScreenController {
             proposalProblemId: snapshot.proposalProblem,
             hasHistory: snapshot.history,
             audience: BotShareAudience(snapshot.audience),
-            audiences: contents?.audiences ?? held?.audiences ?? [],
+            audiences: (snapshot.audiences.map(sidecarStrings) ?? []).compactMap(BotShareAudience.init),
             review: BotReview(snapshot.review),
-            contents: contents,
+            contents: snapshot.contents.map(BotArchiveScreen.Contents.init),
             writtenByteCount: snapshot.writtenByteCount
         )
     }
@@ -352,7 +345,6 @@ private extension BotArchiveScreen.Contents {
             removedCount: contents.removedCount,
             byteCount: contents.byteCount,
             audience: BotShareAudience(contents.audience),
-            audiences: (contents.audiences.map(sidecarStrings) ?? []).compactMap(BotShareAudience.init),
             link: contents.link,
             warningId: contents.warning,
             isUntilIndexer: contents.untilIndexer,

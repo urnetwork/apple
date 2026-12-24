@@ -477,7 +477,7 @@ private struct BotRunOver: ViewModifier {
         case .disclosure(let request):
             BotDisclosureSheet(request: request, controller: requests.controller)
         case .due(let card):
-            BotDueSheet(card: card) { due in
+            BotDueSheet(dueAt: card.dueAt) { due in
                 deadline.controller?.setDue(card, at: due)
                 opened = nil
             }

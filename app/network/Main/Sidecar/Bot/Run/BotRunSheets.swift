@@ -149,15 +149,15 @@ struct BotDisclosureSheet: View {
     }
 }
 
-/// Another time for the deadline. The controller refuses one that is past.
+/// Another time for a deadline. The controller refuses one that is past.
 struct BotDueSheet: View {
     @State private var due: Date
 
     let onSet: (Date) -> Void
 
-    init(card: BotDeadlineScreen.Card, now: Date = Date(), onSet: @escaping (Date) -> Void) {
+    init(dueAt: Date?, now: Date = Date(), onSet: @escaping (Date) -> Void) {
         self.onSet = onSet
-        _due = State(initialValue: max(card.dueAt ?? now, now))
+        _due = State(initialValue: max(dueAt ?? now, now))
     }
 
     var body: some View {

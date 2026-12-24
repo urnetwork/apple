@@ -46,7 +46,7 @@ struct BotAttachedAsk: View {
             let title = KitRules.facts([run.harness, prompt.deviceName, run.session]) ?? ""
             let canAnswer = prompt.canAnswer && controller != nil
             KitAttention(title: title, command: prompt.text, actions: [
-                KitAction(label: String(localized: "Allow"), isEnabled: canAnswer) {
+                KitAction(label: String(localized: "Allow"), isEnabled: canAnswer, needsAll: true) {
                     controller?.answer(run, prompt, isAllowed: true)
                 },
             ], refuse: KitAction(label: sidecarText("bot_run_deny"), isEnabled: canAnswer) {

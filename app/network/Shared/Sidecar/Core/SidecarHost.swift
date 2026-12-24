@@ -97,6 +97,9 @@ final class SidecarHost: ObservableObject {
         #endif
     }
 
+    /// There is no Sidecar and none is on its way: SidecarHostStateView says why.
+    var isOff: Bool { ready == nil && !state.isWorking }
+
     /// What a screen opens on now, nil while there is no Sidecar.
     var source: SidecarSource? {
         guard let ready, let api = ready.account.device.getNetworkSpace()?.getApi() else { return nil }

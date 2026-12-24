@@ -10,31 +10,38 @@
 import SwiftUI
 import URnetworkSdk
 
-/// The window's room over the keyboard.
-struct BotRoom: Equatable {
-    let size: CGSize
-
-    /// under this the head, the deadline and the composer leave no room to
-    /// read: a phone on its side, or with its keyboard open
-    private static let lowHeight: CGFloat = 480
-
-    var isLow: Bool { size.height < Self.lowHeight }
-    var isWide: Bool { KitSpace.widePane <= size.width }
-    /// what stands over the composer scrolls and takes no more, so what is
-    /// typed and what it answers stay in view
-    var mostForCards: CGFloat { size.height / 2 }
+extension BotRoom {
+    var isWide: Bool { Double(KitSpace.widePane) <= width }
 }
 
-struct BotConversation<Head: View, Transcript: View, Foot: View>: View {
+/// `head` over the transcript, and under it `cards`, what waits on the person,
+/// and `foot`, where they write. The head and the foot take what they need. Two
+/// lines of the transcript stay in view whatever waits, unless the buttons of a
+/// card had no room then.
+struct BotConversation<Head: View, Transcript: View, Cards: View, Foot: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @ScaledMetric(relativeTo: .body) private var textScale: Double = 1
+    @State private var headHeight: CGFloat = 0
+    @State private var footHeight: CGFloat = 0
+    @State private var leastCard: CGFloat = 0
 
     @ViewBuilder let head: (BotRoom) -> Head
     @ViewBuilder let transcript: Transcript
+    @ViewBuilder let cards: (BotRoom) -> Cards
     @ViewBuilder let foot: (BotRoom) -> Foot
+
+    private static var lineHeight: Double { 24 }
 
     var body: some View {
         GeometryReader { window in
-            let room = BotRoom(size: window.size)
+            let whole = BotRoom(width: window.size.width, height: window.size.height, textScale: textScale)
+            let room = whole.sharing(
+                head: headHeight,
+                foot: footHeight + KitSpace.s,
+                lines: 2 * Self.lineHeight * whole.textScale,
+                // and the edge of what stands under the card
+                least: leastCard + KitSpace.l
+            )
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     head(room)
@@ -43,6 +50,7 @@ struct BotConversation<Head: View, Transcript: View, Foot: View>: View {
                 .tabletReadableColumn()
                 .frame(maxWidth: .infinity)
                 .background(themeManager.currentTheme.backgroundColor)
+                .modifier(BotHeight { headHeight = $0 })
                 // over the transcript: a row that scrolls under it takes
                 // nothing of what it has to touch
                 .zIndex(1)
@@ -50,18 +58,48 @@ struct BotConversation<Head: View, Transcript: View, Foot: View>: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
                     .contentShape(Rectangle())
-                VStack(alignment: .leading, spacing: KitSpace.s) {
-                    foot(room)
+                VStack(alignment: .leading, spacing: 0) {
+                    cards(room)
+                    VStack(alignment: .leading, spacing: KitSpace.s) {
+                        foot(room)
+                    }
+                    .padding(.top, KitSpace.s)
+                    .padding(.bottom, KitSpace.m)
+                    .modifier(BotHeight { footHeight = $0 })
                 }
                 .padding(.horizontal, KitSpace.edge)
-                .padding(.top, KitSpace.s)
-                .padding(.bottom, KitSpace.m)
                 .tabletReadableColumn()
                 .frame(maxWidth: .infinity)
                 .background(themeManager.currentTheme.backgroundColor)
+                .onPreferenceChange(KitCardLeast.self) { leastCard = $0 }
             }
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+    }
+}
+
+extension BotConversation where Cards == EmptyView {
+    init(
+        @ViewBuilder head: @escaping (BotRoom) -> Head,
+        @ViewBuilder transcript: () -> Transcript,
+        @ViewBuilder foot: @escaping (BotRoom) -> Foot
+    ) {
+        self.init(head: head, transcript: transcript, cards: { _ in EmptyView() }, foot: foot)
+    }
+}
+
+/// Says how high a part is that takes what it needs.
+struct BotHeight: ViewModifier {
+    let say: (CGFloat) -> Void
+
+    func body(content: Content) -> some View {
+        content.background(
+            GeometryReader { part in
+                Color.clear
+                    .onAppear { say(part.size.height) }
+                    .onChange(of: part.size.height) { say($0) }
+            }
+        )
     }
 }
 
@@ -167,28 +205,17 @@ private extension BotThreadRow {
     }
 }
 
-/// As tall as what it holds, up to `most`, and scrolls from there.
+/// Cards one under another, up to `most`, which scroll from there.
 struct BotCards<Content: View>: View {
-    @State private var height: CGFloat = 0
-
     let most: CGFloat
     @ViewBuilder let content: Content
 
     var body: some View {
-        ScrollView {
+        KitScrollPart(most: most) {
             VStack(alignment: .leading, spacing: KitSpace.m) {
                 content
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                GeometryReader { cards in
-                    Color.clear
-                        .onAppear { height = cards.size.height }
-                        .onChange(of: cards.size.height) { height = $0 }
-                }
-            )
         }
-        .frame(height: min(height, most))
     }
 }
 

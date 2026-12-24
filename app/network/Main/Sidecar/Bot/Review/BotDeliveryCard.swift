@@ -18,12 +18,13 @@ struct BotDeliveryCard: View {
     let onOpenRun: ((String) -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: KitSpace.s) {
+        KitPinned(name: sidecarText("delivery_request"), request: AnyHashable("\(delivery.id) \(delivery.revision)")) {
             if let review = delivery.review {
                 BotVerdictCard(verdict: review)
             } else {
-                KitCode(text: delivery.text)
+                KitCode(text: delivery.text, isWords: true)
             }
+        } acts: {
             KitAttention(
                 title: sidecarText("delivery_review_failed"),
                 message: BotLines.joined([
@@ -40,7 +41,7 @@ struct BotDeliveryCard: View {
         .sidecarSheet(isWhole ? delivery : nil, id: \.id, onClose: { isWhole = false }) { delivery in
             KitSheet(heading: sidecarText("delivery_request")) {
                 KitSection {
-                    KitCode(text: delivery.text)
+                    KitCode(text: delivery.text, isWords: true)
                 }
             } foot: {}
         }
@@ -52,7 +53,9 @@ struct BotDeliveryCard: View {
             KitAction(label: sidecarText("delivery_review_dont_send"), isEnabled: delivery.canRefuse && canAct) {
                 controller?.refuse(delivery)
             },
-            KitAction(label: sidecarText("delivery_review_send_anyway"), isEnabled: delivery.canSend && canAct) {
+            KitAction(
+                label: sidecarText("delivery_review_send_anyway"), isEnabled: delivery.canSend && canAct, needsAll: true
+            ) {
                 controller?.send(delivery)
             },
         ]

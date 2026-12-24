@@ -93,6 +93,18 @@ struct PendingApproval {
     let canApprove: Bool
     let canDeny: Bool
     let canRevoke: Bool
+
+    /// All that it asks, without what the person sets on it: while this is the
+    /// same it is the same request.
+    var asked: [String] {
+        [key, kindId, actionId, text, safetyNumber] + flags + Self.lines(fields)
+            + events.flatMap { [$0.id.description, $0.operationId, $0.title] + $0.flags + Self.lines($0.fields) }
+            + oldDevices.map(\.id)
+    }
+
+    private static func lines(_ fields: [Field]) -> [String] {
+        fields.flatMap { [$0.id, $0.text, $0.before] }
+    }
 }
 
 final class PendingApprovalsController: SidecarScreenController {

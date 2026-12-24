@@ -211,6 +211,9 @@ struct KitProgressLines: View {
     let words: String
     /// "Working · running go test"
     var activity: String?
+    /// one line under the bar, what it does now or else how far it is; a screen
+    /// reader hears both
+    var isShort = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.xs) {
@@ -219,14 +222,17 @@ struct KitProgressLines: View {
                     .padding(.vertical, KitSpace.xs)
             }
             if let activity {
-                Text(verbatim: words)
-                    .font(themeManager.currentTheme.kitDetailFont)
-                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                if !isShort {
+                    Text(verbatim: words)
+                        .font(themeManager.currentTheme.kitDetailFont)
+                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                }
                 KitStatus(dot: dot, words: activity)
             } else {
                 KitStatus(dot: dot, words: words)
             }
         }
+        .lineLimit(isShort ? 1 : nil)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [words, activity].compactMap { $0 }.joined(separator: ". ")))

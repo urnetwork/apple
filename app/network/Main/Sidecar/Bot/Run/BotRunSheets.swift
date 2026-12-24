@@ -116,8 +116,12 @@ struct BotDisclosureSheet: View {
     let controller: BotRequestsController?
 
     var body: some View {
-        KitSheet(heading: request.disclosure?.summary ?? sidecarText("bot_run_request_title")) {
-            if let text = request.disclosure {
+        let text = request.disclosure
+        KitSheet(
+            heading: text.flatMap { DisclosureText.subject(ofId: $0.id) } ?? sidecarText("bot_run_request_title"),
+            request: text?.asked
+        ) {
+            if let text {
                 DisclosureSections(text: text)
             } else if request.disclosureShown.body == .skeleton {
                 KitSkeleton(count: 3)
@@ -137,9 +141,10 @@ struct BotDisclosureSheet: View {
                 ) { controller?.cancel(request.id) },
                 primary: KitAction(
                     label: sidecarText("bot_run_understand"),
-                    isEnabled: request.disclosure != nil && request.canAnswer && controller != nil
+                    isEnabled: request.disclosure != nil && request.canAnswer && controller != nil,
+                    needsAll: true
                 ) {
-                    if let text = request.disclosure {
+                    if let text {
                         controller?.acknowledge(request.id, text)
                     }
                 },

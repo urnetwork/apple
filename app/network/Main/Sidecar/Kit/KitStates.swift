@@ -202,7 +202,9 @@ struct KitStaleLine: View {
 /// Something waits on the person: the only outlined surface, at the top of its
 /// page or where the wait is. `command` is shown exactly and whole, in the
 /// code face, and never cut. The first of `actions` is its button; no more
-/// than two show. A thing that only went wrong is a KitMessage.
+/// than two show. Where the page says how high it may be (kitCardRoom) they
+/// stand, and the rest scrolls over them: what approves it then waits for its
+/// end (KitAction.needsAll). A thing that only went wrong is a KitMessage.
 struct KitAttention: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -215,7 +217,7 @@ struct KitAttention: View {
     var refuse: KitAction?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: KitSpace.s) {
+        KitPinned(name: title, request: AnyHashable([title, message ?? "", command ?? ""]), around: 2 * KitSpace.m) {
             Text(verbatim: title)
                 .font(themeManager.currentTheme.kitBodyFont)
                 .foregroundColor(KitTone.caution.textColor)
@@ -228,6 +230,7 @@ struct KitAttention: View {
             if let command {
                 KitCode(text: command)
             }
+        } acts: {
             if let refuse, let accept = actions.first {
                 KitDecision(refuse: refuse, accept: accept)
             } else if !actions.isEmpty {
@@ -248,23 +251,19 @@ struct KitAttention: View {
     }
 }
 
-/// A command, a path or a key, exactly: selectable, wrapped and never cut, and
-/// left to right in every language.
+/// A command, a path or a key, exactly: selectable, wrapped as KitCodeText has
+/// it and never cut, and left to right in every language. `isWords` is for what
+/// someone wrote, such as a mail, which keeps its own direction.
 struct KitCode: View {
-    @EnvironmentObject private var themeManager: ThemeManager
-
     let text: String
+    var isWords = false
 
     var body: some View {
-        Text(verbatim: text)
-            .font(themeManager.currentTheme.kitCodeFont)
-            .foregroundColor(themeManager.currentTheme.textColor)
-            .textSelection(.enabled)
+        KitCodeText(text: text, isWords: isWords)
             .padding(.horizontal, KitSpace.m)
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(KitColor.selected, in: RoundedRectangle(cornerRadius: KitRadius.small))
-            .environment(\.layoutDirection, .leftToRight)
     }
 }
 

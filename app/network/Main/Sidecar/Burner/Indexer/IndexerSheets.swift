@@ -204,7 +204,7 @@ private struct IndexerReviewSheet: View {
 
     var body: some View {
         let words = self.words
-        KitSheet(heading: words.title) {
+        KitSheet(heading: words.title, request: review.number == 0 ? nil : AnyHashable(review.number)) {
             KitSection {
                 VStack(alignment: .leading, spacing: KitSpace.s) {
                     KitNote(text: words.line)
@@ -227,7 +227,9 @@ private struct IndexerReviewSheet: View {
                 ? IndexerWords.task(review.task) : IndexerWords.refusal(review.errorId)) {
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel"), run: onClose),
-                    primary: KitAction(label: words.act, isDanger: isDanger, isEnabled: review.canConfirm) {
+                    primary: KitAction(
+                        label: words.act, isDanger: isDanger, isEnabled: review.canConfirm, needsAll: true
+                    ) {
                         controller?.confirm(review.number)
                     },
                     isBusy: review.task.isRunning || isAsking

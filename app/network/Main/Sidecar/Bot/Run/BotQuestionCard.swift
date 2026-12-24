@@ -15,7 +15,7 @@ struct BotQuestionCard: View {
 
     var body: some View {
         if question.isOpen {
-            VStack(alignment: .leading, spacing: KitSpace.s) {
+            KitPinned(request: AnyHashable(question.asked)) {
                 if question.isTainted {
                     KitNote(text: sidecarText("bot_run_untrusted_text"))
                 }
@@ -30,6 +30,7 @@ struct BotQuestionCard: View {
                 if let facts {
                     KitNote(text: facts)
                 }
+            } acts: {
                 BotNotTaken(reasonId: question.failedReasonId)
                 KitActions(actions: actions, menuLabel: String(localized: "Send"))
             }
@@ -60,7 +61,7 @@ struct BotQuestionCard: View {
         }
         if question.canSendRecommended {
             actions.append(KitAction(
-                label: sidecarText("plan_use_recommendation"), isEnabled: !question.isSending
+                label: sidecarText("plan_use_recommendation"), isEnabled: !question.isSending, needsAll: true
             ) { controller?.sendRecommended(question.id) })
         }
         return actions

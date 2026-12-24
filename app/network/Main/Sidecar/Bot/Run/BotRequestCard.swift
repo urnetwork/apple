@@ -51,24 +51,29 @@ struct BotRequestCard: View {
             }
         case SdkSidecarRunRequestConfirm:
             KitAttention(title: title, message: message(), actions: [
-                KitAction(label: sidecarText("yes"), isEnabled: canAnswer) { controller?.confirm(request.id, true) },
+                KitAction(label: sidecarText("yes"), isEnabled: canAnswer, needsAll: true) {
+                    controller?.confirm(request.id, true)
+                },
             ], refuse: KitAction(label: sidecarText("no"), isEnabled: canAnswer) {
                 controller?.confirm(request.id, false)
             })
         case SdkSidecarRunRequestInput:
-            KitAttention(title: title, message: message(), actions: [])
-            BotAnswerField(
-                label: request.placeholder.isEmpty ? sidecarText("bot_thr_reply") : request.placeholder,
-                held: request.text,
-                isEnabled: !request.isSending
-            ) { controller?.setText(request.id, $0) }
-            KitActions(
-                actions: [
-                    KitAction(label: String(localized: "Send"), isEnabled: canAnswer) { controller?.sendText(request.id) },
-                    cancel,
-                ],
-                menuLabel: title
-            )
+            KitPinned {
+                KitAttention(title: title, message: message(), actions: [])
+                BotAnswerField(
+                    label: request.placeholder.isEmpty ? sidecarText("bot_thr_reply") : request.placeholder,
+                    held: request.text,
+                    isEnabled: !request.isSending
+                ) { controller?.setText(request.id, $0) }
+            } acts: {
+                KitActions(
+                    actions: [
+                        KitAction(label: String(localized: "Send"), isEnabled: canAnswer) { controller?.sendText(request.id) },
+                        cancel,
+                    ],
+                    menuLabel: title
+                )
+            }
         case SdkSidecarRunRequestDisclosure:
             KitAttention(title: title, message: message(sidecarText("bot_run_notice_asks")), actions: [
                 KitAction(label: sidecarText("bot_run_read_notice"), isEnabled: !request.isSending, run: onDisclosure),
@@ -148,7 +153,7 @@ struct BotRequestCard: View {
         if let review = request.review {
             BotVerdictCard(verdict: review)
         } else {
-            KitCode(text: request.message)
+            KitCode(text: request.message, isWords: true)
         }
         KitGroup {
             choices(Self.reviewOrder(request.options))

@@ -98,7 +98,8 @@ private struct DisclosuresList: View {
             end = .go()
         }
         return KitRow(
-            title: row.label.isEmpty ? row.disclosureId : row.label,
+            title: DisclosureText.subject(ofId: row.disclosureId)
+                ?? (row.label.isEmpty ? row.disclosureId : row.label),
             supporting: KitRules.facts([row.summary, isNeeded ? updated : nil]),
             end: end,
             isSelected: row.id == besideId,
@@ -119,11 +120,7 @@ private struct DisclosurePage: View {
     private var isNetwork: Bool { detail.groupId == SdkSidecarDisclosureGroupNetwork }
 
     var body: some View {
-        KitScreen(
-            title: detail.text.label.isEmpty ? detail.text.id : detail.text.label,
-            primary: detail.canAcknowledge || detail.isAcknowledging ? acknowledge : nil,
-            isBusy: detail.isAcknowledging
-        ) {
+        KitScreen(title: title) {
             KitOutcome(DisclosuresWords.notice(noticeId))
             if !standing.isEmpty {
                 KitSection {
@@ -131,18 +128,29 @@ private struct DisclosurePage: View {
                 }
             }
             DisclosureSections(text: detail.text)
+            KitRequestEnd()
+        }
+        .kitFoot(isShown: asks, request: asks ? detail.text.asked : nil) {
+            KitButton(action: acknowledge, weight: .primary, isFullWidth: true, isBusy: detail.isAcknowledging)
         }
         .kitConfirmation($confirmation)
+    }
+
+    private var asks: Bool { detail.canAcknowledge || detail.isAcknowledging }
+
+    private var title: String {
+        DisclosureText.subject(ofId: detail.text.id)
+            ?? (detail.text.label.isEmpty ? detail.text.id : detail.text.label)
     }
 
     private var acknowledge: KitAction {
         let detail = self.detail
         let label = isNetwork ? sidecarText("network_disclosures_ack") : sidecarText("bot_run_understand")
-        let acknowledge = KitAction(label: label, isEnabled: detail.canAcknowledge) {
+        let acknowledge = KitAction(label: label, isEnabled: detail.canAcknowledge, needsAll: true) {
             controller?.acknowledge(detail)
         }
         guard isNetwork else { return acknowledge }
-        return KitAction(label: label, isEnabled: detail.canAcknowledge) {
+        return KitAction(label: label, isEnabled: detail.canAcknowledge, needsAll: true) {
             confirmation = KitConfirmation(
                 title: sidecarText("disclosures_network_confirm"),
                 message: sidecarText("disclosures_network_effect"),

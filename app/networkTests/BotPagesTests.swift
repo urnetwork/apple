@@ -24,6 +24,43 @@ struct BotPagesTests {
 
     // MARK: the feed beside the run (T1, T5)
 
+    // MARK: a question (T32)
+
+    /// "Use the recommended answer" waits until the end of the question was on
+    /// the screen (decision 1156), and what the person sets starts nothing
+    /// again.
+    @Test func aQuestionIsAnotherByWhatItAsksAlone() {
+        func question(_ about: String, version: Int64 = 1, isChosen: Bool = false, other: String = "")
+            -> BotQuestionsScreen.Question {
+            .init(
+                id: "q", version: version, stateId: SdkSidecarRunQuestionWaiting, isTainted: false, isWorking: false,
+                deadlineAt: nil,
+                parts: [.init(
+                    header: "", question: "Which database?", isMultiple: false,
+                    options: [.init(
+                        option: 0, label: "Postgres", about: about, preview: "", isRecommended: true, isChosen: isChosen
+                    )],
+                    other: other
+                )],
+                isOneTap: false, canSend: isChosen, canSendRecommended: true, failedReasonId: "", answers: [], why: ""
+            )
+        }
+        let asked = question("Keeps the data").asked
+        #expect(question("Keeps the data", version: 2, isChosen: true).asked == asked)
+        #expect(question("Keeps the data", version: 3, other: "SQLite").asked == asked)
+        #expect(question("Drops the data").asked != asked)
+    }
+
+    // MARK: the feed beside the run (T1, T5)
+
+    @Test func aNoticeIsTitledByWhatItIsAbout() {
+        #expect(DisclosureText.subject(ofId: "search:parallel") == sidecarText("compute_service_web_search"))
+        #expect(DisclosureText.subject(ofId: "support:urnetwork") == sidecarText("support_urnetwork"))
+        // no name is made up
+        #expect(DisclosureText.subject(ofId: "inference:chutes") == nil)
+        #expect(DisclosureText.subject(ofId: "") == nil)
+    }
+
     @Test func theFeedStandsBesideTheRunFromTheWidthOfTwoPanes() throws {
         #expect(BotHomePanes.panes(size: CGSize(width: 839, height: 900), fold: nil) == nil)
         let panes = try #require(BotHomePanes.panes(size: CGSize(width: 1000, height: 900), fold: nil))

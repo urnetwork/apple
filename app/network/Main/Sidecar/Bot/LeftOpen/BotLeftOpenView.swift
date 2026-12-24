@@ -260,7 +260,7 @@ private struct BotLeftOpenItemPage: View {
             KitSection(title: title) {
                 LazyVStack(spacing: 0) {
                     ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                        KitRow(title: sidecarAddress(line), isWhole: true)
+                        KitCodeRow(text: line)
                             .kitSegment(KitRules.place(index: index, count: lines.count))
                     }
                 }

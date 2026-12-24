@@ -27,17 +27,24 @@ extension EnvironmentValues {
     }
 }
 
+extension BotRedaction {
+    /// Redact, for the kit's own text views.
+    var selectionAction: KitSelectionAction {
+        KitSelectionAction(label: sidecarText("private_redact"), symbol: "eye.slash") { [weak self] range, text in
+            if let secret = PrivateBytes.selected(range, of: text) {
+                self?.select(secret)
+            }
+        }
+    }
+}
+
 /// A finished text of the run.
 struct BotRunText: View {
-    enum Style {
-        case body, detail, code
-    }
-
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.botRedaction) private var redaction
 
     let text: String
-    var style = Style.body
+    var style = KitTextFace.body
     /// the person's own words. The app has the face in one weight, so this
     /// shows only where the system's stands in for it
     var isStrong = false
@@ -67,30 +74,11 @@ struct BotRunText: View {
 #if os(iOS)
 import UIKit
 
-/// The same faces and sizes as the theme's, which SwiftUI's Font doesn't give
-/// back.
-private extension BotRunText.Style {
-    var systemFont: UIFont {
-        func face(_ size: CGFloat) -> UIFont {
-            let font = UIFont(name: "PPNeueMontreal-Regular", size: size) ?? .systemFont(ofSize: size)
-            return UIFontMetrics(forTextStyle: .body).scaledFont(for: font)
-        }
-        switch self {
-        case .body: return face(16)
-        case .detail: return face(14)
-        case .code:
-            let size = UIFont.preferredFont(forTextStyle: .callout).pointSize
-            return .monospacedSystemFont(ofSize: size, weight: .regular)
-        }
-    }
-}
-
 private struct BotRedactableText: UIViewRepresentable {
-    // read so that another text size draws it again
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let text: String
-    let style: BotRunText.Style
+    let style: KitTextFace
     let color: Color
     let redaction: BotRedaction
 
@@ -111,7 +99,7 @@ private struct BotRedactableText: UIViewRepresentable {
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.redaction = redaction
-        let font = style.systemFont
+        let font = style.font(at: dynamicTypeSize)
         if view.text != text {
             view.text = text
         }
@@ -159,24 +147,11 @@ private struct BotRedactableText: UIViewRepresentable {
 #elseif os(macOS)
 import AppKit
 
-private extension BotRunText.Style {
-    var systemFont: NSFont {
-        func face(_ size: CGFloat) -> NSFont {
-            NSFont(name: "PPNeueMontreal-Regular", size: size) ?? .systemFont(ofSize: size)
-        }
-        switch self {
-        case .body: return face(14)
-        case .detail: return face(12)
-        case .code:
-            let size = NSFont.preferredFont(forTextStyle: .callout).pointSize
-            return .monospacedSystemFont(ofSize: size, weight: .regular)
-        }
-    }
-}
-
 private struct BotRedactableText: NSViewRepresentable {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     let text: String
-    let style: BotRunText.Style
+    let style: KitTextFace
     let color: Color
     let redaction: BotRedaction
 
@@ -202,7 +177,7 @@ private struct BotRedactableText: NSViewRepresentable {
         if view.string != text {
             view.string = text
         }
-        let font = style.systemFont
+        let font = style.font(at: dynamicTypeSize)
         if view.font != font {
             view.font = font
         }
@@ -218,7 +193,7 @@ private struct BotRedactableText: NSViewRepresentable {
         let size = (view.string as NSString).boundingRect(
             with: CGSize(width: width, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
-            attributes: [.font: style.systemFont]
+            attributes: [.font: style.font(at: dynamicTypeSize)]
         ).size
         return CGSize(width: min(size.width.rounded(.up), width), height: size.height.rounded(.up))
     }

@@ -117,10 +117,6 @@ private struct BotArchivePage: View {
 
     @ViewBuilder
     private var choices: some View {
-        // said before a link is made; what leaves says it itself, right under this
-        if isSharing, screen.contents == nil {
-            KitPageNote(sidecarText("programs_link_warning"))
-        }
         KitSection {
             KitChoice(
                 label: title,
@@ -152,7 +148,7 @@ private struct BotArchivePage: View {
                 }
             }
         } else {
-            KitSection {
+            KitSection(note: isSharing ? BotArchiveWords.history(for: screen.contents?.audience) : nil) {
                 KitGroup {
                     KitRow(
                         title: sidecarText("programs_include_history"),
@@ -200,7 +196,7 @@ private struct BotArchivePage: View {
                     BotReviewProblem(text: sidecarText("connected_apps_unconfirmed"))
                 }
                 BotReviewFoot(
-                    review: screen.review,
+                    review: isSharing ? screen.shareReview : screen.review,
                     act: title,
                     onChange: screen.isForGoal ? { controller?.back() } : nil,
                     onReview: { controller?.review() },
@@ -390,10 +386,9 @@ private struct BotArchiveContentsPage: View {
                 }
             }
         }
-        if isSharing {
-            KitPageNote(sidecarText("programs_link_warning"))
+        if isSharing, let audience = contents.audience {
+            self.audience(audience)
         }
-        audience
         KitSection {
             KitGroup {
                 KitRow(
@@ -459,23 +454,22 @@ private struct BotArchiveContentsPage: View {
         }
     }
 
-    /// Who the link is for, and whether anything will answer it.
+    /// What the link shows and to whom, before it is made and after, and whether
+    /// anything will answer it.
     @ViewBuilder
-    private var audience: some View {
-        if !contents.audienceId.isEmpty {
-            KitSection {
-                KitGroup {
-                    KitRow(
-                        title: sidecarText("programs_audience"),
-                        supporting: KitRules.facts([
-                            BotArchiveWords.warning(contents.warningId),
-                            contents.isUntilIndexer ? sidecarText("programs_share_until_indexer") : nil,
-                        ]),
-                        end: .value(contents.audienceId == SdkSidecarShareTeam
-                            ? String(localized: "Your network") : sidecarText("programs_share_anyone")),
-                        isWhole: true
-                    )
-                }
+    private func audience(_ audience: BotShareAudience) -> some View {
+        KitPageNote(BotArchiveWords.link(for: audience))
+        KitSection(note: BotArchiveWords.notice(for: audience)) {
+            KitGroup {
+                KitRow(
+                    title: sidecarText("programs_audience"),
+                    supporting: KitRules.facts([
+                        BotArchiveWords.warning(contents.warningId),
+                        contents.isUntilIndexer ? sidecarText("programs_share_until_indexer") : nil,
+                    ]),
+                    end: .value(BotArchiveWords.name(of: audience)),
+                    isWhole: true
+                )
             }
         }
     }
@@ -582,6 +576,32 @@ enum BotArchiveWords {
         case "sessions": return String(localized: "Sessions")
         default: return kindId
         }
+    }
+
+    static func name(of audience: BotShareAudience) -> String {
+        switch audience {
+        case .team: return String(localized: "Your network")
+        case .anyone: return sidecarText("programs_share_anyone")
+        }
+    }
+
+    /// What a link shows, and to whom.
+    static func link(for audience: BotShareAudience) -> String {
+        switch audience {
+        case .team: return sidecarText("programs_link_warning")
+        case .anyone: return sidecarText("programs_link_warning_accounts")
+        }
+    }
+
+    /// What strangers read of the program; nil where there are none.
+    static func notice(for audience: BotShareAudience) -> String? {
+        audience == .anyone ? sidecarText("programs_share_accounts_notice") : nil
+    }
+
+    /// What the history would show strangers; nil where there are none, or it
+    /// isn't known.
+    static func history(for audience: BotShareAudience?) -> String? {
+        audience == .anyone ? sidecarText("programs_share_accounts_history") : nil
     }
 
     /// Whether a device will answer the link; nil where one does.

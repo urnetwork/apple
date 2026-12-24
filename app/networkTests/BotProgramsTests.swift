@@ -78,10 +78,59 @@ struct BotProgramsTests {
         #expect(!screen.isChoosing)
     }
 
-    private func contents(audienceId: String = "") -> BotArchiveScreen.Contents {
+    // MARK: whom a link is for (T16)
+
+    @Test func aLinkForTheNetworkSaysOnlyMembersCanOpenIt() throws {
+        let audience = try #require(BotShareAudience(SdkSidecarShareTeam))
+        #expect(audience == .team)
+        #expect(BotArchiveWords.link(for: audience) == sidecarText("programs_link_warning"))
+        #expect(BotArchiveWords.name(of: audience) == String(localized: "Your network"))
+        #expect(BotArchiveWords.notice(for: audience) == nil)
+        #expect(BotArchiveWords.history(for: audience) == nil)
+        #expect(canShare(for: audience))
+    }
+
+    @Test func aLinkForAnyAccountSaysThatStrangersReadIt() throws {
+        let audience = try #require(BotShareAudience(SdkSidecarShareAnyone))
+        #expect(audience == .anyone)
+        #expect(BotArchiveWords.link(for: audience) == sidecarText("programs_link_warning_accounts"))
+        #expect(BotArchiveWords.name(of: audience) == sidecarText("programs_share_anyone"))
+        #expect(BotArchiveWords.notice(for: audience) == sidecarText("programs_share_accounts_notice"))
+        #expect(BotArchiveWords.history(for: audience) == sidecarText("programs_share_accounts_history"))
+        #expect(canShare(for: audience))
+    }
+
+    /// Not said yet, or a word of a later version.
+    @Test(arguments: ["", "members", "Team", "team ", "everyone"])
+    func aLinkForNobodyKnownSaysNothingAndIsNotMade(id: String) {
+        let audience = BotShareAudience(id)
+        #expect(audience == nil)
+        #expect(BotArchiveWords.history(for: audience) == nil)
+        #expect(!canShare(for: audience))
+    }
+
+    @Test func noLinkIsMadeOfWhatIsNotReviewed() {
+        var screen = BotArchiveScreen()
+        screen.review.canAct = true
+        #expect(!screen.shareReview.canAct)
+        // nor of what the sdk says can't be sent yet
+        screen.contents = contents(for: .team)
+        screen.review.canAct = false
+        #expect(!screen.shareReview.canAct)
+    }
+
+    private func canShare(for audience: BotShareAudience?) -> Bool {
+        var screen = BotArchiveScreen()
+        screen.review.stageId = SdkSidecarReviewStageReview
+        screen.review.canAct = true
+        screen.contents = contents(for: audience)
+        return screen.shareReview.canAct
+    }
+
+    private func contents(for audience: BotShareAudience? = nil) -> BotArchiveScreen.Contents {
         .init(
             name: "a program", about: "", goal: "", agents: [], hasHistory: false, counts: [], binary: [], removed: [],
-            removedCount: 0, byteCount: 0, audienceId: audienceId, link: "", warningId: "", isUntilIndexer: false,
+            removedCount: 0, byteCount: 0, audience: audience, link: "", warningId: "", isUntilIndexer: false,
             lines: [], servers: []
         )
     }

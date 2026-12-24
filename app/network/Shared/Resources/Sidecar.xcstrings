@@ -398830,6 +398830,364 @@
         }
       }
     },
+    "go_app_slow" : {
+      "comment" : "Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. Under the devices that run it: why it is slow on one of them. The device is a Mac on which the person installed the command ur.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل ببطء على %@، حيث يفسّر ur تطبيقات Go ولا يترجمها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na zařízení %@ běží pomalu, protože tam ur aplikace Go interpretuje a nekompiluje."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie läuft auf %@ langsam, weil ur Go-Apps dort interpretiert und nicht kompiliert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εκτελείται αργά στη συσκευή %@, όπου το ur διερμηνεύει τις εφαρμογές Go και δεν τις μεταγλωττίζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It runs slowly on %@, where ur interprets Go apps and doesn’t compile them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona despacio en %@, donde ur interpreta las apps de Go y no las compila."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona despacio en %@, donde ur interpreta las apps de Go y no las compila."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona despacio en %@, donde ur interpreta las apps de Go y no las compila."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روی %@ کند اجرا می‌شود، چون ur در آنجا برنامه‌های Go را تفسیر می‌کند و کامپایل نمی‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle tourne lentement sur %@, où ur interprète les applis Go et ne les compile pas."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היא פועלת לאט ב-%@, כי שם ur מפרש אפליקציות Go ולא מהדר אותן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर यह धीमे चलता है, क्योंकि वहाँ ur Go ऐप को इंटरप्रेट करता है, कंपाइल नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi ini berjalan lambat di %@, karena di sana ur menafsirkan aplikasi Go dan tidak mengompilasinya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È lenta su %@, dove ur interpreta le app Go e non le compila."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ では動作が遅くなります。そこでは ur が Go アプリをコンパイルせず、解釈しながら実行するためです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서는 느리게 실행됩니다. 그 기기의 ur은 Go 앱을 컴파일하지 않고 해석해서 실행합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hij draait traag op %@, waar ur Go-apps interpreteert en niet compileert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa wolno na %@, gdzie ur interpretuje aplikacje Go, a nie kompiluje ich."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele roda devagar em %@, onde o ur interpreta os apps Go e não os compila."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele roda devagar em %@, onde o ur interpreta os apps Go e não os compila."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É lenta em %@, onde o ur interpreta as apps Go e não as compila."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %@ оно работает медленно: там ur интерпретирует приложения Go, а не компилирует их."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den går långsamt på %@, där ur tolkar Go-appar och inte kompilerar dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แอปทำงานช้าบน %@ เพราะที่นั่น ur แปลแอป Go ขณะรันและไม่ได้คอมไพล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cihazında yavaş çalışıyor; orada ur, Go uygulamalarını derlemez, yorumlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На %@ він працює повільно: там ur інтерпретує застосунки Go, а не компілює їх."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng chạy chậm trên %@, nơi ur thông dịch ứng dụng Go chứ không biên dịch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它在 %@ 上运行缓慢，因为那里的 ur 解释执行 Go 应用，而不编译它们。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它在 %@ 上運行緩慢，因為那裏的 ur 直譯執行 Go 應用程式，而不編譯它們。"
+          }
+        }
+      }
+    },
+    "go_app_slow_here" : {
+      "comment" : "Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. Under the devices that run it: why it is slow on the device in the person's hands. That is a Mac on which the person installed the command ur.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل ببطء على هذا الجهاز، حيث يفسّر ur تطبيقات Go ولا يترجمها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na tomto zařízení běží pomalu, protože tu ur aplikace Go interpretuje a nekompiluje."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie läuft auf diesem Gerät langsam, weil ur Go-Apps hier interpretiert und nicht kompiliert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εκτελείται αργά σε αυτήν τη συσκευή, όπου το ur διερμηνεύει τις εφαρμογές Go και δεν τις μεταγλωττίζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It runs slowly on this device, where ur interprets Go apps and doesn’t compile them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona despacio en este dispositivo, donde ur interpreta las apps de Go y no las compila."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona despacio en este dispositivo, donde ur interpreta las apps de Go y no las compila."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona despacio en este dispositivo, donde ur interpreta las apps de Go y no las compila."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روی این دستگاه کند اجرا می‌شود، چون ur در اینجا برنامه‌های Go را تفسیر می‌کند و کامپایل نمی‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle tourne lentement sur cet appareil, où ur interprète les applis Go et ne les compile pas."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היא פועלת לאט במכשיר הזה, כי כאן ur מפרש אפליקציות Go ולא מהדר אותן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस पर यह धीमे चलता है, क्योंकि यहाँ ur Go ऐप को इंटरप्रेट करता है, कंपाइल नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi ini berjalan lambat di perangkat ini, karena di sini ur menafsirkan aplikasi Go dan tidak mengompilasinya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È lenta su questo dispositivo, dove ur interpreta le app Go e non le compila."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスでは動作が遅くなります。ここでは ur が Go アプリをコンパイルせず、解釈しながら実行するためです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서는 느리게 실행됩니다. 여기서는 ur이 Go 앱을 컴파일하지 않고 해석해서 실행합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hij draait traag op dit apparaat, waar ur Go-apps interpreteert en niet compileert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa wolno na tym urządzeniu, gdzie ur interpretuje aplikacje Go, a nie kompiluje ich."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele roda devagar neste dispositivo, onde o ur interpreta os apps Go e não os compila."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele roda devagar neste dispositivo, onde o ur interpreta os apps Go e não os compila."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É lenta neste dispositivo, onde o ur interpreta as apps Go e não as compila."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом устройстве оно работает медленно: здесь ur интерпретирует приложения Go, а не компилирует их."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den går långsamt på den här enheten, där ur tolkar Go-appar och inte kompilerar dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แอปทำงานช้าบนอุปกรณ์นี้ เพราะที่นี่ ur แปลแอป Go ขณะรันและไม่ได้คอมไพล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazda yavaş çalışıyor; burada ur, Go uygulamalarını derlemez, yorumlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цьому пристрої він працює повільно: тут ur інтерпретує застосунки Go, а не компілює їх."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng chạy chậm trên thiết bị này, nơi ur thông dịch ứng dụng Go chứ không biên dịch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它在此设备上运行缓慢，因为这里的 ur 解释执行 Go 应用，而不编译它们。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它在此裝置上運行緩慢，因為這裏的 ur 直譯執行 Go 應用程式，而不編譯它們。"
+          }
+        }
+      }
+    },
     "go_app_source" : {
       "comment" : "Android Go apps (T76 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. The row that opens the source and the build. A noun: the files the person wrote.",
       "localizations" : {

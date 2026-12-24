@@ -214,6 +214,7 @@ private struct GoAppPage: View {
                 }
             }
         }
+        ForEach(screen.runs.filter(\.isSlow)) { KitPageNote(GoAppWords.slow($0)) }
         if !screen.agentName.isEmpty {
             KitPageNote(sidecarText("go_app_built_by", sidecarName(screen.agentName)))
         }

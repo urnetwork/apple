@@ -28,6 +28,8 @@ struct GoAppScreen: SidecarScreenValue {
         /// it asks whether it is still needed
         var isIdle = false
         var canStop = false
+        /// that device interprets it, and compiles nothing
+        var isSlow = false
     }
 
     struct Address: Identifiable {
@@ -86,6 +88,8 @@ struct GoAppScreen: SidecarScreenValue {
     struct Build {
         /// an SdkSidecarGoAppPhase*, "" for none
         var phaseId = ""
+        /// it gets ready, and nobody builds
+        var isPreparing = false
         var doneCount: Int64 = 0
         /// 0 where it isn't known
         var totalCount: Int64 = 0
@@ -99,7 +103,8 @@ struct GoAppScreen: SidecarScreenValue {
         var missingModules: [String] = []
         var errorText = ""
 
-        var isOut: Bool { !phaseId.isEmpty }
+        /// The compiler that gets ready by itself is no build.
+        var isOut: Bool { !phaseId.isEmpty && !isPreparing }
         /// it ended without a file, for another reason than the source's errors
         var hasFailed: Bool { !missingModules.isEmpty || !errorText.isEmpty }
     }
@@ -449,6 +454,7 @@ private extension GoAppScreen.Run {
         errorText = run.errorText
         isIdle = run.idle
         canStop = run.canStop
+        isSlow = run.slow
     }
 }
 
@@ -474,6 +480,7 @@ private extension GoAppScreen.Permission {
 private extension GoAppScreen.Build {
     init(_ build: SdkSidecarGoAppBuild) {
         phaseId = build.phaseId
+        isPreparing = build.preparing
         doneCount = build.doneCount
         totalCount = build.totalCount
         toolsByteCount = build.toolsByteCount

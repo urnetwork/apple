@@ -152,6 +152,22 @@ struct GoAppsTests {
         #expect(GoAppWords.state(SdkSidecarGoAppStateWaiting) == sidecarText("go_app_state_waiting"))
     }
 
+    /// The name of the device in the person's hands can be empty.
+    @Test func aSlowRunNamesTheDeviceItIsSlowOn() {
+        let there = GoAppScreen.Run(id: "mac", deviceName: "mac", stateId: SdkSidecarGoAppStateRunning, isSlow: true)
+        #expect(GoAppWords.slow(there) == sidecarText("go_app_slow", sidecarName("mac")))
+        let here = GoAppScreen.Run(
+            id: "", deviceName: "", isHere: true, stateId: SdkSidecarGoAppStateRunning, isSlow: true
+        )
+        #expect(GoAppWords.slow(here) == sidecarText("go_app_slow_here"))
+    }
+
+    /// The compiler gets ready by itself, and Build and Run stay.
+    @Test func whatGetsReadyIsNoBuild() {
+        #expect(GoAppScreen.Build(phaseId: SdkSidecarGoAppPhaseCompile).isOut)
+        #expect(!GoAppScreen.Build(phaseId: SdkSidecarGoAppPhaseCompile, isPreparing: true).isOut)
+    }
+
     @Test func theStateOfADeviceThatIsOffIsAnOldOne() {
         #expect(GoAppWords.dot(SdkSidecarGoAppStateRunning, isAway: true) == .offline)
         #expect(GoAppWords.dot(SdkSidecarGoAppStateRunning, isAway: false) == .good)

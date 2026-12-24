@@ -25,12 +25,14 @@ extension MainNavigationTab {
         }
     }
 
-    func image(isSelected: Bool) -> Image {
+    /// `width` points wide on a screen with `scale` pixels to a point: the
+    /// bar's on iOS, unless they are given.
+    func image(isSelected: Bool, width: Double = 32, scale: Double = 2) -> Image {
         switch self {
         case .leaderboard:
             return Image(systemName: "chart.line.uptrend.xyaxis")
         default:
-            return Image("ur.symbols.tab.\(rawValue)" + (isSelected ? ".fill" : ""))
+            return Image(MainNavigationTabIcon.name(self, isSelected: isSelected, width: width, scale: scale))
         }
     }
 }

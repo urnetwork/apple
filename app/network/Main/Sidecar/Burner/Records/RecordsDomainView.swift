@@ -236,6 +236,8 @@ private struct RecordsPolicyView: View {
     @State private var isManaging = false
     /// Approve and copy was pressed, and its value hasn't come yet
     @State private var copiesStep = false
+    /// the value that the pasteboard took
+    @State private var copiedRecord = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -251,7 +253,7 @@ private struct RecordsPolicyView: View {
         .onChange(of: page.step?.record ?? "") { record in
             if copiesStep, !record.isEmpty {
                 copiesStep = false
-                KitCopy.copy(record)
+                copy(record)
             }
         }
     }
@@ -314,6 +316,12 @@ private struct RecordsPolicyView: View {
         }
     }
 
+    private func copy(_ record: String) {
+        if KitCopy.copy(record) {
+            copiedRecord = record
+        }
+    }
+
     /// The next step up of the policy, which the page finds by itself: exactly
     /// what changes, approved once, and its record copied. Nothing where there
     /// is none.
@@ -324,9 +332,10 @@ private struct RecordsPolicyView: View {
                 KitSkeleton(count: 1)
             } else if !step.record.isEmpty {
                 KitAttention(
-                    title: sidecarText("burner_records_guided_done"),
+                    title: step.record == copiedRecord
+                        ? sidecarText("burner_records_guided_done") : step.current + " → " + step.next,
                     command: step.owner + "\n" + step.record,
-                    actions: [KitAction(label: String(localized: "Copy")) { KitCopy.copy(step.record) }]
+                    actions: [KitAction(label: String(localized: "Copy")) { copy(step.record) }]
                 )
             } else if !step.id.isEmpty {
                 KitAttention(

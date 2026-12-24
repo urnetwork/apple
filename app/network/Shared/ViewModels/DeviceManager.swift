@@ -320,6 +320,8 @@ private final class DeviceLogoutOwner {
     var localStateCompleted = false
     var profileRetryStarted = false
     var profileRetryCompleted = false
+    /// runs once a sign-in can start again
+    var finished: (() -> Void)?
 
     init(manager: DeviceManager) {
         networkSpace = manager.networkSpace
@@ -3457,8 +3459,12 @@ extension DeviceManager {
         return true
     }
 
-    func logout() {
-        guard beginLogout(), let owner = logoutOwner else { return }
+    /// False while another sign-out is on its way. `finished` runs once this
+    /// one is over and a sign-in can start again.
+    @discardableResult
+    func logout(finished: (() -> Void)? = nil) -> Bool {
+        guard beginLogout(), let owner = logoutOwner else { return false }
+        owner.finished = finished
         // The server half first, while the API still holds the network
         // credential that setByJwt(nil) clears: the sdk removes this device's
         // client and revokes the session. Sign out has already disconnected
@@ -3470,6 +3476,7 @@ extension DeviceManager {
         if !started {
             completeLogoutServerSignOut(owner)
         }
+        return true
     }
 
     private func completeLogoutServerSignOut(_ owner: DeviceLogoutOwner) {
@@ -3558,6 +3565,7 @@ extension DeviceManager {
         guard logoutOwner === owner else { return }
         logoutOwner = nil
         isLoggingOut = false
+        owner.finished?()
     }
 
     // concise, human-readable spec shown in the peers list:

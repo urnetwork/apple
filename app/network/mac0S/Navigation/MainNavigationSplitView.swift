@@ -18,6 +18,7 @@ struct MainNavigationSplitView: View {
     @EnvironmentObject var connectViewModel: ConnectViewModel
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     @Environment(\.presentationActive) private var presentationActive
+    @Environment(\.displayScale) private var displayScale
 
     @State private var selectedTab: MainNavigationTab = .connect
     // where the sidecar's tabs stand, over the tabs: a tab's screens are built
@@ -115,7 +116,7 @@ struct MainNavigationSplitView: View {
                 ForEach(sidecarShell.screen.tabs) { tab in
                     HStack {
 
-                        tab.id.image(isSelected: selectedTab == tab.id)
+                        tab.id.image(isSelected: selectedTab == tab.id, width: iconWidth, scale: displayScale)
                             .resizable()
                             .renderingMode(.template)
                             .frame(width: iconWidth, height: iconWidth)

@@ -196,9 +196,12 @@ struct AccountRootView: View {
                         // accounts read the plan of one and had paid on another
                         let planAccountName = SdkPlanAccountName(networkName, isGuest)
                         if !planAccountName.isEmpty {
-                            Text("Account: \(planAccountName)")
-                                .font(themeManager.currentTheme.secondaryBodyFont)
-                                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            // the Team it is in, once the sidecar's tabs show
+                            if sidecarShell.screen.isOpen {
+                                AccountTeamIdentity(planAccountName: planAccountName)
+                            } else {
+                                AccountPlanName(name: planAccountName)
+                            }
                         }
 
                         /**

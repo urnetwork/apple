@@ -83,7 +83,7 @@ struct MailRowView: View {
                 }
             }
             line(
-                row.subject.isEmpty ? sidecarText("burner_no_subject") : row.subject,
+                MailWords.subject(row.subject),
                 font: themeManager.currentTheme.kitDetailFont,
                 isStrong: true
             )
@@ -106,6 +106,7 @@ struct MailRowView: View {
             .fontWeight(isStrong && row.isUnread ? .bold : nil)
             .foregroundColor(isStrong ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
             .lineLimit(1)
+            .burnerDirection(of: text)
     }
 
     /// Why it is in Spam, the inbox it is in, what the receiver checked, and
@@ -191,6 +192,10 @@ enum MailWords {
             return name
         }
         return address.isEmpty ? sidecarText("burner_no_sender") : burnerAddress(address)
+    }
+
+    static func subject(_ subject: String) -> String {
+        subject.isEmpty ? sidecarText("burner_no_subject") : subject
     }
 
     /// The receiver's label in a word, with how much it says; nil where it

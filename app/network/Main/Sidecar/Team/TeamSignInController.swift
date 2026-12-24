@@ -1,0 +1,164 @@
+//
+//  TeamSignInController.swift
+//  URnetwork
+//
+//  The Team's identity provider and its directory sync (DESIGN-UI TM8), as the
+//  sdk's controller has them (sidecar_team_sign_in_view_controller.go).
+//
+
+import Foundation
+import URnetworkSdk
+
+struct TeamSignInScreen: SidecarScreenValue {
+    /// the new token, or the client's secret that was typed
+    var holdsOnceGiven: Bool { sync?.secret != nil || form?.hasSecret == true }
+
+    struct Provider: Identifiable {
+        let id: String
+        let issuer: String
+        let clientId: String
+    }
+
+    struct Form: Identifiable {
+        let id: Int64
+        let stateId: String
+        let issuer: String
+        let issuerErrorId: String
+        let clientId: String
+        /// an SdkSidecarTeamAuth*, and the ones there are
+        let authId: String
+        let auths: [String]
+        let needsSecret: Bool
+        /// the controller holds the secret that was typed
+        let hasSecret: Bool
+        let canSend: Bool
+        let sendReasonId: String
+        let refusal: TeamRefusal?
+
+        var isSending: Bool { stateId == SdkSidecarTeamStepSending }
+        /// it is connected, or it may be: it is never sent again
+        var isOver: Bool {
+            stateId == SdkSidecarTeamStepDone
+                || stateId == SdkSidecarTeamStepFailed && refusal?.id == SdkSidecarTeamErrorUnknown
+        }
+    }
+
+    /// A new token for the sync, or turning it off.
+    struct SyncChange: Identifiable {
+        let id: Int64
+        let isNewToken: Bool
+        let stateId: String
+        /// the token that is used now stops working
+        let endsToken: Bool
+        /// once done, given here alone
+        let secret: TeamSecret?
+        let url: String
+        let refusal: TeamRefusal?
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    var providers: [Provider] = []
+    /// nil where it isn't known, which is never told as no
+    var isRequired: Bool?
+    /// nil where it isn't known
+    var isSyncOn: Bool?
+    var syncUrl = ""
+    /// why nothing here can be changed, "" where it can
+    var changeReasonId = ""
+    var form: Form?
+    var sync: SyncChange?
+}
+
+final class TeamSignInController: SidecarScreenController {
+    private let signIn: SdkSidecarTeamSignInViewController
+
+    init?(_ source: SidecarSource) {
+        guard let signIn = source.sidecar.openTeamSign(inViewController: source.api) else { return nil }
+        self.signIn = signIn
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = signIn.add(TeamSignInChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { signIn.start() }
+    func stop() { signIn.stop() }
+    func close() { signIn.close() }
+
+    func read(after held: TeamSignInScreen?) -> TeamSignInScreen? {
+        guard let snapshot = signIn.getSnapshotSince(held?.version ?? 0) else { return nil }
+        var next = TeamSignInScreen()
+        next.version = snapshot.version
+        next.shown = KitShown(snapshot.read)
+        next.providers = sidecarValues(snapshot.providers?.len(), { snapshot.providers?.get($0) }) {
+            .init(id: $0.id_, issuer: $0.issuer, clientId: $0.clientId)
+        }
+        next.isRequired = snapshot.requiredKnown ? snapshot.required : nil
+        next.isSyncOn = snapshot.syncKnown ? snapshot.syncOn : nil
+        next.syncUrl = snapshot.syncUrl
+        next.changeReasonId = snapshot.changeReasonId
+        next.form = snapshot.form.map {
+            .init(
+                id: $0.id_,
+                stateId: $0.stateId,
+                issuer: $0.issuer,
+                issuerErrorId: $0.issuerErrorId,
+                clientId: $0.clientId,
+                authId: $0.authId,
+                auths: $0.auths.map(sidecarStrings) ?? [],
+                needsSecret: $0.needsSecret,
+                hasSecret: $0.hasSecret,
+                canSend: $0.canSend,
+                sendReasonId: $0.sendReasonId,
+                refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
+            )
+        }
+        next.sync = snapshot.sync.map {
+            .init(
+                id: $0.id_,
+                isNewToken: $0.actId == SdkSidecarTeamSyncNewToken,
+                stateId: $0.stateId,
+                endsToken: $0.endsToken,
+                secret: TeamSecret($0.secret),
+                url: $0.url,
+                refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
+            )
+        }
+        return next
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    func refresh() { signIn.refresh() }
+
+    func openConnect() { signIn.openConnect() }
+    func set(_ form: TeamSignInScreen.Form, issuer: String) { signIn.setIssuer(form.id, issuer: issuer) }
+    func leaveIssuer(_ form: TeamSignInScreen.Form) { signIn.leaveIssuer(form.id) }
+    func set(_ form: TeamSignInScreen.Form, clientId: String) { signIn.setClientId(form.id, clientId: clientId) }
+    func set(_ form: TeamSignInScreen.Form, authId: String) { signIn.setAuth(form.id, authId: authId) }
+    func set(_ form: TeamSignInScreen.Form, clientSecret: String) {
+        signIn.setClientSecret(form.id, clientSecret: clientSecret)
+    }
+    func connect(_ form: TeamSignInScreen.Form) { signIn.connect(form.id) }
+    func close(_ form: TeamSignInScreen.Form) { signIn.closeConnect(form.id) }
+
+    func askNewToken() { signIn.openNewToken() }
+    func askTurnOff() { signIn.openTurnOff() }
+    func confirm(_ sync: TeamSignInScreen.SyncChange) { signIn.confirmSync(sync.id) }
+    func close(_ sync: TeamSignInScreen.SyncChange) { signIn.closeSync(sync.id) }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class TeamSignInChanges: NSObject, SdkSidecarTeamSignInViewListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func teamSignInChanged() {
+        changed()
+    }
+}

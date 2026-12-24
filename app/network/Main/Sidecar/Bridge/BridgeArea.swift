@@ -18,7 +18,7 @@ struct BridgeArea: View {
     var body: some View {
         switch route {
         case .home:
-            SidecarComing(title: sidecarText("account_bridge"), line: sidecarText("coming_bridge_line"))
+            BridgeView()
         }
     }
 }

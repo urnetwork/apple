@@ -54,6 +54,9 @@ struct ContentView: View {
     @State private var signInManageDevices: SignInDeviceLimit? = nil
     // why the last retry of that sign-in failed, above the list
     @State private var signInRetryMessage: String? = nil
+    // the way to another of the person's networks, from the sign-out of this
+    // one to the sign-in there
+    @State private var isSwitchingNetwork = false
     
     var body: some View {
         ZStack {
@@ -77,6 +80,9 @@ struct ContentView: View {
                     
                 case .uninitialized:
                     ProgressView()
+                case .authenticate where isSwitchingNetwork:
+                    ProgressView(sidecarText("team_network_switch"))
+                        .opacity(opacity)
                 case .authenticate:
                     LoginNavigationView(
                         api: api,
@@ -100,30 +106,7 @@ struct ContentView: View {
                             api: api,
                             device: device,
                             earningsSession: earningsSession,
-                            logout: {
-                                
-                                // warned first while the payout key isn't saved
-                                BittensorKeySignOut.shared.request(networkId: networkId?.idStr) {
-                                    Task {
-                                        // no connect from here; the disconnect
-                                        // reaches the sdk before the sign out,
-                                        // of this account only
-                                        await connectViewModel.signOut(
-                                            currentDevice: { deviceManager.device },
-                                            logout: {
-                                                // the session's pending product events go out before it ends
-                                                ClientEvents.shared.stop()
-                                                // and the re-engagement object goes with its
-                                                // queue; the logout clears its state
-                                                // (Reengagement.signedOut)
-                                                Reengagement.shared.stop()
-                                                deviceManager.logout()
-                                            }
-                                        )
-                                    }
-                                }
-                                
-                            },
+                            logout: { signOut() },
                             welcomeAnimationComplete: $welcomeAnimationComplete,
                             networkId: networkId,
                             introductionComplete: $introductionComplete,
@@ -141,6 +124,7 @@ struct ContentView: View {
                         // before, which its sign-in ended
                         .id(ObjectIdentifier(earningsSession))
                         .opacity(opacity)
+                        .environment(\.switchNetwork, SwitchNetworkAction { switchNetwork(to: $0) })
 
                     } else {
                         ProgressView("Loading...")
@@ -333,6 +317,52 @@ struct ContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem)
     }
     
+    /// `started` runs once this network is being left, which the person can
+    /// refuse until then, and `finished` once a sign-in can start again.
+    private func signOut(started: (() -> Void)? = nil, finished: (() -> Void)? = nil) {
+        // warned first while the payout key isn't saved
+        BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
+            Task {
+                // no connect from here; the disconnect reaches the sdk before
+                // the sign out, of this account only
+                await connectViewModel.signOut(
+                    currentDevice: { deviceManager.device },
+                    logout: {
+                        // the session's pending product events go out before it ends
+                        ClientEvents.shared.stop()
+                        // and the re-engagement object goes with its queue; the
+                        // logout clears its state (Reengagement.signedOut)
+                        Reengagement.shared.stop()
+                        if deviceManager.logout(finished: finished) {
+                            started?()
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    /// Leaves this network for another of the person's (Team, DESIGN-UI A3 and
+    /// TM2), as a sign-out and a sign-in with what the server gave for it. One
+    /// that fails says so on the sign-in screen and isn't tried again.
+    private func switchNetwork(to byJwt: TeamSecret) {
+        signOut(started: { isSwitchingNetwork = true }, finished: {
+            Task {
+                await signInAfterSwitch(byJwt)
+                isSwitchingNetwork = false
+            }
+        })
+    }
+
+    private func signInAfterSwitch(_ byJwt: TeamSecret) async {
+        let origin = deviceManager.networkLoginOrigin
+        guard let request = deviceManager.beginNetworkLoginRequest(origin: origin) else {
+            snackbarManager.showSnackbar(message: (deviceManager.networkLoginRefusal(origin: origin) ?? .unavailable).message)
+            return
+        }
+        await handleSuccessWithJwt(.existing(byJwt.text), request: request)
+    }
+
     private func handleSuccessWithJwt(_ login: NetworkLogin, request: NetworkLoginRequest) async {
         let result = await deviceManager.authenticateNetworkClient(login, request: request, accepted: {
             self.welcomeAnimationComplete = false
@@ -356,7 +386,9 @@ struct ContentView: View {
             } else {
                 // the account's cap of active sessions says how to free one
                 snackbarManager.showSnackbar(message: SessionLimitReachedError.message(for: error)
-                    ?? String(localized: "There was an error creating your network. Please try again later."))
+                    ?? (isSwitchingNetwork
+                        ? String(localized: "There was an error logging in")
+                        : String(localized: "There was an error creating your network. Please try again later.")))
             }
         }
     }

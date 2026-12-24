@@ -38,6 +38,14 @@ protocol SidecarScreenController: AnyObject {
 protocol SidecarScreenValue {
     /// The snapshot's, which rises with every change and is never 0.
     var version: Int64 { get }
+
+    /// It has a secret that is given once, or one the person typed, which a
+    /// stop takes away (SidecarOnceGiven).
+    var holdsOnceGiven: Bool { get }
+}
+
+extension SidecarScreenValue {
+    var holdsOnceGiven: Bool { false }
 }
 
 @MainActor
@@ -83,6 +91,13 @@ final class SidecarScreenHolder<Source, Controller: SidecarScreenController>: Ob
         } else if isShown {
             openController(of: source)
         }
+    }
+
+    /// The page came or went, on the source it had.
+    func setShown(_ isShown: Bool) {
+        guard isShown != self.isShown else { return }
+        self.isShown = isShown
+        reader?.setShown(isShown)
     }
 
     private func openController(of source: Source) {

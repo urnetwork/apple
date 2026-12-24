@@ -121,6 +121,8 @@ struct BotRunHead: View {
 /// keyboard's focus is scrolled into view. All are as high as the highest word
 /// among them: an Arabic one needs a higher line than a model's Latin name.
 private struct BotRunPills: View {
+    @Environment(\.displayScale) private var displayScale
+
     private enum Pill: Hashable {
         case harness, model, agents, balance, leftOpen
     }
@@ -204,7 +206,7 @@ private struct BotRunPills: View {
             pill(
                 .agents,
                 isWide ? sidecarText("bot_harnesses_agents", count) : count.formatted(),
-                icon: isWide ? nil : "ur.symbols.tab.bot",
+                icon: isWide ? nil : MainNavigationTabIcon.name(.bot, width: KitSpace.l, scale: displayScale),
                 isAmber: run.agentsWait,
                 spoken: run.agentsWait
                     ? sidecarText("bot_run_agents_waiting", count) : sidecarText("bot_run_agents_active", count),

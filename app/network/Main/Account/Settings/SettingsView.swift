@@ -387,18 +387,7 @@ struct SettingsView: View {
     private func handleResult(_ result: Result<Void, Error>) {
         switch result {
         case .success:
-            // the network is gone, and so is its payout key on this device:
-            // removed on the store's queue, off the main actor, before the
-            // sign out
-            let networkId = deviceManager.parsedJwt?.networkId?.idStr
-            BittensorLocalKeyStore.queue.async {
-                _ = BittensorLocalKeyStore.shared.forgetNetwork(networkId: networkId)
-            }
-            BittensorKeyReminderNotice.withdraw()
-            // and its subscription, which no longer charges at a trial's end
-            TrialReminderNotice.withdraw()
-            deviceManager.logout()
-            break
+            deviceManager.leaveDeletedNetwork(id: deviceManager.parsedJwt?.networkId?.idStr)
         case .failure(let error):
             // the account was not deleted: stay signed in so the user can retry
             print("Error deleting account: \(error)")

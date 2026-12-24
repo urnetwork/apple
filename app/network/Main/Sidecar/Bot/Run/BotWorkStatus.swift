@@ -11,8 +11,18 @@ import SwiftUI
 import URnetworkSdk
 
 struct BotWorkStatus {
+    /// Something the run has waited for a minute or more.
+    struct Wait: Identifiable {
+        let id: String
+        /// the core's name for why
+        let causeId: String
+        let since: Date?
+    }
+
     /// an SdkSidecarWork* state; nothing else is set but for a run
     let stateId: String
+    /// the run's own words for what it does, "" for none
+    let goal: String
     /// an SdkSidecarWorkKind*
     let kindId: String
     let finished: Int64
@@ -33,12 +43,18 @@ struct BotWorkStatus {
     let activityId: String
     let activityText: String
     let lastActiveAt: Date?
+    let waits: [Wait]
+    /// how many things of it wait for the person
+    let needsYouCount: Int64
+    let devicesOfflineCount: Int64
     let extraRuns: Int64
 
+    var isRun: Bool { stateId == SdkSidecarWorkRun }
     var isOver: Bool { outcomeId != SdkSidecarWorkOutcomeNone }
 
     init(_ status: SdkSidecarWorkStatus) {
         stateId = status.state
+        goal = status.goal
         kindId = status.kind
         finished = status.finished
         total = status.total
@@ -54,6 +70,11 @@ struct BotWorkStatus {
         activityId = status.activity
         activityText = status.activityText
         lastActiveAt = sidecarDate(millis: status.lastActiveAtMillis)
+        waits = sidecarValues(status.waits?.len(), { status.waits?.get($0) }) {
+            Wait(id: $0.key, causeId: $0.cause, since: sidecarDate(millis: $0.startedAtMillis))
+        }
+        needsYouCount = status.needsYou
+        devicesOfflineCount = status.devicesOffline
         extraRuns = status.extraRuns
     }
 
@@ -116,6 +137,30 @@ enum BotWorkWords {
         }
     }
 
+    /// The same in one word.
+    static func state(_ activityId: String) -> String? {
+        switch activityId {
+        case SdkSidecarWorkActivityWorking: return sidecarText("program_status_working")
+        case SdkSidecarWorkActivityWaiting: return sidecarText("program_status_waiting")
+        case SdkSidecarWorkActivityIdle: return sidecarText("program_status_idle")
+        case SdkSidecarWorkActivityOffline: return sidecarText("program_status_offline")
+        default: return nil
+        }
+    }
+
+    /// The end of a row that has such an activity and opens a page: its dot
+    /// and its word, or the way alone where it isn't known.
+    static func end(_ activityId: String) -> KitEnd {
+        guard let dot = dot(activityId), let word = state(activityId) else { return .go() }
+        return .status(dot, word)
+    }
+
+    /// "Waited 4 min for an approval".
+    static func wait(_ wait: BotWorkStatus.Wait, now: Date) -> String {
+        let minutes = wait.since.map { max(1, Int(now.timeIntervalSince($0) / 60)) } ?? 1
+        return BotRunWords.waited(causeId: wait.causeId, time: BotRunWords.wait(minutes: minutes))
+    }
+
     /// "12 of 20 · 1 failed · about 10 min left", "5 open · 14 done in 24 h",
     /// "Stopped at 9 of 20", "No runs yet".
     static func progress(_ status: BotWorkStatus) -> String {
@@ -165,23 +210,17 @@ enum BotWorkWords {
     /// "Working · running go test", "Offline · last seen 9 min. ago"; nil
     /// where it isn't known.
     static func activity(_ status: BotWorkStatus) -> String? {
-        let word: String
+        guard let word = state(status.activityId) else { return nil }
         // since when it does nothing, or isn't seen: at work, the last thing
         // it did is now
         var since: String?
         switch status.activityId {
-        case SdkSidecarWorkActivityWorking:
-            word = sidecarText("program_status_working")
-        case SdkSidecarWorkActivityWaiting:
-            word = sidecarText("program_status_waiting")
         case SdkSidecarWorkActivityIdle:
-            word = sidecarText("program_status_idle")
             since = status.lastActiveAt.map { sidecarText("program_status_active_time", sidecarWhen($0)) }
         case SdkSidecarWorkActivityOffline:
-            word = sidecarText("program_status_offline")
             since = status.lastActiveAt.map { sidecarText("bot_work_seen_ago", sidecarWhen($0)) }
         default:
-            return nil
+            break
         }
         return KitRules.facts([
             word,

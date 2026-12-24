@@ -1,0 +1,221 @@
+//
+//  BotProgramWords.swift
+//  URnetwork
+//
+//  What the pages of programs say alike.
+//
+
+import Foundation
+import URnetworkSdk
+
+enum BotProgramWords {
+    /// The heading of a group: by section in a short list, by what they do now
+    /// in a longer one.
+    static func group(_ groupId: String) -> String {
+        switch groupId {
+        case SdkSidecarProgramSectionRunning: return sidecarText("programs_section_running")
+        case SdkSidecarProgramSectionScheduled: return sidecarText("programs_section_scheduled")
+        case SdkSidecarProgramSectionFavorites: return sidecarText("programs_section_favorites")
+        case SdkSidecarProgramSectionRecent: return sidecarText("programs_section_recent")
+        case SdkSidecarProgramSectionOther: return sidecarText("programs_section_other")
+        case SdkSidecarProgramNeedsYou: return sidecarText("programs_group_needs_you")
+        case SdkSidecarProgramActive: return sidecarText("program_status_working")
+        case SdkSidecarProgramIdle: return sidecarText("program_status_idle")
+        case SdkSidecarProgramOffline: return sidecarText("program_status_offline")
+        case SdkSidecarProgramNotRunning: return sidecarText("programs_group_not_running")
+        default: return sidecarText("program_status_unavailable")
+        }
+    }
+
+    /// Where a program came from: "From a prompt", or its kind and the
+    /// source's own words. Nil for a kind this app doesn't know.
+    static func from(kindId: String, source: String) -> String? {
+        let kind: String?
+        switch kindId {
+        case SdkSidecarProgramKindPrompt: kind = sidecarText("programs_prompt")
+        case SdkSidecarProgramKindImport: kind = sidecarText("programs_imported")
+        case SdkSidecarProgramKindDerived: kind = sidecarText("programs_derived")
+        default: kind = nil
+        }
+        return KitRules.facts([kind, source])
+    }
+
+    static func place(_ place: BotProgramPlace) -> String {
+        guard place.name.isEmpty else { return place.name }
+        switch place.kindId {
+        case SdkSidecarProgramPlaceThisDevice: return sidecarText("manage_devices_this_device")
+        case SdkSidecarProgramPlaceEnclave: return sidecarText("programs_place_enclave")
+        default: return sidecarText("programs_place_device")
+        }
+    }
+
+    /// "2 of 3 agents running · This device and nas".
+    static func agents(_ program: BotProgram) -> String? {
+        var places: [String] = []
+        for place in program.places.map(place) where !places.contains(place) {
+            places.append(place)
+        }
+        return KitRules.facts([
+            sidecarText("programs_row_agents", program.agentsRunning, program.agentsTotal),
+            places.isEmpty ? nil : places.formatted(.list(type: .and)),
+        ])
+    }
+
+    /// When its schedule runs it next, or that a run of it waits on the person.
+    static func next(isPaused: Bool, at: Date?) -> String? {
+        if isPaused {
+            return sidecarText("programs_row_schedule_paused")
+        }
+        return at.map { sidecarText("programs_row_next_run", time($0)) }
+    }
+
+    /// "Dec 29 at 7:00 AM", with its year where that is another.
+    static func time(_ at: Date) -> String {
+        let format = Date.FormatStyle.dateTime.month(.abbreviated).day().hour().minute()
+        return at.formatted(
+            Calendar.current.isDate(at, equalTo: Date(), toGranularity: .year) ? format : format.year()
+        )
+    }
+
+    static func money(_ nanoUsd: Int64) -> String {
+        KitMoney.text(nanoUsd: nanoUsd, form: .balance)
+    }
+
+    /// The one line under a program's name.
+    static func row(_ program: BotProgram) -> String? {
+        let isRunning = 0 < program.agentsRunning
+        let facts: [String?] = [
+            program.failedId.isEmpty ? nil : sidecarText("connected_apps_unconfirmed"),
+            program.isFavorite && program.groupId != SdkSidecarProgramSectionFavorites
+                ? sidecarText("programs_favorite") : nil,
+            // where any other came from is on its own page
+            program.kindId == SdkSidecarProgramKindImport ? from(kindId: program.kindId, source: program.source) : nil,
+            // no agents and no spend say nothing of one that isn't running
+            isRunning ? agents(program) : nil,
+            program.spendTodayNanoUsd.flatMap {
+                isRunning || 0 < $0 ? sidecarText("programs_row_spend_today", money($0)) : nil
+            },
+            next(isPaused: program.isSchedulePaused, at: program.nextRunAt),
+            program.problemCount == 0 ? nil : sidecarText(
+                "bot_sessions_group_count", sidecarText("programs_open_problems"), program.problemCount
+            ),
+            program.status.isRun ? nil : BotWorkWords.progress(program.status),
+        ]
+        return KitRules.facts(facts)
+    }
+
+    static func external(_ agent: BotProgramsScreen.External) -> String? {
+        KitRules.facts([agent.harness, agent.model, agent.place.map(place)])
+    }
+
+    /// One of each kind at a time, as the sdk narrows them: the id has what it
+    /// is before the sdk's own.
+    static func filters(_ screen: BotProgramsScreen) -> [KitOption<BotProgramFilter>] {
+        screen.groups.map {
+            KitOption(id: .activity($0.id), label: [group($0.id), $0.count.formatted()].joined(separator: " "))
+        } + [
+            KitOption(id: .kind(SdkSidecarProgramKindPrompt), label: sidecarText("programs_prompt")),
+            KitOption(id: .kind(SdkSidecarProgramKindTemplate), label: sidecarText("templates")),
+            KitOption(id: .kind(SdkSidecarProgramKindImport), label: sidecarText("programs_imported")),
+            KitOption(id: .kind(SdkSidecarProgramKindDerived), label: sidecarText("programs_derived")),
+            KitOption(id: .place(SdkSidecarProgramPlaceThisDevice), label: sidecarText("manage_devices_this_device")),
+            KitOption(id: .place(SdkSidecarProgramPlaceDevice), label: sidecarText("programs_place_device")),
+            KitOption(id: .place(SdkSidecarProgramPlaceEnclave), label: sidecarText("programs_place_enclave")),
+        ]
+    }
+
+    // MARK: a program's page
+
+    static func deadline(_ page: BotProgramScreen.Page) -> String {
+        if 0 < page.itemDeadlineSeconds {
+            return sidecarText("programs_deadline_item", BotWorkWords.duration(seconds: page.itemDeadlineSeconds))
+        }
+        return 0 < page.deadlineSeconds
+            ? BotWorkWords.duration(seconds: page.deadlineSeconds) : sidecarText("bot_deadline_none")
+    }
+
+    /// How far a run came, and what it cost: a refined one beside the last
+    /// plain one.
+    static func run(_ run: BotProgramScreen.Run) -> String? {
+        KitRules.facts([
+            BotWorkWords.progress(run.status),
+            run.spendNanoUsd.map(money),
+            run.refinedNanoUsd.map { [sidecarText("programs_refine_runs"), money($0)].joined(separator: " ") },
+            run.plainNanoUsd == 0
+                ? nil : [sidecarText("programs_refine_previous_plain"), money(run.plainNanoUsd)].joined(separator: " "),
+        ])
+    }
+
+    static func times(_ times: BotProgramScreen.Times) -> String? {
+        KitRules.facts([
+            next(isPaused: times.isPaused, at: times.nextRunAt),
+            times.monthSavingNanoUsd == 0
+                ? nil : sidecarText("programs_local_month_saving", money(times.monthSavingNanoUsd)),
+        ])
+    }
+
+    /// What refining means, and last what a provider of the model could see,
+    /// whole: the core's own words where they aren't ones this app has.
+    static func refine(_ refine: BotProgramScreen.Refine) -> [String] {
+        let isKnown = refine.termsId == SdkSidecarRefineTermsEstimate
+        return [
+            isKnown ? sidecarText("programs_refine_estimate") : refine.cost,
+            sidecarText("programs_refine_copies"),
+            isKnown ? sidecarText("programs_refine_approval") : refine.approval,
+            sidecarText("programs_refine_scheduled"),
+            refine.disclosure,
+        ].filter { !$0.isEmpty }
+    }
+
+    /// Off, automatic or the model.
+    static func reviewer(_ reviewer: BotProgramScreen.Reviewer) -> String {
+        switch reviewer.reviewerId {
+        case SdkSidecarReviewerNone: return String(localized: "Off")
+        case SdkSidecarReviewerAuto:
+            return KitRules.facts([sidecarText("dev_ip_family_auto"), reviewer.model]) ?? ""
+        default: return reviewer.model
+        }
+    }
+
+    /// What two checks of a delivery reserve, to the last digit, and that the
+    /// reviewer is of the worker's own family.
+    static func reviewerPrice(_ reviewer: BotProgramScreen.Reviewer) -> String? {
+        KitRules.facts([
+            reviewer.holdNanoUsd == 0
+                ? nil : sidecarText("programs_review_hold", KitMoney.text(nanoUsd: reviewer.holdNanoUsd, form: .exact)),
+            reviewer.isSameFamily ? sidecarText("programs_review_same_family") : nil,
+        ])
+    }
+
+    /// A template check's state in one word; nil where it has none.
+    static func check(_ stateId: String) -> String? {
+        switch stateId {
+        case SdkSidecarTemplateCheckPaused: return sidecarText("burner_paused")
+        case SdkSidecarTemplateCheckFindings: return sidecarText("templates_findings")
+        case SdkSidecarTemplateCheckPassing: return sidecarText("templates_passing")
+        case SdkSidecarTemplateCheckUnavailable: return sidecarText("templates_unavailable")
+        default: return nil
+        }
+    }
+
+    /// What the repository says of a pull request, in its own words where this
+    /// app has none for it.
+    static func ci(_ ciId: String) -> String {
+        ciId == "passing" ? sidecarText("templates_passing") : ciId
+    }
+
+    static func stop(_ program: BotProgram, run: @escaping () -> Void) -> KitConfirmation {
+        KitConfirmation(
+            title: sidecarText("programs_stop_title", sidecarName(program.name)),
+            message: sidecarText("programs_stop_local"),
+            action: KitAction(label: sidecarText("bot_run_stop"), isDanger: true, run: run)
+        )
+    }
+}
+
+/// What the list is narrowed to: one of each at a time.
+enum BotProgramFilter: Hashable {
+    case activity(String)
+    case kind(String)
+    case place(String)
+}

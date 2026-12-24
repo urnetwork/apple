@@ -270,6 +270,7 @@ final class BotLeftOpenController: SidecarScreenController {
     func openWork(runId: String, agentId: String, itemId: String) {
         leftOpen.openWork(runId, agentId: agentId, itemKey: itemId)
     }
+    func openProblem(programId: String, itemId: String) { leftOpen.openProblem(programId, itemKey: itemId) }
     /// Closes the review that is open, else the item.
     func back() { leftOpen.back() }
 

@@ -14,6 +14,8 @@ import URnetworkSdk
 struct BotLeftOpenAt: Equatable {
     var agentId = ""
     var runId = ""
+    /// a program's problem, rather than a run's item
+    var programId = ""
     var itemId = ""
 }
 
@@ -123,7 +125,11 @@ private struct BotLeftOpenList: View {
             guard let controller else { return }
             if !hasOpened, !at.itemId.isEmpty {
                 hasOpened = true
-                controller.openWork(runId: at.runId, agentId: at.agentId, itemId: at.itemId)
+                if at.programId.isEmpty {
+                    controller.openWork(runId: at.runId, agentId: at.agentId, itemId: at.itemId)
+                } else {
+                    controller.openProblem(programId: at.programId, itemId: at.itemId)
+                }
             }
             if !query.isEmpty {
                 controller.search(groupId: "", words: query)

@@ -54,12 +54,17 @@ struct TeamSecret: Equatable, CustomStringConvertible, CustomReflectable {
 
 enum TeamWords {
     /// A page's read, where the app's own sign-in can be what is missing.
-    static func read(_ shown: KitShown, empty: String = "", failed: String = sidecarText("team_failed")) -> KitReadWords {
+    static func read(
+        _ shown: KitShown,
+        empty: String = "",
+        failed: String = sidecarText("team_failed"),
+        notAllowed: String = sidecarText("team_reason_role")
+    ) -> KitReadWords {
         .page(
             empty: empty,
             failed: failed,
             unavailable: unavailable(shown.errorId),
-            notAllowed: sidecarText("team_reason_role")
+            notAllowed: notAllowed
         )
     }
 
@@ -81,6 +86,25 @@ enum TeamWords {
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
         default: return sidecarText("sidecar_state_unavailable")
         }
+    }
+
+    /// A person's name: their address, else that there is none. It is never an
+    /// id, which stands in the second line (`personId`).
+    static func person(_ email: String) -> String {
+        email.isEmpty ? sidecarText("team_person_no_email") : sidecarAddress(email)
+    }
+
+    /// The start of the id of a person without an address, which tells two of
+    /// them apart; nil for one with an address.
+    static func personId(_ email: String, id: String) -> String? {
+        email.isEmpty ? shortId(id) : nil
+    }
+
+    /// An id as a line of facts has room for it; nil for none.
+    static func shortId(_ id: String) -> String? {
+        guard !id.isEmpty else { return nil }
+        let start = String(id.prefix(8))
+        return String(localized: "ID \(start)")
     }
 
     /// One that no device has verified is said to be unavailable, never

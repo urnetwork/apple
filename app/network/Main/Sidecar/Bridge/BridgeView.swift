@@ -91,13 +91,12 @@ private struct BridgeDevicesPage: View {
         .kitPage(title: sidecarText("account_bridge"))
         .onAppear {
             // the page is built anew in another column, and its search stands
-            if query.isEmpty, !screen.isEndpointsOpen {
-                query = screen.query
+            if query.isEmpty {
+                query = screen.devicesQuery
             }
         }
         .onChange(of: query) { query in
-            guard screen.isEndpointsOpen || query != screen.query else { return }
-            controller?.searchDevices(query, isEndpointsOpen: screen.isEndpointsOpen)
+            controller?.searchDevices(query)
         }
     }
 }

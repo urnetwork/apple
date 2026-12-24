@@ -145,6 +145,8 @@ struct BridgeScreen: SidecarScreenValue {
     var endpointCount: Int64 = 0
     var hasDeviceSearch = false
     var hasEndpointSearch = false
+    /// the search of the devices, which can stand beside the endpoints
+    var devicesQuery = ""
     /// the search of the list that is open
     var query = ""
     var devices = SidecarRows<Device>()
@@ -204,6 +206,7 @@ final class BridgeController: SidecarScreenController {
             next.endpointCount = snapshot.endpointCount
             next.hasDeviceSearch = snapshot.devicesSizeId != SdkSidecarSizeSmall
             next.hasEndpointSearch = snapshot.endpointsSizeId != SdkSidecarSizeSmall
+            next.devicesQuery = snapshot.devicesQuery
             next.query = snapshot.query
             next.isEndpointsOpen = snapshot.endpointsOpen
             next.endpointsDeviceId = snapshot.endpointsDeviceId
@@ -243,15 +246,8 @@ final class BridgeController: SidecarScreenController {
         bridge.setAtStart(devices, endpoints: endpoints)
     }
 
-    /// The sdk has one search, of the list that is open: the devices' own
-    /// closes what is open beside them.
-    func searchDevices(_ query: String, isEndpointsOpen: Bool) {
-        if isEndpointsOpen {
-            closeEndpoints()
-        }
-        bridge.setQuery(query)
-    }
-
+    func searchDevices(_ query: String) { bridge.setDevicesQuery(query) }
+    /// While a device's endpoints are open, or everyone's.
     func searchEndpoints(_ query: String) { bridge.setQuery(query) }
 
     func open(_ device: BridgeScreen.Device) { bridge.openDevice(device.id) }

@@ -155,6 +155,28 @@ struct ApprovalNotesTests {
         #expect(words("UNLOCK_A_LATER_ONE") == sidecarText("approval_unlock_failed"))
     }
 
+    /// What the approval key approves is offered, and the page says that the
+    /// key does it: among what approving does, never as a reason against it.
+    @Test func theKeyApprovesWhatTheUnlockDoesNot() {
+        for id in [SdkSidecarApprovalNoteKeyLasting, SdkSidecarApprovalNoteKeyPolicy, SdkSidecarApprovalNoteKeyApproves] {
+            let note = SdkSidecarApprovalNote()
+            note.id_ = id
+            note.text = "English"
+            let detail = SdkSidecarApprovalDetail()
+            detail.asksUnlock = true
+            detail.asksKey = true
+            detail.offersApprove = true
+            detail.canApprove = true
+            detail.meanings = SdkNewSidecarApprovalNoteList()
+            detail.meanings?.add(note)
+            let shown = PendingApproval(detail)
+            #expect(shown.canApprove && shown.offersApprove)
+            let words = shown.meanings.map { ApprovalNoteWords.sentence($0) }
+            #expect(words == [sidecarText("approval_note_\(id)")])
+            #expect(words != ["English"])
+        }
+    }
+
     /// The code stands where this Mac's unlock approves the request, and only
     /// there.
     @Test func theCodeOfThePromptIsShown() {

@@ -28,7 +28,7 @@ struct SidecarHelp: Equatable {
     /// why there is none to write with, an id that goes with the message; ""
     /// while there is one or may soon be
     var reasonId = ""
-    /// the phone has no network at all
+    /// this device has no network at all
     var isOffline = false
 }
 

@@ -28,6 +28,8 @@ enum SidecarSettingsRow: String, CaseIterable {
     case extenders
     case checkIp = "check_ip"
     case review
+    // a Mac's switch in the System group (KeepRunningSetting)
+    case keepRunning = "keep_running"
     case survey
 
     /// What a row opens (SidecarSettingsOpen).
@@ -35,6 +37,8 @@ enum SidecarSettingsRow: String, CaseIterable {
         case page(AccountNavigationPath)
         /// outside the app
         case outside(AccountOutsidePage)
+        /// nothing: the row itself is the setting
+        case here
     }
 
     var title: String {
@@ -71,6 +75,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return String(localized: "Check my IP")
         case .review:
             return String(localized: "Review URnetwork")
+        case .keepRunning:
+            return sidecarText("settings_keep_running")
         case .survey:
             return sidecarText("settings_rate_urnetwork")
         }
@@ -110,6 +116,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return .outside(.checkIp)
         case .review:
             return .outside(.review)
+        case .keepRunning:
+            return .here
         case .survey:
             return .page(.sidecar(.survey))
         }
@@ -129,18 +137,26 @@ struct SidecarSettingsOpen {
             if let url = page.url {
                 openURL(url)
             }
+        case .here:
+            break
         }
     }
 }
 
 extension SidecarShellScreen {
-    /// Settings' groups. A row this build doesn't know has no page to open,
-    /// and is left out.
+    /// Settings' groups of rows that open something. A row this build doesn't
+    /// know has no page to open, and is left out.
     var knownSettingsGroups: [Group] {
         settingsGroups.compactMap { group in
-            let rows = group.rows.filter { SidecarSettingsRow(rawValue: $0.id) != nil }
+            let rows = group.rows.filter { row in
+                SidecarSettingsRow(rawValue: row.id).map { $0.destination != .here } ?? false
+            }
             return rows.isEmpty ? nil : Group(id: group.id, rows: rows)
         }
+    }
+
+    func hasSetting(_ row: SidecarSettingsRow) -> Bool {
+        settingsGroups.contains { $0.rows.contains { $0.id == row.rawValue } }
     }
 }
 
@@ -151,6 +167,7 @@ enum SidecarSettingsGroup: String, CaseIterable {
     case devices
     case agents
     case more
+    case system
 
     var title: String? {
         switch self {
@@ -164,6 +181,8 @@ enum SidecarSettingsGroup: String, CaseIterable {
             return sidecarText("bot_agents_title")
         case .more:
             return nil
+        case .system:
+            return String(localized: "System")
         }
     }
 }

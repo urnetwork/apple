@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import Network
 import URnetworkSdk
 
 @MainActor
@@ -26,8 +27,10 @@ final class SidecarHost: ObservableObject {
 
     @Published private(set) var state = SidecarHostState.off
     @Published private(set) var ready: Ready?
-    /// for Support's form, on a phone: a Mac's ur has no such answer yet
+    /// for Support's form
     @Published private(set) var help = SidecarHelp()
+    /// a Mac's alone
+    @Published private(set) var background = SidecarBackground()
     /// who the shell is open for, with or without a sidecar
     @Published private var account: Account?
 
@@ -36,6 +39,12 @@ final class SidecarHost: ObservableObject {
     var onReady: (Ready?) -> Void = { _ in }
 
     private let connection: Connection
+
+    #if os(macOS)
+    /// the Mac's own interfaces: a tunnel over none of them reaches nothing
+    private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
+    private var isPathWatched = false
+    #endif
 
     init() {
         #if os(macOS)
@@ -63,6 +72,9 @@ final class SidecarHost: ObservableObject {
             self.account = open
         }
         #if os(macOS)
+        if isGateOpen {
+            watchPath()
+        }
         connection.setGateOpen(isGateOpen)
         connection.setAccount(account)
         #else
@@ -99,6 +111,28 @@ final class SidecarHost: ObservableObject {
         #endif
     }
 
+    #if os(macOS)
+    /// "Keep running in the background", as the person pressed it.
+    func setBackground(_ on: Bool) {
+        connection.setBackground(on)
+    }
+
+    private func watchPath() {
+        guard !isPathWatched else { return }
+        isPathWatched = true
+        // the first path comes at once, then each change of it
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            let isOffline = path.status == .unsatisfied
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.connection.setOffline(isOffline)
+                }
+            }
+        }
+        pathMonitor.start(queue: DispatchQueue(label: "network.ur.sidecar.path", qos: .utility))
+    }
+    #endif
+
     /// There is no Sidecar and none is on its way: SidecarHostStateView says why.
     var isOff: Bool { ready == nil && !state.isWorking }
 
@@ -118,9 +152,12 @@ final class SidecarHost: ObservableObject {
         if state != connection.state {
             state = connection.state
         }
-        #if os(iOS)
         if help != connection.help {
             help = connection.help
+        }
+        #if os(macOS)
+        if background != connection.background {
+            background = connection.background
         }
         #endif
         let next = connection.ready

@@ -47,6 +47,46 @@ enum SidecarDaemonName {
     static let errorPairUnready = "pair_unready"
     static let errorRestartFailed = "restart_failed"
     static let errorDaemonLost = "daemon_lost"
+
+    static let backgroundOff = "off"
+    static let backgroundOn = "on"
+    static let backgroundOwnUr = "own_ur"
+    static let backgroundErrorIndexer = "indexer"
+    static let backgroundErrorFailed = "failed"
+    /// busy alone, while ur changes the switch
+    static let busyBackground = "background"
+}
+
+/// Settings' "Keep running in the background", as ur has it: whether ur stays
+/// when the app closes, and starts with the Mac.
+struct SidecarBackground: Equatable {
+    /// "" for no such switch: the App Store's app has no ur of its own
+    var stateId = ""
+    /// why the last change did nothing, "" for none
+    var errorId = ""
+    /// ur answers, and nothing is under way with it
+    var isReady = false
+    /// the person's press is on its way
+    var isChanging = false
+
+    init() {}
+
+    init(stateId: String, errorId: String, standing: SidecarDaemonStanding) {
+        self.stateId = stateId
+        self.errorId = errorId
+        isReady = standing.state == SidecarDaemonName.stateReady && standing.busy.isEmpty
+        isChanging = standing.busy == SidecarDaemonName.busyBackground
+    }
+
+    var isShown: Bool { !stateId.isEmpty }
+
+    /// The person's own ur keeps it running, which the app never changes.
+    var isOwnUr: Bool { stateId == SidecarDaemonName.backgroundOwnUr }
+
+    /// As the person left it: ur's answer moves `stateId` later.
+    var isOn: Bool { isOwnUr || (stateId == SidecarDaemonName.backgroundOn) != isChanging }
+
+    var canChange: Bool { isReady && isShown && !isOwnUr }
 }
 
 struct SidecarDaemonStanding: Equatable {

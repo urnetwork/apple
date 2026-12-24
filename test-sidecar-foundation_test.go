@@ -122,7 +122,7 @@ func TestSidecarWordsAreInTheirTable(t *testing.T) {
 
 // The values of a go source's string constants whose names begin with prefix.
 func sidecarFoundationGoValues(source string, prefix string) []string {
-	constant := regexp.MustCompile(`(?m)^\s*` + prefix + `[A-Z]\w*\s*(?:string\s*)?=\s*"([^"]*)"`)
+	constant := regexp.MustCompile(`(?m)^\s*(?:const\s+)?` + prefix + `[A-Z]\w*\s*(?:string\s*)?=\s*"([^"]*)"`)
 	values := []string{}
 	for _, match := range constant.FindAllStringSubmatch(source, -1) {
 		if match[1] != "" {
@@ -198,9 +198,11 @@ func TestSidecarRowNamesAreTheSdks(t *testing.T) {
 }
 
 func TestSidecarDaemonNamesAreTheSdks(t *testing.T) {
-	sdk := sidecarFoundationBeside(t, "sdk/sidecar_daemon.go")
+	sdk := sidecarFoundationBeside(t, "sdk/sidecar_daemon.go") + sidecarFoundationBeside(t, "sdk/sidecar_daemon_background.go")
 	known := map[string]bool{}
-	for _, prefix := range []string{"SidecarDaemonState", "SidecarDaemonReason", "SidecarDaemonAction", "SidecarDaemonError"} {
+	for _, prefix := range []string{
+		"SidecarDaemonState", "SidecarDaemonReason", "SidecarDaemonAction", "SidecarDaemonError", "SidecarDaemonBackground",
+	} {
 		values := sidecarFoundationGoValues(sdk, prefix)
 		if len(values) == 0 {
 			t.Fatalf("the sdk has no %s names", prefix)

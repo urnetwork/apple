@@ -45,7 +45,8 @@ enum TeamAuditWords {
 
     /// Nil for one this app doesn't know.
     private static func word(_ id: String) -> String? {
-        wordsIds[id].map { sidecarText($0) }
+        guard let eventWordsId = wordsIds[id] else { return nil }
+        return sidecarText(eventWordsId)
     }
 
     /// Every word of the sdk's, with the key of its sentence.

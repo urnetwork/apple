@@ -32,9 +32,19 @@ enum MainNavigationTabIcon {
         let name = "ur.symbols.tab.\(tab.rawValue)"
         switch tab {
         case .bot, .burner:
-            return width * scale < leastPixelCount ? name + ".tiny" : name
+            return isTiny(width: width, scale: scale) ? name + ".tiny" : name
         case .connect, .account, .leaderboard, .support:
             return isSelected ? name + ".fill" : name
         }
+    }
+
+    /// Bot while an agent works: the spiral with its ends faded, 40 units wide
+    /// where the icon is 32.
+    static func busyBot(width: Double, scale: Double) -> String {
+        name(.bot, width: width, scale: scale) + ".busy"
+    }
+
+    static func isTiny(width: Double, scale: Double) -> Bool {
+        width * scale < leastPixelCount
     }
 }

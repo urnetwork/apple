@@ -30,6 +30,7 @@ final class SidecarShell: ObservableObject {
     private let holder: Holder
     private var subscriptions: Set<AnyCancellable> = []
 
+    private var isForeground = true
     private weak var deviceManager: DeviceManager?
     private var api: SdkApi?
     /// another for each network space, whose api the controller opens on
@@ -79,9 +80,12 @@ final class SidecarShell: ObservableObject {
         .store(in: &subscriptions)
     }
 
-    /// The app is in front in any window.
+    /// The app is in front in any window. Behind, the shell asks for no work
+    /// that would move an icon.
     func setForeground(_ foreground: Bool) {
+        isForeground = foreground
         host.setForeground(foreground)
+        holder.controller?.setForeground(foreground)
         if foreground {
             holder.controller?.refreshAvailability()
         }
@@ -167,19 +171,18 @@ final class SidecarShell: ObservableObject {
     /// The controller's next screen, or nil once its network space is gone.
     private func follow(_ next: SidecarShellScreen?) {
         let next = next ?? .closed
-        #if os(macOS)
         let isFirst = screen.version == 0
-        #endif
         if next != screen {
             screen = next
         }
         accountList.setPreview(next.isPreview)
-        #if os(macOS)
         if isFirst {
             // its controller has just opened, and heard nothing yet
+            holder.controller?.setForeground(isForeground)
+            #if os(macOS)
             holder.controller?.attach(host.ready?.sidecar)
+            #endif
         }
-        #endif
         check()
     }
 

@@ -120,11 +120,7 @@ private struct SidecarLinkLanding: ViewModifier {
                 case .named(let name):
                     land(sidecarShell.land(name))
                 case .survey:
-                    if sidecarShell.screen.isOpen {
-                        land(sidecarShell.landSurvey())
-                    } else {
-                        select(.support, false)
-                    }
+                    land(sidecarShell.landSurvey())
                 case .leaderboard:
                     if sidecarShell.screen.has(.leaderboard) {
                         select(.leaderboard, false)

@@ -142,6 +142,80 @@ struct SidecarDaemonConnectionTests {
         #expect(world.sessions[0].calls == ["retry", "pair", "restart", "retry"])
     }
 
+    // MARK: Support's form and the switch
+
+    @Test func supportHasTheReasonWhileThereIsNoSidecarAndWhetherTheMacIsOffline() {
+        let world = World()
+        world.connection.setOffline(true)
+        #expect(world.connection.help == SidecarHelp(reasonId: "", isOffline: true))
+        world.start(Self.networkA)
+        #expect(world.connection.help.reasonId.isEmpty)
+        world.sessions[0].helpReasonId = "not_installed"
+        world.sessions[0].set(SidecarDaemonStanding(state: "unavailable", reason: "not_installed"))
+        world.run()
+        #expect(world.connection.help == SidecarHelp(reasonId: "not_installed", isOffline: true))
+
+        // the reason stays while it starts again, and the sdk says when it goes
+        world.sessions[0].set(SidecarDaemonStanding(state: "starting"))
+        world.run()
+        #expect(world.connection.help.reasonId == "not_installed")
+        world.connection.setOffline(false)
+        #expect(!world.connection.help.isOffline)
+
+        world.connection.setAccount(nil)
+        #expect(world.connection.help == SidecarHelp())
+    }
+
+    @Test func supportHasAReasonWhereTheSdkOpensNone() {
+        let world = World()
+        world.opensNone = true
+        world.start(Self.networkA)
+        #expect(world.connection.help.reasonId == SidecarPhoneName.unavailableOpenFailed)
+    }
+
+    @Test func thePressMovesTheSwitchAndUrsAnswerKeepsOrReturnsIt() {
+        let world = World()
+        world.start(Self.networkA)
+        let session = world.sessions[0]
+        #expect(!world.connection.background.isShown)
+        session.backgroundId = "off"
+        session.attach(generation: 1)
+        world.run()
+        #expect(world.connection.background.isShown)
+        #expect(!world.connection.background.isOn)
+        #expect(world.connection.background.canChange)
+
+        world.connection.setBackground(true)
+        #expect(session.calls == ["handed", "background true"])
+        session.set(SidecarDaemonStanding(state: "ready", busy: "background"))
+        world.run()
+        #expect(world.connection.background.isOn)
+        #expect(!world.connection.background.canChange)
+
+        // ur refused
+        session.backgroundErrorId = "failed"
+        session.set(SidecarDaemonStanding(state: "ready"))
+        world.run()
+        #expect(!world.connection.background.isOn)
+        #expect(world.connection.background.errorId == "failed")
+        #expect(world.connection.background.canChange)
+    }
+
+    @Test func theSwitchIsLeftAloneWhereAnothersUrRunsOrNoneAnswers() {
+        let ready = SidecarDaemonStanding(state: "ready")
+        let own = SidecarBackground(stateId: "own_ur", errorId: "", standing: ready)
+        #expect(own.isShown && own.isOn && !own.canChange)
+        let lost = SidecarBackground(
+            stateId: "on", errorId: "", standing: SidecarDaemonStanding(state: "reconnecting", reason: "no_daemon")
+        )
+        #expect(lost.isShown && lost.isOn && !lost.canChange)
+        let restarting = SidecarBackground(
+            stateId: "on", errorId: "", standing: SidecarDaemonStanding(state: "ready", busy: "restart")
+        )
+        #expect(restarting.isOn && !restarting.canChange)
+        #expect(!SidecarBackground(stateId: "", errorId: "", standing: ready).canChange)
+    }
+
     // MARK: the words
 
     @Test func eachReasonHasItsWordsAndOnlyTheAppsOwnActionsAButton() {
@@ -194,6 +268,9 @@ private final class FakeDaemon: SidecarDaemonSession {
     var calls: [String] = []
     var isClosed = false
     var held: FakeSidecar?
+    var helpReasonId = ""
+    var backgroundId = ""
+    var backgroundErrorId = ""
     private var reading = SidecarDaemonReading(standing: SidecarDaemonStanding(state: "starting"))
     private let changed: () -> Void
 
@@ -203,6 +280,8 @@ private final class FakeDaemon: SidecarDaemonSession {
 
     func set(_ standing: SidecarDaemonStanding) {
         reading.standing = standing
+        reading.helpReasonId = helpReasonId
+        reading.background = SidecarBackground(stateId: backgroundId, errorId: backgroundErrorId, standing: standing)
         changed()
     }
 
@@ -218,6 +297,7 @@ private final class FakeDaemon: SidecarDaemonSession {
     func retry() { calls.append("retry") }
     func restart() { calls.append("restart") }
     func pair() { calls.append("pair") }
+    func setBackground(_ on: Bool) { calls.append("background \(on)") }
     func close() { isClosed = true }
 }
 

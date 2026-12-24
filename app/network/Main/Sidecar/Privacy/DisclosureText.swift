@@ -62,10 +62,15 @@ struct DisclosureText {
 /// The sections of it, for a KitScreen or a KitSheet.
 struct DisclosureSections: View {
     let text: DisclosureText
+    /// the page has the summary over it already, whole
+    var isSummaryOver = false
 
     var body: some View {
-        KitSection {
-            lines([text.summary, text.label, text.asks])
+        let first = [isSummaryOver ? "" : text.summary, text.label, text.asks]
+        if first.contains(where: { !$0.isEmpty }) {
+            KitSection {
+                lines(first)
+            }
         }
         if !text.exposed.isEmpty {
             KitSection(title: sidecarText("bot_run_exposed")) {

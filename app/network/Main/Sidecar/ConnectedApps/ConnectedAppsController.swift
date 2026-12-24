@@ -63,8 +63,9 @@ struct ConnectedAppsScreen: SidecarScreenValue {
 final class ConnectedAppsController: SidecarScreenController {
     private let apps: SdkSidecarConnectedAppsViewController
 
-    init?(_ source: SidecarSource) {
-        guard let apps = source.sidecar.openConnectedAppsViewController(source.api) else { return nil }
+    /// The sites are the server's, so the sign-in is all that this needs.
+    init?(_ api: SdkApi) {
+        guard let apps = SdkNewSidecarConnectedAppsViewController(api) else { return nil }
         self.apps = apps
     }
 

@@ -44,6 +44,8 @@ protocol SidecarDaemonSession: AnyObject {
     func retry()
     func restart()
     func pair()
+    /// "Keep running in the background", as the person pressed it.
+    func setBackground(_ on: Bool)
 
     /// Ends it and its Sidecar. ur itself runs on.
     func close()
@@ -53,6 +55,9 @@ struct SidecarDaemonReading {
     var standing: SidecarDaemonStanding
     /// rises with each new Sidecar it hands out
     var generation: Int64 = 0
+    /// for Support's form (SidecarHelp)
+    var helpReasonId = ""
+    var background = SidecarBackground()
 }
 
 @MainActor
@@ -75,11 +80,13 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
     /// runs the block on the main actor, after what is running there now
     private let post: (@escaping @MainActor () -> Void) -> Void
 
-    /// Each change of `state` or `ready`.
+    /// Each change of what follows.
     var onChange: () -> Void = {}
 
     private(set) var state: SidecarHostState = .off
     private(set) var ready: Ready?
+    private(set) var help = SidecarHelp()
+    private(set) var background = SidecarBackground()
 
     private var isGateOpen = false
     private var account: Account?
@@ -126,6 +133,18 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
         if foreground {
             retry()
         }
+    }
+
+    /// Whether the Mac has no network at all, which the message to Support
+    /// needs and ur doesn't.
+    func setOffline(_ offline: Bool) {
+        guard help.isOffline != offline else { return }
+        help.isOffline = offline
+        onChange()
+    }
+
+    func setBackground(_ on: Bool) {
+        current?.session?.setBackground(on)
     }
 
     func retry() {
@@ -185,19 +204,25 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
     private func read(of id: Int) {
         guard let current, current.id == id else { return }
         guard let session = current.session else {
-            publish(.unavailable(code: SidecarPhoneName.unavailableOpenFailed, canRetry: true), ready: nil)
+            publish(
+                .unavailable(code: SidecarPhoneName.unavailableOpenFailed, canRetry: true), ready: nil,
+                helpReasonId: SidecarPhoneName.unavailableOpenFailed
+            )
             return
         }
         let reading = session.read()
         guard reading.standing.isAttached else {
             self.current?.generation = nil
-            publish(.daemon(reading.standing), ready: nil)
+            publish(
+                .daemon(reading.standing), ready: nil,
+                helpReasonId: reading.helpReasonId, background: reading.background
+            )
             return
         }
         guard let sidecar = session.sidecar() else {
             // it went between the two reads, and the change that says so is
             // on its way
-            publish(.starting, ready: nil)
+            publish(.starting, ready: nil, helpReasonId: reading.helpReasonId, background: reading.background)
             return
         }
         if reading.generation != current.generation || ready == nil {
@@ -205,7 +230,10 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
             readyCount += 1
             session.hand(current.account.device, to: sidecar)
         }
-        publish(.daemon(reading.standing), ready: Ready(id: readyCount, sidecar: sidecar, account: current.account))
+        publish(
+            .daemon(reading.standing), ready: Ready(id: readyCount, sidecar: sidecar, account: current.account),
+            helpReasonId: reading.helpReasonId, background: reading.background
+        )
     }
 
     private func close() {
@@ -219,11 +247,16 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
         closing.session?.close()
     }
 
-    private func publish(_ nextState: SidecarHostState, ready nextReady: Ready?) {
-        guard nextState != state || nextReady?.id != ready?.id
-            || nextReady?.account.device !== ready?.account.device else { return }
+    private func publish(
+        _ nextState: SidecarHostState, ready nextReady: Ready?,
+        helpReasonId: String = "", background nextBackground: SidecarBackground = SidecarBackground()
+    ) {
+        guard nextState != state || helpReasonId != help.reasonId || nextBackground != background
+            || nextReady?.id != ready?.id || nextReady?.account.device !== ready?.account.device else { return }
         state = nextState
         ready = nextReady
+        help.reasonId = helpReasonId
+        background = nextBackground
         onChange()
     }
 }

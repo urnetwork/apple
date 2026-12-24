@@ -56,16 +56,20 @@ final class SdkSidecarDaemonSession: SidecarDaemonSession {
         guard let snapshot = daemon.getSnapshot() else {
             return SidecarDaemonReading(standing: SidecarDaemonStanding(state: SidecarDaemonName.stateStarting))
         }
+        let standing = SidecarDaemonStanding(
+            state: snapshot.state,
+            reason: snapshot.reason,
+            action: snapshot.action,
+            busy: snapshot.busy,
+            errorId: snapshot.actionError,
+            daemonVersion: snapshot.daemonVersion
+        )
         return SidecarDaemonReading(
-            standing: SidecarDaemonStanding(
-                state: snapshot.state,
-                reason: snapshot.reason,
-                action: snapshot.action,
-                busy: snapshot.busy,
-                errorId: snapshot.actionError,
-                daemonVersion: snapshot.daemonVersion
-            ),
-            generation: snapshot.generation
+            standing: standing,
+            generation: snapshot.generation,
+            background: SidecarBackground(
+                stateId: snapshot.background, errorId: snapshot.backgroundError, standing: standing
+            )
         )
     }
 
@@ -91,6 +95,10 @@ final class SdkSidecarDaemonSession: SidecarDaemonSession {
 
     func pair() {
         daemon.pair()
+    }
+
+    func setBackground(_ on: Bool) {
+        daemon.setBackground(on)
     }
 
     func close() {

@@ -85,7 +85,8 @@ private struct DisclosuresList: View {
     }
 
     /// A service, what it could expose in its one line, and a chip only where
-    /// the person has something to read.
+    /// the person has something to read. One without a label goes by that
+    /// line, since its id names nothing to a person.
     private func item(_ row: DisclosuresScreen.Row) -> some View {
         let updated = row.isChanged ? sidecarText("settings_disclosure_changed") : nil
         let isNeeded = row.standingId == SdkSidecarDisclosureNeeded
@@ -98,9 +99,8 @@ private struct DisclosuresList: View {
             end = .go()
         }
         return KitRow(
-            title: DisclosureText.subject(ofId: row.disclosureId)
-                ?? (row.label.isEmpty ? row.disclosureId : row.label),
-            supporting: KitRules.facts([row.summary, isNeeded ? updated : nil]),
+            title: row.label.isEmpty ? row.summary : row.label,
+            supporting: KitRules.facts([row.label.isEmpty ? nil : row.summary, isNeeded ? updated : nil]),
             end: end,
             isSelected: row.id == besideId,
             isWhole: true,
@@ -109,8 +109,11 @@ private struct DisclosuresList: View {
     }
 }
 
-/// One disclosure whole, and its acknowledgment under it.
+/// One disclosure whole, and its acknowledgment under it. Without a label its
+/// own first line heads the page, and not the bar, which would cut it.
 private struct DisclosurePage: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
     let detail: DisclosuresScreen.Detail
     let noticeId: String
     let controller: DisclosuresController?
@@ -120,14 +123,23 @@ private struct DisclosurePage: View {
     private var isNetwork: Bool { detail.groupId == SdkSidecarDisclosureGroupNetwork }
 
     var body: some View {
-        KitScreen(title: title) {
+        KitScreen(title: hasLabel ? detail.text.label : sidecarText("disclosures_title")) {
             KitOutcome(DisclosuresWords.notice(noticeId))
+            if !hasLabel {
+                Text(verbatim: detail.text.summary)
+                    .font(themeManager.currentTheme.kitHeadingFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, KitSpace.gap(.block))
+            }
             if !standing.isEmpty {
                 KitSection {
                     KitGroup { KitFacts(facts: standing) }
                 }
             }
-            DisclosureSections(text: detail.text)
+            DisclosureSections(text: detail.text, isSummaryOver: !hasLabel)
             KitRequestEnd()
         }
         .kitFoot(isShown: asks, request: asks ? detail.text.asked : nil) {
@@ -138,10 +150,7 @@ private struct DisclosurePage: View {
 
     private var asks: Bool { detail.canAcknowledge || detail.isAcknowledging }
 
-    private var title: String {
-        DisclosureText.subject(ofId: detail.text.id)
-            ?? (detail.text.label.isEmpty ? detail.text.id : detail.text.label)
-    }
+    private var hasLabel: Bool { !detail.text.label.isEmpty }
 
     private var acknowledge: KitAction {
         let detail = self.detail

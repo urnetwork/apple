@@ -1,0 +1,200 @@
+//
+//  BotProgramsTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+import UserNotifications
+@testable import URnetwork
+
+/** The Bot's programs, templates and skills (DESIGN-UI T13 to T18, T25, T27, T50 to T59, T69). */
+struct BotProgramsTests {
+
+    // MARK: a schedule (T18)
+
+    private func time(_ everyId: String, days: [String] = [], date: String = "") -> BotScheduleTime {
+        let form = SdkSidecarProgramScheduleForm()
+        form.every = everyId
+        form.hour = 23
+        form.minute = 55
+        form.date = date
+        form.hours = 2
+        let list = SdkStringList()
+        for day in days {
+            list?.add(day)
+        }
+        form.days = list
+        return BotScheduleTime(form, zone: "UTC")
+    }
+
+    @Test func aScheduleSaysItsDaysInTheWeeksOwnOrder() throws {
+        let words = BotScheduleWords.time(time(SdkSidecarScheduleWeekly, days: ["fri", "mon"]))
+        let labels = Dictionary(uniqueKeysWithValues: BotDayTime.weekDays.map { ($0.id, $0.label) })
+        let monday = try #require(words.range(of: try #require(labels["mon"])))
+        let friday = try #require(words.range(of: try #require(labels["fri"])))
+        #expect(monday.lowerBound < friday.lowerBound)
+        #expect(words.contains(BotDayTime.clock(hour: 23, minute: 55)))
+    }
+
+    @Test func aTimeTheControlsCannotShowIsSaid() {
+        #expect(BotScheduleWords.time(time("")) == sidecarText("programs_time_other"))
+    }
+
+    @Test func whatTheFormNeedsIsNamedAsItsRowIs() throws {
+        let needs = try #require(BotScheduleWords.needs([SdkSidecarScheduleNeedsRunBudget, SdkSidecarScheduleNeedsDays]))
+        #expect(needs.contains(sidecarText("programs_run_budget")))
+        #expect(needs.contains(sidecarText("programs_day")))
+        #expect(BotScheduleWords.needs([]) == nil)
+        // said under its own field, so not again
+        #expect(BotScheduleWords.needs([SdkSidecarScheduleMonthUnderRun]) == nil)
+    }
+
+    // MARK: the notification of a finish (T14)
+
+    @MainActor
+    @Test func aNotificationGoesWithItsMember() {
+        var kept: [String] = []
+        let owner = BotNoticeOwner { kept.append($0) }
+        // as the app starts, before the sign-in is read
+        owner.follow(.off)
+        owner.follow(.starting)
+        #expect(kept.isEmpty)
+        owner.follow(networkId: "network", memberId: "one")
+        let one = owner.id
+        #expect(kept == [one])
+        // it is away, and is told of nothing to forget
+        owner.follow(.paused)
+        owner.follow(.offline(reason: ""))
+        #expect(kept == [one])
+        owner.follow(networkId: "network", memberId: "two")
+        #expect(owner.id != one)
+        #expect(kept == [one, owner.id])
+        owner.follow(.revoked)
+        #expect(kept.last == "")
+        #expect(owner.id.isEmpty)
+    }
+
+    @MainActor
+    @Test func aNotificationHoldsNoIdOfItsMember() {
+        let id = BotNoticeOwner.id(networkId: "network", memberId: "member")
+        #expect(id.count == 64)
+        let content = BotProgramNotice.content(
+            .init(id: "key", programId: "program", name: "Nightly", reasonId: SdkSidecarProgramNoticeDone), ownerId: id
+        )
+        #expect(content.title == "Nightly")
+        #expect(content.body == sidecarText("program_status_completed"))
+        #expect(!content.userInfo.values.contains { ($0 as? String)?.contains("member") == true })
+    }
+
+    // MARK: a review
+
+    @Test func eachWayAReviewStopsHasItsWords() {
+        #expect(BotReviewWords.problem("") == nil)
+        for problemId in [
+            SdkSidecarReviewProblemRefused, SdkSidecarReviewProblemExpired, SdkSidecarReviewProblemOffline,
+            SdkSidecarReviewProblemUnavailable, SdkSidecarReviewProblemNotAllowed, "one of a newer core",
+        ] {
+            #expect(BotReviewWords.problem(problemId)?.isEmpty == false)
+        }
+    }
+
+    @Test func whatIsAcceptedNamesItsAgents() {
+        let ask = BotReview.Ask(
+            id: "one", kindId: SdkSidecarReviewAskModel, agents: ["builder", "critic"], disclosure: nil,
+            isUnread: false, isAccepted: false
+        )
+        #expect(BotReviewWords.ask(ask).contains("builder"))
+        #expect(BotReviewWords.ask(ask).contains("critic"))
+    }
+
+    // MARK: the file between the person and the sdk (T15, T17)
+
+    private func document(byteCount: Int) throws -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try Data(repeating: 7, count: byteCount).write(to: url)
+        return url
+    }
+
+    @Test func aPickedFileIsCopiedWholeAndGoesWithItsPage() throws {
+        let document = try document(byteCount: 200_000)
+        defer { try? FileManager.default.removeItem(at: document) }
+        let file = try #require(BotProgramFile.copyNow(of: document))
+        #expect(try Data(contentsOf: file.url) == Data(contentsOf: document))
+        file.delete()
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        // the person's own stays
+        #expect(FileManager.default.fileExists(atPath: document.path))
+    }
+
+    @Test func aFileLargerThanAnyProgramsIsNotRead() throws {
+        let document = try document(byteCount: 101)
+        defer { try? FileManager.default.removeItem(at: document) }
+        #expect(BotProgramFile.copyNow(of: document, maxByteCount: 100) == nil)
+    }
+
+    /// The sdk writes only where nothing stands.
+    @Test func thePlaceForAnExportIsEmpty() throws {
+        let file = try #require(BotProgramFile.empty())
+        defer { file.delete() }
+        #expect(!FileManager.default.fileExists(atPath: file.path))
+        let other = try #require(BotProgramFile.empty())
+        defer { other.delete() }
+        #expect(other.path != file.path)
+    }
+
+    @Test func theNextFileTakesTheLastOnesPlace() throws {
+        let held = BotProgramFileHolder()
+        let first = try #require(BotProgramFile.empty())
+        held.file = first
+        held.file = nil
+        #expect(!FileManager.default.fileExists(atPath: first.url.deletingLastPathComponent().path))
+    }
+
+    // MARK: templates (T51 to T53)
+
+    @Test func whyATemplateCannotBeInstalledIsSaid() {
+        func plan(_ blockedId: String, missingPins: [String] = []) -> BotTemplatesScreen.Plan {
+            .init(
+                release: "1.2.0", repository: "acme/app", base: "0a1b", previous: "", blockedId: blockedId,
+                languages: [], unsupported: [], missingPins: missingPins, checks: [], files: [], changes: [],
+                instructions: "", hiddenCount: 0, prefix: "ur/", time: nil, runnerName: "", createNanoUsd: 0,
+                model: "", agents: [], draftModel: "", draftLabel: "", draftNanoUsd: 0, runBudgetNanoUsd: 0,
+                monthBudgetNanoUsd: 0
+            )
+        }
+        #expect(BotTemplateWords.blocked(plan(SdkSidecarTemplateNoRunner)) == sidecarText("templates_no_runner"))
+        #expect(BotTemplateWords.blocked(plan(SdkSidecarTemplateMissingPins, missingPins: ["ruff"])).contains("ruff"))
+        // one that this version has no word for
+        #expect(BotTemplateWords.blocked(plan("new")) == sidecarText("templates_unavailable"))
+    }
+
+    @Test func aRulesVerdictSaysHowMuch() {
+        func effect(_ verdictId: String, gain: Int) -> BotTemplateResultsScreen.Effect {
+            .init(
+                verdictId: verdictId, low: 0, high: 0, gainPoints: gain, upToPoints: 3, minimumPoints: 5, margin: 0,
+                wordingSpread: 0
+            )
+        }
+        let helps = BotTemplateResultWords.verdict(effect(SdkSidecarTemplateHelps, gain: 14))
+        #expect(helps.contains(14.formatted(.number.sign(strategy: .always()))))
+        let hurts = BotTemplateResultWords.verdict(effect(SdkSidecarTemplateHurts, gain: -9))
+        #expect(hurts.contains((-9).formatted(.number.sign(strategy: .always()))))
+        #expect(BotTemplateResultWords.verdict(effect(SdkSidecarTemplateNoDifference, gain: 0)).contains("3"))
+    }
+
+    // MARK: skills (T54 to T59)
+
+    @Test func whatThisVersionHasNoWordForKeepsItsOwn() {
+        #expect(BotSkillWords.category("Gardening") == "Gardening")
+        #expect(BotSkillWords.kind("theme") == "theme")
+        #expect(BotSkillWords.egress("a.example") == "a.example")
+        #expect(BotSkillWords.day("soon") == "soon")
+    }
+
+    @Test func aPriceThatChangesIsSaidAsAPrice() {
+        #expect(BotSkillWords.value(SdkSidecarSkillChangePrice, "120000000") == BotSkillWords.perHour(120_000_000))
+        #expect(BotSkillWords.value(SdkSidecarSkillFieldModel, "120000000") == "120000000")
+    }
+}

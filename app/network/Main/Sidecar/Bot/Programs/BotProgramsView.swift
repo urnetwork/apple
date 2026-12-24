@@ -95,9 +95,12 @@ private struct BotProgramsList: View {
                         // under a hundred programs nobody would find them
                         if let goApps = goApps.screen, goApps.isShown {
                             KitGroup {
-                                KitRow(title: sidecarText("go_apps_title"), end: .go(goApps.count.formatted())) {
-                                    links.open(.programPage(.goApps))
-                                }
+                                KitRow(
+                                    title: sidecarText("go_apps_title"),
+                                    supporting: goApps.needsYouCount == 0
+                                        ? nil : sidecarText("program_status_needs_you", goApps.needsYouCount.formatted()),
+                                    end: .go(goApps.count.formatted())
+                                ) { links.open(.programPage(.goApps)) }
                             }
                         }
                     }

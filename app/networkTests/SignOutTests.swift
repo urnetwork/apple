@@ -64,6 +64,7 @@ struct SignOutTests {
             ("sign_out_offline", said("sign_out_offline")),
             ("sign_out_locked", said("sign_out_unlock_first", "sign_out_device_stays")),
             ("sign_out_not_open", said("sign_out_device_stays")),
+            ("sign_out_start_over", said("sign_out_device_stays")),
         ] {
             let screen = SignOutScreen(stepId: "failed", errorId: error)
             #expect(screen.lines == ids)

@@ -107,6 +107,7 @@ private struct StoragePage: View {
                 thisDevice
                 more
             }
+            LeftStorageGroup()
         }
     }
 

@@ -41,6 +41,8 @@ enum SignOutCode {
     static let offline = "sign_out_offline"
     static let locked = "sign_out_locked"
     static let notOpen = "sign_out_not_open"
+    /// this device started new and isn't let in again yet
+    static let startOver = "sign_out_start_over"
 }
 
 struct SignOutScreen: Equatable {
@@ -133,7 +135,9 @@ extension SignOutScreen {
     }
 
     /// It says why, and another try would say the same.
-    private var cantLeaveNow: Bool { [SignOutCode.offline, SignOutCode.locked, SignOutCode.notOpen].contains(errorId) }
+    private var cantLeaveNow: Bool {
+        [SignOutCode.offline, SignOutCode.locked, SignOutCode.notOpen, SignOutCode.startOver].contains(errorId)
+    }
 
     var title: String {
         sidecarText(stepId == SignOutStep.storage ? "sign_out_storage_title" : "sign_out_title")
@@ -158,7 +162,7 @@ extension SignOutScreen {
                 return [sidecarText("sign_out_offline")]
             case SignOutCode.locked:
                 return [sidecarText("sign_out_unlock_first"), sidecarText("sign_out_device_stays")]
-            case SignOutCode.notOpen:
+            case SignOutCode.notOpen, SignOutCode.startOver:
                 return [sidecarText("sign_out_device_stays")]
             default:
                 return [sidecarText("sign_out_failed")]

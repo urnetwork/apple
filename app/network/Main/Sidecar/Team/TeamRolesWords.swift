@@ -154,7 +154,7 @@ enum TeamRolesWords {
         [
             rule.kindId == SdkSidecarTeamAccessRuleRequest ? sidecarText("team_role_rule_request") : nil,
             rule.isExpired
-                ? sidecarText("claim_expired")
+                ? String(localized: "Expired")
                 : rule.until.map { sidecarText("bot_thr_until", $0.formatted(date: .abbreviated, time: .shortened)) },
             rule.note.isEmpty ? nil : rule.note,
         ].compactMap { $0 }
@@ -197,7 +197,7 @@ enum TeamRolesWords {
         case "": return nil
         case SdkSidecarTeamAccessDeviceSuspended: return sidecarText("connections_suspended")
         case SdkSidecarTeamAccessDeviceParked: return sidecarText("bot_wait_parked")
-        case SdkSidecarTeamAccessDeviceExpired: return sidecarText("claim_expired")
+        case SdkSidecarTeamAccessDeviceExpired: return String(localized: "Expired")
         // it may not be used, and this app can't say why
         default: return sidecarText("sidecar_state_unavailable")
         }

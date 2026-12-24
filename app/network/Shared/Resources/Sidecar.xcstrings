@@ -145151,6 +145151,185 @@
         }
       }
     },
+    "bot_run_maybe_charged" : {
+      "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md): an AI agent's call to its model failed, and the app asks what to do now, with Retry as one answer. This line stands above the answers where nobody can tell whether the failed call was charged: its answer was lost on the way. The payment is the person's compute balance or their own account at the model's provider, so name neither.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ربما تم احتساب تكلفة المحاولة الأولى. قد تدفع مرة ثانية إذا أعدت المحاولة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "První pokus už mohl být účtován. Další pokus vás může stát peníze podruhé."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Versuch wurde vielleicht schon berechnet. Ein neuer Versuch kann ein zweites Mal kosten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πρώτη προσπάθεια ίσως έχει χρεωθεί. Αν προσπαθήσετε ξανά, μπορεί να χρεωθείτε δεύτερη φορά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first try may have been charged. Trying again may cost you a second time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que el primer intento ya se haya cobrado. Si vuelves a intentarlo, podrías pagar otra vez."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que el primer intento ya se haya cobrado. Si vuelves a intentarlo, podrías pagar otra vez."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que el primer intento ya se haya cobrado. Si vuelves a intentarlo, podrías pagar otra vez."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ممکن است هزینهٔ تلاش اول حساب شده باشد. اگر دوباره تلاش کنید، ممکن است بار دوم هم هزینه بپردازید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le premier essai a peut-être été facturé. Un nouvel essai pourrait vous coûter une seconde fois."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ייתכן שהניסיון הראשון כבר חויב. ניסיון נוסף עלול לעלות לך פעם שנייה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हो सकता है कि पहली कोशिश का शुल्क लग चुका हो। फिर से कोशिश करने पर दूसरी बार शुल्क लग सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percobaan pertama mungkin sudah ditagih. Mencoba lagi bisa membuat Anda membayar untuk kedua kalinya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il primo tentativo potrebbe essere già stato addebitato. Riprovando potresti pagare una seconda volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の試行はすでに課金されている可能性があります。もう一度試すと、二重に費用がかかることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첫 번째 시도에 이미 요금이 청구되었을 수 있습니다. 다시 시도하면 요금이 한 번 더 청구될 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De eerste poging is misschien al in rekening gebracht. Opnieuw proberen kan je een tweede keer geld kosten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwsza próba mogła już zostać naliczona. Ponowna próba może kosztować po raz drugi."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A primeira tentativa pode já ter sido cobrada. Tentar novamente pode custar uma segunda vez."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A primeira tentativa pode já ter sido cobrada. Tentar novamente pode custar uma segunda vez."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A primeira tentativa pode já ter sido cobrada. Tentar novamente pode custar uma segunda vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За первую попытку, возможно, уже списаны деньги. Повторная попытка может стоить вам ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det första försöket kan redan ha debiterats. Ett nytt försök kan kosta dig en andra gång."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ความพยายามครั้งแรกอาจถูกเรียกเก็บเงินไปแล้ว การลองอีกครั้งอาจทำให้คุณเสียเงินเป็นครั้งที่สอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk deneme ücretlendirilmiş olabilir. Yeniden denemek size ikinci kez ücrete mal olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За першу спробу, можливо, уже списано кошти. Повторна спроба може коштувати вам удруге."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần thử đầu tiên có thể đã bị tính phí. Thử lại có thể khiến bạn tốn tiền lần thứ hai."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一次尝试可能已经计费。再试一次可能会让您再付一次费用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一次嘗試可能已經收費。再試一次可能會令你再付一次費用。"
+          }
+        }
+      }
+    },
     "bot_run_model_failed" : {
       "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. A red line above the message field: the session's AI model could not be changed; the system's reason shows below it.",
       "localizations" : {

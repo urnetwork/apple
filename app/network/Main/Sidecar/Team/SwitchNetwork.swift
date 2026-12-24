@@ -9,11 +9,12 @@
 import SwiftUI
 
 struct SwitchNetworkAction {
-    let run: (TeamSecret) -> Void
+    let run: (_ byJwt: TeamSecret, _ stays: @escaping () -> Void) -> Void
 
-    /// `byJwt` is the other network's sign-in, as the server gave it.
-    func callAsFunction(to byJwt: TeamSecret) {
-        run(byJwt)
+    /// `byJwt` is the other network's sign-in, as the server gave it. `stays`
+    /// runs when the person stays in this one, as asked what a sign-out takes.
+    func callAsFunction(to byJwt: TeamSecret, stays: @escaping () -> Void) {
+        run(byJwt, stays)
     }
 }
 

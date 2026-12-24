@@ -85,6 +85,8 @@ final class TeamJoinController: SidecarScreenController {
     func set(invite: String) { join.setInvite(invite) }
     func join(with invite: String) { join.join(invite) }
     func openTeam() { join.openTeam() }
+    /// They stay in their network after all, and the Team's sign-in is dropped.
+    func stayHere() { join.stayHere() }
 }
 
 /// The controller's listener, on an sdk thread.

@@ -62,7 +62,7 @@ private struct TeamJoinPage: View {
         }
         .onChange(of: screen.opening?.byJwt) { byJwt in
             if let byJwt {
-                switchNetwork?(to: byJwt)
+                switchNetwork?(to: byJwt) { controller?.stayHere() }
             }
         }
     }
@@ -119,12 +119,6 @@ private struct TeamJoinPage: View {
         }
     }
 
-    private func openTeam() {
-        // the person can stay, to save their payout key first, and ask again
-        if let byJwt = screen.opening?.byJwt {
-            switchNetwork?(to: byJwt)
-        } else {
-            controller?.openTeam()
-        }
-    }
+    /// The person can stay, to save their payout key first, and ask again.
+    private func openTeam() { controller?.openTeam() }
 }

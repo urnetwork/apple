@@ -19,7 +19,8 @@ protocol SignOutAsking: AnyObject {
     func read(after held: SignOutScreen?) -> SignOutScreen?
 
     /// a device that is in no network is done at once, and with `onlyIfLost`
-    /// one that nothing would be lost or left with leaves without a question
+    /// one that nothing would be lost or left with leaves without a question,
+    /// seen only if that takes long
     func ask(onlyIfLost: Bool)
     /// each yes names the version it was given to
     func signOut(_ version: Int64)
@@ -34,17 +35,11 @@ final class SidecarSignOut: ObservableObject {
     /// What is asked, nil while nothing is.
     @Published private(set) var screen: SignOutScreen?
 
-    /// So long a sign-out that may need no question goes on unseen: a sheet
-    /// that came and went at once would look like a fault.
-    static let unseenNanoseconds: UInt64 = 1_000_000_000
-
     private let open: () -> SignOutAsking?
     private var controller: SignOutAsking?
     private var stopListening: (() -> Void)?
     private var signedOut: (() -> Void)?
-    /// nothing was asked yet, and perhaps nothing will be
-    private var isUnseen = false
-    private var unseenEnds: Task<Void, Never>?
+    private var stays: (() -> Void)?
 
     /// `open` gives nil where this app has no sidecar to ask.
     init(open: @escaping () -> SignOutAsking?) {
@@ -53,8 +48,9 @@ final class SidecarSignOut: ObservableObject {
 
     /// Asks the person, unless a question is up; with `onlyIfLost` only where
     /// something would be lost or left (decision 1250). `signedOut` signs the
-    /// app itself out: at once where this device is in no network.
-    func begin(onlyIfLost: Bool = false, signedOut: @escaping () -> Void) {
+    /// app itself out: at once where this device is in no network. `stays`
+    /// runs instead when the person stays.
+    func begin(onlyIfLost: Bool = false, signedOut: @escaping () -> Void, stays: (() -> Void)? = nil) {
         guard controller == nil else { return }
         guard let controller = open() else {
             signedOut()
@@ -62,6 +58,7 @@ final class SidecarSignOut: ObservableObject {
         }
         self.controller = controller
         self.signedOut = signedOut
+        self.stays = stays
         stopListening = controller.listen { [weak self, weak controller] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
@@ -70,21 +67,9 @@ final class SidecarSignOut: ObservableObject {
                 }
             }
         }
-        isUnseen = onlyIfLost
-        if onlyIfLost {
-            unseenEnds = Task { [weak self] in
-                guard (try? await Task.sleep(nanoseconds: Self.unseenNanoseconds)) != nil else { return }
-                self?.show()
-            }
-        }
         // it goes on behind the app too
         controller.start()
         controller.ask(onlyIfLost: onlyIfLost)
-        read()
-    }
-
-    private func show() {
-        isUnseen = false
         read()
     }
 
@@ -95,9 +80,7 @@ final class SidecarSignOut: ObservableObject {
         controller?.close()
         controller = nil
         signedOut = nil
-        unseenEnds?.cancel()
-        unseenEnds = nil
-        isUnseen = false
+        stays = nil
         if screen != nil {
             screen = nil
         }
@@ -106,7 +89,9 @@ final class SidecarSignOut: ObservableObject {
     /// Everything stays as it is. Nothing once the sign-out is on its way.
     func cancel() {
         guard screen?.isSigningOut != true else { return }
+        let stays = self.stays
         forget()
+        stays?()
     }
 
     /// `shown` is what the person answered.
@@ -135,9 +120,7 @@ final class SidecarSignOut: ObservableObject {
             forget()
             signedOut?()
         } else {
-            // a question ends the wait
-            isUnseen = isUnseen && next.asked == nil
-            screen = next.isAsking && !isUnseen ? next : nil
+            screen = next.isAsking ? next : nil
         }
     }
 }

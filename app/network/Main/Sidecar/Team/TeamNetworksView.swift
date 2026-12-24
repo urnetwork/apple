@@ -57,7 +57,7 @@ private struct TeamNetworksPage: View {
         .kitConfirmation($confirmation)
         .onChange(of: screen.switching?.byJwt) { byJwt in
             if let byJwt {
-                switchNetwork?(to: byJwt)
+                switchNetwork?(to: byJwt) { controller?.stayHere() }
             }
         }
     }

@@ -108,8 +108,19 @@ struct TakeBackTests {
 
     @Test func itSaysFirstWhatIsDeleted() {
         let since = Date(timeIntervalSince1970: 0)
-        #expect(TakeBackScreen(startedAt: since).loses { _ in "day" } == sidecarText("take_back_loses", "day"))
-        #expect(TakeBackScreen(startedAt: since, losesAll: true).loses { _ in "day" } == sidecarText("take_back_loses_all", "day"))
+        #expect(TakeBackScreen(startedAt: since, losesSince: true).loses { _ in "day" } == sidecarText("take_back_loses", "day"))
+        #expect(TakeBackScreen(startedAt: since).loses { _ in "day" } == nil)
+    }
+
+    /// Nothing is deleted to go back (owner decision 1245).
+    @Test func aStorageThatHoldsSomethingStaysAndSaysSo() {
+        let since = Date(timeIntervalSince1970: 0)
+        #expect(TakeBackScreen(startedAt: since, isStored: true).loses { _ in "day" } == sidecarText("take_back_stored", "day"))
+        // one that couldn't be read is no yes
+        let read = KitShown(body: .content)
+        #expect(TakeBackScreen(shown: read).page == read)
+        #expect(TakeBackScreen(shown: read, isUnread: true).page == KitShown(body: .failed, canRetry: true))
+        #expect(TakeBackScreen(isUnread: true).page == .loading)
     }
 
     @Test func aTryThatChangedNothingSaysWhy() {

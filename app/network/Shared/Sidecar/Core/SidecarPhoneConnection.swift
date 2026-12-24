@@ -12,6 +12,7 @@
 //
 
 #if os(iOS)
+import Network
 import UIKit
 // its objects may be called from any thread, which its headers don't say
 @preconcurrency import URnetworkSdk
@@ -37,6 +38,8 @@ final class SidecarPhoneConnection {
     /// pause, so a screen draws what it had on the way back.
     private(set) var ready: Ready?
 
+    private(set) var help = SidecarHelp()
+
     /// Nil until the gate first opens: with it closed the app is the shipped
     /// one, and has no folder and no key of a sidecar.
     private var host: SdkSidecarAppHost?
@@ -45,6 +48,9 @@ final class SidecarPhoneConnection {
     private var account: Account?
     private var shell: SdkSidecarShellViewController?
     private var isForeground = false
+    /// the phone's own interfaces: a tunnel over none of them reaches nothing
+    private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
+    private var use: SidecarUse?
 
     /// The host reads the sign-in from the device, whose calls may wait on the
     /// tunnel, so it is told of one here, in order.
@@ -65,7 +71,10 @@ final class SidecarPhoneConnection {
         guard let host = host ?? (isGateOpen ? open() : nil) else {
             if isGateOpen {
                 // no folder of the app's own to keep its state in
-                publish(.unavailable(code: SidecarPhoneName.unavailableOpenFailed), ready: nil)
+                publish(
+                    .unavailable(code: SidecarPhoneName.unavailableOpenFailed), ready: nil,
+                    help: SidecarHelp(reasonId: next == nil ? "" : SidecarPhoneName.unavailableOpenFailed)
+                )
             }
             return
         }
@@ -74,7 +83,7 @@ final class SidecarPhoneConnection {
         if isOther {
             // nothing of the sign-in before is shown from here on
             handoverCount += 1
-            publish(!isGateOpen ? .off : next == nil ? .notSignedIn : .starting, ready: nil)
+            publish(!isGateOpen ? .off : next == nil ? .notSignedIn : .starting, ready: nil, help: SidecarHelp())
         }
         let isOtherShell = nextShell != nil && nextShell !== shell
         if isOtherShell {
@@ -115,8 +124,10 @@ final class SidecarPhoneConnection {
         }
     }
 
-    /// Asks once more for what was refused.
+    /// Asks once more for what was refused, or for the keychain.
     func retry() {
+        // the person's press says that the phone is unlocked
+        host?.setUserUnlocked(true)
         host?.retry()
     }
 
@@ -152,6 +163,12 @@ final class SidecarPhoneConnection {
         ) { _ in
             host.lowMemory()
         }
+        // the first path comes at once, then each change of it
+        pathMonitor.pathUpdateHandler = { path in
+            host.setOffline(path.status == .unsatisfied)
+        }
+        pathMonitor.start(queue: queue)
+        use = SidecarUse { host.used() }
         tellForeground(host)
         return host
     }
@@ -223,6 +240,7 @@ final class SidecarPhoneConnection {
             reason: snapshot.reasonId,
             message: snapshot.message,
             canRetry: snapshot.canRetry,
+            signInActId: snapshot.signInActId,
             runs: snapshot.runs,
             shows: snapshot.shows,
             forgets: snapshot.forgets,
@@ -232,14 +250,18 @@ final class SidecarPhoneConnection {
         if let account, reading.isShown(heldId: ready?.id), let sidecar = host?.getSidecar(reading.sessionId) {
             next = Ready(id: reading.sessionId, sidecar: sidecar, account: account)
         }
-        publish(reading.hostState, ready: next)
+        publish(
+            reading.hostState, ready: next,
+            help: SidecarHelp(reasonId: snapshot.helpReasonId, isOffline: snapshot.offline)
+        )
     }
 
-    private func publish(_ nextState: SidecarHostState, ready nextReady: Ready?) {
-        guard nextState != state || nextReady?.id != ready?.id
+    private func publish(_ nextState: SidecarHostState, ready nextReady: Ready?, help nextHelp: SidecarHelp) {
+        guard nextState != state || nextHelp != help || nextReady?.id != ready?.id
             || nextReady?.account.device !== ready?.account.device else { return }
         state = nextState
         ready = nextReady
+        help = nextHelp
         onChange()
     }
 }

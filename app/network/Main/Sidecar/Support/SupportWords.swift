@@ -85,6 +85,21 @@ enum SupportWords {
         return (line, screen.refusalDetail.isEmpty ? nil : screen.refusalDetail)
     }
 
+    /// What became of the form's last message, or why none can go now; nil for
+    /// nothing to say.
+    static func form(_ screen: SupportFormScreen) -> String? {
+        switch screen.errorId {
+        case SdkSidecarSupportFormErrorUnknown:
+            return String(localized: "We couldn't confirm your feedback was sent. It may have arrived, so check before sending it again.")
+        case _ where screen.isOffline:
+            return sidecarText("support_form_offline")
+        case SdkSidecarSupportFormErrorNone:
+            return screen.stateId == SdkSidecarSupportFormSent ? String(localized: "Sent! Thanks for your feedback.") : nil
+        default:
+            return sidecarText("feedback_send_failed")
+        }
+    }
+
     /// Why the message wasn't sent. The core's own line stands under the one
     /// for a refusal this build doesn't know.
     private static func refusal(_ id: String) -> String? {

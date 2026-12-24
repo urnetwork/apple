@@ -17,18 +17,16 @@ struct SupportComposer: View {
     let screen: SupportScreen
     let controller: SupportController?
     @Binding var text: String
-    /// the person has left the newest message
-    let showsNewest: Bool
     let onNotice: () -> Void
-    let onNewest: () -> Void
-
-    @FocusState private var isWriting: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
-            if showsNewest && 0 < screen.unreadCount {
+            if !screen.unreadWayId.isEmpty {
                 KitButton(
-                    action: KitAction(label: sidecarText("support_unread", screen.unreadCount), run: onNewest),
+                    action: KitAction(
+                        label: sidecarText("support_unread", screen.unreadCount),
+                        systemImage: screen.unreadWayId == SdkSidecarSupportUnreadUp ? "arrow.up" : "arrow.down"
+                    ) { controller?.showUnread() },
                     weight: .text
                 )
                 .frame(maxWidth: .infinity)
@@ -56,13 +54,16 @@ struct SupportComposer: View {
             default:
                 notice
                 attached
-                field
-            }
-        }
-        .onChange(of: screen.replyEntry) { entry in
-            // the keyboard comes because the person said to reply
-            if !entry.isEmpty {
-                isWriting = true
+                SupportInput(
+                    text: $text,
+                    isSending: screen.isSending,
+                    canSend: screen.canSend,
+                    isLive: controller != nil,
+                    replyEntry: screen.replyEntry,
+                    onAttach: { controller?.openAttach() },
+                    onNotice: screen.composerId == SdkSidecarSupportComposerAsksFirst ? onNotice : nil,
+                    onSend: { controller?.sendMessage() }
+                )
             }
         }
     }
@@ -144,100 +145,5 @@ struct SupportComposer: View {
         .background(
             themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.small)
         )
-    }
-
-    /// Attach, the field and Send.
-    private var field: some View {
-        HStack(alignment: .bottom, spacing: KitSpace.s) {
-            circle(
-                "paperclip",
-                label: sidecarText("support_attach_title"),
-                fill: themeManager.currentTheme.tintedBackgroundBase,
-                ink: themeManager.currentTheme.textColor,
-                isEnabled: !screen.isSending && controller != nil
-            ) { controller?.openAttach() }
-
-            if screen.composerId == SdkSidecarSupportComposerAsksFirst {
-                Button(action: onNotice) {
-                    Text(verbatim: text.isEmpty ? sidecarText("support_write") : text)
-                        .font(themeManager.currentTheme.kitBodyFont)
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .lineLimit(6)
-                        .modifier(SupportFieldShape())
-                }
-                .buttonStyle(.plain)
-            } else {
-                TextField(
-                    "",
-                    text: $text,
-                    prompt: Text(verbatim: sidecarText("support_write"))
-                        .foregroundColor(themeManager.currentTheme.textFaintColor),
-                    axis: .vertical
-                )
-                .textFieldStyle(.plain)
-                .lineLimit(1...6)
-                .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(ThemePalette.typedTextColor)
-                .focused($isWriting)
-                .disabled(screen.isSending || controller == nil)
-                .accessibilityLabel(Text(verbatim: sidecarText("support_write")))
-                .modifier(SupportFieldShape())
-            }
-
-            if screen.isSending {
-                ProgressView()
-                    .frame(width: KitSpace.target, height: KitSpace.target)
-                    .accessibilityLabel(Text(verbatim: sidecarText("support_status_sending")))
-            } else {
-                let canSend = screen.canSend && controller != nil
-                circle(
-                    "arrow.up",
-                    label: String(localized: "Send"),
-                    fill: canSend ? .urPink : themeManager.currentTheme.tintedBackgroundBase,
-                    ink: canSend
-                        ? themeManager.currentTheme.onAccentTextColor
-                        : themeManager.currentTheme.textFaintColor,
-                    isEnabled: canSend
-                ) { controller?.sendMessage() }
-                    .keyboardShortcut(.return, modifiers: .command)
-            }
-        }
-    }
-
-    private func circle(
-        _ systemImage: String,
-        label: String,
-        fill: Color,
-        ink: Color,
-        isEnabled: Bool,
-        run: @escaping () -> Void
-    ) -> some View {
-        Button(action: run) {
-            Image(systemName: systemImage)
-                .foregroundColor(ink)
-                .frame(width: KitSpace.target, height: KitSpace.target)
-                .background(fill, in: Circle())
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!isEnabled)
-        .accessibilityLabel(Text(verbatim: label))
-        .help(Text(verbatim: label))
-    }
-}
-
-/// The field's card, the same while it is a button.
-private struct SupportFieldShape: ViewModifier {
-    @EnvironmentObject private var themeManager: ThemeManager
-
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, KitSpace.m)
-            .padding(.vertical, KitSpace.s)
-            .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)
-            .background(
-                themeManager.currentTheme.tintedBackgroundBase, in: RoundedRectangle(cornerRadius: KitRadius.group)
-            )
-            .contentShape(Rectangle())
     }
 }

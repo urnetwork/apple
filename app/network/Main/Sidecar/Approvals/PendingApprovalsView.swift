@@ -27,19 +27,16 @@ struct PendingApprovalsView: View {
 
 private struct PendingApprovalsList: View {
     @Environment(\.sidecarBesideId) private var besideId
+    @Environment(\.computePlans) private var plans
 
     let screen: PendingApprovalsScreen
     let controller: PendingApprovalsController?
 
     var body: some View {
-        let words = KitReadWords.page(
-            empty: sidecarText("settings_approvals_empty"),
-            failed: sidecarText("approvals_failed")
-        )
         KitWindowList(
             rows: screen.rows,
             newest: .first,
-            failed: words.failed,
+            failed: sidecarText("approvals_failed"),
             onOlder: { controller?.loadOlder() },
             onNewer: { controller?.loadNewer() },
             onAtNewest: { controller?.setAtNewest($0) }
@@ -48,6 +45,7 @@ private struct PendingApprovalsList: View {
                 title: PendingApprovalWords.title(kindId: row.kindId, actionId: row.actionId),
                 supporting: KitRules.facts([
                     PendingApprovalWords.unnamedAct(kindId: row.kindId, actionId: row.actionId),
+                    PendingApprovalWords.subject(row.subject),
                     row.deviceName,
                     row.at.map { sidecarWhen($0) },
                     row.isRefused ? sidecarText("approval_refused_here") : nil,
@@ -62,10 +60,56 @@ private struct PendingApprovalsList: View {
                 id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId
             ))
             ComputeRequests()
-            KitRead(shown: screen.shown, words: words, onRetry: { controller?.refresh() }) {}
-                .padding(.top, KitSpace.gap(.block))
+            Group {
+                if let plans {
+                    PendingApprovalsReadOverPlans(plans: plans, shown: screen.shown, onRetry: refresh)
+                } else {
+                    PendingApprovalsRead(shown: screen.shown, onRetry: refresh)
+                }
+            }
+            .padding(.top, KitSpace.gap(.block))
         }
         .kitPage(title: sidecarText("settings_pending_approvals"))
+    }
+
+    private func refresh() {
+        controller?.refresh()
+    }
+}
+
+/// What the read of the approvals says over their rows. That nothing waits is
+/// only said after a read that worked and found nothing, and not under a
+/// request for a plan, which waits too.
+private struct PendingApprovalsRead: View {
+    let shown: KitShown
+    var hasOthers = false
+    let onRetry: () -> Void
+
+    var body: some View {
+        let isOffline = shown.stale == .offline
+        let words = KitReadWords.page(
+            empty: sidecarText("settings_approvals_empty"),
+            failed: KitRules.facts([
+                isOffline ? String(localized: "Offline") : nil, sidecarText("approvals_failed"),
+            ]) ?? ""
+        )
+        if shown.body == .empty, shown.stale != .none {
+            KitStaleLine(text: words.stale(shown), onRetry: onRetry)
+        } else if shown.body == .empty, hasOthers {
+            EmptyView()
+        } else {
+            KitRead(shown: shown, words: words, onRetry: onRetry) {}
+        }
+    }
+}
+
+private struct PendingApprovalsReadOverPlans: View {
+    @ObservedObject var plans: ComputePlans
+    let shown: KitShown
+    let onRetry: () -> Void
+
+    var body: some View {
+        PendingApprovalsRead(shown: shown, hasOthers: plans.screen?.requests.isEmpty == false, onRetry: onRetry)
     }
 }
 
@@ -81,13 +125,19 @@ private struct PendingApprovalPage: View {
     var body: some View {
         KitScreen(title: PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)) {
             KitOutcome(PendingApprovalWords.outcome(id: screen.outcomeId, text: screen.outcomeText))
-            KitPageNote(approval.refusedText)
-            // first, or they stand under all of what they are about
-            ForEach(PendingApprovalWords.warnings(approval, ofEvents: false), id: \.self) { warning in
-                KitNote(text: warning, tone: .caution)
+            notes(approval.meanings)
+            // before the lines, or they stand under all of what they are about
+            if PendingApprovalWords.isTainted(approval) {
+                KitNote(text: sidecarText("private_outside"), tone: .caution)
                     .padding(.top, KitSpace.gap(.block))
             }
-            facts(about)
+            notes(approval.warnings, tone: .caution)
+            KitSection {
+                KitGroup {
+                    KitFacts(facts: [act] + PendingApprovalWords.about(approval))
+                    ApprovalLines(lines: approval.lines.filter { !PendingApprovalWords.isForSupport($0) })
+                }
+            }
             safety
             if !approval.text.isEmpty {
                 KitSection {
@@ -112,29 +162,25 @@ private struct PendingApprovalPage: View {
                 }
             }
             KitRequestEnd()
-            facts(ids, title: sidecarText("approval_for_support"))
+            if !ids.isEmpty {
+                KitSection(title: sidecarText("approval_for_support")) {
+                    KitGroup { KitFacts(facts: ids) }
+                }
+            }
         }
         .kitFoot(
-            isShown: approval.offersApprove || approval.canDeny || approval.canRevoke,
+            isShown: approval.offersApprove || approval.canDeny || approval.canRevoke || !approval.reasons.isEmpty,
             request: AnyHashable(approval.asked)
         ) {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 if approval.offersApprove {
-                    PendingApprovalWarnings(warnings: PendingApprovalWords.warnings(approval, ofEvents: true))
+                    PendingApprovalWarnings(warnings: PendingApprovalWords.warnings(approval))
                 }
+                ApprovalNotes(notes: approval.reasons, tone: .caution)
                 decisions
             }
         }
         .kitConfirmation($confirmation)
-    }
-
-    @ViewBuilder
-    private func facts(_ facts: [KitFact], title: String? = nil) -> some View {
-        if !facts.isEmpty {
-            KitSection(title: title) {
-                KitGroup { KitFacts(facts: facts) }
-            }
-        }
     }
 
     @ViewBuilder
@@ -161,7 +207,7 @@ private struct PendingApprovalPage: View {
     private func card(_ event: PendingApproval.Event) -> some View {
         KitGroup {
             KitRow(
-                title: event.title.isEmpty ? String(localized: "None") : event.title,
+                title: PendingApprovalWords.title(of: event),
                 supporting: PendingApprovalWords.operation(event.operationId),
                 end: approval.offersApprove && 1 < approval.events.count
                     ? .toggle(isOn: event.isOn) { controller?.setEvent(event, isOn: $0) }
@@ -169,37 +215,29 @@ private struct PendingApprovalPage: View {
                 isEnabled: isIdle,
                 isWhole: true
             )
-            ForEach(Array(event.flags.enumerated()), id: \.offset) { _, flag in
-                KitNote(text: flag, tone: .caution)
+            if !event.warnings.isEmpty {
+                VStack(alignment: .leading, spacing: KitSpace.s) { ApprovalNotes(notes: event.warnings, tone: .caution) }
                     .padding(.vertical, KitSpace.s)
             }
-            KitFacts(facts: event.fields.map(PendingApprovalWords.fact))
+            ApprovalLines(lines: event.lines)
         }
     }
 
-    private var about: [KitFact] {
-        var facts: [KitFact] = []
-        // an iPhone's bar cuts a long title, and this one says what is asked
-        facts.append(KitFact(
+    @ViewBuilder
+    private func notes(_ notes: [ApprovalNote], tone: KitTone? = nil) -> some View {
+        if !notes.isEmpty {
+            VStack(alignment: .leading, spacing: KitSpace.s) { ApprovalNotes(notes: notes, tone: tone) }
+                .padding(.top, KitSpace.gap(.block))
+        }
+    }
+
+    /// An iPhone's bar cuts a long title, and this one says what is asked.
+    private var act: KitFact {
+        KitFact(
             label: sidecarText("approval_field_act"),
             value: PendingApprovalWords.unnamedAct(kindId: approval.kindId, actionId: approval.actionId)
                 ?? PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)
-        ))
-        if !approval.deviceName.isEmpty {
-            facts.append(KitFact(label: String(localized: "Device"), value: approval.deviceName))
-        }
-        if let at = approval.at {
-            facts.append(KitFact(label: sidecarText("approval_field_raised"), value: sidecarWhen(at)))
-        }
-        if approval.isTemplate || 1 < approval.useCount {
-            facts.append(KitFact(label: sidecarText("settings_approval_uses"), value: approval.useCount.formatted()))
-        }
-        if approval.asksPresence {
-            facts.append(KitFact(
-                label: sidecarText("approval_field_confirm"), value: sidecarText("other_device_presence_required")
-            ))
-        }
-        return facts + approval.fields.filter { !PendingApprovalWords.isForSupport($0) }.map(PendingApprovalWords.fact)
+        )
     }
 
     /// An id tells a person nothing, and says to support which item it was.
@@ -214,7 +252,8 @@ private struct PendingApprovalPage: View {
         if !approval.memberId.isEmpty {
             facts.append(KitFact(label: sidecarText("team_people_member_id"), value: sidecarAddress(approval.memberId)))
         }
-        return facts + approval.fields.filter(PendingApprovalWords.isForSupport).map(PendingApprovalWords.fact)
+        return facts + (approval.lines.filter(PendingApprovalWords.isForSupport) + approval.supportLines)
+            .map(PendingApprovalWords.fact)
     }
 
     // MARK: the decisions
@@ -257,7 +296,7 @@ private struct PendingApprovalPage: View {
             KitButtonPair(secondary: deny, primary: approve, isBusy: isApproving, isSecondaryBusy: isDenying)
         } else if approval.canDeny {
             KitButton(action: deny, weight: .secondary, isFullWidth: true, isBusy: isDenying)
-        } else {
+        } else if approval.offersApprove {
             KitButton(action: approve, weight: .primary, isFullWidth: true, isBusy: isApproving)
         }
     }

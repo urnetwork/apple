@@ -148,6 +148,9 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
             current?.session?.restart()
         case .pair:
             current?.session?.pair()
+        case .addSignIn, .signInAgain:
+            // a phone's alone: ur has a sign-in of its own
+            break
         }
     }
 

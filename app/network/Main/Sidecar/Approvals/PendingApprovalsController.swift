@@ -16,6 +16,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
         let kindId: String
         let actionId: String
         let deviceName: String
+        /// what it is about, in somebody's own words, whole: "" for none
+        let subject: String
         let at: Date?
         /// this device refused it before
         let isRefused: Bool
@@ -36,23 +38,14 @@ struct PendingApprovalsScreen: SidecarScreenValue {
 
 /// One item whole, as a decision signs it.
 struct PendingApproval {
-    /// `id` names the line, an SdkSidecarApprovalField*; `before` is what a
-    /// change replaces
-    struct Field {
-        let id: String
-        let text: String
-        let before: String
-        let isChange: Bool
-    }
-
     /// an event of a calendar write
     struct Event: Identifiable {
         let id: Int64
         let isOn: Bool
         let operationId: String
         let title: String
-        let fields: [Field]
-        let flags: [String]
+        let lines: [ApprovalLine]
+        let warnings: [ApprovalNote]
     }
 
     /// one of the old browser devices a cleanup removes
@@ -74,14 +67,21 @@ struct PendingApproval {
     let at: Date?
     /// lines of digit groups, "" for none
     let safetyNumber: String
-    /// the core's own rendering of the act, with what an agent wrote in it:
-    /// shown, never followed
+    /// the core's own rendering of the act, with what an agent wrote in it, ""
+    /// where `meanings` and `lines` say all of it, in words that this build
+    /// has: shown, never followed
     let text: String
     let useCount: Int64
     let isTemplate: Bool
-    let refusedText: String
-    let fields: [Field]
-    let flags: [String]
+    /// why this device takes no approval of it. One keeps Approve away, also one
+    /// that this build has no words for
+    let reasons: [ApprovalNote]
+    /// what approving does
+    let meanings: [ApprovalNote]
+    let warnings: [ApprovalNote]
+    let lines: [ApprovalLine]
+    /// what only support asks for
+    let supportLines: [ApprovalLine]
     let events: [Event]
     let oldDevices: [OldDevice]
     let asksPresence: Bool
@@ -97,13 +97,18 @@ struct PendingApproval {
     /// All that it asks, without what the person sets on it: while this is the
     /// same it is the same request.
     var asked: [String] {
-        [key, kindId, actionId, text, safetyNumber] + flags + Self.lines(fields)
-            + events.flatMap { [$0.id.description, $0.operationId, $0.title] + $0.flags + Self.lines($0.fields) }
-            + oldDevices.map(\.id)
-    }
-
-    private static func lines(_ fields: [Field]) -> [String] {
-        fields.flatMap { [$0.id, $0.text, $0.before] }
+        var asked = [key, kindId, actionId, text, safetyNumber]
+        for note in meanings + warnings + reasons {
+            asked += note.asked
+        }
+        for line in lines {
+            asked += line.asked
+        }
+        for event in events {
+            asked += [event.id.description, event.operationId, event.title]
+            asked += event.warnings.flatMap(\.asked) + event.lines.flatMap(\.asked)
+        }
+        return asked + oldDevices.map(\.id)
     }
 }
 
@@ -143,6 +148,7 @@ final class PendingApprovalsController: SidecarScreenController {
                         kindId: $0.kindId,
                         actionId: $0.actionId,
                         deviceName: $0.deviceName,
+                        subject: $0.subject,
                         at: sidecarDate(millis: $0.atMillis),
                         isRefused: $0.refused
                     )
@@ -194,7 +200,7 @@ private final class PendingApprovalsChanges: NSObject, SdkSidecarApprovalsViewLi
     }
 }
 
-private extension PendingApproval {
+extension PendingApproval {
     init(_ detail: SdkSidecarApprovalDetail) {
         version = detail.version
         key = detail.key
@@ -206,20 +212,22 @@ private extension PendingApproval {
         memberId = detail.memberId
         at = sidecarDate(millis: detail.atMillis)
         safetyNumber = detail.safetyNumber
-        text = detail.text
+        text = detail.worded ? "" : detail.text
         useCount = detail.useCount
         isTemplate = detail.template
-        refusedText = detail.refusedText
-        fields = Self.fields(detail.fields)
-        flags = detail.flags.map(sidecarStrings) ?? []
+        reasons = ApprovalNote.list(detail.reasons)
+        meanings = ApprovalNote.list(detail.meanings)
+        warnings = ApprovalNote.list(detail.warnings)
+        lines = ApprovalLine.list(detail.fields)
+        supportLines = ApprovalLine.list(detail.supportFields)
         events = sidecarValues(detail.events?.len(), { detail.events?.get($0) }) {
             Event(
                 id: $0.index,
                 isOn: $0.on,
                 operationId: $0.operationId,
                 title: $0.title,
-                fields: Self.fields($0.fields),
-                flags: $0.flags.map(sidecarStrings) ?? []
+                lines: ApprovalLine.list($0.fields),
+                warnings: ApprovalNote.list($0.warnings)
             )
         }
         oldDevices = sidecarValues(detail.workers?.len(), { detail.workers?.get($0) }) {
@@ -232,15 +240,41 @@ private extension PendingApproval {
         asksPresence = detail.asksPresence
         asksCompare = detail.asksCompare
         isCompared = detail.compared
-        offersApprove = detail.offersApprove
-        canApprove = detail.canApprove
+        offersApprove = detail.offersApprove && reasons.isEmpty
+        canApprove = detail.canApprove && reasons.isEmpty
         canDeny = detail.canDeny
         canRevoke = detail.canRevoke
     }
 
-    static func fields(_ list: SdkSidecarApprovalFieldList?) -> [Field] {
-        sidecarValues(list?.len(), { list?.get($0) }) {
-            Field(id: $0.labelId, text: $0.text, before: $0.before, isChange: $0.changes)
-        }
+    /// What a run asks, as its transcript has it: shown, never decided from
+    /// there.
+    init(_ approval: SdkSidecarThreadApprovalView) {
+        version = 0
+        key = approval.approvalId
+        kindId = SdkSidecarApprovalKindRequest
+        actionId = approval.approvalKind
+        approvalId = approval.approvalId
+        deviceName = ""
+        deviceId = ""
+        memberId = ""
+        at = nil
+        safetyNumber = ""
+        text = approval.worded ? "" : approval.text
+        useCount = approval.useCount
+        isTemplate = approval.template
+        reasons = ApprovalNote.list(approval.reasons)
+        meanings = ApprovalNote.list(approval.meanings)
+        warnings = ApprovalNote.list(approval.warnings)
+        lines = ApprovalLine.list(approval.fields)
+        supportLines = ApprovalLine.list(approval.supportFields)
+        events = []
+        oldDevices = []
+        asksPresence = false
+        asksCompare = false
+        isCompared = false
+        offersApprove = false
+        canApprove = false
+        canDeny = false
+        canRevoke = false
     }
 }

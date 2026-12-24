@@ -77,6 +77,12 @@ final class SupportPictures: @unchecked Sendable {
         }
     }
 
+    /// The form shows no pictures and keeps those of the message it took from
+    /// the conversation, which goes on with them.
+    func holdKept(by owner: AnyObject) {
+        lock.withLock { held[ObjectIdentifier(owner)] = kept }
+    }
+
     func release(by owner: AnyObject) {
         lock.withLock {
             kept.formUnion(held.removeValue(forKey: ObjectIdentifier(owner)) ?? [])

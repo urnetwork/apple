@@ -90,6 +90,11 @@ struct SupportScreen: SidecarScreenValue {
     var days: [String: String] = [:]
     var showsFilters = false
     var unreadCount = 0
+    /// the way to the oldest unread reply, an SdkSidecarSupportUnread*; empty
+    /// for no link to it
+    var unreadWayId = ""
+    /// the row to go to; nil until the controller first asks for one
+    var goal: KitWindowGoal?
     var statusCounts: [StatusCount] = []
     var filterStatusId = ""
     /// an SdkSidecarSupportBanner*
@@ -133,8 +138,18 @@ struct SupportScreen: SidecarScreenValue {
     var erasure: Erasure?
 }
 
-final class SupportController: SidecarScreenController {
+final class SupportController: SidecarScreenController, SupportWriter {
     private let support: SdkSidecarSupportViewController
+    /// on the holder's queue
+    private var isRunning = false
+
+    private let lock = NSLock()
+    /// the snapshot's when it was last read
+    private var draftVersion: Int64 = 0
+    /// what it was as a message came from before, until the snapshot has that
+    private var restoredVersion: Int64?
+
+    let isForm = false
 
     init?(_ source: SidecarSource) {
         guard let support = source.sidecar.openSupportViewController(source.api) else { return nil }
@@ -142,10 +157,15 @@ final class SupportController: SidecarScreenController {
         if let directory = SupportPictures.shared.directory {
             support.setFileRoot(directory.path)
         }
-        let kept = SupportDraft.take()
+        let kept = SupportDraft.shared.take(by: self)
         if !kept.isEmpty {
-            support.restore(kept)
+            restore(kept)
         }
+    }
+
+    func restore(_ message: String) {
+        lock.withLock { restoredVersion = draftVersion }
+        support.restore(message)
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -154,19 +174,25 @@ final class SupportController: SidecarScreenController {
     }
 
     func start() {
-        // this one goes on with the message itself
-        SupportDraft.drop(of: self)
+        isRunning = true
+        SupportDraft.shared.goOn(self)
         support.start()
     }
 
     /// The message outlives this controller, which may close now: the Mac
     /// makes a tab's screens again at each visit.
     func stop() {
-        SupportDraft.keep(support.save(), of: self)
+        isRunning = false
+        SupportDraft.shared.keep(support.save(), of: self)
         support.stop()
     }
 
     func close() {
+        if isRunning {
+            // its Sidecar ended under it
+            isRunning = false
+            SupportDraft.shared.keep(support.save(), of: self)
+        }
         support.close()
         SupportPictures.shared.release(by: self)
     }
@@ -178,10 +204,23 @@ final class SupportController: SidecarScreenController {
         if let screen {
             let files = screen.attached.files + screen.selection.files
             SupportPictures.shared.hold(
-                Set(files.map(\.path)), by: self, isSettled: !screen.isSending && !screen.isSelectionBusy
+                Set(files.map(\.path)), by: self,
+                isSettled: hasRestored(at: screen.draftVersion) && !screen.isSending && !screen.isSelectionBusy
             )
         }
         return screen
+    }
+
+    /// Whether the snapshot has the message from before. Until then it names
+    /// none of that message's pictures.
+    private func hasRestored(at version: Int64) -> Bool {
+        lock.withLock {
+            draftVersion = version
+            if let restoredVersion, restoredVersion < version {
+                self.restoredVersion = nil
+            }
+            return restoredVersion == nil
+        }
     }
 
     private static func read(_ snapshot: SdkSidecarSupportSnapshot, into next: inout SupportScreen) -> Bool {
@@ -189,6 +228,10 @@ final class SupportController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.showsFilters = snapshot.showsFilters
         next.unreadCount = snapshot.counts?.unreadCount ?? 0
+        next.unreadWayId = snapshot.unread?.directionId ?? ""
+        next.goal = snapshot.scrollVersion == 0
+            ? nil
+            : KitWindowGoal(rowId: snapshot.scrollKey, ask: Int(snapshot.scrollVersion))
         next.statusCounts = statusCounts(snapshot.counts)
         next.filterStatusId = snapshot.filterStatusId
         next.bannerId = snapshot.bannerId
@@ -265,7 +308,8 @@ final class SupportController: SidecarScreenController {
     func refresh() { support.refresh() }
     func loadOlder() { support.loadOlder() }
     func loadNewer() { support.loadNewer() }
-    func showNewest() { support.showNewest() }
+    func showUnread() { support.showUnread() }
+    func setInView(_ inView: KitWindowInView) { support.setVisible(inView.firstId, lastKey: inView.lastId) }
     func setAtNewest(_ isAtNewest: Bool) { support.setAtNewest(isAtNewest) }
     func setFilter(_ statusId: String) { support.setFilter(statusId) }
     func search(_ query: String) { support.search(query) }
@@ -316,40 +360,6 @@ private final class SupportChanges: NSObject, SdkSidecarSupportViewListenerProto
 
     func supportChanged() {
         changed()
-    }
-}
-
-/// The message being written, between two controllers. Only the app's memory
-/// has it, since it is the person's own words, and the sdk gives it back to
-/// the same person alone.
-private enum SupportDraft {
-    private static let lock = NSLock()
-    private static var saved = ""
-    private static var ownerId: ObjectIdentifier?
-
-    static func keep(_ message: String, of owner: SupportController) {
-        lock.withLock {
-            saved = message
-            ownerId = ObjectIdentifier(owner)
-        }
-    }
-
-    static func drop(of owner: SupportController) {
-        lock.withLock {
-            guard ownerId == ObjectIdentifier(owner) else { return }
-            saved = ""
-            ownerId = nil
-        }
-    }
-
-    static func take() -> String {
-        lock.withLock {
-            defer {
-                saved = ""
-                ownerId = nil
-            }
-            return saved
-        }
     }
 }
 

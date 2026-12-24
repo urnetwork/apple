@@ -79,15 +79,39 @@ struct BotDecisionTextTests {
     }
 
     @Test func whatIsApproved() {
-        expectWhole { text in
-            BotApprovalCard(
-                approval: .init(
-                    id: "one", version: 1, agentId: "agent", runId: "run", at: nil, text: text, isTainted: false,
-                    canApprove: true, canDeny: true, isDeciding: false, outcomeId: "", outcomeText: ""
-                ),
-                controller: nil
+        expectWhole { BotApprovalCard(approval: self.approval(text: $0), controller: nil) }
+        expectWhole { BotApprovalCard(approval: self.approval(content: $0), controller: nil) }
+    }
+
+    @Test func whatAnotherDeviceDecides() {
+        let content = { (text: String) in
+            ApprovalLine(
+                id: "command", name: "command", values: [.init(id: "", kindId: "content", text: text, number: 0)],
+                text: text, isOutside: false, entryNumber: 0, before: "", isChange: false
             )
         }
+        expectWhole { BotApprovalElsewhere(approval: self.elsewhere(.asked(text: $0, lines: []))) }
+        expectWhole { BotApprovalElsewhere(approval: self.elsewhere(.asked(text: "", lines: [content($0)]))) }
+    }
+
+    private func elsewhere(_ request: PendingApproval) -> BotThreadApproval {
+        .init(
+            approvalId: "one", request: request, isShortened: false, isTainted: false, stateId: "",
+            isAutomatic: false, note: "", isParked: false, isChanged: false
+        )
+    }
+
+    /// A request by its whole text, as an older core sends it, or by its lines.
+    private func approval(text: String = "", content: String = "") -> BotApprovalsScreen.Approval {
+        let line = ApprovalLine(
+            id: "content", name: "content", values: [.init(id: "", kindId: "content", text: content, number: 0)],
+            text: content, isOutside: true, entryNumber: 0, before: "", isChange: false
+        )
+        return .init(
+            id: "one", version: 1, agentId: "agent", runId: "run",
+            request: .asked(text: text, lines: content.isEmpty ? [] : [line]),
+            isTainted: false, isDeciding: false, outcomeId: "", outcomeText: ""
+        )
     }
 
     // MARK: runs in other harnesses (T20, T21)

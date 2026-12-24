@@ -189,6 +189,7 @@ struct MainView: View {
         )
         .tellsSidecarOfBeta(device: device)
         .hasComputePlans(api: api, urApiService: urApiService)
+        .bringsSidecarBack(urApiService: urApiService, signOut: logout)
         .environmentObject(subscriptionBalanceViewModel)
         .environmentObject(subscriptionManager)
         .environmentObject(stripeSubscriptionStore)

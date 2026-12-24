@@ -63,12 +63,19 @@ struct KitSelectionAction {
     let run: (NSRange, String) -> Void
 }
 
+/// A part of the text in a color of its own, such as a line that was added.
+struct KitCodeTint: Equatable {
+    let range: NSRange
+    let color: Color
+}
+
 /// The text by itself, whole, selectable, and left to right in every language;
 /// `isWords` is for what someone wrote, such as a mail, which keeps the
 /// direction of its own lines. A line that goes on has a small arrow at its
 /// end, and where a word goes on the next line begins with one. The arrows
 /// stand in the caller's margin, KitSpace.m wide, and are no part of the text:
-/// what is selected and copied is `text`.
+/// what is selected and copied is `text`. An output or a diff, which nobody
+/// decides by, has no arrows. A tab goes on to the next stop of 4 columns.
 struct KitCodeText: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -77,6 +84,8 @@ struct KitCodeText: View {
     var face = KitTextFace.code
     var isMuted = false
     var isWords = false
+    var tints: [KitCodeTint] = []
+    var hasArrows = true
     var selectionAction: KitSelectionAction?
 
     var body: some View {
@@ -84,8 +93,9 @@ struct KitCodeText: View {
             text: text,
             font: face.font(at: dynamicTypeSize),
             color: isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor,
-            arrowColor: themeManager.currentTheme.textMutedColor,
+            arrowColor: hasArrows ? themeManager.currentTheme.textMutedColor : .clear,
             isWords: isWords,
+            tints: tints,
             action: selectionAction
         )
         // it draws in the margin too
@@ -160,8 +170,8 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
     // nothing else keeps it
     private let storage = NSTextStorage()
     private var rule = KitCodeBreaks("", widths: [])
-    private var tab: CGFloat = 0
     private var isWords = false
+    private var tints: [KitCodeTint] = []
     /// what it is laid out for, and what its view has
     private var room: CGFloat = -1
     private var viewRoom: CGFloat = -1
@@ -195,11 +205,15 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
     }
 
     /// False where it was there already.
-    func show(_ text: String, font: KitPlatformFont, color: Color, isWords: Bool) -> Bool {
-        if storage.string == text, self.font == font, self.color == color, self.isWords == isWords { return false }
+    func show(
+        _ text: String, font: KitPlatformFont, color: Color, isWords: Bool, tints: [KitCodeTint] = []
+    ) -> Bool {
+        if storage.string == text, self.font == font, self.color == color, self.isWords == isWords,
+           self.tints == tints { return false }
         self.font = font
         self.color = color
         self.isWords = isWords
+        self.tints = tints
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font, .foregroundColor: KitPlatformColor(color), .paragraphStyle: Self.paragraph(isRightToLeft: false),
         ]
@@ -208,10 +222,16 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         } else {
             storage.setAttributedString(NSAttributedString(string: text, attributes: attributes))
         }
+        for tint in tints where NSMaxRange(tint.range) <= storage.length {
+            storage.addAttribute(.foregroundColor, value: KitPlatformColor(tint.color), range: tint.range)
+        }
         // the fonts that stand in for what this one lacks
         storage.ensureAttributesAreFixed(in: NSRange(location: 0, length: storage.length))
-        tab = 4 * ("0" as NSString).size(withAttributes: [.font: font]).width
-        rule = KitCodeBreaks(text, widths: Self.widths(of: storage, tab: tab), between: Self.scriptBreaks(text))
+        let column = ("0" as NSString).size(withAttributes: [.font: font]).width
+        rule = KitCodeBreaks(
+            text, widths: Self.widths(of: storage), tab: Double(KitCodeBreaks.tabColumns) * Double(column),
+            between: Self.scriptBreaks(text)
+        )
         for line in rule.ownLines where isRightToLeft(line.lowerBound) {
             storage.addAttribute(
                 .paragraphStyle, value: Self.paragraph(isRightToLeft: true),
@@ -281,8 +301,7 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: character), effectiveRange: nil).midY
     }
 
-    // a tab has one width wherever it stands, so a line is as wide as it was
-    // measured
+    // a tab is as wide as the rule says, so a line is as wide as it was measured
 
     func layoutManager(
         _ layoutManager: NSLayoutManager, shouldUse action: NSLayoutManager.ControlCharacterAction,
@@ -300,11 +319,11 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         _ layoutManager: NSLayoutManager, boundingBoxForControlGlyphAt glyph: Int, for textContainer: NSTextContainer,
         proposedLineFragment line: CGRect, glyphPosition position: CGPoint, characterIndex character: Int
     ) -> CGRect {
-        CGRect(x: position.x, y: position.y, width: tab, height: line.height)
+        CGRect(x: position.x, y: position.y, width: CGFloat(rule.width(at: character)), height: line.height)
     }
 
     /// One for each unit of the text, all of a character's in its first.
-    private static func widths(of text: NSAttributedString, tab: CGFloat) -> [Double] {
+    private static func widths(of text: NSAttributedString) -> [Double] {
         var widths = [Double](repeating: 0, count: text.length)
         let runs = CTLineGetGlyphRuns(CTLineCreateWithAttributedString(text as CFAttributedString)) as? [CTRun] ?? []
         for run in runs {
@@ -322,7 +341,7 @@ final class KitCodeLayout: NSObject, NSLayoutManagerDelegate {
         while at < string.length {
             let character = string.rangeOfComposedCharacterSequence(at: at)
             let units = character.location..<NSMaxRange(character)
-            let whole = string.character(at: at) == 0x09 ? Double(tab) : widths[units].reduce(0, +)
+            let whole = widths[units].reduce(0, +)
             for unit in units {
                 widths[unit] = 0
             }
@@ -389,6 +408,7 @@ private struct KitCodeView: UIViewRepresentable {
     let color: Color
     let arrowColor: Color
     let isWords: Bool
+    let tints: [KitCodeTint]
     let action: KitSelectionAction?
 
     func makeUIView(context: Context) -> KitCodeTextView {
@@ -400,7 +420,7 @@ private struct KitCodeView: UIViewRepresentable {
 
     func updateUIView(_ view: KitCodeTextView, context: Context) {
         context.coordinator.action = action
-        view.show(text, font: font, color: color, arrowColor: arrowColor, isWords: isWords)
+        view.show(text, font: font, color: color, arrowColor: arrowColor, isWords: isWords, tints: tints)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView view: KitCodeTextView, context: Context) -> CGSize? {
@@ -453,8 +473,10 @@ private final class KitCodeTextView: UITextView {
 
     required init?(coder: NSCoder) { nil }
 
-    func show(_ text: String, font: UIFont, color: Color, arrowColor: Color, isWords: Bool) {
-        let isNew = code.show(text, font: font, color: color, isWords: isWords)
+    func show(
+        _ text: String, font: UIFont, color: Color, arrowColor: Color, isWords: Bool, tints: [KitCodeTint]
+    ) {
+        let isNew = code.show(text, font: font, color: color, isWords: isWords, tints: tints)
         if isNew || arrowColor != self.arrowColor {
             self.arrowColor = arrowColor
             setNeedsLayout()
@@ -492,6 +514,7 @@ private struct KitCodeView: NSViewRepresentable {
     let color: Color
     let arrowColor: Color
     let isWords: Bool
+    let tints: [KitCodeTint]
     let action: KitSelectionAction?
 
     func makeNSView(context: Context) -> KitCodeTextView {
@@ -502,7 +525,7 @@ private struct KitCodeView: NSViewRepresentable {
 
     func updateNSView(_ view: KitCodeTextView, context: Context) {
         view.action = action
-        view.show(text, font: font, color: color, arrowColor: arrowColor, isWords: isWords)
+        view.show(text, font: font, color: color, arrowColor: arrowColor, isWords: isWords, tints: tints)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView view: KitCodeTextView, context: Context) -> CGSize? {
@@ -533,8 +556,10 @@ private final class KitCodeTextView: NSTextView {
 
     override var textContainerOrigin: NSPoint { NSPoint(x: KitSpace.m, y: 0) }
 
-    func show(_ text: String, font: NSFont, color: Color, arrowColor: Color, isWords: Bool) {
-        let isNew = code.show(text, font: font, color: color, isWords: isWords)
+    func show(
+        _ text: String, font: NSFont, color: Color, arrowColor: Color, isWords: Bool, tints: [KitCodeTint]
+    ) {
+        let isNew = code.show(text, font: font, color: color, isWords: isWords, tints: tints)
         if isNew || arrowColor != self.arrowColor {
             self.arrowColor = arrowColor
             code.settle(max(bounds.width - 2 * KitSpace.m, 0))

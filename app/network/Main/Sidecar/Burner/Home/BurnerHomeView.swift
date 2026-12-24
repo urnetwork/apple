@@ -133,7 +133,7 @@ private struct BurnerHomePage: View {
             top(screen)
         }
         // the first address is asked for above
-        ComputeSuggestion(isBurner: true, isUsed: screen.canWrite, onStart: nil)
+        ComputeSuggestion(isBurner: true, isUsed: screen.canAddInbox, onStart: nil)
         if KitRules.tier(count: screen.categoryCount + screen.inboxCount + screen.groupCount) == .large {
             KitSection {
                 KitSearch(text: $filter, label: sidecarText("burner_filter_home"))

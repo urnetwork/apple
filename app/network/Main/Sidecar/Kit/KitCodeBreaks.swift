@@ -31,9 +31,11 @@ struct KitCodeBreaks {
     /// the text's own lines, without what ends them
     private let lines: [Range<Int>]
 
-    init(_ text: String, widths: [Double], between: Set<Int> = []) {
+    /// With a `tab` each tab goes on to its next multiple, counted from the
+    /// beginning of its own line, wherever that line wraps.
+    init(_ text: String, widths: [Double], tab: Double = 0, between: Set<Int> = []) {
         units = Array(text.utf16)
-        self.widths = widths
+        self.widths = 0 < tab ? Self.stopped(units, widths: widths, tab: tab) : widths
         self.between = between
         spaces = units.map { Unicode.Scalar($0)?.properties.isWhitespace ?? false }
         var lines: [Range<Int>] = []
@@ -159,6 +161,44 @@ struct KitCodeBreaks {
         }
         return lines[low]
     }
+
+    /// How wide the character is that begins at `at`.
+    func width(at: Int) -> Double {
+        widths.indices.contains(at) ? widths[at] : 0
+    }
+
+    private static func stopped(_ units: [UInt16], widths: [Double], tab: Double) -> [Double] {
+        var widths = widths
+        var x = 0.0
+        for (i, unit) in units.enumerated() {
+            if lineEnds.contains(unit) {
+                x = 0
+                continue
+            }
+            if unit == self.tab {
+                // what stands a hair before a stop is at it
+                widths[i] = (((x + tab / 100) / tab).rounded(.down) + 1) * tab - x
+            }
+            x += widths[i]
+        }
+        return widths
+    }
+
+    /// One line with spaces for its tabs, for where nobody can copy it.
+    static func spaced(_ line: String) -> String {
+        guard line.contains("\t") else { return line }
+        var spaced = ""
+        var columns = 0
+        for character in line {
+            let count = character == "\t" ? tabColumns - columns % tabColumns : 1
+            spaced += character == "\t" ? String(repeating: " ", count: count) : String(character)
+            columns += count
+        }
+        return spaced
+    }
+
+    static let tabColumns = 4
+    private static let tab = UInt16(0x09)
 
     /// Hebrew to Arabic, their older forms, and the scripts written that way
     /// beyond the first plane.

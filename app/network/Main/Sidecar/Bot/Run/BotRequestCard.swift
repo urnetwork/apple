@@ -36,18 +36,28 @@ struct BotRequestCard: View {
     private var asked: some View {
         switch request.kindId {
         case SdkSidecarRunRequestSelect:
-            KitAttention(title: title, message: message(), actions: request.canCancel ? [cancel] : [])
-            KitGroup {
-                choices(request.options)
-                if request.canAlwaysWait {
-                    KitRow(
-                        title: sidecarText("plan_limit_always_wait"),
-                        end: .toggle(isOn: request.isAlwaysWait) { controller?.setAlwaysWait(plan: request.plan, $0) }
-                    )
+            // the answers scroll with the words, and Cancel alone stands
+            KitPinned(request: AnyHashable([request.id, title, message() ?? ""])) {
+                KitAttention(title: title, message: message(), actions: [])
+                    .kitAsked()
+                KitGroup {
+                    choices(request.options)
+                    if request.canAlwaysWait {
+                        KitRow(
+                            title: sidecarText("plan_limit_always_wait"),
+                            end: .toggle(isOn: request.isAlwaysWait) {
+                                controller?.setAlwaysWait(plan: request.plan, $0)
+                            }
+                        )
+                    }
                 }
-            }
-            if request.hasAlwaysWaitFailed {
-                KitNote(text: BotRunWords.notTaken(""))
+                if request.hasAlwaysWaitFailed {
+                    KitNote(text: BotRunWords.notTaken(""))
+                }
+            } acts: {
+                if request.canCancel {
+                    KitActions(actions: [cancel], menuLabel: title)
+                }
             }
         case SdkSidecarRunRequestConfirm:
             KitAttention(title: title, message: message(), actions: [
@@ -118,10 +128,21 @@ struct BotRequestCard: View {
     }
 
     private func choices(_ options: [BotRequestsScreen.Option]) -> some View {
-        ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-            KitRow(title: Self.words(option), end: .go(), isEnabled: canAnswer, isWhole: true) {
-                controller?.choose(request.id, option.option)
-            }
+        BotRequestChoices(options: options, purposeId: request.purposeId, isEnabled: canAnswer) {
+            controller?.choose(request.id, $0)
+        }
+    }
+
+    /// Choosing it decides for the person, as Yes and "Send anyway" do, so it
+    /// waits until the end of what is asked was on the screen. What only stops
+    /// or tries again doesn't, nor what a plan's limit offers: its words are
+    /// the app's own, and each answer has its price.
+    static func decides(_ option: BotRequestsScreen.Option, purposeId: String) -> Bool {
+        switch purposeId {
+        case SdkSidecarRunPurposePlanLimit: return false
+        case SdkSidecarRunPurposeDeliveryReview:
+            return option.choiceId != SdkSidecarRunChoiceRetry && option.choiceId != SdkSidecarRunChoiceStop
+        default: return true
         }
     }
 
@@ -147,17 +168,22 @@ struct BotRequestCard: View {
 
     @ViewBuilder
     private var review: some View {
-        KitAttention(
-            title: sidecarText("delivery_review_failed"), message: sidecarText("delivery_review_reading"), actions: []
-        )
-        if let review = request.review {
-            BotVerdictCard(verdict: review)
-        } else {
-            KitCode(text: request.message, isWords: true)
-        }
-        KitGroup {
-            choices(Self.reviewOrder(request.options))
-        }
+        KitPinned(request: AnyHashable([request.id, request.message])) {
+            KitAttention(
+                title: sidecarText("delivery_review_failed"), message: sidecarText("delivery_review_reading"),
+                actions: []
+            )
+            if let review = request.review {
+                BotVerdictCard(verdict: review)
+                    .kitAsked()
+            } else {
+                KitCode(text: request.message, isWords: true)
+                    .kitAsked()
+            }
+            KitGroup {
+                choices(Self.reviewOrder(request.options))
+            }
+        } acts: {}
     }
 
     /// T70's order. One that this app doesn't know stands first, in its own
@@ -166,5 +192,26 @@ struct BotRequestCard: View {
         let known = [SdkSidecarRunChoiceSendAnyway, SdkSidecarRunChoiceRetry, SdkSidecarRunChoiceStop]
         return options.filter { !known.contains($0.choiceId) }
             + known.flatMap { choiceId in options.filter { $0.choiceId == choiceId } }
+    }
+}
+
+/// The answers among the words of what is asked.
+private struct BotRequestChoices: View {
+    @Environment(\.kitIsEndSeen) private var isEndSeen
+
+    let options: [BotRequestsScreen.Option]
+    let purposeId: String
+    let isEnabled: Bool
+    let onChoose: (String) -> Void
+
+    var body: some View {
+        ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+            KitRow(
+                title: BotRequestCard.words(option),
+                end: .go(),
+                isEnabled: isEnabled && (isEndSeen || !BotRequestCard.decides(option, purposeId: purposeId)),
+                isWhole: true
+            ) { onChoose(option.option) }
+        }
     }
 }

@@ -158,6 +158,20 @@ struct BotRunTests {
         )
     }
 
+    /// What decides for the person waits until the end of what is asked was on
+    /// the screen; what only stops or tries again doesn't.
+    @Test func anAnswerThatDecidesWaitsForTheEnd() {
+        func decides(_ choiceId: String, _ purposeId: String) -> Bool {
+            BotRequestCard.decides(.init(option: "an answer", choiceId: choiceId, price: nil), purposeId: purposeId)
+        }
+        #expect(decides(SdkSidecarRunChoiceSendAnyway, SdkSidecarRunPurposeDeliveryReview))
+        #expect(decides("", SdkSidecarRunPurposeDeliveryReview))
+        #expect(!decides(SdkSidecarRunChoiceRetry, SdkSidecarRunPurposeDeliveryReview))
+        #expect(!decides(SdkSidecarRunChoiceStop, SdkSidecarRunPurposeDeliveryReview))
+        #expect(decides("", ""))
+        #expect(!decides(SdkSidecarRunChoicePaidModel, SdkSidecarRunPurposePlanLimit))
+    }
+
     @Test func whatIsLeftOpenHasItsPartsByNameAndOneCount() throws {
         var counts = BotLeftOpenCounts()
         #expect(BotRunWords.leftOpen(counts) == nil)
@@ -257,6 +271,24 @@ struct BotRunTests {
         kept.belong(networkId: "network", deviceClientId: "other")
         #expect(kept.draft.isEmpty)
         #expect(kept.agentId.isEmpty)
+    }
+
+    // MARK: where agents have their files
+
+    @Test func anAgentsFilesStayOnThisDeviceAndOutOfItsBackup() throws {
+        let base = FileManager.default.temporaryDirectory
+            .appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let folder = BotWorkspace.folder(in: base)
+        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        // what is there stays when it is opened again
+        let file = folder.appending(path: "unsaved.txt", directoryHint: .notDirectory)
+        try Data("text".utf8).write(to: file)
+        #expect(BotWorkspace.folder(in: base) == folder)
+        #expect(try Data(contentsOf: file) == Data("text".utf8))
+        #if os(iOS)
+        #expect(!BotWorkspace.path.contains("/Caches/"))
+        #endif
     }
 
     // MARK: a command's page

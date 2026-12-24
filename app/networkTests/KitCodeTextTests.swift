@@ -47,6 +47,18 @@ struct KitCodeTextTests {
         )
     }
 
+    @Test func whatFollowsATabStandsAtItsStop() {
+        let text = "+\treturn n < maxCount\n+\t\tb"
+        let layout = layout(text, columns: 60)
+        func column(of character: Int) -> CGFloat {
+            let glyph = layout.manager.glyphIndexForCharacter(at: character)
+            return layout.manager.location(forGlyphAt: glyph).x / self.column
+        }
+        #expect(abs(column(of: 2) - 4) < 0.1)
+        #expect(abs(column(of: (text as NSString).range(of: "b").location) - 8) < 0.1)
+        #expect(layout.manager.textStorage?.string == text)
+    }
+
     @Test func eachWidthHasTheRulesLines() {
         let texts = [
             Self.command, "cp a host:/srv --to=/b \"/c d\"", "echo one\n  rm -rf /srv/b\n/srv/c", "a\tb\tc/d/e\tf",

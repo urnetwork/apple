@@ -8,6 +8,7 @@
 
 import CryptoKit
 import Foundation
+import Security
 import Testing
 import URnetworkSdk
 @testable import URnetwork
@@ -84,6 +85,49 @@ struct CloudTests {
         for other in [nil, "", "../other", id.uppercased(), id + "0"] {
             #expect(throws: SidecarCloudKeys.Failure.notAMachine) { try SidecarCloudKeys.tag(of: other) }
         }
+    }
+
+    /// A Keychain without items, which keeps what it was asked.
+    private final class EmptyKeychain: SidecarKeychain {
+        var queries: [[String: Any]] = []
+
+        func add(_ attributes: [String: Any]) -> OSStatus { errSecParam }
+        func update(_ query: [String: Any], _ attributes: [String: Any]) -> OSStatus { errSecParam }
+        func copyMatching(_ query: [String: Any], result: inout CFTypeRef?) -> OSStatus {
+            queries.append(query)
+            return errSecItemNotFound
+        }
+        func delete(_ query: [String: Any]) -> OSStatus {
+            queries.append(query)
+            return errSecItemNotFound
+        }
+    }
+
+    /// The entitlements' first group, where an item without one goes, is the
+    /// tunnel extension's too.
+    @Test func aKeyIsInTheAppsOwnGroupOrNowhere() throws {
+        let id = "0b1e0d6e-3b0f-4f3a-9d0c-5b0a7f1c2d3e"
+        let keychain = EmptyKeychain()
+        let keys = SidecarCloudKeys(keychain: keychain, accessGroup: "TEAM.network.ur")
+        #expect(try keys.cloudPublicKey(id, create: false).isEmpty)
+        #expect(throws: SidecarCloudKeys.Failure.noKey) { try keys.cloudSign(id, digest: Data(count: 32)) }
+        try keys.cloudDeleteKey(id)
+        #expect(keychain.queries.count == 3)
+        #expect(keychain.queries.allSatisfy { $0[kSecAttrAccessGroup as String] as? String == "TEAM.network.ur" })
+
+        let access = try #require(SecAccessControlCreateWithFlags(
+            nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, .privateKeyUsage, nil
+        ))
+        let made = SidecarCloudKeys.attributes(try keys.query(of: id), access: access)
+        let kept = try #require(made[kSecPrivateKeyAttrs as String] as? [String: Any])
+        #expect(kept[kSecAttrAccessGroup as String] as? String == "TEAM.network.ur")
+        #expect(kept[kSecAttrApplicationTag as String] as? Data == (try SidecarCloudKeys.tag(of: id)))
+
+        for group in [nil, ""] {
+            let none = SidecarCloudKeys(keychain: keychain, accessGroup: group)
+            #expect(throws: SidecarCloudKeys.Failure.noGroup) { try none.cloudPublicKey(id, create: true) }
+        }
+        #expect(keychain.queries.count == 3)
     }
 
     @Test func aPublicKeyIsInTheFormThatTheSdkReads() throws {

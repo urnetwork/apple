@@ -12,7 +12,8 @@ import SwiftUI
 /// `name` it has nothing in it to press: while something is out of sight it
 /// takes the keyboard's focus then, and its arrow keys scroll it. With
 /// `saysMore` its last lines fade under "More below" while it goes on below,
-/// which takes no height: nothing moves as it goes.
+/// which takes no height: nothing moves as it goes. What `onSight` tells of
+/// ends with what has `kitAsked`, where something in it has.
 struct KitScrollPart<Content: View>: View {
     /// where it stands, for the keys alone: no scrolling draws anything again
     private final class Place {
@@ -31,6 +32,9 @@ struct KitScrollPart<Content: View>: View {
     @State private var height: CGFloat = 0
     @State private var moreHeight = KitSpace.target
     @State private var isAtEnd = false
+    /// where what is asked ends, nil where all of it is asked
+    @State private var askedHeight: CGFloat?
+    @State private var askedSight = KitSight.unknown
     @State private var place = Place()
     /// two lines of what is read
     @ScaledMetric(relativeTo: .body) private var step: CGFloat = 48
@@ -49,6 +53,7 @@ struct KitScrollPart<Content: View>: View {
 
     private var sight: KitSight {
         guard 0 < height else { return .unknown }
+        guard askedHeight == nil else { return askedSight }
         guard isOver else { return .whole }
         return isAtEnd ? .end : .cut
     }
@@ -127,17 +132,23 @@ struct KitScrollPart<Content: View>: View {
         ScrollView {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .coordinateSpace(name: KitAskedEnd.space)
+                .onPreferenceChange(KitAskedEnd.self) { askedHeight = $0 }
                 .background(
                     GeometryReader { held in
                         let top = -held.frame(in: .named(Step(index: -1))).minY
-                        let isAtEnd = KitSight.of(
-                            height: held.size.height, top: top, window: min(held.size.height, most)
-                        ) == .end
+                        let window = min(held.size.height, most)
+                        let isAtEnd = KitSight.of(height: held.size.height, top: top, window: window) == .end
+                        let askedSight = KitSight.of(
+                            height: askedHeight ?? held.size.height, top: top, window: window
+                        )
                         Color.clear
                             .onAppear { height = held.size.height }
                             .onChange(of: held.size.height) { height = $0 }
                             .onChange(of: top) { place.top = $0 }
                             .onChange(of: isAtEnd) { self.isAtEnd = $0 }
+                            .onAppear { self.askedSight = askedSight }
+                            .onChange(of: askedSight) { self.askedSight = $0 }
                     }
                 )
                 .background(alignment: .top) {
@@ -236,10 +247,41 @@ struct KitCardLeast: PreferenceKey {
     }
 }
 
+/// Where what is asked ends, in words that go on with the answers to it.
+private struct KitAskedEnd: PreferenceKey {
+    static let space = "KitAskedEnd"
+    static let defaultValue: CGFloat? = nil
+
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+        guard let next = nextValue() else { return }
+        value = max(value ?? next, next)
+    }
+}
+
+extension View {
+    /// This ends what a KitPinned asks: what decides for the person waits for
+    /// it, and not for the end of the answers under it.
+    @ViewBuilder
+    func kitAsked(_ isAsked: Bool = true) -> some View {
+        if isAsked {
+            background {
+                GeometryReader { held in
+                    Color.clear
+                        .preference(key: KitAskedEnd.self, value: held.frame(in: .named(KitAskedEnd.space)).maxY)
+                }
+            }
+        } else {
+            self
+        }
+    }
+}
+
 /// What a person decides by, and under it what they decide with. `name` says
 /// what the words are, and is nil where they have fields or rows of their own
 /// to go to. Where the words are cut they say so, and an action with `needsAll`
-/// waits until the end of `request` was on the screen (KitRequestSeen).
+/// waits until the end of `request` was on the screen (KitRequestSeen), or of
+/// what has `kitAsked` in its words. A row among the words that decides reads
+/// `kitIsEndSeen` itself.
 struct KitPinned<Words: View, Acts: View>: View {
     @Environment(\.kitCardRoom) private var room
     @State private var actsHeight: CGFloat = 0
@@ -266,6 +308,7 @@ struct KitPinned<Words: View, Acts: View>: View {
                     onReached: { seen.reached(request) }
                 ) {
                     VStack(alignment: .leading, spacing: KitSpace.s) { words }
+                        .environment(\.kitIsEndSeen, seen.allows(request))
                 }
                 // another request begins at its top
                 .id(request)

@@ -53,6 +53,17 @@ struct BotPagesTests {
 
     // MARK: the feed beside the run (T1, T5)
 
+    // MARK: where agents run (T2)
+
+    @Test func aDeviceThatTheNetworkKeepsApartSaysWhy() {
+        #expect(BotHarnessWords.denied(SdkSidecarHarnessDeniedByFeature) == sidecarText("bot_harnesses_denied_feature"))
+        #expect(BotHarnessWords.denied(SdkSidecarHarnessDeniedByPolicy) == sidecarText("bot_harnesses_denied_policy"))
+        #expect(BotHarnessWords.denied("") == nil)
+        #expect(BotHarnessWords.denied("a later one") == nil)
+    }
+
+    // MARK: a notice's title
+
     @Test func aNoticeIsTitledByWhatItIsAbout() {
         #expect(DisclosureText.subject(ofId: "search:parallel") == sidecarText("compute_service_web_search"))
         #expect(DisclosureText.subject(ofId: "support:urnetwork") == sidecarText("support_urnetwork"))
@@ -157,7 +168,7 @@ struct BotPagesTests {
     }
 
     @Test func whatWaitedTooLongSaysSoWithItsDot() {
-        guard case .status(.caution, _) = BotLeftOpenWords.end(item(SdkSidecarLeftOpenQuestion, isLate: true)) else {
+        guard case .goStatus(.caution, _) = BotLeftOpenWords.end(item(SdkSidecarLeftOpenQuestion, isLate: true)) else {
             Issue.record("no dot")
             return
         }

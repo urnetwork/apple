@@ -323,8 +323,9 @@ final class SheetDismissalWatcher {
 
     private func pressEnded(_ event: NSEvent) -> Bool {
         let closer = pressed
+        let place = event.window?.convertPoint(toScreen: event.locationInWindow) ?? event.locationInWindow
         let answer = gesture.release(
-            overSheet: closer?.window?.frame.contains(NSEvent.mouseLocation) ?? true,
+            overSheet: closer?.window?.frame.contains(place) ?? true,
             at: event.timestamp,
             on: closer?.standing ?? SheetStanding(isTop: false)
         )

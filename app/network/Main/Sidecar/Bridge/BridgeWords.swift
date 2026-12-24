@@ -18,7 +18,7 @@ enum BridgeWords {
             return sidecarName(device.name)
         }
         if device.whoseId == thisDevice {
-            return sidecarText("manage_devices_this_device")
+            return String(localized: "This device")
         }
         return device.privateName.isEmpty
             ? String(localized: "Unknown device")
@@ -123,7 +123,7 @@ enum BridgeWords {
 
     private static func owner(_ whoseId: String) -> String? {
         switch whoseId {
-        case thisDevice: return sidecarText("manage_devices_this_device")
+        case thisDevice: return String(localized: "This device")
         case "own": return sidecarText("bridge_own_device")
         case "member": return sidecarText("bridge_member_device")
         case "tagged": return sidecarText("bridge_tagged_device")

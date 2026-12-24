@@ -104,7 +104,7 @@ struct PlanChangeTests {
         var state = Self.ready(SdkPlanChangePhaseConfirm)
         state.confirmUrl = "https://bank.example/confirm"
         #expect(state.confirmLink == URL(string: "https://bank.example/confirm"))
-        #expect(PlanChangeText.message(state) == Self.english("Your bank wants to confirm this payment. Finish it in the browser, then come back here."))
+        #expect(PlanChangeText.message(state) == Self.english("Finish this payment in the browser, then come back here."))
         state.phase = SdkPlanChangePhaseReady
         #expect(state.confirmLink == nil)
         #expect(PlanChangeText.message(state) == nil)
@@ -150,7 +150,7 @@ struct PlanChangeTests {
             "We took off %@ for the unused days of your month.",
             "Your year ends on %@, then renews at %@ a year.",
             "Pay %@",
-            "Your bank wants to confirm this payment. Finish it in the browser, then come back here.",
+            "Finish this payment in the browser, then come back here.",
         ])
     }
 }

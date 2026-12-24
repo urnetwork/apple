@@ -88,7 +88,7 @@ enum TrialQuestionText {
     /// A key this version has no words for never leaves the money unmentioned.
     static func text(_ state: TrialQuestionState) -> String {
         if state.phase == SdkTrialQuestionPhaseConfirm {
-            return String(localized: "Your bank wants to confirm this payment. Finish it in the browser, then come back here.")
+            return String(localized: "Finish this payment in the browser, then come back here.")
         }
         switch state.textKey {
         case "trial_used_card_body":

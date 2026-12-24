@@ -109,8 +109,10 @@ struct BotArea: View {
             }
         case .account(let route):
             account(route, open)
-        case .amplifiers:
-            SidecarComing(title: sidecarText("amp_title"))
+        case .amplifiers(let agentId):
+            AmplifiersView(agentId: agentId) {
+                deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))])))
+            }
         case .programs, .plan, .templates, .skills, .programPage:
             BotProgramsArea(
                 route: route,

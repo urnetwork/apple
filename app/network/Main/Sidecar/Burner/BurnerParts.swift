@@ -105,3 +105,15 @@ struct BurnerLine: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 }
+
+extension BurnerDirection {
+    var layout: LayoutDirection { self == .rightToLeft ? .rightToLeft : .leftToRight }
+}
+
+extension View {
+    /// Draws a sender's own words the way they read (MessageText.swift). It
+    /// adds no marks to them, so a copy is the words alone.
+    func burnerDirection(of words: String) -> some View {
+        environment(\.layoutDirection, BurnerDirection(of: words).layout)
+    }
+}

@@ -198,6 +198,9 @@ struct BotThreadRowView: View, Equatable {
             if !request.message.isEmpty {
                 detail(request.message, color: themeManager.currentTheme.textFaintColor)
             }
+            if request.maybeCharged {
+                detail(sidecarText("bot_run_maybe_charged"), color: themeManager.currentTheme.textFaintColor)
+            }
         }
     }
 

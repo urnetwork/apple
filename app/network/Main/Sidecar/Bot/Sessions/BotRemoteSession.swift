@@ -126,10 +126,16 @@ enum BotRemoteWords {
             .contains(asked.kindId) && !asked.isDeliveryReview
         let isOffered = isAnswered && screen.can.answer && (failedId.isEmpty || failedId == SdkSidecarThreadTellNotSent)
         let isBlank = BotFold.trimmed(text).isEmpty
+        // the one question of the harness's own that comes from another device:
+        // a card for any other needs facts that the thread doesn't have
+        let isFailure = asked.purposeId == SdkSidecarRunPurposeModelFailure
+        let choiceIds = isFailure && asked.choiceIds.count == asked.options.count
+            ? asked.choiceIds : asked.options.map { _ in "" }
         return BotRequestsScreen.Request(
-            id: asked.requestId, version: row.version, kindId: isOffered ? asked.kindId : "", purposeId: "",
+            id: asked.requestId, version: row.version, kindId: isOffered ? asked.kindId : "",
+            purposeId: isFailure ? asked.purposeId : "",
             isUntrusted: row.isUntrusted, title: asked.title, message: asked.message,
-            options: asked.options.map { .init(option: $0, label: $0, choiceId: "", price: nil) },
+            options: zip(asked.options, choiceIds).map { .init(option: $0, label: $0, choiceId: $1, price: nil) },
             placeholder: asked.placeholder, text: text, plan: "", resetAt: nil, review: nil, canAlwaysWait: false,
             isAlwaysWait: false, hasAlwaysWaitFailed: false, disclosure: nil, disclosureShown: .loading,
             canAnswer: isOffered && (asked.kindId != SdkSidecarRunRequestInput || !isBlank), canCancel: isOffered,

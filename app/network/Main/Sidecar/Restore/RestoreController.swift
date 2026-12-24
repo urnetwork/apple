@@ -65,7 +65,7 @@ final class RestoreController: SidecarScreenController {
     /// False where it is no recovery code, and nothing begins. The words are
     /// kept nowhere, nor in an error.
     func restore(words: String) -> Bool { restore.restore(words) }
-    func goOn(words: String) -> Bool { restore.goOn(words) }
+    func goOn(words: String) -> Bool { restore.go(on: words) }
 }
 
 private extension RestoreScreen.Export {

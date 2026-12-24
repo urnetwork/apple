@@ -38,16 +38,20 @@ final class BotNoticeOwner {
         withdraw(id)
     }
 
-    /// The person is no member here any more. What only waits, such as a
-    /// paused or an offline sidecar, takes nothing away.
+    /// The person is no member here any more, or the sidecar here is another
+    /// person's. What only waits, such as a paused or an offline sidecar,
+    /// takes nothing away. On the phone these are the sdk's Forgets.
     static func forgets(_ state: SidecarHostState) -> Bool {
         switch state {
         case .off, .notSignedIn, .revoked:
             return true
         case .unenrolled(let reason, _):
             return reason == SidecarPhoneName.unenrolledSessionEnded
+        case .unavailable(let code, _, _, _):
+            return [SidecarPhoneName.unavailablePersonUnknown, SidecarPhoneName.unavailableOtherSignIn].contains(code)
         case .daemon(let standing):
-            return !standing.isAttached && standing.reason == SidecarDaemonName.reasonRevoked
+            return !standing.isAttached
+                && [SidecarDaemonName.reasonRevoked, SidecarDaemonName.reasonOtherSignIn].contains(standing.reason)
         default:
             return false
         }

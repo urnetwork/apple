@@ -2,7 +2,7 @@
 //  SidecarUse.swift
 //  URnetwork
 //
-//  Each touch and each typed key in the app, without taking any of them. The
+//  Each touch or click and each typed key in the app, without taking any of them. The
 //  core closes this device's keychain once nobody used it for a while, and the
 //  sdk's host opens it again at the next use (DESIGN.md 5.9). It spaces the
 //  calls itself.
@@ -68,6 +68,23 @@ private final class SidecarTouchRecognizer: UIGestureRecognizer {
     override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent) {
         touched()
         state = .failed
+    }
+}
+#else
+import AppKit
+
+/// For the app's life, as the host is.
+@MainActor
+final class SidecarUse {
+    private let monitor: Any?
+
+    init(_ used: @escaping () -> Void) {
+        monitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel, .keyDown]
+        ) { event in
+            used()
+            return event
+        }
     }
 }
 #endif

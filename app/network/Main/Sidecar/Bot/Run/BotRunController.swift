@@ -200,16 +200,14 @@ final class BotRunController: SidecarScreenController {
     func firstPassTold(_ first: BotRunScreen.FirstPass) { run.firstPassTold(first.agentId, runId: first.runId) }
 }
 
-/// Where a phone's agents have their files. A Mac's are with ur daemon, which
-/// has a folder of its own and reads neither of these.
+/// Where the agents have their files: a folder of the app's own.
 enum BotWorkspace {
     #if os(macOS)
     static let isMobile = false
-    static let path = ""
     #else
     static let isMobile = true
-    static var path: String { folder(in: .applicationSupportDirectory).path(percentEncoded: false) }
     #endif
+    static var path: String { folder(in: .applicationSupportDirectory).path(percentEncoded: false) }
 
     /// Not among the caches: iOS empties those when storage is low, and work
     /// that nobody saved elsewhere would go with them. Where it can't be made

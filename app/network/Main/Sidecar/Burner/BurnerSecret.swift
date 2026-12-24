@@ -57,14 +57,9 @@ struct BurnerSecretText: View {
 }
 
 enum BurnerSecretWords {
-    /// Why this device can't show or make one. On the Mac `ur` holds the
-    /// logins, and hands none over yet.
+    /// Why this device can't show or make one.
     static var unavailable: String {
-        #if os(macOS)
-        return sidecarText("ur_unsupported")
-        #else
-        return sidecarText("sidecar_state_unavailable")
-        #endif
+        sidecarText("sidecar_state_unavailable")
     }
 
     /// Why the logins can't be read on this device.

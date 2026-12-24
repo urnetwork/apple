@@ -12,10 +12,6 @@ import Foundation
 /// What a person can press where the host can't go on by itself.
 enum SidecarHostAction {
     case retry
-    /// a Mac's ur. It ends what ur has open, so the app asks first
-    case restart
-    /// joins a Mac's ur to this sign-in's network
-    case pair
     /// a guest, who could not come back after a sign-out, gives the account a
     /// way to sign in
     case addSignIn
@@ -51,10 +47,8 @@ enum SidecarHostState: Equatable {
     case online
     /// this sidecar was removed from the network
     case revoked
-    /// it can't run here: why, an id of SidecarPhoneName, and the sdk's own
+    /// it can't run here: why, an id of SidecarAppName, and the sdk's own
     /// message for a person where it wrote one. `canRetry` where asking once
     /// more may help, `signIn` as for unenrolled
     case unavailable(code: String, message: String = "", canRetry: Bool = false, signIn: SidecarHostAction? = nil)
-    /// a Mac, whose core is ur daemon's: everything it says of itself
-    case daemon(SidecarDaemonStanding)
 }

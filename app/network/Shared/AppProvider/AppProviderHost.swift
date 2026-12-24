@@ -57,8 +57,9 @@ final class AppProviderHost {
     init?() {
         let tier = Self.memoryTier()
         // the extension's pair (TunnelDeviceMemoryTarget.macosTier): the pools
-        // and soft limit back the device's target twice over
-        SdkSetMemoryLimit(tier.processBudgetByteCount)
+        // and soft limit back the device's target twice over. The sidecar in
+        // this process has a budget of its own
+        SdkSetMemoryLimit(tier.processBudgetByteCount + SidecarAppConnection.memoryByteCount)
         guard let storagePath = Self.storagePath(),
               let provider = SdkNewAppProvider(
                 storagePath,

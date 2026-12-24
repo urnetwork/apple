@@ -17,7 +17,6 @@ struct SettingsForm_macOS: View {
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
     @EnvironmentObject var sidecarShell: SidecarShell
-    @EnvironmentObject var sidecarHost: SidecarHost
     #if DIRECT_DOWNLOAD
     // the direct-download build updates itself from the official releases
     // (DirectUpdater); the App Store build updates through the store
@@ -46,7 +45,6 @@ struct SettingsForm_macOS: View {
     let presentRenameDevice: () -> Void
 
     @Binding var canReceiveNotifications: Bool
-    @Binding var launchAtStartupEnabled: Bool
     
     let networkUserViewModel: NetworkUserViewModel?
     let viewModel: SettingsView.ViewModel
@@ -239,24 +237,9 @@ struct SettingsForm_macOS: View {
                     
                     VStack(alignment: .leading) {
 
-                        HStack {
-
-                            Toggle(isOn: $launchAtStartupEnabled) {
-                                Text("Launch URnetwork on system startup")
-                                    .font(themeManager.currentTheme.bodyFont)
-                                    .foregroundColor(themeManager.currentTheme.textColor)
-                            }
-
-                            Spacer()
-                        }
+                        StartAtSignInSetting()
 
                         Divider()
-
-                        if KeepRunningSetting.isShown(sidecarShell, sidecarHost) {
-                            KeepRunningSetting()
-
-                            Divider()
-                        }
 
                         /**
                          * Appearance: Dark, Light or Auto

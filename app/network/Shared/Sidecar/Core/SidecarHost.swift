@@ -3,62 +3,35 @@
 //  URnetwork
 //
 //  The app's one connection to the sidecar, for every window. SidecarShell
-//  says when there may be one and for whom. A phone runs the core in the app
-//  (SidecarPhoneConnection), and a Mac in ur daemon (SidecarDaemonConnection). The
-//  screens open their view controllers on `ready`.
+//  says when there may be one and for whom. The core runs in the app
+//  (SidecarAppConnection). The screens open their view controllers on `ready`.
 //
 
 import Foundation
-import Network
 import URnetworkSdk
 
 @MainActor
 final class SidecarHost: ObservableObject {
-    #if os(macOS)
-    typealias Connection = SidecarDaemonConnection<SdkSidecarDaemonSession>
-    #else
-    typealias Connection = SidecarPhoneConnection
-    #endif
-    typealias Account = Connection.Account
+    typealias Account = SidecarAppConnection.Account
 
     /// The open Sidecar of this sign-in. `id` is another for each one, so
     /// what belongs to an earlier one is told apart.
-    typealias Ready = Connection.Ready
+    typealias Ready = SidecarAppConnection.Ready
 
     @Published private(set) var state = SidecarHostState.off
     @Published private(set) var ready: Ready?
     /// for Support's form
     @Published private(set) var help = SidecarHelp()
-    /// a Mac's alone
-    @Published private(set) var background = SidecarBackground()
     /// who the shell is open for, with or without a sidecar
     @Published private var account: Account?
 
-    /// Each change of `ready`: on a Mac before the Sidecar that was ready
-    /// closes, on a phone once the sdk's host has let go of it.
+    /// Each change of `ready`, once the sdk's host has let go of the one
+    /// before.
     var onReady: (Ready?) -> Void = { _ in }
 
-    private let connection: Connection
-
-    #if os(macOS)
-    /// the Mac's own interfaces: a tunnel over none of them reaches nothing
-    private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
-    private var isPathWatched = false
-    #endif
+    private let connection = SidecarAppConnection()
 
     init() {
-        #if os(macOS)
-        connection = Connection(
-            open: { SdkSidecarDaemonSession(account: $0, onChange: $1) },
-            post: { block in
-                DispatchQueue.main.async {
-                    MainActor.assumeIsolated(block)
-                }
-            }
-        )
-        #else
-        connection = Connection()
-        #endif
         connection.onChange = { [weak self] in
             self?.publish()
         }
@@ -71,23 +44,12 @@ final class SidecarHost: ObservableObject {
         if self.account?.device !== open?.device {
             self.account = open
         }
-        #if os(macOS)
-        if isGateOpen {
-            watchPath()
-        }
-        connection.setGateOpen(isGateOpen)
-        connection.setAccount(account)
-        #else
         connection.setAccount(account, isGateOpen: isGateOpen, shell: shell)
-        #endif
     }
 
-    /// The credential changed, or its account asks for a new sign-in. A Mac's
-    /// connection reads it from the api it opened on.
+    /// The credential changed, or its account asks for a new sign-in.
     func signInChanged() {
-        #if os(iOS)
         connection.signInChanged()
-        #endif
     }
 
     /// The language the app shows its words in, for the texts the sdk has in
@@ -100,36 +62,15 @@ final class SidecarHost: ObservableObject {
         connection.setForeground(foreground)
     }
 
-    /// The button the person pressed, which `state` offered.
-    func perform(_ action: SidecarHostAction) {
-        #if os(macOS)
-        connection.perform(action)
-        #else
-        if action == .retry {
-            connection.retry()
-        }
-        #endif
+    /// Asks once more for what was refused, as the person pressed it.
+    func retry() {
+        connection.retry()
     }
 
     #if os(macOS)
-    /// "Keep running in the background", as the person pressed it.
-    func setBackground(_ on: Bool) {
-        connection.setBackground(on)
-    }
-
-    private func watchPath() {
-        guard !isPathWatched else { return }
-        isPathWatched = true
-        // the first path comes at once, then each change of it
-        pathMonitor.pathUpdateHandler = { [weak self] path in
-            let isOffline = path.status == .unsatisfied
-            DispatchQueue.main.async {
-                MainActor.assumeIsolated {
-                    self?.connection.setOffline(isOffline)
-                }
-            }
-        }
-        pathMonitor.start(queue: DispatchQueue(label: "network.ur.sidecar.path", qos: .utility))
+    /// The app quits.
+    func close() {
+        connection.close()
     }
     #endif
 
@@ -155,11 +96,6 @@ final class SidecarHost: ObservableObject {
         if help != connection.help {
             help = connection.help
         }
-        #if os(macOS)
-        if background != connection.background {
-            background = connection.background
-        }
-        #endif
         let next = connection.ready
         if next?.id != ready?.id || next?.account.device !== ready?.account.device {
             let isOther = next?.id != ready?.id

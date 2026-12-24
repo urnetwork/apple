@@ -169,9 +169,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // its queued connect and disconnect commands reach the sdk before the
     // process exits (QuitSequence)
     var connectViewModel: ConnectViewModel?
+    // the sidecar in this process closes with it
+    var sidecarHost: SidecarHost?
 
     override init() {
-        SdkSetMemoryLimit(64 * 1024 * 1024)
+        SdkSetMemoryLimit(64 * 1024 * 1024 + SidecarAppConnection.memoryByteCount)
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -181,6 +183,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared
+        StartAtSignIn.shared.launched(atSignIn: StartAtSignIn.isOpenedAtSignIn)
     }
 
     func applicationDidReceiveMemoryWarning(_ notification: Notification) {
@@ -194,11 +197,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateNow
         }
         let connectViewModel = self.connectViewModel
+        let sidecarHost = self.sidecarHost
         QuitSequence(
             settleCommands: {
                 await connectViewModel?.connectCommandsSettled()
             },
             close: { closed in
+                sidecarHost?.close()
                 deviceManager.closeOnQuit { _ in
                     DispatchQueue.main.async {
                         MainActor.assumeIsolated {

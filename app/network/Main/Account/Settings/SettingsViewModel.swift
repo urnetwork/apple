@@ -169,10 +169,6 @@ extension SettingsView {
             self.api = api
             self.networkUserViewModel = networkUserViewModel
             
-            #if os(macOS)
-            self.launchAtStartupEnabled = SMAppService.mainApp.status == .enabled
-            #endif
-            
             let version = Sdk.version()
             // the version exactly as the row shows it (SettingsForm), beside
             // the note's date (owner 2026-11-19)
@@ -231,18 +227,6 @@ extension SettingsView {
         /// the Delete accounts waiting for the check to end: true once it
         /// ended, false when a later one replaced it
         private var accountDeletionWaiting: [CheckedContinuation<Bool, Never>] = []
-        
-        #if os(macOS)
-        private var isApplyingLaunchAtStartupState = false
-
-        @Published var launchAtStartupEnabled: Bool {
-            didSet {
-                guard !isApplyingLaunchAtStartupState else { return }
-                guard oldValue != launchAtStartupEnabled else { return }
-                setLaunchAtStartup(launchAtStartupEnabled, previousValue: oldValue)
-            }
-        }
-        #endif
         
         /**
          * Device
@@ -474,34 +458,6 @@ extension SettingsView {
             
         }
         
-        
-        #if os(macOS)
-        private func setLaunchAtStartup(_ enabled: Bool, previousValue: Bool) {
-            print("setLaunchAtStartup hit with enabled value: \(enabled)")
-            
-            if (enabled == (SMAppService.mainApp.status == .enabled)) {
-                print("caught, enabled value equals SMAppService.mainApp.status")
-                return
-            }
-            
-            // the user's choice: the app's provider never changes it from now on
-            AppProviderHost.userChoseLoginItem()
-            do {
-                if enabled {
-                    print("enabling launch at system start")
-                    try SMAppService.mainApp.register()
-                } else {
-                    print("disabling launch at system start")
-                    try SMAppService.mainApp.unregister()
-                }
-            } catch {
-                print("Failed to set launch at startup: \(error)")
-                isApplyingLaunchAtStartupState = true
-                launchAtStartupEnabled = previousValue
-                isApplyingLaunchAtStartupState = false
-            }
-        }
-        #endif
         
         // MARK: - Seedphrase Management
         

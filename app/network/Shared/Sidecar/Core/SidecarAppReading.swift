@@ -1,8 +1,8 @@
 //
-//  SidecarPhoneReading.swift
+//  SidecarAppReading.swift
 //  URnetwork
 //
-//  What the sdk's SidecarAppHost says of a phone's sidecar, as the app's one
+//  What the sdk's SidecarAppHost says of the app's sidecar, as the app's one
 //  host state.
 //
 
@@ -10,7 +10,7 @@ import Foundation
 
 /// The sdk's ids (SdkSidecarAppHost…), which test-sidecar-foundation_test.go
 /// holds to the sdk's own.
-enum SidecarPhoneName {
+enum SidecarAppName {
     static let stateOff = "off"
     static let stateNotSignedIn = "not_signed_in"
     static let statePaused = "paused"
@@ -26,7 +26,7 @@ enum SidecarPhoneName {
     static let unavailablePersonUnknown = "person_unknown"
     static let unavailableOtherSignIn = "other_sign_in"
     static let unavailableEnrollRefused = "enroll_refused"
-    /// it isn't set up and the phone has no network: it goes on by itself once
+    /// it isn't set up and the device has no network: it goes on by itself once
     /// there is one
     static let unavailableNoConnection = "no_connection"
     /// the server didn't answer the set-up: the sdk asks again by itself
@@ -45,7 +45,7 @@ enum SidecarPhoneName {
     static let actSignInAgain = "sign_in_again"
 }
 
-struct SidecarPhoneReading: Equatable {
+struct SidecarAppReading: Equatable {
     var state: String
     var reason = ""
     /// the sdk's own words for a person, "" for none
@@ -74,36 +74,36 @@ struct SidecarPhoneReading: Equatable {
     /// must not be taken for one that lets the screens act.
     var hostState: SidecarHostState {
         switch state {
-        case SidecarPhoneName.stateOff:
+        case SidecarAppName.stateOff:
             return .off
-        case SidecarPhoneName.stateNotSignedIn:
+        case SidecarAppName.stateNotSignedIn:
             return .notSignedIn
-        case SidecarPhoneName.statePaused:
+        case SidecarAppName.statePaused:
             return .paused
-        case SidecarPhoneName.stateStarting:
+        case SidecarAppName.stateStarting:
             return .starting
-        case SidecarPhoneName.stateLocked:
+        case SidecarAppName.stateLocked:
             return .locked(canRetry: canRetry)
-        case SidecarPhoneName.stateUnenrolled:
+        case SidecarAppName.stateUnenrolled:
             return .unenrolled(reason: reason, signIn: signIn)
-        case SidecarPhoneName.stateOffline:
+        case SidecarAppName.stateOffline:
             return .offline(reason: reason)
-        case SidecarPhoneName.stateOnline:
+        case SidecarAppName.stateOnline:
             return .online
-        case SidecarPhoneName.stateRevoked:
+        case SidecarAppName.stateRevoked:
             return .revoked
-        case SidecarPhoneName.stateUnavailable:
+        case SidecarAppName.stateUnavailable:
             return .unavailable(code: reason, message: message, canRetry: canRetry, signIn: signIn)
         default:
-            return .unavailable(code: SidecarPhoneName.unavailableUnknownState)
+            return .unavailable(code: SidecarAppName.unavailableUnknownState)
         }
     }
 
     private var signIn: SidecarHostAction? {
         switch signInActId {
-        case SidecarPhoneName.actAddSignIn:
+        case SidecarAppName.actAddSignIn:
             return .addSignIn
-        case SidecarPhoneName.actSignInAgain:
+        case SidecarAppName.actSignInAgain:
             return .signInAgain
         default:
             return nil

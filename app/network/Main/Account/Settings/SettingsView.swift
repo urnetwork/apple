@@ -204,7 +204,6 @@ struct SettingsView: View {
                 deviceSpec: viewModel.deviceSpec,
                 presentRenameDevice: viewModel.presentRenameDevice,
                 canReceiveNotifications: $viewModel.canReceiveNotifications,
-                launchAtStartupEnabled: $viewModel.launchAtStartupEnabled,
                 networkUserViewModel: networkUserViewModel,
                 viewModel: viewModel
             )

@@ -422432,8 +422432,188 @@
         }
       }
     },
+    "settings_keep_running_app_line" : {
+      "comment" : "Settings on a computer, in the System group: the line under the switch \"Keep running in the background\" (settings_keep_running). With it on, the app opens without a window when the person signs in to the computer, and closing its window doesn't end it. Quitting the app does, and then it receives no mail and runs no scheduled programs.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ URnetwork عند تسجيل الدخول إلى هذا الكمبيوتر ويستمر في العمل بعد إغلاق نافذته. أنهِ التطبيق لإيقاف البريد والبرامج المجدولة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork se spustí, když se přihlásíte k tomuto počítači, a běží dál i po zavření okna. Poštu a naplánované programy zastavíte ukončením aplikace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork startet, wenn du dich an diesem Computer anmeldest, und läuft weiter, wenn du das Fenster schließt. Beende die App, um E-Mails und geplante Programme zu stoppen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το URnetwork ξεκινά όταν συνδέεσαι σε αυτόν τον υπολογιστή και συνεχίζει όταν κλείνεις το παράθυρό του. Τερμάτισέ το για να σταματήσουν η αλληλογραφία και τα προγραμματισμένα προγράμματα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork starts when you sign in to this computer and keeps running when you close its window. Quit it to stop mail and scheduled programs."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork se inicia cuando inicias sesión en este ordenador y sigue funcionando al cerrar su ventana. Sal de la app para detener el correo y los programas con horario."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork se inicia cuando inicias sesión en esta computadora y sigue funcionando al cerrar su ventana. Sal de la app para detener el correo y los programas con horario."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork se inicia cuando inicias sesión en esta computadora y sigue funcionando al cerrar su ventana. Sal de la app para detener el correo y los programas con horario."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork با ورود شما به این رایانه شروع می‌شود و با بستن پنجره‌اش همچنان اجرا می‌ماند. برای توقف ایمیل و برنامه‌های زمان‌بندی‌شده، از برنامه خارج شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork démarre quand vous ouvrez une session sur cet ordinateur et continue quand vous fermez sa fenêtre. Quittez l’app pour arrêter les e-mails et les programmes planifiés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork מופעל כשנכנסים למחשב הזה וממשיך לפעול גם אחרי שסוגרים את החלון שלו. כדי לעצור את הדואר ואת התוכניות המתוזמנות, צריך לצאת מהאפליקציה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कंप्यूटर में साइन इन करने पर URnetwork शुरू होता है और इसकी विंडो बंद करने पर भी चलता रहता है। मेल और शेड्यूल किए गए प्रोग्राम रोकने के लिए ऐप से बाहर निकलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork dimulai saat Anda masuk ke komputer ini dan tetap berjalan saat jendelanya ditutup. Keluar dari aplikasi untuk menghentikan surel dan program terjadwal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork si avvia quando accedi a questo computer e resta attivo quando chiudi la finestra. Esci dall’app per fermare la posta e i programmi pianificati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピュータにサインインするとURnetworkが起動し、ウインドウを閉じても動作を続けます。メールとスケジュール済みのプログラムを止めるには、アプリを終了します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터에 로그인하면 URnetwork가 시작되고 창을 닫아도 계속 실행됩니다. 메일과 예약된 프로그램을 중지하려면 앱을 종료하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork start wanneer je op deze computer inlogt en blijft actief als je het venster sluit. Stop de app om mail en geplande programma’s te stoppen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork uruchamia się po zalogowaniu na tym komputerze i działa dalej po zamknięciu okna. Zakończ aplikację, aby zatrzymać pocztę i zaplanowane programy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork arranca quando inicias sessão neste computador e continua ativo quando fechas a janela. Sai da app para parar o correio e os programas agendados."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork inicia quando você entra neste computador e continua ativo quando você fecha a janela. Encerre o app para parar os e-mails e os programas agendados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork arranca quando inicias sessão neste computador e continua ativo quando fechas a janela. Sai da app para parar o correio e os programas agendados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork запускается, когда вы входите в систему на этом компьютере, и продолжает работать после закрытия окна. Чтобы остановить почту и программы по расписанию, завершите приложение."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork startar när du loggar in på den här datorn och fortsätter när du stänger fönstret. Avsluta appen för att stoppa e-post och schemalagda program."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork จะเริ่มทำงานเมื่อคุณลงชื่อเข้าใช้คอมพิวเตอร์เครื่องนี้ และยังทำงานต่อเมื่อคุณปิดหน้าต่าง ออกจากแอปเพื่อหยุดอีเมลและโปรแกรมที่ตั้งเวลาไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork, bu bilgisayarda oturum açtığında başlar ve penceresini kapattığında çalışmaya devam eder. E-postayı ve zamanlanmış programları durdurmak için uygulamadan çık."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork запускається, коли ви входите в систему на цьому комп’ютері, і працює далі після закриття вікна. Щоб зупинити пошту й заплановані програми, завершіть застосунок."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork khởi động khi bạn đăng nhập vào máy tính này và vẫn chạy khi bạn đóng cửa sổ. Hãy thoát ứng dụng để dừng thư và các chương trình đã lên lịch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录这台电脑时，URnetwork 会自动启动，关闭窗口后仍继续运行。要停止收取邮件和运行计划程序，请退出应用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入這部電腦時，URnetwork 會自動啟動，關閉視窗後仍會繼續運作。如要停止接收郵件和執行排程程式，請結束應用程式。"
+          }
+        }
+      }
+    },
     "settings_keep_running_indexer" : {
       "comment" : "Settings on Windows, Linux and the Mac, in the System group under \"Launch URnetwork on system startup\". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label after the person tried to turn it off and it stayed on. The indexer is the computer that receives and searches the network's mail.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -422613,6 +422793,7 @@
     },
     "settings_keep_running_line" : {
       "comment" : "Settings on Windows, Linux and the Mac, in the System group under \"Launch URnetwork on system startup\". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label: what it is good for.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -422790,8 +422971,188 @@
         }
       }
     },
+    "settings_keep_running_login_items" : {
+      "comment" : "Settings on a Mac, in the System group: shown under the switch \"Keep running in the background\" while it is on but macOS doesn't open the app at the sign-in, because the person turned it off in System Settings, under Login Items. A button to that page follows (settings_open_login_items).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يفتح macOS تطبيق URnetwork عند تسجيل الدخول. اسمح به في عناصر تسجيل الدخول."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS při přihlášení URnetwork neotevírá. Povolte to v Položkách otevíraných při přihlášení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS öffnet URnetwork bei der Anmeldung nicht. Erlaube es unter „Anmeldeobjekte“."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το macOS δεν ανοίγει το URnetwork όταν συνδέεσαι. Επίτρεψέ το στα Στοιχεία σύνδεσης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS doesn’t open URnetwork when you sign in. Allow it in Login Items."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no abre URnetwork cuando inicias sesión. Permítelo en Ítems de inicio."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no abre URnetwork cuando inicias sesión. Permítelo en Ítems de inicio."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no abre URnetwork cuando inicias sesión. Permítelo en Ítems de inicio."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS هنگام ورود شما URnetwork را باز نمی‌کند. آن را در Login Items مجاز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’ouvre pas URnetwork à l’ouverture de session. Autorisez-le dans Ouverture."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS לא פותח את URnetwork בכניסה למחשב. אפשר לאשר זאת בפריטי הכניסה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके साइन इन करने पर macOS URnetwork को नहीं खोलता। लॉगइन आइटम में इसकी अनुमति दें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS tidak membuka URnetwork saat Anda masuk. Izinkan di Item Masuk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS non apre URnetwork quando accedi. Consentilo in Elementi login."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインしてもmacOSがURnetworkを開きません。「ログイン項目」で許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인할 때 macOS가 URnetwork를 열지 않습니다. 로그인 항목에서 허용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS opent URnetwork niet wanneer je inlogt. Sta het toe bij Inlogonderdelen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nie otwiera URnetwork po zalogowaniu. Zezwól na to w Rzeczach otwieranych podczas logowania."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não abre o URnetwork quando inicias sessão. Permite-o em Elementos de início de sessão."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não abre o URnetwork quando você inicia a sessão. Permita em Itens de Início."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não abre o URnetwork quando inicias sessão. Permite-o em Elementos de início de sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не открывает URnetwork при входе в систему. Разрешите это в разделе «Объекты входа»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS öppnar inte URnetwork när du loggar in. Tillåt det under Inloggningsobjekt."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ไม่เปิด URnetwork เมื่อคุณลงชื่อเข้าใช้ อนุญาตได้ในรายการเข้าสู่ระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS, oturum açtığında URnetwork’ü açmıyor. Giriş Öğeleri’nde izin ver."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не відкриває URnetwork, коли ви входите в систему. Дозвольте це в розділі «Елементи входу»."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS không mở URnetwork khi bạn đăng nhập. Hãy cho phép trong Mục đăng nhập."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录时 macOS 不会打开 URnetwork。请在“登录项”中允许。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入時 macOS 不會開啟 URnetwork。請在「登入項目」中允許。"
+          }
+        }
+      }
+    },
     "settings_keep_running_own_ur" : {
       "comment" : "Settings on Windows, Linux and the Mac, in the System group under \"Launch URnetwork on system startup\". A switch that keeps the sidecar, the part that runs programs and receives mail on this computer, running while the app is closed. The line under the label when the switch is on and cannot be changed here: the person installed ur, URnetwork's command-line program, themselves, and it already keeps this running. \"ur\" is the program's name and stays as it is.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -422965,6 +423326,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你自行安裝的 ur 使其保持運行。"
+          }
+        }
+      }
+    },
+    "settings_open_login_items" : {
+      "comment" : "Settings on a Mac, in the System group: the button under settings_keep_running_login_items. It opens the Login Items page of the Mac's System Settings.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح عناصر تسجيل الدخول"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Položky otevírané při přihlášení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldeobjekte öffnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άνοιγμα Στοιχείων σύνδεσης"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Login Items"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ítems de inicio"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ítems de inicio"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ítems de inicio"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن Login Items"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages Ouverture"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פתיחת פריטי הכניסה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लॉगइन आइटम खोलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka Item Masuk"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Elementi login"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ログイン項目」を開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인 항목 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Inlogonderdelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Rzeczy otwierane podczas logowania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Elementos de início de sessão"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Itens de Início"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Elementos de início de sessão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть «Объекты входа»"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Inloggningsobjekt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดรายการเข้าสู่ระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş Öğeleri’ni aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити «Елементи входу»"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Mục đăng nhập"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“登录项”"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟「登入項目」"
           }
         }
       }
@@ -525102,6 +525642,7 @@
     },
     "ur_ended" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur ended while it did what the person asked, setting this computer up or restarting.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -525281,6 +525822,7 @@
     },
     "ur_locked" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person locked ur with a passphrase, and only `ur unlock`, typed in a terminal, opens it. Keep the words `ur unlock` as they are.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -525460,6 +526002,7 @@
     },
     "ur_newer_than_app" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The app is older than ur, and only an update of the app helps.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -525639,6 +526182,7 @@
     },
     "ur_no_answer" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur did not answer in time, or not in a way the app reads. The button beside it is Retry.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -525818,6 +526362,7 @@
     },
     "ur_not_installed" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. No ur is on this computer.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -525997,6 +526542,7 @@
     },
     "ur_not_ready" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur runs, but the part of it that the app uses could not start. The button beside it is Retry.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -526176,6 +526722,7 @@
     },
     "ur_not_running" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur is installed and isn't running. The button beside it is Retry.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -526355,6 +526902,7 @@
     },
     "ur_not_set_up" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur runs and doesn't hold the signed-in network yet. The button beside it is Set up this computer.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -526713,6 +527261,7 @@
     },
     "ur_other_sign_in" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur holds the signed-in network for another sign-in, an earlier one or another person's. The button beside it, Set up this computer, moves it to this sign-in.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -526892,6 +527441,7 @@
     },
     "ur_refused" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. What answers is not this person's own ur, or this person may not open it. The button beside it is Retry.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -527071,6 +527621,7 @@
     },
     "ur_restart" : {
       "comment" : "A button on the desktop apps where Burner, Bot, Support and Account say why they can't reach ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Asks first, then restarts ur.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -527250,6 +527801,7 @@
     },
     "ur_restart_failed" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Restart ur, and it could not be asked to.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -527429,6 +527981,7 @@
     },
     "ur_restart_needed" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. ur was updated and the older version still runs, so it doesn't match the app. The button beside it is Restart ur.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -527608,6 +528161,7 @@
     },
     "ur_restart_text" : {
       "comment" : "The sentence under the title Restart ur? on the desktop apps. Open terminals, connections and transfers of ur, the program of URnetwork that runs in the background on a computer, end with the restart. ur is a program's name, always lower case, never translated.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -527787,6 +528341,7 @@
     },
     "ur_restart_title" : {
       "comment" : "The title of the question before the desktop apps restart ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Its button is Restart ur.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -527966,6 +528521,7 @@
     },
     "ur_restarting" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Restart ur, and it runs.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -528145,6 +528701,7 @@
     },
     "ur_set_up_computer" : {
       "comment" : "A button on the desktop apps where Burner, Bot, Support and Account say why they can't reach ur, the program of URnetwork that runs in the background on a computer. ur is a program's name, always lower case, never translated. Joins this computer's ur to the signed-in network.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -528324,6 +528881,7 @@
     },
     "ur_set_up_limit" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer, and the network already has the most devices its plan holds.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -528503,6 +529061,7 @@
     },
     "ur_set_up_unready" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The person pressed Set up this computer. It is set up, and ur is not ready yet; the screen opens by itself once it is.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -528682,6 +529241,7 @@
     },
     "ur_start_failed" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The app started ur, and it did not stay up. The button beside it is Retry.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -528861,6 +529421,7 @@
     },
     "ur_starting" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. The app is starting ur now.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -529040,6 +529601,7 @@
     },
     "ur_unsupported" : {
       "comment" : "The app's connection to ur, the program of URnetwork that runs in the background on a computer (`ur daemon`), on the desktop apps. In the place of the Burner, Bot, Support and Account screens while the app has no connection to it. ur is a program's name, always lower case, never translated. This system or this build of the app has no way to reach ur.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

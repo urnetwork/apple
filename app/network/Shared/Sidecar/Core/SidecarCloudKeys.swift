@@ -4,13 +4,14 @@
 //
 //  The keys of the person's own cloud machines (sdk, sidecar_cloud_key.go): a
 //  P-256 key each, made in the Secure Enclave, which signs and never gives it
-//  out. The kept sign-in to the cloud uses it in the background, so it asks
+//  out. A Mac without one keeps it in the Keychain, which doesn't give it out
+//  either. The kept sign-in to the cloud uses it in the background, so it asks
 //  for no face or finger. They are in the app's own Keychain group, as the
 //  sidecar's secrets are (SidecarKeychainStore), and the sdk calls this on
 //  goroutines of its own, never on the main actor.
 //
 
-#if os(iOS)
+import CryptoKit
 import Foundation
 import Security
 import URnetworkSdk
@@ -93,6 +94,8 @@ final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
             kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
             kSecAttrApplicationTag as String: tag,
             kSecAttrAccessGroup as String: accessGroup,
+            // a Mac's other keychain knows no groups
+            kSecUseDataProtectionKeychain as String: true,
         ]
     }
 
@@ -112,30 +115,48 @@ final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
 
     private func make(_ query: [String: Any]) throws -> SecKey {
         var error: Unmanaged<CFError>?
-        // readable once the phone was unlocked, and never in a backup or on
+        let isInEnclave = Self.hasEnclave
+        // readable once the device was unlocked, and never in a backup or on
         // another device
         guard let access = SecAccessControlCreateWithFlags(
-            nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, .privateKeyUsage, &error
+            nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, isInEnclave ? .privateKeyUsage : [], &error
         ) else { throw Self.failure(error) }
         guard let key = SecKeyCreateRandomKey(
-            Self.attributes(query, access: access) as CFDictionary, &error
+            Self.attributes(query, access: access, isInEnclave: isInEnclave) as CFDictionary, &error
         ) else { throw Self.failure(error) }
         return key
     }
 
+    /// Every iPhone that runs this app has one, and so has a Mac but for some
+    /// with an Intel processor.
+    private static var hasEnclave: Bool {
+        #if os(iOS)
+        return true
+        #else
+        return SecureEnclave.isAvailable
+        #endif
+    }
+
     /// What makes the key that `query` finds.
-    static func attributes(_ query: [String: Any], access: SecAccessControl) -> [String: Any] {
-        [
+    static func attributes(
+        _ query: [String: Any], access: SecAccessControl, isInEnclave: Bool = true
+    ) -> [String: Any] {
+        var attributes: [String: Any] = [
             kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
             kSecAttrKeySizeInBits as String: 256,
-            kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,
+            kSecUseDataProtectionKeychain as String: true,
             kSecPrivateKeyAttrs as String: [
                 kSecAttrIsPermanent as String: true,
+                kSecAttrIsExtractable as String: false,
                 kSecAttrApplicationTag as String: query[kSecAttrApplicationTag as String] ?? Data(),
                 kSecAttrAccessGroup as String: query[kSecAttrAccessGroup as String] ?? "",
                 kSecAttrAccessControl as String: access,
             ] as [String: Any],
         ]
+        if isInEnclave {
+            attributes[kSecAttrTokenID as String] = kSecAttrTokenIDSecureEnclave
+        }
+        return attributes
     }
 
     private static func publicKey(of key: SecKey) throws -> Data {
@@ -150,4 +171,3 @@ final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
         error?.takeRetainedValue() ?? Failure.noKey
     }
 }
-#endif

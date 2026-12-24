@@ -4,14 +4,14 @@
 //
 //  The secrets of this device's own sidecar in the Keychain (the sdk's
 //  SidecarKeyStore, D-SDK-15): the wrap of its unlock key and a few keys
-//  beside it, each a generic password under the name the core gives it. iOS
-//  alone runs a sidecar in the app; a Mac's is in ur daemon, which keeps its
-//  own.
+//  beside it, each a generic password under the name the core gives it. On a
+//  Mac they are in the data protection keychain, as on an iPhone, so a ur the
+//  person installed neither sees them nor shares its own.
 //
 //  - The items are in the app's own group, its application identifier, so the
 //    tunnel extension and the widgets can't read them.
 //  - They stay on this device: not synced, not in a backup, as the sealed
-//    state beside them (SidecarPhoneConnection) is not.
+//    state beside them (SidecarAppConnection) is not.
 //  - Absent is only ever the Keychain saying it has no such item, since the
 //    core may make a new root key on it. A locked Keychain is Locked, and
 //    everything else is Failed.

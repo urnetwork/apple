@@ -55,18 +55,18 @@ struct SidecarHostStateTests {
     }
 
     @Test func aPhonesStatesAreTheHostsOwn() {
-        let states: [(SidecarPhoneReading, SidecarHostState)] = [
-            (SidecarPhoneReading(state: "off"), .off),
-            (SidecarPhoneReading(state: "not_signed_in"), .notSignedIn),
-            (SidecarPhoneReading(state: "paused"), .paused),
-            (SidecarPhoneReading(state: "starting"), .starting),
-            (SidecarPhoneReading(state: "locked", canRetry: true), .locked(canRetry: true)),
-            (SidecarPhoneReading(state: "unenrolled", reason: "expired"), .unenrolled(reason: "expired")),
-            (SidecarPhoneReading(state: "offline", reason: "a reason"), .offline(reason: "a reason")),
-            (SidecarPhoneReading(state: "online"), .online),
-            (SidecarPhoneReading(state: "revoked"), .revoked),
+        let states: [(SidecarAppReading, SidecarHostState)] = [
+            (SidecarAppReading(state: "off"), .off),
+            (SidecarAppReading(state: "not_signed_in"), .notSignedIn),
+            (SidecarAppReading(state: "paused"), .paused),
+            (SidecarAppReading(state: "starting"), .starting),
+            (SidecarAppReading(state: "locked", canRetry: true), .locked(canRetry: true)),
+            (SidecarAppReading(state: "unenrolled", reason: "expired"), .unenrolled(reason: "expired")),
+            (SidecarAppReading(state: "offline", reason: "a reason"), .offline(reason: "a reason")),
+            (SidecarAppReading(state: "online"), .online),
+            (SidecarAppReading(state: "revoked"), .revoked),
             (
-                SidecarPhoneReading(state: "unavailable", reason: "enroll_refused", message: "no", canRetry: true),
+                SidecarAppReading(state: "unavailable", reason: "enroll_refused", message: "no", canRetry: true),
                 .unavailable(code: "enroll_refused", message: "no", canRetry: true)
             ),
         ]
@@ -76,7 +76,7 @@ struct SidecarHostStateTests {
     }
 
     @Test func aStateNobodyKnowsIsNotOneToActIn() {
-        let state = SidecarPhoneReading(state: "napping", canRetry: true).hostState
+        let state = SidecarAppReading(state: "napping", canRetry: true).hostState
         #expect(state == .unavailable(code: "unknown_state"))
         #expect(state.action == nil)
         #expect(!state.isWorking)
@@ -85,24 +85,24 @@ struct SidecarHostStateTests {
     /// The screens keep what they had through a pause, and never open on a
     /// Sidecar that isn't set up for this sign-in.
     @Test func aScreenHoldsItsSidecarThroughAPauseAlone() {
-        #expect(SidecarPhoneReading(state: "online", runs: true, shows: true, sessionId: 4).isShown(heldId: nil))
-        #expect(SidecarPhoneReading(state: "paused", shows: true, sessionId: 4).isShown(heldId: 4))
-        #expect(!SidecarPhoneReading(state: "paused", shows: true, sessionId: 4).isShown(heldId: nil))
+        #expect(SidecarAppReading(state: "online", runs: true, shows: true, sessionId: 4).isShown(heldId: nil))
+        #expect(SidecarAppReading(state: "paused", shows: true, sessionId: 4).isShown(heldId: 4))
+        #expect(!SidecarAppReading(state: "paused", shows: true, sessionId: 4).isShown(heldId: nil))
         // closed while the person was away, and opened again
-        #expect(!SidecarPhoneReading(state: "starting", shows: true, sessionId: 5).isShown(heldId: 4))
-        #expect(!SidecarPhoneReading(state: "starting", shows: true, sessionId: 0).isShown(heldId: 4))
-        #expect(!SidecarPhoneReading(state: "unenrolled", sessionId: 4).isShown(heldId: 4))
+        #expect(!SidecarAppReading(state: "starting", shows: true, sessionId: 5).isShown(heldId: 4))
+        #expect(!SidecarAppReading(state: "starting", shows: true, sessionId: 0).isShown(heldId: 4))
+        #expect(!SidecarAppReading(state: "unenrolled", sessionId: 4).isShown(heldId: 4))
     }
 
     /// With `shows` the next person's Sidecar is on its way, and the screens
     /// start empty.
     @Test func aScreenForgetsAPersonWhoLeft() {
-        #expect(!SidecarPhoneReading(state: "starting", shows: true, forgets: true, sessionId: 4).isShown(heldId: 4))
-        #expect(!SidecarPhoneReading(state: "online", runs: true, shows: true, forgets: true, sessionId: 4).isShown(heldId: 4))
+        #expect(!SidecarAppReading(state: "starting", shows: true, forgets: true, sessionId: 4).isShown(heldId: 4))
+        #expect(!SidecarAppReading(state: "online", runs: true, shows: true, forgets: true, sessionId: 4).isShown(heldId: 4))
     }
 
     @Test func aSignInThatNamesNobodyAsksForAnother() {
-        let state = SidecarPhoneReading(state: "unavailable", reason: "person_unknown", forgets: true).hostState
+        let state = SidecarAppReading(state: "unavailable", reason: "person_unknown", forgets: true).hostState
         #expect(state.wordsId == "sidecar_state_not_signed_in")
         #expect(state.action == nil)
     }
@@ -114,13 +114,13 @@ struct SidecarHostStateTests {
             ("add_sign_in", SidecarHostAction.addSignIn), ("sign_in_again", .signInAgain), ("", nil), ("a newer act", nil),
         ] as [(String, SidecarHostAction?)] {
             for (state, reason) in [("unenrolled", "session_ended"), ("unavailable", "person_unknown")] {
-                let read = SidecarPhoneReading(state: state, reason: reason, signInActId: id).hostState
+                let read = SidecarAppReading(state: state, reason: reason, signInActId: id).hostState
                 #expect(read.action == action)
                 #expect(!read.isWorking)
             }
         }
         // what asking again mends needs no new sign-in
-        let failed = SidecarPhoneReading(state: "unavailable", reason: "open_failed", canRetry: true).hostState
+        let failed = SidecarAppReading(state: "unavailable", reason: "open_failed", canRetry: true).hostState
         #expect(failed.action == .retry)
     }
 

@@ -217,13 +217,13 @@ struct BotProgramsTests {
     @MainActor
     @Test func aNotificationGoesWhereTheSidecarIsAnotherPersons() {
         let gone: [SidecarHostState] = [
-            .unenrolled(reason: SidecarPhoneName.unenrolledSessionEnded),
-            .unavailable(code: SidecarPhoneName.unavailablePersonUnknown),
-            .unavailable(code: SidecarPhoneName.unavailableOtherSignIn),
+            .unenrolled(reason: SidecarAppName.unenrolledSessionEnded),
+            .unavailable(code: SidecarAppName.unavailablePersonUnknown),
+            .unavailable(code: SidecarAppName.unavailableOtherSignIn),
         ]
         let stays: [SidecarHostState] = [
-            .unenrolled(reason: SidecarPhoneName.unenrolledExpired),
-            .unavailable(code: SidecarPhoneName.unavailableOpenFailed), .locked(), .starting,
+            .unenrolled(reason: SidecarAppName.unenrolledExpired),
+            .unavailable(code: SidecarAppName.unavailableOpenFailed), .locked(), .starting,
         ]
         #expect(gone.allSatisfy(BotNoticeOwner.forgets))
         #expect(!stays.contains(where: BotNoticeOwner.forgets))

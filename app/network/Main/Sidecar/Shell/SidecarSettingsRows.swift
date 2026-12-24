@@ -28,7 +28,8 @@ enum SidecarSettingsRow: String, CaseIterable {
     case extenders
     case checkIp = "check_ip"
     case review
-    // a Mac's switch in the System group (KeepRunningSetting)
+    // on a computer the switch that starts the app, which has a row of its own
+    // (StartAtSignInSetting)
     case keepRunning = "keep_running"
     case survey
 
@@ -76,7 +77,7 @@ enum SidecarSettingsRow: String, CaseIterable {
         case .review:
             return String(localized: "Review URnetwork")
         case .keepRunning:
-            return sidecarText("settings_keep_running")
+            return String(localized: "Launch URnetwork on system startup")
         case .survey:
             return sidecarText("settings_rate_urnetwork")
         }

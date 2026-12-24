@@ -18,8 +18,8 @@ import (
 //
 //   - every word a screen asks for is in Sidecar.xcstrings, whose missing key
 //     would show as its id;
-//   - the names the sdk's shell and daemon controllers use for tabs, rows, taps
-//     and states are the ones the app knows, where the sdk is beside this
+//   - the names the sdk's shell and host use for tabs, rows, taps and states
+//     are the ones the app knows, where the sdk is beside this
 //     repository;
 //   - Info.plist has the scheme a plan's sign-in comes back to the phone on;
 //   - the kit's rules are held to Android's own vectors, where android is;
@@ -197,41 +197,9 @@ func TestSidecarRowNamesAreTheSdks(t *testing.T) {
 	}
 }
 
-func TestSidecarDaemonNamesAreTheSdks(t *testing.T) {
-	sdk := sidecarFoundationBeside(t, "sdk/sidecar_daemon.go") + sidecarFoundationBeside(t, "sdk/sidecar_daemon_background.go")
-	known := map[string]bool{}
-	for _, prefix := range []string{
-		"SidecarDaemonState", "SidecarDaemonReason", "SidecarDaemonAction", "SidecarDaemonError", "SidecarDaemonBackground",
-	} {
-		values := sidecarFoundationGoValues(sdk, prefix)
-		if len(values) == 0 {
-			t.Fatalf("the sdk has no %s names", prefix)
-		}
-		for _, value := range values {
-			known[value] = true
-		}
-	}
-	source := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarDaemonStanding.swift")
-	_, names, _ := strings.Cut(source, "enum SidecarDaemonName {")
-	names, _, _ = strings.Cut(names, "\n}")
-	declared := map[string]bool{}
-	for _, match := range regexp.MustCompile(`static let \w+ = "([^"]+)"`).FindAllStringSubmatch(names, -1) {
-		declared[match[1]] = true
-		if !known[match[1]] {
-			t.Errorf("the app knows a daemon id %q that the sdk does not have", match[1])
-		}
-	}
-	// each reason has a sentence of its own, so a new one is not lost in "Not available right now"
-	for _, reason := range sidecarFoundationGoValues(sdk, "SidecarDaemonReason") {
-		if !declared[reason] {
-			t.Errorf("the app has no words for the sdk's daemon reason %q", reason)
-		}
-	}
-}
-
-func TestSidecarPhoneNamesAreTheSdks(t *testing.T) {
-	source := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarPhoneReading.swift")
-	_, source, _ = strings.Cut(source, "enum SidecarPhoneName {")
+func TestSidecarHostNamesAreTheSdks(t *testing.T) {
+	source := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarAppReading.swift")
+	_, source, _ = strings.Cut(source, "enum SidecarAppName {")
 	source, _, _ = strings.Cut(source, "\n}")
 	declared := []string{}
 	for _, match := range regexp.MustCompile(`static let \w+ = "([^"]+)"`).FindAllStringSubmatch(source, -1) {
@@ -239,7 +207,7 @@ func TestSidecarPhoneNamesAreTheSdks(t *testing.T) {
 	}
 	slices.Sort(declared)
 	if want := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_app_host.go"), "SidecarAppHost"); len(want) == 0 || !slices.Equal(declared, want) {
-		t.Errorf("the app knows a phone's ids %q, and the sdk has %q", declared, want)
+		t.Errorf("the app knows the host's ids %q, and the sdk has %q", declared, want)
 	}
 }
 
@@ -270,7 +238,7 @@ func TestSidecarKeychainStoreIsMadeForTheSdkAlone(t *testing.T) {
 			made = append(made, path)
 		}
 	}
-	if want := []string{"app/network/Shared/Sidecar/Core/SidecarPhoneConnection.swift"}; !slices.Equal(made, want) {
+	if want := []string{"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift"}; !slices.Equal(made, want) {
 		t.Errorf("the sidecar's keychain store is made in %q, want %q", made, want)
 	}
 }

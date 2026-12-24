@@ -166,18 +166,7 @@ struct SidecarHostStateView: View {
     private func action(for action: SidecarHostAction) -> KitAction? {
         switch action {
         case .retry:
-            return KitAction(label: String(localized: "Retry")) { host.perform(.retry) }
-        case .pair:
-            return KitAction(label: sidecarText("ur_set_up_computer")) { host.perform(.pair) }
-        case .restart:
-            let restart = KitAction(label: sidecarText("ur_restart")) { host.perform(.restart) }
-            return KitAction(label: restart.label) {
-                confirmation = KitConfirmation(
-                    title: sidecarText("ur_restart_title"),
-                    message: sidecarText("ur_restart_text"),
-                    action: restart
-                )
-            }
+            return KitAction(label: String(localized: "Retry")) { host.retry() }
         case .addSignIn:
             return signIn.map { signIn in
                 KitAction(label: String(localized: "Add sign-in method"), run: signIn.addSignIn)

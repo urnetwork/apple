@@ -7,10 +7,13 @@
 //  device checks that it is them.
 //
 
-#if os(iOS)
 import SwiftUI
-import UIKit
 import URnetworkSdk
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
 
 struct HumanInputForm: View {
     @EnvironmentObject private var themeManager: ThemeManager
@@ -99,7 +102,7 @@ struct HumanInputForm: View {
         }
     }
 
-    /// about what a phone shows of it at once
+    /// about what a small screen shows of it at once
     private static let longCall = 600
 
     /// Why to read the address twice. One this build doesn't know says so too.
@@ -188,7 +191,25 @@ final class HumanInputEntry: ObservableObject {
     /// Where one field is.
     @MainActor
     final class Slot {
+        #if os(iOS)
         weak var field: UITextField?
+
+        var text: String {
+            get { field?.text ?? "" }
+            set { field?.text = newValue }
+        }
+        #else
+        weak var field: NSSecureTextField?
+
+        var text: String {
+            get { field?.stringValue ?? "" }
+            set {
+                // what is being typed is the editor's until it ends
+                field?.abortEditing()
+                field?.stringValue = newValue
+            }
+        }
+        #endif
     }
 
     let slots: [Slot]
@@ -204,15 +225,16 @@ final class HumanInputEntry: ObservableObject {
         defer { clear() }
         return fields.enumerated().map { index, field in
             field.isSaved
-                ? (nil, .once) : (PrivateBytes(slots[index].field?.text ?? ""), uses[index])
+                ? (nil, .once) : (PrivateBytes(slots[index].text), uses[index])
         }
     }
 
     func clear() {
-        slots.forEach { $0.field?.text = nil }
+        slots.forEach { $0.text = "" }
     }
 }
 
+#if os(iOS)
 /// A field that shows dots, and that the keyboard learns nothing from. iOS
 /// leaves a secure field out of screenshots and recordings, and turns other
 /// makers' keyboards off for it.
@@ -258,6 +280,37 @@ private struct HumanInputField: UIViewRepresentable {
             field.resignFirstResponder()
             return true
         }
+    }
+}
+#else
+/// A field that shows dots. While it is typed in, macOS keeps the keys from
+/// other programs.
+private struct HumanInputField: NSViewRepresentable {
+    let label: String
+    let slot: HumanInputEntry.Slot
+
+    func makeNSView(context: Context) -> NSSecureTextField {
+        let field = NSSecureTextField()
+        field.isBordered = false
+        field.drawsBackground = false
+        field.focusRingType = .none
+        field.contentType = .password
+        field.font = .preferredFont(forTextStyle: .body)
+        field.textColor = NSColor(ThemePalette.typedTextColor)
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        slot.field = field
+        return field
+    }
+
+    func updateNSView(_ field: NSSecureTextField, context: Context) {
+        slot.field = field
+        field.setAccessibilityLabel(label)
+    }
+
+    static func dismantleNSView(_ field: NSSecureTextField, coordinator: ()) {
+        field.abortEditing()
+        field.stringValue = ""
     }
 }
 #endif

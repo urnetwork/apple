@@ -17722,6 +17722,185 @@
         }
       }
     },
+    "approval_more_below" : {
+      "comment" : "Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المزيد في الأسفل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokračování níže"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr weiter unten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περισσότερα παρακάτω"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More below"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay más abajo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay más abajo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay más abajo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ادامه در پایین"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suite ci-dessous"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש עוד למטה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे और है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lanjutan di bawah"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua sotto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下に続きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아래에 더 있음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer hieronder"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej poniżej"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há mais abaixo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há mais abaixo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Há mais abaixo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжение ниже"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer nedanför"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีต่อด้านล่าง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devamı aşağıda"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продовження нижче"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn tiếp bên dưới"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下方还有内容"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下方還有內容"
+          }
+        }
+      }
+    },
     "approval_old_devices" : {
       "comment" : "Pending approvals, old browser devices near the network's cap: the title over the devices to remove",
       "localizations" : {
@@ -79023,7 +79202,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عمليات التشغيل التي أبلغت عن هذه المشكلة · %lld"
+            "value" : "عمليات التشغيل التي أبلغت عن هذه المشكلة: %lld"
           }
         },
         "cs" : {
@@ -79071,7 +79250,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اجراهای گزارش‌دهندهٔ این مشکل · %lld"
+            "value" : "اجراهای گزارش‌دهندهٔ این مشکل: %lld"
           }
         },
         "fr" : {
@@ -102517,7 +102696,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم حظر %@ من 5,000"
+            "value" : "تم حظر %@ من خمسة آلاف"
           }
         },
         "cs" : {
@@ -102565,7 +102744,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ از ۵٬۰۰۰ مسدود شده‌اند"
+            "value" : "%@ از پنج هزار مسدود شده‌اند"
           }
         },
         "fr" : {
@@ -102875,7 +103054,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "معالج الحظر · %@ من المرسلين للمراجعة"
+            "value" : "معالج الحظر، %@ من المرسلين للمراجعة"
           }
         },
         "cs" : {
@@ -102923,7 +103102,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "راهنمای مسدودسازی · %@ فرستنده برای بررسی"
+            "value" : "راهنمای مسدودسازی، %@ فرستنده برای بررسی"
           }
         },
         "fr" : {
@@ -107171,7 +107350,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ رسالة في 60 يومًا · فُتحت %2$@ منها"
+            "value" : "%1$@ رسالة في ستين يومًا، فُتحت %2$@ منها"
           }
         },
         "cs" : {
@@ -107219,7 +107398,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ایمیل در ۶۰ روز · %2$@ مورد باز شده"
+            "value" : "%1$@ ایمیل در شصت روز، %2$@ مورد باز شده"
           }
         },
         "fr" : {
@@ -107529,7 +107708,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حظر %1$@ · إبقاء %2$@ · لاحقًا %3$@"
+            "value" : "حظر %1$@، إبقاء %2$@، لاحقًا %3$@"
           }
         },
         "cs" : {
@@ -107577,7 +107756,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ مسدود · %2$@ نگه داشته · %3$@ بعداً"
+            "value" : "%1$@ مسدود، %2$@ نگه داشته، %3$@ بعداً"
           }
         },
         "fr" : {
@@ -129837,7 +130016,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "موجودی برای ۳۰ روز آینده کافی نیست."
+            "value" : "موجودی برای سی روز آینده کافی نیست."
           }
         },
         "fr" : {
@@ -145899,7 +146078,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "القيمة الحالية · %@"
+            "value" : "القيمة الحالية: %@"
           }
         },
         "cs" : {
@@ -145947,7 +146126,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مقدار کنونی · %@"
+            "value" : "مقدار کنونی: %@"
           }
         },
         "fr" : {
@@ -147510,7 +147689,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "سجلات تحتاج إلى إصلاح · %@"
+            "value" : "سجلات تحتاج إلى إصلاح: %@"
           }
         },
         "cs" : {
@@ -147558,7 +147737,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رکوردهای نیازمند اصلاح · %@"
+            "value" : "رکوردهای نیازمند اصلاح: %@"
           }
         },
         "fr" : {
@@ -148584,7 +148763,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تغييرات آخر 30 يومًا"
+            "value" : "تغييرات آخر ثلاثين يومًا"
           }
         },
         "cs" : {
@@ -148632,7 +148811,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تغییرات ۳۰ روز گذشته"
+            "value" : "تغییرات سی روز گذشته"
           }
         },
         "fr" : {
@@ -150195,7 +150374,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تديرها URnetwork · %@"
+            "value" : "تديرها URnetwork: %@"
           }
         },
         "cs" : {
@@ -150243,7 +150422,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مدیریت با URnetwork · %@"
+            "value" : "مدیریت با URnetwork: %@"
           }
         },
         "fr" : {
@@ -155028,7 +155207,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ رسالة غير موقعة من %2$@ في آخر 30 يومًا"
+            "value" : "%1$@ رسالة غير موقعة من %2$@ في آخر ثلاثين يومًا"
           }
         },
         "cs" : {
@@ -155076,7 +155255,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ایمیل بدون امضا از %2$@ در ۳۰ روز گذشته"
+            "value" : "%1$@ ایمیل بدون امضا از %2$@ در سی روز گذشته"
           }
         },
         "fr" : {
@@ -156281,7 +156460,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يستمر العنوان القديم في الاستقبال 30 يومًا. البريد الموجود هنا يبقى."
+            "value" : "يستمر العنوان القديم في الاستقبال ثلاثين يومًا. البريد الموجود هنا يبقى."
           }
         },
         "cs" : {
@@ -156329,7 +156508,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نشانی قبلی تا ۳۰ روز دیگر دریافت می‌کند. ایمیل‌های موجود می‌مانند."
+            "value" : "نشانی قبلی تا سی روز دیگر دریافت می‌کند. ایمیل‌های موجود می‌مانند."
           }
         },
         "fr" : {
@@ -163431,6 +163610,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再次傳送"
+          }
+        }
+      }
+    },
+    "burner_send_busy" : {
+      "comment" : "Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تُرسل بعد. حاول مرة أخرى بعد قليل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím neodesláno. Zkuste to znovu za chvíli."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht gesendet. Versuche es gleich noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν στάλθηκε ακόμη. Δοκιμάστε ξανά σε λίγο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sent yet. Try again in a moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se ha enviado. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se envió. Inténtalo de nuevo en un momento."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no se envió. Inténtalo de nuevo en un momento."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز ارسال نشده است. کمی بعد دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore envoyé. Réessayez dans un instant."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין לא נשלחה. נסו שוב בעוד רגע."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी तक नहीं भेजा गया। थोड़ी देर में फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum terkirim. Coba lagi sebentar lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ancora inviato. Riprova tra poco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ送信されていません。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 보내지 못했습니다. 잠시 후 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog niet verzonden. Probeer het zo meteen opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeszcze nie wysłano. Spróbuj ponownie za chwilę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não foi enviada. Tente novamente daqui a pouco."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não foi enviada. Tente de novo em instantes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não foi enviada. Tente novamente daqui a pouco."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не отправлено. Попробуйте ещё раз чуть позже."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte skickat än. Försök igen om en stund."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ได้ส่ง ลองอีกครั้งในอีกสักครู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz gönderilmedi. Birazdan tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не надіслано. Спробуйте ще раз трохи згодом."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa gửi. Hãy thử lại sau giây lát."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未发送。请稍后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未傳送。請稍後再試。"
           }
         }
       }
@@ -173350,7 +173708,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رصيد الحوسبة لديك، وأين أُنفق خلال آخر 30 يومًا ومنذ البداية."
+            "value" : "رصيد الحوسبة لديك، وأين أُنفق خلال آخر ثلاثين يومًا ومنذ البداية."
           }
         },
         "cs" : {
@@ -173398,7 +173756,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "موجودی پردازش شما و اینکه در 30 روز گذشته و از ابتدا صرف چه شده است."
+            "value" : "موجودی پردازش شما و اینکه در سی روز گذشته و از ابتدا صرف چه شده است."
           }
         },
         "fr" : {
@@ -173541,7 +173899,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre eigenen ChatGPT- und Grok-Abos: einmal anmelden und ihre Modelle im Bot auf allen Ihren Geräten nutzen."
+            "value" : "Deine eigenen ChatGPT- und Grok-Abos: einmal anmelden und ihre Modelle im Bot auf allen deinen Geräten nutzen."
           }
         },
         "el" : {
@@ -179794,7 +180152,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "استخدمت وحدات الحوسبة لهذا الشهر · %1$@. يقدّم %2$@ كل شهر · %3$@."
+            "value" : "استخدمت وحدات الحوسبة لهذا الشهر، %1$@. يقدّم %2$@ كل شهر، %3$@."
           }
         },
         "cs" : {
@@ -184448,7 +184806,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تتم إضافة %1$@ كلما استخدمت · %2$@ من %3$@ هذا الشهر"
+            "value" : "تتم إضافة %1$@ كلما استخدمت، %2$@ من %3$@ هذا الشهر"
           }
         },
         "cs" : {
@@ -184496,7 +184854,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افزودن %1$@ هم‌زمان با استفاده · %2$@ از %3$@ در این ماه"
+            "value" : "افزودن %1$@ هم‌زمان با استفاده، %2$@ از %3$@ در این ماه"
           }
         },
         "fr" : {
@@ -188434,7 +188792,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برای ۳۰ روز آینده %@ دیگر لازم است."
+            "value" : "برای سی روز آینده %@ دیگر لازم است."
           }
         },
         "fr" : {
@@ -190534,7 +190892,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "احجز هذا الشهر · %@ مقابل 30 يومًا"
+            "value" : "احجز هذا الشهر، %@ مقابل ثلاثين يومًا"
           }
         },
         "cs" : {
@@ -190582,7 +190940,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رزرو این ماه · %@ برای ۳۰ روز"
+            "value" : "رزرو این ماه، %@ برای سی روز"
           }
         },
         "fr" : {
@@ -190713,7 +191071,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "محجوز حتى %1$@ · %2$@"
+            "value" : "محجوز حتى %1$@: %2$@"
           }
         },
         "cs" : {
@@ -190761,7 +191119,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رزرو تا %1$@ · %2$@"
+            "value" : "رزرو تا %1$@: %2$@"
           }
         },
         "fr" : {
@@ -190892,7 +191250,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قد تبقى الملفات المخزّنة حتى 30 يومًا بعد حذفها أو نفاد رصيدك. نحجز تكلفة ذلك الآن، وتعود إليك كلما خزّنت أقل."
+            "value" : "قد تبقى الملفات المخزّنة حتى ثلاثين يومًا بعد حذفها أو نفاد رصيدك. نحجز تكلفة ذلك الآن، وتعود إليك كلما خزّنت أقل."
           }
         },
         "cs" : {
@@ -191250,7 +191608,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يكتب التبديل %1$@ رمز مقابل %2$@. قراءة الذاكرة المؤقتة الحالية تكلف %3$@. المخزّن حتى الآن · %4$@"
+            "value" : "يكتب التبديل %1$@ رمز مقابل %2$@. قراءة الذاكرة المؤقتة الحالية تكلف %3$@. المخزّن حتى الآن، %4$@"
           }
         },
         "cs" : {
@@ -191298,7 +191656,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "با تغییر مدل، نوشتن %1$@ توکن %2$@ هزینه دارد. خواندن حافظهٔ نهان فعلی %3$@ هزینه دارد. ذخیره‌شده تا کنون · %4$@"
+            "value" : "با تغییر مدل، نوشتن %1$@ توکن %2$@ هزینه دارد. خواندن حافظهٔ نهان فعلی %3$@ هزینه دارد. ذخیره‌شده تا کنون، %4$@"
           }
         },
         "fr" : {
@@ -200606,7 +200964,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بازبین · ۱ بررسی"
+            "value" : "بازبین · یک بررسی"
           }
         },
         "fr" : {
@@ -207571,7 +207929,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "المقروء من الذاكرة المؤقتة في آخر 30 يومًا"
+            "value" : "المقروء من الذاكرة المؤقتة في آخر ثلاثين يومًا"
           }
         },
         "cs" : {
@@ -207619,7 +207977,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "خوانده‌شده از حافظهٔ نهان در ۳۰ روز گذشته"
+            "value" : "خوانده‌شده از حافظهٔ نهان در سی روز گذشته"
           }
         },
         "fr" : {
@@ -208490,7 +208848,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist nicht erreichbar. Anfragen gehen nie über einen anderen Weg: Wählen Sie einen."
+            "value" : "%@ ist nicht erreichbar. Anfragen gehen nie über einen anderen Weg: Wähle einen."
           }
         },
         "el" : {
@@ -208848,7 +209206,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, Ihre Enklave"
+            "value" : "%@, deine Enklave"
           }
         },
         "el" : {
@@ -209027,7 +209385,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, ein Ausgang Ihres Netzwerks"
+            "value" : "%@, ein Ausgang deines Netzwerks"
           }
         },
         "el" : {
@@ -209206,7 +209564,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Standardeinstellung, da Sie nichts gewählt haben"
+            "value" : "Die Standardeinstellung, da du nichts gewählt hast"
           }
         },
         "el" : {
@@ -209385,7 +209743,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr Netzwerk bietet keinen automatischen Ausgang"
+            "value" : "Dein Netzwerk bietet keinen automatischen Ausgang"
           }
         },
         "el" : {
@@ -209743,7 +210101,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Richtlinie Ihres Teams erlaubt das nicht"
+            "value" : "Die Richtlinie deines Teams erlaubt das nicht"
           }
         },
         "el" : {
@@ -210101,7 +210459,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Unternehmen sieht die Adresse dieses Geräts, über Ihr VPN, solange es aktiv ist"
+            "value" : "Das Unternehmen sieht die Adresse dieses Geräts, über dein VPN, solange es aktiv ist"
           }
         },
         "el" : {
@@ -210280,7 +210638,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Unternehmen sieht die Adresse Ihrer Enklave"
+            "value" : "Das Unternehmen sieht die Adresse deiner Enklave"
           }
         },
         "el" : {
@@ -210638,7 +210996,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Anbieter sieht Ihre Adresse nie: Der Broker von URnetwork ruft ihn auf"
+            "value" : "Der Anbieter sieht deine Adresse nie: Der Broker von URnetwork ruft ihn auf"
           }
         },
         "el" : {
@@ -214049,6 +214407,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "否"
+          }
+        }
+      }
+    },
+    "not_available_yet" : {
+      "comment" : "What the app can't do on any device yet, though its page is already there. The whole sentence, drawn where the button that would do it stands, with no button, price or form beside it. First on a template's page (T51) and on the pages of the skills and imports (T54 to T59), for as long as nobody provides a secure enclave to install them in. Not for something that may work again later today: that is sidecar_state_unavailable (Not available right now).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا غير متاح بعد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím to není k dispozici."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist noch nicht verfügbar."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό δεν είναι ακόμη διαθέσιμο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This isn’t available yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto aún no está disponible."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto aún no está disponible."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto aún no está disponible."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این هنوز در دسترس نیست."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce n’est pas encore disponible."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "זה עדיין לא זמין."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अभी तक उपलब्ध नहीं है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini belum tersedia."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è ancora disponibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この機能はまだ利用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit is nog niet beschikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To nie jest jeszcze dostępne."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto ainda não está disponível."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isso ainda não está disponível."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto ainda não está disponível."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это пока недоступно."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här är inte tillgängligt än."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ฟีเจอร์นี้ยังไม่พร้อมใช้งาน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu henüz kullanılamıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це поки недоступно."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tính năng này chưa khả dụng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此功能尚不可用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此功能尚未推出。"
           }
         }
       }
@@ -220682,7 +221219,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم تتجاوز أي مكالمة ميزانيتها في آخر 30 يومًا."
+            "value" : "لم تتجاوز أي مكالمة ميزانيتها في آخر ثلاثين يومًا."
           }
         },
         "cs" : {
@@ -220730,7 +221267,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "در ۳۰ روز گذشته هیچ فراخوانی از بودجه نگذشت."
+            "value" : "در سی روز گذشته هیچ فراخوانی از بودجه نگذشت."
           }
         },
         "fr" : {
@@ -221052,7 +221589,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aufrufe Ihres Netzwerks können an %@ gehen. Überschreitet einer erneut ein Budget, werden Sie informiert."
+            "value" : "Aufrufe deines Netzwerks können an %@ gehen. Überschreitet einer erneut ein Budget, wirst du informiert."
           }
         },
         "el" : {
@@ -226275,7 +226812,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bis Sie wählen, läuft nichts und es wird nichts berechnet."
+            "value" : "Bis du wählst, läuft nichts und es wird nichts berechnet."
           }
         },
         "el" : {
@@ -226991,7 +227528,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr %@-Abo hat sein Limit erreicht"
+            "value" : "Dein %@-Abo hat sein Limit erreicht"
           }
         },
         "el" : {
@@ -230911,6 +231448,185 @@
         }
       }
     },
+    "private_already_sent" : {
+      "comment" : "T38 and T39 (DESIGN-UI.md): where a secret found in a run already went, before the question whether to redact it. {place} is the provider, the model, how it is protected and when, joined with middle dots.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُرسل بالفعل إلى: %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Už odesláno: %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits gesendet an %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στάλθηκε ήδη σε: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already sent to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se envió a %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se envió a %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya se envió a %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیش‌تر فرستاده شده به: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà envoyé à : %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כבר נשלח אל: %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले ही भेजा जा चुका है: %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sudah dikirim ke %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Già inviato a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信済み: %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이미 보낸 곳: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al verzonden naar %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Już wysłano do: %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já enviado para %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já enviado para %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já enviado para %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже отправлено: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redan skickat till %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่งไปแล้วที่: %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaten gönderildi: %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже надіслано: %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã gửi đến %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已发送至：%@"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已傳送至：%@"
+          }
+        }
+      }
+    },
     "private_commits" : {
       "comment" : "Redacting a password, key or other text (T39, Settings > Privacy): beside Redact before the person decides, and after it is redacted. A commit is a git commit, whose history a redaction never rewrites.",
       "localizations" : {
@@ -231454,7 +232170,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "عدد التطابقات %1$lld · مرات التشغيل %2$lld · عمليات التصدير %3$lld"
+            "value" : "عدد التطابقات %1$lld، مرات التشغيل %2$lld، عمليات التصدير %3$lld"
           }
         },
         "cs" : {
@@ -231502,7 +232218,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld مورد · %2$lld اجرا · %3$lld خروجی"
+            "value" : "%1$lld مورد، %2$lld اجرا، %3$lld خروجی"
           }
         },
         "fr" : {
@@ -265023,7 +265739,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تم التصدير · %@"
+            "value" : "تم التصدير: %@"
           }
         },
         "cs" : {
@@ -265071,7 +265787,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "برون‌بری شد · %@"
+            "value" : "برون‌بری شد: %@"
           }
         },
         "fr" : {
@@ -265739,7 +266455,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جارٍ النسخ · %@"
+            "value" : "جارٍ النسخ: %@"
           }
         },
         "cs" : {
@@ -265787,7 +266503,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "در حال رونوشت · %@"
+            "value" : "در حال رونوشت: %@"
           }
         },
         "fr" : {
@@ -279522,7 +280238,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ مخزّنة · %2$@ متاحة على قرصه"
+            "value" : "%1$@ مخزّنة، %2$@ متاحة على قرصه"
           }
         },
         "cs" : {
@@ -279570,7 +280286,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ ذخیره‌شده · %2$@ آزاد روی دیسک"
+            "value" : "%1$@ ذخیره‌شده، %2$@ آزاد روی دیسک"
           }
         },
         "fr" : {
@@ -279883,37 +280599,37 @@
             "zero" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ غير متصل · %2$lld تغييرات في الانتظار"
+                "value" : "%1$@ غير متصل، %2$lld تغييرات في الانتظار"
               }
             },
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ غير متصل · %2$lld تغيير في الانتظار"
+                "value" : "%1$@ غير متصل، %2$lld تغيير في الانتظار"
               }
             },
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ غير متصل · تغييران (%2$lld) في الانتظار"
+                "value" : "%1$@ غير متصل، تغييران (%2$lld) في الانتظار"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ غير متصل · %2$lld تغييرات في الانتظار"
+                "value" : "%1$@ غير متصل، %2$lld تغييرات في الانتظار"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ غير متصل · %2$lld تغييرًا في الانتظار"
+                "value" : "%1$@ غير متصل، %2$lld تغييرًا في الانتظار"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ غير متصل · %2$lld تغيير في الانتظار"
+                "value" : "%1$@ غير متصل، %2$lld تغيير في الانتظار"
               }
             }
             }
@@ -280063,13 +280779,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ آفلاین است · %2$lld تغییر در انتظار"
+                "value" : "%1$@ آفلاین است، %2$lld تغییر در انتظار"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%1$@ آفلاین است · %2$lld تغییر در انتظار"
+                "value" : "%1$@ آفلاین است، %2$lld تغییر در انتظار"
               }
             }
             }
@@ -293708,7 +294424,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أرسله وكيل · وافقت عليه"
+            "value" : "أرسله وكيل، وافقت عليه"
           }
         },
         "cs" : {
@@ -293756,7 +294472,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ارسال‌شده توسط عامل · با تأیید شما"
+            "value" : "ارسال‌شده توسط عامل، با تأیید شما"
           }
         },
         "fr" : {

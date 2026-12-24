@@ -2,12 +2,13 @@
 //  SidecarPersonUnlock.swift
 //  URnetwork
 //
-//  This Mac's own unlock, with Touch ID or the account's password (the sdk's
-//  SidecarPersonUnlock): what lets the person approve what an agent on this
-//  Mac asks for, on a Mac without an approval key. The sdk's core decides when
-//  it asks and with which words, only ever after the person pressed Approve.
-//  An agent's program can't reach this: nothing outside the app's own page
-//  leads here, and the answer is the system's.
+//  The prompts with which this Mac's person approves what an agent on it asks
+//  for (the sdk's SidecarPersonUnlock): the Mac's own unlock, with Touch ID or
+//  the account's password, and for what lasts the approval key in its Secure
+//  Enclave. The sdk's core decides which one it takes and what it says, only
+//  ever after the person pressed Approve. An agent's program can't reach this:
+//  nothing outside the app's own page leads here, and the answer is the
+//  system's.
 //
 
 #if os(macOS)
@@ -16,35 +17,36 @@ import Foundation
 import LocalAuthentication
 import URnetworkSdk
 
-/// One prompt of the system's, so a test can stand another in for it.
-protocol PersonUnlockPrompt: AnyObject {
-    /// Shows it. `reply` is called once, also after `end`.
-    func ask(_ words: String, _ reply: @escaping (_ isUnlocked: Bool, _ error: Error?) -> Void)
-    /// Takes it off the screen.
-    func end()
-}
+/// The system's check of the person, so a test can stand another in for it.
+/// `reply` is called once, also after the context's end.
+typealias PersonCheck = (
+    _ context: LAContext, _ words: String, _ reply: @escaping (_ isUnlocked: Bool, _ error: Error?) -> Void
+) -> Void
 
-private final class SystemUnlockPrompt: PersonUnlockPrompt {
-    // each prompt has a context of its own: no earlier yes counts for it
-    private let context = LAContext()
+final class SidecarPersonUnlock: NSObject, SdkSidecarPersonUnlockProtocol {
+    private let check: PersonCheck
+    private let chip: SidecarPresenceChip?
+    /// the key's own prompt keeps its thread waiting
+    private let queue = DispatchQueue(label: "network.ur.sidecar.key", qos: .userInitiated)
 
-    func ask(_ words: String, _ reply: @escaping (_ isUnlocked: Bool, _ error: Error?) -> Void) {
-        context.touchIDAuthenticationAllowableReuseDuration = 0
+    init(check: @escaping PersonCheck = SidecarPersonUnlock.askSystem, chip: SidecarPresenceChip?) {
+        self.check = check
+        self.chip = chip
+    }
+
+    private static func askSystem(
+        _ context: LAContext, _ words: String, _ reply: @escaping (_ isUnlocked: Bool, _ error: Error?) -> Void
+    ) {
         context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: words) { isUnlocked, error in
             reply(isUnlocked, error)
         }
     }
 
-    func end() {
-        context.invalidate()
-    }
-}
-
-final class SidecarPersonUnlock: NSObject, SdkSidecarPersonUnlockProtocol {
-    private let makePrompt: () -> PersonUnlockPrompt
-
-    init(makePrompt: @escaping () -> PersonUnlockPrompt = SystemUnlockPrompt.init) {
-        self.makePrompt = makePrompt
+    /// A context of one prompt's own: no earlier yes counts for it.
+    private static func ownContext() -> LAContext {
+        let context = LAContext()
+        context.touchIDAuthenticationAllowableReuseDuration = 0
+        return context
     }
 
     // MARK: SdkSidecarPersonUnlockProtocol
@@ -52,15 +54,31 @@ final class SidecarPersonUnlock: NSObject, SdkSidecarPersonUnlockProtocol {
     func ask(_ words: String?, answer: SdkSidecarPersonUnlockAnswer?) -> SdkSidecarPersonUnlockPromptProtocol? {
         // a prompt that says nothing is none that a person should answer
         guard let words, !words.isEmpty, let answer else { return nil }
-        let prompt = makePrompt()
-        prompt.ask(words) { isUnlocked, error in
+        let context = Self.ownContext()
+        check(context, words) { isUnlocked, error in
             if isUnlocked {
                 answer.unlocked()
             } else {
                 answer.notUnlocked(Self.code(of: error))
             }
         }
-        return StandingUnlockPrompt(prompt)
+        return StandingPrompt(context)
+    }
+
+    func askKey(
+        _ name: String?, message: Data?, words: String?, answer: SdkSidecarPersonUnlockAnswer?
+    ) -> SdkSidecarPersonUnlockPromptProtocol? {
+        guard let chip, let name, !name.isEmpty, let message, !message.isEmpty,
+              let words, !words.isEmpty, let answer else { return nil }
+        let context = Self.ownContext()
+        queue.async {
+            do {
+                answer.signed(try chip.sign(name, message, reason: words, in: context))
+            } catch {
+                answer.notSigned(SidecarPresenceKeys.statusId(error))
+            }
+        }
+        return StandingPrompt(context)
     }
 
     /// The LAError's own number, by which the core names the reason. Another
@@ -72,15 +90,15 @@ final class SidecarPersonUnlock: NSObject, SdkSidecarPersonUnlockProtocol {
 }
 
 /// The prompt on the screen, for the sdk to take away.
-private final class StandingUnlockPrompt: NSObject, SdkSidecarPersonUnlockPromptProtocol {
-    private let prompt: PersonUnlockPrompt
+private final class StandingPrompt: NSObject, SdkSidecarPersonUnlockPromptProtocol {
+    private let context: LAContext
 
-    init(_ prompt: PersonUnlockPrompt) {
-        self.prompt = prompt
+    init(_ context: LAContext) {
+        self.context = context
     }
 
     func cancel() {
-        prompt.end()
+        context.invalidate()
     }
 }
 

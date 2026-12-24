@@ -46,7 +46,7 @@ struct SidecarPresenceKeysTests {
             return keys[name] != nil
         }
 
-        func sign(_ name: String, _ message: Data, reason: String) throws -> Data {
+        func sign(_ name: String, _ message: Data, reason: String, in context: LAContext) throws -> Data {
             reasons.append(reason)
             if let refusal { throw refusal }
             guard let key = keys[name] else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(errSecItemNotFound)) }

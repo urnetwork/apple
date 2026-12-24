@@ -246,7 +246,9 @@ final class SidecarAppConnection {
         host.setCloudKey(SidecarCloudKeys())
         host.setGoAppEngine(SidecarGoAppEngineHost())
         #if os(macOS)
-        host.setPersonUnlock(SidecarPersonUnlock())
+        host.setPersonUnlock(SidecarPersonUnlock(
+            chip: SidecarKeychainStore.bundleAccessGroup().map(SecureEnclavePresenceChip.init)
+        ))
         #endif
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {

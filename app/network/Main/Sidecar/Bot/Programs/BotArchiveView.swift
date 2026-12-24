@@ -516,6 +516,7 @@ private struct BotInstructionsSheet: View {
 /// many the same were left out between. A line wraps and is never cut.
 struct BotDiffText: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let lines: [BotDiffLine]
     // what each side is called for a screen reader
@@ -552,15 +553,27 @@ struct BotDiffText: View {
         HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Text(verbatim: sign)
                 .accessibilityHidden(true)
-            Text(verbatim: text)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if text.contains("\t") {
+                KitCodeText(
+                    text: text,
+                    tints: tone.map {
+                        [KitCodeTint(range: NSRange(location: 0, length: text.utf16.count), color: $0.textColor)]
+                    } ?? [],
+                    hasArrows: false
+                )
+                .alignmentGuide(.firstTextBaseline) { _ in KitTextFace.code.font(at: dynamicTypeSize).ascender }
+            } else {
+                Text(verbatim: text)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .font(themeManager.currentTheme.kitCodeFont)
         .foregroundColor(tone?.textColor ?? themeManager.currentTheme.textColor)
         .padding(.horizontal, KitSpace.edge)
         .background(tone?.tint ?? .clear)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: text))
         .accessibilityValue(Text(verbatim: spoken ?? ""))
     }
 }

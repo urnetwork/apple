@@ -31,7 +31,7 @@ struct AgentsArea: View {
         case .git(let isAskingName):
             GitView(isAskingName: isAskingName, links: GitLinks(
                 services: { open(.connectedServices(.home)) },
-                providerKeys: { open(.models(.models)) },
+                providerKeys: { open(.plans(.home)) },
                 plans: { open(.plans(.home)) }
             ))
         }

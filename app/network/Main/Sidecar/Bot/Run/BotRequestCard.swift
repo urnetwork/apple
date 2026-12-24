@@ -3,9 +3,9 @@
 //  URnetwork
 //
 //  What a run waits for the person to say: a choice, a yes or no, a word, or a
-//  notice to read (DESIGN-UI T22); a plan at its limit (T23); and a delivery
-//  that did not pass its review (T70). An answer is chosen by its words and a
-//  paid model by its price, so none is cut.
+//  notice to read (DESIGN-UI T22); a plan at its limit (T23); a provider key
+//  that can't be used; and a delivery that did not pass its review (T70). An
+//  answer is chosen by its words and a paid model by its price, so none is cut.
 //
 
 import SwiftUI
@@ -14,6 +14,8 @@ import URnetworkSdk
 struct BotRequestCard: View {
     let request: BotRequestsScreen.Request
     let controller: BotRequestAnswering?
+    /// the page of a provider key, nil where it can't be opened
+    var onKey: ((_ keyId: String) -> Void)?
     /// opens the whole of what is accepted
     let onDisclosure: () -> Void
 
@@ -41,6 +43,11 @@ struct BotRequestCard: View {
                 KitAttention(title: title, message: message(), actions: [])
                     .kitAsked()
                 KitGroup {
+                    // it answers nothing: the person comes back, and tries
+                    // again
+                    if let stop = request.keyStop, !stop.keyId.isEmpty, let onKey {
+                        KitRow(title: ProviderKeysWords.mend(stop), end: .go(), isWhole: true) { onKey(stop.keyId) }
+                    }
                     choices(request.options)
                     if request.canAlwaysWait {
                         KitRow(
@@ -105,14 +112,19 @@ struct BotRequestCard: View {
         if isLimit {
             return sidecarText("plan_limit_title", sidecarName(request.plan))
         }
+        if let stop = request.keyStop {
+            return ProviderKeysWords.stop(stop)
+        }
         return request.title.isEmpty ? sidecarText("bot_run_request_title") : request.title
     }
 
     private func message(_ last: String? = nil) -> String? {
         let parts = [
             request.isUntrusted ? sidecarText("bot_run_untrusted_text") : nil,
-            request.message.isEmpty ? nil : request.message,
+            // of a key the title says it, in the person's language
+            request.message.isEmpty || request.keyStop != nil ? nil : request.message,
             isLimit ? limit : nil,
+            request.keyStop.flatMap { ProviderKeysWords.said($0.providerText, by: $0.name) },
             last,
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
@@ -138,11 +150,11 @@ struct BotRequestCard: View {
 
     /// Choosing it decides for the person, as Yes and "Send anyway" do, so it
     /// waits until the end of what is asked was on the screen. What only stops
-    /// or tries again doesn't, nor what a plan's limit offers: its words are
-    /// the app's own, and each answer has its price.
+    /// or tries again doesn't, nor what a limit of a plan or a key offers: its
+    /// words are the app's own, and each answer has its price.
     static func decides(_ option: BotRequestsScreen.Option, purposeId: String) -> Bool {
         switch purposeId {
-        case SdkSidecarRunPurposePlanLimit: return false
+        case SdkSidecarRunPurposePlanLimit, SdkSidecarRunPurposeProviderKey: return false
         case SdkSidecarRunPurposeDeliveryReview:
             return option.choiceId != SdkSidecarRunChoiceRetry && option.choiceId != SdkSidecarRunChoiceStop
         default: return true
@@ -153,11 +165,13 @@ struct BotRequestCard: View {
     static func words(_ option: BotRequestsScreen.Option) -> String {
         switch option.choiceId {
         case SdkSidecarRunChoicePaidModel:
-            guard let price = option.price else { return option.option }
+            // without one it leads to the list of them
+            guard let price = option.price else { return sidecarText("bot_run_choose_paid") }
             return sidecarText(
                 "plan_limit_paid", sidecarName(price.model),
                 BotRunWords.price(price.inputNanoUsd), BotRunWords.price(price.outputNanoUsd)
             )
+        case SdkSidecarRunChoiceLocalModel: return sidecarText("bot_run_use_local")
         case SdkSidecarRunChoiceRetry: return String(localized: "Retry")
         case SdkSidecarRunChoiceWaitForReset: return sidecarText("plan_limit_wait")
         case SdkSidecarRunChoiceStop: return sidecarText("bot_run_stop")

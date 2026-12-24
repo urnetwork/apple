@@ -40,6 +40,20 @@ struct BotRequestsScreen: SidecarScreenValue {
         let canCancel: Bool
         let isSending: Bool
         let failedReasonId: String
+        /// of a run that a provider key stopped
+        var keyStop: KeyStop?
+    }
+
+    /// Why one of the person's provider keys stopped a run.
+    struct KeyStop {
+        /// an SdkSidecarRunKeyStop*
+        let id: String
+        /// the key that is mended on its own page
+        let keyId: String
+        /// whose it is
+        let name: String
+        /// the provider's own words, shown as such and never kept
+        let providerText: String
     }
 
     struct Option {
@@ -175,5 +189,11 @@ private extension BotRequestsScreen.Request {
         canCancel = request.canCancel
         isSending = request.sending
         failedReasonId = request.failedReason
+        keyStop = request.purpose == SdkSidecarRunPurposeProviderKey
+            ? .init(
+                id: request.providerKeyStop, keyId: request.providerKey, name: request.providerKeyName,
+                providerText: request.providerText
+            )
+            : nil
     }
 }

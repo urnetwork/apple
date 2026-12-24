@@ -50,6 +50,7 @@ struct ModelsArea: View {
                 plans: { open(.plans(.home)) },
                 google: { open(.plans(.google)) },
                 providers: { open(.models(.providers)) },
+                key: { open(.plans($0.isEmpty ? .home : .key($0))) },
                 canSendToSessions: true
             ))
         }

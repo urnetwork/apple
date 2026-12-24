@@ -48,7 +48,8 @@ struct BotRunView: View {
             BotRunCards(
                 pages: pages, room: room, opened: $opened, isWaiting: $isWaiting,
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
-                onAttached: { open(.attachedRuns(runId: $0)) }
+                onAttached: { open(.attachedRuns(runId: $0)) },
+                onKey: { open(.account(.plans(.key($0)))) }
             ) {
                 named(room)
             }
@@ -294,11 +295,13 @@ private struct BotRunCards<Under: View>: View {
     @Binding var isWaiting: Bool
     let onPrivacy: () -> Void
     let onAttached: (_ runId: String) -> Void
+    let onKey: (_ keyId: String) -> Void
     let under: Under
 
     init(
         pages: BotRunPages, room: BotRoom, opened: Binding<BotRunOpened?>, isWaiting: Binding<Bool>,
-        onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void, @ViewBuilder under: () -> Under
+        onPrivacy: @escaping () -> Void, onAttached: @escaping (String) -> Void,
+        onKey: @escaping (String) -> Void, @ViewBuilder under: () -> Under
     ) {
         self.pages = pages
         thread = pages.thread
@@ -315,6 +318,7 @@ private struct BotRunCards<Under: View>: View {
         _isWaiting = isWaiting
         self.onPrivacy = onPrivacy
         self.onAttached = onAttached
+        self.onKey = onKey
         self.under = under()
     }
 
@@ -348,7 +352,7 @@ private struct BotRunCards<Under: View>: View {
                     }
                     ForEach(waiting.elsewhere, id: \.approvalId) { BotApprovalElsewhere(approval: $0) }
                     ForEach(waiting.requests) { request in
-                        BotRequestCard(request: request, controller: requests.controller) {
+                        BotRequestCard(request: request, controller: requests.controller, onKey: onKey) {
                             opened = .disclosure(requestId: request.id)
                         }
                     }

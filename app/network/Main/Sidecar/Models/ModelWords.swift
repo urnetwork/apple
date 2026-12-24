@@ -47,6 +47,7 @@ enum ModelWords {
         case SdkSidecarModelGroupDevice: return sidecarText("picker_group_device")
         case SdkSidecarModelGroupTee: return sidecarText("picker_group_tee")
         case SdkSidecarModelGroupPlans: return sidecarText("picker_group_plans")
+        case SdkSidecarModelGroupKeys: return sidecarText("provider_keys_title")
         case SdkSidecarModelGroupProviders: return sidecarText("picker_group_providers")
         case SdkSidecarModelGroupSessions: return sidecarText("models_harnesses")
         default: return sidecarText("picker_group_gone")

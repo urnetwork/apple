@@ -328,6 +328,9 @@ enum BotRunWords {
         case SdkSidecarThreadLineExited: return sidecarText("bot_run_exited", sidecarName(line.text))
         case SdkSidecarThreadLinePlanLimit: return sidecarText("plan_limit_title", sidecarName(line.text))
         case SdkSidecarThreadLineEnded: return sidecarText("bot_run_ended")
+        case SdkSidecarThreadLineNotesNotStored:
+            return line.detail == SdkSidecarThreadNotesNotRead
+                ? sidecarText("bot_run_notes_not_read") : sidecarText("bot_run_notes_unavailable")
         default: return nil
         }
     }

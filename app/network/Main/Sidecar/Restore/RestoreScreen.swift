@@ -35,6 +35,11 @@ struct RestoreScreen {
         /// if it is restored now
         var wait = RestoreWait()
 
+        /// It is of the same devices at the same time, whatever room there is now.
+        func isSame(as other: Export?) -> Bool {
+            madeAt == other?.madeAt && devices == other?.devices
+        }
+
         /// Why it can't be restored here, an SdkSidecarStorageRestoreError id:
         /// known before anything is written. "" for nothing.
         var refusalId: String {

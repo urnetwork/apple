@@ -41,9 +41,14 @@ struct RestoreView: View {
     /// leaves the page. A restore goes on
     let close: () -> Void
 
+    /// the export that the person picked last. The system may close the sidecar
+    /// while they look for their 12 words elsewhere, and what was checked goes
+    /// with it: the page that is back checks it again
+    @State private var folder: URL?
+
     var body: some View {
         SidecarScreen(pageId: "", on: .opened(RestoreController.init)) { screen, controller in
-            RestorePage(screen: screen, controller: controller, back: back, close: close)
+            RestorePage(screen: screen, controller: controller, back: back, close: close, folder: $folder)
                 // what was typed is one person's
                 .id(controller.map { ObjectIdentifier($0) })
         }
@@ -57,8 +62,11 @@ private struct RestorePage: View {
     let controller: RestoreController?
     let back: () -> Void
     let close: () -> Void
+    @Binding var folder: URL?
 
     @State private var isChoosing = false
+    /// this controller was given the folder already
+    @State private var hasChecked = false
     /// the picker couldn't give the folder
     @State private var isUnpicked = false
     /// the export of which the person said that no other device is left
@@ -80,9 +88,10 @@ private struct RestorePage: View {
             }
             .fileImporter(isPresented: $isChoosing, allowedContentTypes: [.folder]) { chosen in
                 switch chosen {
-                case .success(let folder):
+                case .success(let picked):
                     isUnpicked = false
-                    controller?.check(folder)
+                    folder = picked
+                    check(picked)
                 case .failure:
                     isUnpicked = true
                 }
@@ -96,8 +105,12 @@ private struct RestorePage: View {
                     KitAnnouncement.say(line)
                 }
             }
-            .onAppear { leaveOnceOver(screen?.isOver) }
+            .onAppear {
+                leaveOnceOver(screen?.isOver)
+                checkAgain(screen?.takesExport)
+            }
             .onChange(of: screen?.isOver) { leaveOnceOver($0) }
+            .onChange(of: screen?.takesExport) { checkAgain($0) }
     }
 
     @ViewBuilder
@@ -139,7 +152,10 @@ private struct RestorePage: View {
             KitPageNote(screen.isRestoring ? sidecarText("storage_restore_open_app") : nil)
             if screen.canCancel {
                 KitSection {
-                    KitButton(action: KitAction(label: String(localized: "Cancel")) { controller?.cancel() })
+                    KitButton(action: KitAction(label: String(localized: "Cancel")) {
+                        folder = nil
+                        controller?.cancel()
+                    })
                 }
             }
         case .offer(let export):
@@ -236,7 +252,7 @@ private struct RestorePage: View {
             KitPageNote(export.room)
             otherFolder
         } else {
-            let isAlone = aloneFor == export
+            let isAlone = export.isSame(as: aloneFor)
             KitSection { KitPlainText(text: sidecarText("storage_restore_other_device_app")) }
             if let dates = export.wait.line {
                 KitSection { KitPlainText(text: dates) }
@@ -280,6 +296,18 @@ private struct RestorePage: View {
         default:
             return nil
         }
+    }
+
+    private func check(_ folder: URL) {
+        guard let controller else { return }
+        hasChecked = true
+        controller.check(folder)
+    }
+
+    /// Once for a controller that opened after the folder was picked.
+    private func checkAgain(_ takesExport: Bool?) {
+        guard takesExport == true, !hasChecked, screen?.export == nil, screen?.error == nil, let folder else { return }
+        check(folder)
     }
 
     private func leaveOnceOver(_ isOver: Bool?) {

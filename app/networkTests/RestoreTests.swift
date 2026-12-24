@@ -76,6 +76,18 @@ struct RestoreTests {
         #expect(RestoreScreen.Export(memberCount: 2, needByteCount: 2, freeByteCount: 1, hasRoom: false).room == nil)
     }
 
+    /// The person's word that no other device is left stands after a restore was
+    /// given up, which counts the room anew, and not for another export.
+    @Test func theSameExportWithOtherRoomIsTheSame() {
+        var again = made
+        again.needByteCount = 5
+        again.hasRoom = false
+        #expect(again != made && again.isSame(as: made))
+        again.devices = [.init(id: "another", admittedAt: nil)]
+        #expect(!again.isSame(as: made))
+        #expect(!made.isSame(as: nil))
+    }
+
     /// What was written goes away, and nothing else can be pressed meanwhile.
     @Test func givingUpIsShownWhileItRuns() {
         let screen = RestoreScreen(

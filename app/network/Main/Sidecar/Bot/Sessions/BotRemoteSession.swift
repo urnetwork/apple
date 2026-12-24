@@ -129,13 +129,14 @@ enum BotRemoteWords {
         return BotRequestsScreen.Request(
             id: asked.requestId, version: row.version, kindId: isOffered ? asked.kindId : "", purposeId: "",
             isUntrusted: row.isUntrusted, title: asked.title, message: asked.message,
-            options: asked.options.map { .init(option: $0, choiceId: "", price: nil) },
+            options: asked.options.map { .init(option: $0, label: $0, choiceId: "", price: nil) },
             placeholder: asked.placeholder, text: text, plan: "", resetAt: nil, review: nil, canAlwaysWait: false,
             isAlwaysWait: false, hasAlwaysWaitFailed: false, disclosure: nil, disclosureShown: .loading,
             canAnswer: isOffered && (asked.kindId != SdkSidecarRunRequestInput || !isBlank), canCancel: isOffered,
             // the sdk takes one answer at a time
             isSending: !told.answeringId.isEmpty,
-            failedReasonId: isOffered && !failedId.isEmpty ? SdkSidecarRunRequestFailed : ""
+            failedReasonId: isOffered && !failedId.isEmpty ? SdkSidecarRunRequestFailed : "",
+            maybeCharged: asked.maybeCharged
         )
     }
 }

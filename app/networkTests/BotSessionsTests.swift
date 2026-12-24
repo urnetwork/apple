@@ -169,6 +169,11 @@ struct BotSessionsTests {
             let request = BotRemoteWords.request(row, elsewhere, in: thread(), text: "")
             #expect(request.kindId.isEmpty && !request.canAnswer && !request.canCancel)
         }
+        // it says there too that trying again may cost a second time
+        var charged = asked(SdkSidecarRunRequestSelect)
+        #expect(!choice.maybeCharged)
+        charged.maybeCharged = true
+        #expect(BotRemoteWords.request(row, charged, in: thread(), text: "").maybeCharged)
         // and a word needs one
         #expect(!BotRemoteWords.request(row, asked(SdkSidecarRunRequestInput), in: thread(), text: " ").canAnswer)
         #expect(BotRemoteWords.request(row, asked(SdkSidecarRunRequestInput), in: thread(), text: "x").canAnswer)

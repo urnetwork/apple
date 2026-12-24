@@ -198,6 +198,8 @@ struct BotThreadRequest {
     var placeholder = ""
     /// of a delivery (T70), whose own approval is the card to show
     var isDeliveryReview = false
+    /// nobody can tell whether the call that failed was charged
+    var maybeCharged = false
 }
 
 struct BotThreadPlan {
@@ -457,7 +459,7 @@ private extension BotThreadPart {
                 title: request.title, message: request.message, isClosed: request.closed,
                 requestId: request.requestId, kindId: request.method,
                 options: request.options.map(sidecarStrings) ?? [], placeholder: request.placeholder,
-                isDeliveryReview: request.isDeliveryReview
+                isDeliveryReview: request.isDeliveryReview, maybeCharged: request.maybeCharged
             ))
         } else if let plan = row.plan {
             self = .plan(BotThreadPlan(plan))

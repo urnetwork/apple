@@ -141,12 +141,12 @@ struct ProviderKeysTests {
 
     @Test func theAnswersOfAStoppedRunAreTheAppsWords() {
         func words(_ choiceId: String) -> String {
-            BotRequestCard.words(.init(option: "in English", choiceId: choiceId, price: nil))
+            BotRequestCard.words(.init(option: "in English", label: "in English", choiceId: choiceId, price: nil))
         }
         for choiceId in [SdkSidecarRunChoiceRetry, SdkSidecarRunChoiceLocalModel, SdkSidecarRunChoicePaidModel] {
             #expect(words(choiceId) != "in English")
             #expect(!BotRequestCard.decides(
-                .init(option: "", choiceId: choiceId, price: nil), purposeId: SdkSidecarRunPurposeProviderKey
+                .init(option: "", label: "", choiceId: choiceId, price: nil), purposeId: SdkSidecarRunPurposeProviderKey
             ))
         }
     }

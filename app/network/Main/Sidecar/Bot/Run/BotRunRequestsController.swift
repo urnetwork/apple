@@ -42,6 +42,8 @@ struct BotRequestsScreen: SidecarScreenValue {
         let failedReasonId: String
         /// of a run that a provider key stopped
         var keyStop: KeyStop?
+        /// nobody can tell whether the call that failed was charged
+        var maybeCharged = false
     }
 
     /// Why one of the person's provider keys stopped a run.
@@ -195,5 +197,6 @@ private extension BotRequestsScreen.Request {
                 providerText: request.providerText
             )
             : nil
+        maybeCharged = request.maybeCharged
     }
 }

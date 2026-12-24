@@ -125,6 +125,8 @@ struct BotRequestCard: View {
             request.message.isEmpty || request.keyStop != nil ? nil : request.message,
             isLimit ? limit : nil,
             request.keyStop.flatMap { ProviderKeysWords.said($0.providerText, by: $0.name) },
+            // before Retry, which can cost a second time
+            request.maybeCharged ? sidecarText("bot_run_maybe_charged") : nil,
             last,
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")

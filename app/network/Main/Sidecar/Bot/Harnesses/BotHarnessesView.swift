@@ -265,12 +265,17 @@ private struct BotHarnessAgentsSheet: View {
 }
 
 enum BotHarnessWords {
-    /// Which setting of the network keeps a device apart. Nil for none, and for
-    /// one that this build has no words for.
+    /// Why a device is kept apart: a setting of the network, or what this
+    /// computer can't do. Nil for none, and for one that this build has no
+    /// words for.
     static func denied(_ deniedById: String) -> String? {
         switch deniedById {
         case SdkSidecarHarnessDeniedByFeature: return sidecarText("bot_harnesses_denied_feature")
         case SdkSidecarHarnessDeniedByPolicy: return sidecarText("bot_harnesses_denied_policy")
+        case SdkSidecarErrorUnsupported: return sidecarText("ur_older_than_app")
+        case _ where SdkSidecarUnlockKindOf(deniedById) == SdkSidecarUnlockKindCannotAsk:
+            // this computer has no unlock to ask the person for
+            return sidecarText("unlock_unsupported")
         default: return nil
         }
     }

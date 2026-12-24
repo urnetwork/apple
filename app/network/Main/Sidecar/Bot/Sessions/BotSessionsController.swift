@@ -74,6 +74,8 @@ struct BotSessionsScreen: SidecarScreenValue {
         let deviceName: String
         /// an SdkSidecarSessionJoin*
         let stateId: String
+        /// why nothing of it could be opened, "" for one that ended
+        let errorId: String
         let isSending: Bool
         /// how many of the person's prompts arrived
         let sentCount: Int64
@@ -90,6 +92,8 @@ struct BotSessionsScreen: SidecarScreenValue {
     /// the one whose sessions show, "" for all
     var deviceId = ""
     var canFilter = false
+    /// why no session of another device can be joined from here, "" for none
+    var joinDeniedById = ""
     var query = ""
     /// an SdkSidecarSessionSearch*
     var searchId = ""
@@ -133,6 +137,7 @@ final class BotSessionsController: SidecarScreenController {
             }
             next.deviceId = snapshot.deviceId
             next.canFilter = snapshot.canFilter
+            next.joinDeniedById = snapshot.joinDeniedBy
             next.query = snapshot.query
             next.searchId = snapshot.search
             next.canRetrySearch = snapshot.canRetrySearch
@@ -253,6 +258,7 @@ private extension BotSessionsScreen.Joined {
         label = join.label
         deviceName = join.deviceName
         stateId = join.state
+        errorId = join.errorId
         isSending = join.sending
         sentCount = join.sentCount
     }

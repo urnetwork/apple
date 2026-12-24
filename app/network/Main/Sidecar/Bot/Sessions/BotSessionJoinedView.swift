@@ -50,7 +50,7 @@ struct BotSessionJoinedView: View {
                 case SdkSidecarSessionJoinLive:
                     EmptyView()
                 case SdkSidecarSessionJoinEnded:
-                    let ended = sidecarText("bot_agents_live_unavailable")
+                    let ended = BotSessionWords.ended(joined)
                     KitMessage(text: ended)
                         .onAppear { KitAnnouncement.say(ended) }
                 default:

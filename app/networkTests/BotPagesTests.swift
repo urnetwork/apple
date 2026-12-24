@@ -79,8 +79,24 @@ struct BotPagesTests {
     @Test func aDeviceThatTheNetworkKeepsApartSaysWhy() {
         #expect(BotHarnessWords.denied(SdkSidecarHarnessDeniedByFeature) == sidecarText("bot_harnesses_denied_feature"))
         #expect(BotHarnessWords.denied(SdkSidecarHarnessDeniedByPolicy) == sidecarText("bot_harnesses_denied_policy"))
+        #expect(BotHarnessWords.denied(SdkSidecarErrorUnsupported) == sidecarText("ur_older_than_app"))
+        #expect(BotHarnessWords.denied(SdkSidecarUnlockUnsupported) == sidecarText("unlock_unsupported"))
         #expect(BotHarnessWords.denied("") == nil)
         #expect(BotHarnessWords.denied("a later one") == nil)
+    }
+
+    @Test func aJoinedSessionThatShowsNothingSaysWhy() {
+        func ended(_ errorId: String, device: String = "desk") -> String {
+            BotSessionWords.ended(.init(
+                key: "run", label: "", deviceName: device, stateId: SdkSidecarSessionJoinEnded, errorId: errorId,
+                isSending: false, sentCount: 0
+            ))
+        }
+        #expect(ended("") == sidecarText("bot_agents_live_unavailable"))
+        #expect(ended("a later one") == sidecarText("bot_agents_live_unavailable"))
+        #expect(ended(SdkSidecarHarnessDeniedByPolicy) == sidecarText("bot_harnesses_denied_policy"))
+        #expect(ended(SdkSidecarReadNotAllowed) == sidecarText("sidecar_thread_link_denied", sidecarName("desk")))
+        #expect(!ended(SdkSidecarReadNotAllowed, device: "").isEmpty)
     }
 
     // MARK: a notice's title

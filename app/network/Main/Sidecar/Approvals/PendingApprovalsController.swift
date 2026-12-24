@@ -51,6 +51,15 @@ struct PendingApproval {
         let warnings: [ApprovalNote]
     }
 
+    /// Each is empty where nothing is known.
+    struct Claimed: Equatable {
+        /// the name that the device gave itself
+        var deviceName = ""
+        /// whose it is said to be
+        var memberEmail = ""
+        var isMine = false
+    }
+
     /// one of the old browser devices a cleanup removes
     struct OldDevice: Identifiable {
         let id: String
@@ -66,6 +75,8 @@ struct PendingApproval {
     let deviceName: String
     let deviceId: String
     let memberId: String
+    /// what the request to let a device in says of it, which nobody has checked
+    var claimed = Claimed()
     let at: Date?
     /// lines of digit groups, "" for none
     let safetyNumber: String
@@ -102,7 +113,8 @@ struct PendingApproval {
     let canRevoke: Bool
 
     /// All that it asks, without what the person sets on it: while this is the
-    /// same it is the same request.
+    /// same it is the same request. What the device says of itself is no part
+    /// of it, since the number is what is decided by.
     var asked: [String] {
         var asked = [key, kindId, actionId, text, safetyNumber]
         for note in meanings + warnings + reasons {
@@ -246,6 +258,9 @@ extension PendingApproval {
                 addedAt: sidecarDate(millis: $0.admittedAtMillis)
             )
         }
+        claimed = Claimed(
+            deviceName: detail.claimedDeviceName, memberEmail: detail.claimedMemberEmail, isMine: detail.claimedMemberMine
+        )
         asksPresence = detail.asksPresence
         asksCompare = detail.asksCompare
         isCompared = detail.compared

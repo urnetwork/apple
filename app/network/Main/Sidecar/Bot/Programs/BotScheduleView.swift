@@ -20,6 +20,11 @@ struct BotScheduleView: View {
             BotSchedulePage(screen: screen, controller: controller)
                 .onChange(of: screen?.review.isDone ?? false) { isDone in
                     if isDone {
+                        if screen?.form?.isOnThisDevice == true {
+                            // it runs with nobody looking, and one that fails or
+                            // pauses is told once. The system asks one time only
+                            Task { await BotProgramNotice.ask() }
+                        }
                         onDone()
                     }
                 }
@@ -630,6 +635,7 @@ enum BotScheduleWords {
         case SdkSidecarRunnerNotLive: return sidecarText("bot_agent_status_offline")
         case SdkSidecarRunnerReadOnly: return sidecarText("calendar_links_read_only")
         case SdkSidecarRunnerTemporary: return sidecarText("programs_runner_temporary")
+        case SdkSidecarRunnerNotStarting: return sidecarText("programs_runner_not_starting")
         default: return nil
         }
     }

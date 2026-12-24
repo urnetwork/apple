@@ -115,16 +115,46 @@ struct BotRequestCard: View {
         if let stop = request.keyStop {
             return ProviderKeysWords.stop(stop)
         }
+        if let title = Self.title(request) {
+            return title
+        }
         return request.title.isEmpty ? sidecarText("bot_run_request_title") : request.title
+    }
+
+    /// The title of a question that the harness asks for itself about a model,
+    /// in the person's language; nil for any other, whose own title stands.
+    static func title(_ request: BotRequestsScreen.Request) -> String? {
+        switch request.purposeId {
+        case SdkSidecarRunPurposeModelFailure:
+            return request.model.isEmpty ? nil : sidecarText("bot_run_model_stopped", sidecarName(request.model))
+        case SdkSidecarRunPurposeModel: return sidecarText("bot_run_another_model")
+        case SdkSidecarRunPurposeProvider: return sidecarText("bot_run_another_provider")
+        case SdkSidecarRunPurposeProviderScope:
+            return request.provider.isEmpty || request.model.isEmpty
+                ? nil : sidecarText("bot_run_provider_for", sidecarName(request.provider), sidecarName(request.model))
+        case SdkSidecarRunPurposePaidModel: return sidecarText("bot_run_choose_paid")
+        default: return nil
+        }
+    }
+
+    /// Why the model failed, in the person's language; nil for
+    /// a cause that this app has no words for, or another question.
+    static func cause(_ request: BotRequestsScreen.Request) -> String? {
+        request.purposeId == SdkSidecarRunPurposeModelFailure ? BotRunWords.failed(request.codeId) : nil
     }
 
     private func message(_ last: String? = nil) -> String? {
         let parts = [
             request.isUntrusted ? sidecarText("bot_run_untrusted_text") : nil,
-            // of a key the title says it, in the person's language
-            request.message.isEmpty || request.keyStop != nil ? nil : request.message,
+            // of a key the title says it, in the person's language, and of a
+            // model that failed its cause does
+            Self.cause(request) ?? (request.message.isEmpty || request.keyStop != nil ? nil : request.message),
+            request.purposeId == SdkSidecarRunPurposeModelFailure && !request.buyer.isEmpty
+                ? sidecarText("bot_run_credit_from", sidecarName(request.buyer)) : nil,
             isLimit ? limit : nil,
             request.keyStop.flatMap { ProviderKeysWords.said($0.providerText, by: $0.name) },
+            // before Retry, which can cost a second time
+            request.maybeCharged ? sidecarText("bot_run_maybe_charged") : nil,
             last,
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
@@ -161,7 +191,8 @@ struct BotRequestCard: View {
         }
     }
 
-    /// An answer the app has words for; else the program's own.
+    /// An answer the app has words for; else the program's own, as the sdk wrote
+    /// them out.
     static func words(_ option: BotRequestsScreen.Option) -> String {
         switch option.choiceId {
         case SdkSidecarRunChoicePaidModel:
@@ -173,11 +204,17 @@ struct BotRequestCard: View {
             )
         case SdkSidecarRunChoiceLocalModel: return sidecarText("bot_run_use_local")
         case SdkSidecarRunChoiceRetry: return String(localized: "Retry")
+        case SdkSidecarRunChoiceAnotherModel: return sidecarText("bot_run_another_model")
+        case SdkSidecarRunChoiceAnotherProvider: return sidecarText("bot_run_another_provider")
+        case SdkSidecarRunChoiceAddCredit: return sidecarText("compute_add_credit")
+        case SdkSidecarRunChoiceRaiseBudget: return sidecarText("bot_run_raise_budget")
+        case SdkSidecarRunChoiceOnce: return sidecarText("approval_word_once")
+        case SdkSidecarRunChoiceAlways: return String(localized: "Always")
         case SdkSidecarRunChoiceWaitForReset: return sidecarText("plan_limit_wait")
         case SdkSidecarRunChoiceStop: return sidecarText("bot_run_stop")
         case SdkSidecarRunChoiceSteer: return sidecarText("plan_steer")
         case SdkSidecarRunChoiceSendAnyway: return sidecarText("delivery_review_send_anyway")
-        default: return option.option
+        default: return option.label
         }
     }
 

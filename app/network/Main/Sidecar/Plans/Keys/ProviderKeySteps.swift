@@ -329,9 +329,6 @@ private struct ProviderKeyChoicesStep: View {
 
     /// as the person typed it, nil until they do
     @State private var limit: String?
-    /// what the person switched to, as an amount that is none changes nothing
-    /// in the sdk
-    @State private var isUnlimited: Bool?
     @State private var query = ""
     @State private var added = ""
     @State private var addedCount = 0
@@ -342,7 +339,6 @@ private struct ProviderKeyChoicesStep: View {
     let screen: ProviderKeysScreen
     let controller: ProviderKeysController?
 
-    private var hasNoLimit: Bool { isUnlimited ?? step.isUnlimited }
     /// The provider named none, so that the person does.
     private var isListMissing: Bool {
         step.listId == SdkSidecarProviderKeyListNone || step.listId == SdkSidecarProviderKeyListUnread
@@ -351,7 +347,7 @@ private struct ProviderKeyChoicesStep: View {
     var body: some View {
         KitSheet(heading: ProviderKeysWords.title(step)) {
             KitPageNote(step.isOpen ? sidecarText("provider_key_open_address") : nil)
-            if !hasNoLimit {
+            if !step.isUnlimited {
                 BotFormField(
                     label: sidecarText("provider_key_limit_field"), value: limit ?? step.limitText, kind: .amount
                 ) {
@@ -361,11 +357,10 @@ private struct ProviderKeyChoicesStep: View {
                 .padding(.top, KitSpace.gap(.block))
             }
             KitSection(
-                note: hasNoLimit ? nil : sidecarText("provider_key_limit_exact", sidecarName(step.reader))
+                note: step.isUnlimited ? nil : sidecarText("provider_key_limit_exact", sidecarName(step.reader))
             ) {
                 KitGroup {
-                    KitRow(title: String(localized: "No limit"), end: .toggle(isOn: hasNoLimit) { isOn in
-                        isUnlimited = isOn
+                    KitRow(title: String(localized: "No limit"), end: .toggle(isOn: step.isUnlimited) { isOn in
                         if isOn {
                             controller?.setNoLimit()
                         } else {
@@ -381,7 +376,7 @@ private struct ProviderKeyChoicesStep: View {
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel")) { controller?.cancel() },
                     primary: KitAction(
-                        label: String(localized: "Save"), isEnabled: step.canSave && hasNoLimit == step.isUnlimited
+                        label: String(localized: "Save"), isEnabled: step.canSave
                     ) { controller?.proceed(step) }
                 )
             }

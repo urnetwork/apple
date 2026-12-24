@@ -70,7 +70,7 @@ final class ComputePlans: ObservableObject {
         #if DIRECT_DOWNLOAD
         return nil
         #else
-        return ComputeAppStore()
+        return ComputeAppStore(family: .compute)
         #endif
     }
 
@@ -98,9 +98,17 @@ final class ComputePlans: ObservableObject {
         holder.follow(ready, id: id.map { AnyHashable([$0, AnyHashable(person), AnyHashable(isBeta)]) }, isShown: isActive)
     }
 
-    func setGuest(isKnown: Bool, isGuest: Bool) {
-        let next = !isKnown
-            ? SdkSidecarComputeGuestUnknown : isGuest ? SdkSidecarComputeGuestYes : SdkSidecarComputeGuestNo
+    /// Whether the network is a guest's, an SdkSidecarComputeGuest*: one has to
+    /// add a sign-in before they pay.
+    static func guestId(claim: Bool?, balance: SubscriptionBalanceViewModel) -> String {
+        guard GuestAccount.isGuestKnown(guestModeClaim: claim, serverAnswered: balance.isGuestKnown) else {
+            return SdkSidecarComputeGuestUnknown
+        }
+        return GuestAccount.isGuest(guestModeClaim: claim, serverGuest: balance.isGuest)
+            ? SdkSidecarComputeGuestYes : SdkSidecarComputeGuestNo
+    }
+
+    func setGuest(_ next: String) {
         guard next != guestId else { return }
         guestId = next
         controller?.setGuest(next)
@@ -219,6 +227,23 @@ final class ComputePlans: ObservableObject {
     }
 }
 
+extension ComputePlans.App {
+    @MainActor
+    init(openURL: OpenURLAction, balance: SubscriptionBalanceViewModel, connect: ConnectViewModel) {
+        self.init(
+            openPage: { url in
+                await withCheckedContinuation { opened in
+                    openURL(url) { opened.resume(returning: $0) }
+                }
+            },
+            checkGuest: {
+                Task { await balance.fetchSubscriptionBalance() }
+            },
+            reachingStore: { await connect.purchaseAroundConnection($0) }
+        )
+    }
+}
+
 /// A sheet that a person asked for before there was a controller to open it:
 /// the last one, and for a moment only, since later they are elsewhere.
 struct ComputeAsked {
@@ -278,18 +303,13 @@ private struct ComputePlansHost: ViewModifier {
         let isActive: Bool
     }
 
-    private struct Guest: Equatable {
-        let isKnown: Bool
-        let isGuest: Bool
-    }
-
     func body(content: Content) -> some View {
         content
             .environment(\.computePlans, plans)
             .modifier(ComputePlansPresenting(plans: plans, urApiService: urApiService))
             .onAppear { follow(followed) }
             .onChange(of: followed) { follow($0) }
-            .onChange(of: guest) { plans.setGuest(isKnown: $0.isKnown, isGuest: $0.isGuest) }
+            .onChange(of: guestId) { plans.setGuest($0) }
             .onChange(of: balance.currentSubscriptionStoreClass) { plans.setProStore($0) }
             .task(id: "\(person) \(balance.currentSubscriptionStoreClass)") { await readRenewals() }
             .onChange(of: plans.screen?.purchase.stateId == SdkSidecarComputePurchaseDone) { isDone in
@@ -315,34 +335,17 @@ private struct ComputePlansHost: ViewModifier {
         )
     }
 
-    private var guest: Guest {
-        let claim = deviceManager.parsedJwt?.guestMode
-        return Guest(
-            isKnown: GuestAccount.isGuestKnown(guestModeClaim: claim, serverAnswered: balance.isGuestKnown),
-            isGuest: GuestAccount.isGuest(guestModeClaim: claim, serverGuest: balance.isGuest)
-        )
+    private var guestId: String {
+        ComputePlans.guestId(claim: deviceManager.parsedJwt?.guestMode, balance: balance)
     }
 
     private func follow(_ followed: Followed) {
-        let openURL = openURL
-        let balance = balance
-        let connect = connect
         plans.follow(
             host.source, id: followed.readyId, person: followed.person, isBeta: followed.isBeta,
             isActive: followed.isActive,
-            app: .init(
-                openPage: { url in
-                    await withCheckedContinuation { opened in
-                        openURL(url) { opened.resume(returning: $0) }
-                    }
-                },
-                checkGuest: {
-                    Task { await balance.fetchSubscriptionBalance() }
-                },
-                reachingStore: { await connect.purchaseAroundConnection($0) }
-            )
+            app: .init(openURL: openURL, balance: balance, connect: connect)
         )
-        plans.setGuest(isKnown: guest.isKnown, isGuest: guest.isGuest)
+        plans.setGuest(guestId)
         plans.setProStore(balance.currentSubscriptionStoreClass)
     }
 

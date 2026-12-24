@@ -100,9 +100,13 @@ private struct TeamPage: View {
     private var network: some View {
         switch screen.accountId {
         case SdkSidecarTeamAccountPersonal:
-            // no store sells it yet, so there is no price and no button
-            KitSection(title: sidecarText("coming_soon")) {
+            KitSection {
                 KitPlainText(text: sidecarText("team_create_features"))
+            }
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("team_plan_info"), end: .go(), action: { open(.team(.plan)) })
+                }
             }
         case SdkSidecarTeamAccountStanding:
             KitMessage(text: sidecarText("team_standing"))
@@ -178,6 +182,7 @@ private struct TeamPage: View {
         case SdkSidecarTeamRowIdentityProvider: open(.team(.signIn))
         case SdkSidecarTeamRowCustomDomain: open(.team(.domains))
         case SdkSidecarTeamRowAuditLog: open(.team(.audit))
+        case SdkSidecarTeamRowBilling: open(.team(.plan))
         default: break
         }
     }

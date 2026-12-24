@@ -57,7 +57,7 @@ private struct TeamPeopleList: View {
                     person.isMe ? sidecarText("team_people_you") : nil,
                     TeamWords.personId(person.email, id: person.id),
                     TeamWords.role(person.roleId),
-                    person.isPending ? sidecarText("team_people_pending") : nil,
+                    person.waits,
                 ]),
                 end: .go(),
                 isSelected: person.id == besideId,
@@ -141,7 +141,7 @@ private struct TeamPersonPage: View {
                         supporting: KitRules.facts([
                             person.isMe ? sidecarText("team_people_you") : nil,
                             person.isRoleSigned ? sidecarText("team_people_signed_role") : nil,
-                            person.isPending ? sidecarText("team_people_pending") : nil,
+                            person.waits,
                         ])
                     )
                     KitFacts(facts: [
@@ -163,6 +163,13 @@ private struct TeamPersonPage: View {
             }
         }
         .privacySensitive()
+    }
+}
+
+private extension TeamPeopleScreen.Person {
+    /// What the person has no access for yet, nil for one who has it.
+    var waits: String? {
+        isPending ? sidecarText("team_people_pending") : isWaitingForSeat ? sidecarText("team_seat_waiting") : nil
     }
 }
 

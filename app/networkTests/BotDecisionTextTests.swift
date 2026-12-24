@@ -41,7 +41,7 @@ struct BotDecisionTextTests {
     private func request(_ kindId: String, option: String = "Keep", message: String = "") -> BotRequestsScreen.Request {
         .init(
             id: "request", version: 1, kindId: kindId, purposeId: "", isUntrusted: false, title: "Which one?",
-            message: message, options: [.init(option: option, choiceId: "", price: nil)], placeholder: "", text: "",
+            message: message, options: [.init(option: option, label: option, choiceId: "", price: nil)], placeholder: "", text: "",
             plan: "", resetAt: nil, review: nil, canAlwaysWait: false, isAlwaysWait: false, hasAlwaysWaitFailed: false,
             disclosure: nil, disclosureShown: .loading, canAnswer: true, canCancel: true, isSending: false,
             failedReasonId: ""
@@ -58,6 +58,17 @@ struct BotDecisionTextTests {
         expectWhole { text in
             BotRequestCard(request: request(SdkSidecarRunRequestConfirm, message: text), controller: nil, onDisclosure: {})
         }
+    }
+
+    /// Retry can cost a second time, so the question says it.
+    @Test func whatMayCostASecondTime() {
+        func height(_ maybeCharged: Bool) -> CGFloat {
+            var asked = request(SdkSidecarRunRequestSelect, option: "Retry")
+            asked.maybeCharged = maybeCharged
+            return self.height(BotRequestCard(request: asked, controller: nil, onDisclosure: {}))
+        }
+        let lineHeight = UIFont.preferredFont(forTextStyle: .footnote).lineHeight
+        #expect(height(false) + 2 * lineHeight < height(true))
     }
 
     @Test func aQuestionsOption() {

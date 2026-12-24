@@ -2,9 +2,9 @@
 //  ComputeAppStore.swift
 //  URnetwork
 //
-//  The compute plans in the App Store. A purchase is made for one network, and
-//  its transaction stays unfinished until the server answered for it, so the
-//  App Store itself keeps the proof over a restart.
+//  The compute plans and the Team plan in the App Store. A purchase is made for
+//  one network, and its transaction stays unfinished until the server answered
+//  for it, so the App Store itself keeps the proof over a restart.
 //
 
 #if !DIRECT_DOWNLOAD
@@ -14,12 +14,35 @@ import StoreKit
 import URnetworkSdk
 
 struct ComputeAppStore: ComputeStore {
+    /// What is sold together: one page's products, whose ids start alike.
+    enum Family: String {
+        /// "compute.mini.monthly"
+        case compute = "compute."
+        /// "team.seats3.yearly"
+        case team = "team."
+
+        func has(_ productId: String) -> Bool {
+            productId.hasPrefix(rawValue)
+        }
+
+        /// The period that the page says of the product, nil for one that it
+        /// has no words for.
+        func period(of productId: String) -> Product.SubscriptionPeriod.Unit? {
+            if productId.hasSuffix(".monthly") {
+                return .month
+            }
+            return self == .team && productId.hasSuffix(".yearly") ? .year : nil
+        }
+    }
+
     private static let marketId = "app_store"
+
+    let family: Family
 
     func read(_ productIds: [String]) async -> ComputeStoreRead? {
         guard let products = try? await Product.products(for: productIds) else { return nil }
         var read = ComputeStoreRead()
-        for product in products where Self.isMonthly(product) {
+        for product in products where isAsSaid(product) {
             read.products.append(.init(id: product.id, price: product.displayPrice))
         }
         for await entitlement in Transaction.currentEntitlements {
@@ -64,7 +87,7 @@ struct ComputeAppStore: ComputeStore {
     func proofs() async -> [ComputeStoreProof] {
         var proofs: [ComputeStoreProof] = []
         for await result in Transaction.unfinished {
-            if case .verified(let transaction) = result, Self.isCompute(transaction.productID) {
+            if case .verified(let transaction) = result, family.has(transaction.productID) {
                 proofs.append(Self.proof(transaction, result.jwsRepresentation))
             }
         }
@@ -79,16 +102,11 @@ struct ComputeAppStore: ComputeStore {
         }
     }
 
-    /// One product a plan: "compute.mini.monthly".
-    static func isCompute(_ productId: String) -> Bool {
-        productId.hasPrefix("compute.")
-    }
-
-    /// Only what renews each month, at one price: any other is not what the
-    /// sheet says.
-    private static func isMonthly(_ product: Product) -> Bool {
-        guard let subscription = product.subscription else { return false }
-        return subscription.subscriptionPeriod.unit == .month && subscription.subscriptionPeriod.value == 1
+    /// Only what renews each month, or each year where its id says so, at one
+    /// price: any other is not what the page says.
+    private func isAsSaid(_ product: Product) -> Bool {
+        guard let subscription = product.subscription, let unit = family.period(of: product.id) else { return false }
+        return subscription.subscriptionPeriod.unit == unit && subscription.subscriptionPeriod.value == 1
             && subscription.introductoryOffer == nil
     }
 

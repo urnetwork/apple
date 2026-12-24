@@ -366,6 +366,95 @@ struct BotProgramsTests {
         #expect(runner(SdkSidecarRunnerFits, isHere: false) == nil)
         #expect(runner(SdkSidecarRunnerThisDevice, isHere: true) == sidecarText("programs_runner_this"))
         #expect(runner(SdkSidecarRunnerNotLive, isHere: false) == sidecarText("bot_agent_status_offline"))
+        #expect(runner(SdkSidecarRunnerNotStarting, isHere: true) == sidecarText("programs_runner_not_starting"))
+    }
+
+    private let due = Date(timeIntervalSince1970: 1_760_000_000)
+
+    private func times(_ change: (inout BotProgramScreen.Times) -> Void = { _ in }) -> [String] {
+        var times = BotProgramScreen.Times(
+            key: "a", nextRunAt: due, isPaused: false, monthSavingNanoUsd: 0, isOnThisDevice: true
+        )
+        change(&times)
+        return (BotProgramWords.times(times) ?? "").components(separatedBy: "\n")
+    }
+
+    /// The next time comes all the same, and stands first.
+    @Test func whyTheLastTimeHadNoRunOrFailedIsALineUnderTheNext() {
+        let next = sidecarText("programs_row_next_run", BotProgramWords.time(due))
+        let at = BotProgramWords.time(due)
+        #expect(times() == [next])
+        for (id, words) in [
+            (SdkSidecarScheduleSkippedLate, "programs_schedule_skipped_late"),
+            (SdkSidecarScheduleSkippedBusy, "programs_schedule_skipped_busy"),
+            (SdkSidecarScheduleSkippedLimit, "programs_schedule_skipped_limit"),
+        ] {
+            #expect(times { $0.skippedId = id; $0.skippedAt = due } == [next, sidecarText(words, at)])
+        }
+        for (id, words) in [
+            (SdkSidecarScheduleFailedProvider, "programs_schedule_failed_provider"),
+            (SdkSidecarScheduleFailedPlanLimit, "programs_schedule_failed_plan_limit"),
+            (SdkSidecarScheduleFailedSpendLimit, "programs_schedule_failed_spend_limit"),
+            (SdkSidecarScheduleFailedUnanswered, "programs_schedule_failed_unanswered"),
+            ("one of a newer core", "programs_schedule_failed_unfinished"),
+        ] {
+            #expect(times { $0.failedId = id; $0.failedAt = due } == [next, sidecarText(words, at)])
+        }
+        #expect(times { $0.isInterrupted = true } == [next, sidecarText("programs_schedule_interrupted")])
+        #expect(
+            times { $0.nextRunAt = nil; $0.isNotStarting = true } == [sidecarText("programs_schedule_not_starting")]
+        )
+    }
+
+    /// What holds now comes before what became of the last time, and a run
+    /// before a time that had none.
+    @Test func aScheduleSaysOneThingUnderItsNextTime() {
+        let next = sidecarText("programs_row_next_run", BotProgramWords.time(due))
+        let at = BotProgramWords.time(due)
+        func all(_ change: (inout BotProgramScreen.Times) -> Void) -> [String] {
+            times {
+                $0.skippedId = SdkSidecarScheduleSkippedLate
+                $0.skippedAt = due
+                $0.failedId = SdkSidecarScheduleFailedProvider
+                $0.failedAt = due
+                $0.isInterrupted = true
+                change(&$0)
+            }
+        }
+        #expect(all { _ in } == [next, sidecarText("programs_schedule_failed_provider", at)])
+        #expect(all { $0.failedId = "" } == [next, sidecarText("programs_schedule_interrupted")])
+        #expect(
+            all { $0.nextRunAt = nil; $0.isNotStarting = true } == [sidecarText("programs_schedule_not_starting")]
+        )
+        #expect(
+            all { $0.isPaused = true; $0.pausedId = SdkSidecarSchedulePausedBudget }
+                == [sidecarText("programs_schedule_paused_budget")]
+        )
+    }
+
+    @Test func aPausedScheduleSaysWhatThePersonHasToDo() {
+        for (id, words) in [
+            (SdkSidecarSchedulePausedApproval, "programs_schedule_paused_approval"),
+            (SdkSidecarSchedulePausedModel, "programs_schedule_paused_model"),
+            (SdkSidecarSchedulePausedBudget, "programs_schedule_paused_budget"),
+            (SdkSidecarSchedulePausedBalance, "programs_schedule_paused_balance"),
+            (SdkSidecarSchedulePausedProgram, "programs_schedule_paused_program"),
+            ("", "programs_row_schedule_paused"),
+        ] {
+            #expect(times { $0.isPaused = true; $0.pausedId = id } == [sidecarText(words)])
+        }
+    }
+
+    @Test func aScheduleThatFailedOrPausedIsToldOfInWordsOfItsOwn() {
+        #expect(
+            BotProgramNotice.ending(SdkSidecarProgramNoticeScheduleFailed)
+                == sidecarText("programs_schedule_notice_failed")
+        )
+        #expect(
+            BotProgramNotice.ending(SdkSidecarProgramNoticeSchedulePaused)
+                == sidecarText("programs_schedule_notice_paused")
+        )
+        #expect(BotProgramNotice.ending(SdkSidecarProgramNoticeFailed) == sidecarText("program_status_failed"))
     }
 
     /// The app starts it itself, on a Mac alone.

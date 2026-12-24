@@ -97,7 +97,11 @@ enum ComputePlanWords {
         return said
     }
 
-    private static func said(_ purchase: ComputePlansScreen.Purchase) -> Said {
+    /// Of one that isn't done. `error` has the words of what is bought beside
+    /// the ones here.
+    static func said(
+        _ purchase: ComputePlansScreen.Purchase, error: (String) -> String? = ComputePlanWords.error
+    ) -> Said {
         switch purchase.stateId {
         case SdkSidecarComputePurchaseSignIn:
             return Said(why: sidecarText("compute_pay_guest"))

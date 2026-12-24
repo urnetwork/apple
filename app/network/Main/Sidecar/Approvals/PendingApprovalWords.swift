@@ -66,6 +66,24 @@ enum PendingApprovalWords {
         return facts
     }
 
+    /// What a device that asks to be let in says of itself.
+    static func claimed(_ claimed: PendingApproval.Claimed) -> [KitFact] {
+        var facts: [KitFact] = []
+        if !claimed.deviceName.isEmpty {
+            facts.append(KitFact(
+                label: sidecarText("approval_field_record_name"), value: sidecarName(claimed.deviceName)
+            ))
+        }
+        let whose = KitRules.facts([
+            claimed.isMine ? sidecarText("team_people_you") : nil,
+            claimed.memberEmail.isEmpty ? nil : sidecarAddress(claimed.memberEmail),
+        ])
+        if let whose {
+            facts.append(KitFact(label: sidecarText("approval_field_member"), value: whose))
+        }
+        return facts
+    }
+
     private static func kind(_ id: String) -> String? {
         switch id {
         case SdkSidecarApprovalKindAdmission: return sidecarText("settings_approval_admission")

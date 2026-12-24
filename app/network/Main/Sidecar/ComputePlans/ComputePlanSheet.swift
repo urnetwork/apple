@@ -269,7 +269,7 @@ struct ComputePlanFoot: View {
 }
 
 /// Said aloud too, once each time that it changes.
-private struct ComputeSaid: View {
+struct ComputeSaid: View {
     let said: ComputePlanWords.Said
     let isPageOpen: Bool
 

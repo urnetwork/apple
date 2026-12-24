@@ -112,6 +112,18 @@ struct IntroductionReturnTests {
         #expect(!mac.start().isDue(networkId: nil))
     }
 
+    // bought after the close: it doesn't come back when Pro ends, a year later
+    @Test func proEndsTheReturn() throws {
+        let mac = try Mac()
+        _ = mac.start().closed(networkId: "a", introductionComplete: false)
+        // another network's Pro says nothing about this one
+        mac.start().hasPro(networkId: "b")
+        mac.start().hasPro(networkId: nil)
+        #expect(mac.start().isDue(networkId: "a"))
+        mac.start().hasPro(networkId: "a")
+        #expect(!mac.start().isDue(networkId: "a"))
+    }
+
     // with no network to come back to, a close finishes, as it always did
     @Test func withoutANetworkACloseFinishes() throws {
         #expect(try Mac().start().closed(networkId: nil, introductionComplete: false) == .finishes)

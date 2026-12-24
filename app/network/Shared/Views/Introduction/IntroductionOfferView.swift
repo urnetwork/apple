@@ -111,6 +111,9 @@ struct IntroductionOfferView: View {
     }
 
     @State private var shownAt: Date? = nil
+    #if os(macOS)
+    @State private var isDeclined = false
+    #endif
 
     private var elapsedMillis: Int64 {
         guard let shownAt else { return 0 }
@@ -118,6 +121,11 @@ struct IntroductionOfferView: View {
     }
 
     private func decline(_ control: String, then action: () -> Void) {
+        #if os(macOS)
+        // a second Escape while the sheet goes
+        guard !isDeclined else { return }
+        isDeclined = true
+        #endif
         ClientEvents.shared.offerDeclined(control: control, elapsedMillis: elapsedMillis)
         action()
     }
@@ -330,6 +338,9 @@ struct IntroductionOfferView: View {
         .toolbar(.hidden, for: .navigationBar)
         #endif
         .onAppear {
+            #if os(macOS)
+            isDeclined = false
+            #endif
             guard shownAt == nil else { return }
             shownAt = Date()
             // the onboarding's last page, or the same page an email's offer

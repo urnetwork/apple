@@ -26,6 +26,9 @@ struct NetworkServerSheet: View {
     @StateObject private var viewModel: ViewModel
     @State private var presentVlessSettings = false
     @State private var presentControlDohSettings = false
+    #if os(macOS)
+    @State private var isApplied = false
+    #endif
 
     var currentApiUrl: String
     var currentConnectUrl: String
@@ -227,6 +230,19 @@ struct NetworkServerSheet: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 24)
+        #if os(macOS)
+        // not in apply: Use default network changes the fields too, and that
+        // change is kept as a draft after apply returns
+        .onDisappear {
+            if isApplied {
+                SheetDrafts.shared.clear(
+                    SheetDraftName.networkServerHost,
+                    SheetDraftName.networkServerApi,
+                    SheetDraftName.networkServerConnect
+                )
+            }
+        }
+        #endif
         .sheetOffTheFold(isPresented: $presentVlessSettings) {
             StatsSheetContainer(title: "VLESS") {
                 VlessSettingsView()
@@ -256,11 +272,7 @@ struct NetworkServerSheet: View {
         let applied = onApply(normalizedHost, normalizedApiUrl, normalizedConnectUrl)
         if applied {
             #if os(macOS)
-            SheetDrafts.shared.clear(
-                SheetDraftName.networkServerHost,
-                SheetDraftName.networkServerApi,
-                SheetDraftName.networkServerConnect
-            )
+            isApplied = true
             #endif
             viewModel.setStatusMessage("Switched to \(normalizedHost)")
             dismiss()

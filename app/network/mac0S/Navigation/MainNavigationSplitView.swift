@@ -254,8 +254,16 @@ struct MainNavigationSplitView: View {
         }
         .onAppear {
             setPresentationActive(presentationActive)
+            if isPro {
+                introductionReturn.hasPro(networkId: networkId)
+            }
             if introductionCanShow, introductionReturn.isDue(networkId: networkId) {
                 displayIntroduction = true
+            }
+        }
+        .onChange(of: isPro) { isPro in
+            if isPro {
+                introductionReturn.hasPro(networkId: networkId)
             }
         }
         // a widget tap lands on the connect tab. The dashboard widget does

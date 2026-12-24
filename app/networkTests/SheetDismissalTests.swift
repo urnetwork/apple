@@ -58,6 +58,29 @@ struct SheetGestureTests {
         #expect(answerToClick(SheetPress(clickCount: 2)) == .pass)
     }
 
+    // Control and the left button are the Mac's right click
+    @Test func aRightClickDoesNotClose() {
+        #expect(answerToClick(SheetPress(isRightClick: true)) == .pass)
+    }
+
+    // the first click closed the sheet: a button under it isn't pressed by the
+    // second, whether or not another sheet has the keyboard by then
+    @Test func theRestOfTheClickThatClosedReachesNothing() {
+        for sheet in [nil, SheetStanding()] {
+            var gesture = SheetGesture()
+            var answers: [SheetGesture.Answer] = []
+            for count in [1, 2, 3] {
+                answers.append(gesture.press(SheetPress(clickCount: count), on: count == 1 ? SheetStanding() : sheet))
+                answers.append(gesture.release(overSheet: false, at: 1, on: SheetStanding()))
+            }
+            #expect(answers == [.swallow, .close, .swallow, .swallow, .swallow, .swallow])
+            // a new click is one again
+            answers = [gesture.press(SheetPress(), on: nil)]
+            answers.append(gesture.release(overSheet: false, at: 1, on: SheetStanding()))
+            #expect(answers == [.pass, .pass])
+        }
+    }
+
     // the click that opened the sheet, and the one that brings the app back
     // from a wallet: the sheet has the keyboard only after it
     @Test func aClickFromBeforeTheSheetHadTheKeyboardDoesNotClose() {
@@ -180,6 +203,42 @@ struct SheetCloserTests {
         closer.updateCloseAction({ closed = "hidden" }, owner: UUID())
         closer.close()
         #expect(closed == "dismiss")
+    }
+
+    @Test func theStrictestPartHoldsTheSheet() {
+        let closer = SheetCloser()
+        let phrase = UUID()
+        let form = UUID()
+        closer.addHold(.held, owner: phrase)
+        closer.addHold(.free, owner: form)
+        #expect(closer.hold == .held)
+        closer.updateHold(.free, owner: phrase)
+        #expect(closer.hold == .free)
+        // rendered, but not shown
+        closer.updateHold(.held, owner: UUID())
+        #expect(closer.hold == .free)
+    }
+
+    @Test func aPartThatLeavesLetsGo() {
+        let closer = SheetCloser()
+        let page = UUID()
+        closer.addHold(.held, owner: page)
+        closer.removeHold(owner: page)
+        #expect(closer.hold == .free)
+    }
+
+    // the minute counts from the wait, not from a render or from before a hold
+    @Test func theWaitCountsFromItsStart() {
+        let closer = SheetCloser()
+        let request = UUID()
+        let secret = UUID()
+        closer.addHold(.waiting, owner: request, at: 100)
+        closer.updateHold(.waiting, owner: request, at: 130)
+        #expect(closer.waitingSince == 100)
+        closer.addHold(.held, owner: secret, at: 140)
+        closer.removeHold(owner: secret, at: 150)
+        #expect(closer.hold == .waiting)
+        #expect(closer.waitingSince == 150)
     }
 
     @Test func aSheetWithoutAWindowIsNeverClosed() {
@@ -306,9 +365,43 @@ struct SheetDismissalWiringTests {
             "Authenticate/CreateNetworkInstant/SeedphraseDisplayView.swift",
             "Main/Account/ApiKeys/ApiKeysView.swift",
             "Main/Account/Earnings/EarningsView.swift",
+            "Main/Account/Settings/SettingsView.swift",
             "Shared/Billing/StripeCheckoutView.swift",
             "Shared/Views/CryptoPay/RefundCodeView.swift",
         ])
+    }
+
+    /// A recovery phrase is shown once: the Mac's sheets that show it are held
+    /// where they open, not only inside its NavigationStack.
+    @Test func theSheetsOfARecoveryPhraseAreHeld() throws {
+        for path in [
+            "Authenticate/CreateNetworkInstant/CreateNetworkInstantView.swift",
+            "Main/Account/Settings/SettingsView.swift",
+        ] {
+            let source = try Self.source(path)
+            // the iPhone's is the first
+            let phrase = try #require(source.range(of: "SeedphraseDisplayView(", options: .backwards))
+            #expect(source[phrase.upperBound...].prefix(500).contains(".sheetHeld(true)"), "\(path)")
+        }
+    }
+
+    /// The closer keeps the closure and the modifier keeps the closer: with
+    /// the modifier in the closure no sheet's closer would ever go.
+    @Test func theSheetsDismissDoesNotKeepItsCloser() throws {
+        let source = try Self.source("Shared/Extensions/SheetDismissal.swift")
+        #expect(source.contains("dismiss: { [dismiss] in dismiss() }"))
+        #expect(!source.contains("dismiss: { dismiss() }"))
+    }
+
+    /// "Use default network" changes the fields as it applies them, and the
+    /// change is kept as a draft after that: the drafts go with the sheet.
+    @Test func theServerSheetsDraftsGoAfterItsFieldsLastChange() throws {
+        let source = try Self.source("Shared/Views/NetworkServerSheet/NetworkServerSheet.swift")
+        let clear = try #require(source.range(of: "SheetDrafts.shared.clear("))
+        let gone = try #require(source.range(of: ".onDisappear {"))
+        let apply = try #require(source.range(of: "private func apply("))
+        #expect(gone.upperBound < clear.lowerBound && clear.upperBound < apply.lowerBound)
+        #expect(source[apply.upperBound...].contains("isApplied = true"))
     }
 
     /// The sheets whose x cleans up: closing any other way runs the same.
@@ -340,6 +433,12 @@ struct SheetDismissalWiringTests {
         let start = try #require(page.range(of: ".onSheetClose {"))
         let action = page[start.upperBound...].prefix(while: { $0 != "}" })
         #expect(action.contains("decline(SdkOfferDeclineControlSystemDismiss, then: continueFree)"))
+        // a second Escape while the sheet goes doesn't count again
+        let decline = try #require(page.range(of: "private func decline("))
+        let declined = page[decline.upperBound...].prefix(400)
+        let once = try #require(declined.range(of: "guard !isDeclined else { return }"))
+        let counted = try #require(declined.range(of: "offerDeclined("))
+        #expect(once.upperBound < counted.lowerBound)
         // and that link finishes the introduction
         #expect(try Self.source("Shared/Views/Introduction/IntroductionView.swift").contains("continueFree: close,"))
     }

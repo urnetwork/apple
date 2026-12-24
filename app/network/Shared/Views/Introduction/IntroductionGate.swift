@@ -96,6 +96,14 @@ struct IntroductionReturn {
         return .returns
     }
 
+    /// `networkId` has Pro, bought since it closed the introduction: that one
+    /// isn't coming back, not even when Pro ends.
+    func hasPro(networkId: String?) {
+        if let networkId, defaults.string(forKey: Self.defaultsKey) == networkId {
+            clear()
+        }
+    }
+
     /// Finished: nothing comes back.
     func clear() {
         defaults.removeObject(forKey: Self.defaultsKey)

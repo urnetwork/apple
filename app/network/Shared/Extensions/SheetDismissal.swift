@@ -90,6 +90,8 @@ struct SheetPress {
     var isUnder = true
     /// on that window's title bar, which still moves the window
     var isTitleBar = false
+    /// Control is down, which makes it a right click
+    var isRightClick = false
     var clickCount = 1
     var time: TimeInterval = 1
 }
@@ -105,8 +107,8 @@ struct SheetEscape {
     var time: TimeInterval = 1
 }
 
-/// The rules for closing a sheet, with the one state they need: a press that
-/// began outside and hasn't ended.
+/// The rules for closing a sheet, with the state they need: a press that began
+/// outside and hasn't ended, and a click that closed a sheet.
 struct SheetGesture {
 
     enum Answer {
@@ -121,6 +123,10 @@ struct SheetGesture {
     static let longestWait: TimeInterval = 60
 
     private(set) var isPressed = false
+    /// The last click closed a sheet. The rest of a double click isn't for what
+    /// lay under it.
+    private var hasClosed = false
+    private var isRest = false
 
     /// Whether only the sheet's buttons close it at `time`.
     static func stays(_ sheet: SheetStanding, at time: TimeInterval) -> Bool {
@@ -134,10 +140,20 @@ struct SheetGesture {
         }
     }
 
-    mutating func press(_ press: SheetPress, on sheet: SheetStanding) -> Answer {
+    /// `sheet` is the one with the keyboard; nil while none has it.
+    mutating func press(_ press: SheetPress, on sheet: SheetStanding?) -> Answer {
+        isRest = hasClosed && press.clickCount > 1
+        if isRest {
+            return .swallow
+        }
+        hasClosed = false
+        guard let sheet else {
+            isPressed = false
+            return .pass
+        }
         isPressed = sheet.isKey && sheet.isTop
             && sheet.keySince < press.time
-            && press.isUnder && !press.isTitleBar
+            && press.isUnder && !press.isTitleBar && !press.isRightClick
             && press.clickCount == 1
             && !Self.stays(sheet, at: press.time)
         return isPressed ? .swallow : .pass
@@ -146,11 +162,16 @@ struct SheetGesture {
     /// The left button came up, over the sheet or not. The press was taken
     /// from the window below, so its end is too.
     mutating func release(overSheet: Bool, at time: TimeInterval, on sheet: SheetStanding) -> Answer {
+        if isRest {
+            isRest = false
+            return .swallow
+        }
         guard isPressed else {
             return .pass
         }
         isPressed = false
-        return overSheet || !sheet.isTop || Self.stays(sheet, at: time) ? .swallow : .close
+        hasClosed = !overSheet && sheet.isTop && !Self.stays(sheet, at: time)
+        return hasClosed ? .close : .swallow
     }
 
     func escape(_ escape: SheetEscape, on sheet: SheetStanding) -> Answer {
@@ -171,16 +192,39 @@ final class SheetCloser: ObservableObject {
     /// what the shown parts of the sheet do to close it, each at its depth in
     /// the others
     private var closeActions: [(owner: UUID, depth: Int, close: () -> Void)] = []
-    private var hold = SheetHold.free
-    private var waitingSince: TimeInterval = 0
+    /// what the shown parts of the sheet ask for
+    private var holds: [UUID: SheetHold] = [:]
+    private(set) var waitingSince: TimeInterval = 0
     private var keySince: TimeInterval = .infinity
     private var keyObserver: NSObjectProtocol?
 
-    func setHold(_ hold: SheetHold, at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
-        if hold == .waiting && self.hold != .waiting {
+    /// The strictest of them.
+    var hold: SheetHold {
+        holds.values.reduce(.free) { $0.joined($1) }
+    }
+
+    /// `owner` shows and asks for `hold`.
+    func addHold(_ hold: SheetHold, owner: UUID, at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        setHold(hold, owner: owner, at: time)
+    }
+
+    /// `owner` rendered again. Nothing for one that doesn't show.
+    func updateHold(_ hold: SheetHold, owner: UUID, at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        if holds[owner] != nil {
+            setHold(hold, owner: owner, at: time)
+        }
+    }
+
+    func removeHold(owner: UUID, at time: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        setHold(nil, owner: owner, at: time)
+    }
+
+    private func setHold(_ hold: SheetHold?, owner: UUID, at time: TimeInterval) {
+        let before = self.hold
+        holds[owner] = hold
+        if self.hold == .waiting && before != .waiting {
             waitingSince = time
         }
-        self.hold = hold
     }
 
     /// `owner` shows, `depth` parts inside the outermost.
@@ -263,8 +307,9 @@ final class SheetCloser: ObservableObject {
     }
 }
 
-/// Watches the app's own events while a sheet is open. Other apps' events
-/// never arrive here, and an open menu tracks its own, so it closes first.
+/// Watches the app's own events from the first sheet on: the rest of a double
+/// click arrives after the sheet it closed is gone. Other apps' events never
+/// arrive here, and an open menu tracks its own, so it closes first.
 @MainActor
 final class SheetDismissalWatcher {
 
@@ -297,11 +342,6 @@ final class SheetDismissalWatcher {
 
     func remove(_ closer: SheetCloser) {
         closers.removeAll { $0 === closer }
-        if closers.isEmpty, let monitor {
-            NSEvent.removeMonitor(monitor)
-            self.monitor = nil
-            gesture = SheetGesture()
-        }
     }
 
     /// Whether the event stops here.
@@ -320,17 +360,15 @@ final class SheetDismissalWatcher {
 
     private func pressStarted(_ event: NSEvent) -> Bool {
         pressed = closers.last { $0.window?.isKeyWindow == true }
-        guard let pressed, let window = event.window else {
-            gesture = SheetGesture()
-            return false
-        }
+        let window = event.window
         let press = SheetPress(
-            isUnder: pressed.isOver(window),
-            isTitleBar: window.contentLayoutRect.maxY < event.locationInWindow.y,
+            isUnder: window.map { pressed?.isOver($0) ?? false } ?? false,
+            isTitleBar: window.map { $0.contentLayoutRect.maxY < event.locationInWindow.y } ?? false,
+            isRightClick: event.modifierFlags.contains(.control),
             clickCount: event.clickCount,
             time: event.timestamp
         )
-        return gesture.press(press, on: pressed.standing) != .pass
+        return gesture.press(press, on: pressed?.standing) != .pass
     }
 
     private func pressEnded(_ event: NSEvent) -> Bool {
@@ -392,33 +430,8 @@ struct SheetDismissal: ViewModifier {
         content
             .environment(\.sheetCloser, closer)
             .environment(\.sheetCloseDepth, 0)
-            .onPreferenceChange(SheetHoldKey.self) { [closer] hold in
-                MainActor.assumeIsolated {
-                    closer.setHold(hold)
-                }
-            }
-            .background(SheetWindowReader(closer: closer, dismiss: { dismiss() }))
-    }
-}
-
-private struct SheetHoldKey: PreferenceKey {
-    static let defaultValue = SheetHold.free
-
-    static func reduce(value: inout SheetHold, nextValue: () -> SheetHold) {
-        value = value.joined(nextValue())
-    }
-}
-
-/// Adds to what the content inside asks for: a plain preference would replace
-/// it.
-private struct SheetHolding: ViewModifier {
-
-    let hold: SheetHold
-
-    func body(content: Content) -> some View {
-        content.transformPreference(SheetHoldKey.self) { value in
-            value = value.joined(hold)
-        }
+            // only the dismiss: self holds the closer, which keeps the closure
+            .background(SheetWindowReader(closer: closer, dismiss: { [dismiss] in dismiss() }))
     }
 }
 
@@ -442,6 +455,27 @@ private extension EnvironmentValues {
     var sheetCloseDepth: Int {
         get { self[SheetCloseDepthKey.self] }
         set { self[SheetCloseDepthKey.self] = newValue }
+    }
+}
+
+/// Tells the sheet what the part it shows asks for, for as long as it shows it.
+/// Not a preference: those may end at a NavigationStack.
+private struct SheetHolding: ViewModifier {
+
+    @Environment(\.sheetCloser) private var closer
+    @State private var owner = UUID()
+
+    let hold: SheetHold
+
+    func body(content: Content) -> some View {
+        closer?.updateHold(hold, owner: owner)
+        return content
+            .onAppear {
+                closer?.addHold(hold, owner: owner)
+            }
+            .onDisappear {
+                closer?.removeHold(owner: owner)
+            }
     }
 }
 

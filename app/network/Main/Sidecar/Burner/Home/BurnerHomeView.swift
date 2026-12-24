@@ -94,13 +94,7 @@ private struct BurnerHomePage: View {
     private func content(_ screen: BurnerHomeScreen) -> some View {
         switch screen.body {
         case SdkSidecarBurnerHomeOff:
-            // the mail is off for the network: what that means, and the way on
-            KitMessage(
-                text: sidecarText("burner_mail_off"),
-                action: records?.canTurnOn == true
-                    ? KitAction(label: sidecarText("burner_records_enable")) { open(.records) }
-                    : nil
-            )
+            mailOff(screen)
         case SdkSidecarBurnerHomeElsewhere:
             KitSection {
                 BurnerElsewhere(receiver: screen.receiver, onPair: onPair) { open(.indexer) }
@@ -110,6 +104,90 @@ private struct BurnerHomePage: View {
         default:
             // a body this build doesn't know isn't drawn as an empty mailbox
             KitMessage(text: sidecarText("burner_unavailable"))
+        }
+    }
+
+    /// The mail is off for the network: what that means, the way on, and the
+    /// logins the person saved, which stay theirs without any mail.
+    @ViewBuilder
+    private func mailOff(_ screen: BurnerHomeScreen) -> some View {
+        let turnOn = records?.canTurnOn == true
+            ? KitAction(label: sidecarText("burner_records_enable")) { open(.records) } : nil
+        let isAlone = screen.loginCount == 0 && screen.addLoginKey.isEmpty && screen.loginsErrorId.isEmpty
+        KitSection {
+            if screen.loginsNeedMail {
+                KitAttention(
+                    title: sidecarText("burner_mail_off"),
+                    message: sidecarText("burner_mail_off_gives"),
+                    actions: [turnOn].compactMap { $0 }
+                )
+            } else {
+                KitMessage(text: sidecarText("burner_mail_off"), action: turnOn, isInCard: !isAlone)
+            }
+        }
+        if KitRules.tier(count: screen.loginCount) != .small {
+            search(screen, label: sidecarText("burner_search_title"))
+        }
+        if !screen.loginsErrorId.isEmpty {
+            KitSection(title: sidecarText("burner_logins")) {
+                loginsUnread(screen.loginsErrorId)
+            }
+        }
+        logins(screen)
+        if screen.logins.rows.isEmpty, 0 < screen.loginCount {
+            KitSection {
+                KitMessage(text: sidecarText("bot_agents_no_match"))
+            }
+        }
+    }
+
+    /// The logins no category holds, and every one while mail is off. Each
+    /// opens on a page of its own.
+    @ViewBuilder
+    private func logins(_ screen: BurnerHomeScreen) -> some View {
+        if !screen.logins.rows.isEmpty || (screen.loginCount == 0 && !screen.addLoginKey.isEmpty) {
+            KitSection(
+                title: sidecarText("burner_logins"),
+                action: screen.addLoginKey.isEmpty ? nil : KitAction(label: sidecarText("burner_category_add_site")) {
+                    open(.category(label: screen.addLoginKey, isAddingSite: true))
+                }
+            ) {
+                KitRows(rows: screen.logins.rows) { login in
+                    KitRow(
+                        title: login.title,
+                        supporting: BurnerHomeWords.line(login),
+                        end: .go(),
+                        isSelected: open.selected == .category(label: login.pageKey),
+                        action: { open(.category(label: login.pageKey)) }
+                    )
+                }
+                BurnerMore(edges: screen.logins.edges, count: screen.logins.rows.count) {
+                    controller?.loadMoreLogins()
+                }
+            }
+        }
+    }
+
+    /// Why the saved logins are not here. One this device may not read is not
+    /// read by trying again.
+    private func loginsUnread(_ errorId: String) -> some View {
+        let isNotConsented = errorId == SdkSidecarMailErrorNotConsented
+        return KitMessage(
+            text: isNotConsented ? sidecarText("burner_logins_not_consented") : sidecarText("burner_logins_failed"),
+            action: isNotConsented ? nil : KitAction(label: String(localized: "Retry")) { controller?.retry() },
+            isInCard: true
+        )
+    }
+
+    private func search(_ screen: BurnerHomeScreen, label: String) -> some View {
+        KitSection {
+            KitSearch(text: $filter, label: label)
+                .onAppear { filter = screen.query }
+                .onChange(of: filter) { query in
+                    if query != screen.query {
+                        controller?.search(query)
+                    }
+                }
         }
     }
 
@@ -132,22 +210,19 @@ private struct BurnerHomePage: View {
         KitSection {
             top(screen)
         }
-        // the first address is asked for above
-        ComputeSuggestion(isBurner: true, isUsed: screen.canAddInbox, onStart: nil)
-        if KitRules.tier(count: screen.categoryCount + screen.inboxCount + screen.groupCount) == .large {
-            KitSection {
-                KitSearch(text: $filter, label: sidecarText("burner_filter_home"))
-                    .onAppear { filter = screen.query }
-                    .onChange(of: filter) { query in
-                        if query != screen.query {
-                            controller?.search(query)
-                        }
-                    }
-            }
+        // with neither, it isn't known yet whether the person has an address
+        if screen.create != nil || screen.canAddInbox {
+            // the first address is asked for above
+            ComputeSuggestion(isBurner: true, isUsed: screen.canAddInbox, onStart: nil)
+        }
+        let count = screen.categoryCount + screen.inboxCount + screen.groupCount + screen.loginCount
+        if KitRules.tier(count: count) == .large {
+            search(screen, label: sidecarText("burner_filter_home"))
         }
         inboxes(screen)
         groups(screen)
         categories(screen)
+        logins(screen)
     }
 
     private func top(_ screen: BurnerHomeScreen) -> some View {
@@ -273,13 +348,8 @@ private struct BurnerHomePage: View {
             ) {
                 unreadable(screen.categoriesErrorId)
                 if !screen.loginsErrorId.isEmpty {
-                    KitMessage(
-                        text: screen.loginsErrorId == SdkSidecarMailErrorNotConsented
-                            ? sidecarText("burner_logins_not_consented")
-                            : sidecarText("burner_logins_failed"),
-                        isInCard: true
-                    )
-                    .padding(.bottom, KitSpace.gap(.tight))
+                    loginsUnread(screen.loginsErrorId)
+                        .padding(.bottom, KitSpace.gap(.tight))
                 }
                 if screen.categoryCount == 0, screen.categoriesErrorId.isEmpty {
                     KitMessage(text: sidecarText("burner_categories_empty"), isInCard: true)
@@ -567,17 +637,26 @@ enum BurnerHomeWords {
         KitRules.facts([
             row.isPaused ? sidecarText("burner_paused") : nil,
             row.address != row.id || !row.sites.isEmpty ? burnerAddress(row.address) : nil,
-            holds(row),
+            holds(password: row.hasPassword, passkey: row.hasPasskey, code: row.hasCode, notes: row.hasNotes),
         ])
     }
 
-    /// What a category's logins hold, never a value: "Password, Code, Notes".
-    private static func holds(_ row: BurnerHomeScreen.Category) -> String? {
+    static func line(_ login: CategoryScreen.Login) -> String? {
+        KitRules.facts([
+            login.account,
+            login.state == SdkSidecarMailLoginArchived ? sidecarText("burner_category_burned") : nil,
+            holds(password: login.hasPassword, passkey: login.hasPasskey, code: login.hasCode, notes: login.hasNotes),
+        ])
+    }
+
+    /// What a login or a category's logins hold, never a value: "Password,
+    /// Code, Notes".
+    private static func holds(password: Bool, passkey: Bool, code: Bool, notes: Bool) -> String? {
         let parts = [
-            row.hasPassword ? String(localized: "Password") : nil,
-            row.hasPasskey ? sidecarText("burner_category_passkey") : nil,
-            row.hasCode ? sidecarText("burner_code") : nil,
-            row.hasNotes ? sidecarText("burner_notes") : nil,
+            password ? String(localized: "Password") : nil,
+            passkey ? sidecarText("burner_category_passkey") : nil,
+            code ? sidecarText("burner_code") : nil,
+            notes ? sidecarText("burner_notes") : nil,
         ].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }

@@ -33,6 +33,21 @@ struct CategoryScreen: SidecarScreenValue {
         let hasCode: Bool
         let hasPasskey: Bool
         let canRotate: Bool
+        /// what opens it on a page of its own, "" in a category's list
+        let pageKey: String
+
+        /// By its site, else by who signs in with it, else by its address.
+        var title: String {
+            if !name.isEmpty {
+                return name
+            }
+            return username.isEmpty ? burnerAddress(address) : username
+        }
+
+        /// Who signs in, where the title doesn't say it.
+        var account: String? {
+            name.isEmpty || username.isEmpty ? nil : username
+        }
     }
 
     /// The logins that changed on one day.
@@ -246,7 +261,7 @@ final class CategoryController: SidecarScreenController {
         return index == logins.count ? headed : []
     }
 
-    private static func login(_ login: SdkSidecarMailLogin) -> CategoryScreen.Login {
+    static func login(_ login: SdkSidecarMailLogin) -> CategoryScreen.Login {
         .init(
             id: login.key,
             version: login.version,
@@ -258,7 +273,8 @@ final class CategoryController: SidecarScreenController {
             hasNotes: login.hasNotes,
             hasCode: login.hasCode,
             hasPasskey: login.hasPasskey,
-            canRotate: login.canRotate
+            canRotate: login.canRotate,
+            pageKey: login.pageKey
         )
     }
 

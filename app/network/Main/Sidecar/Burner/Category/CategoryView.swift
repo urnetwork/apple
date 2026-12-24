@@ -42,7 +42,8 @@ private struct CategoryPage: View {
             }
             KitRead(
                 shown: shown,
-                words: burnerReadWords(shown, empty: sidecarText("burner_category_unavailable")),
+                words: burnerReadWords(shown, empty: isLogins
+                    ? sidecarText("burner_category_login_unavailable") : sidecarText("burner_category_unavailable")),
                 onRetry: { controller?.retry() }
             ) {
                 if let screen {
@@ -67,9 +68,15 @@ private struct CategoryPage: View {
         }
     }
 
+    /// No category, but saved logins that none holds: one of them, or, with no
+    /// name of its own, their list.
+    private var isLogins: Bool { screen?.state == SdkSidecarMailCategoryLogins }
+
     private var title: String {
-        let name = screen?.name ?? ""
-        return name.isEmpty ? sidecarText("burner_category") : name
+        if let name = screen?.name, !name.isEmpty {
+            return name
+        }
+        return isLogins ? sidecarText("burner_logins") : sidecarText("burner_category")
     }
 
     /// What the last Pause, Resume or Burn came to.
@@ -105,22 +112,13 @@ private struct CategoryPage: View {
 
     @ViewBuilder
     private func content(_ screen: CategoryScreen) -> some View {
-        KitSection {
-            KitRows(rows: screen.addresses) { address in
-                KitRow(
-                    title: burnerAddress(address.id),
-                    supporting: CategoryWords.address(address, state: screen.state),
-                    end: .act(KitAction(label: String(localized: "Copy")) { KitCopy.copy(address.id) })
-                )
-            }
-            if screen.state == SdkSidecarMailCategoryPaused {
-                KitNote(text: sidecarText("burner_category_pause_line"))
-                    .padding(.top, KitSpace.gap(.tight))
-            }
+        if !isLogins {
+            addresses(screen)
         }
+        let isOne = isLogins && !screen.name.isEmpty
         KitSection(
-            title: sidecarText("burner_sites", screen.loginCount),
-            action: screen.canAddLogin
+            title: isOne ? nil : sidecarText("burner_sites", screen.loginCount),
+            action: screen.canAddLogin && !isOne
                 ? KitAction(label: sidecarText("burner_category_add_site")) { controller?.openForm("") }
                 : nil
         ) {
@@ -136,8 +134,26 @@ private struct CategoryPage: View {
                 controller?.loadMoreLogins()
             }
         }
-        KitSection(title: sidecarText("burner_folder_inbox")) {
-            mail(screen)
+        if !isLogins {
+            KitSection(title: sidecarText("burner_folder_inbox")) {
+                mail(screen)
+            }
+        }
+    }
+
+    private func addresses(_ screen: CategoryScreen) -> some View {
+        KitSection {
+            KitRows(rows: screen.addresses) { address in
+                KitRow(
+                    title: burnerAddress(address.id),
+                    supporting: CategoryWords.address(address, state: screen.state),
+                    end: .act(KitAction(label: String(localized: "Copy")) { KitCopy.copy(address.id) })
+                )
+            }
+            if screen.state == SdkSidecarMailCategoryPaused {
+                KitNote(text: sidecarText("burner_category_pause_line"))
+                    .padding(.top, KitSpace.gap(.tight))
+            }
         }
     }
 
@@ -206,9 +222,9 @@ private struct CategoryLoginCard: View {
     var body: some View {
         VStack(spacing: 0) {
             KitRow(
-                title: login.name.isEmpty ? burnerAddress(login.address) : login.name,
+                title: login.title,
                 supporting: KitRules.facts([
-                    login.username,
+                    login.account,
                     login.hasPasskey ? sidecarText("burner_category_passkey") : nil,
                     isArchived ? sidecarText("burner_category_burned") : nil,
                 ]),
@@ -243,7 +259,9 @@ private struct CategoryLoginCard: View {
                 ? KitAction(label: sidecarText("burner_category_rotate_password")) {
                     controller?.openPasswordRotation(login.id)
                 } : nil,
-            KitAction(label: sidecarText("burner_login_mail_from")) { controller?.showUses(of: login.id) },
+            // without an address no mail came for it
+            login.address.isEmpty
+                ? nil : KitAction(label: sidecarText("burner_login_mail_from")) { controller?.showUses(of: login.id) },
         ].compactMap { $0 }
     }
 

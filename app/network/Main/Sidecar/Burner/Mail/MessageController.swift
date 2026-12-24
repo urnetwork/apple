@@ -48,8 +48,21 @@ struct MessageScreen: SidecarScreenValue, CustomStringConvertible {
     struct File: SidecarRow {
         let id: String
         let version: Int64
+        /// what the sdk reads it by, 0 where this device can only list it
+        let number: Int
         let name: String
         let byteCount: Int64
+        /// "PDF", or "" where it has none to show
+        let format: String
+        /// what its name says it is, where its content is another kind
+        let nameFormat: String
+        let disagrees: Bool
+        /// opening it can run code
+        let runs: Bool
+        let canSave: Bool
+        let canOpen: Bool
+
+        var isWarned: Bool { disagrees || runs }
     }
 
     /// What the person can do: an SdkSidecarMailAct* or SdkSidecarMailChange*
@@ -62,8 +75,18 @@ struct MessageScreen: SidecarScreenValue, CustomStringConvertible {
     var version: Int64 = 0
     var shown = KitShown.loading
     var message: Message?
-    /// the sender's words
+    /// the message as it was sent, empty where its text shows
+    var sent: [MailBlock] = []
+    /// its text
     var blocks: [Block] = []
+    /// an SdkSidecarMailLeftOut* value
+    var leftOut = SdkSidecarMailLeftOutNone
+    /// whether its text shows instead, nil where that isn't offered
+    var showsText: Bool?
+    /// an SdkSidecarMailWebPictures* value, and how often the person asked for
+    /// them here
+    var webPictures = SdkSidecarMailWebPicturesNone
+    var webPictureLoad = 0
     /// the message's own header fields
     var headers = ""
     var files = SidecarRows<File>()
@@ -112,12 +135,17 @@ final class MessageController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.message = snapshot.message.map(Self.message)
         if !snapshot.keepContent {
+            next.sent = Self.sent(snapshot.content?.blocks)
             next.blocks = Self.blocks(snapshot.content)
+            next.leftOut = snapshot.content?.leftOut ?? SdkSidecarMailLeftOutNone
             next.headers = burnerValues(snapshot.content?.headers?.len()) { index in
                 // a field's own name, which no language changes
                 snapshot.content?.headers?.get(index).map { $0.name + ": " + $0.value }
             }.joined(separator: "\n")
         }
+        next.showsText = snapshot.canShowAsText ? snapshot.asText : nil
+        next.webPictures = snapshot.webPictures
+        next.webPictureLoad = snapshot.webPictureLoad
         next.fileCount = snapshot.fileCount
         next.fileByteCount = snapshot.fileByteCount
         next.canSearchFiles = snapshot.canSearchFiles
@@ -129,7 +157,19 @@ final class MessageController: SidecarScreenController {
         next.notice = snapshot.notice.map(MailNotice.init)
         let fits = next.files.apply(snapshot.fileList) { index in
             snapshot.files?.get(index).map {
-                .init(id: $0.key, version: $0.version, name: $0.name, byteCount: $0.byteCount)
+                .init(
+                    id: $0.key,
+                    version: $0.version,
+                    number: $0.number,
+                    name: $0.name,
+                    byteCount: $0.byteCount,
+                    format: $0.format,
+                    nameFormat: $0.nameFormat,
+                    disagrees: $0.disagrees,
+                    runs: $0.runs,
+                    canSave: $0.canSave,
+                    canOpen: $0.canOpen
+                )
             }
         }
         return fits ? next : nil
@@ -160,6 +200,64 @@ final class MessageController: SidecarScreenController {
         )
     }
 
+    private static func sent(_ blocks: SdkSidecarMailBlockList?) -> [MailBlock] {
+        burnerValues(blocks?.len()) { index in
+            blocks?.get(index).map { block in
+                .init(
+                    id: index,
+                    kind: kind(block),
+                    quote: block.quote,
+                    list: block.list,
+                    isRightToLeft: block.rightToLeft,
+                    spans: burnerValues(block.spans?.len()) { at in
+                        block.spans?.get(at).map { span in
+                            .init(
+                                text: span.text,
+                                isBold: span.bold,
+                                isItalic: span.italic,
+                                isStruck: span.strike,
+                                isCode: span.code,
+                                link: span.link.map(link)
+                            )
+                        }
+                    }
+                )
+            }
+        }
+    }
+
+    private static func kind(_ block: SdkSidecarMailBlock) -> MailBlock.Kind {
+        switch block.kind {
+        case SdkSidecarMailBlockHeading:
+            return .heading(level: block.level)
+        case SdkSidecarMailBlockItem:
+            return .item(number: block.number)
+        case SdkSidecarMailBlockPre:
+            return .pre
+        case SdkSidecarMailBlockRule:
+            return .rule
+        case SdkSidecarMailBlockPicture:
+            guard let picture = block.picture else { return .paragraph }
+            return .picture(
+                .init(
+                    number: picture.number,
+                    text: picture.text,
+                    width: picture.width,
+                    height: picture.height,
+                    isInside: picture.inside
+                ),
+                opens: block.link.map(link)
+            )
+        default:
+            // a kind this build doesn't know is drawn as its words
+            return .paragraph
+        }
+    }
+
+    private static func link(_ link: SdkSidecarMailLink) -> BurnerLink {
+        .init(url: link.url, host: link.host, otherHost: link.otherHost, number: link.number)
+    }
+
     // the blocks come in their order, each part naming its own
     private static func blocks(_ content: SdkSidecarMailContent?) -> [MessageScreen.Block] {
         var blocks: [(id: Int, parts: [MessagePart])] = []
@@ -185,6 +283,47 @@ final class MessageController: SidecarScreenController {
     func retry() { message.refresh() }
     func change(_ act: String) { message.change(act) }
     func unsubscribe() { message.unsubscribe() }
+    func showAsText(_ isOn: Bool) { message.show(asText: isOn) }
+    /// The pictures on the web: their sender learns of it.
+    func loadPictures() { message.loadPictures() }
+
+    /// One of the pictures of message `id`, once it was read: decoded, and off
+    /// the main thread.
+    func picture(_ number: Int, of id: String) async -> MailPictures.Read {
+        await withCheckedContinuation { answer in
+            message.readPicture(id, number: number, callback: PictureAnswer { copy in
+                switch copy?.errorId {
+                case "":
+                    answer.resume(returning: MailPictures.decoded(copy?.data))
+                case SdkSidecarMailPictureRefused:
+                    answer.resume(returning: .refused)
+                default:
+                    answer.resume(returning: .failed)
+                }
+            })
+        }
+    }
+
+    /// One of the files of message `id`, written where only this app reads it,
+    /// until `dropFile`, another file or another message.
+    func file(_ number: Int, of id: String) async -> MailFileCopy {
+        await withCheckedContinuation { answer in
+            message.readFile(id, number: number, directory: MailFiles.received.path, callback: FileAnswer { copy in
+                guard let copy else {
+                    answer.resume(returning: .failed)
+                    return
+                }
+                answer.resume(returning: MailFileCopy(
+                    url: copy.errorId.isEmpty ? URL(fileURLWithPath: copy.path) : nil,
+                    isUnmarked: copy.unmarked,
+                    errorId: copy.errorId,
+                    receiver: copy.receiver
+                ))
+            })
+        }
+    }
+    func dropFile() { message.dropFile() }
+
     func searchFiles(_ query: String) { message.searchFiles(query) }
     func loadMoreFiles() { message.loadMoreFiles() }
     func undo(_ notice: MailNotice) { message.undo(notice.number) }
@@ -196,4 +335,18 @@ private final class Changed: NSObject, SdkSidecarMailMessageListenerProtocol {
     private let changed: () -> Void
     init(_ changed: @escaping () -> Void) { self.changed = changed }
     func mailMessageChanged() { changed() }
+}
+
+/// Hears once, on an sdk thread.
+private final class PictureAnswer: NSObject, SdkSidecarMailPictureCallbackProtocol {
+    private let answer: (SdkSidecarMailPictureCopy?) -> Void
+    init(_ answer: @escaping (SdkSidecarMailPictureCopy?) -> Void) { self.answer = answer }
+    func result(_ result: SdkSidecarMailPictureCopy?, err: Error?) { answer(result) }
+}
+
+/// Hears once, on an sdk thread.
+private final class FileAnswer: NSObject, SdkSidecarMailFileCallbackProtocol {
+    private let answer: (SdkSidecarMailFileCopy?) -> Void
+    init(_ answer: @escaping (SdkSidecarMailFileCopy?) -> Void) { self.answer = answer }
+    func result(_ result: SdkSidecarMailFileCopy?, err: Error?) { answer(result) }
 }

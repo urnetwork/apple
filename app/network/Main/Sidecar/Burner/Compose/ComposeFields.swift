@@ -53,6 +53,7 @@ struct ComposeFields: View {
 
     let screen: ComposeScreen
     @ObservedObject var texts: ComposeTexts
+    let picks: ComposePicks
     let controller: ComposeController?
     let onChooseFrom: () -> Void
 
@@ -80,15 +81,21 @@ struct ComposeFields: View {
                 }
                 subject
             }
-            if !showsCopies, !screen.isLocked {
-                KitButton(
-                    action: KitAction(label: sidecarText("burner_add_copies")) {
-                        asksCopies = true
-                        focus = .cc
-                    },
-                    weight: .text
-                )
+            if !screen.isLocked, !showsCopies || screen.canAttach || screen.isFilesOnReceiver {
+                KitFlow(gap: KitSpace.s) {
+                    if !showsCopies {
+                        KitButton(
+                            action: KitAction(label: sidecarText("burner_add_copies")) {
+                                asksCopies = true
+                                focus = .cc
+                            },
+                            weight: .text
+                        )
+                    }
+                    ComposeAttachButton(screen: screen, picks: picks, controller: controller)
+                }
             }
+            ComposeFileRows(screen: screen, picks: picks, controller: controller)
             ComposeTextArea(text: typed(.text, $texts.text), isLocked: screen.isLocked)
                 .focused($focus, equals: .text)
         }

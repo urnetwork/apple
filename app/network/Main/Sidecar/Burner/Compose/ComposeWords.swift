@@ -68,11 +68,18 @@ enum ComposeWords {
         }
     }
 
+    /// What becomes of a message that is left as it is.
+    static func keeps(_ screen: ComposeScreen) -> String {
+        screen.isKept ? sidecarText("burner_keeps_draft_saved") : sidecarText("burner_keeps_draft")
+    }
+
     /// Why a message wasn't sent, by the sdk's id.
     static func refusal(_ errorId: String) -> String {
         switch errorId {
         case "MAIL_NO_MAILBOX":
             return sidecarText("burner_no_from")
+        case SdkSidecarMailErrorFiles:
+            return sidecarText("burner_attach_not_sent")
         case "MAIL_INVALID", "MAIL_REFUSED":
             return sidecarText("burner_check_message_refused")
         default:

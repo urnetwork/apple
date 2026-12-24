@@ -8,14 +8,6 @@
 
 import SwiftUI
 
-struct BurnerLink: Identifiable {
-    let url: String
-    /// whose it is, "" where that isn't known
-    let host: String
-
-    var id: String { url }
-}
-
 struct BurnerLinkSheet: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.openURL) private var openURL
@@ -32,6 +24,13 @@ struct BurnerLinkSheet: View {
                         .fontWeight(.bold)
                         .foregroundColor(themeManager.currentTheme.textColor)
                         .padding(.bottom, KitSpace.s)
+                }
+                if !link.otherHost.isEmpty {
+                    BurnerLine(
+                        text: sidecarText("burner_link_other", burnerAddress(link.otherHost), burnerAddress(link.host)),
+                        tone: .danger
+                    )
+                    .padding(.bottom, KitSpace.s)
                 }
                 KitCode(text: link.url)
                 KitNote(text: sidecarText("burner_link_line"))

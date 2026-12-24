@@ -47,6 +47,8 @@ enum BurnerRoute: SidecarRoute {
     case compose(from: String)
     case reply(id: String)
     case forward(id: String)
+    /// as a link of a message asks for it, by its number there
+    case composeLink(messageId: String, number: Int)
     /// what was written and not sent, and what is on its way
     case outbox
     /// one of those, by its key

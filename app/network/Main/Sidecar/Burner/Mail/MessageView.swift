@@ -2,8 +2,8 @@
 //  MessageView.swift
 //  URnetwork
 //
-//  A message (DESIGN-UI B12) and what came with it (B19). It shows as text:
-//  nothing in it is fetched, and a link asks before it opens.
+//  A message (DESIGN-UI B12) and what came with it (B19). Nothing in it is
+//  fetched before the person asks, and a link asks before it opens.
 //
 
 import SwiftUI
@@ -61,6 +61,9 @@ private struct MessagePage: View {
     @State private var asked: BurnerLink?
     @State private var fileQuery = ""
     @State private var showsDetails = false
+    /// the file the person tapped, by its number
+    @State private var opened: Int?
+    @StateObject private var pictures = MailPictures()
 
     private var shown: KitShown { screen?.shown ?? .loading }
 
@@ -94,6 +97,24 @@ private struct MessagePage: View {
             onDismiss: { controller?.dismiss($0) }
         )
         .burnerSheet(asked, onClose: { asked = nil }) { BurnerLinkSheet(link: $0) }
+        // it goes with the message, where that is erased
+        .burnerSheet(openedFile, onClose: { opened = nil }) { file in
+            MailFileSheet(
+                file: file,
+                read: { await controller?.file(file.number, of: id) ?? .failed },
+                drop: { controller?.dropFile() }
+            )
+        }
+        .onChange(of: message == nil) { isGone in
+            if isGone {
+                pictures.drop()
+            }
+        }
+    }
+
+    private var openedFile: MessageScreen.File? {
+        guard let opened, message != nil else { return nil }
+        return screen?.files.rows.first { $0.number == opened }
     }
 
     private var title: String {
@@ -115,6 +136,20 @@ private struct MessagePage: View {
                 : nil,
         ].compactMap { $0 } + screen.menu.map { act in
             KitAction(label: MessageWords.act(act.id)) { perform(act) }
+        } + [
+            screen.showsText.map { isOn in
+                KitAction(label: sidecarText("burner_show_as_text"), isOn: isOn) { controller?.showAsText(!isOn) }
+            },
+        ].compactMap { $0 }
+    }
+
+    /// An address to write to opens a message, which the person sends
+    /// themselves. Every other one asks first.
+    private func tapped(_ link: BurnerLink) {
+        if link.url.isEmpty {
+            open(.composeLink(messageId: id, number: link.number))
+        } else {
+            asked = link
         }
     }
 
@@ -264,23 +299,67 @@ private struct MessagePage: View {
 
     @ViewBuilder
     private func words(_ screen: MessageScreen) -> some View {
+        webPictures(screen.webPictures)
         KitSection {
-            if screen.blocks.isEmpty {
-                KitNote(text: sidecarText("burner_no_text"))
-            }
-            ForEach(screen.blocks) { block in
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(block.runs) { run in
-                        MessageRunText(run: run, linkColor: themeManager.currentTheme.accentTextColor) { asked = $0 }
-                    }
+            if screen.sent.isEmpty {
+                text(screen)
+            } else {
+                ForEach(MailBlockPlace.places(screen.sent, hasAskedForWeb: 0 < screen.webPictureLoad)) { place in
+                    MailBlockView(
+                        place: place,
+                        pictures: pictures,
+                        webLoad: screen.webPictureLoad,
+                        readPicture: { await controller?.picture($0, of: id) ?? .failed },
+                        onLink: tapped
+                    )
                 }
-                .padding(.bottom, KitSpace.m)
             }
-            KitNote(text: sidecarText("burner_text_only"))
+            if let words = MessageWords.leftOut(screen.leftOut) {
+                KitNote(text: words)
+                    .padding(.top, KitSpace.m)
+            }
         }
     }
 
-    /// What came with it (B19). No call of the core opens one yet (AN-62).
+    @ViewBuilder
+    private func text(_ screen: MessageScreen) -> some View {
+        if screen.blocks.isEmpty {
+            KitNote(text: sidecarText("burner_no_text"))
+        }
+        ForEach(screen.blocks) { block in
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(block.runs) { run in
+                    MessageRunText(run: run, onLink: tapped)
+                }
+            }
+            .padding(.top, block.id == screen.blocks.first?.id ? 0 : KitSpace.m)
+        }
+    }
+
+    /// The pictures on the web, which nothing asks for until the person does,
+    /// knowing what their sender learns.
+    @ViewBuilder
+    private func webPictures(_ state: String) -> some View {
+        if let words = MessageWords.webPictures(state) {
+            KitSection {
+                KitNote(text: words)
+                if state != SdkSidecarMailWebPicturesOff {
+                    KitButton(
+                        action: KitAction(
+                            label: state == SdkSidecarMailWebPicturesFailed
+                                ? String(localized: "Retry") : sidecarText("burner_load_images")
+                        ) {
+                            controller?.loadPictures()
+                        },
+                        weight: .text,
+                        isBusy: state == SdkSidecarMailWebPicturesLoading
+                    )
+                }
+            }
+        }
+    }
+
+    /// What came with it (B19). A tap offers to save it or to open it.
     @ViewBuilder
     private func files(_ screen: MessageScreen) -> some View {
         if 0 < screen.fileCount {
@@ -288,7 +367,6 @@ private struct MessagePage: View {
                 KitNote(text: KitRules.facts([
                     sidecarText("burner_attachments", screen.fileCount),
                     burnerSize(screen.fileByteCount),
-                    sidecarText("burner_attachments_coming"),
                 ]) ?? "")
                     .padding(.bottom, KitSpace.gap(.tight))
                 if screen.canSearchFiles {
@@ -299,8 +377,11 @@ private struct MessagePage: View {
                 KitRows(rows: screen.files.rows) { file in
                     KitRow(
                         title: file.name.isEmpty ? sidecarText("burner_attachment") : burnerOwn(file.name),
-                        end: .value(burnerSize(file.byteCount)),
-                        leading: { KitRowIcon(systemImage: "paperclip") }
+                        supporting: KitRules.facts([file.format, burnerSize(file.byteCount)]),
+                        end: file.canSave ? .go() : .none,
+                        action: file.canSave ? { opened = file.number } : nil,
+                        // the sheet says why
+                        leading: { KitRowIcon(systemImage: file.isWarned ? "exclamationmark.triangle" : "paperclip") }
                     )
                 }
                 BurnerMore(edges: screen.files.edges, count: screen.files.rows.count) {
@@ -318,37 +399,30 @@ private struct MessagePage: View {
     }
 }
 
-/// A piece of the sender's text. An address on the web is a thing to tap,
-/// which only asks: the text itself holds no address the system could open.
+/// Lines of the sender's text that read one way.
 private struct MessageRunText: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @Environment(\.layoutDirection) private var layoutDirection
 
     let run: MessageRun
-    let linkColor: Color
     let onLink: (BurnerLink) -> Void
 
-    private static let scheme = "burner-link"
-
     var body: some View {
-        Text(text)
-            .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(themeManager.currentTheme.textColor)
-            .frame(
-                maxWidth: .infinity,
-                alignment: run.hasLetters || layoutDirection == .leftToRight ? .leading : .trailing
-            )
-            .textSelection(.enabled)
-            .environment(\.layoutDirection, run.direction.layout)
-            .environment(\.openURL, OpenURLAction { url in
-                // its place among the run's parts
-                if url.scheme == Self.scheme,
-                   let index = Int(url.absoluteString.dropFirst(Self.scheme.count + 1)),
-                   run.parts.indices.contains(index) {
-                    onLink(BurnerLink(url: run.parts[index].url, host: run.parts[index].host))
-                }
-                return .handled
-            })
+        MailLinkText(
+            text: text,
+            font: themeManager.currentTheme.kitBodyFont,
+            color: themeManager.currentTheme.textColor,
+            link: { index in
+                guard run.parts.indices.contains(index) else { return nil }
+                return BurnerLink(url: run.parts[index].url, host: run.parts[index].host)
+            },
+            onLink: onLink
+        )
+        .frame(
+            maxWidth: .infinity,
+            alignment: run.hasLetters || layoutDirection == .leftToRight ? .leading : .trailing
+        )
+        .environment(\.layoutDirection, run.direction.layout)
     }
 
     private var text: AttributedString {
@@ -356,9 +430,7 @@ private struct MessageRunText: View {
         for (index, part) in run.parts.enumerated() {
             var piece = AttributedString(part.text)
             if !part.url.isEmpty {
-                piece.link = URL(string: "\(Self.scheme):\(index)")
-                piece.foregroundColor = linkColor
-                piece.underlineStyle = .single
+                MailLinkText.mark(&piece, index, color: themeManager.currentTheme.accentTextColor)
             }
             text.append(piece)
         }
@@ -393,6 +465,34 @@ private struct MessageBarButton: View {
 }
 
 enum MessageWords {
+    /// What the page doesn't show of the message, nil for nothing.
+    static func leftOut(_ leftOut: String) -> String? {
+        switch leftOut {
+        case SdkSidecarMailLeftOutText:
+            return sidecarText("burner_left_out_text")
+        case SdkSidecarMailLeftOutEnd:
+            return sidecarText("burner_left_out_end")
+        case SdkSidecarMailLeftOutParts:
+            return sidecarText("burner_left_out_parts")
+        default:
+            return nil
+        }
+    }
+
+    /// What stands above it of its pictures on the web.
+    static func webPictures(_ state: String) -> String? {
+        switch state {
+        case SdkSidecarMailWebPicturesOffered, SdkSidecarMailWebPicturesLoading:
+            return sidecarText("burner_load_images_note")
+        case SdkSidecarMailWebPicturesFailed:
+            return sidecarText("burner_load_images_failed")
+        case SdkSidecarMailWebPicturesOff:
+            return sidecarText("burner_load_images_off")
+        default:
+            return nil
+        }
+    }
+
     /// What an act is called.
     static func act(_ act: String) -> String {
         switch act {

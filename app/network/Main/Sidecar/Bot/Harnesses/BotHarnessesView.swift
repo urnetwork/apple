@@ -92,10 +92,15 @@ private struct BotHarnessesPage: View {
                     if let screen, shown.body == .content {
                         narrow(screen)
                     }
+                    // said in the place of a list that would look empty
+                    let denied = BotHarnessWords.denied(screen?.devicesDeniedById ?? "")
+                    if let denied, shown.body == .content {
+                        KitMessage(text: denied)
+                    }
                     KitRead(
                         shown: shown,
                         words: .page(
-                            empty: sidecarText("remote_harnesses_none"),
+                            empty: denied ?? sidecarText("remote_harnesses_none"),
                             failed: sidecarText("remote_harnesses_failed"),
                             unavailable: shown.errorId == SdkSidecarHarnessErrorRefused
                                 ? sidecarText("remote_harnesses_refused") : sidecarText("remote_harnesses_failed"),
@@ -145,7 +150,8 @@ private struct BotHarnessesPage: View {
     private func row(_ harness: BotHarnessesScreen.Harness) -> some View {
         KitRow(
             title: BotHarnessWords.name(harness),
-            supporting: harness.agents.isEmpty ? nil : sidecarText("bot_harnesses_agents", harness.agents.count),
+            supporting: BotHarnessWords.denied(harness.deniedById)
+                ?? (harness.agents.isEmpty ? nil : sidecarText("bot_harnesses_agents", harness.agents.count)),
             end: BotHarnessWords.status(harness.statusId),
             action: harness.agents.isEmpty ? nil : { openId = harness.id }
         ) {
@@ -259,6 +265,16 @@ private struct BotHarnessAgentsSheet: View {
 }
 
 enum BotHarnessWords {
+    /// Which setting of the network keeps a device apart. Nil for none, and for
+    /// one that this build has no words for.
+    static func denied(_ deniedById: String) -> String? {
+        switch deniedById {
+        case SdkSidecarHarnessDeniedByFeature: return sidecarText("bot_harnesses_denied_feature")
+        case SdkSidecarHarnessDeniedByPolicy: return sidecarText("bot_harnesses_denied_policy")
+        default: return nil
+        }
+    }
+
     static func name(_ harness: BotHarnessesScreen.Harness) -> String {
         harness.name.isEmpty ? sidecarText("remote_harnesses_unnamed") : harness.name
     }

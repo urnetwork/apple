@@ -143,7 +143,7 @@ private struct HumanInputPage: View {
         GeometryReader { geometry in
             ScrollView {
                 Group {
-                    if request.canSubmit {
+                    if request.isAsked {
                         HumanInputForm(request: request, controller: controller)
                     } else {
                         ended

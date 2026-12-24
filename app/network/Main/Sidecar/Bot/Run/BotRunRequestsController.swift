@@ -144,7 +144,8 @@ private extension BotRequestsScreen.Request {
                 choiceId: $0.choice,
                 price: $0.hasPrice
                     ? .init(
-                        model: $0.model, inputNanoUsd: $0.inputNanoUsdPerMillion, outputNanoUsd: $0.outputNanoUsdPerMillion
+                        model: $0.modelName, inputNanoUsd: $0.inputNanoUsdPerMillion,
+                        outputNanoUsd: $0.outputNanoUsdPerMillion
                     )
                     : nil
             )

@@ -44,22 +44,40 @@ struct BotApprovalCard: View {
         }
     }
 
+    private var elsewhere: String {
+        BotApprovalWords.elsewhere(approval.devices, hasMore: approval.hasMoreDevices)
+    }
+
     /// Who may decide it where this device may not, or what came of the last
     /// decision.
     private var line: String? {
         switch approval.outcomeId {
         case "":
-            return approval.canApprove || approval.canDeny ? nil : sidecarText("bot_run_approval_elsewhere")
+            return approval.canApprove || approval.canDeny ? nil : elsewhere
         case SdkSidecarApprovalsOutcomeChanged, SdkSidecarApprovalsOutcomeUnknown:
             return sidecarText("settings_approvals_changed")
         case SdkSidecarApprovalsOutcomePresence:
             return sidecarText("settings_approvals_presence")
         case SdkSidecarApprovalsOutcomeNotHere:
-            return sidecarText("bot_run_approval_elsewhere")
+            return elsewhere
         case SdkSidecarApprovalsOutcomeRefused:
             return approval.outcomeText.isEmpty ? sidecarText("something_went_wrong") : approval.outcomeText
         default:
             return sidecarText("settings_approvals_recorded")
+        }
+    }
+}
+
+/// Where an approval that this device may not decide can be.
+enum BotApprovalWords {
+    static func elsewhere(_ devices: [String], hasMore: Bool) -> String {
+        let names = devices.map(sidecarName)
+        switch names.count {
+        case 0: return sidecarText("bot_run_request_elsewhere")
+        case 1: return sidecarText("bot_run_answer_on_one", names[0])
+        case _ where hasMore: return sidecarText("bot_run_answer_on_more", names[0], names[1])
+        case 2: return sidecarText("bot_run_answer_on_two", names[0], names[1])
+        default: return sidecarText("bot_run_answer_on_three", names[0], names[1], names[2])
         }
     }
 }
@@ -75,7 +93,7 @@ struct BotApprovalElsewhere: View {
             message: [
                 approval.isTainted ? sidecarText("private_outside") : nil,
                 approval.isParked ? sidecarText("bot_run_carries_on") : nil,
-                sidecarText("bot_run_approval_elsewhere"),
+                BotApprovalWords.elsewhere(approval.devices, hasMore: approval.hasMoreDevices),
                 approval.isShortened ? sidecarText("bot_run_approval_cut") : nil,
             ].compactMap { $0 }.joined(separator: "\n\n"),
             command: approval.text,

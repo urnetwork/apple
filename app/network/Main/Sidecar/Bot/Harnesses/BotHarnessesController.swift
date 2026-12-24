@@ -37,6 +37,9 @@ struct BotHarnessesScreen: SidecarScreenValue {
         let name: String
         let statusId: String
         let agents: [Agent]
+        /// the setting of the network that denies it, an
+        /// SdkSidecarHarnessDeniedBy*, "" for none
+        let deniedById: String
     }
 
     /// This device's key for outgoing connections to other harnesses.
@@ -68,6 +71,9 @@ struct BotHarnessesScreen: SidecarScreenValue {
     /// an SdkSidecarHarnessFilter*, "" for none
     var filterId = ""
     var isNoMatch = false
+    /// the setting of the network that keeps the person's devices apart, an
+    /// SdkSidecarHarnessDeniedBy*, "" for none
+    var devicesDeniedById = ""
     var key: Key?
 }
 
@@ -99,6 +105,7 @@ final class BotHarnessesController: SidecarScreenController {
             next.awayCount = snapshot.awayCount
             next.filterId = snapshot.filter
             next.isNoMatch = snapshot.noMatch
+            next.devicesDeniedById = snapshot.devicesDeniedBy
             next.key = snapshot.key.map {
                 .init(
                     stateId: $0.state, review: $0.review, networkId: $0.networkId, deviceId: $0.deviceId,
@@ -144,7 +151,8 @@ private extension BotHarnessesScreen.Harness {
         name = row.name
         statusId = row.status
         agents = sidecarValues(row.agents?.len(), { row.agents?.get($0) }) {
-            .init(id: $0.agentId, name: $0.name, model: $0.model, statusId: $0.status)
+            .init(id: $0.agentId, name: $0.name, model: $0.modelName, statusId: $0.status)
         }
+        deniedById = row.deniedBy
     }
 }

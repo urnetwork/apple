@@ -14,7 +14,7 @@ import URnetworkSdk
 struct TeamWaitingView: View {
     var body: some View {
         SidecarDetailScreen(
-            open: TeamWaitingController.init,
+            open: { TeamWaitingController($0) },
             detailId: { $0.request.map { "\($0.id)" } },
             // while it is on its way there is no way back
             canClose: { $0.request?.isSending != true },
@@ -24,6 +24,45 @@ struct TeamWaitingView: View {
         } detail: { screen, controller in
             if let request = screen.request {
                 TeamWaitingRequestPage(request: request, canRefuse: screen.canRefuse, controller: controller)
+            }
+        }
+    }
+}
+
+/// The request of the person's own new device, opened from Other devices: the
+/// waiting list's page for one of its rows. It leaves once the device is
+/// approved.
+struct DeviceApprovalView: View {
+    let approvalId: String
+    let sidecarId: String
+    let open: SidecarAccountOpen
+
+    var body: some View {
+        SidecarScreen(open: { TeamWaitingController($0, device: (approvalId, sidecarId)) }) { screen, controller in
+            Group {
+                if let screen, let request = screen.request {
+                    TeamWaitingRequestPage(
+                        request: request, canRefuse: screen.canRefuse, controller: controller, onDone: open.back
+                    )
+                } else {
+                    let shown = screen?.opening ?? .loading
+                    KitScreen(title: String(localized: "Waiting for approval")) {
+                        KitSection {
+                            KitRead(
+                                shown: shown,
+                                words: TeamWords.read(shown),
+                                skeletonCount: 2,
+                                onRetry: { controller?.refresh() }
+                            ) {}
+                        }
+                    }
+                }
+            }
+            .onChange(of: screen?.approvedId.isEmpty == false) { isApproved in
+                if isApproved {
+                    KitAnnouncement.say(TeamWaitingWords.approved(screen?.approvedId ?? "")?.title ?? "")
+                    open.back()
+                }
             }
         }
     }
@@ -77,6 +116,8 @@ private struct TeamWaitingRequestPage: View {
     let request: TeamWaitingScreen.Request
     let canRefuse: Bool
     let controller: TeamWaitingController?
+    /// leaves a page that is this request's alone, nil beside the list
+    var onDone: (() -> Void)?
 
     private var device: TeamWaitingScreen.Device { request.device }
     /// It is the person's to approve, and they haven't said the numbers differ.
@@ -126,7 +167,13 @@ private struct TeamWaitingRequestPage: View {
             request: isOffered ? AnyHashable(["\(request.id)"] + request.safetyNumber) : nil
         ) {
             if request.isMismatch {
-                TeamDone { controller?.closeRequest() }
+                TeamDone {
+                    if let onDone {
+                        onDone()
+                    } else {
+                        controller?.closeRequest()
+                    }
+                }
             } else {
                 VStack(alignment: .leading, spacing: KitSpace.s) {
                     if let refusal = request.refusal {

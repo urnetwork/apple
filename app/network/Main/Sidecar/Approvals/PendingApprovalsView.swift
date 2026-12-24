@@ -152,10 +152,7 @@ private struct PendingApprovalPage: View {
                     KitRows(rows: approval.oldDevices) { device in
                         KitRow(
                             title: sidecarAddress(device.id),
-                            supporting: KitRules.facts([
-                                device.addedAt.map { sidecarText("approval_device_added", sidecarWhen($0)) },
-                                device.changedAt.map { sidecarText("bot_sessions_last_active", sidecarWhen($0)) },
-                            ]),
+                            supporting: device.addedAt.map { sidecarText("approval_device_added", sidecarWhen($0)) },
                             isWhole: true
                         )
                     }

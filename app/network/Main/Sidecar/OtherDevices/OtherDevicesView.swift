@@ -2,32 +2,52 @@
 //  OtherDevicesView.swift
 //  URnetwork
 //
-//  Settings > Other devices: the network's devices, and taking one away in
-//  steps: why, what goes with it, and the signature.
+//  Settings > Other devices: those that wait to be let in, the person's others,
+//  and taking one away in steps: whether they still have it, what goes with it,
+//  and the signature.
 //
 
 import SwiftUI
 import URnetworkSdk
 
 struct OtherDevicesView: View {
+    let open: SidecarAccountOpen
+
     var body: some View {
         SidecarDetailScreen(
             open: OtherDevicesController.init,
             detailId: { $0.revocation?.deviceKey },
             // while it is being signed there is no way back
             canClose: { $0.revocation?.stepId != SdkSidecarRevokeStepRevoking },
-            // from the plan to the reason, and from the reason to the devices
+            // from the plan to the question, and from there to the devices
             onCloseDetail: {
                 $0.back()
                 $0.back()
             }
         ) { screen, controller in
-            OtherDevicesList(screen: screen ?? OtherDevicesScreen(), controller: controller)
+            SidecarScreen(isPart: true, open: WaitingDevicesController.init) { waiting, waitingController in
+                OtherDevicesList(
+                    screen: screen ?? OtherDevicesScreen(),
+                    controller: controller,
+                    waiting: waiting ?? WaitingDevicesScreen(),
+                    waitingController: waitingController
+                )
+                .onAppear { show(waiting, waitingController) }
+                .onChange(of: waiting?.approvalId) { _ in show(waiting, waitingController) }
+            }
         } detail: { screen, controller in
             if let revocation = screen.revocation {
                 RevocationPage(revocation: revocation, controller: controller)
             }
         }
+    }
+
+    /// The request that was opened, on a page of its own.
+    private func show(_ waiting: WaitingDevicesScreen?, _ controller: WaitingDevicesController?) {
+        guard let waiting, !waiting.approvalId.isEmpty, let controller else { return }
+        // told before the page goes, so that coming back doesn't open it again
+        controller.shown()
+        open(.otherDevices(.approval(approvalId: waiting.approvalId, sidecarId: waiting.approvalKey)))
     }
 }
 
@@ -36,6 +56,8 @@ private struct OtherDevicesList: View {
 
     let screen: OtherDevicesScreen
     let controller: OtherDevicesController?
+    let waiting: WaitingDevicesScreen
+    let waitingController: WaitingDevicesController?
 
     var body: some View {
         let words = KitReadWords.page(
@@ -51,17 +73,44 @@ private struct OtherDevicesList: View {
         ) { device in
             KitRow(
                 title: OtherDevicesWords.name(device.name),
-                supporting: device.changedAt.map { sidecarText("bot_sessions_last_active", sidecarWhen($0)) },
+                supporting: device.addedAt.map {
+                    sidecarText("approval_device_added", $0.formatted(date: .abbreviated, time: .omitted))
+                },
                 end: end(device),
                 isSelected: device.id == besideId,
                 action: device.canRevoke ? { controller?.choose(device) } : nil
             )
         } head: {
             KitOutcome(OtherDevicesWords.outcome(screen.outcomeId, name: screen.outcomeName))
-            KitRead(shown: screen.shown, words: words, onRetry: { controller?.refresh() }) {}
+            if waiting.isShown {
+                waitingDevices
+                // the others have a name of their own only beside these
+                KitSection(title: sidecarText("other_device_title")) {}
+            }
+            KitRead(shown: screen.shown, words: words, onRetry: refresh) {}
                 .padding(.top, KitSpace.gap(.block))
         }
         .kitPage(title: sidecarText("other_device_title"))
+    }
+
+    private func refresh() {
+        controller?.refresh()
+        waitingController?.refresh()
+    }
+
+    /// Whose they are nobody has signed, so no row says it: the request's page
+    /// does, with the number.
+    private var waitingDevices: some View {
+        KitSection(title: String(localized: "Waiting for approval"), note: OtherDevicesWords.waitingError(waiting)) {
+            KitRows(rows: waiting.rows) { device in
+                KitRow(
+                    title: OtherDevicesWords.name(device.name),
+                    supporting: device.addedAt.map { sidecarText("approval_device_added", sidecarWhen($0)) },
+                    end: .go(device.id == waiting.openingId ? String(localized: "Loading...") : nil),
+                    action: waiting.openingId.isEmpty ? { waitingController?.open(device) } : nil
+                )
+            }
+        }
     }
 
     private func end(_ device: OtherDevicesScreen.Device) -> KitEnd {
@@ -116,9 +165,9 @@ private struct RevokeBack: View {
     }
 }
 
-/// Why the device goes, and for one that someone may have used, since when.
+/// Whether the person still has the device, and for one that is lost or stolen,
+/// since when. The controller holds the answer: none is chosen before.
 private struct RevokeReasonStep: View {
-    /// the person's choice here, which the controller hears with Continue
     @EnvironmentObject private var fields: SidecarFields
 
     let revocation: OtherDevicesScreen.Revocation
@@ -126,61 +175,59 @@ private struct RevokeReasonStep: View {
     let controller: OtherDevicesController?
 
     var body: some View {
-        let reason = fields.binding(
-            "reason", revocation.reasonId.isEmpty ? SdkSidecarRevokeLost : revocation.reasonId
-        )
-        let held = fields.binding("held", revocation.heldAt)
         let isPicking = fields.binding("picking", false)
         let picked = fields.binding("picked", Date())
-        let reasonId = reason.wrappedValue
-        let heldAt = held.wrappedValue
-        let isUsed = reasonId == SdkSidecarRevokeCompromise
         KitScreen(
             title: title,
             primary: KitAction(
                 label: String(localized: "Continue"),
-                isEnabled: controller != nil && (!isUsed || heldAt != nil)
-            ) {
-                controller?.preview(reasonId: reasonId, heldAt: isUsed ? heldAt : nil)
-            }
+                isEnabled: controller != nil && revocation.canPreview
+            ) { controller?.preview() }
         ) {
-            KitSection {
-                KitChoice(
-                    label: sidecarText("approval_field_reason"),
-                    options: [
-                        KitOption(
-                            id: SdkSidecarRevokeLost,
-                            label: sidecarText("other_device_lost"),
-                            detail: sidecarText("other_device_lost_effect")
-                        ),
-                        KitOption(
-                            id: SdkSidecarRevokeCompromise,
-                            label: sidecarText("other_device_compromise"),
-                            detail: sidecarText("other_device_compromise_effect")
-                        ),
-                    ],
-                    selected: reasonId,
-                    onSelect: { reason.wrappedValue = $0 }
-                )
+            if revocation.isRemoved {
+                // it went the ordinary way: nothing to ask but since when
+                KitSection { KitPlainText(text: sidecarText("other_device_was_gone")) }
+                KitPageNote(sidecarText("other_device_compromise_effect"))
+            } else {
+                KitSection {
+                    KitChoice(
+                        label: sidecarText("other_device_question"),
+                        options: [
+                            KitOption(
+                                id: SdkSidecarRevokeCompromise,
+                                label: sidecarText("other_device_gone"),
+                                detail: sidecarText("other_device_compromise_effect")
+                            ),
+                            KitOption(
+                                id: SdkSidecarRevokeLost,
+                                label: sidecarText("other_device_have"),
+                                detail: sidecarText("other_device_lost_effect")
+                            ),
+                        ],
+                        selected: revocation.reasonId,
+                        onSelect: { controller?.answer($0) }
+                    )
+                }
             }
-            if isUsed {
+            if revocation.reasonId == SdkSidecarRevokeCompromise {
                 KitSection {
                     KitGroup {
                         KitRow(
                             title: sidecarText("other_device_last_held"),
-                            end: .go(heldAt.map(OtherDevicesWords.time)),
+                            end: .go(revocation.heldAt.map(OtherDevicesWords.time)),
                             action: {
-                                picked.wrappedValue = heldAt ?? Date()
+                                picked.wrappedValue = revocation.heldAt ?? OtherDevicesWords.firstHeldTime()
                                 isPicking.wrappedValue = true
                             }
                         )
                     }
                 }
+                KitPageNote(sidecarText("other_device_not_sure"))
             }
         }
         .sheetOffTheFold(isPresented: isPicking) {
             HeldTimeSheet(date: picked) {
-                held.wrappedValue = min(picked.wrappedValue, Date())
+                controller?.setHeldAt(min(picked.wrappedValue, Date()))
                 isPicking.wrappedValue = false
             } onCancel: {
                 isPicking.wrappedValue = false
@@ -271,20 +318,22 @@ private struct RevokePlanStep: View {
         let revoke = KitAction(label: sidecarText("agent_prefs_revoke"), isDanger: true) { controller?.revoke(revocation) }
         return KitAction(label: revoke.label, isDanger: true, isEnabled: revocation.canRevoke && controller != nil) {
             confirmation = KitConfirmation(
-                title: sidecarText("other_device_confirm", sidecarName(title)),
-                message: sidecarText("other_device_confirm_body"),
+                title: revocation.isRemoved
+                    ? sidecarText("other_device_was_gone") : sidecarText("other_device_confirm", sidecarName(title)),
+                message: revocation.isRemoved
+                    ? sidecarText("other_device_compromise_effect") : sidecarText("other_device_confirm_body"),
                 action: revoke
             )
         }
     }
 
     private var facts: [KitFact] {
-        let isUsed = revocation.reasonId == SdkSidecarRevokeCompromise
+        let isGone = revocation.reasonId == SdkSidecarRevokeCompromise
         var facts = [KitFact(
             label: sidecarText("approval_field_reason"),
-            value: isUsed ? sidecarText("other_device_compromise") : sidecarText("other_device_lost")
+            value: isGone ? sidecarText("other_device_gone") : sidecarText("other_device_removal_ordinary")
         )]
-        if isUsed, let heldAt = revocation.heldAt {
+        if isGone, let heldAt = revocation.heldAt {
             facts.append(KitFact(label: sidecarText("other_device_last_held"), value: OtherDevicesWords.time(heldAt)))
         }
         if let from = revocation.undoneFrom {
@@ -313,6 +362,28 @@ private enum OtherDevicesWords {
 
     static func time(_ date: Date) -> String {
         date.formatted(date: .abbreviated, time: .shortened)
+    }
+
+    /// Where the time starts: the day's first minute, so that someone who only
+    /// knows the day doesn't let what the device did on it count.
+    static func firstHeldTime(now: Date = Date()) -> Date {
+        Calendar.current.startOfDay(for: now)
+    }
+
+    /// Why the last press led to no request, with the name of its device.
+    static func waitingError(_ waiting: WaitingDevicesScreen) -> String? {
+        let words: String
+        switch waiting.errorId {
+        case "": return nil
+        case SdkSidecarWaitingDeviceApproved: words = sidecarText("team_wait_admitted")
+        case SdkSidecarWaitingDeviceGone: words = sidecarText("team_wait_gone")
+        case SdkSidecarWaitingDeviceOther: words = sidecarText("team_wait_other")
+        case SdkSidecarWaitingDeviceUnproven: words = sidecarText("waiting_device_not_provable")
+        case SdkSidecarWaitingDeviceOffline:
+            words = String(localized: "Couldn't load. Check your connection and try again.")
+        default: words = String(localized: "Something went wrong. Please try again later.")
+        }
+        return sidecarText("waiting_device_says", sidecarName(name(waiting.errorName)), words)
     }
 
     static func state(_ id: String) -> String {
@@ -360,7 +431,9 @@ private enum OtherDevicesWords {
 
     static func refusal(_ revocation: OtherDevicesScreen.Revocation) -> String {
         switch revocation.refusalId {
-        case SdkSidecarCodeRevokeParksSelf: return sidecarText("other_device_parks_self")
+        case SdkSidecarCodeRevokeParksSelf:
+            return revocation.canAnotherRevoke
+                ? sidecarText("other_device_parks_self_another") : sidecarText("other_device_parks_self")
         case SdkSidecarCodeRevokeStale: return sidecarText("other_device_stale_plan")
         case SdkSidecarCodeUnavailable: return sidecarText("other_device_unreachable")
         default: return revocation.refusalText.isEmpty ? sidecarText("other_device_refused") : revocation.refusalText

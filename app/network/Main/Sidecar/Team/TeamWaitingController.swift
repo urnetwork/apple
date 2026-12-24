@@ -56,18 +56,24 @@ struct TeamWaitingScreen: SidecarScreenValue {
     var approvedId = ""
     /// nothing can refuse a device yet, and one line says so
     var canRefuse = false
+    /// the read that a device asked for by its id waits for, nil once its
+    /// request is there
+    var opening: KitShown?
 }
 
 final class TeamWaitingController: SidecarScreenController {
     private let waiting: SdkSidecarTeamWaitingViewController
+    /// the one device this page is for, nil for the list
+    private let device: (approvalId: String, sidecarId: String)?
 
     // the request that was read last, for the page's Back
     private let lock = NSLock()
     private var requestId: Int64 = 0
 
-    init?(_ source: SidecarSource) {
+    init?(_ source: SidecarSource, device: (approvalId: String, sidecarId: String)? = nil) {
         guard let waiting = source.sidecar.openTeamWaitingViewController(source.api) else { return nil }
         self.waiting = waiting
+        self.device = device
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -75,7 +81,15 @@ final class TeamWaitingController: SidecarScreenController {
         return { sub?.close() }
     }
 
-    func start() { waiting.start() }
+    func start() {
+        waiting.start()
+        // the sdk forgets the device with each stop, so that a number is
+        // compared while it shows
+        if let device {
+            waiting.openDevice(device.approvalId, sidecarId: device.sidecarId)
+        }
+    }
+
     func stop() { waiting.stop() }
     func close() { waiting.close() }
 
@@ -87,6 +101,7 @@ final class TeamWaitingController: SidecarScreenController {
             next.shown = KitShown(snapshot.read)
             next.approvedId = snapshot.approvedId
             next.canRefuse = snapshot.refuseReasonId.isEmpty
+            next.opening = snapshot.opening.map { KitShown($0) }
             next.request = snapshot.request.flatMap { request in
                 request.row.map {
                     .init(

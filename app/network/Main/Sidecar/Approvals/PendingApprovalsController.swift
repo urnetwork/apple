@@ -52,7 +52,6 @@ struct PendingApproval {
     struct OldDevice: Identifiable {
         let id: String
         let addedAt: Date?
-        let changedAt: Date?
     }
 
     /// what a decision names, so that it is of what the person read
@@ -233,8 +232,7 @@ extension PendingApproval {
         oldDevices = sidecarValues(detail.workers?.len(), { detail.workers?.get($0) }) {
             OldDevice(
                 id: $0.deviceId,
-                addedAt: sidecarDate(millis: $0.admittedAtMillis),
-                changedAt: sidecarDate(millis: $0.changedAtMillis)
+                addedAt: sidecarDate(millis: $0.admittedAtMillis)
             )
         }
         asksPresence = detail.asksPresence

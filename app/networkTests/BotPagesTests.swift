@@ -71,22 +71,22 @@ struct BotPagesTests {
     // MARK: a remote harness (T3)
 
     @Test func aMachinesPriceIsExact() {
-        let seller = BotEnclaveScreen.Seller(
+        let seller = ComputePlansScreen.Seller(
             id: "akash", provider: "akash", providerName: "Akash", label: "", regionClaim: "", hourNanoUsd: 23_456_789,
             moreNanoUsd: 0, isChosen: false, cloud: "", cloudHolder: "", cloudLineId: ""
         )
         let exact = KitMoney.text(nanoUsd: 23_456_789, form: .exact)
-        #expect(BotEnclaveWords.seller(seller)?.contains(exact) == true)
+        #expect(ComputePlanWords.seller(seller)?.contains(exact) == true)
         // who could read what is on it is said before it is chosen
-        #expect(BotEnclaveWords.seller(seller)?.contains(BotEnclaveWords.holder("akash")) == true)
+        #expect(ComputePlanWords.seller(seller)?.contains(ComputePlanWords.holder("akash")) == true)
     }
 
     @Test func theTermsAreThoseTheDeviceAnswered() {
-        let terms = BotEnclaveScreen.Terms(
+        let terms = ComputePlansScreen.Terms(
             name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "a1", regionClaim: "",
-            hourNanoUsd: 23_456_789, isReserved: true, reserveNanoUsd: 16_888_888_080
+            hourNanoUsd: 23_456_789, isReserved: true, reserveNanoUsd: 16_888_888_080, isIndexer: false
         )
-        let values = BotEnclaveWords.facts(terms).map(\.value)
+        let values = ComputePlanWords.facts(terms).map(\.value)
         #expect(values.contains { $0.contains("Akash") && $0.contains("a1") })
         #expect(values.last == KitMoney.text(nanoUsd: 16_888_888_080, form: .exact))
         #expect(values.contains { $0.contains(KitMoney.text(nanoUsd: 23_456_789, form: .exact)) })

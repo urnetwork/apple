@@ -146,6 +146,10 @@ private struct BotLeftOpenList: View {
                     narrow(screen)
                 }
             }
+            if screen?.isNarrowed != true {
+                // what members ask those who may buy for
+                ComputeRequests()
+            }
             KitRead(
                 shown: shown,
                 words: .page(

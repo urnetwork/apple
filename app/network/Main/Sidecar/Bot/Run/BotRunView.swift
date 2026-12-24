@@ -78,6 +78,9 @@ struct BotRunView: View {
             run: pages.run, leftOpen: pages.leftOpen, room: room, ways: ways, onCommand: pages.command
         )
         BotRunWork(plan: pages.plan, isShort: room.isLow, onOpen: openPlan)
+        if !room.isLow {
+            BotRunSuggestion(run: pages.run) { open(.models) }
+        }
     }
 
     private var ways: BotRunWays {
@@ -210,6 +213,18 @@ private struct BotRunWork: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(verbatim: sidecarText("bot_work_open_plan")))
+        }
+    }
+}
+
+/// The first use of the app's parts, until this one is used (T68).
+private struct BotRunSuggestion: View {
+    @ObservedObject var run: BotHolder<BotRunController>
+    let onModels: () -> Void
+
+    var body: some View {
+        if let screen = run.screen, screen.shown.body == .content {
+            ComputeSuggestion(isBurner: false, isUsed: screen.session != nil, onStart: onModels)
         }
     }
 }

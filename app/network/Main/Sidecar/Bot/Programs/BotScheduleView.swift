@@ -71,8 +71,9 @@ private struct BotSchedulePage: View {
                 }
             }
             .padding(.top, screen?.form == nil ? KitSpace.gap(.block) : 0)
+            KitRequestEnd()
         }
-        .kitFoot(isShown: screen?.form != nil) {
+        .kitFoot(isShown: screen?.form != nil, request: screen?.terms == nil ? nil : review.asked) {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 // what is still open, beside the button that waits for it
                 if screen?.terms == nil, let needs = BotScheduleWords.needs(screen?.form?.problemIds ?? []) {

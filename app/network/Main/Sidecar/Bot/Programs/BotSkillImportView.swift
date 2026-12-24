@@ -72,8 +72,12 @@ private struct BotSkillImportPage: View {
                 }
             }
             .padding(.top, screen?.shown.body == .content ? 0 : KitSpace.gap(.block))
+            KitRequestEnd()
         }
-        .kitFoot(isShown: isUpdating || item?.canTalk == true || item?.canRetry == true) { foot }
+        .kitFoot(
+            isShown: isUpdating || item?.canTalk == true || item?.canRetry == true,
+            request: isUpdating && screen?.resultId.isEmpty == true ? screen?.review.asked : nil
+        ) { foot }
         .sidecarSheet(actId, id: { $0 }, onClose: { controller?.closeAct() }) { actId in
             if let screen {
                 BotSkillActSheet(actId: actId, screen: screen, controller: controller)
@@ -292,7 +296,8 @@ private struct BotSkillActFoot: View {
                     primary: KitAction(
                         label: review.isReviewed ? act : sidecarText("bot_thr_review"),
                         isDanger: isDanger && review.isReviewed,
-                        isEnabled: review.isReviewed ? review.canAct : review.canReview
+                        isEnabled: review.isReviewed ? review.canAct : review.canReview,
+                        needsAll: review.isReviewed
                     ) {
                         if review.isReviewed {
                             controller?.confirm(review.version)
@@ -341,7 +346,7 @@ private struct BotSkillActSheet: View {
     }
 
     var body: some View {
-        KitSheet(heading: act) {
+        KitSheet(heading: act, request: screen.review.isReviewed ? screen.review.asked : nil) {
             if !screen.resultId.isEmpty {
                 KitSection {
                     KitMessage(

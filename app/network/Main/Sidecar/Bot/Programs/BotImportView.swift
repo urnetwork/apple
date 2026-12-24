@@ -114,8 +114,9 @@ private struct BotImportPage: View {
             } else {
                 KitSection { unread }
             }
+            KitRequestEnd()
         }
-        .kitFoot(isShown: screen.file != nil) {
+        .kitFoot(isShown: screen.file != nil, request: screen.review.asked) {
             BotReviewFoot(
                 review: screen.review,
                 act: sidecarText("programs_add"),

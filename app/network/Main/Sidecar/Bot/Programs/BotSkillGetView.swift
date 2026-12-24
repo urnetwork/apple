@@ -63,8 +63,9 @@ private struct BotSkillGetPage: View {
                 }
             }
             .padding(.top, screen?.shown.body == .content ? 0 : KitSpace.gap(.block))
+            KitRequestEnd()
         }
-        .kitFoot(isShown: screen?.shown.body == .content) {
+        .kitFoot(isShown: screen?.shown.body == .content, request: screen?.isImported == true ? nil : review.asked) {
             if let screen, screen.isImported {
                 KitButton(
                     action: KitAction(label: sidecarText("skills_open")) { onOpen(screen.receiptName) },

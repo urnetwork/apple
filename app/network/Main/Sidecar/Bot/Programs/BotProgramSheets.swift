@@ -124,7 +124,7 @@ struct BotProgramTrustSheet: View {
     let controller: BotProgramController?
 
     var body: some View {
-        KitSheet(heading: sidecarText("programs_trust")) {
+        KitSheet(heading: sidecarText("programs_trust"), request: review.isReviewed ? review.asked : nil) {
             KitSection {
                 KitPlainText(text: sidecarText("programs_trust_warning"))
                     .padding(.horizontal, KitSpace.edge)
@@ -177,7 +177,10 @@ struct BotProgramRefineSheet: View {
     private var isOff: Bool { refine?.isOn == false }
 
     var body: some View {
-        KitSheet(heading: isOff ? sidecarText("programs_refine_off") : sidecarText("programs_refine_runs")) {
+        KitSheet(
+            heading: isOff ? sidecarText("programs_refine_off") : sidecarText("programs_refine_runs"),
+            request: review.isReviewed ? review.asked : nil
+        ) {
             if let refine {
                 if isOff {
                     KitPageNote(sidecarText("programs_refine_plain"))

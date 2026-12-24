@@ -148,8 +148,9 @@ private struct BotTemplatePage: View {
                 }
             }
             .padding(.top, screen?.form == nil ? KitSpace.gap(.block) : 0)
+            KitRequestEnd()
         }
-        .kitFoot(isShown: screen?.form != nil) { foot }
+        .kitFoot(isShown: screen?.form != nil, request: screen?.plan == nil ? nil : review.asked) { foot }
         .sidecarSheet(open, id: \.id, onClose: { sheet = nil }) { self.sheet($0) }
         .sidecarSheet(check, id: { String($0.id) }, onClose: { checkId = nil }) { check in
             BotTemplateCheckSheet(check: check) { checkId = nil }

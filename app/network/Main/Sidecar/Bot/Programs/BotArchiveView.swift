@@ -64,8 +64,9 @@ private struct BotArchivePage: View {
             } else {
                 choices
             }
+            KitRequestEnd()
         }
-        .kitFoot { foot }
+        .kitFoot(request: request) { foot }
         .kitConfirmation($asked)
         .sidecarSheet(open, id: \.id, onClose: { edited = nil }) { open in
             BotInstructionsSheet(name: open.agent.name, instructions: open.agent.instructions) {
@@ -91,6 +92,18 @@ private struct BotArchivePage: View {
                 }
             }
         }
+    }
+
+    /// What the foot agrees to: all that leaves, the smaller program, or what the
+    /// model that makes it is shown.
+    private var request: AnyHashable? {
+        if screen.contents != nil {
+            return screen.review.asked
+        }
+        if let proposal = screen.proposal {
+            return proposal.isAccepted ? nil : AnyHashable(["proposal", String(proposal.version)])
+        }
+        return screen.editorTerms == nil ? nil : screen.editor.asked
     }
 
     private var open: Edited? {
@@ -163,9 +176,9 @@ private struct BotArchivePage: View {
                     secondary: KitAction(
                         label: sidecarText("programs_discard"), isDanger: true, isEnabled: !screen.isDeciding
                     ) { askDiscard(proposal) },
-                    primary: KitAction(label: sidecarText("programs_accept"), isEnabled: proposal.canAccept) {
-                        controller?.accept(proposal)
-                    },
+                    primary: KitAction(
+                        label: sidecarText("programs_accept"), isEnabled: proposal.canAccept, needsAll: true
+                    ) { controller?.accept(proposal) },
                     isBusy: screen.isDeciding
                 )
             }

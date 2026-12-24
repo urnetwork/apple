@@ -37,6 +37,16 @@ struct BotReview {
     var asks: [Ask] = []
     var areTextsUnread = false
 
+    /// What its act decides on, for `kitFoot(request:)` and a KitRequestEnd under
+    /// all that is reviewed: the act waits until that end was on the screen
+    /// (decision 1156). Another review starts again, and so does one whose texts
+    /// came later. Nil once there is no act any more. A form that is reviewed in
+    /// its place has a value too, so that the page stays one page.
+    var asked: AnyHashable? {
+        guard !isPending, !isDone else { return nil }
+        return isReviewed ? AnyHashable([String(version)] + asks.filter { !$0.isUnread }.map(\.id)) : AnyHashable(0)
+    }
+
     var isForm: Bool { stageId == SdkSidecarReviewStageForm }
     var isReviewed: Bool { stageId == SdkSidecarReviewStageReview }
     var isPending: Bool { stageId == SdkSidecarReviewStagePending }
@@ -131,7 +141,8 @@ struct BotReviewPending: View {
 }
 
 /// The foot of a page that is reviewed first: why the last step didn't go
-/// through, then the one button. It reviews the form, then does the act.
+/// through, then the one button. It reviews the form, then does the act, once
+/// the end of the review was on the screen.
 struct BotReviewFoot: View {
     let review: BotReview
     /// names the act: "Trust", never "OK"
@@ -151,7 +162,8 @@ struct BotReviewFoot: View {
                 let isBusy = review.isReviewing || review.isActing
                 let primary = KitAction(
                     label: review.isReviewed ? act : sidecarText("bot_thr_review"),
-                    isEnabled: review.isReviewed ? review.canAct : review.canReview
+                    isEnabled: review.isReviewed ? review.canAct : review.canReview,
+                    needsAll: review.isReviewed
                 ) {
                     if review.isReviewed {
                         onAct(review.version)

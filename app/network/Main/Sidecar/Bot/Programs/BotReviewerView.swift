@@ -77,8 +77,9 @@ private struct BotReviewerPage: View {
                     }
                 }
             }
+            KitRequestEnd()
         }
-        .kitFoot(isShown: screen?.terms != nil) {
+        .kitFoot(isShown: screen?.terms != nil, request: review.asked) {
             BotReviewFoot(
                 review: review,
                 act: String(localized: "Save"),

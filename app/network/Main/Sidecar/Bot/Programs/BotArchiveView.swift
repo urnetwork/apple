@@ -581,7 +581,7 @@ enum BotArchiveWords {
     static func name(of audience: BotShareAudience) -> String {
         switch audience {
         case .team: return String(localized: "Your network")
-        case .anyone: return sidecarText("programs_share_anyone")
+        case .anyone: return sidecarText("bridge_visitor_accounts")
         }
     }
 

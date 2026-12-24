@@ -94,7 +94,7 @@ struct BotProgramsTests {
         let audience = try #require(BotShareAudience(SdkSidecarShareAnyone))
         #expect(audience == .anyone)
         #expect(BotArchiveWords.link(for: audience) == sidecarText("programs_link_warning_accounts"))
-        #expect(BotArchiveWords.name(of: audience) == sidecarText("programs_share_anyone"))
+        #expect(BotArchiveWords.name(of: audience) == sidecarText("bridge_visitor_accounts"))
         #expect(BotArchiveWords.notice(for: audience) == sidecarText("programs_share_accounts_notice"))
         #expect(BotArchiveWords.history(for: audience) == sidecarText("programs_share_accounts_history"))
         #expect(canShare(for: audience))

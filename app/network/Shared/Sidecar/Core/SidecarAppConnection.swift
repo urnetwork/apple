@@ -245,6 +245,9 @@ final class SidecarAppConnection {
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
         host.setGoAppEngine(SidecarGoAppEngineHost())
+        if let localEngine = SidecarLocalEngine.open() {
+            host.setLocalInference(localEngine)
+        }
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {

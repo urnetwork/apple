@@ -170,6 +170,9 @@ private struct ModelPickerList: View {
         BurnerMore(edges: screen.rows.edges, count: screen.rows.rows.count, failed: sidecarText("models_unread")) {
             controller?.loadOlder()
         }
+        if !screen.localNoneId.isEmpty, query.isEmpty {
+            KitNote(text: sidecarText("models_local_none"))
+        }
         if screen.canConnectGoogle, let google = links.google {
             KitSection {
                 KitGroup {

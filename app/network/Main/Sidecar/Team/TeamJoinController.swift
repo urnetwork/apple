@@ -32,6 +32,9 @@ struct TeamJoinScreen: SidecarScreenValue {
     /// SdkSidecarTeamStepEdit, or another SdkSidecarTeamStep*
     var stateId = ""
     var refusal: TeamRefusal?
+    /// what the invitation gave, an SdkSidecarTeamRole*, "" where the server
+    /// said none
+    var roleId = ""
     /// joined while every seat of the Team was taken
     var isWaitingForSeat = false
     var opening: Opening?
@@ -70,6 +73,7 @@ final class TeamJoinController: SidecarScreenController {
         next.canJoin = snapshot.canJoin
         next.stateId = snapshot.stateId
         next.refusal = TeamRefusal(id: snapshot.errorId, message: snapshot.errorMessage)
+        next.roleId = snapshot.roleId
         next.isWaitingForSeat = snapshot.waitingForSeat
         next.opening = snapshot.opening.map {
             .init(

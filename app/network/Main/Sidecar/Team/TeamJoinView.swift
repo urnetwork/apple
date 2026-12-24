@@ -46,6 +46,15 @@ private struct TeamJoinPage: View {
                         KitMessage(text: screen.joinedWords)
                     }
                     .onAppear { KitAnnouncement.say(screen.joinedWords) }
+                    if !screen.roleId.isEmpty {
+                        KitSection {
+                            KitGroup {
+                                KitFacts(facts: [
+                                    KitFact(label: sidecarText("team_join_role"), value: TeamWords.role(screen.roleId)),
+                                ])
+                            }
+                        }
+                    }
                 } else {
                     form
                 }

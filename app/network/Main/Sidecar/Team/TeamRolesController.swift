@@ -30,23 +30,6 @@ struct TeamRolesScreen: SidecarScreenValue {
         let rangeId: String
     }
 
-    /// A rule as the policy writes it: selectors, action names and ports.
-    struct Rule {
-        /// SdkSidecarTeamAccessRuleGrant or SdkSidecarTeamAccessRuleRequest
-        let kindId: String
-        let number: Int64
-        /// written by a person, "" for none
-        let name: String
-        let note: String
-        let to: [String]
-        let allow: [String]
-        /// none for every port
-        let ports: [String]
-        let via: [String]
-        let until: Date?
-        let isExpired: Bool
-    }
-
     /// A person, or a device of a tag.
     struct Holder: SidecarRow {
         let id: String
@@ -60,6 +43,7 @@ struct TeamRolesScreen: SidecarScreenValue {
         /// the rules in force count them already
         let isInForce: Bool
         let deviceCount: Int64
+        let deviceId: String
         /// a device's, written by a person
         let deviceName: String
         let address: String
@@ -78,7 +62,7 @@ struct TeamRolesScreen: SidecarScreenValue {
         /// who may give the tag, as the policy writes them
         let owners: [String]
         /// the first of `role.ruleCount`
-        let rules: [Rule]
+        let rules: [TeamRule]
     }
 
     /// The Team's own block of addresses.
@@ -149,7 +133,7 @@ final class TeamRolesController: SidecarScreenController {
             role: page.row.map(role),
             manages: page.manages.map(sidecarStrings) ?? [],
             owners: page.owners.map(sidecarStrings) ?? [],
-            rules: sidecarValues(page.rules?.len(), { page.rules?.get($0) }, rule)
+            rules: sidecarValues(page.rules?.len(), { page.rules?.get($0) }, TeamRule.init)
         )
     }
 
@@ -168,21 +152,6 @@ final class TeamRolesController: SidecarScreenController {
         )
     }
 
-    private static func rule(_ row: SdkSidecarTeamAccessRuleRow) -> TeamRolesScreen.Rule {
-        .init(
-            kindId: row.kindId,
-            number: row.number,
-            name: row.name,
-            note: row.note,
-            to: row.to.map(sidecarStrings) ?? [],
-            allow: row.allow.map(sidecarStrings) ?? [],
-            ports: row.ports.map(sidecarStrings) ?? [],
-            via: row.via.map(sidecarStrings) ?? [],
-            until: sidecarDate(millis: row.expiresMillis),
-            isExpired: row.expired
-        )
-    }
-
     private static func holder(_ row: SdkSidecarTeamAccessHolderRow) -> TeamRolesScreen.Holder {
         .init(
             id: row.key,
@@ -194,6 +163,7 @@ final class TeamRolesController: SidecarScreenController {
             isInTeam: row.inTeam,
             isInForce: row.inForce,
             deviceCount: row.deviceCount,
+            deviceId: row.deviceId,
             deviceName: row.deviceName,
             address: row.address,
             isTemporary: row.ephemeral,

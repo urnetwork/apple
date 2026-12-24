@@ -30,6 +30,7 @@ struct TeamRowPage {
         case SdkSidecarTeamRowAuthKeys: self.init(sidecarText("team_auth_keys"), .team(.authKeys))
         case SdkSidecarTeamRowOauthClients: self.init(sidecarText("team_oauth_clients"), .team(.oauthClients))
         case SdkSidecarTeamRowRoles: self.init(sidecarText("team_roles"), .team(.roles))
+        case SdkSidecarTeamRowAccessRules: self.init(sidecarText("team_scope_policy"), .team(.rules(roleKey: "")))
         case SdkSidecarTeamRowIdentityProvider: self.init(sidecarText("team_identity_provider"), .team(.signIn))
         case SdkSidecarTeamRowCustomDomain: self.init(sidecarText("team_custom_domain"), .team(.domains))
         case SdkSidecarTeamRowAuditLog: self.init(sidecarText("team_audit_log"), .team(.audit))
@@ -45,6 +46,11 @@ struct TeamRowPage {
 }
 
 extension TeamScreen {
+    /// What waits for the person, without what this app has no page for.
+    var shownWaits: [Waits] {
+        waits.filter { [SdkSidecarTeamAttentionRemovals, SdkSidecarTeamAttentionWaiting].contains($0.id) }
+    }
+
     /// The sections as the page draws them: without the rows that open nothing
     /// here, and without a section that has none left.
     var shownSections: [Section] {

@@ -40,11 +40,14 @@ final class TeamInvitationHeld {
     }
 
     private var held: (invitation: TeamSecret, signIn: SignIn)?
+    /// the page that asks opened by itself for it, which it does once
+    private var isShown = false
 
     /// Keeps it for the sign-in to the Team, in place of any other. A sign-in
     /// that doesn't say whose it is keeps none.
     func keep(_ invitation: TeamSecret, for byJwt: TeamSecret) {
         held = SignIn(byJwt: byJwt).map { (invitation, $0) }
+        isShown = false
     }
 
     /// The one for this sign-in, nil for none. Once somebody else is signed in
@@ -56,6 +59,15 @@ final class TeamInvitationHeld {
             return nil
         }
         return held.signIn == signIn ? held.invitation : nil
+    }
+
+    /// Whether the page that asks opens by itself for this sign-in now: once,
+    /// and then only where the person opens it, who may have closed it to ask
+    /// later.
+    func shows(for signIn: SignIn?) -> Bool {
+        guard invitation(for: signIn) != nil, !isShown else { return false }
+        isShown = true
+        return true
     }
 
     func forget() { held = nil }

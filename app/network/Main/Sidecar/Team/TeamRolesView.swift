@@ -12,6 +12,8 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamRolesView: View {
+    let open: SidecarAccountOpen
+
     var body: some View {
         SidecarDetailScreen(
             open: TeamRolesController.init,
@@ -20,10 +22,13 @@ struct TeamRolesView: View {
         ) { screen, controller in
             TeamRolesList(screen: screen ?? TeamRolesScreen(), controller: controller)
         } detail: { screen, controller in
-            if let open = screen.open {
-                TeamRolePage(open: open, screen: screen, controller: controller)
-                    // what was typed in its search is this one's
-                    .id(open.id)
+            if let role = screen.open {
+                TeamRolePage(
+                    open: role, screen: screen, controller: controller,
+                    openRules: { open(.team(.rules(roleKey: role.id))) }
+                )
+                // what was typed in its search is this one's
+                .id(role.id)
             }
         }
     }
@@ -37,10 +42,16 @@ private struct TeamRolesList: View {
 
     @State private var query = ""
 
+    /// The roles stand in for what is about all of them while a search narrows
+    /// them.
+    private var isSearching: Bool { !screen.query.isEmpty }
+
     var body: some View {
         let words = TeamRolesWords.read(screen.shown)
+        // a kind that this app has no word for stays out
+        let roles = screen.roles.showing(TeamRolesWords.isKnown)
         KitWindowList(
-            rows: screen.roles,
+            rows: roles,
             newest: .first,
             failed: words.failed,
             group: TeamRolesWords.group,
@@ -57,7 +68,7 @@ private struct TeamRolesList: View {
             .privacySensitive()
         } head: {
             if screen.shown.body == .content {
-                about
+                about(roles)
             }
             KitRead(shown: screen.shown, words: words, skeletonCount: 7, onRetry: { controller?.refresh() }) {}
                 .padding(.top, KitSpace.gap(.block))
@@ -77,23 +88,39 @@ private struct TeamRolesList: View {
     }
 
     @ViewBuilder
-    private var about: some View {
+    private func about(_ roles: SidecarRows<TeamRolesScreen.Role>) -> some View {
         if screen.shown.stale != .none, let signedAt = screen.signedAt {
             KitPageNote(sidecarText("go_app_last_seen", sidecarWhen(signedAt)))
-        }
-        if !screen.hasPolicy {
-            KitPageNote(sidecarText("team_roles_default_policy"))
-        }
-        if let addresses = screen.addresses {
-            KitSection(note: TeamRolesWords.taken(addresses)) {
-                KitGroup { KitFacts(facts: TeamRolesWords.addresses(addresses)) }
-            }
-            .privacySensitive()
         }
         if TeamRolesWords.hasSearch(screen.roles, query: query) {
             KitSection {
                 KitSearch(text: $query, label: sidecarText("team_roles_search"))
             }
+        }
+        if !isSearching {
+            if let addresses = screen.addresses {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("team_roles_block"),
+                            supporting: TeamRolesWords.taken(addresses),
+                            end: .value(sidecarAddress(addresses.block))
+                        )
+                        if !addresses.services.isEmpty {
+                            KitRow(
+                                title: sidecarText("team_roles_block_services"),
+                                end: .value(sidecarAddress(addresses.services))
+                            )
+                        }
+                    }
+                }
+                .privacySensitive()
+            }
+            if !screen.hasPolicy {
+                KitPageNote(sidecarText("team_roles_default_policy"))
+            }
+        } else if roles.rows.isEmpty {
+            KitSection { KitMessage(text: sidecarText("bot_agents_no_match")) }
         }
     }
 }
@@ -103,8 +130,12 @@ private struct TeamRolePage: View {
     let open: TeamRolesScreen.Open
     let screen: TeamRolesScreen
     let controller: TeamRolesController?
+    /// the page of the access rules, with this one's alone
+    let openRules: () -> Void
 
     @State private var query = ""
+
+    private var isSearchShown: Bool { TeamRolesWords.hasSearch(screen.holders, query: query) }
 
     var body: some View {
         if let role = open.role {
@@ -112,7 +143,8 @@ private struct TeamRolePage: View {
                 rows: screen.holders,
                 newest: .first,
                 failed: sidecarText("team_failed"),
-                group: { _ in TeamRolesWords.holders(role) },
+                // over the search where there is one, which the head has
+                group: { _ in isSearchShown ? "" : TeamRolesWords.holders(role) },
                 onOlder: { controller?.loadOlderHolders() },
                 onNewer: {}
             ) { holder in
@@ -145,67 +177,66 @@ private struct TeamRolePage: View {
 
     @ViewBuilder
     private func head(_ role: TeamRolesScreen.Role) -> some View {
-        KitSection {
-            KitGroup {
-                KitCardText(text: TeamRolesWords.facts(role) ?? "")
-                if let range = TeamRolesWords.range(role.rangeId) {
+        if screen.shown.stale != .none, let signedAt = screen.signedAt {
+            KitPageNote(sidecarText("go_app_last_seen", sidecarWhen(signedAt)))
+        }
+        if let range = TeamRolesWords.range(role.rangeId) {
+            KitSection {
+                KitGroup {
                     KitFacts(facts: [KitFact(label: sidecarText("team_roles_range"), value: range)])
                 }
             }
         }
-        let manages = open.manages.compactMap(TeamRolesWords.manages)
-        if !manages.isEmpty {
+        if role.isFromDirectory {
+            KitPageNote(sidecarText("team_role_directory"))
+        }
+        reaches(role)
+        if let manages = KitRules.facts(open.manages.map(TeamRolesWords.manages)) {
             KitSection(title: sidecarText("team_role_manages")) {
-                KitGroup { KitCardText(text: manages.joined(separator: "\n")) }
+                KitGroup { KitCardText(text: manages) }
             }
         }
         if !open.owners.isEmpty {
             KitSection(title: sidecarText("team_role_tag_owners")) {
-                KitGroup { KitCardText(text: open.owners.joined(separator: "\n"), isCode: true) }
+                KitGroup { KitCardText(text: sidecarAddress(open.owners.joined(separator: ", "))) }
             }
         }
-        rules(role)
-        if TeamRolesWords.hasSearch(screen.holders, query: query) {
-            KitSection {
-                KitSearch(text: $query, label: TeamRolesWords.searchHolders(role))
-            }
-        }
-        // none that has the query in its name is not the same as nobody
-        if screen.holders.rows.isEmpty, query.isEmpty {
-            KitSection { KitPlainText(text: TeamRolesWords.nobody(role)) }
-        }
-    }
-
-    @ViewBuilder
-    private func rules(_ role: TeamRolesScreen.Role) -> some View {
-        KitSection(
-            title: sidecarText("team_scope_policy"), note: TeamRolesWords.more(shown: open.rules.count, of: role.ruleCount)
-        ) {
-            if open.rules.isEmpty {
-                KitPlainText(text: sidecarText("team_role_no_rules"))
-            } else {
-                KitGroup {
-                    ForEach(Array(open.rules.enumerated()), id: \.offset) { _, rule in
-                        TeamRoleRule(rule: rule)
-                    }
+        let isNobody = screen.holders.rows.isEmpty
+        if isSearchShown || isNobody {
+            KitSection(title: TeamRolesWords.holders(role)) {
+                if isSearchShown {
+                    KitSearch(text: $query, label: TeamRolesWords.searchHolders(role))
+                }
+                if isNobody {
+                    // none that has the query in its name is not the same as
+                    // nobody
+                    KitMessage(
+                        text: query.isEmpty ? TeamRolesWords.nobody(role) : sidecarText("bot_agents_no_match"),
+                        isInCard: true
+                    )
+                    .padding(.top, isSearchShown ? KitSpace.gap(.tight) : 0)
                 }
             }
         }
     }
-}
 
-private struct TeamRoleRule: View {
-    let rule: TeamRolesScreen.Rule
-
-    var body: some View {
-        let notes = TeamRolesWords.notes(rule)
-        VStack(alignment: .leading, spacing: 0) {
-            KitRow(
-                title: TeamRolesWords.title(rule),
-                supporting: notes.isEmpty ? nil : notes.joined(separator: "\n"),
-                isWhole: true
-            )
-            KitFacts(facts: TeamRolesWords.facts(rule))
+    /// The first rules that let its holders reach something. The page is who
+    /// they are for, so a rule says only where it leads.
+    private func reaches(_ role: TeamRolesScreen.Role) -> some View {
+        KitSection(
+            title: sidecarText("approval_field_reaches"),
+            note: TeamRolesWords.more(shown: open.rules.count, of: role.ruleCount)
+        ) {
+            if open.rules.isEmpty {
+                KitMessage(text: sidecarText("team_role_no_rules"), isInCard: true)
+            } else {
+                KitGroup {
+                    ForEach(open.rules) { rule in
+                        KitRow(title: rule.title, supporting: rule.lines(withFrom: false), isWhole: true)
+                    }
+                    KitRow(title: sidecarText("bot_agents_show_all"), end: .go(), action: openRules)
+                }
+            }
         }
     }
 }

@@ -11,16 +11,36 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamView: View {
+    @EnvironmentObject private var host: SidecarHost
+
     let open: SidecarAccountOpen
 
+    /// Of a device that an admin lets in, too: its person is in the Team, and
+    /// asks from here.
+    private var opened: SidecarPageOpen<TeamController> {
+        host.state.waitsForAdmin ? .opened(TeamController.init) : .sidecar(TeamController.init)
+    }
+
     var body: some View {
-        SidecarScreen(open: TeamController.init) { screen, controller in
+        SidecarScreen(on: opened) { screen, controller in
             TeamPage(screen: screen ?? TeamScreen(), controller: controller, open: open)
         }
     }
 }
 
+private extension SidecarHostState {
+    /// The network runs, and this device is in it once an admin lets it in.
+    var waitsForAdmin: Bool {
+        if case .waiting(let by, _) = self {
+            return by == SidecarEntryName.byAdmin
+        }
+        return false
+    }
+}
+
 private struct TeamPage: View {
+    @EnvironmentObject private var host: SidecarHost
+    @Environment(\.sidecarEnter) private var enter
     @Environment(\.openURL) private var openURL
 
     let screen: TeamScreen
@@ -119,7 +139,15 @@ private struct TeamPage: View {
 
     @ViewBuilder
     private var member: some View {
-        ForEach(screen.waits) { waits in
+        // an invited person's first device is let in with their invitation
+        if host.state.waitsForAdmin, let enter {
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("team_ask"), end: .go(), action: { enter(.askTeam) })
+                }
+            }
+        }
+        ForEach(screen.shownWaits) { waits in
             let isRemovals = waits.id == SdkSidecarTeamAttentionRemovals
             KitSection {
                 KitAttention(

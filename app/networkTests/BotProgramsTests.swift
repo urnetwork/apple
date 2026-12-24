@@ -182,6 +182,22 @@ struct BotProgramsTests {
         #expect(owner.id.isEmpty)
     }
 
+    /// What the sdk calls Forgets: nothing of one person stays for the next.
+    @MainActor
+    @Test func aNotificationGoesWhereTheSidecarIsAnotherPersons() {
+        let gone: [SidecarHostState] = [
+            .unenrolled(reason: SidecarPhoneName.unenrolledSessionEnded),
+            .unavailable(code: SidecarPhoneName.unavailablePersonUnknown),
+            .unavailable(code: SidecarPhoneName.unavailableOtherSignIn),
+        ]
+        let stays: [SidecarHostState] = [
+            .unenrolled(reason: SidecarPhoneName.unenrolledExpired),
+            .unavailable(code: SidecarPhoneName.unavailableOpenFailed), .locked, .starting,
+        ]
+        #expect(gone.allSatisfy(BotNoticeOwner.forgets))
+        #expect(!stays.contains(where: BotNoticeOwner.forgets))
+    }
+
     @MainActor
     @Test func aNotificationHoldsNoIdOfItsMember() {
         let id = BotNoticeOwner.id(networkId: "network", memberId: "member")

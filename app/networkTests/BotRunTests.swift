@@ -201,6 +201,18 @@ struct BotRunTests {
         #expect(BotRequestCard.words(.init(option: "Use the other branch", choiceId: "", price: nil)) == "Use the other branch")
     }
 
+    @Test func aFailureNeverShowsTheCoresOwnText() {
+        for id in [
+            SdkSidecarBotNoticeSendFailed, SdkSidecarBotNoticeSendOffline, SdkSidecarBotNoticeSendUnsure,
+            SdkSidecarBotNoticeStopFailed, "a_later_one",
+        ] {
+            let words = BotRunWords.notice(.init(id: id, text: "dial tcp: no route to host"))
+            #expect(!words.isEmpty)
+            #expect(!words.contains("dial tcp"), "\(id)")
+        }
+        #expect(BotRunWords.notice(.init(id: SdkSidecarBotNoticeUnknownCommand, text: "push")).contains("push"))
+    }
+
     // MARK: the deadline
 
     private func card(

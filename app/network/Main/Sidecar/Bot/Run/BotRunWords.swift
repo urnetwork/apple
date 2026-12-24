@@ -98,6 +98,8 @@ enum BotRunWords {
         }
     }
 
+    /// What the core says of a failure is never shown: its text is not for a
+    /// person, and may name what isn't theirs to see.
     static func notice(_ notice: BotRunScreen.Notice) -> String {
         switch notice.id {
         case SdkSidecarBotNoticeUnknownCommand: return sidecarText("bot_run_unknown_command", sidecarName(notice.text))
@@ -108,7 +110,7 @@ enum BotRunWords {
             return KitRules.facts([sidecarText("bot_run_send_failed"), sidecarText("bot_agent_status_offline")]) ?? ""
         case SdkSidecarBotNoticeSendUnsure: return sidecarText("bot_agents_send_unsure")
         case SdkSidecarBotNoticeStopFailed: return sidecarText("something_went_wrong")
-        default: return KitRules.facts([sidecarText("bot_run_send_failed"), notice.text]) ?? ""
+        default: return sidecarText("bot_run_send_failed")
         }
     }
 

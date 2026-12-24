@@ -782,7 +782,6 @@ struct StripeSubscriptionStoreTests {
         #expect(client.reports == [.session("cs_test_1"), .session("cs_test_1"), .session("cs_test_2")])
     }
 
-    /// A return with no purchase open (a link from anywhere) reports nothing.
     // "Finish in your browser" closed before the payment: its return found
     // nothing open, and the credit waited for Stripe's webhook
     @Test @MainActor func aReturnAfterTheSheetClosedReportsAgainToo() async {
@@ -808,6 +807,7 @@ struct StripeSubscriptionStoreTests {
         #expect(client.reports.count == 2)
     }
 
+    /// A return with no purchase open (a link from anywhere) reports nothing.
     @Test @MainActor func aReturnWithNothingOpenReportsNothing() async {
         let client = FakeClient()
         let store = Self.store(client)

@@ -123,6 +123,25 @@ struct SidecarSignOutTests {
         #expect(ends == 1)
     }
 
+    /// What this device alone kept goes with it, and stays where the person
+    /// leaves everything here: the next sign-in finds it.
+    @Test func onlyADeviceThatLeavesItsNetworkForgets() async {
+        for (stepId, act, forgets) in [("ask", SignOutScreen.Act.signOut, 1), ("shared", .leave, 0), ("failed", .leave, 0)] {
+            let asking = Asking()
+            asking.next = SignOutScreen(version: 1, stepId: stepId)
+            var left = 0
+            var ends = 0
+            let signOut = SidecarSignOut(open: { asking }, left: { left += 1 })
+            signOut.begin { ends += 1 }
+            if let shown = signOut.screen {
+                signOut.answer(act, to: shown)
+            }
+            await asking.say(SignOutScreen(version: 2, stepId: "done"))
+            #expect(ends == 1)
+            #expect(left == forgets)
+        }
+    }
+
     /// Whoever cancels a switch can choose again on the page they came from.
     @Test func aCancelledSwitchTellsThePageOnce() async {
         let asking = Asking()

@@ -41,6 +41,8 @@ final class SidecarSignOut: ObservableObject {
     private var stopListening: (() -> Void)?
     private var signedOut: (() -> Void)?
     private var stays: (() -> Void)?
+    /// the person signs out of the app alone, and all of it stays here
+    private var isLeftHere = false
 
     /// `open` gives nil where this app has no sidecar to ask. `left` is called
     /// once this device is out of its network, before the app signs out.
@@ -84,6 +86,7 @@ final class SidecarSignOut: ObservableObject {
         controller = nil
         signedOut = nil
         stays = nil
+        isLeftHere = false
         if screen != nil {
             screen = nil
         }
@@ -99,6 +102,7 @@ final class SidecarSignOut: ObservableObject {
 
     /// `shown` is what the person answered.
     func answer(_ act: SignOutScreen.Act, to shown: SignOutScreen) {
+        isLeftHere = act == .leave
         switch act {
         case .signOut:
             controller?.signOut(shown.version)
@@ -120,8 +124,11 @@ final class SidecarSignOut: ObservableObject {
         guard let next = controller?.read(after: screen) else { return }
         if next.stepId == SignOutStep.done {
             let signedOut = self.signedOut
+            let isLeftHere = self.isLeftHere
             forget()
-            left()
+            if !isLeftHere {
+                left()
+            }
             signedOut?()
         } else {
             screen = next.isAsking ? next : nil

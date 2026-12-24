@@ -24,6 +24,7 @@ struct WaitingView: View {
 
 private struct WaitingPage: View {
     @EnvironmentObject private var host: SidecarHost
+    @Environment(\.presentationActive) private var presentationActive
 
     let screen: WaitingScreen?
     let controller: WaitingController?
@@ -142,6 +143,8 @@ private struct WaitingPage: View {
                 .id(screen.codesUsed)
                 .environment(\.layoutDirection, .leftToRight)
                 .privacySensitive()
+                // not in the app switcher's picture
+                .opacity(presentationActive ? 1 : 0)
                 #if os(macOS)
                 .background(BittensorKeyWindowPrivacy())
                 #endif

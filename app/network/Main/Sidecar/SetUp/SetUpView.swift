@@ -282,9 +282,11 @@ enum DeviceLock {
 }
 
 /// The words in their order: English words in every language, so from the
-/// left. They are kept out of screenshots, recordings and the clipboard.
+/// left. They are kept out of screenshots, recordings, the app switcher's
+/// picture and the clipboard.
 private struct SetUpWordGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.presentationActive) private var presentationActive
 
     let words: [String]
 
@@ -295,7 +297,7 @@ private struct SetUpWordGrid: View {
     #endif
 
     var body: some View {
-        let shown = isCaptured ? words.map { _ in BurnerSecretText.mask } : words
+        let shown = isCaptured || !presentationActive ? words.map { _ in BurnerSecretText.mask } : words
         BittensorKeyProtectedWords(words: shown, columns: typeSize.isAccessibilitySize ? 1 : 2, isLeftToRight: true)
             // the protected layer has nothing for a screen reader
             .accessibilityChildren {

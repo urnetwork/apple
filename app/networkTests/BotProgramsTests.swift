@@ -109,6 +109,35 @@ struct BotProgramsTests {
         #expect(BotReviewWords.ask(ask).contains("critic"))
     }
 
+    /// What the act waits to see the end of (decision 1156).
+    @Test func anotherReviewIsReadAgain() {
+        func review(_ stageId: String, version: Int64, isUnread: Bool = false) -> BotReview {
+            var review = BotReview()
+            review.stageId = stageId
+            review.version = version
+            review.asks = [.init(
+                id: "model", kindId: SdkSidecarReviewAskModel, agents: [], disclosure: nil, isUnread: isUnread,
+                isAccepted: false
+            )]
+            return review
+        }
+        let first = review(SdkSidecarReviewStageReview, version: 1)
+        var accepted = first
+        accepted.asks = [.init(
+            id: "model", kindId: SdkSidecarReviewAskModel, agents: [], disclosure: nil, isUnread: false,
+            isAccepted: true
+        )]
+        // a switch on it doesn't send the person back to its end
+        #expect(first.asked == accepted.asked)
+        #expect(first.asked != review(SdkSidecarReviewStageReview, version: 2).asked)
+        // a text that came later was not there to be read
+        #expect(first.asked != review(SdkSidecarReviewStageReview, version: 1, isUnread: true).asked)
+        // a form has no review's end, and what is done or waits elsewhere has no act
+        #expect(review(SdkSidecarReviewStageForm, version: 0).asked != first.asked)
+        #expect(review(SdkSidecarReviewStagePending, version: 1).asked == nil)
+        #expect(review(SdkSidecarReviewStageDone, version: 1).asked == nil)
+    }
+
     // MARK: the file between the person and the sdk (T15, T17)
 
     private func document(byteCount: Int) throws -> URL {

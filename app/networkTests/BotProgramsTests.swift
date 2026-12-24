@@ -32,9 +32,11 @@ struct BotProgramsTests {
     @Test func aScheduleSaysItsDaysInTheWeeksOwnOrder() throws {
         let words = BotScheduleWords.time(time(SdkSidecarScheduleWeekly, days: ["fri", "mon"]))
         let labels = Dictionary(uniqueKeysWithValues: BotDayTime.weekDays.map { ($0.id, $0.label) })
-        let monday = try #require(words.range(of: try #require(labels["mon"])))
-        let friday = try #require(words.range(of: try #require(labels["fri"])))
-        #expect(monday.lowerBound < friday.lowerBound)
+        let monday = try #require(labels["mon"])
+        let friday = try #require(labels["fri"])
+        let first = try #require(words.range(of: monday))
+        let second = try #require(words.range(of: friday))
+        #expect(first.lowerBound < second.lowerBound)
         #expect(words.contains(BotDayTime.clock(hour: 23, minute: 55)))
     }
 

@@ -114,7 +114,8 @@ struct BotProgramsArea: View {
             BotPlanView(of: .program(programId: programId, runId: runId)) { links.run(runId, $0) }
         case .problem(let programId, let itemId):
             BotLeftOpenView(
-                at: BotLeftOpenAt(programId: programId, itemId: itemId), onPrivacy: onPrivacy, onSession: onSession
+                at: BotLeftOpenAt(programId: programId, itemId: itemId), onPrivacy: onPrivacy,
+                onDraft: { links.open(.file($0)) }, onSession: onSession
             )
         case .schedule(let programId):
             BotScheduleView(programId: programId, onDone: { onClose(nil) })

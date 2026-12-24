@@ -1,0 +1,419 @@
+//
+//  FileEditorView.swift
+//  URnetwork
+//
+//  A file over the page that names it: which one it is where that is not
+//  clear (DESIGN-UI T46), its text (T44), and both texts where somebody
+//  changed it too (T45). Back keeps what isn't saved as a draft. No tool call,
+//  event or answer opens one: only the person does.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct FileEditorView: View {
+    let target: FileEditorTarget
+    /// the file was left
+    let onClose: () -> Void
+
+    @StateObject private var picker = FileEditorPicker()
+
+    var body: some View {
+        SidecarScreen(open: { [picker] in FileEditorController($0, target: target, picker: picker) }) { screen, controller in
+            FileEditorPage(screen: screen, controller: controller, onClose: onClose)
+        }
+        .fileEditorPicker(picker)
+        .onAppear { picker.isShown = true }
+        .onDisappear { picker.isShown = false }
+    }
+}
+
+private struct FileEditorPage: View {
+    let screen: FileEditorScreen?
+    let controller: FileEditorController?
+    let onClose: () -> Void
+
+    var body: some View {
+        page
+            // Back asks the controller, which keeps the draft first
+            .navigationBarBackButtonHidden(controller != nil)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    if let controller {
+                        Button {
+                            // a page that never got its file has nothing to keep
+                            if screen == nil {
+                                onClose()
+                            } else {
+                                controller.leave()
+                            }
+                        } label: {
+                            Label("Back", systemImage: "chevron.backward")
+                        }
+                    }
+                }
+            }
+            .onChange(of: screen?.isClosed ?? false) { isClosed in
+                if isClosed {
+                    onClose()
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        if let screen, let file = screen.file {
+            if let conflict = screen.conflict {
+                FileConflictPage(screen: screen, file: file, conflict: conflict, controller: controller)
+            } else if let text = screen.text {
+                FileTextPage(screen: screen, file: file, text: text, controller: controller)
+                    .id(file.path)
+            }
+        } else {
+            FileChoicePage(screen: screen ?? FileEditorScreen(), controller: controller)
+        }
+    }
+}
+
+// MARK: T44
+
+/// The text, with one quiet line for where it stands.
+private struct FileTextPage: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @State private var typing = FileEditorTyping()
+    @State private var isFinding = false
+    @State private var asked: KitConfirmation?
+
+    let screen: FileEditorScreen
+    let file: FileEditorScreen.File
+    let text: FileEditorScreen.Text
+    let controller: FileEditorController?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            // what was not done says that the changes are kept too
+            KitNote(text: FileEditorWords.problem(screen) ?? FileEditorWords.stands(screen, file))
+            FileEditorField(
+                text: text, isEditable: screen.isEditable, match: FileEditorMatch(screen), label: file.name,
+                typing: typing
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if isFinding {
+                FileFindRow(screen: screen, controller: controller)
+            }
+            #if os(iOS)
+            tools
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            #endif
+        }
+        .padding(.horizontal, KitSpace.edge)
+        .kitPage(title: file.name, action: file.readOnly.isEmpty ? save : nil, menu: menu)
+        #if os(macOS)
+        .toolbar {
+            ToolbarItemGroup(placement: .automatic) { tools }
+        }
+        #endif
+        .background { shortcuts }
+        .kitConfirmation($asked)
+        .onAppear { listen(to: controller) }
+        .onDisappear { typing.flush() }
+    }
+
+    private func listen(to controller: FileEditorController?) {
+        typing.send = { [weak controller] in controller?.edit($0, revision: $1, cursor: $2) }
+    }
+
+    private var save: KitAction {
+        KitAction(
+            label: screen.waiter.isEmpty ? String(localized: "Save") : sidecarText("bot_file_save_now"),
+            isEnabled: screen.canSave
+        ) {
+            typing.flush()
+            controller?.save()
+        }
+    }
+
+    private var menu: [KitAction] {
+        var actions: [KitAction] = []
+        if screen.canExport {
+            actions.append(KitAction(label: String(localized: "Share")) {
+                askToExport(String(localized: "Share"), isShared: true)
+            })
+            actions.append(KitAction(label: sidecarText("bot_file_export")) {
+                askToExport(sidecarText("bot_file_export"), isShared: false)
+            })
+        }
+        if screen.canDiscard {
+            let label = sidecarText("burner_discard")
+            actions.append(KitAction(label: label, isDanger: true) {
+                asked = KitConfirmation(
+                    title: label, message: sidecarText("bot_file_discard_body"),
+                    action: KitAction(label: label, isDanger: true) { controller?.leave(isDiscarded: true) }
+                )
+            })
+        }
+        return actions
+    }
+
+    /// Said before each copy that leaves: nothing of the sidecar's protects it.
+    private func askToExport(_ label: String, isShared: Bool) {
+        asked = KitConfirmation(
+            title: label, message: sidecarText("bot_file_warning"),
+            action: KitAction(label: label) { controller?.export(isShared: isShared) }
+        )
+    }
+
+    // MARK: the tools, under the thumb or in the window's bar
+
+    private var tools: some View {
+        HStack(spacing: 0) {
+            tool(sidecarText("burner_undo"), "arrow.uturn.backward", isEnabled: screen.canUndo) { move(isForward: false) }
+            tool(sidecarText("bot_file_redo"), "arrow.uturn.forward", isEnabled: screen.canRedo) { move(isForward: true) }
+            tool(
+                isFinding ? String(localized: "Done") : sidecarText("bot_sessions_search_action"), "magnifyingglass",
+                isEnabled: true, run: toggleFind
+            )
+        }
+    }
+
+    private func tool(
+        _ label: String, _ systemImage: String, isEnabled: Bool, run: @escaping () -> Void
+    ) -> some View {
+        Button(action: run) {
+            Image(systemName: systemImage)
+                .foregroundColor(
+                    isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor
+                )
+                .frame(width: KitSpace.target, height: KitSpace.target)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .accessibilityLabel(Text(verbatim: label))
+        .help(Text(verbatim: label))
+    }
+
+    /// The platform's keys, with or without a button in sight.
+    private var shortcuts: some View {
+        Group {
+            Button("") { move(isForward: false) }
+                .keyboardShortcut("z", modifiers: .command)
+                .disabled(!screen.canUndo)
+            Button("") { move(isForward: true) }
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+                .disabled(!screen.canRedo)
+            Button("") { save.run() }
+                .keyboardShortcut("s", modifiers: .command)
+                .disabled(!screen.canSave)
+            Button("", action: toggleFind)
+                .keyboardShortcut("f", modifiers: .command)
+        }
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    private func move(isForward: Bool) {
+        typing.flush()
+        if isForward {
+            controller?.redo()
+        } else {
+            controller?.undo()
+        }
+    }
+
+    private func toggleFind() {
+        isFinding.toggle()
+        if !isFinding {
+            controller?.find("")
+        }
+    }
+}
+
+private struct FileFindRow: View {
+    @State private var typed = ""
+    @FocusState private var isFocused: Bool
+
+    let screen: FileEditorScreen
+    let controller: FileEditorController?
+
+    var body: some View {
+        HStack(spacing: KitSpace.s) {
+            KitSearch(text: $typed, label: sidecarText("bot_file_find", screen.matchCount))
+                .focused($isFocused)
+                .onSubmit { next() }
+            KitButton(
+                action: KitAction(label: String(localized: "Next"), isEnabled: screen.canAdvance, run: next), weight: .text
+            )
+        }
+        .onAppear {
+            typed = screen.find
+            isFocused = true
+        }
+        .onChange(of: typed) { controller?.find($0) }
+    }
+
+    private func next() {
+        if screen.canAdvance {
+            controller?.findNext(screen.find)
+        }
+    }
+}
+
+// MARK: T45
+
+/// Who changed it and when, both texts line by line, then what to do with the
+/// two.
+private struct FileConflictPage: View {
+    let screen: FileEditorScreen
+    let file: FileEditorScreen.File
+    let conflict: FileEditorScreen.Conflict
+    let controller: FileEditorController?
+
+    var body: some View {
+        KitScreen(
+            title: sidecarText("bot_file_conflict"),
+            primary: KitAction(label: sidecarText("bot_file_resolve"), isEnabled: !screen.isBusy) {
+                controller?.save(.resolve)
+            },
+            isBusy: screen.isBusy
+        ) {
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: file.name,
+                        supporting: FileEditorWords.changed(by: conflict.writer, at: conflict.changedAtMillis),
+                        isWhole: true
+                    )
+                }
+            }
+            KitPageNote(FileEditorWords.sides)
+            if conflict.lines.isEmpty {
+                KitPageNote(sidecarText("bot_file_unseen"))
+            } else {
+                KitSection {
+                    KitGroup {
+                        BotDiffText(
+                            lines: conflict.lines, added: sidecarText("bot_file_theirs"),
+                            removed: sidecarText("bot_file_yours")
+                        )
+                    }
+                }
+            }
+            KitPageNote(FileEditorWords.problem(screen))
+            KitSection {
+                KitGroup {
+                    choice(sidecarText("bot_file_copy"), sidecarText("bot_file_copy_line"), .copy)
+                    choice(sidecarText("bot_file_keep"), sidecarText("bot_file_keep_line"), .mine)
+                    choice(sidecarText("bot_file_take"), sidecarText("bot_file_take_line"), .theirs)
+                }
+            }
+        }
+    }
+
+    /// Each says what it does to the other text.
+    private func choice(_ title: String, _ line: String, _ choice: FileEditorController.Choice) -> some View {
+        KitRow(title: title, supporting: line, end: .go(), isEnabled: !screen.isBusy, isWhole: true) {
+            controller?.save(choice)
+        }
+    }
+}
+
+// MARK: T46
+
+/// The few files it may be, each with why, or all their names by the place
+/// they are in.
+private struct FileChoicePage: View {
+    @State private var typed = ""
+    @State private var isTyped = false
+
+    let screen: FileEditorScreen
+    let controller: FileEditorController?
+
+    var body: some View {
+        KitScreen(title: sidecarText("bot_file_which")) {
+            KitSection {
+                KitSearch(
+                    text: Binding(
+                        get: { isTyped ? typed : screen.words.isEmpty ? screen.path : screen.words },
+                        set: {
+                            typed = $0
+                            isTyped = true
+                        }
+                    ),
+                    label: sidecarText("bot_sessions_search_action")
+                )
+                .onSubmit {
+                    let words = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if isTyped, screen.canSearch, !words.isEmpty {
+                        controller?.search(words, isNamesOnly: screen.isNamesOnly)
+                    }
+                }
+            }
+            if let problem = FileEditorWords.problem(screen) {
+                KitSection {
+                    KitMessage(
+                        text: problem,
+                        action: KitAction(label: String(localized: "Retry"), isEnabled: !screen.isBusy) {
+                            controller?.search("", isNamesOnly: screen.isNamesOnly)
+                        }
+                    )
+                }
+            }
+            // where was not looked, before what was found elsewhere
+            ForEach(screen.coverage, id: \.self) { KitPageNote($0) }
+            if let cards = screen.cards {
+                found(cards)
+            } else if screen.isBusy || controller == nil {
+                KitSkeleton(count: 3)
+            }
+            if 0 < screen.moreCount {
+                KitButton(
+                    action: KitAction(
+                        label: sidecarText(
+                            "bot_sessions_group_count", sidecarText("bot_run_show_more"), screen.moreCount
+                        ),
+                        isEnabled: screen.canSearch
+                    ) { controller?.search("", isNamesOnly: true) },
+                    weight: .text
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func found(_ cards: [FileEditorCard]) -> some View {
+        if cards.isEmpty {
+            KitPageNote(FileEditorWords.none(screen))
+        } else if screen.isNamesOnly {
+            ForEach(FileEditorWords.places(cards), id: \.place) { place in
+                KitSection(title: place.place.isEmpty ? nil : place.place) {
+                    KitRows(rows: place.cards) { card in
+                        KitRow(
+                            title: card.name, supporting: sidecarAddress(card.path), end: .go(),
+                            isEnabled: !screen.isBusy
+                        ) { controller?.choose(card) }
+                    }
+                }
+            }
+        } else {
+            ForEach(cards) { card in
+                KitSection {
+                    KitGroup {
+                        // one draft is what the person goes on with
+                        FileCardRow(card: card, isEnabled: !screen.isBusy) {
+                            controller?.choose(card, draftId: card.draftIds.count == 1 ? card.draftIds[0] : "")
+                        }
+                        if 1 < card.draftIds.count {
+                            ForEach(Array(card.draftIds.enumerated()), id: \.element) { index, id in
+                                KitRow(
+                                    title: sidecarText("bot_file_draft_number", index + 1), end: .go(),
+                                    isEnabled: !screen.isBusy
+                                ) { controller?.choose(card, draftId: id) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

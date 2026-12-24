@@ -175,7 +175,7 @@ final class ModelProvidersController: SidecarScreenController {
 }
 
 /// The controller's listener, on an sdk thread.
-private final class ModelProvidersChanges: NSObject, SdkSidecarModelProvidersViewListenerProtocol {
+final class ModelProvidersChanges: NSObject, SdkSidecarModelProvidersViewListenerProtocol {
     private let changed: () -> Void
 
     init(_ changed: @escaping () -> Void) {
@@ -199,7 +199,7 @@ private extension ModelProvidersScreen.Provider {
     }
 }
 
-private extension ModelProvidersScreen.Overrun {
+extension ModelProvidersScreen.Overrun {
     init(_ row: SdkSidecarModelOverrunRow) {
         self.init(
             id: row.key, version: row.version, settleMillis: row.settleMillis, nanoUsd: row.amountNanoUsd,

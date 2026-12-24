@@ -138,4 +138,44 @@ struct ModelsTests {
         )
         #expect(ModelSettingsWords.pick(pick) == sidecarText("models_allow_none"))
     }
+
+    // MARK: a provider that charged past a budget (T60)
+
+    private func notice(
+        isPaused: Bool = false, isAgain: Bool = false, canStop: Bool = false, canAnswer: Bool = true
+    ) -> ModelProviderNoticesScreen.Notice {
+        .init(
+            id: "key", providerId: "example", name: "Example", isPaused: isPaused, isAgain: isAgain, canStop: canStop,
+            canAnswer: canAnswer, overrun: nil
+        )
+    }
+
+    @Test func aNotificationAsksOnlyWhoMayAnswer() {
+        #expect(ModelProviderNotice.title(notice(isPaused: true)) == sidecarText("overrun_pause_title", "Example"))
+        #expect(ModelProviderNotice.body(notice(isPaused: true)) == sidecarText("overrun_question", "Example"))
+        let member = notice(canAnswer: false)
+        #expect(ModelProviderNotice.title(member) == sidecarText("overrun_title_member", "Example"))
+        #expect(ModelProviderNotice.body(member) == sidecarText("overrun_asked", "Example"))
+    }
+
+    @Test func aProviderThatWasKeptIsToldOfAgain() {
+        let again = notice(isAgain: true, canStop: true)
+        #expect(ModelProviderNotice.title(again) == sidecarText("overrun_again", "Example"))
+        #expect(ModelProviderNotice.body(again) == sidecarText("overrun_stop_ask", "Example"))
+        #expect(!ModelProviderNotice.content(again, ownerId: "owner").categoryIdentifier.isEmpty)
+        #expect(ModelProviderNotice.body(notice(isAgain: true)).isEmpty)
+        #expect(ModelProviderNotice.content(notice(isAgain: true), ownerId: "owner").categoryIdentifier.isEmpty)
+    }
+
+    // MARK: a mentor (T28)
+
+    @Test func aFigureThatNobodyMeasuredSaysSo() throws {
+        func said(isProjected: Bool) throws -> String {
+            try #require(MentorWords.suggestion(.init(
+                model: "Example", tag: "1.4x", isProjected: isProjected, reason: "", tests: "", price: ""
+            )))
+        }
+        #expect(try said(isProjected: false).contains("1.4x"))
+        #expect(try said(isProjected: true).contains(sidecarText("amp_projected", "1.4x")))
+    }
 }

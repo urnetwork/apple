@@ -259,6 +259,24 @@ struct BotRunTests {
         #expect(kept.agentId.isEmpty)
     }
 
+    // MARK: where agents have their files
+
+    @Test func anAgentsFilesStayOnThisDeviceAndOutOfItsBackup() throws {
+        let base = FileManager.default.temporaryDirectory
+            .appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        defer { try? FileManager.default.removeItem(at: base) }
+        let folder = BotWorkspace.folder(in: base)
+        #expect(try folder.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
+        // what is there stays when it is opened again
+        let file = folder.appending(path: "unsaved.txt", directoryHint: .notDirectory)
+        try Data("text".utf8).write(to: file)
+        #expect(BotWorkspace.folder(in: base) == folder)
+        #expect(try Data(contentsOf: file) == Data("text".utf8))
+        #if os(iOS)
+        #expect(!BotWorkspace.path.contains("/Caches/"))
+        #endif
+    }
+
     // MARK: a command's page
 
     @MainActor

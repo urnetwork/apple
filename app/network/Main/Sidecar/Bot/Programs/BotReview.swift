@@ -51,6 +51,8 @@ struct BotReview {
     var isReviewed: Bool { stageId == SdkSidecarReviewStageReview }
     var isPending: Bool { stageId == SdkSidecarReviewStagePending }
     var isDone: Bool { stageId == SdkSidecarReviewStageDone }
+    /// Nobody can do it yet, on any device: no act is offered.
+    var isNotYet: Bool { problemId == SdkSidecarReviewProblemNotYet }
 }
 
 extension BotReview {
@@ -140,6 +142,14 @@ struct BotReviewPending: View {
     }
 }
 
+/// In place of what nobody can do yet on any device, with no button, form or
+/// price beside it (D-UI-131).
+struct BotNotYet: View {
+    var body: some View {
+        BotReviewProblem(text: BotReviewWords.notYet)
+    }
+}
+
 /// The foot of a page that is reviewed first: why the last step didn't go
 /// through, then the one button. It reviews the form, then does the act, once
 /// the end of the review was on the screen.
@@ -158,7 +168,7 @@ struct BotReviewFoot: View {
             if let problem = BotReviewWords.problem(review.problemId) {
                 BotReviewProblem(text: problem)
             }
-            if !review.isPending, !review.isDone {
+            if !review.isPending, !review.isDone, !review.isNotYet {
                 let isBusy = review.isReviewing || review.isActing
                 let primary = KitAction(
                     label: review.isReviewed ? act : sidecarText("bot_thr_review"),
@@ -203,6 +213,7 @@ struct BotReviewProblem: View {
 }
 
 enum BotReviewWords {
+    static var notYet: String { sidecarText("not_available_yet") }
     static var loadFailed: String { String(localized: "Couldn't load. Check your connection and try again.") }
 
     /// What is accepted, and for which agents.
@@ -230,6 +241,7 @@ enum BotReviewWords {
         case SdkSidecarReviewProblemExpired: return sidecarText("review_expired")
         case SdkSidecarReviewProblemOffline:
             return loadFailed
+        case SdkSidecarReviewProblemNotYet: return notYet
         case SdkSidecarReviewProblemUnavailable: return sidecarText("sidecar_state_unavailable")
         case SdkSidecarReviewProblemNotAllowed: return sidecarText("models_not_allowed")
         default: return sidecarText("connected_apps_unconfirmed")

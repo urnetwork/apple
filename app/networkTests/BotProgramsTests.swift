@@ -132,6 +132,37 @@ struct BotProgramsTests {
         #expect(!screen.shareReview.canAct)
     }
 
+    @Test func whomALinkIsForIsChosenOnlyWhereThereIsAChoice() {
+        var screen = BotArchiveScreen()
+        screen.audience = .team
+        screen.audiences = [.team]
+        #expect(!screen.isChoosingAudience)
+        screen.audiences = [.team, .anyone]
+        #expect(screen.isChoosingAudience)
+        // the sdk has neither once a review names one that isn't known
+        screen.audience = nil
+        screen.audiences = []
+        #expect(!screen.isChoosingAudience)
+        screen.audiences = [.team, .anyone]
+        // and what was sent stands
+        screen.audience = .anyone
+        screen.review.stageId = SdkSidecarReviewStageDone
+        #expect(!screen.isChoosingAudience)
+    }
+
+    @Test func aLinkThatWasMadeSaysWhomItIsForAndWhatStandsNow() {
+        let team = SdkSidecarShareTeam
+        let anyone = SdkSidecarShareAnyone
+        #expect(BotArchiveWords.audience(team, now: team) == BotArchiveWords.name(of: .team))
+        #expect(BotArchiveWords.audience(anyone, now: anyone) == BotArchiveWords.name(of: .anyone))
+        #expect(BotArchiveWords.audience(anyone, now: team)?.contains(sidecarText("programs_share_held")) == true)
+        #expect(BotArchiveWords.audience(anyone, now: "")?.contains(sidecarText("programs_share_closed")) == true)
+        // nothing is said of who can open one that this version doesn't know
+        #expect(BotArchiveWords.audience("later", now: team) == nil)
+        #expect(BotArchiveWords.audience(anyone, now: "later") == nil)
+        #expect(BotArchiveWords.audience(team, now: anyone) == nil)
+    }
+
     private func canShare(for audience: BotShareAudience?) -> Bool {
         var screen = BotArchiveScreen()
         screen.review.stageId = SdkSidecarReviewStageReview
@@ -222,6 +253,15 @@ struct BotProgramsTests {
         }
     }
 
+    /// Nobody can install one yet (D-UI-131).
+    @Test func whatNobodyCanDoYetIsSaidSo() {
+        #expect(BotReviewWords.problem(SdkSidecarReviewProblemNotYet) == sidecarText("not_available_yet"))
+        var review = BotReview()
+        #expect(!review.isNotYet)
+        review.problemId = SdkSidecarReviewProblemNotYet
+        #expect(review.isNotYet)
+    }
+
     @Test func whatIsAcceptedNamesItsAgents() {
         let ask = BotReview.Ask(
             id: "one", kindId: SdkSidecarReviewAskModel, agents: ["builder", "critic"], disclosure: nil,
@@ -301,6 +341,19 @@ struct BotProgramsTests {
         held.file = first
         held.file = nil
         #expect(!FileManager.default.fileExists(atPath: first.url.deletingLastPathComponent().path))
+    }
+
+    // MARK: an import of a skill (T57)
+
+    @Test func onlyAnActThatTakesInAnothersWordsWaitsForTheirEnd() {
+        let acts = [
+            SdkSidecarSkillActUpdate: true, SdkSidecarSkillActPull: true, SdkSidecarSkillActKeep: true,
+            SdkSidecarSkillActStop: false, SdkSidecarSkillActRemove: false, SdkSidecarSkillActRetry: false,
+            SdkSidecarSkillActRaise: false,
+        ]
+        for (actId, waits) in acts {
+            #expect(BotSkillWords.waits(actId: actId) == waits)
+        }
     }
 
     // MARK: templates (T51 to T53)

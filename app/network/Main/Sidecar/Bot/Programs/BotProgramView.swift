@@ -104,7 +104,7 @@ private struct BotProgramBody: View {
                         page: page, isMaking: screen.makingId == SdkSidecarProgramActAttempts, memory: memory,
                         links: links, onParallel: askParallel
                     )
-                    BotProgramAbout(screen: screen, page: page, links: links, onRevoke: askRevoke)
+                    BotProgramAbout(screen: screen, page: page, links: links, onRevoke: askRevoke, onNarrow: askNarrow)
                 }
             }
             .padding(.top, screen?.page == nil ? KitSpace.gap(.block) : 0)
@@ -199,6 +199,14 @@ private struct BotProgramBody: View {
             title: sidecarText("programs_revoke_title"),
             message: sidecarText("programs_revoke_body", sidecarAddress(link.host)),
             action: KitAction(label: sidecarText("programs_revoke"), isDanger: true) { controller?.revoke(link) }
+        )
+    }
+
+    private func askNarrow(_ link: BotProgramScreen.Link) {
+        asked = KitConfirmation(
+            title: sidecarText("programs_share_narrow_title"),
+            message: sidecarText("programs_share_narrow_body"),
+            action: KitAction(label: sidecarText("programs_share_narrow")) { controller?.narrow(link) }
         )
     }
 
@@ -605,6 +613,7 @@ private struct BotProgramAbout: View {
     let page: BotProgramScreen.Page
     let links: BotProgramLinks
     let onRevoke: (BotProgramScreen.Link) -> Void
+    let onNarrow: (BotProgramScreen.Link) -> Void
 
     private var programId: String { page.program.id }
 
@@ -634,15 +643,35 @@ private struct BotProgramAbout: View {
                         title: sidecarAddress(link.host),
                         supporting: KitRules.facts([
                             link.hasHistory ? String(localized: "History") : nil, link.createdAt.map { sidecarWhen($0) },
+                            BotArchiveWords.warning(link.warningId),
                         ]),
                         end: screen.makingId == SdkSidecarProgramActRevoke && screen.makingKey == link.id
                             ? .busy
                             : .act(KitAction(label: sidecarText("programs_revoke"), isDanger: true) { onRevoke(link) }),
                         isWhole: true
                     )
+                    audience(link)
                 }
             }
         }
+    }
+
+    /// Whom it is for, and the way to leave it to the network's own members.
+    @ViewBuilder
+    private func audience(_ link: BotProgramScreen.Link) -> some View {
+        if let words = BotArchiveWords.audience(link.audienceId, now: link.audienceNowId) {
+            KitRow(
+                title: sidecarText("programs_audience"), supporting: words, end: narrow(link), isWhole: true
+            )
+        }
+    }
+
+    private func narrow(_ link: BotProgramScreen.Link) -> KitEnd {
+        guard page.canShare, BotShareAudience(link.audienceId) == .anyone else { return .none }
+        if screen.makingId == SdkSidecarProgramActNarrow, screen.makingKey == link.id {
+            return .busy
+        }
+        return .act(KitAction(label: sidecarText("programs_share_narrow")) { onNarrow(link) })
     }
 
     @ViewBuilder

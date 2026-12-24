@@ -144,7 +144,10 @@ private struct BotTemplatePage: View {
                         onReviewer: { picking = .reviewer(review.version) }
                     )
                 } else if let form = screen?.form {
-                    choices(form)
+                    about(form)
+                    if screen?.isNotYet == false {
+                        choices(form)
+                    }
                 }
             }
             .padding(.top, screen?.form == nil ? KitSpace.gap(.block) : 0)
@@ -190,11 +193,10 @@ private struct BotTemplatePage: View {
     // MARK: its choices
 
     @ViewBuilder
-    private func choices(_ form: BotTemplatesScreen.Form) -> some View {
-        let isInstall = form.changeId == SdkSidecarTemplateInstall
+    private func about(_ form: BotTemplatesScreen.Form) -> some View {
         if let template = form.template {
             KitPageNote(template.summary)
-            if isInstall, !template.languages.isEmpty || !template.installs.isEmpty {
+            if form.changeId == SdkSidecarTemplateInstall, !template.languages.isEmpty || !template.installs.isEmpty {
                 KitSection {
                     KitGroup {
                         if !template.languages.isEmpty {
@@ -213,8 +215,12 @@ private struct BotTemplatePage: View {
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func choices(_ form: BotTemplatesScreen.Form) -> some View {
         KitSection {
-            if isInstall {
+            if form.changeId == SdkSidecarTemplateInstall {
                 BotFormField(label: sidecarText("programs_repository"), value: form.repository, kind: .name) {
                     controller?.setRepository($0)
                 }
@@ -311,6 +317,8 @@ private struct BotTemplatePage: View {
                 action: KitAction(label: sidecarText("programs_open")) { onProgram(receipt.programId) },
                 weight: .primary, isFullWidth: true
             )
+        } else if screen?.isNotYet == true {
+            BotNotYet()
         } else if let plan = screen?.plan, !plan.blockedId.isEmpty {
             // what is only proposed or can't run has nothing to agree to
             KitButton(

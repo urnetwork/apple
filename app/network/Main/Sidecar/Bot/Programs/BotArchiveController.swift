@@ -38,6 +38,14 @@ enum BotShareAudience {
         default: return nil
         }
     }
+
+    /// the sdk's word for it
+    var id: String {
+        switch self {
+        case .team: return SdkSidecarShareTeam
+        case .anyone: return SdkSidecarShareAnyone
+        }
+    }
 }
 
 struct BotArchiveScreen: SidecarScreenValue {
@@ -151,6 +159,11 @@ struct BotArchiveScreen: SidecarScreenValue {
     /// an SdkSidecarReviewProblem*
     var proposalProblemId = ""
     var hasHistory = false
+    /// whom a link is asked for, and those to pick from, the narrowest first. The
+    /// sdk keeps both while a pick is reviewed again, and has neither once a review
+    /// names one that isn't known. Whom a link is for is said by the contents alone
+    var audience: BotShareAudience?
+    var audiences: [BotShareAudience] = []
     /// of what leaves, and what does
     var review = BotReview()
     var contents: Contents?
@@ -164,6 +177,12 @@ struct BotArchiveScreen: SidecarScreenValue {
         isForGoal
             ? editorTerms == nil && proposal == nil && contents == nil
             : !review.isPending && !review.isDone
+    }
+
+    /// Whom a link is for can be said here: the network allows more than its own
+    /// members, and nothing was sent.
+    var isChoosingAudience: Bool {
+        audience != nil && 1 < audiences.count && !review.isPending && !review.isDone
     }
 
     /// The review as a link's page acts on it: none is made before the page can
@@ -210,6 +229,8 @@ final class BotArchiveController: SidecarScreenController {
             isDeciding: snapshot.deciding,
             proposalProblemId: snapshot.proposalProblem,
             hasHistory: snapshot.history,
+            audience: BotShareAudience(snapshot.audience),
+            audiences: (snapshot.audiences.map(sidecarStrings) ?? []).compactMap(BotShareAudience.init),
             review: BotReview(snapshot.review),
             contents: snapshot.contents.map(BotArchiveScreen.Contents.init),
             writtenByteCount: snapshot.writtenByteCount
@@ -244,6 +265,10 @@ final class BotArchiveController: SidecarScreenController {
     func setCitation(_ proposal: BotArchiveScreen.Proposal, _ id: String, _ isIncluded: Bool) {
         archive.setCitation(proposal.version, key: id, included: isIncluded)
     }
+
+    /// Whom the link is for. What leaves is reviewed again, for any account with
+    /// no history in it.
+    func setAudience(_ audience: BotShareAudience) { archive.setAudience(audience.id) }
 
     func review() { archive.review() }
     func setBinary(_ review: BotReview, _ id: String, _ isIncluded: Bool) {

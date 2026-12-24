@@ -69,7 +69,7 @@ private struct BotSkillsList: View {
     var body: some View {
         KitScreen(
             title: sidecarText("skills_featured"),
-            action: KitAction(label: sidecarText("skills_link"), systemImage: "link", run: onLink)
+            action: canImport ? KitAction(label: sidecarText("skills_link"), systemImage: "link", run: onLink) : nil
         ) {
             // the person's own stand first, whatever the release's own read says
             if let screen, !screen.imports.isEmpty || screen.importsShown.canRetry {
@@ -95,6 +95,12 @@ private struct BotSkillsList: View {
         }
     }
 
+    /// Not before it is known whether anyone can.
+    private var canImport: Bool {
+        guard let screen else { return false }
+        return screen.shown.body != .skeleton && !screen.isNotYet
+    }
+
     private func imports(_ screen: BotSkillsScreen) -> some View {
         KitSection(title: sidecarText("skills_mine")) {
             KitRead(
@@ -113,8 +119,10 @@ private struct BotSkillsList: View {
 
     @ViewBuilder
     private func release(_ screen: BotSkillsScreen) -> some View {
-        // who has some already knows what they are
-        if screen.imports.isEmpty {
+        if screen.isNotYet {
+            KitPageNote(BotReviewWords.notYet)
+        } else if screen.imports.isEmpty {
+            // who has some already knows what they are
             KitPageNote(sidecarText("skills_intro"))
         }
         KitSection { KitSearch(text: $query, label: sidecarText("skills_search")) }
@@ -140,10 +148,10 @@ private struct BotSkillsList: View {
         if skill.hasUpdate {
             return .chip(sidecarText("skills_update_available"), .info)
         }
-        return .go(
-            skill.isImported
-                ? sidecarText("programs_imported") : BotSkillWords.perHour(skill.pricePerHourNanoUsd)
-        )
+        if skill.isImported {
+            return .go(sidecarText("programs_imported"))
+        }
+        return screen?.isNotYet == true ? .go() : .go(BotSkillWords.perHour(skill.pricePerHourNanoUsd))
     }
 }
 
@@ -311,6 +319,18 @@ struct BotSkillPrices: View {
 }
 
 enum BotSkillWords {
+    /// Whether an act on an import waits until all it does was on the screen
+    /// (decision 1155): what takes in or keeps another's words does. Stopping,
+    /// removing, trying again and a higher limit don't.
+    static func waits(actId: String) -> Bool {
+        switch actId {
+        case SdkSidecarSkillActStop, SdkSidecarSkillActRemove, SdkSidecarSkillActRetry, SdkSidecarSkillActRaise:
+            return false
+        default:
+            return true
+        }
+    }
+
     /// "$0.12 an hour", a price and not a balance.
     static func perHour(_ nanoUsd: Int64) -> String {
         sidecarText("skills_an_hour", KitMoney.text(nanoUsd: nanoUsd, form: .price))

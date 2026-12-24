@@ -37,6 +37,8 @@ struct BotSkillGetScreen: SidecarScreenValue {
     var skill: BotSkill?
     var link = ""
     var canLink = false
+    /// nobody can get or import one yet: a skill of the release can be read
+    var isNotYet = false
     /// "" for no copy
     var copyOf = ""
     var preview: BotSkillPreview?
@@ -86,6 +88,7 @@ final class BotSkillGetController: SidecarScreenController {
             skill: snapshot.skill.map(BotSkill.init),
             link: snapshot.link,
             canLink: snapshot.canLink,
+            isNotYet: snapshot.installState == SdkSidecarInstallNotYet,
             copyOf: snapshot.copyOf,
             preview: snapshot.preview.flatMap(BotSkillPreview.init),
             fields: sidecarValues(snapshot.fields?.len(), { snapshot.fields?.get($0) }) {

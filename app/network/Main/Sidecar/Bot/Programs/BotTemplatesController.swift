@@ -137,6 +137,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
     var version: Int64 = 0
     var shown = KitShown.loading
     var templates: [Template] = []
+    /// nobody can install one yet: it can be read
+    var isNotYet = false
     var form: Form?
     var review = BotReview()
     var plan: Plan?
@@ -180,6 +182,7 @@ final class BotTemplatesController: SidecarScreenController {
             templates: sidecarValues(
                 snapshot.templates?.len(), { snapshot.templates?.get($0) }, BotTemplatesScreen.Template.init
             ),
+            isNotYet: snapshot.installState == SdkSidecarInstallNotYet,
             form: snapshot.form.map { form in
                 .init(
                     template: form.template.map(BotTemplatesScreen.Template.init),

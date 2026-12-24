@@ -22,6 +22,8 @@ struct BotSkillsScreen: SidecarScreenValue {
     var search = ""
     var categories: [Category] = []
     var matchCount = 0
+    /// nobody can get or import one yet, and none has a price
+    var isNotYet = false
     var importsShown = KitShown.loading
     /// those with a warning first
     var imports: [BotSkillImport] = []
@@ -57,6 +59,7 @@ final class BotSkillsController: SidecarScreenController {
                 )
             },
             matchCount: snapshot.matchCount,
+            isNotYet: snapshot.installState == SdkSidecarInstallNotYet,
             importsShown: KitShown(snapshot.importsRead),
             imports: sidecarValues(snapshot.imports?.len(), { snapshot.imports?.get($0) }) { BotSkillImport($0) }
         )

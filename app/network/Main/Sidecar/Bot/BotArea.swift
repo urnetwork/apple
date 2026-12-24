@@ -112,6 +112,7 @@ struct BotArea: View {
                 plans: { open(.account(.plans(.home))) },
                 google: { open(.account(.plans(.google))) },
                 providers: { open(.account(.models(.providers))) },
+                key: { open(.account(.plans($0.isEmpty ? .home : .key($0)))) },
                 canSendToSessions: true
             ))
         case .fallback:

@@ -2,26 +2,55 @@
 //  PlansView.swift
 //  URnetwork
 //
-//  The person's own AI plans (DESIGN-UI A6) and the machines that Google AI
-//  runs on (T61), which stand beside the plans where there is room.
+//  The person's own AI plans (DESIGN-UI A6), the provider keys under them (A7)
+//  and the machines that Google AI runs on (T61). The machines or a key stand
+//  beside the plans where there is room.
 //
 
 import SwiftUI
 import URnetworkSdk
 
 struct PlansView: View {
+    /// how the calls that a key pays for leave
+    let onExits: (_ keyId: String) -> Void
+
+    /// one for the rows and the page of a key, so that both say the same
+    @StateObject private var keys = BotHolder(ProviderKeysController.init)
+
     var body: some View {
         SidecarDetailScreen(
             open: { PlansController($0) },
-            detailId: { $0.isMachinesOpen ? SdkSidecarPersonalPlanGoogle : nil },
-            onCloseDetail: { $0.closeMachines() }
-        ) { screen, controller in
-            PlanList(screen: screen ?? PlansScreen(), controller: controller)
-                .modifier(PlanAsking(screen: screen, controller: controller, isOpen: screen?.isMachinesOpen != true))
-        } detail: { screen, controller in
-            PlanMachines(screen: screen, controller: controller)
-                .modifier(PlanAsking(screen: screen, controller: controller, isOpen: true))
+            detailId: { screen, keyId in screen.isMachinesOpen ? SdkSidecarPersonalPlanGoogle : keyId },
+            onCloseDetail: {
+                $0.closeMachines()
+                keys.controller?.openKey("")
+            }
+        ) { screen, controller, open in
+            PlanList(screen: screen ?? PlansScreen(), controller: controller) {
+                ProviderKeysSection(screen: keys.screen ?? ProviderKeysScreen(), controller: keys.controller) { keyId in
+                    controller?.closeMachines()
+                    keys.controller?.openKey(keyId)
+                    open(keyId)
+                }
+            }
+            .modifier(PlanAsking(screen: screen, controller: controller, isOpen: screen?.isMachinesOpen != true))
+        } detail: { screen, keyId, controller in
+            if !screen.isMachinesOpen, let keyId {
+                ProviderKeyPage(
+                    keyId: keyId, screen: keys.screen ?? ProviderKeysScreen(), controller: keys.controller,
+                    onExits: onExits
+                )
+            } else {
+                PlanMachines(screen: screen, controller: controller)
+                    .modifier(PlanAsking(screen: screen, controller: controller, isOpen: true))
+            }
         }
+        // the key that is open is this page's own
+        .environment(\.sidecarPages, nil)
+        .modifier(ProviderKeyStepping(screen: keys.screen, controller: keys.controller))
+        .modifier(BotPlaceFollowing { host, isShown, _ in
+            keys.follow(host.source, id: host.ready.map { AnyHashable($0.id) }, isShown: isShown)
+        })
     }
 }
 
@@ -55,9 +84,10 @@ struct GooglePlanView: View {
     }
 }
 
-private struct PlanList: View {
+private struct PlanList<Keys: View>: View {
     let screen: PlansScreen
     let controller: PlansController?
+    @ViewBuilder let keys: Keys
 
     var body: some View {
         KitScreen(title: sidecarText("account_plans")) {
@@ -73,6 +103,7 @@ private struct PlanList: View {
                     PlanSection(screen: screen, plan: plan, controller: controller)
                 }
             }
+            keys
         }
     }
 }

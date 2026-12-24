@@ -21,6 +21,8 @@ struct ModelPickerLinks {
     var google: (() -> Void)?
     /// the providers (T60)
     var providers: (() -> Void)?
+    /// one of the person's provider keys (A8), "" for all of them
+    var key: ((_ keyId: String) -> Void)?
     /// it may give a task to a harness that the person left open (T19)
     var canSendToSessions = false
 }
@@ -178,6 +180,13 @@ private struct ModelPickerList: View {
                 }
             }
         }
+        if let key = links.key {
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("provider_keys_add"), end: .go()) { key("") }
+                }
+            }
+        }
         if !screen.searches.isEmpty {
             KitSection(title: sidecarText("compute_service_web_search")) {
                 KitRows(rows: screen.searches) { search in
@@ -327,6 +336,10 @@ private struct ModelPickerRow: View {
             return links.plans.map { KitAction(label: sidecarText("plans_connect"), run: $0) }
         case SdkSidecarModelFixGoogle:
             return links.google.map { KitAction(label: sidecarText("plans_connect"), run: $0) }
+        case SdkSidecarModelFixKey:
+            return links.key.map { open in
+                KitAction(label: sidecarText("migration_bar_open")) { open(row.providerId) }
+            }
         default:
             return nil
         }

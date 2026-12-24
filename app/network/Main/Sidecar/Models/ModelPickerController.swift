@@ -101,6 +101,8 @@ struct ModelPickerScreen: SidecarScreenValue {
         /// why not, and an SdkSidecarModelFix* for what helps
         let reason: String
         let fixId: String
+        /// who runs it, or the key of the person's that it is on
+        var providerId = ""
         let file: File?
         let session: Session?
         /// several verified sellers serve it, and any of them may
@@ -411,6 +413,7 @@ private extension ModelPickerScreen.Row {
             canPick: row.canPick,
             reason: row.reason,
             fixId: row.fix,
+            providerId: row.provider,
             file: row.onDevice.map {
                 .init(
                     stateId: $0.state, byteCount: $0.byteCount, percent: $0.percent < 0 ? nil : $0.percent,

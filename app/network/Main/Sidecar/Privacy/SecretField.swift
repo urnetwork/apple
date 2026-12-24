@@ -32,6 +32,13 @@ final class SecretEntry: ObservableObject {
 
 struct SecretField: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.presentationActive) private var presentationActive
+    @State private var isShown = false
+    #if os(iOS)
+    @State private var isCaptured = false
+    #else
+    private let isCaptured = false
+    #endif
 
     let label: String
     @ObservedObject var entry: SecretEntry
@@ -39,6 +46,13 @@ struct SecretField: View {
     /// the note says why what is in it wasn't taken
     var isWrong = false
     var isEnabled = true
+    /// the person may look at what they typed. It is only read then, so that
+    /// no keyboard learns or offers it
+    var hasEye = false
+
+    /// Shown to the person alone: not once it is gone, in a recording, or
+    /// behind another app.
+    private var isRead: Bool { isShown && !entry.isEmpty && !isCaptured && presentationActive }
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.xs) {
@@ -46,24 +60,66 @@ struct SecretField: View {
                 .font(themeManager.currentTheme.kitDetailFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .accessibilityHidden(true)
-            SecureField("", text: $entry.text)
-                .textFieldStyle(.plain)
-                .font(themeManager.currentTheme.kitBodyFont)
-                .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
-                .disabled(!isEnabled)
-                // no password of the person's is offered here, nor saved from here
-                .textContentType(nil)
-                .autocorrectionDisabled()
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                #endif
-                .privacySensitive()
-                .accessibilityLabel(Text(verbatim: label))
-                .modifier(BotFieldShape())
+            HStack(spacing: KitSpace.s) {
+                if isRead {
+                    Text(verbatim: sidecarAddress(entry.text))
+                        .font(themeManager.currentTheme.kitCodeFont)
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .privacySensitive()
+                } else {
+                    field
+                }
+                if hasEye {
+                    eye
+                }
+            }
+            .modifier(BotFieldShape())
             if let note {
                 KitNote(text: note, tone: isWrong ? .danger : nil)
             }
         }
+        // what is typed next is hidden again
+        .onChange(of: entry.isEmpty) {
+            if $0 {
+                isShown = false
+            }
+        }
+        #if os(iOS)
+        .onAppear { isCaptured = UIScreen.main.isCaptured }
+        .onReceive(NotificationCenter.default.publisher(for: UIScreen.capturedDidChangeNotification)) { _ in
+            isCaptured = UIScreen.main.isCaptured
+        }
+        #endif
+    }
+
+    private var field: some View {
+        SecureField("", text: $entry.text)
+            .textFieldStyle(.plain)
+            .font(themeManager.currentTheme.kitBodyFont)
+            .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
+            .disabled(!isEnabled)
+            // no password of the person's is offered here, nor saved from here
+            .textContentType(nil)
+            .autocorrectionDisabled()
+            #if os(iOS)
+            .textInputAutocapitalization(.never)
+            #endif
+            .privacySensitive()
+            .accessibilityLabel(Text(verbatim: label))
+    }
+
+    private var eye: some View {
+        Button { isShown.toggle() } label: {
+            Image(systemName: isRead ? "eye.slash" : "eye")
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                .frame(minWidth: KitSpace.icon, minHeight: KitSpace.icon)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(entry.isEmpty || !isEnabled || isCaptured)
+        .accessibilityLabel(Text(verbatim: isRead ? String(localized: "Hide") : String(localized: "Show")))
     }
 }
 

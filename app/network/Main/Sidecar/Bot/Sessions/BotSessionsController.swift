@@ -70,6 +70,9 @@ struct BotSessionsScreen: SidecarScreenValue {
         let isPrivate: Bool
         let isLimitedUse: Bool
         let isCut: Bool
+
+        /// one was read, though another may be on its way
+        var hasPlan: Bool { 0 < plan }
     }
 
     var version: Int64 = 0

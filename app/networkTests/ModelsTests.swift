@@ -167,6 +167,25 @@ struct ModelsTests {
         #expect(ModelProviderNotice.content(notice(isAgain: true), ownerId: "owner").categoryIdentifier.isEmpty)
     }
 
+    // MARK: Reset
+
+    private func reset(_ body: KitBody = .content, revision: String = "1") -> ModelSettingsScreen.Reset {
+        .init(shown: KitShown(body: body), rows: [], revision: revision, isChanged: false, isSaving: false)
+    }
+
+    @Test func resetWaitsForTheEndOfEveryModel() {
+        let agree = ModelResetSheet(reset: reset(), controller: nil).agree
+        #expect(agree.needsAll)
+        #expect(agree.isEnabled)
+        #expect(reset().asked == reset().asked)
+        #expect(reset().asked != reset(revision: "2").asked)
+        // nothing of it shows yet, or there is nothing to confirm
+        for reset in [reset(.skeleton), reset(.failed), reset(revision: "")] {
+            #expect(reset.asked == nil)
+            #expect(!ModelResetSheet(reset: reset, controller: nil).agree.isEnabled)
+        }
+    }
+
     // MARK: a mentor (T28)
 
     @Test func aFigureThatNobodyMeasuredSaysSo() throws {

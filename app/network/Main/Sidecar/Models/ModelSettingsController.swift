@@ -147,6 +147,12 @@ struct ModelSettingsScreen: SidecarScreenValue {
         /// the recommendations changed while they were shown
         let isChanged: Bool
         let isSaving: Bool
+
+        /// What Reset agrees to, nil while none of it shows. Other
+        /// recommendations are another question.
+        var asked: AnyHashable? {
+            shown.body == .content && !revision.isEmpty ? AnyHashable(revision) : nil
+        }
     }
 
     var version: Int64 = 0

@@ -232,11 +232,12 @@ struct BotSessionsTests {
     }
 
     private func switching(
-        isOldModelHere: Bool = true, isTainted: Bool = false, isCut: Bool = false
+        isOldModelHere: Bool = true, isTainted: Bool = false, isCut: Bool = false,
+        stateId: String = SdkSidecarSessionSwitchPlanned, plan: Int64 = 1, model: String = ""
     ) -> BotSessionsScreen.Switching {
         .init(
-            key: "key", label: "", stateId: SdkSidecarSessionSwitchPlanned, errorId: "", plan: 1, canSwitch: true,
-            deviceName: "", isHere: false, model: "", oldModel: "old-model", isOldModelHere: isOldModelHere,
+            key: "key", label: "", stateId: stateId, errorId: "", plan: plan, canSwitch: true,
+            deviceName: "", isHere: false, model: model, oldModel: "old-model", isOldModelHere: isOldModelHere,
             isTainted: isTainted, isPrivate: false, isLimitedUse: false, isCut: isCut
         )
     }
@@ -247,5 +248,20 @@ struct BotSessionsTests {
         #expect(lines.count == 4)
         #expect(lines[1].contains("old-model"))
         #expect(lines.last == sidecarText("bot_sessions_switch_cut"))
+    }
+
+    @Test func aSwitchWaitsForTheEndOfWhatComesOver() {
+        #expect(BotSwitchSheet(switching: switching(), controller: nil).agree.needsAll)
+        let asked = BotSwitchWords.asked(switching())
+        #expect(asked != nil)
+        // another model starts nothing again, not while its plan is on its way
+        // either; more that comes over does
+        #expect(BotSwitchWords.asked(switching(plan: 2, model: "new-model")) == asked)
+        #expect(BotSwitchWords.asked(switching(stateId: SdkSidecarSessionSwitchPlanning)) == asked)
+        #expect(BotSwitchWords.asked(switching(isTainted: true)) != asked)
+        // what is loading asks for nothing yet, and a refusal for nothing at all
+        #expect(BotSwitchWords.asked(switching(stateId: SdkSidecarSessionSwitchFinding, plan: 0)) == nil)
+        #expect(BotSwitchWords.asked(switching(stateId: SdkSidecarSessionSwitchPlanning, plan: 0)) == nil)
+        #expect(BotSwitchWords.asked(switching(stateId: SdkSidecarSessionSwitchRefused)) == nil)
     }
 }

@@ -194,6 +194,21 @@ struct BotPagesTests {
         #expect(BotAttachedWords.filters(screen).map(\.id) == [SdkSidecarAttachedFilterNeedsYou, SdkSidecarAttachedFilterEnded])
     }
 
+    // MARK: a delivery that waits (T71)
+
+    @Test func onlySendAnywayWaitsForTheEndOfADelivery() {
+        let delivery = BotDeliveriesScreen.Delivery(
+            id: "delivery", revision: 1, runId: "run", review: nil, text: "a request", expiresAt: nil, canSend: true,
+            canRefuse: true, isActing: false, problemId: ""
+        )
+        let actions = BotDeliveryCard(delivery: delivery, controller: nil, onOpenRun: { _ in }).actions
+        #expect(actions.map(\.label) == [
+            sidecarText("delivery_review_dont_send"), sidecarText("delivery_review_send_anyway"),
+            sidecarText("delivery_review_open"), sidecarText("delivery_request"),
+        ])
+        #expect(actions.filter(\.needsAll).map(\.label) == [sidecarText("delivery_review_send_anyway")])
+    }
+
     // MARK: what is left open (T35 to T37)
 
     private func item(_ kindId: String, isLate: Bool = false) -> BotLeftOpenScreen.Row {

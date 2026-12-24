@@ -206,6 +206,15 @@ struct BotProgramsTests {
         }
     }
 
+    /// Nobody can install one yet (D-UI-131).
+    @Test func whatNobodyCanDoYetIsSaidSo() {
+        #expect(BotReviewWords.problem(SdkSidecarReviewProblemNotYet) == sidecarText("not_available_yet"))
+        var review = BotReview()
+        #expect(!review.isNotYet)
+        review.problemId = SdkSidecarReviewProblemNotYet
+        #expect(review.isNotYet)
+    }
+
     @Test func whatIsAcceptedNamesItsAgents() {
         let ask = BotReview.Ask(
             id: "one", kindId: SdkSidecarReviewAskModel, agents: ["builder", "critic"], disclosure: nil,

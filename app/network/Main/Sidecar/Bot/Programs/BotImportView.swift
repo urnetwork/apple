@@ -153,7 +153,8 @@ private struct BotImportPage: View {
                 ? sidecarText("programs_import_unreadable") : BotReviewWords.problem(screen.review.problemId) ?? "",
             action: isRefused
                 ? KitAction(label: sidecarText("programs_import_file"), run: onChoose)
-                : KitAction(label: String(localized: "Retry")) { controller?.review() },
+                : screen.review.isNotYet
+                    ? nil : KitAction(label: String(localized: "Retry")) { controller?.review() },
             isInCard: true
         )
     }

@@ -57,6 +57,10 @@ private struct BotSkillGetPage: View {
                 if let screen {
                     if screen.isImported {
                         receipt(screen)
+                    } else if screen.isNotYet {
+                        if let skill = screen.skill {
+                            BotSkillCard(skill: skill, hasPrice: false)
+                        }
                     } else {
                         source(screen)
                     }
@@ -65,12 +69,17 @@ private struct BotSkillGetPage: View {
             .padding(.top, screen?.shown.body == .content ? 0 : KitSpace.gap(.block))
             KitRequestEnd()
         }
-        .kitFoot(isShown: screen?.shown.body == .content, request: screen?.isImported == true ? nil : review.asked) {
+        .kitFoot(
+            isShown: screen?.shown.body == .content,
+            request: screen?.isImported == true || screen?.isNotYet == true ? nil : review.asked
+        ) {
             if let screen, screen.isImported {
                 KitButton(
                     action: KitAction(label: sidecarText("skills_open")) { onOpen(screen.receiptName) },
                     weight: .primary, isFullWidth: true
                 )
+            } else if screen?.isNotYet == true {
+                BotNotYet()
             } else {
                 BotReviewFoot(
                     review: review,
@@ -194,6 +203,7 @@ private struct BotSkillGetPage: View {
 /// drawn before anything is read of the source.
 private struct BotSkillCard: View {
     let skill: BotSkill
+    var hasPrice = true
 
     var body: some View {
         KitSection {
@@ -211,10 +221,12 @@ private struct BotSkillCard: View {
                     ]),
                     isWhole: true
                 )
-                KitRow(
-                    title: BotSkillWords.perHour(skill.pricePerHourNanoUsd), supporting: sidecarText("skills_hour"),
-                    isWhole: true
-                )
+                if hasPrice {
+                    KitRow(
+                        title: BotSkillWords.perHour(skill.pricePerHourNanoUsd),
+                        supporting: sidecarText("skills_hour"), isWhole: true
+                    )
+                }
                 if !skill.sites.isEmpty {
                     KitRow(title: sidecarText("skills_runtime"), supporting: BotScheduleWords.list(skill.sites))
                 }

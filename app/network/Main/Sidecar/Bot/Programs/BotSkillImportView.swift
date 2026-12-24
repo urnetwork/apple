@@ -287,7 +287,7 @@ private struct BotSkillActFoot: View {
             if let problem = BotReviewWords.problem(review.problemId) {
                 BotReviewProblem(text: problem)
             }
-            if screen.resultId.isEmpty {
+            if screen.resultId.isEmpty, !review.isNotYet {
                 let isBusy = review.isReviewing || review.isActing
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !review.isActing) {
@@ -358,6 +358,9 @@ private struct BotSkillActSheet: View {
                         isInCard: true
                     )
                 }
+            } else if screen.review.isNotYet {
+                // the foot says it
+                EmptyView()
             } else if let terms = screen.terms {
                 if let line {
                     KitSection { KitGroup { KitCardText(text: line, isLarge: true) } }

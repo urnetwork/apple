@@ -153,7 +153,7 @@ extension SignOutScreen {
         case SignOutStep.shared:
             return [sidecarText("sign_out_storage_shared", others), sidecarText("sign_out_storage_shared_reach")]
         case SignOutStep.moving:
-            return [sidecarText("sign_out_storage_moving")]
+            return [sidecarText("sign_out_storage_moving"), sidecarText("sign_out_found_again")]
         case SignOutStep.unreadable:
             return [sidecarText("sign_out_storage_unreadable")]
         case SignOutStep.failed:
@@ -161,9 +161,9 @@ extension SignOutScreen {
             case SignOutCode.offline:
                 return [sidecarText("sign_out_offline")]
             case SignOutCode.locked:
-                return [sidecarText("sign_out_unlock_first"), sidecarText("sign_out_device_stays")]
+                return [sidecarText("sign_out_unlock_first")] + stays
             case SignOutCode.notOpen, SignOutCode.startOver:
-                return [sidecarText("sign_out_device_stays")]
+                return stays
             default:
                 return [sidecarText("sign_out_failed")]
             }
@@ -171,6 +171,9 @@ extension SignOutScreen {
             return []
         }
     }
+
+    /// Out of the app alone, with everything left here.
+    private var stays: [String] { [sidecarText("sign_out_device_stays"), sidecarText("sign_out_found_again")] }
 
     private var askLines: [String] {
         var lines = [sidecarText(isLastDevice ? "sign_out_last_device" : "sign_out_device_leaves")]

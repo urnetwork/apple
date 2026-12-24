@@ -57,14 +57,15 @@ struct SignOutTests {
         for step in ["shared", "moving"] {
             #expect(SignOutScreen(stepId: step).primary == .leave)
         }
+        #expect(SignOutScreen(stepId: "moving").lines == said("sign_out_storage_moving", "sign_out_found_again"))
         #expect(SignOutScreen(stepId: "shared", otherNames: ["nas"]).secondary == .showDevices)
         #expect(SignOutScreen(stepId: "unreadable").primary == .leaveStorage)
         #expect(SignOutScreen(stepId: "unreadable").secondary == .tryAgain)
         for (error, ids) in [
             ("sign_out_offline", said("sign_out_offline")),
-            ("sign_out_locked", said("sign_out_unlock_first", "sign_out_device_stays")),
-            ("sign_out_not_open", said("sign_out_device_stays")),
-            ("sign_out_start_over", said("sign_out_device_stays")),
+            ("sign_out_locked", said("sign_out_unlock_first", "sign_out_device_stays", "sign_out_found_again")),
+            ("sign_out_not_open", said("sign_out_device_stays", "sign_out_found_again")),
+            ("sign_out_start_over", said("sign_out_device_stays", "sign_out_found_again")),
         ] {
             let screen = SignOutScreen(stepId: "failed", errorId: error)
             #expect(screen.lines == ids)

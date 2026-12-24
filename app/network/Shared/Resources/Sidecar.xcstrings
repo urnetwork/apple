@@ -492274,6 +492274,185 @@
         }
       }
     },
+    "sign_out_found_again" : {
+      "comment" : "After \"You can still sign out and leave everything here.\": nothing is lost by it. \"Everything\" is this device's keys and what it stores for this network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند تسجيل الدخول إلى هذه الشبكة هنا مجددًا ستجد كل شيء كما هو."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když se zde k této síti znovu přihlásíte, všechno tu najdete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du dich hier wieder bei diesem Netzwerk anmeldest, ist alles wieder da."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα τα βρείτε όλα ξανά όταν συνδεθείτε εδώ σε αυτό το δίκτυο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in to this network here again finds everything."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al volver a iniciar sesión en esta red aquí, lo encontrarás todo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al volver a iniciar sesión en esta red aquí, lo encontrarás todo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al volver a iniciar sesión en esta red aquí, lo encontrarás todo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با ورود دوباره به این شبکه در اینجا، همه‌چیز دوباره پیدا می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En vous reconnectant à ce réseau ici, vous retrouverez tout."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בכניסה הבאה לרשת הזו כאן, הכול יימצא שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ इस नेटवर्क में फिर से साइन इन करने पर सब कुछ दोबारा मिल जाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masuk lagi ke jaringan ini di sini akan menemukan semuanya kembali."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedendo di nuovo a questa rete qui, ritroverai tutto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここでこのネットワークにもう一度サインインすると、すべてまた見つかります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에서 이 네트워크에 다시 로그인하면 모두 다시 찾을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je hier weer bij dit netwerk inlogt, is alles er weer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po ponownym zalogowaniu się tu do tej sieci znów wszystko znajdziesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao voltar a iniciar sessão nesta rede aqui, encontra tudo de novo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao entrar nesta rede aqui de novo, você encontra tudo outra vez."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao voltar a iniciar sessão nesta rede aqui, encontra tudo de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "При следующем входе в эту сеть здесь всё найдётся снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du loggar in på det här nätverket här igen finns allt kvar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อเข้าสู่ระบบเครือข่ายนี้ที่นี่อีกครั้งก็จะพบทุกอย่างเหมือนเดิม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada bu ağa yeniden oturum açtığınızda her şeyi tekrar bulursunuz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли ви знову ввійдете тут до цієї мережі, усе знайдеться."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi đăng nhập lại vào mạng này ở đây, bạn sẽ tìm thấy lại mọi thứ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次在这里登录此网络时，一切都可以找到。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再次在這裡登入此網絡時，一切都可以找到。"
+          }
+        }
+      }
+    },
     "sign_out_last_device" : {
       "comment" : "Under \"Sign out?\", in place of what would let the device in again: nothing could. The button above Sign out is \"Create a recovery code\". Burner and Bot are names.",
       "localizations" : {
@@ -527371,6 +527550,901 @@
         }
       }
     },
+    "storage_old_delete_body" : {
+      "comment" : "Under \"Delete this storage for good?\". The storage is what the device {device} kept here before it lost its keys and started over. {device} is a device's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتوي على ما خزّنه %@ قبل أن يبدأ من جديد: الملفات والبريد وبيانات الدخول المحفوظة والجلسات."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je v něm to, co zařízení %@ uložilo, než začalo znovu: soubory, pošta, uložená přihlášení i relace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darin ist, was %@ vor dem Neubeginn gespeichert hat: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περιέχει όσα αποθήκευσε η συσκευή %@ πριν ξεκινήσει από την αρχή: αρχεία, αλληλογραφία, αποθηκευμένα στοιχεία σύνδεσης και συνεδρίες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It holds what %@ stored before it started over: files, mail, saved logins and sessions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que %@ guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que %@ guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que %@ guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آنچه %@ پیش از شروع دوباره ذخیره کرده بود در آن است: فایل‌ها، ایمیل‌ها، اطلاعات ورود ذخیره‌شده و نشست‌ها."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il contient ce que %@ avait enregistré avant de repartir de zéro : fichiers, e-mails, identifiants enregistrés et sessions."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש בו מה ש-%@ שמר לפני שהתחיל מחדש: קבצים, דואר, פרטי כניסה שמורים וסשנים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसमें वह सब है जो %@ ने नए सिरे से शुरू करने से पहले सहेजा था: फ़ाइलें, मेल, सहेजे गए लॉगिन और सत्र।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isinya adalah yang disimpan %@ sebelum memulai dari awal: file, email, info masuk tersimpan, dan sesi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene ciò che %@ aveva salvato prima di ricominciare da capo: file, posta, accessi salvati e sessioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が最初からやり直す前に保存した、ファイル、メール、保存したログイン情報、セッションが入っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@이(가) 새로 시작하기 전에 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hierin staat wat %@ heeft opgeslagen voordat het opnieuw begon: bestanden, e-mail, opgeslagen inloggegevens en sessies."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawiera to, co urządzenie %@ zapisało, zanim zaczęło od nowa: pliki, pocztę, zapisane loginy i sesje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contém o que %@ guardou antes de recomeçar: ficheiros, correio, inícios de sessão guardados e sessões."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele contém o que %@ armazenou antes de recomeçar: arquivos, e-mails, logins salvos e sessões."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contém o que %@ guardou antes de recomeçar: ficheiros, correio, inícios de sessão guardados e sessões."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В нём то, что устройство %@ сохранило до того, как начало заново: файлы, почта, сохранённые логины и сеансы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den innehåller det som %@ sparade innan enheten började om: filer, e-post, sparade inloggningar och sessioner."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในนี้มีสิ่งที่ %@ จัดเก็บไว้ก่อนเริ่มต้นใหม่ ได้แก่ ไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cihazının baştan başlamadan önce depoladıkları burada: dosyalar, e-postalar, kayıtlı girişler ve oturumlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У ньому те, що пристрій %@ зберіг до того, як почав заново: файли, пошта, збережені логіни та сеанси."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ này chứa những gì %@ đã lưu trước khi bắt đầu lại: tệp, thư, thông tin đăng nhập đã lưu và phiên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中是 %@ 重新开始之前存储的内容：文件、邮件、已保存的登录信息和会话。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中是 %@ 重新開始之前儲存的內容：檔案、郵件、已儲存的登入資料和工作階段。"
+          }
+        }
+      }
+    },
+    "storage_old_delete_body_unnamed" : {
+      "comment" : "As \"It holds what {device} stored before it started over\", where the old device's name can't be read any more.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحتوي على ما خزّنه هذا الجهاز قبل أن يبدأ من جديد: الملفات والبريد وبيانات الدخول المحفوظة والجلسات."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je v něm to, co toto zařízení uložilo, než začalo znovu: soubory, pošta, uložená přihlášení i relace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darin ist, was dieses Gerät vor dem Neubeginn gespeichert hat: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Περιέχει όσα αποθήκευσε αυτή η συσκευή πριν ξεκινήσει από την αρχή: αρχεία, αλληλογραφία, αποθηκευμένα στοιχεία σύνδεσης και συνεδρίες."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It holds what this device stored before it started over: files, mail, saved logins and sessions."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que este dispositivo guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que este dispositivo guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene lo que este dispositivo guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آنچه این دستگاه پیش از شروع دوباره ذخیره کرده بود در آن است: فایل‌ها، ایمیل‌ها، اطلاعات ورود ذخیره‌شده و نشست‌ها."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il contient ce que cet appareil avait enregistré avant de repartir de zéro : fichiers, e-mails, identifiants enregistrés et sessions."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש בו מה שהמכשיר הזה שמר לפני שהתחיל מחדש: קבצים, דואר, פרטי כניסה שמורים וסשנים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसमें वह सब है जो इस डिवाइस ने नए सिरे से शुरू करने से पहले सहेजा था: फ़ाइलें, मेल, सहेजे गए लॉगिन और सत्र।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isinya adalah yang disimpan perangkat ini sebelum memulai dari awal: file, email, info masuk tersimpan, dan sesi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene ciò che questo dispositivo aveva salvato prima di ricominciare da capo: file, posta, accessi salvati e sessioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスが最初からやり直す前に保存した、ファイル、メール、保存したログイン情報、セッションが入っています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기가 새로 시작하기 전에 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hierin staat wat dit apparaat heeft opgeslagen voordat het opnieuw begon: bestanden, e-mail, opgeslagen inloggegevens en sessies."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zawiera to, co to urządzenie zapisało, zanim zaczęło od nowa: pliki, pocztę, zapisane loginy i sesje."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contém o que este dispositivo guardou antes de recomeçar: ficheiros, correio, inícios de sessão guardados e sessões."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele contém o que este dispositivo armazenou antes de recomeçar: arquivos, e-mails, logins salvos e sessões."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contém o que este dispositivo guardou antes de recomeçar: ficheiros, correio, inícios de sessão guardados e sessões."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В нём то, что это устройство сохранило до того, как начало заново: файлы, почта, сохранённые логины и сеансы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den innehåller det som den här enheten sparade innan den började om: filer, e-post, sparade inloggningar och sessioner."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ในนี้มีสิ่งที่อุปกรณ์นี้จัดเก็บไว้ก่อนเริ่มต้นใหม่ ได้แก่ ไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın baştan başlamadan önce depoladıkları burada: dosyalar, e-postalar, kayıtlı girişler ve oturumlar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У ньому те, що цей пристрій зберіг до того, як почав заново: файли, пошта, збережені логіни та сеанси."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ này chứa những gì thiết bị này đã lưu trước khi bắt đầu lại: tệp, thư, thông tin đăng nhập đã lưu và phiên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中是此设备重新开始之前存储的内容：文件、邮件、已保存的登录信息和会话。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其中是此裝置重新開始之前儲存的內容：檔案、郵件、已儲存的登入資料和工作階段。"
+          }
+        }
+      }
+    },
+    "storage_old_delete_final" : {
+      "comment" : "The second paragraph under \"Delete this storage for good?\", where the person's recovery code could still open that storage. \"It\" is the storage.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بعد ذلك لا يمكن لرمز الاسترداد إعادتها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potom ho už váš kód pro obnovu nedokáže vrátit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danach kann dein Wiederherstellungscode ihn nicht mehr zurückholen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετά από αυτό, ο κωδικός ανάκτησης δεν μπορεί να τον επαναφέρει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After this, your recovery code can’t bring it back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, tu código de recuperación no podrá recuperarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, tu código de recuperación no podrá recuperarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después, tu código de recuperación no podrá recuperarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پس از آن، کد بازیابی‌تان نمی‌تواند آن را برگرداند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensuite, votre code de récupération ne pourra plus le récupérer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אחרי זה, קוד השחזור שלך לא יוכל להחזיר אותו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके बाद आपका रिकवरी कोड उसे वापस नहीं ला सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah ini, kode pemulihan Anda tidak bisa mengembalikannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo, il tuo codice di recupero non potrà più riportarlo indietro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その後は、復元コードを使っても元に戻せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 후에는 복구 코드로도 되돌릴 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daarna kan je herstelcode die niet meer terughalen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potem Twój kod odzyskiwania nie będzie mógł jej przywrócić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois disso, o seu código de recuperação não o poderá trazer de volta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois disso, seu código de recuperação não poderá trazê-lo de volta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois disso, o seu código de recuperação não o poderá trazer de volta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После этого ваш код восстановления не сможет его вернуть."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter det kan din återställningskod inte få tillbaka den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หลังจากนั้น รหัสกู้คืนของคุณจะนำกลับมาไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundan sonra kurtarma kodunuz onu geri getiremez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після цього ваш код відновлення не зможе його повернути."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau đó, mã khôi phục của bạn không thể lấy lại bộ nhớ này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此后，你的恢复码也无法将其找回。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此後，你的復原碼也無法將其找回。"
+          }
+        }
+      }
+    },
+    "storage_old_row" : {
+      "comment" : "A row on Storage: what the device {device} stored here before it lost its keys and started over. {device} is a device's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة تخزين %@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úložiště zařízení %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher von %@"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χώρος αποθήκευσης της συσκευής %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage of %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento de %@"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento de %@"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento de %@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضای ذخیره‌سازی %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage de %@"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האחסון של %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ का स्टोरेज"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio di archiviazione di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のストレージ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 저장소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag van %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć urządzenia %@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento de %@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento de %@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento de %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище устройства %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagring från %@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่จัดเก็บของ %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cihazının depolama alanı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховище пристрою %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ của %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的存储"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的儲存空間"
+          }
+        }
+      }
+    },
+    "storage_old_row_unnamed" : {
+      "comment" : "As \"Storage of {device}\", where the old device's name can't be read any more.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة تخزين الجهاز القديم"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úložiště starého zařízení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher des alten Geräts"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χώρος αποθήκευσης της παλιάς συσκευής"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage of the old device"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento del dispositivo anterior"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento del dispositivo anterior"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Almacenamiento del dispositivo anterior"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضای ذخیره‌سازی دستگاه قدیمی"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stockage de l’ancien appareil"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האחסון של המכשיר הישן"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुराने डिवाइस का स्टोरेज"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan perangkat lama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio di archiviazione del vecchio dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "古いデバイスのストレージ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 기기의 저장소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opslag van het oude apparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć starego urządzenia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento do dispositivo antigo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento do dispositivo antigo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Armazenamento do dispositivo antigo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище старого устройства"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den gamla enhetens lagring"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่จัดเก็บของอุปกรณ์เดิม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski cihazın depolama alanı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховище старого пристрою"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ của thiết bị cũ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧设备的存储"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "舊裝置的儲存空間"
+          }
+        }
+      }
+    },
     "storage_on_cloud_vm_aws" : {
       "comment" : "Account › Storage (ST3 in DESIGN-UI.md): the network's data lives on {holder}, a virtual machine the person runs in their own AWS account {account}. AWS is a product name.",
       "localizations" : {
@@ -533457,6 +534531,364 @@
         }
       }
     },
+    "storage_start_joined" : {
+      "comment" : "On Storage, after this device lost its keys and started over: the network's storage was on another device of the person's all along, and this device now uses that one. {device} is that device's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مساحة تخزين شبكتك موجودة على %@. يستخدمها هذا الجهاز من الآن فصاعدًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úložiště vaší sítě je na zařízení %@. Toto zařízení ho odteď používá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Speicher deines Netzwerks ist auf %@. Dieses Gerät nutzt ihn ab jetzt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ο χώρος αποθήκευσης του δικτύου σας βρίσκεται στη συσκευή %@. Αυτή η συσκευή τον χρησιμοποιεί από εδώ και πέρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s storage is on %@. This device uses it from now on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento de tu red está en %@. Este dispositivo lo usa a partir de ahora."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento de tu red está en %@. Este dispositivo lo usa a partir de ahora."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento de tu red está en %@. Este dispositivo lo usa a partir de ahora."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فضای ذخیره‌سازی شبکهٔ شما روی %@ است. این دستگاه از این پس از آن استفاده می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stockage de votre réseau se trouve sur %@. Cet appareil l’utilise désormais."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האחסון של הרשת שלך נמצא ב-%@. מעכשיו המכשיר הזה משתמש בו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके नेटवर्क का स्टोरेज %@ पर है। अब से यह डिवाइस उसी का इस्तेमाल करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyimpanan jaringan Anda ada di %@. Mulai sekarang perangkat ini memakainya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo spazio di archiviazione della tua rete è su %@. D’ora in poi questo dispositivo usa quello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークのストレージは %@ にあります。このデバイスは今後それを使用します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크의 저장소는 %@에 있습니다. 이제부터 이 기기가 그 저장소를 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De opslag van je netwerk staat op %@. Dit apparaat gebruikt die vanaf nu."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć Twojej sieci jest na urządzeniu %@. To urządzenie od teraz z niej korzysta."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O armazenamento da sua rede está em %@. A partir de agora, este dispositivo usa-o."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O armazenamento da sua rede está em %@. A partir de agora, este dispositivo o usa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O armazenamento da sua rede está em %@. A partir de agora, este dispositivo usa-o."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище вашей сети находится на устройстве %@. Теперь это устройство использует его."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt nätverks lagring finns på %@. Den här enheten använder den från och med nu."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "พื้นที่จัดเก็บของเครือข่ายคุณอยู่บน %@ อุปกรณ์นี้จะใช้พื้นที่นั้นตั้งแต่นี้ไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağınızın depolama alanı %@ üzerinde. Bu cihaz bundan sonra onu kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховище вашої мережі розташоване на пристрої %@. Відтепер цей пристрій користується ним."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ nhớ của mạng bạn nằm trên %@. Từ giờ thiết bị này dùng bộ nhớ đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的网络存储在 %@ 上。此设备从现在起使用该存储。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的網絡儲存空間在 %@ 上。此裝置由現在起使用該儲存空間。"
+          }
+        }
+      }
+    },
+    "storage_start_own" : {
+      "comment" : "On Storage, after this device lost its keys and started over: no other device had the network's storage, so this device made a new, empty one. The old one is listed further down the page.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كان هذا الجهاز وحده يحتفظ بمساحة تخزين شبكتك، لذلك بدأ مساحة جديدة. وتبقى المساحة القديمة هنا إلى أن تفتحها من جديد أو تحذفها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úložiště vaší sítě mělo jen toto zařízení, a tak začalo nové. Staré úložiště zde zůstane, dokud ho znovu neotevřete nebo nesmažete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur dieses Gerät hatte den Speicher deines Netzwerks, deshalb hat es einen neuen angelegt. Der alte Speicher bleibt hier, bis du ihn wieder öffnest oder löschst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μόνο αυτή η συσκευή είχε τον χώρο αποθήκευσης του δικτύου σας, οπότε ξεκίνησε έναν νέο. Ο παλιός χώρος μένει εδώ μέχρι να τον ανοίξετε ξανά ή να τον διαγράψετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device was the only one with your network’s storage, so it started a new one. The old storage stays here until you open it again or delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo era el único que tenía el almacenamiento de tu red, así que ha empezado uno nuevo. El almacenamiento anterior se queda aquí hasta que lo vuelvas a abrir o lo borres."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo era el único que tenía el almacenamiento de tu red, así que ha empezado uno nuevo. El almacenamiento anterior se queda aquí hasta que lo vuelvas a abrir o lo borres."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo era el único que tenía el almacenamiento de tu red, así que ha empezado uno nuevo. El almacenamiento anterior se queda aquí hasta que lo vuelvas a abrir o lo borres."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فقط این دستگاه فضای ذخیره‌سازی شبکهٔ شما را داشت، بنابراین فضای تازه‌ای شروع کرد. فضای قدیمی تا زمانی که دوباره بازش کنید یا حذفش کنید همین‌جا می‌ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil était le seul à avoir le stockage de votre réseau, il en a donc commencé un nouveau. L’ancien stockage reste ici jusqu’à ce que vous le rouvriez ou le supprimiez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רק במכשיר הזה היה האחסון של הרשת שלך, ולכן הוא התחיל אחסון חדש. האחסון הישן נשאר כאן עד שייפתח שוב או יימחק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके नेटवर्क का स्टोरेज सिर्फ़ इसी डिवाइस पर था, इसलिए इसने नया स्टोरेज शुरू किया। पुराना स्टोरेज तब तक यहीं रहेगा जब तक आप उसे दोबारा नहीं खोलते या मिटाते नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya perangkat ini yang memiliki penyimpanan jaringan Anda, jadi perangkat ini memulai yang baru. Penyimpanan lama tetap di sini sampai Anda membukanya lagi atau menghapusnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo questo dispositivo aveva lo spazio di archiviazione della tua rete, quindi ne ha iniziato uno nuovo. Il vecchio spazio resta qui finché non lo riapri o lo elimini."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークのストレージがあったのはこのデバイスだけだったため、新しいストレージを開始しました。古いストレージは、もう一度開くか削除するまでここに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크의 저장소가 이 기기에만 있었기 때문에 새 저장소를 시작했습니다. 이전 저장소는 다시 열거나 삭제할 때까지 여기에 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen dit apparaat had de opslag van je netwerk, dus is het een nieuwe begonnen. De oude opslag blijft hier tot je die weer opent of verwijdert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko to urządzenie miało pamięć Twojej sieci, więc utworzyło nową. Stara pamięć zostaje tutaj, dopóki jej ponownie nie otworzysz lub nie usuniesz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só este dispositivo tinha o armazenamento da sua rede, por isso começou um novo. O armazenamento antigo fica aqui até o voltar a abrir ou o eliminar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só este dispositivo tinha o armazenamento da sua rede, então ele começou um novo. O armazenamento antigo fica aqui até você abri-lo de novo ou excluí-lo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só este dispositivo tinha o armazenamento da sua rede, por isso começou um novo. O armazenamento antigo fica aqui até o voltar a abrir ou o eliminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хранилище вашей сети было только на этом устройстве, поэтому оно создало новое. Старое хранилище останется здесь, пока вы снова его не откроете или не удалите."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara den här enheten hade ditt nätverks lagring, så den började med en ny. Den gamla lagringen stannar här tills du öppnar den igen eller raderar den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีเพียงอุปกรณ์นี้ที่มีพื้นที่จัดเก็บของเครือข่ายคุณ จึงเริ่มพื้นที่ใหม่ พื้นที่จัดเก็บเดิมจะอยู่ที่นี่จนกว่าคุณจะเปิดอีกครั้งหรือลบออก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağınızın depolama alanı yalnızca bu cihazdaydı, bu yüzden yeni bir tane başlattı. Eski depolama alanı, siz onu yeniden açana veya silene kadar burada kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сховище вашої мережі було лише на цьому пристрої, тому він створив нове. Старе сховище залишиться тут, доки ви знову його не відкриєте або не видалите."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ thiết bị này có bộ nhớ của mạng bạn nên nó đã bắt đầu một bộ nhớ mới. Bộ nhớ cũ vẫn ở đây cho đến khi bạn mở lại hoặc xóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有此设备保存着你的网络存储，因此它建立了新的存储。旧存储会留在这里，直到你重新打开或将其删除。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有此裝置保存着你的網絡儲存空間，因此它建立了新的儲存空間。舊儲存空間會留在這裡，直至你重新打開或將其刪除。"
+          }
+        }
+      }
+    },
     "storage_sync_offline" : {
       "comment" : "Account > Storage: {holder} is the device that holds the network's storage",
       "localizations" : {
@@ -534949,6 +536381,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法讀取你的儲存空間。"
+          }
+        }
+      }
+    },
+    "storage_use" : {
+      "comment" : "A button beside one of two storages that this device keeps: from then on the device uses this one.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استخدام مساحة التخزين هذه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít toto úložiště"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Speicher nutzen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Χρήση αυτού του χώρου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this storage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este almacenamiento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este almacenamiento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este almacenamiento"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "استفاده از این فضا"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser ce stockage"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שימוש באחסון הזה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह स्टोरेज इस्तेमाल करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pakai penyimpanan ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa questo spazio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このストレージを使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 저장소 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze opslag gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj tej pamięci"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este armazenamento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este armazenamento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar este armazenamento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать это хранилище"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd den här lagringen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้พื้นที่จัดเก็บนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu depolama alanını kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Користуватися цим сховищем"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng bộ nhớ này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此存储"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此儲存空間"
           }
         }
       }
@@ -553065,6 +554676,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "舊裝置已從你的網絡中移除，所以無法恢復。"
+          }
+        }
+      }
+    },
+    "take_back_stays" : {
+      "comment" : "On \"Go back to the old device\": the storage made since this device started over isn't lost. The two storages are the old device's and the newer one. {date} is a day and a time.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبقى هنا أيضًا ما خزّنه هذا الجهاز منذ %@. ولا تُدمج مساحتا التخزين معًا. أنت تختار أيهما يستخدم هذا الجهاز."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, co toto zařízení uložilo od %@, zde zůstane také. Obě úložiště se nespojí. Vy vyberete, které toto zařízení používá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dieses Gerät seit %@ gespeichert hat, bleibt ebenfalls hier. Die beiden Speicher werden nicht zusammengeführt. Du wählst, welchen dieses Gerät nutzt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όσα έχει αποθηκεύσει αυτή η συσκευή από %@ μένουν κι αυτά εδώ. Οι δύο χώροι αποθήκευσης δεν ενώνονται. Εσείς επιλέγετε ποιον χρησιμοποιεί αυτή η συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What this device has stored since %@ stays here too. The two storages aren’t put together. You choose which one this device uses."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que este dispositivo ha guardado desde %@ también se queda aquí. Los dos almacenamientos no se juntan. Tú eliges cuál usa este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que este dispositivo ha guardado desde %@ también se queda aquí. Los dos almacenamientos no se juntan. Tú eliges cuál usa este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que este dispositivo ha guardado desde %@ también se queda aquí. Los dos almacenamientos no se juntan. Tú eliges cuál usa este dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آنچه این دستگاه از %@ ذخیره کرده است نیز اینجا می‌ماند. این دو فضای ذخیره‌سازی با هم ادغام نمی‌شوند. شما انتخاب می‌کنید این دستگاه از کدام استفاده کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que cet appareil a enregistré depuis %@ reste ici aussi. Les deux stockages ne sont pas réunis. Vous choisissez celui que cet appareil utilise."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "גם מה שהמכשיר הזה שמר מאז %@ נשאר כאן. שני האחסונים לא מתאחדים. הבחירה באיזה מהם המכשיר הזה משתמש היא שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस ने %@ से जो सहेजा है, वह भी यहीं रहेगा। दोनों स्टोरेज आपस में नहीं मिलाए जाते। यह डिवाइस कौन-सा इस्तेमाल करे, यह आप चुनते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yang disimpan perangkat ini sejak %@ juga tetap di sini. Kedua penyimpanan tidak digabungkan. Anda memilih mana yang dipakai perangkat ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche ciò che questo dispositivo ha salvato da %@ resta qui. I due spazi di archiviazione non vengono uniti. Scegli tu quale usa questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 以降にこのデバイスが保存した内容もここに残ります。2 つのストレージは統合されません。このデバイスがどちらを使用するかは、あなたが選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 이후 이 기기가 저장한 내용도 여기에 남습니다. 두 저장소는 합쳐지지 않습니다. 이 기기가 사용할 저장소를 직접 선택합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat dit apparaat sinds %@ heeft opgeslagen, blijft hier ook. De twee opslagen worden niet samengevoegd. Jij kiest welke dit apparaat gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To, co to urządzenie zapisało od %@, też tu zostaje. Obie pamięci nie są łączone. Wybierasz, z której korzysta to urządzenie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que este dispositivo guardou desde %@ também fica aqui. Os dois armazenamentos não são reunidos. Escolhe qual deles este dispositivo usa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que este dispositivo armazenou desde %@ também fica aqui. Os dois armazenamentos não são reunidos. Você escolhe qual este dispositivo usa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que este dispositivo guardou desde %@ também fica aqui. Os dois armazenamentos não são reunidos. Escolhe qual deles este dispositivo usa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "То, что это устройство сохранило с %@, тоже останется здесь. Два хранилища не объединяются. Вы выбираете, какое из них использует это устройство."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det som den här enheten har sparat sedan %@ stannar också här. De två lagringarna slås inte ihop. Du väljer vilken den här enheten använder."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สิ่งที่อุปกรณ์นี้จัดเก็บไว้ตั้งแต่ %@ จะยังอยู่ที่นี่เช่นกัน พื้นที่จัดเก็บทั้งสองจะไม่ถูกรวมกัน คุณเป็นผู้เลือกว่าอุปกรณ์นี้จะใช้พื้นที่ใด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın %@ tarihinden beri depoladıkları da burada kalır. İki depolama alanı birleştirilmez. Bu cihazın hangisini kullanacağını siz seçersiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Те, що цей пристрій зберіг із %@, теж залишиться тут. Два сховища не об’єднуються. Ви вибираєте, яким із них користується цей пристрій."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Những gì thiết bị này đã lưu từ %@ cũng vẫn ở đây. Hai bộ nhớ không được gộp lại. Bạn chọn bộ nhớ mà thiết bị này dùng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备自 %@ 以来存储的内容也会留在这里。两个存储不会合并。由你选择此设备使用哪一个。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置自 %@ 以來儲存的內容也會留在這裡。兩個儲存空間不會合併。由你選擇此裝置使用哪一個。"
+          }
+        }
+      }
+    },
+    "take_back_stored" : {
+      "comment" : "On \"Go back to the old device\", in place of the field for the recovery code: going back would delete what was stored since, so the app refuses it for now. {date} is a day and a time.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خزّن هذا الجهاز أشياء جديدة منذ %@. ولا يمكن الرجوع بعد دون فقدانها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení od %@ uložilo nové věci. Vrátit se zatím nejde, aniž byste o ně přišli."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät hat seit %@ Neues gespeichert. Zurückgehen ist noch nicht möglich, ohne es zu verlieren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή έχει αποθηκεύσει νέα πράγματα από %@. Δεν είναι ακόμη δυνατή η επιστροφή χωρίς να χαθούν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device has stored new things since %@. Going back isn’t possible yet without losing them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ha guardado cosas nuevas desde %@. Todavía no es posible volver sin perderlas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ha guardado cosas nuevas desde %@. Todavía no es posible volver sin perderlas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo ha guardado cosas nuevas desde %@. Todavía no es posible volver sin perderlas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه از %@ چیزهای تازه‌ای ذخیره کرده است. هنوز نمی‌توان بدون از دست دادن آن‌ها برگشت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil a enregistré de nouvelles choses depuis %@. Revenir en arrière n’est pas encore possible sans les perdre."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה שמר דברים חדשים מאז %@. עדיין אי אפשר לחזור בלי לאבד אותם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस ने %@ से नई चीज़ें सहेजी हैं। उन्हें खोए बिना लौटना अभी मुमकिन नहीं है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini telah menyimpan hal baru sejak %@. Kembali belum bisa dilakukan tanpa kehilangan semua itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo ha salvato cose nuove da %@. Non è ancora possibile tornare indietro senza perderle."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスは %@ 以降に新しい内容を保存しています。それを失わずに戻ることは、まだできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 %@ 이후 새로운 내용을 저장했습니다. 아직은 이를 잃지 않고 돌아갈 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat heeft sinds %@ nieuwe dingen opgeslagen. Teruggaan kan nog niet zonder ze te verliezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie zapisało od %@ nowe rzeczy. Powrót nie jest jeszcze możliwy bez ich utraty."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo guardou coisas novas desde %@. Ainda não é possível voltar sem as perder."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo armazenou coisas novas desde %@. Ainda não é possível voltar sem perdê-las."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo guardou coisas novas desde %@. Ainda não é possível voltar sem as perder."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С %@ это устройство сохранило новые данные. Вернуться, не потеряв их, пока нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten har sparat nya saker sedan %@. Det går ännu inte att gå tillbaka utan att förlora dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้จัดเก็บสิ่งใหม่ไว้ตั้งแต่ %@ ตอนนี้ยังกลับไปโดยไม่สูญเสียสิ่งเหล่านั้นไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz %@ tarihinden beri yeni şeyler depoladı. Bunları kaybetmeden geri dönmek henüz mümkün değil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей пристрій зберіг нові дані з %@. Повернутися, не втративши їх, поки що не можна."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này đã lưu những thứ mới từ %@. Chưa thể quay lại mà không làm mất chúng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备自 %@ 以来存储了新内容。目前还无法在不丢失这些内容的情况下返回。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置自 %@ 以來儲存了新內容。目前仍無法在不遺失這些內容的情況下返回。"
           }
         }
       }

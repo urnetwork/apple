@@ -2,7 +2,7 @@
 //  LeftStorageController.swift
 //  URnetwork
 //
-//  The storages that were left here, as the sdk's controller has them
+//  The storages here that aren't in use, as the sdk's controller has them
 //  (sidecar_kept_storage_view_controller.go).
 //
 
@@ -35,8 +35,12 @@ final class LeftStorageController: SidecarScreenController {
             rows: sidecarValues(snapshot.rows?.len(), { snapshot.rows?.get($0) }) {
                 LeftStorage(
                     id: $0.key,
+                    reasonId: $0.reasonId,
                     leftAt: sidecarDate(millis: $0.keptAtMillis),
+                    lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis),
                     byteCount: $0.byteCount,
+                    canUse: $0.canUse,
+                    canDelete: $0.canDelete,
                     isDeleting: $0.deleting,
                     isFailed: !$0.errorId.isEmpty
                 )

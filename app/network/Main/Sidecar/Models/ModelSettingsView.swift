@@ -16,6 +16,8 @@ struct ModelSettingsLinks {
     let picker: (_ taskId: String) -> Void
     /// the person's own plans (A6)
     var plans: (() -> Void)?
+    /// who reviews what every agent sends (T69)
+    let reviewer: () -> Void
 }
 
 struct ModelSettingsView: View {
@@ -195,6 +197,12 @@ private struct ModelSettingsList: View {
             isSelected: besideId == "allowed",
             isEnabled: screen.canChange
         ) { controller?.editAllowed() }
+        KitRow(
+            title: sidecarText("delivery_review_title"),
+            supporting: sidecarText("delivery_review_scope"),
+            end: .go(),
+            action: links.reviewer
+        )
     }
 }
 

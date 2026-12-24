@@ -1,0 +1,299 @@
+//
+//  ModelSettingsView.swift
+//  URnetwork
+//
+//  Settings > Models (DESIGN-UI T49): what each type of task runs on, and the
+//  rules for all of them. Where models may run, which are allowed and how
+//  their calls leave stand beside it where there is room.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+/// Where Settings > Models leads.
+struct ModelSettingsLinks {
+    /// T4 for a type of task
+    let picker: (_ taskId: String) -> Void
+    /// the person's own plans (A6)
+    var plans: (() -> Void)?
+}
+
+struct ModelSettingsView: View {
+    /// opened at how calls leave
+    var exits: ModelExitsAt?
+    let links: ModelSettingsLinks
+
+    /// what the page opens by itself, beside what the controller opens
+    private static let places = "places"
+
+    var body: some View {
+        SidecarDetailScreen(
+            open: { [exits] in ModelSettingsController($0, exits: exits) },
+            detailId: { screen, openKey in
+                if screen.exitsPage != nil {
+                    return "exits"
+                }
+                if screen.allowing != nil {
+                    return "allowed"
+                }
+                return screen.residency == nil ? nil : openKey
+            },
+            onCloseDetail: { $0.closeDetail() }
+        ) { screen, controller, open in
+            ModelSettingsList(
+                screen: screen ?? ModelSettingsScreen(),
+                controller: controller,
+                links: links,
+                openPlaces: {
+                    controller?.closeDetail()
+                    open(Self.places)
+                }
+            )
+        } detail: { screen, _, controller in
+            if let page = screen.exitsPage {
+                ModelExitsPage(screen: screen, page: page, controller: controller)
+            } else if let allowing = screen.allowing {
+                ModelAllowedPage(page: allowing, controller: controller)
+            } else if let residency = screen.residency {
+                ModelPlacesPage(screen: screen, residency: residency, controller: controller)
+            }
+        }
+        // opened at a page of it, it is another one
+        .environment(\.sidecarPages, nil)
+    }
+}
+
+private struct ModelSettingsList: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
+    let screen: ModelSettingsScreen
+    let controller: ModelSettingsController?
+    let links: ModelSettingsLinks
+    let openPlaces: () -> Void
+
+    @State private var isChoosingDefault = false
+
+    var body: some View {
+        KitScreen(title: sidecarText("models_title")) {
+            ModelSettingsErrors(screen: screen, controller: controller)
+            KitRead(
+                shown: screen.shown,
+                words: .page(
+                    empty: sidecarText("bot_run_models_empty"),
+                    failed: sidecarText("models_unread")
+                ),
+                skeletonCount: 6,
+                onRetry: { controller?.refresh() }
+            ) {}
+                .padding(.top, KitSpace.gap(.block))
+            if screen.shown.body == .content, !screen.isUnreadable {
+                KitSection(title: sidecarText("models_picks_title")) {
+                    KitRows(rows: screen.picks) { pick in
+                        KitRow(
+                            title: ModelWords.task(pick.taskId),
+                            supporting: ModelSettingsWords.pick(pick),
+                            end: .go()
+                        ) { links.picker(pick.taskId) }
+                    }
+                }
+                if let model = screen.defaultModel {
+                    KitSection {
+                        KitGroup { defaultModel(model) }
+                    }
+                }
+                KitSection {
+                    KitGroup { rules }
+                }
+                if let cache = screen.cache {
+                    ModelCacheSection(cache: cache, canChange: screen.canChange, controller: controller)
+                }
+                KitSection {
+                    KitGroup {
+                        if let plans = links.plans {
+                            KitRow(title: sidecarText("account_plans"), end: .go(), action: plans)
+                        }
+                        KitRow(title: sidecarText("picker_reset"), isEnabled: screen.canChange) {
+                            controller?.openReset()
+                        }
+                    }
+                }
+            }
+        }
+        .sidecarSheet(screen.reset, id: { _ in "reset" }, onClose: { controller?.cancelReset() }) {
+            ModelResetSheet(reset: $0, controller: controller)
+        }
+        .signedInSheet(isPresented: $isChoosingDefault) {
+            BotModelChoiceSheet(pick: screen.defaultModel?.key ?? "", onCancel: { isChoosingDefault = false }) { model in
+                isChoosingDefault = false
+                controller?.setDefault(model, effort: "")
+            }
+        }
+    }
+
+    /// What runs where a type of task has no pick, and how hard it thinks.
+    @ViewBuilder
+    private func defaultModel(_ model: ModelSettingsScreen.Default) -> some View {
+        KitRow(
+            title: sidecarText("models_default"),
+            supporting: ModelSettingsWords.defaultModel(model),
+            end: .go(),
+            isEnabled: screen.canChange
+        ) { isChoosingDefault = true }
+        if model.usesId == SdkSidecarModelUsesDefault, !model.efforts.isEmpty {
+            KitRow(
+                title: sidecarText("models_effort"),
+                supporting: model.effort.isEmpty ? nil : model.effort,
+                end: .menu(
+                    model.efforts.map { effort in
+                        KitAction(label: effort, isOn: effort == model.effort) {
+                            controller?.setDefault(model.key, effort: effort)
+                        }
+                    },
+                    label: sidecarText("models_effort")
+                ),
+                isEnabled: screen.canChange
+            )
+        }
+    }
+
+    /// What the person lets their models do: who may read the work, which run,
+    /// where, and how their calls leave.
+    @ViewBuilder
+    private var rules: some View {
+        KitRow(
+            title: sidecarText("models_tee_only"),
+            supporting: screen.isTeamTeeOnly
+                ? sidecarText("models_team_tee_floor") : sidecarText("models_tee_only_scope"),
+            end: .toggle(isOn: screen.isTeeOnly || screen.isTeamTeeOnly) { controller?.setTeeOnly($0) },
+            isEnabled: screen.canChange && !screen.isTeamTeeOnly
+        )
+        if let every = screen.exits.first {
+            let ownCount = screen.exits.dropFirst().filter(\.isOwn).count
+            KitRow(
+                title: sidecarText("models_exits_row"),
+                supporting: KitRules.facts([
+                    ModelSettingsWords.way(every.kindId, target: every.target),
+                    ownCount == 0 ? nil : "+" + ownCount.formatted(),
+                ]),
+                end: .go(),
+                isSelected: besideId == "exits"
+            ) { controller?.openExits(provider: "") }
+        }
+        if let saved = screen.savedResidency {
+            KitRow(
+                title: sidecarText("models_residency"),
+                supporting: ModelSettingsWords.residency(saved),
+                end: .go(),
+                isSelected: besideId == "places",
+                action: openPlaces
+            )
+        }
+        KitRow(
+            title: sidecarText("models_allow"),
+            supporting: ModelSettingsWords.allowed(screen),
+            end: .go(),
+            isSelected: besideId == "allowed",
+            isEnabled: screen.canChange
+        ) { controller?.editAllowed() }
+    }
+}
+
+/// The longer cache, and how much of each model's input came from one.
+private struct ModelCacheSection: View {
+    let cache: ModelSettingsScreen.Cache
+    let canChange: Bool
+    let controller: ModelSettingsController?
+
+    var body: some View {
+        KitSection(
+            title: sidecarText("models_cache_longer"),
+            note: cache.line.isEmpty ? nil : cache.line
+        ) {
+            KitChoice(
+                label: sidecarText("models_cache_longer"),
+                options: [
+                    KitOption(id: SdkSidecarModelCacheAuto, label: sidecarText("auto"), isEnabled: canChange),
+                    KitOption(id: SdkSidecarModelCacheOff, label: String(localized: "Off"), isEnabled: canChange),
+                ],
+                selected: cache.modeId,
+                onSelect: { controller?.setCacheLonger($0) }
+            )
+        }
+        if !cache.shares.isEmpty {
+            KitSection {
+                KitRows(rows: cache.shares) { share in
+                    KitRow(
+                        title: share.name,
+                        supporting: ModelWords.lines(share.fullNames, sidecarText("models_cache_share")),
+                        end: .value(share.share.formatted(.percent.precision(.fractionLength(0)).rounded(rule: .down)))
+                    )
+                }
+            }
+        }
+    }
+}
+
+/// Why nothing can run, and why the last act wasn't done until the person has
+/// read it.
+struct ModelSettingsErrors: View {
+    let screen: ModelSettingsScreen
+    let controller: ModelSettingsController?
+
+    var body: some View {
+        if screen.isUnreadable {
+            KitSection {
+                KitMessage(
+                    text: KitRules.facts([sidecarText("models_unreadable"), screen.unreadableReason]) ?? "",
+                    isInCard: true
+                )
+            }
+        }
+        if !screen.errorId.isEmpty {
+            ModelFailure(actId: screen.errorActId, errorId: screen.errorId) { controller?.clearError() }
+        }
+    }
+}
+
+/// What Reset picks for each type of task, read before the one press that does
+/// it.
+private struct ModelResetSheet: View {
+    let reset: ModelSettingsScreen.Reset
+    let controller: ModelSettingsController?
+
+    var body: some View {
+        KitSheet(heading: sidecarText("picker_reset")) {
+            KitSection {
+                KitRead(
+                    shown: reset.shown,
+                    words: .page(
+                        empty: sidecarText("bot_run_models_empty"),
+                        failed: sidecarText("models_unread")
+                    ),
+                    isInCard: true,
+                    onRetry: { controller?.refresh() }
+                ) {
+                    KitRows(rows: reset.rows) { row in
+                        KitRow(
+                            title: ModelWords.task(row.taskId),
+                            supporting: ModelSettingsWords.resetRow(row),
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+        } foot: {
+            VStack(alignment: .leading, spacing: KitSpace.m) {
+                if reset.isChanged {
+                    KitOutcome(sidecarText("models_changed"))
+                }
+                KitButtonPair(
+                    secondary: KitAction(label: String(localized: "Cancel")) { controller?.cancelReset() },
+                    primary: KitAction(
+                        label: sidecarText("picker_reset"), isEnabled: !reset.revision.isEmpty
+                    ) { controller?.confirmReset(reset) },
+                    isBusy: reset.isSaving
+                )
+            }
+        }
+    }
+}

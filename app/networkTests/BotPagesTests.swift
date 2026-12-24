@@ -246,7 +246,7 @@ struct BotPagesTests {
 
     // MARK: how a call leaves (T24)
 
-    private func way(isChosen: Bool = false, isAway: Bool = false, canChoose: Bool = false, refusedId: String = "") -> ModelExitsScreen.Way {
+    private func way(isChosen: Bool = false, isAway: Bool = false, canChoose: Bool = false, refusedId: String = "") -> ModelSettingsScreen.Way {
         .init(
             id: "way", kindId: SdkSidecarModelExitDevice, target: "", isChosen: isChosen, isAway: isAway,
             canChoose: canChoose, refusedId: refusedId, refusal: ""
@@ -254,12 +254,12 @@ struct BotPagesTests {
     }
 
     @Test func aWayThatCannotBeChosenSaysWhy() {
-        #expect(ModelExitsWords.refusal(way(canChoose: true)) == nil)
-        #expect(ModelExitsWords.refusal(way(isChosen: true)) == nil)
-        #expect(ModelExitsWords.refusal(way(refusedId: "page")) == sidecarText("models_exits_refused_page"))
+        #expect(ModelSettingsWords.refusal(way(canChoose: true)) == nil)
+        #expect(ModelSettingsWords.refusal(way(isChosen: true)) == nil)
+        #expect(ModelSettingsWords.refusal(way(refusedId: "page")) == sidecarText("models_exits_refused_page"))
         // never nothing
-        #expect(ModelExitsWords.refusal(way(refusedId: "a new one")) == sidecarText("models_exits_refused_policy"))
-        #expect(ModelExitsWords.refusal(way(isChosen: true, isAway: true)) != nil)
+        #expect(ModelSettingsWords.refusal(way(refusedId: "a new one")) == sidecarText("models_exits_refused_policy"))
+        #expect(ModelSettingsWords.refusal(way(isChosen: true, isAway: true)) != nil)
     }
 }
 

@@ -17,6 +17,7 @@ enum SidecarSettingsRow: String, CaseIterable {
     case privacy
     case disclosures
     case otherDevices = "other_devices"
+    case recoveryCode = "recovery_code"
     case connectedServices = "connected_services"
     case calendars
     case agents
@@ -37,8 +38,21 @@ enum SidecarSettingsRow: String, CaseIterable {
         case page(AccountNavigationPath)
         /// outside the app
         case outside(AccountOutsidePage)
+        /// a page over the window
+        case entry(SidecarEntryPage)
         /// nothing: the row itself is the setting
         case here
+    }
+
+    /// Whether this app opens it. On a Mac the background service makes the
+    /// recovery code, and the app can't ask it to yet.
+    var isOpenable: Bool {
+        #if os(macOS)
+        if self == .recoveryCode {
+            return false
+        }
+        #endif
+        return destination != .here
     }
 
     var title: String {
@@ -55,6 +69,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return sidecarText("disclosures_title")
         case .otherDevices:
             return sidecarText("other_device_title")
+        case .recoveryCode:
+            return sidecarText("recovery_code")
         case .connectedServices:
             return sidecarText("settings_connected_services")
         case .calendars:
@@ -96,6 +112,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return .page(.sidecar(.privacy(.disclosures)))
         case .otherDevices:
             return .page(.sidecar(.otherDevices(.home)))
+        case .recoveryCode:
+            return .entry(.setUp)
         case .connectedServices:
             return .page(.sidecar(.connectedServices(.home)))
         case .calendars:
@@ -128,6 +146,8 @@ enum SidecarSettingsRow: String, CaseIterable {
 struct SidecarSettingsOpen {
     let navigate: (AccountNavigationPath) -> Void
     let openURL: OpenURLAction
+    /// nil outside the signed-in window
+    let enter: ((SidecarEntryPage) -> Void)?
 
     func callAsFunction(_ row: SidecarSettingsRow) {
         switch row.destination {
@@ -137,6 +157,8 @@ struct SidecarSettingsOpen {
             if let url = page.url {
                 openURL(url)
             }
+        case .entry(let page):
+            enter?(page)
         case .here:
             break
         }
@@ -149,7 +171,7 @@ extension SidecarShellScreen {
     var knownSettingsGroups: [Group] {
         settingsGroups.compactMap { group in
             let rows = group.rows.filter { row in
-                SidecarSettingsRow(rawValue: row.id).map { $0.destination != .here } ?? false
+                SidecarSettingsRow(rawValue: row.id)?.isOpenable ?? false
             }
             return rows.isEmpty ? nil : Group(id: group.id, rows: rows)
         }
@@ -193,6 +215,7 @@ struct SidecarSettingsRows: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var sidecarShell: SidecarShell
     @Environment(\.openURL) private var openURL
+    @Environment(\.sidecarEnter) private var enter
 
     let navigate: (AccountNavigationPath) -> Void
 
@@ -238,7 +261,7 @@ struct SidecarSettingsRows: View {
     private func link(_ row: SidecarShellScreen.Row) -> some View {
         if let known = SidecarSettingsRow(rawValue: row.id) {
             Button {
-                SidecarSettingsOpen(navigate: navigate, openURL: openURL)(known)
+                SidecarSettingsOpen(navigate: navigate, openURL: openURL, enter: enter)(known)
             } label: {
                 HStack {
                     Text(verbatim: known.title)

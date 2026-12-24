@@ -13,6 +13,7 @@ import SwiftUI
 struct SidecarGuestSettings: View {
     @EnvironmentObject private var sidecarShell: SidecarShell
     @Environment(\.openURL) private var openURL
+    @Environment(\.sidecarEnter) private var enter
     @State private var isPresentedCreateAccount = false
 
     let urApiService: UrApiServiceProtocol
@@ -30,7 +31,7 @@ struct SidecarGuestSettings: View {
                     KitRows(rows: group.rows) { row in
                         if let known = SidecarSettingsRow(rawValue: row.id) {
                             KitRow(title: known.title, end: .go(), isEnabled: row.isEnabled) {
-                                SidecarSettingsOpen(navigate: navigate, openURL: openURL)(known)
+                                SidecarSettingsOpen(navigate: navigate, openURL: openURL, enter: enter)(known)
                             }
                         }
                     }

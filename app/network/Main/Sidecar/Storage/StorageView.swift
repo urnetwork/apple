@@ -70,6 +70,7 @@ private struct StoragePage: View {
     var body: some View {
         let unread = sidecarText("storage_unread")
         KitScreen(title: sidecarText("account_storage")) {
+            SidecarWarningLine(place: .storage)
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
             KitSection {
                 KitRead(

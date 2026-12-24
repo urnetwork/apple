@@ -12,7 +12,11 @@ extension SidecarHostState {
 
     /// One line a person reads in the place of a screen.
     var words: String {
-        sidecarText(wordsId)
+        wordsId.isEmpty
+            // not known yet who lets the device in, which the shipped app
+            // has a sentence for, by its English
+            ? Bundle.main.localizedString(forKey: "Waiting for approval", value: nil, table: nil)
+            : sidecarText(wordsId)
     }
 
     /// What the sdk wrote for a person beside it, "" for nothing.
@@ -35,6 +39,10 @@ extension SidecarHostState {
             return canRetry ? .retry : signIn
         case .unenrolled(_, let signIn):
             return signIn
+        case .setUp(let isAsked):
+            return isAsked ? nil : .setUp
+        case .waiting(let by, let signIn):
+            return by == SidecarEntryName.removed ? signIn : .showWaiting
         case .locked(let canRetry):
             return canRetry ? .retry : nil
         case .daemon(let standing):
@@ -73,6 +81,10 @@ extension SidecarHostState {
             return "sidecar_state_locked"
         case .unenrolled(let reason, _):
             return Self.unenrolledWordsId(reason)
+        case .setUp(let isAsked):
+            return isAsked ? "sidecar_state_setting_up" : "set_up_title"
+        case .waiting(let by, _):
+            return Self.waitingWordsId(by)
         case .offline(let reason):
             return reason == Self.reasonStoreFailed
                 ? "sidecar_state_store_failed"
@@ -106,6 +118,23 @@ extension SidecarHostState {
             return "sidecar_state_keystore_lost"
         default:
             return "sidecar_state_unenrolled"
+        }
+    }
+
+    private static func waitingWordsId(_ by: String) -> String {
+        switch by {
+        case SidecarEntryName.byDevice:
+            return "waiting_line_device"
+        case SidecarEntryName.byAdmin:
+            return "waiting_line_admin"
+        case SidecarEntryName.byCode:
+            return "waiting_code_now"
+        case SidecarEntryName.byNobody:
+            return "waiting_nobody"
+        case SidecarEntryName.removed:
+            return "waiting_code_removed"
+        default:
+            return ""
         }
     }
 

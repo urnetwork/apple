@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -95,7 +96,7 @@ func TestSidecarWordsAreInTheirTable(t *testing.T) {
 	call := regexp.MustCompile(`sidecarText\(\s*([^,()]*)`)
 	id := regexp.MustCompile(`"([a-z0-9_]+)"`)
 	// a state's words are chosen by id, away from the call that reads them
-	chosen := regexp.MustCompile(`"((?:sidecar_state|ur)_[a-z0-9_]+)"`)
+	chosen := regexp.MustCompile(`"((?:sidecar_state|ur|set_up|waiting)_[a-z0-9_]+)"`)
 	found := 0
 	check := func(path string, id string) {
 		found += 1
@@ -164,6 +165,7 @@ func TestSidecarShellNamesAreTheSdks(t *testing.T) {
 	}{
 		{"SidecarShellTab", "app/network/Shared/Sidecar/Shell/MainNavigationTab.swift", "MainNavigationTab"},
 		{"SidecarShellTap", "app/network/Shared/Sidecar/Shell/SidecarShellScreen.swift", "SidecarTabTap"},
+		{"SidecarShellWarning", "app/network/Shared/Sidecar/Shell/SidecarShellScreen.swift", "SidecarShellWarning"},
 		{"SidecarShellGroup", "app/network/Main/Sidecar/Shell/SidecarSettingsRows.swift", "SidecarSettingsGroup"},
 	} {
 		want := sidecarFoundationGoValues(sdk, names.prefix)
@@ -240,6 +242,73 @@ func TestSidecarPhoneNamesAreTheSdks(t *testing.T) {
 	slices.Sort(declared)
 	if want := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_app_host.go"), "SidecarAppHost"); len(want) == 0 || !slices.Equal(declared, want) {
 		t.Errorf("the app knows a phone's ids %q, and the sdk has %q", declared, want)
+	}
+}
+
+// The reasons of a device that isn't in its network yet, which the host has from the set-up and the waiting page's sdk.
+func TestSidecarEntryNamesAreTheSdks(t *testing.T) {
+	source := sidecarFoundationRead(t, "app/network/Shared/Sidecar/Core/SidecarPhoneReading.swift")
+	_, source, _ = strings.Cut(source, "enum SidecarEntryName {")
+	source, _, _ = strings.Cut(source, "\n}")
+	declared := map[string]string{}
+	for _, match := range regexp.MustCompile(`static let (\w+) = "([^"]+)"`).FindAllStringSubmatch(source, -1) {
+		declared[match[1]] = match[2]
+	}
+	waiting := sidecarFoundationBeside(t, "sdk/sidecar_waiting_view_controller.go")
+	want := map[string]string{}
+	for name, constant := range map[string][2]string{
+		"startAsked": {sidecarFoundationBeside(t, "sdk/sidecar_network_start.go"), "SidecarNetworkStartAsked"},
+		"byDevice":   {waiting, "SidecarWaitingByDevice"},
+		"byAdmin":    {waiting, "SidecarWaitingByAdmin"},
+		"byCode":     {waiting, "SidecarWaitingByCode"},
+		"byNobody":   {waiting, "SidecarWaitingByNobody"},
+		"removed":    {waiting, "SidecarWaitingRemoved"},
+	} {
+		value := regexp.MustCompile(`(?m)^\s*(?:const\s+)?` + constant[1] + `\s*=\s*"([^"]*)"`).FindStringSubmatch(constant[0])
+		if value == nil {
+			t.Errorf("the sdk has no %s", constant[1])
+			continue
+		}
+		want[name] = value[1]
+	}
+	if !maps.Equal(declared, want) {
+		t.Errorf("the app knows the reasons %q, and the sdk has %q", declared, want)
+	}
+	if by := sidecarFoundationGoValues(waiting, "SidecarWaitingBy"); len(by) != 4 {
+		t.Errorf("the sdk names %q as those who let a device in, and the app has words for four", by)
+	}
+}
+
+// The ids of the two pages that bring a device into its network: each of the app's names is the sdk's constant of the same
+// name, and none of the sdk's is missing, since a page says something else for an id it doesn't know.
+func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
+	for _, page := range []struct {
+		swift  string
+		enum   string
+		sdk    string
+		prefix string
+		// constants of that prefix which the app has elsewhere
+		others string
+	}{
+		{"SetUpScreen.swift", "SetUpName", "sdk/sidecar_set_up_view_controller.go", "SidecarSetUp", ""},
+		{"WaitingScreen.swift", "WaitingName", "sdk/sidecar_waiting_view_controller.go", "SidecarWaiting", "By"},
+	} {
+		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/SetUp/"+page.swift), "enum "+page.enum+" {")
+		source, _, _ = strings.Cut(source, "\n}")
+		got := map[string]string{}
+		for _, match := range regexp.MustCompile(`static let (\w+) = "([^"]+)"`).FindAllStringSubmatch(source, -1) {
+			got[page.prefix+strings.ToUpper(match[1][:1])+match[1][1:]] = match[2]
+		}
+		want := map[string]string{}
+		constant := regexp.MustCompile(`(?m)^\s*(` + page.prefix + `[A-Z]\w*)\s*=\s*"([^"]+)"`)
+		for _, match := range constant.FindAllStringSubmatch(sidecarFoundationBeside(t, page.sdk), -1) {
+			if page.others == "" || !strings.HasPrefix(match[1], page.prefix+page.others) {
+				want[match[1]] = match[2]
+			}
+		}
+		if len(want) == 0 || !maps.Equal(got, want) {
+			t.Errorf("%s has %q, and the sdk has %q", page.enum, got, want)
+		}
 	}
 }
 

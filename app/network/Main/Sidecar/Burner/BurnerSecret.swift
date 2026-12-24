@@ -24,7 +24,7 @@ struct BurnerSecretText: View {
     #endif
 
     /// the same for every secret, so it says nothing of the one it stands for
-    private static let mask = "••••••••"
+    static let mask = "••••••••"
 
     var body: some View {
         HStack(spacing: KitSpace.s) {

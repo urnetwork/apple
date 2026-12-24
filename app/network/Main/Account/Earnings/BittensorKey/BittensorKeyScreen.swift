@@ -789,6 +789,10 @@ struct BittensorKeyWordGrid: View {
     let textColor: Color
     let mutedColor: Color
     let background: Color
+    /// the words' own order, whatever the page's
+    var isLeftToRight = false
+
+    @Environment(\.layoutDirection) private var layoutDirection
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
@@ -811,6 +815,7 @@ struct BittensorKeyWordGrid: View {
             }
         }
         .padding(12)
+        .environment(\.layoutDirection, isLeftToRight ? .leftToRight : layoutDirection)
     }
 }
 
@@ -821,6 +826,7 @@ struct BittensorKeyProtectedWords: View {
 
     let words: [String]
     let columns: Int
+    var isLeftToRight = false
 
     private var grid: BittensorKeyWordGrid {
         BittensorKeyWordGrid(
@@ -828,7 +834,8 @@ struct BittensorKeyProtectedWords: View {
             columns: columns,
             textColor: themeManager.currentTheme.textColor,
             mutedColor: themeManager.currentTheme.textMutedColor,
-            background: themeManager.currentTheme.tintedBackgroundBase
+            background: themeManager.currentTheme.tintedBackgroundBase,
+            isLeftToRight: isLeftToRight
         )
     }
 

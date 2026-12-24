@@ -21,6 +21,11 @@ enum SidecarHostAction {
     case addSignIn
     /// signs out on this device, once the person agreed, and in again
     case signInAgain
+    /// opens the page that sets up Burner, Bot and Storage on the account's
+    /// first device
+    case setUp
+    /// opens the page of a device that waits to be let into its network
+    case showWaiting
 }
 
 /// What Support has in the place of a Sidecar, as the sdk's host says it.
@@ -47,6 +52,13 @@ enum SidecarHostState: Equatable {
     /// not a member of the network yet, or no longer, and why. `signIn` where
     /// only a new sign-in helps, and the server said which way there is
     case unenrolled(reason: String, signIn: SidecarHostAction? = nil)
+    /// no device started the person's network yet: the set-up page does, and
+    /// nothing else runs before it. `isAsked` while this device is starting it
+    case setUp(isAsked: Bool)
+    /// the network runs and this device isn't in it: who lets it in, an id of
+    /// SidecarEntryName, "" while that isn't known. `signIn` for one that was
+    /// removed, which only a new sign-in helps
+    case waiting(by: String, signIn: SidecarHostAction? = nil)
     case offline(reason: String)
     case online
     /// this sidecar was removed from the network

@@ -29,7 +29,7 @@ final class SidecarPhoneConnection {
         let account: Account
     }
 
-    /// Each change of `state` or `ready`.
+    /// Each change of `state`, `ready` or `opened`.
     var onChange: () -> Void = {}
 
     private(set) var state = SidecarHostState.off
@@ -37,6 +37,10 @@ final class SidecarPhoneConnection {
     /// Nil while no Sidecar is set up for this sign-in. It stays through a
     /// pause, so a screen draws what it had on the way back.
     private(set) var ready: Ready?
+
+    /// The open Sidecar of this sign-in, whether or not it is in its network
+    /// yet. The pages that bring it in open on it, and no other.
+    private(set) var opened: Ready?
 
     private(set) var help = SidecarHelp()
 
@@ -247,22 +251,29 @@ final class SidecarPhoneConnection {
             sessionId: snapshot.sessionId
         )
         var next: Ready?
-        if let account, reading.isShown(heldId: ready?.id), let sidecar = host?.getSidecar(reading.sessionId) {
+        if let account, reading.isOpen, let sidecar = host?.getSidecar(reading.sessionId) {
             next = Ready(id: reading.sessionId, sidecar: sidecar, account: account)
         }
         publish(
-            reading.hostState, ready: next,
+            reading.hostState, ready: reading.isShown(heldId: ready?.id) ? next : nil, opened: next,
             help: SidecarHelp(reasonId: snapshot.helpReasonId, isOffline: snapshot.offline)
         )
     }
 
-    private func publish(_ nextState: SidecarHostState, ready nextReady: Ready?, help nextHelp: SidecarHelp) {
-        guard nextState != state || nextHelp != help || nextReady?.id != ready?.id
-            || nextReady?.account.device !== ready?.account.device else { return }
+    private func publish(
+        _ nextState: SidecarHostState, ready nextReady: Ready?, opened nextOpened: Ready? = nil, help nextHelp: SidecarHelp
+    ) {
+        guard nextState != state || nextHelp != help || !Self.isSame(nextReady, ready) || !Self.isSame(nextOpened, opened)
+        else { return }
         state = nextState
         ready = nextReady
+        opened = nextOpened
         help = nextHelp
         onChange()
+    }
+
+    private static func isSame(_ one: Ready?, _ other: Ready?) -> Bool {
+        one?.id == other?.id && one?.account.device === other?.account.device
     }
 }
 

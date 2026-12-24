@@ -50,6 +50,7 @@ private struct BurnerHomePage: View {
             action: records == nil ? nil : settings,
             primary: screen?.canWrite == true ? newMessage : nil
         ) {
+            SidecarWarningLine(place: .burner)
             if let records, 0 < records.needCount {
                 // a record that needs the person, before the mail it may lose
                 KitSection {

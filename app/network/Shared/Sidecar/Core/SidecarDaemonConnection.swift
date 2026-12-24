@@ -170,6 +170,9 @@ final class SidecarDaemonConnection<Session: SidecarDaemonSession> {
         case .addSignIn, .signInAgain:
             // a phone's alone: ur has a sign-in of its own
             break
+        case .setUp, .showWaiting:
+            // pages, which no connection opens
+            break
         }
     }
 

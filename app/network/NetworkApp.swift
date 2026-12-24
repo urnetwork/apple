@@ -370,6 +370,8 @@ struct NetworkApp: App {
         // test runs. UI tests launch the app as a process of its own, without
         // the variable, and keep the normal startup.
         let hostsUnitTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        // what a crash left of the files of someone's mail
+        MailFiles.clear()
         // the app's recent crash and hang reports, kept on the device until
         // the user answers the crash report dialog (CrashReportPrompt):
         // opened before the MetricKit subscriber below hands it any, and none

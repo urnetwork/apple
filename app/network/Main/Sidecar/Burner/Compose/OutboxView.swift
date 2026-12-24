@@ -32,7 +32,8 @@ struct OutboxView: View {
                                 action: { open(.kept(key: message.id)) }
                             )
                         }
-                        KitNote(text: sidecarText("burner_outbox_line"))
+                        KitNote(text: outbox?.isKept == true
+                            ? sidecarText("burner_outbox_kept") : sidecarText("burner_outbox_line"))
                             .padding(.top, KitSpace.gap(.tight))
                     }
                 }

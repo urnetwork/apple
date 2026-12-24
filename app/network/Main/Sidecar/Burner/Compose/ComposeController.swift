@@ -15,6 +15,8 @@ enum ComposePlace {
     case new(from: String)
     case reply(messageId: String)
     case forward(messageId: String)
+    /// as a link of a message asks for it, by its number there
+    case link(messageId: String, number: Int)
     /// one the Outbox holds, by its key
     case kept(key: String)
 }
@@ -120,6 +122,20 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
         var id: String { domain }
     }
 
+    /// A file that goes along, is still being copied, or isn't attached.
+    struct File: Identifiable {
+        let id: String
+        let name: String
+        /// "PDF", or "" where it has none to show
+        let format: String
+        let byteCount: Int64
+        /// only its name is known yet
+        let isReading: Bool
+        /// The message was closed while it was being copied: only its name is
+        /// known, and nothing sends the message until it is taken off
+        let isMissing: Bool
+    }
+
     var version: Int64 = 0
     /// an SdkSidecarMailCompose* value: new, reply or forward
     var kind = ""
@@ -154,6 +170,23 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
     var canEdit = false
     var canDiscard = false
     var leavesFiles = false
+    /// a link of a message filled it in, and not the person
+    var isFromLink = false
+    /// it is there after the app closes
+    var isKept = false
+    var files: [File] = []
+    var fileMaxCount = 0
+    /// of all of them together
+    var filesMaxByteCount: Int64 = 0
+    var canAttach = false
+    /// only the device that has the mail sends files, and it is another
+    var isFilesOnReceiver = false
+    /// that device, "" where its name isn't known
+    var receiver = ""
+    /// an SdkSidecarMailAttach* value for the last file that isn't attached,
+    /// and its name
+    var attachErrorId = ""
+    var attachErrorName = ""
     /// the person's choice that their approval sends it, nil where this device
     /// can't do that
     var sendWhenApproved: Bool?
@@ -179,6 +212,8 @@ final class ComposeController: SidecarScreenController {
             compose.reply(messageId)
         case .forward(let messageId):
             compose.forward(messageId)
+        case .link(let messageId, let number):
+            compose.write(fromLink: messageId, number: number)
         case .kept(let key):
             compose.continue(key)
         }
@@ -248,6 +283,27 @@ final class ComposeController: SidecarScreenController {
         next.canEdit = snapshot.canEdit
         next.canDiscard = snapshot.canDiscard
         next.leavesFiles = snapshot.leavesFiles
+        next.isFromLink = snapshot.fromLink
+        next.isKept = snapshot.kept
+        next.files = burnerValues(snapshot.files?.len()) { index in
+            snapshot.files?.get(index).map {
+                .init(
+                    id: $0.id_,
+                    name: $0.name,
+                    format: $0.format,
+                    byteCount: $0.byteCount,
+                    isReading: $0.reading,
+                    isMissing: $0.missing
+                )
+            }
+        }
+        next.fileMaxCount = snapshot.fileMaxCount
+        next.filesMaxByteCount = snapshot.filesMaxByteCount
+        next.canAttach = snapshot.canAttach
+        next.isFilesOnReceiver = snapshot.filesOnReceiver
+        next.receiver = snapshot.receiver
+        next.attachErrorId = snapshot.attachErrorId
+        next.attachErrorName = snapshot.attachErrorName
         next.sendWhenApproved = snapshot.offersSendWhenApproved ? snapshot.sendWhenApproved : nil
         next.sent = snapshot.sent.map(Self.sent)
         return next
@@ -301,6 +357,9 @@ final class ComposeController: SidecarScreenController {
     func removeRecipient(_ address: String, from field: String) { compose.removeRecipient(field, address: address) }
     func setSubject(_ text: String, number: Int64) { compose.setSubject(text, number: number) }
     func setText(_ text: String, number: Int64) { compose.setText(text, number: number) }
+    /// The app's own copy of a file, which the sdk removes.
+    func attachCopy(_ name: String, at path: String) { compose.attachCopy(name, path: path) }
+    func removeFile(_ id: String) { compose.removeFile(id) }
     func checkAgain() { compose.checkAgain() }
     func setSendWhenApproved(_ isOn: Bool) { compose.setSendWhenApproved(isOn) }
     func sendMail() { compose.send() }

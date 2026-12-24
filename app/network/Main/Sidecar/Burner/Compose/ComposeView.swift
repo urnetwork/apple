@@ -29,6 +29,7 @@ private struct ComposePage: View {
     let open: SidecarOpen<BurnerRoute>
 
     @StateObject private var texts = ComposeTexts()
+    @StateObject private var picks = ComposePicks()
     @State private var confirmation: KitConfirmation?
     @State private var isChoosingFrom = false
 
@@ -61,17 +62,22 @@ private struct ComposePage: View {
     private var page: some View {
         if let screen, isForm {
             KitScreen(title: title, action: discard, menu: menu) {
-                ComposeFields(screen: screen, texts: texts, controller: controller) { isChoosingFrom = true }
+                if screen.isFromLink {
+                    // before the fields: these are not the person's own words
+                    KitNote(text: sidecarText("burner_from_link"))
+                        .padding(.top, KitSpace.s)
+                }
+                ComposeFields(screen: screen, texts: texts, picks: picks, controller: controller) { isChoosingFrom = true }
                     .padding(.top, KitSpace.s)
                 if screen.leavesFiles {
                     KitNote(text: sidecarText("burner_files_stay"))
                         .padding(.top, KitSpace.l)
                 }
-                KitNote(text: sidecarText("burner_keeps_draft"))
+                KitNote(text: ComposeWords.keeps(screen))
                     .padding(.top, KitSpace.s)
             }
             .burnerFoot(isShown: true) {
-                ComposeFoot(screen: screen, controller: controller)
+                ComposeFoot(screen: screen, picks: picks, controller: controller)
             }
         } else {
             KitScreen(title: title, menu: menu, primary: screen?.sent == nil ? nil : done) {
@@ -99,11 +105,11 @@ private struct ComposePage: View {
     }
 
     private var discard: KitAction? {
-        guard screen?.canDiscard == true else { return nil }
+        guard let screen, screen.canDiscard else { return nil }
         return KitAction(label: sidecarText("burner_discard"), systemImage: "trash") {
             confirmation = KitConfirmation(
                 title: sidecarText("burner_discard_title"),
-                message: sidecarText("burner_keeps_draft"),
+                message: ComposeWords.keeps(screen),
                 action: KitAction(label: sidecarText("burner_discard"), isDanger: true, run: leave)
             )
         }
@@ -204,6 +210,7 @@ private struct ComposeFromSheet: View {
 /// What stands in the message's way, what the last try came to, and Send.
 private struct ComposeFoot: View {
     let screen: ComposeScreen
+    @ObservedObject var picks: ComposePicks
     let controller: ComposeController?
 
     var body: some View {
@@ -217,7 +224,8 @@ private struct ComposeFoot: View {
                 action: KitAction(
                     label: screen.isWaiting || screen.isMaybeSent
                         ? sidecarText("burner_send_again") : sidecarText("burner_send"),
-                    isEnabled: screen.canSend
+                    // a file the person picked goes along
+                    isEnabled: screen.canSend && !picks.isBusy
                 ) {
                     controller?.sendMail()
                 },
@@ -276,6 +284,12 @@ private struct ComposeFoot: View {
             }
             if screen.isTextFull {
                 line(sidecarText("burner_text_full"), .danger)
+            }
+            if let words = ComposeWords.attach(screen, hasPickFailed: picks.hasFailed) {
+                line(words, .danger)
+            }
+            if screen.files.contains(where: \.isMissing) {
+                line(sidecarText("burner_attach_missing_help"), .caution)
             }
             ForEach(screen.lines) { met in
                 let said = ComposeWords.line(met)

@@ -80,6 +80,8 @@ struct BurnerArea: View {
             ComposeView(place: .reply(messageId: id), open: open)
         case .forward(let id):
             ComposeView(place: .forward(messageId: id), open: open)
+        case .composeLink(let messageId, let number):
+            ComposeView(place: .link(messageId: messageId, number: number), open: open)
         case .kept(let key):
             ComposeView(place: .kept(key: key), open: open)
         case .outbox:

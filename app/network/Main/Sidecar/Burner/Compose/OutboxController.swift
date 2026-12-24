@@ -25,6 +25,8 @@ struct OutboxScreen: SidecarScreenValue {
     /// the most pressing of its states
     var state = ""
     var messages = SidecarRows<Message>()
+    /// they are there after the app closes
+    var isKept = false
 }
 
 final class OutboxController: SidecarScreenController {
@@ -55,6 +57,7 @@ final class OutboxController: SidecarScreenController {
         next.version = snapshot.version
         next.count = snapshot.count
         next.state = snapshot.state
+        next.isKept = snapshot.kept
         let fits = next.messages.apply(snapshot.list) { index in
             snapshot.rows?.get(index).map {
                 .init(

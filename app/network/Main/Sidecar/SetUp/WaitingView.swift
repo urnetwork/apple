@@ -109,6 +109,14 @@ private struct WaitingPage: View {
                 }
             }
         }
+        // an invited person's first device is let in with their invitation
+        if screen.stateId == WaitingName.toBeLetIn, screen.byId == SidecarEntryName.byAdmin, let enter {
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("team_ask"), end: .go(), action: { enter(.askTeam) })
+                }
+            }
+        }
         code(screen)
         if screen.hasOldDevice, let enter {
             KitSection {

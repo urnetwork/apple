@@ -19,6 +19,9 @@ enum SidecarEntryPage: Equatable {
     case lostKeys
     /// the way back from having started new, on the page of a device that waits
     case takeBack
+    /// asking a Team to let this device in, with the invitation, on the page of a
+    /// device that waits
+    case askTeam
 }
 
 private struct SidecarEntryKey: EnvironmentKey {
@@ -67,6 +70,8 @@ struct SidecarEntryHost: ViewModifier {
                         LostKeysView(close: close)
                     case .takeBack:
                         TakeBackView(back: { self.page = .waiting }, close: close)
+                    case .askTeam:
+                        TeamAskView(back: { self.page = .waiting }, close: close)
                     }
                 }
                 // from the one to the other, in the sheet that is open

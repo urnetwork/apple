@@ -29,6 +29,7 @@ struct TeamRowPage {
         case SdkSidecarTeamRowWaiting: self.init(String(localized: "Waiting for approval"), .team(.waiting))
         case SdkSidecarTeamRowAuthKeys: self.init(sidecarText("team_auth_keys"), .team(.authKeys))
         case SdkSidecarTeamRowOauthClients: self.init(sidecarText("team_oauth_clients"), .team(.oauthClients))
+        case SdkSidecarTeamRowRoles: self.init(sidecarText("team_roles"), .team(.roles))
         case SdkSidecarTeamRowIdentityProvider: self.init(sidecarText("team_identity_provider"), .team(.signIn))
         case SdkSidecarTeamRowCustomDomain: self.init(sidecarText("team_custom_domain"), .team(.domains))
         case SdkSidecarTeamRowAuditLog: self.init(sidecarText("team_audit_log"), .team(.audit))

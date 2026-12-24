@@ -26,7 +26,8 @@ import (
 //   - the sidecar's keychain store is made in one place, which hands it to the
 //     sdk: its calls block, and the sdk makes them off the main actor.
 //
-// Run: GOWORK=off go test -count=1 test-sidecar-foundation_test.go
+// Run: GOWORK=off go test -count=1 -v test-sidecar-foundation_test.go
+// Without -v a test that had nothing beside it to compare with looks like one that passed.
 
 func sidecarFoundationRoot(t *testing.T) string {
 	t.Helper()
@@ -46,12 +47,12 @@ func sidecarFoundationRead(t *testing.T, rel string) string {
 	return string(data)
 }
 
-// A file of a repository beside this one. The test is skipped without it.
+// A file of a repository beside this one. Without it nothing is tested, and the test says so.
 func sidecarFoundationBeside(t *testing.T, rel string) string {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join(sidecarFoundationRoot(t), "..", rel))
 	if os.IsNotExist(err) {
-		t.Skipf("%s is not beside this repository", rel)
+		t.Skipf("NOT TESTED: %s is not beside this repository", rel)
 	}
 	if err != nil {
 		t.Fatal(err)

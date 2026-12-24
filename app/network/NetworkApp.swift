@@ -278,6 +278,9 @@ struct NetworkApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var mainWindow: NSWindow?
     @State private var mainWindowVisible = true
+    // closed, and not only covered or in the Dock
+    @State private var mainWindowClosed = false
+    @StateObject private var macLock = MacLock()
     #if DIRECT_DOWNLOAD
     // the direct-download build ships the tunnel as a system extension that
     // macOS must install (and the user approve once) before it can run
@@ -837,6 +840,7 @@ struct NetworkApp: App {
                 .environmentObject(sidecarShell)
                 .environmentObject(sidecarShell.host)
                 .environment(\.presentationActive, presentationLifecycle.isActive)
+                .environment(\.sidecarOnceGiven, .ofWindow(isOpen: !mainWindowClosed, isLocked: macLock.isLocked))
                 // the payout key's reminder, tapped: the Key screen
                 .onReceive(BittensorKeyReminderTaps.shared.$pending) { pending in
                     if pending, BittensorKeyReminderTaps.shared.consume() {
@@ -1004,7 +1008,7 @@ struct NetworkApp: App {
                         for: NSWindow.willCloseNotification
                     )
                 ) { notification in
-                    updateMainWindowVisibility(notification, visible: false)
+                    updateMainWindowVisibility(notification, visible: false, closed: true)
                 }
                 .onReceive(
                     NotificationCenter.default.publisher(
@@ -1161,6 +1165,9 @@ struct NetworkApp: App {
 
     private func setMainWindowVisible(_ visible: Bool) {
         mainWindowVisible = visible
+        if visible {
+            mainWindowClosed = false
+        }
         setMacPresentationActive(sceneActive: scenePhase == .active)
     }
 
@@ -1183,7 +1190,8 @@ struct NetworkApp: App {
 
     private func updateMainWindowVisibility(
         _ notification: Notification,
-        visible: Bool
+        visible: Bool,
+        closed: Bool = false
     ) {
         guard
             let window = notification.object as? NSWindow,
@@ -1191,6 +1199,9 @@ struct NetworkApp: App {
             window === mainWindow
         else {
             return
+        }
+        if closed {
+            mainWindowClosed = true
         }
         setMainWindowVisible(visible)
     }

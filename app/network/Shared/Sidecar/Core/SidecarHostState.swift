@@ -16,6 +16,11 @@ enum SidecarHostAction {
     case restart
     /// joins a Mac's ur to this sign-in's network
     case pair
+    /// a guest, who could not come back after a sign-out, gives the account a
+    /// way to sign in
+    case addSignIn
+    /// signs out on this device, once the person agreed, and in again
+    case signInAgain
 }
 
 enum SidecarHostState: Equatable {
@@ -29,16 +34,17 @@ enum SidecarHostState: Equatable {
     case starting
     /// the keychain is closed until the person unlocks the device
     case locked
-    /// not a member of the network yet, or no longer, and why
-    case unenrolled(reason: String)
+    /// not a member of the network yet, or no longer, and why. `signIn` where
+    /// only a new sign-in helps, and the server said which way there is
+    case unenrolled(reason: String, signIn: SidecarHostAction? = nil)
     case offline(reason: String)
     case online
     /// this sidecar was removed from the network
     case revoked
     /// it can't run here: why, an id of SidecarPhoneName, and the sdk's own
     /// message for a person where it wrote one. `canRetry` where asking once
-    /// more may help
-    case unavailable(code: String, message: String = "", canRetry: Bool = false)
+    /// more may help, `signIn` as for unenrolled
+    case unavailable(code: String, message: String = "", canRetry: Bool = false, signIn: SidecarHostAction? = nil)
     /// a Mac, whose core is ur daemon's: everything it says of itself
     case daemon(SidecarDaemonStanding)
 }

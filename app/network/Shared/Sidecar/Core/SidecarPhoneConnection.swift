@@ -223,6 +223,7 @@ final class SidecarPhoneConnection {
             reason: snapshot.reasonId,
             message: snapshot.message,
             canRetry: snapshot.canRetry,
+            signInActId: snapshot.signInActId,
             runs: snapshot.runs,
             shows: snapshot.shows,
             forgets: snapshot.forgets,

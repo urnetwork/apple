@@ -125,6 +125,61 @@ struct SidecarScreenHolderTests {
         #expect(holder.screen?.version == 1)
     }
 
+    /// Runs the holder as a page does (SidecarScreen) while `scene` is so.
+    private func follow(
+        _ holder: SidecarScreenHolder<FakeSource, FakeController>, _ source: FakeSource,
+        isActive: Bool, scene: SidecarOnceGiven
+    ) async {
+        let holdsOne = holder.screen?.holdsOnceGiven == true
+        holder.follow(source, id: 1, isShown: scene.runs(isActive: isActive, holdsOne: holdsOne))
+        await holder.settled(source)
+    }
+
+    @Test func aSecretGivenOnceStaysWhileTheMacsWindowIsCovered() async {
+        let source = FakeSource()
+        let holder = makeHolder()
+        let open = SidecarOnceGiven.ofWindow(isOpen: true, isLocked: false)
+        await follow(holder, source, isActive: true, scene: open)
+        source.controllers[0].change(to: 2, text: FakeScreen.onceGiven)
+        await holder.settled(source)
+
+        // another window over it for a minute, and off again
+        await follow(holder, source, isActive: false, scene: open)
+        #expect(holder.screen?.text == FakeScreen.onceGiven)
+        await follow(holder, source, isActive: true, scene: open)
+        #expect(holder.screen?.text == FakeScreen.onceGiven)
+        #expect(source.controllers[0].calls == ["listen", "start"])
+    }
+
+    @Test func aSecretGivenOnceGoesAtTheLockAndWithTheWindow() async {
+        for ended in [
+            SidecarOnceGiven.ofWindow(isOpen: true, isLocked: true),
+            SidecarOnceGiven.ofWindow(isOpen: false, isLocked: false),
+        ] {
+            let source = FakeSource()
+            let holder = makeHolder()
+            let open = SidecarOnceGiven.ofWindow(isOpen: true, isLocked: false)
+            await follow(holder, source, isActive: true, scene: open)
+            source.controllers[0].change(to: 2, text: FakeScreen.onceGiven)
+            await holder.settled(source)
+            await follow(holder, source, isActive: false, scene: open)
+
+            await follow(holder, source, isActive: false, scene: ended)
+            #expect(holder.screen?.text == "")
+            await follow(holder, source, isActive: true, scene: open)
+            #expect(holder.screen?.text == "")
+        }
+    }
+
+    @Test func aPhoneLetsGoOfItAsTheAppIsLeftAndTheMacOfEveryOtherPage() {
+        #expect(!SidecarOnceGiven.stops.runs(isActive: false, holdsOne: true))
+        #expect(SidecarOnceGiven.stops.runs(isActive: true, holdsOne: true))
+        #expect(!SidecarOnceGiven.stays.runs(isActive: false, holdsOne: false))
+        // the lock ends it even where the window still counts as shown
+        #expect(!SidecarOnceGiven.ends.runs(isActive: true, holdsOne: true))
+        #expect(SidecarOnceGiven.ends.runs(isActive: true, holdsOne: false))
+    }
+
     private func makeHolder() -> SidecarScreenHolder<FakeSource, FakeController> {
         SidecarScreenHolder { $0.open() }
     }
@@ -140,8 +195,12 @@ private extension SidecarScreenHolder {
 }
 
 private struct FakeScreen: SidecarScreenValue {
+    static let onceGiven = "given once"
+
     let version: Int64
     let text: String
+
+    var holdsOnceGiven: Bool { text == Self.onceGiven }
 }
 
 private final class FakeSource: @unchecked Sendable {

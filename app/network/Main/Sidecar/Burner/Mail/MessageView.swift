@@ -137,10 +137,11 @@ private struct MessagePage: View {
     @ViewBuilder
     private func content(_ screen: MessageScreen, _ message: MessageScreen.Message) -> some View {
         KitSection {
-            Text(verbatim: message.subject.isEmpty ? sidecarText("burner_no_subject") : message.subject)
+            Text(verbatim: MailWords.subject(message.subject))
                 .font(themeManager.currentTheme.kitHeadingFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .textSelection(.enabled)
+                .burnerDirection(of: MailWords.subject(message.subject))
                 .accessibilityAddTraits(.isHeader)
         }
         KitSection {
@@ -183,6 +184,7 @@ private struct MessagePage: View {
                     .fontWeight(.bold)
                     .foregroundColor(themeManager.currentTheme.textColor)
                     .textSelection(.enabled)
+                    .burnerDirection(of: message.senderName)
                 // the name is the sender's own claim
                 if !message.senderName.isEmpty, !message.senderAddress.isEmpty {
                     BurnerLine(text: burnerAddress(message.senderAddress))
@@ -267,8 +269,12 @@ private struct MessagePage: View {
                 KitNote(text: sidecarText("burner_no_text"))
             }
             ForEach(screen.blocks) { block in
-                MessageBlock(block: block, linkColor: themeManager.currentTheme.accentTextColor) { asked = $0 }
-                    .padding(.bottom, KitSpace.m)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(block.runs) { run in
+                        MessageRunText(run: run, linkColor: themeManager.currentTheme.accentTextColor) { asked = $0 }
+                    }
+                }
+                .padding(.bottom, KitSpace.m)
             }
             KitNote(text: sidecarText("burner_text_only"))
         }
@@ -292,7 +298,7 @@ private struct MessagePage: View {
                 }
                 KitRows(rows: screen.files.rows) { file in
                     KitRow(
-                        title: file.name.isEmpty ? sidecarText("burner_attachment") : file.name,
+                        title: file.name.isEmpty ? sidecarText("burner_attachment") : burnerOwn(file.name),
                         end: .value(burnerSize(file.byteCount)),
                         leading: { KitRowIcon(systemImage: "paperclip") }
                     )
@@ -314,10 +320,11 @@ private struct MessagePage: View {
 
 /// A piece of the sender's text. An address on the web is a thing to tap,
 /// which only asks: the text itself holds no address the system could open.
-private struct MessageBlock: View {
+private struct MessageRunText: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.layoutDirection) private var layoutDirection
 
-    let block: MessageScreen.Block
+    let run: MessageRun
     let linkColor: Color
     let onLink: (BurnerLink) -> Void
 
@@ -327,14 +334,18 @@ private struct MessageBlock: View {
         Text(text)
             .font(themeManager.currentTheme.kitBodyFont)
             .foregroundColor(themeManager.currentTheme.textColor)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(
+                maxWidth: .infinity,
+                alignment: run.hasLetters || layoutDirection == .leftToRight ? .leading : .trailing
+            )
             .textSelection(.enabled)
+            .environment(\.layoutDirection, run.direction.layout)
             .environment(\.openURL, OpenURLAction { url in
-                // its place among the block's parts
+                // its place among the run's parts
                 if url.scheme == Self.scheme,
                    let index = Int(url.absoluteString.dropFirst(Self.scheme.count + 1)),
-                   block.parts.indices.contains(index) {
-                    onLink(BurnerLink(url: block.parts[index].url, host: block.parts[index].host))
+                   run.parts.indices.contains(index) {
+                    onLink(BurnerLink(url: run.parts[index].url, host: run.parts[index].host))
                 }
                 return .handled
             })
@@ -342,7 +353,7 @@ private struct MessageBlock: View {
 
     private var text: AttributedString {
         var text = AttributedString()
-        for (index, part) in block.parts.enumerated() {
+        for (index, part) in run.parts.enumerated() {
             var piece = AttributedString(part.text)
             if !part.url.isEmpty {
                 piece.link = URL(string: "\(Self.scheme):\(index)")

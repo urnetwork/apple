@@ -12,64 +12,117 @@ import SwiftUI
 import URnetworkSdk
 
 struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
-    @EnvironmentObject private var host: SidecarHost
-    @StateObject private var holder: SidecarScreenHolder<SidecarSource, Controller>
+    @Environment(\.sidecarPages) private var pages
+    @StateObject private var taken = SidecarTaken<SidecarScreenState<Controller>>()
 
+    private let pageId: AnyHashable?
+    private let open: SidecarPageOpen<Controller>
     private let content: (Controller.Screen?, Controller?) -> Content
 
     /// `open` is the sdk's opener, wrapped in the screen's controller; it runs
     /// off the main actor. The content gets nil for the screen until the
     /// controller first answers, which it draws as KitShown.loading, and nil
     /// for the controller while there is none to act on.
+    ///
+    /// `pageId` names the page among those of its controller. With it, a resize
+    /// that builds the page anew in the other layout goes on with the same
+    /// controller, which a page with a secret that is given once needs.
     init(
+        pageId: AnyHashable? = nil,
         open: @escaping (SidecarSource) -> Controller?,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
     ) {
-        _holder = StateObject(wrappedValue: SidecarScreenHolder(open))
+        self.init(pageId: pageId, on: .sidecar(open), content: content)
+    }
+
+    /// The same, for a page that may open on the sign-in alone.
+    init(
+        pageId: AnyHashable? = nil,
+        on open: SidecarPageOpen<Controller>,
+        @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
+    ) {
+        self.pageId = pageId
+        self.open = open
         self.content = content
     }
 
     var body: some View {
+        let state = taken.take(from: pageId == nil ? nil : pages, id: pageId) { SidecarScreenState() }
+        SidecarScreenBody(state: state, holder: state.holder, open: open, content: content)
+    }
+}
+
+private struct SidecarScreenBody<Controller: SidecarScreenController, Content: View>: View {
+    @EnvironmentObject private var host: SidecarHost
+
+    let state: SidecarScreenState<Controller>
+    @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
+    let open: SidecarPageOpen<Controller>
+    @ViewBuilder let content: (Controller.Screen?, Controller?) -> Content
+
+    var body: some View {
         Group {
-            if host.ready == nil, !host.state.isWorking {
+            if open.isMissing(host) {
                 SidecarHostStateView()
             } else {
                 content(holder.screen, holder.controller)
             }
         }
-        .modifier(SidecarScreenFollowing(host: host, holder: holder))
+        .modifier(SidecarPageFollowing(
+            state: state, open: open, host: host, holdsOnceGiven: holder.screen?.holdsOnceGiven == true
+        ))
     }
 }
 
-/// Runs a screen's controller while the screen shows: not under another
-/// screen, not behind another tab, and not with the app in the background.
-private struct SidecarScreenFollowing<Controller: SidecarScreenController>: ViewModifier {
-    @Environment(\.presentationActive) private var presentationActive
-    @State private var isOnScreen = false
+private struct SidecarOnceGivenKey: EnvironmentKey {
+    static let defaultValue = SidecarOnceGiven.stops
+}
 
+extension EnvironmentValues {
+    /// What becomes of a page with a secret that is given once, while the app
+    /// isn't in front.
+    var sidecarOnceGiven: SidecarOnceGiven {
+        get { self[SidecarOnceGivenKey.self] }
+        set { self[SidecarOnceGivenKey.self] = newValue }
+    }
+}
+
+/// Runs a page's controller while one of its views shows: not under another
+/// screen, not behind another tab, and not with the app in the background,
+/// save for a secret that the person is about to paste (SidecarOnceGiven).
+struct SidecarPageFollowing<Page: SidecarPageState>: ViewModifier {
+    @Environment(\.presentationActive) private var presentationActive
+    @Environment(\.sidecarOnceGiven) private var onceGiven
+    @State private var viewId = UUID()
+
+    let state: Page
+    let open: SidecarPageOpen<Page.Controller>
     @ObservedObject var host: SidecarHost
-    let holder: SidecarScreenHolder<SidecarSource, Controller>
+    let holdsOnceGiven: Bool
 
     func body(content: Content) -> some View {
+        let isActive = onceGiven.runs(isActive: presentationActive, holdsOne: holdsOnceGiven)
         content
+            .environment(\.sidecarPresence, state.presence)
             .onAppear {
-                isOnScreen = true
-                follow(isOnScreen: true, isActive: presentationActive)
+                state.presence.enter(viewId, isActive: isActive)
+                follow()
             }
             .onDisappear {
-                isOnScreen = false
-                follow(isOnScreen: false, isActive: presentationActive)
+                state.presence.leave(viewId, of: state, holdsOnceGiven: holdsOnceGiven)
             }
-            .onChange(of: presentationActive) { isActive in
-                follow(isOnScreen: isOnScreen, isActive: isActive)
+            .onChange(of: isActive) { isActive in
+                state.presence.set(isActive: isActive)
+                follow()
             }
-            .onChange(of: host.ready?.id) { _ in
-                follow(isOnScreen: isOnScreen, isActive: presentationActive)
+            .onChange(of: open.now(host)?.id) { _ in
+                follow()
             }
     }
 
-    private func follow(isOnScreen: Bool, isActive: Bool) {
-        holder.follow(host.source, id: host.ready.map { AnyHashable($0.id) }, isShown: isOnScreen && isActive)
+    private func follow() {
+        let now = open.now(host)
+        state.follow(now?.open, id: now?.id, isShown: state.presence.isRunning)
     }
 }
 
@@ -77,6 +130,7 @@ private struct SidecarScreenFollowing<Controller: SidecarScreenController>: View
 /// and the button that helps where one does.
 struct SidecarHostStateView: View {
     @EnvironmentObject private var host: SidecarHost
+    @Environment(\.sidecarSignIn) private var signIn
     @State private var confirmation: KitConfirmation?
 
     var body: some View {
@@ -86,18 +140,21 @@ struct SidecarHostStateView: View {
                     KitSkeleton(count: 4)
                 } else {
                     KitMessage(
-                        text: [host.state.words, host.state.message]
+                        text: [host.state.words, host.state.message, host.state.comesFirst(signIn)]
                             .filter { !$0.isEmpty }
                             .joined(separator: "\n"),
-                        action: host.state.action.map(action(for:))
+                        action: host.state.action.flatMap(action(for:))
                     )
                 }
             }
         }
         .kitConfirmation($confirmation)
+        // the question is about a state that went
+        .onChange(of: host.state.action) { _ in confirmation = nil }
     }
 
-    private func action(for action: SidecarHostAction) -> KitAction {
+    /// Nil for a new sign-in where nothing here leads to one.
+    private func action(for action: SidecarHostAction) -> KitAction? {
         switch action {
         case .retry:
             return KitAction(label: String(localized: "Retry")) { host.perform(.retry) }
@@ -111,6 +168,20 @@ struct SidecarHostStateView: View {
                     message: sidecarText("ur_restart_text"),
                     action: restart
                 )
+            }
+        case .addSignIn:
+            return signIn.map { signIn in
+                KitAction(label: String(localized: "Add sign-in method"), run: signIn.addSignIn)
+            }
+        case .signInAgain:
+            return signIn.map { signIn in
+                KitAction(label: String(localized: "Sign in")) {
+                    confirmation = KitConfirmation(
+                        title: sidecarText("sidecar_sign_in_again_title"),
+                        message: sidecarText("sidecar_sign_in_again_body"),
+                        action: KitAction(label: String(localized: "Sign out"), isDanger: true, run: signIn.signOut)
+                    )
+                }
             }
         }
     }

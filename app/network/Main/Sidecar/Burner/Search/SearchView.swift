@@ -189,10 +189,10 @@ private struct SearchPage: View {
 
     private func row(_ match: SearchScreen.Match, _ screen: SearchScreen) -> some View {
         KitRow(
-            title: MailWords.sender(name: match.senderName, address: match.senderAddress),
+            title: MailWords.sender(name: burnerOwn(match.senderName), address: match.senderAddress),
             supporting: [
-                match.subject.isEmpty ? sidecarText("burner_no_subject") : match.subject,
-                match.snippet,
+                burnerOwn(MailWords.subject(match.subject)),
+                burnerOwn(match.snippet),
                 KitRules.facts([
                     SearchWords.match(match),
                     screen.isGrouped ? nil : burnerAddress(match.inboxName),

@@ -645952,7 +645952,7 @@
       }
     },
     "team_remove_invites" : {
-      "comment" : "Team. After team_remove_effect, under the question whether to remove a person: the invites that nobody has accepted yet, both those the person made and those sent to them.",
+      "comment" : "Team. Under the question whether to remove a person, after what they lose and keep: invitations into this team that this person sent, or got from others, and that nobody has accepted yet, stop working too.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -645963,13 +645963,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skončí i otevřené pozvánky, které tato osoba poslala nebo dostala."
+            "value" : "Skončí i otevřené pozvánky, které odeslali nebo dostali."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Offene Einladungen, die die Person verschickt oder bekommen hat, enden auch."
+            "value" : "Offene Einladungen, die sie verschickt oder erhalten hat, enden ebenfalls."
           }
         },
         "el" : {
@@ -646005,25 +646005,25 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "دعوت‌نامه‌های بازی هم که فرستاده یا دریافت کرده است پایان می‌یابند."
+            "value" : "دعوت‌های بازی که فرستاده یا دریافت کرده هم پایان می‌یابد."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les invitations ouvertes que cette personne a envoyées ou reçues prennent aussi fin."
+            "value" : "Les invitations en attente qu’elle a envoyées ou reçues prennent fin aussi."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "גם הזמנות פתוחות שנשלחו על ידו או אליו מסתיימות."
+            "value" : "גם הזמנות פתוחות שהאדם שלח או קיבל יפסיקו לפעול."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "उनके भेजे या उन्हें मिले खुले निमंत्रण भी खत्म हो जाएँगे।"
+            "value" : "उनके भेजे या पाए हुए खुले निमंत्रण भी खत्म हो जाएँगे।"
           }
         },
         "id" : {
@@ -646047,37 +646047,37 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 사람이 보내거나 받은 열려 있는 초대장도 만료됩니다."
+            "value" : "보냈거나 받은 미수락 초대도 함께 종료됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Openstaande uitnodigingen die deze persoon heeft verstuurd of gekregen, vervallen ook."
+            "value" : "Open uitnodigingen die deze persoon heeft verstuurd of ontvangen, eindigen ook."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wygasną też otwarte zaproszenia, które ta osoba wysłała lub dostała."
+            "value" : "Otwarte zaproszenia, które ta osoba wysłała lub otrzymała, też wygasną."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os convites abertos que enviou ou recebeu também terminam."
+            "value" : "Os convites em aberto que enviou ou recebeu também terminam."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os convites abertos que enviou ou recebeu também terminam."
+            "value" : "Os convites em aberto que enviou ou recebeu também terminam."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os convites abertos que enviou ou recebeu também terminam."
+            "value" : "Os convites em aberto que enviou ou recebeu também terminam."
           }
         },
         "ru" : {
@@ -646089,13 +646089,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna inbjudningar som personen har skickat eller fått upphör också."
+            "value" : "Öppna inbjudningar som personen har skickat eller fått slutar också gälla."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "คำเชิญที่ยังเปิดอยู่ซึ่งส่งหรือได้รับจะสิ้นสุดด้วย"
+            "value" : "คำเชิญที่ยังเปิดอยู่ซึ่งส่งหรือได้รับจะสิ้นสุดลงด้วย"
           }
         },
         "tr" : {
@@ -646107,7 +646107,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкриті запрошення, які ця людина надіслала або отримала, теж перестануть діяти."
+            "value" : "Відкриті запрошення, які людина надіслала або отримала, теж перестануть діяти."
           }
         },
         "vi" : {
@@ -646125,7 +646125,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "對方發出或收到的未接受邀請也會失效。"
+            "value" : "對方發出或收到的未接受邀請亦會失效。"
           }
         }
       }

@@ -24,6 +24,7 @@ enum SidecarPhoneName {
 
     static let unavailableNotPreview = "not_preview"
     static let unavailablePersonUnknown = "person_unknown"
+    static let unavailableOtherSignIn = "other_sign_in"
     static let unavailableEnrollRefused = "enroll_refused"
     static let unavailableKeyStoreFailed = "keystore_failed"
     static let unavailableOpenFailed = "open_failed"

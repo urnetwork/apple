@@ -240,7 +240,6 @@ private struct StorageCapPage: View {
 
     var body: some View {
         let chosen = choice.wrappedValue
-        let choices = StorageWords.capChoices(capByteCount: part.capByteCount, diskByteCount: part.diskByteCount)
         KitScreen(
             title: sidecarText("storage_cap"),
             primary: KitAction(
@@ -251,7 +250,7 @@ private struct StorageCapPage: View {
             KitPageNote(sidecarText("storage_used_now", sidecarSize(part.usedByteCount)))
             KitSection {
                 KitGroup {
-                    ForEach(choices, id: \.self) { byteCount in
+                    ForEach(part.capChoices, id: \.self) { byteCount in
                         KitRow(
                             title: byteCount == 0 ? sidecarText("storage_cap_none") : sidecarSize(byteCount),
                             end: .choice(isChosen: byteCount == chosen),

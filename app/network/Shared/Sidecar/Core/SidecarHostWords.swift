@@ -112,6 +112,9 @@ extension SidecarHostState {
         case SidecarPhoneName.unavailablePersonUnknown:
             // the sign-in names nobody, which only a new one mends
             return "sidecar_state_not_signed_in"
+        case SidecarPhoneName.unavailableOtherSignIn:
+            // it is another member's of the network, and asking again won't help
+            return "sidecar_state_other_sign_in"
         case SidecarPhoneName.unavailableEnrollRefused:
             return "sidecar_state_enroll_refused"
         case SidecarPhoneName.unavailableKeyStoreFailed:

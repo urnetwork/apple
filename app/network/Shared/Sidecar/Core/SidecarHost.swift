@@ -159,6 +159,16 @@ final class SidecarHost: ObservableObject {
     /// What a screen opens on now, nil while there is no Sidecar.
     var source: SidecarSource? { ready.flatMap(Self.source(of:)) }
 
+    /// Signing out asks what goes with this device, which is in its network. A
+    /// Mac's app asks nothing: the service on it stays in the network.
+    var asksAtSignOut: Bool {
+        #if os(iOS)
+        return ready != nil
+        #else
+        return false
+        #endif
+    }
+
     /// What the pages open on that bring a device into its network.
     var openedSource: SidecarSource? { opened.flatMap(Self.source(of:)) }
 

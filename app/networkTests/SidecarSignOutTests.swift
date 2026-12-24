@@ -24,7 +24,7 @@ struct SidecarSignOutTests {
         func start() { calls.append("start") }
         func close() { calls.append("close") }
         func read(after held: SignOutScreen?) -> SignOutScreen? { next }
-        func ask() { calls.append("ask") }
+        func ask(onlyIfLost: Bool) { calls.append(onlyIfLost ? "ask if lost" : "ask") }
         func signOut(_ version: Int64) { calls.append("signOut \(version)") }
         func deleteStorageAndSignOut(_ version: Int64) { calls.append("delete \(version)") }
         func leaveStorageAndSignOut(_ version: Int64) { calls.append("leaveStorage \(version)") }
@@ -99,6 +99,46 @@ struct SidecarSignOutTests {
         #expect(signOut.screen == nil)
         await asking.say(SignOutScreen(version: 5, stepId: "done"))
         #expect(ends == 0)
+    }
+
+    /// To another network (decision 1250): what would be lost is asked about,
+    /// and where nothing would be, nothing comes up and goes again.
+    @Test func aSwitchAsksOnlyWhereSomethingWouldBeLost() async {
+        let asking = Asking()
+        asking.next = SignOutScreen(version: 1, stepId: "reading")
+        var ends = 0
+        let signOut = SidecarSignOut { asking }
+        signOut.begin(onlyIfLost: true) { ends += 1 }
+        #expect(asking.calls == ["start", "ask if lost"])
+        #expect(signOut.screen == nil)
+        await asking.say(SignOutScreen(version: 2, stepId: "signing_out"))
+        #expect(signOut.screen == nil)
+        await asking.say(SignOutScreen(version: 3, stepId: "done"))
+        #expect(ends == 1)
+
+        asking.next = SignOutScreen(version: 1, stepId: "reading")
+        signOut.begin(onlyIfLost: true) { ends += 1 }
+        await asking.say(SignOutScreen(version: 2, stepId: "ask", unsavedId: "known", unsavedSessionCount: 1))
+        #expect(signOut.screen?.stepId == "ask")
+        // from then on it is seen to its end
+        await asking.say(SignOutScreen(version: 3, stepId: "signing_out"))
+        #expect(signOut.screen?.stepId == "signing_out")
+        #expect(ends == 1)
+    }
+
+    /// One that takes long shows that it goes on.
+    @Test func aSwitchThatTakesLongIsSeen() async throws {
+        let asking = Asking()
+        asking.next = SignOutScreen(version: 1, stepId: "reading")
+        let signOut = SidecarSignOut { asking }
+        signOut.begin(onlyIfLost: true) {}
+        #expect(signOut.screen == nil)
+        for _ in 0..<100 where signOut.screen == nil {
+            try await Task.sleep(nanoseconds: SidecarSignOut.unseenNanoseconds / 10)
+        }
+        #expect(signOut.screen?.stepId == "reading")
+        signOut.cancel()
+        #expect(signOut.screen == nil)
     }
 
     /// The sign-in ended by itself: nobody is signed out for it.

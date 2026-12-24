@@ -8,8 +8,10 @@
 //  sessions themselves: fetching every page of the list, the account
 //  credential, polling every 30 s while visible, retries, operation ids,
 //  pending (202) recovery, and the sign-out of this app once its own session
-//  is revoked (it rejects the account credential, so the app's logout
-//  listeners take over). It also lays the list out: the device sign-ins a
+//  is revoked elsewhere (it rejects the account credential, so the app's
+//  logout listeners take over). This app's own session is never revoked from
+//  here: its row is the app's Sign out, which asks what goes with this device.
+//  The controller also lays the list out: the device sign-ins a
 //  page at a time, then one collapsible group per kind of client (hosted
 //  proxies, API clients, paired devices, other clients) with its count, and
 //  the count of sessions Sign out all other sessions signs out. This store
@@ -495,14 +497,20 @@ final class SessionsStore: ObservableObject {
 
     /**
      * The user confirmed `confirmation` (the dialog hands back the one it
-     * presented). The controller shows the action at once.
+     * presented). The controller shows the action at once. For this app's own
+     * session `signOutHere` signs the app out instead: a session revoked at
+     * the server alone would leave this device's work and storage behind
+     * without a word.
      */
-    func confirm(_ confirmation: SessionsConfirmation) {
+    func confirm(_ confirmation: SessionsConfirmation, signOutHere: () -> Void) {
         self.confirmation = nil
         guard !closed, let controller else {
             return
         }
         switch confirmation {
+        case .signOut(_, _, _, true, _):
+            signOutHere()
+            return
         case .signOut(let sessionId, _, _, _, _):
             controller.revokeSession(sessionId)
         case .signOutOthers:

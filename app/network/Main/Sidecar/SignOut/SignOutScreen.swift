@@ -75,6 +75,14 @@ struct SignOutScreen: Equatable {
     /// Nothing can be taken back any more.
     var isSigningOut: Bool { stepId == SignOutStep.signingOut }
 
+    /// It takes nothing that isn't elsewhere too, as far as `ask` tells: no
+    /// work, and no way back into the network. A storage on this device has a
+    /// question of its own.
+    var losesNothing: Bool {
+        stepId == SignOutStep.ask && !isLastDevice && unsavedId == SignOutUnsaved.known
+            && unsavedSessionCount == 0 && unreadSessionCount == 0
+    }
+
     /// What its yes decides, all of which has to have been on the screen. Nil
     /// where nothing is asked yet.
     var asked: [String]? {

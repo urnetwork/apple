@@ -107,8 +107,8 @@ struct ContentView: View {
                             api: api,
                             device: device,
                             earningsSession: earningsSession,
-                            logout: { signOut(leavesNetwork: true) },
-                            signOutOfApp: { signOut() },
+                            logout: { signOut(.signOut) },
+                            signOutOfApp: { signOut(.signInAgain) },
                             welcomeAnimationComplete: $welcomeAnimationComplete,
                             networkId: networkId,
                             introductionComplete: $introductionComplete,
@@ -127,6 +127,7 @@ struct ContentView: View {
                         .id(ObjectIdentifier(earningsSession))
                         .opacity(opacity)
                         .environment(\.switchNetwork, SwitchNetworkAction { switchNetwork(to: $0) })
+                        .environment(\.signOutHere, SignOutHereAction { signOut(.signOut, isKeyWarned: $0) })
 
                     } else {
                         ProgressView("Loading...")
@@ -319,21 +320,41 @@ struct ContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem)
     }
     
-    /// With `leavesNetwork` it asks first what that takes, where this device
-    /// is in the person's network, and takes it out of it (SidecarSignOut).
-    /// Else what the device has of the network stays, and the next sign-in
-    /// finds it. `started` runs once the sign-out has begun, which the person
-    /// can refuse until then, and `finished` once a sign-in can start again.
+    /// The person's ways out of the sign-in.
+    private enum WayOut {
+        /// Account's Sign out, and this app's own row under Sessions
+        case signOut
+        /// to another of the person's networks
+        case switching
+        /// to sign in anew: this device stays in its network with all it has,
+        /// and the next sign-in finds it
+        case signInAgain
+    }
+
+    /// Where this device is in the person's network, it asks first what goes
+    /// with it and takes it out of it (SidecarSignOut), a switch only where
+    /// something would be lost or left. `isKeyWarned` for a page that said
+    /// itself that the payout key isn't saved. `started` runs once the
+    /// sign-out has begun, which the person can refuse until then, and
+    /// `finished` once a sign-in can start again.
     private func signOut(
-        leavesNetwork: Bool = false, started: (() -> Void)? = nil, finished: (() -> Void)? = nil
+        _ way: WayOut, isKeyWarned: Bool = false, started: (() -> Void)? = nil, finished: (() -> Void)? = nil
     ) {
-        // warned first while the payout key isn't saved
-        BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
-            if leavesNetwork {
+        let leave = {
+            switch way {
+            case .signOut:
                 sidecarHost.signOut.begin { signOutOfApp(started: started, finished: finished) }
-            } else {
+            case .switching:
+                sidecarHost.signOut.begin(onlyIfLost: true) { signOutOfApp(started: started, finished: finished) }
+            case .signInAgain:
                 signOutOfApp(started: started, finished: finished)
             }
+        }
+        if isKeyWarned {
+            leave()
+        } else {
+            // warned first while the payout key isn't saved
+            BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr, signOut: leave)
         }
     }
 
@@ -361,7 +382,7 @@ struct ContentView: View {
     /// TM2), as a sign-out and a sign-in with what the server gave for it. One
     /// that fails says so on the sign-in screen and isn't tried again.
     private func switchNetwork(to byJwt: TeamSecret) {
-        signOut(started: { isSwitchingNetwork = true }, finished: {
+        signOut(.switching, started: { isSwitchingNetwork = true }, finished: {
             Task {
                 await signInAfterSwitch(byJwt)
                 isSwitchingNetwork = false

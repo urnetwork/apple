@@ -18,8 +18,9 @@ protocol SignOutAsking: AnyObject {
     func close()
     func read(after held: SignOutScreen?) -> SignOutScreen?
 
-    /// a device that is in no network is done at once
-    func ask()
+    /// a device that is in no network is done at once, and with `onlyIfLost`
+    /// one that nothing would be lost or left with leaves without a question
+    func ask(onlyIfLost: Bool)
     /// each yes names the version it was given to
     func signOut(_ version: Int64)
     func deleteStorageAndSignOut(_ version: Int64)
@@ -33,19 +34,27 @@ final class SidecarSignOut: ObservableObject {
     /// What is asked, nil while nothing is.
     @Published private(set) var screen: SignOutScreen?
 
+    /// So long a sign-out that may need no question goes on unseen: a sheet
+    /// that came and went at once would look like a fault.
+    static let unseenNanoseconds: UInt64 = 1_000_000_000
+
     private let open: () -> SignOutAsking?
     private var controller: SignOutAsking?
     private var stopListening: (() -> Void)?
     private var signedOut: (() -> Void)?
+    /// nothing was asked yet, and perhaps nothing will be
+    private var isUnseen = false
+    private var unseenEnds: Task<Void, Never>?
 
     /// `open` gives nil where this app has no sidecar to ask.
     init(open: @escaping () -> SignOutAsking?) {
         self.open = open
     }
 
-    /// Asks the person, unless a question is up. `signedOut` signs the app
-    /// itself out: at once where this device is in no network.
-    func begin(signedOut: @escaping () -> Void) {
+    /// Asks the person, unless a question is up; with `onlyIfLost` only where
+    /// something would be lost or left (decision 1250). `signedOut` signs the
+    /// app itself out: at once where this device is in no network.
+    func begin(onlyIfLost: Bool = false, signedOut: @escaping () -> Void) {
         guard controller == nil else { return }
         guard let controller = open() else {
             signedOut()
@@ -61,9 +70,21 @@ final class SidecarSignOut: ObservableObject {
                 }
             }
         }
+        isUnseen = onlyIfLost
+        if onlyIfLost {
+            unseenEnds = Task { [weak self] in
+                guard (try? await Task.sleep(nanoseconds: Self.unseenNanoseconds)) != nil else { return }
+                self?.show()
+            }
+        }
         // it goes on behind the app too
         controller.start()
-        controller.ask()
+        controller.ask(onlyIfLost: onlyIfLost)
+        read()
+    }
+
+    private func show() {
+        isUnseen = false
         read()
     }
 
@@ -74,6 +95,9 @@ final class SidecarSignOut: ObservableObject {
         controller?.close()
         controller = nil
         signedOut = nil
+        unseenEnds?.cancel()
+        unseenEnds = nil
+        isUnseen = false
         if screen != nil {
             screen = nil
         }
@@ -111,13 +135,16 @@ final class SidecarSignOut: ObservableObject {
             forget()
             signedOut?()
         } else {
-            screen = next.isAsking ? next : nil
+            // a question ends the wait
+            isUnseen = isUnseen && next.asked == nil
+            screen = next.isAsking && !isUnseen ? next : nil
         }
     }
 }
 
 final class SignOutController: SignOutAsking {
     private let signOut: SdkSidecarSignOutViewController
+    private var isOnlyIfLost = false
 
     init(_ signOut: SdkSidecarSignOutViewController) {
         self.signOut = signOut
@@ -133,7 +160,7 @@ final class SignOutController: SignOutAsking {
 
     func read(after held: SignOutScreen?) -> SignOutScreen? {
         guard let snapshot = signOut.getSnapshot() else { return nil }
-        return SignOutScreen(
+        let screen = SignOutScreen(
             version: snapshot.version,
             stepId: snapshot.stepId,
             unsavedId: snapshot.unsavedId,
@@ -151,9 +178,18 @@ final class SignOutController: SignOutAsking {
             morePersonCount: snapshot.morePersonCount,
             errorId: snapshot.errorId
         )
+        if isOnlyIfLost, screen.losesNothing {
+            // a storage here still brings up its own question
+            signOut.signOut(screen.version)
+            return held ?? SignOutScreen(stepId: SignOutStep.reading)
+        }
+        return screen
     }
 
-    func ask() { signOut.ask() }
+    func ask(onlyIfLost: Bool) {
+        isOnlyIfLost = onlyIfLost
+        signOut.ask()
+    }
     func signOut(_ version: Int64) { signOut.signOut(version) }
     func deleteStorageAndSignOut(_ version: Int64) { signOut.deleteStorageAndSignOut(version) }
     func leaveStorageAndSignOut(_ version: Int64) { signOut.leaveStorageAndSignOut(version) }

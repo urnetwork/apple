@@ -77,6 +77,22 @@ struct SignOutTests {
         #expect(failed.secondary == .leave)
     }
 
+    /// What a switch to another network leaves with no question. Work that
+    /// couldn't be looked for is never nothing.
+    @Test func nothingIsLostOnlyWhereThatIsKnown() {
+        #expect(SignOutScreen(stepId: "ask", unsavedId: "known").losesNothing)
+        #expect(SignOutScreen(stepId: "ask", unsavedId: "known", isStorageHosted: true).losesNothing)
+        for screen in [
+            SignOutScreen(stepId: "ask", unsavedId: "unknown"), SignOutScreen(stepId: "ask"),
+            SignOutScreen(stepId: "ask", unsavedId: "known", unsavedSessionCount: 1),
+            SignOutScreen(stepId: "ask", unsavedId: "known", unreadSessionCount: 1),
+            SignOutScreen(stepId: "ask", unsavedId: "known", isLastDevice: true),
+            SignOutScreen(stepId: "storage", unsavedId: "known"), SignOutScreen(stepId: "failed", errorId: "sign_out_offline"),
+        ] {
+            #expect(!screen.losesNothing)
+        }
+    }
+
     /// What it still finds out asks for nothing, and what goes on can't be
     /// answered.
     @Test func aYesIsToAllThatWasSaid() {

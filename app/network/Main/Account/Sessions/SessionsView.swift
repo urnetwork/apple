@@ -23,7 +23,9 @@ struct SessionsView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var snackbarManager: UrSnackbarManager
     @EnvironmentObject var deviceManager: DeviceManager
+    @EnvironmentObject private var sidecarHost: SidecarHost
     @Environment(\.presentationActive) private var presentationActive
+    @Environment(\.signOutHere) private var signOutHere
 
     @StateObject private var store: SessionsStore
     // whether the payout key on this device isn't saved, for this app's own
@@ -86,7 +88,8 @@ struct SessionsView: View {
             presenting: store.confirmation
         ) { confirmation in
             Button(role: .destructive) {
-                store.confirm(confirmation)
+                // the dialog warned of the payout key already
+                store.confirm(confirmation) { signOutHere?(isKeyWarned: keyNeedsBackup) }
             } label: {
                 Text("Sign out")
             }
@@ -337,7 +340,12 @@ struct SessionsView: View {
         SessionRowView(
             row: row,
             signOut: {
-                store.requestSignOut(sessionId: row.id)
+                if row.isCurrent, sidecarHost.asksAtSignOut {
+                    // Account's Sign out, whose own question says more
+                    signOutHere?(isKeyWarned: false)
+                } else {
+                    store.requestSignOut(sessionId: row.id)
+                }
             },
             copySessionId: {
                 copySessionId(row.id)

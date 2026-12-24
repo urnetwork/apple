@@ -1,0 +1,150 @@
+package main
+
+import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// Every way a person has out of this device's sign-in asks first what goes with
+// the device: work that is saved nowhere else, and on the free plan the
+// network's storage. So the app's own logout runs from the window's one
+// sign-out alone, which asks (SidecarSignOut), and no page revokes this app's
+// own session or signs the sidecar out by itself.
+//
+// The Swift can't run here, so these read it, comment lines dropped.
+// Run: GOWORK=off go test -count=1 test-sign-out-ways_test.go
+
+func signOutWaysSources(t *testing.T) map[string]string {
+	t.Helper()
+	_, source, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("cannot locate the Apple source")
+	}
+	root := filepath.Join(filepath.Dir(source), "app/network")
+	files := map[string]string{}
+	err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() || filepath.Ext(path) != ".swift" {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		lines := []string{}
+		for line := range strings.Lines(string(data)) {
+			trimmed := strings.TrimSpace(line)
+			if !strings.HasPrefix(trimmed, "//") && !strings.HasPrefix(trimmed, "*") && !strings.HasPrefix(trimmed, "/*") {
+				lines = append(lines, trimmed)
+			}
+		}
+		rel, err := filepath.Rel(root, path)
+		files[filepath.ToSlash(rel)] = strings.Join(strings.Fields(strings.Join(lines, "\n")), " ")
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) < 100 {
+		t.Fatalf("read %d Swift files, so this looked at too few", len(files))
+	}
+	return files
+}
+
+// signOutWaysCalls is how often each file matches, by its path.
+func signOutWaysCalls(files map[string]string, pattern string) map[string]int {
+	calls := map[string]int{}
+	for path, code := range files {
+		if n := len(regexp.MustCompile(pattern).FindAllString(code, -1)); n != 0 {
+			calls[path] = n
+		}
+	}
+	return calls
+}
+
+func TestOnlyTheOneSignOutEndsTheSignIn(t *testing.T) {
+	files := signOutWaysSources(t)
+	for _, check := range []struct {
+		what    string
+		pattern string
+		calls   map[string]int
+	}{
+		{"the app's own logout", `\b[dD]eviceManager\??\.logout\(`, map[string]int{
+			"ContentView.swift": 1,
+			// the menu of the Mac
+			"NetworkApp.swift": 1,
+			// nobody calls it: GuestAccountConversionTests holds that
+			"Main/Account/GuestAccount.swift": 1,
+		}},
+		{"the end of one session at the server", `\.revokeSession\(`, map[string]int{"Main/Account/Sessions/SessionsStore.swift": 1}},
+		{"the sidecar's sign-out", `\.(signOut|deleteStorageAndSignOut|leaveStorageAndSignOut|signOutAndLeave)\((version|screen\.version)`, map[string]int{
+			"Main/Sidecar/SignOut/SidecarSignOut.swift": 5,
+		}},
+		{"the question", `\bsignOut\.begin\(?`, map[string]int{"ContentView.swift": 2, "NetworkApp.swift": 1}},
+	} {
+		found := signOutWaysCalls(files, check.pattern)
+		for path, n := range found {
+			if check.calls[path] != n {
+				t.Errorf("%s: %s calls it %d times, want %d", check.what, path, n, check.calls[path])
+			}
+		}
+		for path := range check.calls {
+			if found[path] == 0 {
+				t.Errorf("%s: %s doesn't call it any more", check.what, path)
+			}
+		}
+	}
+}
+
+func TestEachWayOutOfTheWindowIsNamed(t *testing.T) {
+	files := signOutWaysSources(t)
+	window := files["ContentView.swift"]
+	// what leaves without the question is the way back in alone, of a device that stays in its network
+	_, ways, found := strings.Cut(window, "switch way {")
+	ways, _, _ = strings.Cut(ways, "} }")
+	want := "case .signOut: sidecarHost.signOut.begin { signOutOfApp(started: started, finished: finished) } " +
+		"case .switching: sidecarHost.signOut.begin(onlyIfLost: true) { signOutOfApp(started: started, finished: finished) } " +
+		"case .signInAgain: signOutOfApp(started: started, finished: finished)"
+	if !found || strings.TrimSpace(ways) != want {
+		t.Errorf("the ways out are\n%s\nwant\n%s", ways, want)
+	}
+	if n := strings.Count(window, "signOutOfApp(started: started"); n != 3 {
+		t.Errorf("the window signs the app out at %d places, want the 3 ways", n)
+	}
+	named := []string{}
+	for _, call := range regexp.MustCompile(`[^.\w]signOut\((\.\w+)`).FindAllStringSubmatch(window, -1) {
+		named = append(named, call[1])
+	}
+	slices.Sort(named)
+	if want := []string{".signInAgain", ".signOut", ".signOut", ".switching"}; !slices.Equal(named, want) {
+		t.Errorf("the window's ways out are %q, want %q", named, want)
+	}
+	// the Mac's menu asks too
+	if !strings.Contains(files["NetworkApp.swift"], "sidecarShell.host.signOut.begin { Task {") {
+		t.Error("the Mac's menu signs out without the question")
+	}
+}
+
+// This app's own row among the sessions is Account's Sign out.
+func TestTheSessionsPageSignsThisAppOutAsAccountDoes(t *testing.T) {
+	files := signOutWaysSources(t)
+	for path, want := range map[string][]string{
+		"Main/Account/Sessions/SessionsStore.swift": {"case .signOut(_, _, _, true, _): signOutHere() return case .signOut(let sessionId, _, _, _, _): controller.revokeSession(sessionId)"},
+		"Main/Account/Sessions/SessionsView.swift": {
+			"if row.isCurrent, sidecarHost.asksAtSignOut { signOutHere?(isKeyWarned: false) } else { store.requestSignOut(sessionId: row.id) }",
+			"store.confirm(confirmation) { signOutHere?(isKeyWarned: keyNeedsBackup) }",
+		},
+		"ContentView.swift": {".environment(\\.signOutHere, SignOutHereAction { signOut(.signOut, isKeyWarned: $0) })"},
+	} {
+		for _, code := range want {
+			if !strings.Contains(files[path], code) {
+				t.Errorf("%s hasn't %q", path, code)
+			}
+		}
+	}
+}

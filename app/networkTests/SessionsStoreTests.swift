@@ -587,8 +587,8 @@ struct SessionsStoreTests {
     }
 
     // the current session can be signed out from the list, with the warning
-    // that this app signs out (the controller then rejects the account
-    // credential and the app's own logout flow follows)
+    // that this app signs out: by the app's own Sign out, never by the server
+    // alone, which would take the device's place without asking what is on it
     @Test func signingOutThisSessionWarnsThatTheAppSignsOut() throws {
         let (store, controller, hops, events) = try showing()
         controller.publish(Self.twoSessions)
@@ -605,8 +605,9 @@ struct SessionsStoreTests {
             hostedProxy: false
         ))
         #expect(confirmation.message == "This is the session you're using. This app will be signed out.")
-        store.confirm(confirmation)
-        #expect(events.log == ["revoke \(Self.thisSession)"])
+        store.confirm(confirmation) { events.log.append("sign out here") }
+        #expect(events.log == ["sign out here"])
+        #expect(store.confirmation == nil)
     }
 
     // a row the list no longer has (signed out elsewhere) asks nothing; a
@@ -851,5 +852,12 @@ struct SessionsStoreTests {
         controller.publish(clients)
         hops.run()
         #expect(store.snapshot.showsSignOutOthers)
+    }
+}
+
+private extension SessionsStore {
+    /// Any other session's: this app stays signed in.
+    func confirm(_ confirmation: SessionsConfirmation) {
+        confirm(confirmation) { Issue.record("this app signed itself out") }
     }
 }

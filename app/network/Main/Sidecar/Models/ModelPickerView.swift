@@ -171,7 +171,7 @@ private struct ModelPickerList: View {
             controller?.loadOlder()
         }
         if !screen.localNoneId.isEmpty, query.isEmpty {
-            KitNote(text: sidecarText("models_local_none"))
+            KitNote(text: ModelWords.localNone(screen.localNoneId))
         }
         if screen.canConnectGoogle, let google = links.google {
             KitSection {

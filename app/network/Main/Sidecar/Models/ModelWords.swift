@@ -210,6 +210,13 @@ enum ModelWords {
         }
     }
 
+    /// Why this device runs no model itself. That it couldn't be found out is
+    /// no claim about the device.
+    static func localNone(_ localNoneId: String) -> String {
+        localNoneId == SdkSidecarModelLocalNoneUnread
+            ? sidecarText("models_local_none_unread") : sidecarText("models_local_none")
+    }
+
     // MARK: open sessions and searches
 
     /// An open harness's state, or why it can't take a task.

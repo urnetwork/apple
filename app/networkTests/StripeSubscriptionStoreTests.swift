@@ -817,6 +817,31 @@ struct StripeSubscriptionStoreTests {
         #expect(client.reports == [.session("cs_test_1"), .session("cs_test_1"), .session("cs_test_2")])
     }
 
+    // "Finish in your browser" closed before the payment: its return found
+    // nothing open, and the credit waited for Stripe's webhook
+    @Test @MainActor func aReturnAfterTheSheetClosedReportsAgainToo() async {
+        let client = FakeClient()
+        client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.example/c/pay/cs_test_1", sessionId: "cs_test_1"))
+        let store = Self.store(client)
+        var polls = 0
+        await store.purchase(plan: .yearly, onSuccess: { polls += 1 })
+        let pollsBefore = polls
+        client.reportDones[0](StripePurchaseReport(status: SdkPurchaseReportStatusPending))
+        await Self.settle()
+        store.resetPurchaseState()
+
+        #expect(store.handle(.checkoutComplete(sessionId: "cs_test_1")))
+        #expect(client.reports == [.session("cs_test_1"), .session("cs_test_1")])
+        #expect(polls == pollsBefore + 1)
+        // the next sheet doesn't open on its success screen
+        #expect(!store.purchaseSuccess)
+
+        // still on its way: not a third time, nor for a session never started
+        store.handle(.checkoutComplete(sessionId: "cs_test_1"))
+        store.handle(.checkoutComplete(sessionId: "cs_other"))
+        #expect(client.reports.count == 2)
+    }
+
     /// A return with no purchase open (a link from anywhere) reports nothing.
     @Test @MainActor func aReturnWithNothingOpenReportsNothing() async {
         let client = FakeClient()

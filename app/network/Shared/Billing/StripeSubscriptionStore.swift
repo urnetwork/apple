@@ -441,6 +441,10 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
                 purchaseConfirmingTitle = nil
                 purchaseConfirmingMessage = String(localized: "We're confirming your purchase. Your plan will update automatically.")
                 purchaseSuccess = true
+            } else if let paidId, paidId == purchaseId {
+                // the sheet closed while the browser had the payment: reported
+                // again if the first report gave up
+                reportPurchase(paidId)
             }
             onPurchaseSuccess?()
             return true

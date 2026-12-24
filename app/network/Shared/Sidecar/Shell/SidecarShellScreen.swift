@@ -19,6 +19,9 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
         var screenId: String
         /// "3" or "99+"; nil without one
         var badge: String?
+        /// an agent works on one of the person's devices (Bot), or mail moves
+        /// on this one (Burner)
+        var isWorking = false
     }
 
     /// One row the sidecar adds to Settings, an SdkSidecarShellRow… name.

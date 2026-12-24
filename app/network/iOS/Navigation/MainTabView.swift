@@ -43,6 +43,8 @@ struct MainTabView: View {
     @State private var selectedTab: MainNavigationTab = .connect
     // where the sidecar's tabs stand, over the tabs
     @StateObject private var sidecarNavigators = SidecarNavigators()
+    // Bot's and Burner's icons turn while there is work
+    @StateObject private var movingTabIcons = MovingTabIcons()
     @State private var displayIntroduction: Bool
     // an email's offer link: the welcome offer on its own, while it is active
     @State private var presentOnboardingOffer = false
@@ -114,10 +116,10 @@ struct MainTabView: View {
                     .background(themeManager.currentTheme.backgroundColor)
                     .tabItem {
                         VStack {
-                            tab.id.image(isSelected: selectedTab == tab.id)
+                            movingTabIcons.image(tab.id, isSelected: selectedTab == tab.id)
                                 .renderingMode(.template)
 
-                            tab.id.title
+                            tab.id.title(isWorking: tab.isWorking)
                         }
                         .foregroundColor(themeManager.currentTheme.textColor)
                     }
@@ -127,6 +129,7 @@ struct MainTabView: View {
 
         }
         .opacity(opacity)
+        .movesTabIcons(movingTabIcons, tabs: sidecarShell.screen.tabs, isShown: presentationActive)
         // a widget tap lands on the connect tab. The dashboard widget does
         // exactly what the Connect tab item does; the providers and contracts
         // widgets select the tab and the connect view takes their sheet from

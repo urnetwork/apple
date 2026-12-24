@@ -116,12 +116,17 @@ struct MainNavigationSplitView: View {
                 ForEach(sidecarShell.screen.tabs) { tab in
                     HStack {
 
-                        tab.id.image(isSelected: selectedTab == tab.id, width: iconWidth, scale: displayScale)
-                            .resizable()
-                            .renderingMode(.template)
-                            .frame(width: iconWidth, height: iconWidth)
+                        switch tab.id {
+                        case .bot, .burner:
+                            MovingTabIcon(tab: tab.id, isWorking: tab.isWorking && presentationActive, width: iconWidth)
+                        case .connect, .account, .leaderboard, .support:
+                            tab.id.image(isSelected: selectedTab == tab.id, width: iconWidth, scale: displayScale)
+                                .resizable()
+                                .renderingMode(.template)
+                                .frame(width: iconWidth, height: iconWidth)
+                        }
 
-                        tab.id.title
+                        tab.id.title(isWorking: tab.isWorking)
 
                     }
                     .foregroundColor(themeManager.currentTheme.textColor)

@@ -13,8 +13,9 @@ import URnetworkSdk
 
 struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
     @EnvironmentObject private var host: SidecarHost
-    @StateObject private var holder: SidecarScreenHolder<SidecarSource, Controller>
+    @StateObject private var holder = SidecarScreenHolder<() -> Controller?, Controller> { $0() }
 
+    private let open: SidecarPageOpen<Controller>
     private let content: (Controller.Screen?, Controller?) -> Content
 
     /// `open` is the sdk's opener, wrapped in the screen's controller; it runs
@@ -25,19 +26,27 @@ struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
         open: @escaping (SidecarSource) -> Controller?,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
     ) {
-        _holder = StateObject(wrappedValue: SidecarScreenHolder(open))
+        self.init(on: .sidecar(open), content: content)
+    }
+
+    /// The same, for a page that may open on the sign-in alone.
+    init(
+        on open: SidecarPageOpen<Controller>,
+        @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
+    ) {
+        self.open = open
         self.content = content
     }
 
     var body: some View {
         Group {
-            if host.ready == nil, !host.state.isWorking {
+            if open.isMissing(host) {
                 SidecarHostStateView()
             } else {
                 content(holder.screen, holder.controller)
             }
         }
-        .modifier(SidecarScreenFollowing(host: host, holder: holder))
+        .modifier(SidecarScreenFollowing(open: open, host: host, holder: holder))
     }
 }
 
@@ -47,8 +56,9 @@ private struct SidecarScreenFollowing<Controller: SidecarScreenController>: View
     @Environment(\.presentationActive) private var presentationActive
     @State private var isOnScreen = false
 
+    let open: SidecarPageOpen<Controller>
     @ObservedObject var host: SidecarHost
-    let holder: SidecarScreenHolder<SidecarSource, Controller>
+    let holder: SidecarScreenHolder<() -> Controller?, Controller>
 
     func body(content: Content) -> some View {
         content
@@ -63,13 +73,14 @@ private struct SidecarScreenFollowing<Controller: SidecarScreenController>: View
             .onChange(of: presentationActive) { isActive in
                 follow(isOnScreen: isOnScreen, isActive: isActive)
             }
-            .onChange(of: host.ready?.id) { _ in
+            .onChange(of: open.now(host)?.id) { _ in
                 follow(isOnScreen: isOnScreen, isActive: presentationActive)
             }
     }
 
     private func follow(isOnScreen: Bool, isActive: Bool) {
-        holder.follow(host.source, id: host.ready.map { AnyHashable($0.id) }, isShown: isOnScreen && isActive)
+        let now = open.now(host)
+        holder.follow(now?.open, id: now?.id, isShown: isOnScreen && isActive)
     }
 }
 

@@ -1,0 +1,130 @@
+//
+//  TeamJoinView.swift
+//  URnetwork
+//
+//  Join a Team (DESIGN-UI TM2), for a person in a network of their own: the
+//  invitation, the address they join as, and then the way into the Team.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct TeamJoinView: View {
+    var body: some View {
+        SidecarScreen(on: .signIn(TeamJoinController.init)) { screen, controller in
+            TeamJoinPage(screen: screen ?? TeamJoinScreen(), controller: controller)
+                // the invitation is one person's
+                .id(controller.map { ObjectIdentifier($0) })
+        }
+    }
+}
+
+private struct TeamJoinPage: View {
+    @Environment(\.switchNetwork) private var switchNetwork
+
+    let screen: TeamJoinScreen
+    let controller: TeamJoinController?
+
+    /// a secret: it is in this field alone, and gone once it was used
+    @State private var invite = ""
+
+    var body: some View {
+        KitScreen(title: sidecarText("team_join")) {
+            KitRead(
+                shown: screen.shown,
+                words: TeamWords.read(
+                    screen.shown,
+                    failed: String(localized: "Couldn't load. Check your connection and try again.")
+                ),
+                skeletonCount: 2,
+                onRetry: { controller?.refresh() }
+            ) {
+                if screen.isJoined {
+                    KitSection {
+                        KitMessage(text: sidecarText("team_join_done"))
+                    }
+                    .onAppear { KitAnnouncement.say(sidecarText("team_join_done")) }
+                } else {
+                    form
+                }
+            }
+        }
+        .kitFoot(isShown: screen.shown.body == .content) { foot }
+        .onChange(of: invite) { invite in
+            if !screen.isJoined {
+                controller?.set(invite: invite)
+            }
+        }
+        .onChange(of: screen.isJoined) { isJoined in
+            if isJoined {
+                invite = ""
+            }
+        }
+        .onChange(of: screen.opening?.byJwt) { byJwt in
+            if let byJwt {
+                switchNetwork?(to: byJwt)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var form: some View {
+        KitSection {
+            TeamField(
+                label: sidecarText("team_join_invitation"),
+                text: $invite,
+                kind: .address,
+                error: screen.inviteErrorId.isEmpty ? nil : sidecarText("team_join_invalid"),
+                isEnabled: !screen.isJoining,
+                onSubmit: join
+            )
+            .privacySensitive()
+        }
+        if !screen.addresses.isEmpty {
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("team_join_as"),
+                        supporting: screen.addresses.map(sidecarAddress).joined(separator: "\n"),
+                        isWhole: true
+                    )
+                }
+            }
+        }
+    }
+
+    /// Join until it is done, then the way into the Team, each with what stands
+    /// in its way.
+    @ViewBuilder
+    private var foot: some View {
+        if screen.isJoined {
+            TeamFoot(
+                note: screen.opening?.refusal?.words
+                    ?? sidecarText("team_switch_effect", sidecarName(screen.networkName)),
+                action: KitAction(label: sidecarText("team_join_open"), isEnabled: controller != nil, run: openTeam),
+                isBusy: screen.opening?.isSending == true
+            )
+        } else {
+            TeamFoot(
+                note: screen.hasNoAddress ? sidecarText("team_join_no_address") : screen.refusal?.words,
+                action: KitAction(label: sidecarText("bot_sessions_join"), isEnabled: screen.canJoin, run: join),
+                isBusy: screen.isJoining
+            )
+        }
+    }
+
+    private func join() {
+        if screen.canJoin {
+            controller?.join(with: invite)
+        }
+    }
+
+    private func openTeam() {
+        // the person can stay, to save their payout key first, and ask again
+        if let byJwt = screen.opening?.byJwt {
+            switchNetwork?(to: byJwt)
+        } else {
+            controller?.openTeam()
+        }
+    }
+}

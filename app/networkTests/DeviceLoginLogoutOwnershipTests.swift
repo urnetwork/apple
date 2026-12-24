@@ -302,6 +302,21 @@ final class DeviceLoginLogoutOwnershipTests: XCTestCase {
         XCTAssertEqual(f.original.getByClientJwt(), "synthetic-new-client")
     }
 
+    /// The way to another of the person's networks signs in from there.
+    func testFinishedRunsOnceASignInCanStart() async throws {
+        let f = try LoginLogoutFixture(); defer { f.close() }
+        var canSignIn: [Bool] = []
+        XCTAssertTrue(f.manager.logout(finished: {
+            canSignIn.append(f.manager.beginNetworkLoginRequest(origin: f.manager.networkLoginOrigin) != nil)
+        }))
+        // a second sign-out is not one, and says so
+        XCTAssertFalse(f.manager.logout(finished: { XCTFail("the second sign-out finished") }))
+        f.completeProfiles()
+        XCTAssertEqual(canSignIn, [])
+        await f.runLocalLogout()
+        XCTAssertEqual(canSignIn, [true])
+    }
+
     func testLogoutRetiresPendingLoginEvenAfterCleanupFinishes() async throws {
         let f = try LoginLogoutFixture(); defer { f.close() }
         let old = await f.beginLogin("synthetic-old-admin")

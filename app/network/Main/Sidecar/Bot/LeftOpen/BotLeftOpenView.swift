@@ -14,6 +14,8 @@ import URnetworkSdk
 struct BotLeftOpenAt: Equatable {
     var agentId = ""
     var runId = ""
+    /// a program's problem, rather than a run's item
+    var programId = ""
     var itemId = ""
 }
 
@@ -25,6 +27,8 @@ struct BotLeftOpenView: View {
     let at: BotLeftOpenAt
     /// where the secrets that were found are decided (T40)
     let onPrivacy: () -> Void
+    /// the editor, at a draft of the person's that was never saved
+    let onDraft: (FileEditorTarget) -> Void
     /// T1 with this session
     let onSession: (_ agentId: String) -> Void
 
@@ -42,7 +46,7 @@ struct BotLeftOpenView: View {
                 review: screen?.openId == nil ? screen?.review : nil, controller: controller
             ))
         } detail: { screen, controller in
-            BotLeftOpenItemPage(screen: screen, controller: controller, onPrivacy: onPrivacy)
+            BotLeftOpenItemPage(screen: screen, controller: controller, onPrivacy: onPrivacy, onDraft: onDraft)
                 .modifier(BotLeftOpenReviewing(review: screen.review, controller: controller))
         }
         // two of these pages, for two runs, have nothing in common
@@ -123,7 +127,11 @@ private struct BotLeftOpenList: View {
             guard let controller else { return }
             if !hasOpened, !at.itemId.isEmpty {
                 hasOpened = true
-                controller.openWork(runId: at.runId, agentId: at.agentId, itemId: at.itemId)
+                if at.programId.isEmpty {
+                    controller.openWork(runId: at.runId, agentId: at.agentId, itemId: at.itemId)
+                } else {
+                    controller.openProblem(programId: at.programId, itemId: at.itemId)
+                }
             }
             if !query.isEmpty {
                 controller.search(groupId: "", words: query)
@@ -207,6 +215,7 @@ private struct BotLeftOpenItemPage: View {
     let screen: BotLeftOpenScreen
     let controller: BotLeftOpenController?
     let onPrivacy: () -> Void
+    let onDraft: (FileEditorTarget) -> Void
 
     var body: some View {
         KitScreen(title: sidecarText("bot_thr_title")) {
@@ -227,7 +236,7 @@ private struct BotLeftOpenItemPage: View {
                 KitSection {
                     KitGroup { KitFacts(facts: BotLeftOpenWords.facts(item)) }
                 }
-                if !hasActions(item.row), item.row.closedAt == nil {
+                if !hasActions(item), item.row.closedAt == nil {
                     KitSection {
                         KitMessage(text: sidecarText("sidecar_state_unavailable"), isInCard: true)
                     }
@@ -251,9 +260,9 @@ private struct BotLeftOpenItemPage: View {
                 }
             }
         }
-        .kitFoot(isShown: screen.item.map { hasActions($0.row) } ?? false) {
-            if let row = screen.item?.row {
-                foot(row)
+        .kitFoot(isShown: screen.item.map(hasActions) ?? false) {
+            if let item = screen.item {
+                foot(item)
             }
         }
     }
@@ -273,12 +282,24 @@ private struct BotLeftOpenItemPage: View {
     }
 
     /// Only what the sdk says: the kind of an item decides nothing.
-    private func hasActions(_ row: BotLeftOpenScreen.Row) -> Bool {
-        row.canFinish || row.canDrop || row.canRestore || row.pageId == SdkSidecarLeftOpenPagePrivacy
+    private func hasActions(_ item: BotLeftOpenScreen.Item) -> Bool {
+        let row = item.row
+        return draft(item) != nil || row.canFinish || row.canDrop || row.canRestore || row.pageId == SdkSidecarLeftOpenPagePrivacy
     }
 
-    private func foot(_ row: BotLeftOpenScreen.Row) -> some View {
-        VStack(spacing: KitSpace.s) {
+    /// The sdk opens it only while the path still names one file with this
+    /// draft, and shows the file otherwise.
+    private func draft(_ item: BotLeftOpenScreen.Item) -> FileEditorTarget? {
+        guard item.row.pageId == SdkSidecarLeftOpenPageEditor, !item.row.isUntrusted, item.paths.count == 1,
+              let path = item.paths.first, !path.isEmpty else { return nil }
+        return FileEditorTarget(
+            words: path, agentId: path.hasPrefix("ur://") ? "" : item.row.agentId, draftId: item.row.id
+        )
+    }
+
+    private func foot(_ item: BotLeftOpenScreen.Item) -> some View {
+        let row = item.row
+        return VStack(spacing: KitSpace.s) {
             if row.canRecommend {
                 KitButton(
                     action: KitAction(label: sidecarText("bot_thr_recommended")) { controller?.finishRecommended(row) },
@@ -286,9 +307,9 @@ private struct BotLeftOpenItemPage: View {
                 )
             }
             let drop = KitAction(label: sidecarText("bot_thr_drop")) { controller?.drop(row) }
-            if let act = act(row), row.canDrop {
+            if let act = act(item), row.canDrop {
                 KitButtonPair(secondary: drop, primary: act)
-            } else if let act = act(row) {
+            } else if let act = act(item) {
                 KitButton(action: act, weight: .primary, isFullWidth: true)
             } else if row.canDrop {
                 KitButton(action: drop, isFullWidth: true)
@@ -296,7 +317,11 @@ private struct BotLeftOpenItemPage: View {
         }
     }
 
-    private func act(_ row: BotLeftOpenScreen.Row) -> KitAction? {
+    private func act(_ item: BotLeftOpenScreen.Item) -> KitAction? {
+        let row = item.row
+        if let draft = draft(item) {
+            return KitAction(label: sidecarText("bot_thr_editor")) { onDraft(draft) }
+        }
         if row.pageId == SdkSidecarLeftOpenPagePrivacy {
             return KitAction(label: sidecarText("bot_thr_privacy"), run: onPrivacy)
         }

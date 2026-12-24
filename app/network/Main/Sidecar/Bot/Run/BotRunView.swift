@@ -43,6 +43,7 @@ struct BotRunView: View {
             )
             // another session starts at its newest row, with nothing open
             .id(pages.agentId)
+            .environment(\.botNamedFiles, pages.files)
         } cards: { room in
             BotRunCards(
                 pages: pages, room: room, opened: $opened, isWaiting: $isWaiting,
@@ -108,6 +109,7 @@ struct BotRunView: View {
                 }
             },
             output: { pages.thread.controller?.readOutput($0) },
+            file: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
             leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },
             plan: openPlan,
             models: { open(.models) },
@@ -530,7 +532,7 @@ private struct BotRunOver: ViewModifier {
         case .disclosure(let request):
             BotDisclosureSheet(request: request, controller: requests.controller)
         case .due(let card):
-            BotDueSheet(card: card) { due in
+            BotDueSheet(dueAt: card.dueAt) { due in
                 deadline.controller?.setDue(card, at: due)
                 opened = nil
             }

@@ -44,8 +44,10 @@ final class BittensorKeyReminderTaps: ObservableObject {
 /// that opens the app is recorded (Reengagement). Only the trial reminder and
 /// the hotspot proxy's join notification show while the app is in front,
 /// since each fires once, at its time (TrialReminderNotice) or as the device
-/// joins (HotspotProxyJoinNotice); the others don't, as before there was a
-/// delegate.
+/// joins (HotspotProxyJoinNotice), and that of a program that finished, which
+/// opens the program (BotProgramNotice), and of a model provider that charged
+/// past a budget (ModelProviderNotice); the others don't, as before there was
+/// a delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = AppNotificationDelegate()
@@ -74,6 +76,14 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
             Task { @MainActor in
                 HotspotProxyLinks.shared.open(link)
             }
+        } else if let programId = BotProgramNotice.programId(response.notification) {
+            Task { @MainActor in
+                BotProgramTaps.shared.tapped(programId)
+            }
+        } else if let tap = ModelProviderNotice.tap(response) {
+            Task { @MainActor in
+                ModelProviderTaps.shared.tapped(tap)
+            }
         }
         if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
            let opened = LocalNotificationScheduler.Opened(userInfo: response.notification.request.content.userInfo),
@@ -99,6 +109,8 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
             || notification.request.identifier == DataPlanAlertNotice.proEndingIdentifier
             || DataPlanAlertNotice.isLowDataAlert(notification.request.content.userInfo)
             || Self.hotspotProxyLink(notification) != nil
+            || BotProgramNotice.programId(notification) != nil
+            || ModelProviderNotice.providerId(notification) != nil
         completionHandler(shown ? [.banner, .list] : [])
     }
 

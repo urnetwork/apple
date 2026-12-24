@@ -14,8 +14,9 @@ import (
 // com.apple.security.files.user-selected.read-write) and an app-scoped
 // bookmark entitlement so the choice persists; both are sandbox entitlements,
 // not profile-granted ones, so the Developer ID profile is unaffected. The
-// App Store target keeps read-only: it updates through the store and does
-// not compile the updater.
+// App Store target has read-write for another reason: a program is exported to
+// the file the person picks in a save panel (DESIGN-UI T15). It updates
+// through the store, has no such bookmark and does not compile the updater.
 func TestDirectTargetCanReplaceItselfUnderApplications(t *testing.T) {
 	for _, configuration := range []string{"Debug", "Release"} {
 		direct := targetBuildSettings(t, "URnetworkDirect", configuration)
@@ -26,8 +27,8 @@ func TestDirectTargetCanReplaceItselfUnderApplications(t *testing.T) {
 			t.Fatalf("URnetworkDirect %s ENABLE_USER_SELECTED_FILES = %q, want readwrite (the updater replaces the bundle in the user-granted Applications folder)", configuration, direct["ENABLE_USER_SELECTED_FILES"])
 		}
 		store := targetBuildSettings(t, "URnetwork", configuration)
-		if store["ENABLE_USER_SELECTED_FILES"] != "readonly" {
-			t.Fatalf("URnetwork %s ENABLE_USER_SELECTED_FILES = %q, want readonly (the App Store build does not self-update)", configuration, store["ENABLE_USER_SELECTED_FILES"])
+		if store["ENABLE_USER_SELECTED_FILES"] != "readwrite" {
+			t.Fatalf("URnetwork %s ENABLE_USER_SELECTED_FILES = %q, want readwrite (it writes an exported program where the person says in a save panel)", configuration, store["ENABLE_USER_SELECTED_FILES"])
 		}
 	}
 

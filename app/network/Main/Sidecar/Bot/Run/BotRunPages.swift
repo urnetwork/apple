@@ -37,12 +37,15 @@ final class BotRunPages: ObservableObject {
     /// the secrets that were found in the run shown (T38)
     @Published private(set) var privacy: BotHolder<PrivacyController>
     let redaction = BotRedaction()
+    /// finds the files that the session's answers name, nil for no session
+    @Published private(set) var files: BotNamedFiles?
 
     let kept: BotRunKept
 
     /// what the holders follow
     private var source: SidecarSource?
     private var sourceId: AnyHashable?
+    private var filesOf: AnyHashable?
     private var isShown = false
     private var isForeground = true
 
@@ -102,6 +105,15 @@ final class BotRunPages: ObservableObject {
         thread.follow(source, id: sourceId, isShown: isShown)
         plan.follow(source, id: sourceId, isShown: isShown)
         privacy.follow(source, id: sourceId, isShown: isShown)
+        findFiles()
+    }
+
+    /// On another Sidecar, or of another session, nothing that was found
+    /// counts.
+    private func findFiles() {
+        guard filesOf != sourceId || files?.agentId ?? "" != agentId else { return }
+        filesOf = sourceId
+        files = agentId.isEmpty ? nil : source.map { BotNamedFiles($0, agentId: agentId) }
     }
 
     /// Agents of a phone answer only while the app is in front.
@@ -146,6 +158,7 @@ final class BotRunPages: ObservableObject {
             thread.follow(nil, id: nil, isShown: false)
             thread = Self.thread(of: agentId)
             thread.follow(source, id: sourceId, isShown: isShown)
+            findFiles()
         }
         plan.follow(nil, id: nil, isShown: false)
         plan = Self.plan(of: agentId, runId: runId)

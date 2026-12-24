@@ -1,0 +1,269 @@
+//
+//  FileEditorController.swift
+//  URnetwork
+//
+//  A file that is read and changed, over the sdk's FileEditorViewController:
+//  which file, its text, and what to do when somebody else changed it too
+//  (DESIGN-UI T43 to T46). The controller holds the text, saves and merges it.
+//  Here the text is read only when it is not what the person typed.
+//
+
+import Foundation
+import URnetworkSdk
+
+/// What a page of a file is opened for.
+struct FileEditorTarget: Hashable {
+    /// a path, or the words to look for
+    let words: String
+    /// whose folder a path starts in that is no ur:// link, "" for none
+    let agentId: String
+    /// `words` is a path, and not something to look for
+    var isExact = true
+    /// the person's draft to go on with, "" for none
+    var draftId = ""
+}
+
+/// A file found. It is no permission to open or change it, and its words are
+/// someone else's.
+struct FileEditorCard: Identifiable {
+    let id: String
+    let name: String
+    let path: String
+    /// the device and the folder that it is in
+    let location: String
+    /// its first lines
+    let preview: String
+    /// why it was found, and why it can only be read, "" for neither
+    let why: String
+    let readOnly: String
+    let writer: String
+    let changedAtMillis: Int64
+    let byteCount: Int64
+    /// the person's drafts of it that wait on this device
+    let draftIds: [String]
+}
+
+struct FileEditorScreen: SidecarScreenValue {
+    struct File: Equatable {
+        let path: String
+        /// why it can only be read, "" when it can be changed
+        let readOnly: String
+        /// opened, draft, waiting, saved, merged, copied or draft_kept
+        let stateId: String
+        let writer: String
+        let changedAtMillis: Int64
+
+        var name: String { path.split(separator: "/").last.map(String.init) ?? path }
+        var folder: String { path.lastIndex(of: "/").map { String(path[..<$0]) } ?? "" }
+    }
+
+    /// Someone else's change to the same file: a line removed is the person's,
+    /// one added is the other's.
+    struct Conflict {
+        let writer: String
+        let changedAtMillis: Int64
+        let lines: [BotDiffLine]
+    }
+
+    /// The text of one revision. It is held here alone, never where a screen's
+    /// state is kept.
+    struct Text {
+        let revision: Int64
+        let text: String
+        /// in UTF-16
+        let cursor: Int
+    }
+
+    var version: Int64 = 0
+    /// nothing was asked for, or the person left: there is no page
+    var isClosed = false
+    var path = ""
+    var words = ""
+    var isNamesOnly = false
+    /// nil until they are read
+    var cards: [FileEditorCard]?
+    var moreCount = 0
+    /// where was looked, or could not be
+    var coverage: [String] = []
+    var file: File?
+    var conflict: Conflict?
+    /// a file's alone
+    var text: Text?
+    var cursor = 0
+    var find = ""
+    var matchCount = 0
+    /// an agent waits to change this file, "" for none
+    var waiter = ""
+    var isBusy = false
+    /// an SdkFileEditorAct*, "" for nothing
+    var failedId = ""
+    var isOffline = false
+    var isDirty = false
+    var isEditable = false
+    var canUndo = false
+    var canRedo = false
+    var canSave = false
+    var canDiscard = false
+    var canExport = false
+    var canSearch = false
+    var canAdvance = false
+}
+
+final class FileEditorController: SidecarScreenController {
+    /// What to do with the text, where someone changed the file too.
+    enum Choice: String {
+        case save = ""
+        case mine
+        case theirs
+        case copy
+        case resolve
+    }
+
+    private let editor: SdkFileEditorViewController
+    private let target: FileEditorTarget
+    private let picker: FileEditorPicker
+    // on the holder's queue, as start, stop and read are
+    private var isRunning = false
+    private var isAsked = false
+
+    init?(_ source: SidecarSource, target: FileEditorTarget, picker: FileEditorPicker) {
+        guard let editor = source.sidecar.openFileEditorViewController(source.api) else { return nil }
+        source.sidecar.setFileHost(FileEditorHost.shared)
+        self.editor = editor
+        self.target = target
+        self.picker = picker
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = editor.add(FileEditorChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() {
+        editor.start()
+        isRunning = true
+        guard !isAsked else { return }
+        isAsked = true
+        if target.draftId.isEmpty {
+            editor.show(target.words, agent: target.agentId, exact: target.isExact)
+        } else {
+            editor.showDraft(target.words, agent: target.agentId, draftId: target.draftId)
+        }
+    }
+
+    /// It keeps what was typed as a draft first.
+    func stop() {
+        isRunning = false
+        editor.stop()
+    }
+
+    func close() { editor.close() }
+
+    func read(after held: FileEditorScreen?) -> FileEditorScreen? {
+        // a stopped editor says that it is closed, and the page goes on
+        guard isRunning, let view = editor.getView(), view.version != held?.version else { return nil }
+        var next = FileEditorScreen()
+        next.version = view.version
+        next.isClosed = view.closed
+        next.path = view.path
+        next.words = view.words
+        next.isNamesOnly = view.namesOnly
+        next.cards = view.cards.map { cards in
+            sidecarValues(cards.len(), { cards.get($0) }, FileEditorCard.init)
+        }
+        next.moreCount = view.moreCount
+        next.coverage = view.coverage.map(sidecarStrings) ?? []
+        next.file = view.file.map(FileEditorScreen.File.init)
+        next.conflict = view.conflict.map(FileEditorScreen.Conflict.init)
+        if next.file != nil {
+            // a file alone has a text, and its revision is read with the text
+            if let text = held?.text, text.revision == view.textRevision {
+                next.text = text
+            } else {
+                next.text = editor.getText().map { .init(revision: $0.revision, text: $0.text, cursor: $0.cursor) }
+            }
+        }
+        next.cursor = view.cursor
+        next.find = view.find
+        next.matchCount = view.matchCount
+        next.waiter = view.waiter
+        next.isBusy = view.busy
+        next.failedId = view.failed
+        next.isOffline = view.offline
+        next.isDirty = view.dirty
+        next.isEditable = view.editable
+        next.canUndo = view.canUndo
+        next.canRedo = view.canRedo
+        next.canSave = view.canSave
+        next.canDiscard = view.canDiscard
+        next.canExport = view.canExport
+        next.canSearch = view.canSearch
+        next.canAdvance = view.canAdvance
+        return next
+    }
+
+    // MARK: what the person does. Each returns at once
+
+    /// Looks again: with "" for what was looked for before.
+    func search(_ words: String, isNamesOnly: Bool) { editor.search(words, namesOnly: isNamesOnly) }
+    /// Opens a file that is listed, or one of the person's drafts of it.
+    func choose(_ card: FileEditorCard, draftId: String = "") { editor.choose(card.id, draftId: draftId) }
+    func edit(_ edit: FileEditorEdit, revision: Int64, cursor: Int) {
+        editor.editRange(revision, start: edit.start, end: edit.end, text: edit.text, cursor: cursor)
+    }
+    func undo() { editor.history(false) }
+    func redo() { editor.history(true) }
+    func find(_ words: String) { editor.find(words, advance: false) }
+    func findNext(_ words: String) { editor.find(words, advance: true) }
+    func save(_ choice: Choice = .save) { editor.save(choice.rawValue) }
+    /// Hands the saved file to the system's picker, once the person was warned.
+    func export(isShared: Bool) {
+        FileEditorHost.shared.isAsked(from: picker)
+        editor.export(isShared)
+    }
+    /// Leaves the file, and keeps what isn't saved as a draft unless it is
+    /// discarded. The page goes once it is done.
+    func leave(isDiscarded: Bool = false) { editor.back(isDiscarded) }
+    func checkpoint() { editor.checkpoint() }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class FileEditorChanges: NSObject, SdkFileEditorListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func onFileEditorChanged() {
+        changed()
+    }
+}
+
+extension FileEditorCard {
+    init(_ card: SdkFileEditorCard) {
+        self.init(
+            id: card.key, name: card.name, path: card.path, location: card.location, preview: card.preview,
+            why: card.why, readOnly: card.readOnly, writer: card.writer, changedAtMillis: card.changedAtMillis,
+            byteCount: card.byteCount, draftIds: card.draftIds.map(sidecarStrings) ?? []
+        )
+    }
+}
+
+private extension FileEditorScreen.File {
+    init(_ file: SdkFileEditorFile) {
+        self.init(
+            path: file.path, readOnly: file.readOnly, stateId: file.state, writer: file.writer,
+            changedAtMillis: file.changedAtMillis
+        )
+    }
+}
+
+private extension FileEditorScreen.Conflict {
+    init(_ conflict: SdkFileEditorConflict) {
+        self.init(
+            writer: conflict.writer, changedAtMillis: conflict.changedAtMillis,
+            lines: conflict.changes.map(BotDiffLine.all) ?? []
+        )
+    }
+}

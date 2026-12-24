@@ -180,5 +180,43 @@ struct BotDecisionTextTests {
             )
         }
     }
+
+    // MARK: what a program, a template or a skill asks (T15 to T18, T51, T55 to T58)
+
+    private func disclosure(asks: String = "", summary: String = "", exposed: String = "") -> DisclosureText {
+        let text = SdkSidecarDisclosureText()
+        text.asksText = asks
+        text.summary = summary
+        let lines = SdkStringList()
+        lines?.add(exposed)
+        text.exposed = lines
+        return DisclosureText(text)
+    }
+
+    @Test func whatAReviewAsksToAccept() {
+        let disclosures = [{ self.disclosure(asks: $0) }, { self.disclosure(exposed: $0) }]
+        for disclosure in disclosures {
+            expectWhole { text in
+                var review = BotReview()
+                review.asks = [.init(
+                    id: "ask", kindId: SdkSidecarReviewAskModel, agents: [], disclosure: disclosure(text),
+                    isUnread: false, isAccepted: false
+                )]
+                return VStack(spacing: 0) {
+                    BotReviewAsks(review: review, onRetry: {}, onAccept: { _, _ in })
+                }
+            }
+        }
+    }
+
+    @Test func aChangedLine() {
+        expectWhole { BotDiffText(lines: [.init(kindId: SdkSidecarDiffAdded, text: $0, count: 0)]) }
+    }
+
+    @Test func whatAnImportCanReach() {
+        expectWhole { text in
+            VStack(spacing: 0) { BotSkillReach(reach: disclosure(summary: text)) }
+        }
+    }
 }
 #endif

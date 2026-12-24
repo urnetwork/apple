@@ -385168,175 +385168,175 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يمكن لهذا الإصدار بناء تطبيقات Go. ابنِ على جهاز آخر."
+            "value" : "جاء هذا التطبيق بلا مترجم Go. يمكنك بناء هذا في URnetwork على جهاز آخر من أجهزتك."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tato verze neumí sestavovat aplikace Go. Sestavujte na jiném zařízení."
+            "value" : "Tato aplikace neobsahuje kompilátor Go. Sestavit to můžete v URnetwork na jiném svém zařízení."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Version kann keine Go-Apps bauen. Baue auf einem anderen Gerät."
+            "value" : "Diese App enthält keinen Go-Compiler. Du kannst das in URnetwork auf einem anderen deiner Geräte bauen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Αυτή η έκδοση δεν μπορεί να δημιουργήσει εφαρμογές Go. Χρησιμοποιήστε άλλη συσκευή."
+            "value" : "Αυτή η εφαρμογή δεν περιλαμβάνει τον μεταγλωττιστή Go. Μπορείτε να το δημιουργήσετε στο URnetwork σε άλλη συσκευή σας."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This version can’t build Go apps. Build on another device."
+            "value" : "This app came without the Go compiler. You can build this in URnetwork on another device of yours."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión no puede compilar apps de Go. Compila en otro dispositivo."
+            "value" : "Esta app no incluye el compilador de Go. Puedes compilar esto en URnetwork en otro de tus dispositivos."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión no puede compilar apps de Go. Compila en otro dispositivo."
+            "value" : "Esta app no incluye el compilador de Go. Puedes compilar esto en URnetwork en otro de tus dispositivos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versión no puede compilar apps de Go. Compila en otro dispositivo."
+            "value" : "Esta app no incluye el compilador de Go. Puedes compilar esto en URnetwork en otro de tus dispositivos."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "این نسخه نمی‌تواند برنامه‌های Go بسازد. روی دستگاه دیگری بسازید."
+            "value" : "این برنامه بدون کامپایلر Go ارائه شده است. می‌توانید این را در URnetwork روی دستگاه دیگری از خودتان بسازید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette version ne peut pas compiler d’applis Go. Compilez sur un autre appareil."
+            "value" : "Cette appli ne contient pas le compilateur Go. Vous pouvez compiler ceci dans URnetwork sur un autre de vos appareils."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הגרסה הזו לא יכולה לבנות אפליקציות Go. יש לבנות במכשיר אחר."
+            "value" : "האפליקציה הזו הגיעה ללא המהדר של Go. אפשר לבנות את זה ב-URnetwork במכשיר אחר שלך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "यह वर्शन Go ऐप बिल्ड नहीं कर सकता। दूसरे डिवाइस पर बिल्ड करें।"
+            "value" : "इस ऐप में Go कंपाइलर नहीं है। आप इसे अपने किसी दूसरे डिवाइस पर URnetwork में बिल्ड कर सकते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versi ini tidak dapat membangun aplikasi Go. Bangun di perangkat lain."
+            "value" : "Aplikasi ini tidak menyertakan kompiler Go. Anda dapat membangunnya di URnetwork pada perangkat Anda yang lain."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questa versione non può compilare app Go. Compila su un altro dispositivo."
+            "value" : "Questa app non include il compilatore Go. Puoi compilare questo in URnetwork su un altro dei tuoi dispositivi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "このバージョンでは Go アプリをビルドできません。別のデバイスでビルドしてください。"
+            "value" : "このアプリには Go コンパイラーが含まれていません。お使いの別のデバイスの URnetwork でビルドできます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 버전에서는 Go 앱을 빌드할 수 없습니다. 다른 기기에서 빌드하세요."
+            "value" : "이 앱에는 Go 컴파일러가 포함되어 있지 않습니다. 내 다른 기기의 URnetwork에서 빌드할 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze versie kan geen Go-apps bouwen. Bouw op een ander apparaat."
+            "value" : "Deze app bevat geen Go-compiler. Je kunt dit in URnetwork op een ander apparaat van jou bouwen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta wersja nie może budować aplikacji Go. Buduj na innym urządzeniu."
+            "value" : "Ta aplikacja nie zawiera kompilatora Go. Możesz to zbudować w URnetwork na innym swoim urządzeniu."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versão não consegue compilar apps Go. Compile em outro dispositivo."
+            "value" : "Este app não inclui o compilador Go. Você pode compilar isto no URnetwork em outro dispositivo seu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versão não consegue compilar apps Go. Compile em outro dispositivo."
+            "value" : "Este app não inclui o compilador Go. Você pode compilar isto no URnetwork em outro dispositivo seu."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta versão não consegue compilar apps Go. Compile noutro dispositivo."
+            "value" : "Esta app não inclui o compilador Go. Pode compilar isto no URnetwork noutro dispositivo seu."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта версия не может собирать приложения Go. Собирайте на другом устройстве."
+            "value" : "В этом приложении нет компилятора Go. Собрать это можно в URnetwork на другом вашем устройстве."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den här versionen kan inte bygga Go-appar. Bygg på en annan enhet."
+            "value" : "Den här appen har ingen Go-kompilator. Du kan bygga det här i URnetwork på en annan av dina enheter."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เวอร์ชันนี้บิลด์แอป Go ไม่ได้ โปรดบิลด์บนอุปกรณ์อื่น"
+            "value" : "แอปนี้ไม่มีคอมไพเลอร์ Go มาด้วย คุณบิลด์สิ่งนี้ได้ใน URnetwork บนอุปกรณ์อื่นของคุณ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu sürüm Go uygulamalarını derleyemez. Başka bir cihazda derleyin."
+            "value" : "Bu uygulama Go derleyicisi içermiyor. Bunu başka bir cihazınızdaki URnetwork’te derleyebilirsiniz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ця версія не може збирати застосунки Go. Збирайте на іншому пристрої."
+            "value" : "У цьому застосунку немає компілятора Go. Зібрати це можна в URnetwork на іншому вашому пристрої."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Phiên bản này không thể dựng ứng dụng Go. Hãy dựng trên thiết bị khác."
+            "value" : "Ứng dụng này không kèm trình biên dịch Go. Bạn có thể dựng tệp này trong URnetwork trên một thiết bị khác của mình."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本无法构建 Go 应用。请在其他设备上构建。"
+            "value" : "此应用不包含 Go 编译器。你可以在自己的其他设备上用 URnetwork 构建。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此版本無法建置 Go 應用程式。請在其他裝置上建置。"
+            "value" : "此應用程式不包含 Go 編譯器。你可以在自己的其他裝置上用 URnetwork 建置。"
           }
         }
       }

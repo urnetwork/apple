@@ -611,7 +611,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
         if purchaseConfirmingTitle != nil { purchaseConfirmingTitle = nil }
         if purchaseConfirmingMessage != nil { purchaseConfirmingMessage = nil }
         if restoreResultMessage != nil { restoreResultMessage = nil }
-        if checkout != nil {
+        // also one that is still starting: its page would open in the browser
+        // after the sheet is gone
+        if checkout != nil || isPurchasing {
             cancelCheckout()
         }
         openedInBrowser = nil

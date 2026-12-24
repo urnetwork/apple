@@ -468,6 +468,22 @@ struct SheetDismissalWiringTests {
         #expect(try Self.source("Shared/Views/Introduction/IntroductionView.swift").contains("continueFree: close,"))
     }
 
+    /// Every sheet that sells ends the card checkout as it goes: the upgrade
+    /// sheets with their close action, the two that show the offer page, which
+    /// closes in its own way, as they disappear.
+    @Test func theSheetsThatSellEndTheirCheckout() throws {
+        for (path, start) in [
+            ("Main/Account/AccountRootView.swift", "viewModel.isPresentedUpgradeSheet = false"),
+            ("Main/Connect/ConnectView-macOS.swift", "connectViewModel.isPresentedUpgradeSheet = false"),
+            ("Shared/Views/Introduction/OnboardingOfferSheet.swift", ".onDisappear {"),
+            ("Shared/Views/Introduction/IntroductionView.swift", ".onDisappear {"),
+        ] {
+            let source = try Self.source(path)
+            let from = try #require(source.range(of: start, options: .backwards), "\(path)")
+            #expect(source[from.upperBound...].prefix(400).contains(" subscriptionStore.resetPurchaseState()"), "\(path)")
+        }
+    }
+
     /// The one overlay of its own closes on Escape and beside its text.
     @Test func theCelebrationCloses() throws {
         let source = try Self.source("Shared/Views/ReferralRoyalty/ReferralRoyalty.swift")

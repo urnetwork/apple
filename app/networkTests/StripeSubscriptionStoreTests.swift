@@ -114,6 +114,31 @@ struct StripeSubscriptionStoreTests {
         #expect(store.presentation(tier: .standard, offer: nil, storefrontCountryName: nil)?.yearlyTitle == "$40.00/year")
     }
 
+    // a click beside the sheet while the server prepares the page: the browser
+    // opened after the sheet was gone
+    @Test @MainActor func aSheetClosedWhileItsCheckoutStartsOpensNothing() async {
+        let client = FakeClient()
+        client.hosted = .success(StripeCheckoutSessionResponse(checkoutUrl: "https://checkout.stripe.com/c/pay/cs_1"))
+        var opened: [URL] = []
+        let store = Self.store(client, opened: { url in
+            opened.append(url)
+            return true
+        })
+        let buying = Task { await store.purchase(plan: .yearly, onSuccess: {}) }
+        for _ in 0..<20 where !store.isPurchasing {
+            await Task.yield()
+        }
+        // asked for, not there yet
+        #expect(store.isPurchasing)
+        #expect(store.checkout == nil)
+        store.resetPurchaseState()
+        await buying.value
+        #expect(opened.isEmpty)
+        #expect(store.checkout == nil)
+        #expect(!store.isPurchasing)
+        #expect(!store.purchaseSuccess)
+    }
+
     @Test @MainActor func thePaySheetOpensFirstWithTheSetupIntent() async {
         let client = FakeClient()
         client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_secret", paymentIntentClientSecret: "pi_secret", publishableKey: "pk_1"))

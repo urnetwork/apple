@@ -37,6 +37,21 @@ struct BotProgramScreen: SidecarScreenValue {
         /// what running at the cheapest time saved in a month, 0 for nothing
         let monthSavingNanoUsd: Int64
         let isOnThisDevice: Bool
+        /// it is this device's, which starts none now, so nothing comes next
+        var isNotStarting = false
+        /// an SdkSidecarScheduleSkipped* value: why the time that was due last
+        /// had no run, "" where it had one; and that time
+        var skippedId = ""
+        var skippedAt: Date?
+        /// an SdkSidecarScheduleFailed* value: why the last run failed, "" where
+        /// it didn't, and when it was due. The next one comes all the same
+        var failedId = ""
+        var failedAt: Date?
+        /// the last run ended with its app, before it was done
+        var isInterrupted = false
+        /// an SdkSidecarSchedulePaused* value: what the person has to do before it
+        /// runs again, "" where that isn't known
+        var pausedId = ""
     }
 
     struct Link: Identifiable {
@@ -332,7 +347,11 @@ private extension BotProgramScreen.Page {
             times: page.times.map {
                 .init(
                     key: $0.key, nextRunAt: sidecarDate(millis: $0.nextRunAtMillis), isPaused: $0.paused,
-                    monthSavingNanoUsd: $0.monthSavingNanoUsd, isOnThisDevice: $0.onThisDevice
+                    monthSavingNanoUsd: $0.monthSavingNanoUsd, isOnThisDevice: $0.onThisDevice,
+                    isNotStarting: $0.notStarting, skippedId: $0.skipped,
+                    skippedAt: sidecarDate(millis: $0.skippedAtMillis),
+                    failedId: $0.failed, failedAt: sidecarDate(millis: $0.failedAtMillis),
+                    isInterrupted: $0.interrupted, pausedId: $0.pausedFor
                 )
             },
             links: sidecarValues(page.links?.len(), { page.links?.get($0) }) {

@@ -115,7 +115,7 @@ private struct StoragePage: View {
     @ViewBuilder
     private var waits: some View {
         if screen.isMissingKeys {
-            KitAttention(title: sidecarText("storage_keys_missing"), actions: [])
+            KitAttention(title: SidecarDeviceWords.storageKeysMissing, actions: [])
                 .padding(.bottom, KitSpace.gap(.block))
         }
         if !screen.fullHolderName.isEmpty {

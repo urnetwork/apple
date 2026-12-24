@@ -202,8 +202,8 @@ enum ModelWords {
         switch errorId {
         case "download_corrupt": return sidecarText("models_pull_corrupt")
         case "download_unavailable": return sidecarText("models_pull_unavailable")
-        case "download_no_space": return sidecarText("models_pull_no_space")
-        case "model_refused": return sidecarText("models_pull_refused")
+        case "download_no_space": return SidecarDeviceWords.modelNoSpace
+        case "model_refused": return SidecarDeviceWords.modelRefused
         default: return sidecarText("models_pull_failed")
         }
     }

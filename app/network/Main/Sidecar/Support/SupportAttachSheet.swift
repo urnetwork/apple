@@ -61,7 +61,7 @@ struct SupportAttachSheet: View {
                 KitSection {
                     KitGroup {
                         KitRow(
-                            title: sidecarText("support_attach_device_logs"),
+                            title: SidecarDeviceWords.logs,
                             supporting: sidecarText("coming_soon"),
                             isEnabled: false
                         )

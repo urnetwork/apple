@@ -104,6 +104,41 @@ struct ApprovalNotesTests {
             #expect(PendingApproval(asked).actionId == "mail_send")
         }
     }
+
+    // MARK: another device decides
+
+    /// Without a key of its own this device offers nothing, and says why.
+    @Test func whatThisDeviceCannotSignForSaysWhy() {
+        let detail = SdkSidecarApprovalDetail()
+        #expect(PresenceWords.elsewhere(PendingApproval(detail).elsewhereId) == nil)
+        for id in [SdkSidecarPresenceKeyNone, SdkSidecarPresenceKeyUnsupported, "a newer reason"] {
+            detail.elsewhereId = id
+            #expect(PresenceWords.elsewhere(PendingApproval(detail).elsewhereId) == sidecarText("other_device_no_key_here"))
+        }
+        // one that was here has a way back
+        detail.elsewhereId = SdkSidecarPresenceKeyLost
+        #expect(PresenceWords.elsewhere(PendingApproval(detail).elsewhereId) == sidecarText("approval_key_lost"))
+    }
+
+    /// A run's card names the devices too, where they are known.
+    @Test func aRunsApprovalSaysWhyAndWhere() {
+        func words(_ devices: [String], _ whyId: String) -> String {
+            BotApprovalWords.elsewhere(devices, hasMore: false, whyId: whyId)
+        }
+        let why = sidecarText("other_device_no_key_here")
+        #expect(words([], SdkSidecarPresenceKeyNone) == why)
+        #expect(words(["Studio"], SdkSidecarPresenceKeyNone).hasPrefix(why))
+        #expect(words(["Studio"], SdkSidecarPresenceKeyNone).contains("Studio"))
+        #expect(words(["Studio"], "") == BotApprovalWords.elsewhere(["Studio"], hasMore: false))
+    }
+
+    @Test func aCheckThatDidNotPassSaysWhy() {
+        func words(_ presenceId: String) -> String? {
+            PendingApprovalWords.outcome(id: SdkSidecarApprovalsOutcomePresence, text: "", presenceId: presenceId)
+        }
+        #expect(words(SdkSidecarPresenceKeyRefused) == sidecarText("approval_key_refused"))
+        #expect(words("") == sidecarText("settings_approvals_presence"))
+    }
 }
 
 extension PendingApproval {

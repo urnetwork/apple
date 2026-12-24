@@ -141,7 +141,6 @@ private struct ModelTuningPage: View {
 
     private func button(_ action: KitAction, act: String, weight: KitWeight = .secondary) -> some View {
         KitButton(action: action, weight: weight, isFullWidth: true, isBusy: screen.actId == act)
-            .padding(.horizontal, KitSpace.edge)
             .padding(.top, KitSpace.gap(.block))
     }
 

@@ -57,7 +57,8 @@ private struct PendingApprovalsList: View {
             )
         } head: {
             KitOutcome(PendingApprovalWords.outcome(
-                id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId
+                id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId,
+                presenceId: screen.outcomePresenceId
             ))
             ComputeRequests()
             Group {
@@ -121,10 +122,17 @@ private struct PendingApprovalPage: View {
     @State private var confirmation: KitConfirmation?
 
     private var isIdle: Bool { screen.decidingId.isEmpty && controller != nil }
+    /// Why it is decided on another device, unless what the person can do here
+    /// says so already.
+    private var elsewhere: String? {
+        approval.instead.isEmpty ? PresenceWords.elsewhere(approval.elsewhereId) : nil
+    }
 
     var body: some View {
         KitScreen(title: PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)) {
-            KitOutcome(PendingApprovalWords.outcome(id: screen.outcomeId, text: screen.outcomeText))
+            KitOutcome(PendingApprovalWords.outcome(
+                id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId
+            ))
             notes(approval.meanings)
             // before the lines, or they stand under all of what they are about
             if PendingApprovalWords.isTainted(approval) {
@@ -167,7 +175,7 @@ private struct PendingApprovalPage: View {
         }
         .kitFoot(
             isShown: approval.offersApprove || approval.canDeny || approval.canRevoke
-                || !(approval.reasons + approval.instead).isEmpty,
+                || !(approval.reasons + approval.instead).isEmpty || elsewhere != nil,
             request: AnyHashable(approval.asked)
         ) {
             VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -177,6 +185,9 @@ private struct PendingApprovalPage: View {
                 ApprovalNotes(notes: approval.reasons, tone: .caution)
                 // what helps where this device takes no yes
                 ApprovalNotes(notes: approval.instead)
+                if let elsewhere {
+                    KitNote(text: elsewhere)
+                }
                 decisions
             }
         }

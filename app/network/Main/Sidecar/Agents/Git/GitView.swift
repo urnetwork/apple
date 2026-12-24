@@ -63,8 +63,8 @@ private struct GitPage: View {
             KitRead(
                 shown: screen.shown,
                 words: .page(
-                    empty: sidecarText("something_went_wrong"),
-                    failed: sidecarText("something_went_wrong"),
+                    empty: String(localized: "Couldn't load. Check your connection and try again."),
+                    failed: String(localized: "Couldn't load. Check your connection and try again."),
                     unavailable: GitWords.refusal(screen.unreadId)
                 ),
                 skeletonCount: 4,

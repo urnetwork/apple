@@ -16,6 +16,8 @@ struct BotThreadLinks {
     var page: (String) -> Void = { _ in }
     /// the whole output of a tool, by its row
     var output: (String) -> Void = { _ in }
+    /// a file that an answer names, in the folder of an agent (T44)
+    var file: (_ path: String, _ agentId: String) -> Void = { _, _ in }
     /// something the run left open (T35)
     var leftOpen: (String) -> Void = { _ in }
     /// the plan (T25)
@@ -153,7 +155,10 @@ struct BotThreadRowView: View, Equatable {
                     .font(themeManager.currentTheme.kitBodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
             } else {
-                BotRunText(text: text, color: themeManager.currentTheme.textColor)
+                VStack(alignment: .leading, spacing: KitSpace.s) {
+                    BotRunText(text: text, color: themeManager.currentTheme.textColor)
+                    BotAnswerFiles(text: text, onOpen: links.file)
+                }
             }
         }
     }

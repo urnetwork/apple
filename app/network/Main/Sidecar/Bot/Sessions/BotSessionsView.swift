@@ -17,6 +17,8 @@ struct BotSessionsView: View {
     let currentAgentId: String
     /// T1 shows the session of this agent
     let onOpen: (String) -> Void
+    /// a file that a search found named in a session
+    let onFile: (_ path: String, _ agentId: String) -> Void
     let onNew: () -> Void
     let onCompact: () -> Void
 
@@ -24,7 +26,7 @@ struct BotSessionsView: View {
         SidecarScreen(open: BotSessionsController.init) { screen, controller in
             BotSessionsPage(
                 screen: screen, controller: controller, words: words, currentAgentId: currentAgentId,
-                onNew: onNew, onCompact: onCompact
+                onFile: onFile, onNew: onNew, onCompact: onCompact
             )
             .modifier(BotSessionOpening(screen: screen, controller: controller, onOpen: onOpen))
         }
@@ -41,6 +43,7 @@ private struct BotSessionsPage: View {
     let screen: BotSessionsScreen?
     let controller: BotSessionsController?
     let currentAgentId: String
+    let onFile: (_ path: String, _ agentId: String) -> Void
     let onNew: () -> Void
     let onCompact: () -> Void
 
@@ -53,12 +56,14 @@ private struct BotSessionsPage: View {
         controller: BotSessionsController?,
         words: String,
         currentAgentId: String,
+        onFile: @escaping (_ path: String, _ agentId: String) -> Void,
         onNew: @escaping () -> Void,
         onCompact: @escaping () -> Void
     ) {
         self.screen = screen
         self.controller = controller
         self.currentAgentId = currentAgentId
+        self.onFile = onFile
         self.onNew = onNew
         self.onCompact = onCompact
         _query = State(initialValue: words)
@@ -114,7 +119,7 @@ private struct BotSessionsPage: View {
             onNewer: { controller?.loadNewer() },
             onAtNewest: { controller?.setAtNewest($0) }
         ) { session in
-            BotSessionRow(session: session, now: now, controller: controller, onCompact: onCompact)
+            BotSessionRow(session: session, now: now, controller: controller, onFile: onFile, onCompact: onCompact)
         } head: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 if let screen, shown.body == .content {
@@ -179,6 +184,7 @@ private struct BotSessionRow: View {
     let session: BotSessionsScreen.Session
     let now: Date
     let controller: BotSessionsController?
+    let onFile: (_ path: String, _ agentId: String) -> Void
     let onCompact: () -> Void
 
     var body: some View {
@@ -190,7 +196,9 @@ private struct BotSessionRow: View {
                 end: end
             )
             ForEach(Array(session.files.enumerated()), id: \.offset) { _, file in
-                KitRow(title: BotSessionWords.fileName(file.path), supporting: sidecarAddress(file.path))
+                KitRow(
+                    title: BotSessionWords.fileName(file.path), supporting: sidecarAddress(file.path), end: .go()
+                ) { onFile(file.path, file.agentId) }
             }
         }
     }

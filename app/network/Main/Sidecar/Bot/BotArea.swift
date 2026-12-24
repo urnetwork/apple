@@ -75,6 +75,7 @@ struct BotArea: View {
                 words: query,
                 currentAgentId: pages.agentId,
                 onOpen: run(agentId:),
+                onFile: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
                 onNew: { run(command: SdkSidecarBotCommandNew) },
                 onCompact: { run(command: SdkSidecarBotCommandCompact) }
             )
@@ -90,6 +91,7 @@ struct BotArea: View {
             BotLeftOpenView(
                 at: BotLeftOpenAt(agentId: agentId, runId: runId, itemId: itemId),
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onDraft: { open(.file($0)) },
                 onSession: run(agentId:)
             )
         case .attachedRuns(let runId):
@@ -113,6 +115,8 @@ struct BotArea: View {
             AmplifiersView(agentId: agentId) {
                 deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))])))
             }
+        case .file(let target):
+            FileEditorView(target: target, onClose: open.close)
         case .programs, .plan, .templates, .skills, .programPage:
             BotProgramsArea(
                 route: route,

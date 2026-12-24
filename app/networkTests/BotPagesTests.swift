@@ -151,7 +151,8 @@ struct BotPagesTests {
             id: "item", version: 1, revision: "1", groupId: "group", kindId: kindId, stateId: SdkSidecarLeftOpenStateOpen,
             title: "Retry twice", isUntrusted: false, isLate: isLate, waitsSince: Date(timeIntervalSince1970: 0),
             closedAt: nil, restoreUntil: nil, repository: "sidecar", branch: "retry", deviceName: "dana-laptop",
-            fromName: "", runCount: 3, canFinish: true, canDrop: true, canRestore: false, canRecommend: false, pageId: ""
+            fromName: "", agentId: "", runCount: 3, canFinish: true, canDrop: true, canRestore: false,
+            canRecommend: false, pageId: ""
         )
     }
 

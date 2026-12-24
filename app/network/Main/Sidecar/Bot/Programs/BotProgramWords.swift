@@ -43,7 +43,7 @@ enum BotProgramWords {
     static func place(_ place: BotProgramPlace) -> String {
         guard place.name.isEmpty else { return place.name }
         switch place.kindId {
-        case SdkSidecarProgramPlaceThisDevice: return sidecarText("manage_devices_this_device")
+        case SdkSidecarProgramPlaceThisDevice: return sidecarText("bot_run_this_device")
         case SdkSidecarProgramPlaceEnclave: return sidecarText("programs_place_enclave")
         default: return sidecarText("programs_place_device")
         }
@@ -118,7 +118,7 @@ enum BotProgramWords {
             KitOption(id: .kind(SdkSidecarProgramKindTemplate), label: sidecarText("templates")),
             KitOption(id: .kind(SdkSidecarProgramKindImport), label: sidecarText("programs_imported")),
             KitOption(id: .kind(SdkSidecarProgramKindDerived), label: sidecarText("programs_derived")),
-            KitOption(id: .place(SdkSidecarProgramPlaceThisDevice), label: sidecarText("manage_devices_this_device")),
+            KitOption(id: .place(SdkSidecarProgramPlaceThisDevice), label: sidecarText("bot_run_this_device")),
             KitOption(id: .place(SdkSidecarProgramPlaceDevice), label: sidecarText("programs_place_device")),
             KitOption(id: .place(SdkSidecarProgramPlaceEnclave), label: sidecarText("programs_place_enclave")),
         ]

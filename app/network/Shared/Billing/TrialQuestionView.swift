@@ -55,6 +55,7 @@ struct TrialQuestionView: View {
                         accessibilityIdentifier: "acceptance.trialQuestion.pay"
                     )
                 }
+                StillWorkingText(active: state.isAnswering)
                 if let otherWay = TrialQuestionText.otherWay(state) {
                     UrButton(
                         text: LocalizedStringKey(otherWay),
@@ -74,6 +75,8 @@ struct TrialQuestionView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding()
+        // a declined card or an unknown outcome shows only here
+        .sheetWaits(state.isAnswering)
     }
 }
 

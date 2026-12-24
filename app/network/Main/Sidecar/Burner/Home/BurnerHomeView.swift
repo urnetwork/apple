@@ -169,10 +169,8 @@ private struct BurnerHomePage: View {
                     isSelected: open.selected == .outbox,
                     action: { open(.outbox) }
                 )
-                .kitSegment(screen.create == nil ? .middle : .first)
             }
             indexer(screen)
-                .kitSegment(screen.create == nil || 0 < (outbox?.count ?? 0) ? .last : .only)
         }
     }
 
@@ -456,7 +454,6 @@ private struct BurnerNewInboxSheet: View {
                     )
                     if !isMade, let sendWhenApproved {
                         BurnerSendWhenApprovedRow(isOn: sendWhenApproved) { controller?.setSendWhenApproved($0) }
-                            .kitSegment(.last)
                     }
                 }
             }

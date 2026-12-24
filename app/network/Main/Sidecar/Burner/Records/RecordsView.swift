@@ -43,14 +43,12 @@ private struct RecordsPage: View {
                         end: .go(screen.flatMap { $0.receiverName.isEmpty ? nil : $0.receiverName }),
                         action: { open(.indexer) }
                     )
-                    .kitSegment(isMailOn ? .middle : .last)
                     if isMailOn {
                         KitRow(
                             title: sidecarText("burner_mail_tools"),
                             end: .go(),
                             action: { open(.mailTools(address: "", groupRepoId: "")) }
                         )
-                        .kitSegment(.last)
                     }
                 }
             }

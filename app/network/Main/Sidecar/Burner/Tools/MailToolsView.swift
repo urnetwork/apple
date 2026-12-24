@@ -134,7 +134,6 @@ private struct MailToolsPage: View {
                     title: sidecarText("burner_mail_tools_unsubscribe"),
                     supporting: sidecarText("burner_cleanup_from_list")
                 )
-                .kitSegment(.last)
             }
         }
     }

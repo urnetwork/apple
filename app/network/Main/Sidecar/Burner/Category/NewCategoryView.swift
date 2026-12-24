@@ -112,10 +112,11 @@ private struct NewCategoryPage: View {
                 if created.hasPassword, let controller {
                     let password = controller.newPassword()
                     if !password.isEmpty {
-                        KitRow(title: String(localized: "Password"))
-                            .kitSegment(.last)
-                        BurnerSecretText(text: password)
-                            .padding(.bottom, KitSpace.s)
+                        VStack(alignment: .leading, spacing: 0) {
+                            KitRow(title: String(localized: "Password"))
+                            BurnerSecretText(text: password)
+                                .padding(.bottom, KitSpace.s)
+                        }
                     }
                 } else if created.canAddPassword {
                     KitRow(
@@ -124,7 +125,6 @@ private struct NewCategoryPage: View {
                             ? .busy
                             : .act(KitAction(label: String(localized: "Create")) { controller?.addPassword() })
                     )
-                    .kitSegment(.last)
                 }
             }
         }

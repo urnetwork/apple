@@ -444,7 +444,7 @@ struct KitChoice<ID: Hashable>: View {
 
     private var rows: some View {
         KitGroup {
-            ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
+            ForEach(options) { option in
                 KitRow(
                     title: option.label,
                     supporting: option.detail,
@@ -453,7 +453,6 @@ struct KitChoice<ID: Hashable>: View {
                     isWhole: true,
                     action: { onSelect(option.id) }
                 )
-                .kitSegment(KitRules.place(index: index, count: options.count))
             }
         }
         .accessibilityElement(children: .contain)

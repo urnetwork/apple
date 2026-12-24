@@ -298,7 +298,6 @@ private struct IndexerMachineRows: View {
             supportingLines: 3,
             action: onKeeper
         )
-        .kitSegment(.last)
     }
 
     private var menu: [KitAction] {

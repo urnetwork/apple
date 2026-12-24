@@ -243,9 +243,7 @@ private struct CleanupCard: View {
                     ),
                     supporting: KitRules.facts(reasons)
                 )
-                .kitSegment(.middle)
                 KitRow(title: SenderWords.why(card.whyId))
-                    .kitSegment(card.subjects.isEmpty ? .last : .middle)
                 if !card.subjects.isEmpty {
                     VStack(alignment: .leading, spacing: KitSpace.xs) {
                         ForEach(Array(card.subjects.enumerated()), id: \.offset) { subject in
@@ -257,7 +255,6 @@ private struct CleanupCard: View {
                     }
                     .padding(.horizontal, KitSpace.edge)
                     .padding(.vertical, KitSpace.m)
-                    .kitSegment(.last)
                 }
             }
             if isOneSender {

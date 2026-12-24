@@ -97,6 +97,8 @@ extension SignOutScreen {
         case tryAgain
         case createCode
         case showDevices
+        /// where that work can still be pushed
+        case showWork
     }
 
     /// The button of its own weight. Nil while there is nothing to answer.
@@ -119,18 +121,18 @@ extension SignOutScreen {
     }
 
     /// Under it, as words.
-    var secondary: Act? {
+    var others: [Act] {
         switch stepId {
         case SignOutStep.ask:
-            return isLastDevice ? .signOut : nil
+            return (0 < unsavedSessionCount || 0 < unreadSessionCount ? [.showWork] : []) + (isLastDevice ? [.signOut] : [])
         case SignOutStep.shared:
-            return .showDevices
+            return [.showDevices]
         case SignOutStep.unreadable:
-            return .tryAgain
+            return [.tryAgain]
         case SignOutStep.failed:
-            return cantLeaveNow ? nil : .leave
+            return cantLeaveNow ? [] : [.leave]
         default:
-            return nil
+            return []
         }
     }
 
@@ -151,7 +153,7 @@ extension SignOutScreen {
         case SignOutStep.storage:
             return [sidecarText("sign_out_storage_own"), holds].filter { !$0.isEmpty }
         case SignOutStep.shared:
-            return [sidecarText("sign_out_storage_shared", others), sidecarText("sign_out_storage_shared_reach")]
+            return [sidecarText("sign_out_storage_shared", users), sidecarText("sign_out_storage_shared_reach")]
         case SignOutStep.moving:
             return [sidecarText("sign_out_storage_moving"), sidecarText("sign_out_found_again")]
         case SignOutStep.unreadable:
@@ -203,7 +205,7 @@ extension SignOutScreen {
     }
 
     /// "nas, sam-phone and 1 more device".
-    private var others: String {
+    private var users: String {
         let more = [
             Self.counted("sign_out_storage_more_devices", moreDeviceCount),
             Self.counted("sign_out_storage_more_people", morePersonCount),

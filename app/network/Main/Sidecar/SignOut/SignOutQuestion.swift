@@ -50,6 +50,8 @@ struct SignOutQuestionHost: ViewModifier {
         case .createCode:
             // on a device that is set up the set-up page makes a code
             return { enter?(.setUp) }
+        case .showWork:
+            return { deepLinkRouter.open(.place(.bot([.unsavedWork]))) }
         case .showDevices:
             return { deepLinkRouter.open(.place(.account([.sidecar(.otherDevices(.home))]))) }
         default:
@@ -80,8 +82,8 @@ private struct SignOutSheet: View {
                     ) {},
                     isBusy: screen.primary == nil
                 )
-                if let secondary = action(screen.secondary) {
-                    KitButton(action: secondary, weight: .text)
+                ForEach(screen.others.compactMap(action)) { other in
+                    KitButton(action: other, weight: .text)
                 }
             }
         }
@@ -108,6 +110,8 @@ private struct SignOutSheet: View {
             return KitAction(label: sidecarText("recovery_code_create"), run: run)
         case .showDevices:
             return KitAction(label: sidecarText("other_device_title"), run: run)
+        case .showWork:
+            return KitAction(label: sidecarText("kept_title"), run: run)
         }
     }
 }

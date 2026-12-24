@@ -37,9 +37,15 @@ struct SignOutTests {
         let screen = SignOutScreen(stepId: "ask", isLastDevice: true)
         #expect(screen.lines == said("sign_out_last_device"))
         #expect(screen.primary == .createCode)
-        #expect(screen.secondary == .signOut)
+        #expect(screen.others == [.signOut])
         #expect(SignOutScreen(stepId: "ask").primary == .signOut)
-        #expect(SignOutScreen(stepId: "ask").secondary == nil)
+        #expect(SignOutScreen(stepId: "ask").others.isEmpty)
+    }
+
+    /// The page where work can still be pushed, before Sign out.
+    @Test func unsavedWorkLeadsToItsPage() {
+        #expect(SignOutScreen(stepId: "ask", unsavedId: "known", unsavedSessionCount: 1).others == [.showWork])
+        #expect(SignOutScreen(stepId: "ask", unsavedId: "known", unreadSessionCount: 1, isLastDevice: true).others == [.showWork, .signOut])
     }
 
     /// The storage has a question of its own, whose yes is another call.
@@ -58,9 +64,9 @@ struct SignOutTests {
             #expect(SignOutScreen(stepId: step).primary == .leave)
         }
         #expect(SignOutScreen(stepId: "moving").lines == said("sign_out_storage_moving", "sign_out_found_again"))
-        #expect(SignOutScreen(stepId: "shared", otherNames: ["nas"]).secondary == .showDevices)
+        #expect(SignOutScreen(stepId: "shared", otherNames: ["nas"]).others == [.showDevices])
         #expect(SignOutScreen(stepId: "unreadable").primary == .leaveStorage)
-        #expect(SignOutScreen(stepId: "unreadable").secondary == .tryAgain)
+        #expect(SignOutScreen(stepId: "unreadable").others == [.tryAgain])
         for (error, ids) in [
             ("sign_out_offline", said("sign_out_offline")),
             ("sign_out_locked", said("sign_out_unlock_first", "sign_out_device_stays", "sign_out_found_again")),
@@ -70,12 +76,12 @@ struct SignOutTests {
             let screen = SignOutScreen(stepId: "failed", errorId: error)
             #expect(screen.lines == ids)
             #expect(screen.primary == .leave)
-            #expect(screen.secondary == nil)
+            #expect(screen.others.isEmpty)
         }
         let failed = SignOutScreen(stepId: "failed", errorId: "sign_out_failed")
         #expect(failed.lines == said("sign_out_failed"))
         #expect(failed.primary == .tryAgain)
-        #expect(failed.secondary == .leave)
+        #expect(failed.others == [.leave])
     }
 
     /// What it still finds out asks for nothing, and what goes on can't be

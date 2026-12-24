@@ -122,7 +122,7 @@ final class SidecarSignOut: ObservableObject {
             controller?.signOutAndLeave(shown.version)
         case .tryAgain:
             controller?.tryAgain()
-        case .createCode, .showDevices:
+        case .createCode, .showDevices, .showWork:
             // pages, which the window opens
             cancel()
         }

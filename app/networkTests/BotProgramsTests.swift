@@ -295,8 +295,8 @@ struct BotProgramsTests {
                 release: "1.2.0", repository: "acme/app", base: "0a1b", previous: "", blockedId: blockedId,
                 languages: [], unsupported: [], missingPins: missingPins, checks: [], files: [], changes: [],
                 instructions: "", hiddenCount: 0, prefix: "ur/", time: nil, runnerName: "", createNanoUsd: 0,
-                model: "", agents: [], draftModel: "", draftLabel: "", draftNanoUsd: 0, runBudgetNanoUsd: 0,
-                monthBudgetNanoUsd: 0
+                model: "", agents: [], canDraft: false, draftModel: "", draftLabel: "", draftNanoUsd: 0,
+                runBudgetNanoUsd: 0, monthBudgetNanoUsd: 0
             )
         }
         #expect(BotTemplateWords.blocked(plan(SdkSidecarTemplateNoRunner)) == sidecarText("templates_no_runner"))

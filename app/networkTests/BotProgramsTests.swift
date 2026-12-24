@@ -406,6 +406,32 @@ struct BotProgramsTests {
         )
     }
 
+    /// What holds now comes before what became of the last time, and a run
+    /// before a time that had none.
+    @Test func aScheduleSaysOneThingUnderItsNextTime() {
+        let next = sidecarText("programs_row_next_run", BotProgramWords.time(due))
+        let at = BotProgramWords.time(due)
+        func all(_ change: (inout BotProgramScreen.Times) -> Void) -> [String] {
+            times {
+                $0.skippedId = SdkSidecarScheduleSkippedLate
+                $0.skippedAt = due
+                $0.failedId = SdkSidecarScheduleFailedProvider
+                $0.failedAt = due
+                $0.isInterrupted = true
+                change(&$0)
+            }
+        }
+        #expect(all { _ in } == [next, sidecarText("programs_schedule_failed_provider", at)])
+        #expect(all { $0.failedId = "" } == [next, sidecarText("programs_schedule_interrupted")])
+        #expect(
+            all { $0.nextRunAt = nil; $0.isNotStarting = true } == [sidecarText("programs_schedule_not_starting")]
+        )
+        #expect(
+            all { $0.isPaused = true; $0.pausedId = SdkSidecarSchedulePausedBudget }
+                == [sidecarText("programs_schedule_paused_budget")]
+        )
+    }
+
     @Test func aPausedScheduleSaysWhatThePersonHasToDo() {
         for (id, words) in [
             (SdkSidecarSchedulePausedApproval, "programs_schedule_paused_approval"),

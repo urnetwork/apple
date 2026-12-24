@@ -146,20 +146,28 @@ enum BotProgramWords {
         ])
     }
 
-    /// When it runs next, and in a line of its own what keeps it from running.
+    /// When it runs next, or what a paused one waits for, and under that one
+    /// sentence at most: that this computer starts none now, else what became of
+    /// the last time (PORTING-PROGRAMS.md has the order).
     static func times(_ times: BotProgramScreen.Times) -> String? {
+        let saving = times.monthSavingNanoUsd == 0
+            ? nil : sidecarText("programs_local_month_saving", money(times.monthSavingNanoUsd))
+        let sentence = paused(times.pausedId)
         let lines = [
-            KitRules.facts([
-                paused(times.pausedId) ?? next(isPaused: times.isPaused, at: times.nextRunAt),
-                times.monthSavingNanoUsd == 0
-                    ? nil : sidecarText("programs_local_month_saving", money(times.monthSavingNanoUsd)),
-            ]),
-            times.isNotStarting ? sidecarText("programs_schedule_not_starting") : nil,
-            skipped(times),
-            failed(times),
-            times.isInterrupted ? sidecarText("programs_schedule_interrupted") : nil,
+            sentence,
+            KitRules.facts([sentence == nil ? next(isPaused: times.isPaused, at: times.nextRunAt) : nil, saving]),
+            times.isPaused ? nil : trouble(times),
         ].compactMap { $0 }
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    private static func trouble(_ times: BotProgramScreen.Times) -> String? {
+        if times.isNotStarting {
+            return sidecarText("programs_schedule_not_starting")
+        }
+        return failed(times)
+            ?? (times.isInterrupted ? sidecarText("programs_schedule_interrupted") : nil)
+            ?? skipped(times)
     }
 
     /// Why the time that was due last had no run; nil where it had one.

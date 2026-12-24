@@ -515231,6 +515231,185 @@
         }
       }
     },
+    "programs_runner_not_starting" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. In the list of devices that could run a schedule, under this computer's name: its app or helper can't start schedules now, so it can't be chosen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكنه بدء البرامج المجدولة الآن"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teď nemůže spouštět naplánované programy"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kann gerade keine geplanten Programme starten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορεί να ξεκινήσει προγραμματισμένα προγράμματα αυτή τη στιγμή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t start scheduled programs right now"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puede iniciar programas programados en este momento"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puede iniciar programas programados en este momento"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puede iniciar programas programados en este momento"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اکنون نمی‌تواند برنامه‌های زمان‌بندی‌شده را شروع کند"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne peut pas lancer de programmes planifiés pour le moment"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא יכול להפעיל כרגע תוכניות מתוזמנות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी शेड्यूल किए गए प्रोग्राम शुरू नहीं कर सकता"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum bisa memulai program terjadwal saat ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento non può avviare programmi pianificati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在、スケジュールされたプログラムを開始できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금은 예약된 프로그램을 시작할 수 없음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan nu geen geplande programma’s starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie może teraz uruchamiać zaplanowanych programów"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não consegue iniciar programas agendados neste momento"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não consegue iniciar programas agendados no momento"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não consegue iniciar programas agendados neste momento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас не может запускать программы по расписанию"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kan inte starta schemalagda program just nu"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มโปรแกรมที่กำหนดเวลาไว้ไม่ได้ในขณะนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şu anda zamanlanmış programları başlatamıyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз не може запускати програми за розкладом"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiện không thể khởi động các chương trình đã lên lịch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前无法启动定时程序"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前無法啟動排程程式"
+          }
+        }
+      }
+    },
     "programs_runner_temporary" : {
       "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. About a device that can run a program: a temporary one (an enclave) that is deleted after its work.",
       "localizations" : {
@@ -516126,6 +516305,1259 @@
         }
       }
     },
+    "programs_schedule_failed_plan_limit" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the person's own subscription at an AI provider was used up for now. It resets by itself, and the next run still comes. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل التشغيل المقرر %@: بلغت خطة الذكاء الاصطناعي لديك حدّها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ selhalo: váš plán AI dosáhl svého limitu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf ist fehlgeschlagen: Dein KI-Tarif hatte sein Limit erreicht."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ απέτυχε: το πρόγραμμα AI σας είχε φτάσει το όριό του."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ failed: your AI plan had reached its limit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: tu plan de IA había llegado a su límite."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: tu plan de IA había llegado a su límite."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: tu plan de IA había llegado a su límite."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ ناموفق بود: طرح هوش مصنوعی شما به سقف خود رسیده بود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ a échoué : votre forfait d’IA avait atteint sa limite."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ נכשלה: תוכנית ה־AI שלך הגיעה למגבלה שלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन विफल रहा: आपका AI प्लान अपनी सीमा तक पहुँच चुका था।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ gagal: paket AI Anda sudah mencapai batasnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ non è riuscita: il tuo piano di IA aveva raggiunto il limite."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行は失敗しました。ご利用の AI プランが上限に達していました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 예정된 실행이 실패했습니다. AI 요금제가 한도에 도달했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ is mislukt: je AI-abonnement had de limiet bereikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchomienie zaplanowane na %@ nie powiodło się: Twój plan AI osiągnął limit."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: o seu plano de IA tinha atingido o limite."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: seu plano de IA tinha atingido o limite."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: o seu plano de IA tinha atingido o limite."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, не удался: ваш тариф ИИ исчерпал свой лимит."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ misslyckades: ditt AI-abonnemang hade nått sin gräns."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันที่กำหนดไว้ %@ ล้มเหลว: แพ็กเกจ AI ของคุณถึงขีดจำกัดแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma başarısız oldu: AI planın sınırına ulaşmıştı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, не вдався: ваш тариф ШІ вичерпав свій ліміт."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ thất bại: gói AI của bạn đã đạt giới hạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行失败：你的 AI 套餐已达到上限。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行失敗：你的 AI 計劃已達到上限。"
+          }
+        }
+      }
+    },
+    "programs_schedule_failed_provider" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the AI model or the way to it didn't answer. The next run still comes. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل التشغيل المقرر %@: تعذّر الوصول إلى نموذج الذكاء الاصطناعي."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ selhalo: model AI nebyl dostupný."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf ist fehlgeschlagen: Das KI-Modell war nicht erreichbar."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ απέτυχε: δεν ήταν δυνατή η επικοινωνία με το μοντέλο AI."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ failed: the AI model couldn’t be reached."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: no se pudo acceder al modelo de IA."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: no se pudo acceder al modelo de IA."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: no se pudo acceder al modelo de IA."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ ناموفق بود: دسترسی به مدل هوش مصنوعی ممکن نشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ a échoué : le modèle d’IA était injoignable."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ נכשלה: לא ניתן היה להגיע למודל ה־AI."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन विफल रहा: AI मॉडल तक नहीं पहुँचा जा सका।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ gagal: model AI tidak dapat dijangkau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ non è riuscita: il modello di IA non era raggiungibile."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行は失敗しました。AI モデルに接続できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 예정된 실행이 실패했습니다. AI 모델에 연결할 수 없었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ is mislukt: het AI-model was niet bereikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchomienie zaplanowane na %@ nie powiodło się: nie można było połączyć się z modelem AI."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: não foi possível contactar o modelo de IA."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: não foi possível acessar o modelo de IA."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: não foi possível contactar o modelo de IA."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, не удался: ИИ-модель была недоступна."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ misslyckades: det gick inte att nå AI-modellen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันที่กำหนดไว้ %@ ล้มเหลว: เชื่อมต่อกับโมเดล AI ไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma başarısız oldu: AI modeline ulaşılamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, не вдався: ШІ-модель була недоступна."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ thất bại: không thể kết nối với mô hình AI."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行失败：无法连接到 AI 模型。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行失敗：無法連接到 AI 模型。"
+          }
+        }
+      }
+    },
+    "programs_schedule_failed_spend_limit" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run failed, because the most that the person allows their agents to spend in a day or a month left no room for it. The next run still comes. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل التشغيل المقرر %@: كان سيتجاوز حد الإنفاق الذي وضعته."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ selhalo: překročilo by váš limit útraty."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf ist fehlgeschlagen: Er hätte dein Ausgabenlimit überschritten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ απέτυχε: θα ξεπερνούσε το όριο δαπανών σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ failed: it would have gone over your spending limit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: habría superado tu límite de gasto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: habría superado tu límite de gasto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ falló: habría superado tu límite de gasto."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ ناموفق بود: از سقف هزینهٔ شما فراتر می‌رفت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ a échoué : elle aurait dépassé votre limite de dépenses."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ נכשלה: היא הייתה חורגת ממגבלת ההוצאה שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन विफल रहा: यह आपकी खर्च सीमा से आगे निकल जाता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ gagal: proses itu akan melebihi batas pengeluaran Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ non è riuscita: avrebbe superato il tuo limite di spesa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行は失敗しました。支出の上限を超えるところでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 예정된 실행이 실패했습니다. 지출 한도를 초과하게 되기 때문입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ is mislukt: je bestedingslimiet zou zijn overschreden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchomienie zaplanowane na %@ nie powiodło się: przekroczyłoby Twój limit wydatków."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: teria ultrapassado o seu limite de despesas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: ela ultrapassaria seu limite de gastos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ falhou: teria ultrapassado o seu limite de despesas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, не удался: он превысил бы ваш лимит расходов."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ misslyckades: den skulle ha överskridit din utgiftsgräns."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันที่กำหนดไว้ %@ ล้มเหลว: จะเกินวงเงินใช้จ่ายของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma başarısız oldu: Harcama sınırını aşacaktı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, не вдався: він перевищив би ваш ліміт витрат."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ thất bại: nó sẽ vượt quá hạn mức chi tiêu của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行失败：它会超出你的支出上限。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行失敗：它會超出你的支出上限。"
+          }
+        }
+      }
+    },
+    "programs_schedule_failed_unanswered" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run asked the person something, for example an approval, and was ended after the time it may wait. The next run still comes. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُوقف التشغيل المقرر %@: انتظر إجابتك مدة أطول من اللازم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ bylo zastaveno: příliš dlouho čekalo na vaši odpověď."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf wurde beendet: Er hat zu lange auf deine Antwort gewartet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ διακόπηκε: περίμενε πάρα πολύ την απάντησή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ was stopped: it waited too long for your answer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ se detuvo: esperó tu respuesta demasiado tiempo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ se detuvo: esperó tu respuesta demasiado tiempo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ se detuvo: esperó tu respuesta demasiado tiempo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ متوقف شد: بیش از حد منتظر پاسخ شما ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ a été arrêtée : elle a attendu votre réponse trop longtemps."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ הופסקה: היא המתינה לתשובה שלך זמן רב מדי."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन रोक दिया गया: इसने आपके जवाब का बहुत देर तक इंतज़ार किया।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ dihentikan: terlalu lama menunggu jawaban Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ è stata interrotta: ha atteso troppo a lungo la tua risposta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行は停止されました。回答を待つ時間が長すぎました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 예정된 실행이 중지되었습니다. 답변을 너무 오래 기다렸습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ is gestopt: er is te lang op je antwoord gewacht."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchomienie zaplanowane na %@ zostało zatrzymane: zbyt długo czekało na Twoją odpowiedź."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi interrompida: esperou demasiado tempo pela sua resposta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi interrompida: esperou tempo demais pela sua resposta."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi interrompida: esperou demasiado tempo pela sua resposta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, остановлен: он слишком долго ждал вашего ответа."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ stoppades: den väntade för länge på ditt svar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันที่กำหนดไว้ %@ ถูกหยุด: รอคำตอบของคุณนานเกินไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma durduruldu: Yanıtını çok uzun süre bekledi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, зупинено: він надто довго чекав на вашу відповідь."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ đã bị dừng: nó chờ câu trả lời của bạn quá lâu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行已停止：等待你的答复时间过长。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行已停止：等待你的答覆時間過長。"
+          }
+        }
+      }
+    },
+    "programs_schedule_failed_unfinished" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last run stopped for another reason before its work was done. The next run still comes. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انتهى التشغيل المقرر %@ قبل أن يكتمل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ skončilo dřív, než bylo hotové."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf endete, bevor er fertig war."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ τελείωσε πριν ολοκληρωθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ ended before it was done."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ terminó antes de completarse."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ terminó antes de completarse."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ejecución prevista para %@ terminó antes de completarse."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ پیش از کامل شدن پایان یافت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ s’est terminée avant d’être achevée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ הסתיימה לפני שהושלמה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन पूरा होने से पहले खत्म हो गया।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ berakhir sebelum selesai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ è terminata prima di essere completata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行は、完了する前に終了しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 예정된 실행이 완료되기 전에 끝났습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ eindigde voordat die klaar was."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchomienie zaplanowane na %@ zakończyło się przed ukończeniem."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ terminou antes de estar concluída."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ terminou antes de ser concluída."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ terminou antes de estar concluída."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, прервался до завершения."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ avslutades innan den var klar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันที่กำหนดไว้ %@ สิ้นสุดก่อนที่จะเสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma tamamlanmadan sona erdi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, закінчився до завершення."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ kết thúc trước khi hoàn thành."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行在完成前就结束了。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行在完成前就結束了。"
+          }
+        }
+      }
+    },
+    "programs_schedule_interrupted" : {
+      "comment" : "On a program's page and its schedule: the run that the schedule started last was cut off because the app was closed or the computer went off. It is not started again by itself; the schedule goes on with its next time.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقّف التشغيل الأخير عند إغلاق التطبيق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslední spuštění se zastavilo při zavření aplikace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Lauf wurde beim Schließen der App unterbrochen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η τελευταία εκτέλεση σταμάτησε όταν έκλεισε η εφαρμογή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last run stopped when the app closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última ejecución se detuvo al cerrarse la app."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última ejecución se detuvo al cerrarse la app."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última ejecución se detuvo al cerrarse la app."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخرین اجرا با بسته شدن برنامه متوقف شد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dernière exécution s’est arrêtée à la fermeture de l’app."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה האחרונה נעצרה כשהאפליקציה נסגרה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला रन ऐप बंद होने पर रुक गया।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses terakhir berhenti saat aplikasi ditutup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ultima esecuzione si è interrotta alla chiusura dell’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の実行は、アプリが終了したときに中断しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 실행이 앱이 닫히면서 중단되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De laatste uitvoering stopte toen de app werd gesloten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie uruchomienie zatrzymało się po zamknięciu aplikacji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última execução parou quando a app foi fechada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última execução parou quando o app foi fechado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última execução parou quando a app foi fechada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний запуск остановился при закрытии приложения."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den senaste körningen stannade när appen stängdes."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันครั้งล่าสุดหยุดลงเมื่อแอปปิด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son çalıştırma, uygulama kapandığında durdu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останній запуск зупинився, коли застосунок закрився."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy gần nhất đã dừng khi ứng dụng đóng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次运行在应用关闭时停止了。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次執行在應用程式關閉時停止了。"
+          }
+        }
+      }
+    },
+    "programs_schedule_not_starting" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. Under the schedule, on a computer whose app or helper should start it but can't now. The schedule names this computer, so nothing would run until something changes.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع هذا الكمبيوتر بدء البرامج المجدولة الآن، لذلك لن يعمل هذا. اختر جهازًا آخر، أو أعد تشغيل URnetwork هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento počítač teď nemůže spouštět naplánované programy, takže se toto nespustí. Vyberte jiné zařízení, nebo zde URnetwork restartujte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Computer kann gerade keine geplanten Programme starten, daher läuft dies nicht. Wähle ein anderes Gerät oder starte URnetwork hier neu."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο υπολογιστής δεν μπορεί να ξεκινήσει προγραμματισμένα προγράμματα αυτή τη στιγμή, οπότε αυτό δεν θα εκτελεστεί. Επιλέξτε άλλη συσκευή ή επανεκκινήστε το URnetwork εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer can’t start scheduled programs right now, so this won’t run. Choose another device, or restart URnetwork here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este equipo no puede iniciar programas programados en este momento, así que esto no se ejecutará. Elige otro dispositivo o reinicia URnetwork aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este equipo no puede iniciar programas programados en este momento, así que esto no se ejecutará. Elige otro dispositivo o reinicia URnetwork aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este equipo no puede iniciar programas programados en este momento, así que esto no se ejecutará. Elige otro dispositivo o reinicia URnetwork aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این رایانه اکنون نمی‌تواند برنامه‌های زمان‌بندی‌شده را شروع کند، بنابراین این اجرا نمی‌شود. دستگاه دیگری انتخاب کنید یا URnetwork را همین‌جا دوباره راه‌اندازی کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet ordinateur ne peut pas lancer de programmes planifiés pour le moment, donc celui-ci ne s’exécutera pas. Choisissez un autre appareil ou redémarrez URnetwork ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב הזה לא יכול להפעיל כרגע תוכניות מתוזמנות, ולכן זה לא ירוץ. אפשר לבחור מכשיר אחר, או להפעיל כאן מחדש את URnetwork."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कंप्यूटर अभी शेड्यूल किए गए प्रोग्राम शुरू नहीं कर सकता, इसलिए यह नहीं चलेगा। कोई दूसरा डिवाइस चुनें या यहाँ URnetwork को फिर से शुरू करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputer ini belum bisa memulai program terjadwal saat ini, jadi ini tidak akan berjalan. Pilih perangkat lain, atau mulai ulang URnetwork di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento questo computer non può avviare programmi pianificati, quindi questo non verrà eseguito. Scegli un altro dispositivo o riavvia URnetwork qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターは現在、スケジュールされたプログラムを開始できないため、これは実行されません。別のデバイスを選ぶか、ここで URnetwork を再起動してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터는 지금 예약된 프로그램을 시작할 수 없어 이 프로그램이 실행되지 않습니다. 다른 기기를 선택하거나 여기에서 URnetwork를 다시 시작하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze computer kan nu geen geplande programma’s starten, dus dit wordt niet uitgevoerd. Kies een ander apparaat of start URnetwork hier opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten komputer nie może teraz uruchamiać zaplanowanych programów, więc ten się nie uruchomi. Wybierz inne urządzenie albo uruchom tu ponownie URnetwork."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue iniciar programas agendados neste momento, por isso este não será executado. Escolha outro dispositivo ou reinicie o URnetwork aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue iniciar programas agendados no momento, então este não será executado. Escolha outro dispositivo ou reinicie o URnetwork aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue iniciar programas agendados neste momento, por isso este não será executado. Escolha outro dispositivo ou reinicie o URnetwork aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас этот компьютер не может запускать программы по расписанию, поэтому запуска не будет. Выберите другое устройство или перезапустите здесь URnetwork."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här datorn kan inte starta schemalagda program just nu, så det här körs inte. Välj en annan enhet eller starta om URnetwork här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คอมพิวเตอร์เครื่องนี้เริ่มโปรแกรมที่กำหนดเวลาไว้ไม่ได้ในขณะนี้ โปรแกรมนี้จึงจะไม่ทำงาน เลือกอุปกรณ์อื่น หรือเริ่ม URnetwork ใหม่ที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayar şu anda zamanlanmış programları başlatamıyor, bu yüzden bu çalışmayacak. Başka bir cihaz seç veya URnetwork’ü burada yeniden başlat."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз цей комп’ютер не може запускати програми за розкладом, тому запуску не буде. Виберіть інший пристрій або перезапустіть тут URnetwork."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy tính này hiện không thể khởi động các chương trình đã lên lịch, nên chương trình này sẽ không chạy. Hãy chọn thiết bị khác hoặc khởi động lại URnetwork tại đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这台电脑目前无法启动定时程序，因此它不会运行。请选择其他设备，或在这里重新启动 URnetwork。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這部電腦目前無法啟動排程程式，因此它不會執行。請選擇其他裝置，或在這裡重新啟動 URnetwork。"
+          }
+        }
+      }
+    },
     "programs_schedule_notice" : {
       "comment" : "Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.",
       "localizations" : {
@@ -516301,6 +517733,1796 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "超出批准範圍或讀取不受信任的輸入後執行操作時，執行會暫停並通知你。"
+          }
+        }
+      }
+    },
+    "programs_schedule_notice_failed" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: a run that the schedule started failed, the first after one that didn't. The next one still comes.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فشل تشغيل مجدول. يستمر الجدول."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naplánované spuštění selhalo. Plán pokračuje."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein geplanter Lauf ist fehlgeschlagen. Der Zeitplan läuft weiter."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μια προγραμματισμένη εκτέλεση απέτυχε. Το χρονοδιάγραμμα συνεχίζεται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A scheduled run failed. The schedule goes on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló una ejecución programada. El horario continúa."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló una ejecución programada. El horario continúa."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló una ejecución programada. El horario continúa."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک اجرای زمان‌بندی‌شده ناموفق بود. زمان‌بندی ادامه دارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une exécution planifiée a échoué. La planification continue."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הרצה מתוזמנת נכשלה. התזמון נמשך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक शेड्यूल किया गया रन विफल रहा। शेड्यूल जारी है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satu proses terjadwal gagal. Jadwal tetap berjalan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’esecuzione pianificata non è riuscita. La pianificazione continua."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スケジュールされた実行が失敗しました。スケジュールは続きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "예약된 실행이 실패했습니다. 일정은 계속됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een geplande uitvoering is mislukt. Het schema gaat door."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaplanowane uruchomienie nie powiodło się. Harmonogram działa dalej."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma execução agendada falhou. O agendamento continua."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma execução agendada falhou. O agendamento continua."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma execução agendada falhou. O agendamento continua."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск по расписанию не удался. Расписание продолжает действовать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En schemalagd körning misslyckades. Schemat fortsätter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันตามกำหนดเวลาล้มเหลว กำหนดเวลายังทำงานต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamanlanmış bir çalıştırma başarısız oldu. Zamanlama devam ediyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск за розкладом не вдався. Розклад діє далі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một lần chạy theo lịch đã thất bại. Lịch vẫn tiếp tục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次定时运行失败了。排程会继续。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次排程執行失敗了。排程會繼續。"
+          }
+        }
+      }
+    },
+    "programs_schedule_notice_paused" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. The text of a system notification whose title is the program's name: its schedule runs no more until the person does something, which the program's page says.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجدول متوقف مؤقتًا. افتح البرنامج لمعرفة ما عليك فعله."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plán je pozastaven. Otevřete program a zjistěte, co dělat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Zeitplan ist pausiert. Öffne das Programm, um zu sehen, was zu tun ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το χρονοδιάγραμμα είναι σε παύση. Ανοίξτε το πρόγραμμα για να δείτε τι να κάνετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The schedule is paused. Open the program to see what to do."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El horario está en pausa. Abre el programa para ver qué hacer."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El horario está en pausa. Abre el programa para ver qué hacer."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El horario está en pausa. Abre el programa para ver qué hacer."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زمان‌بندی متوقف شده است. برنامه را باز کنید تا ببینید چه باید کرد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La planification est en pause. Ouvrez le programme pour voir quoi faire."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התזמון מושהה. יש לפתוח את התוכנית כדי לראות מה לעשות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शेड्यूल रुका हुआ है। क्या करना है, यह देखने के लिए प्रोग्राम खोलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jadwal dijeda. Buka programnya untuk melihat apa yang perlu dilakukan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pianificazione è in pausa. Apri il programma per vedere cosa fare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スケジュールは一時停止中です。プログラムを開いて、必要な操作を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일정이 일시중지되었습니다. 프로그램을 열어 해야 할 일을 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het schema is gepauzeerd. Open het programma om te zien wat je moet doen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harmonogram jest wstrzymany. Otwórz program, aby zobaczyć, co zrobić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O agendamento está em pausa. Abra o programa para ver o que fazer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O agendamento está em pausa. Abra o programa para ver o que fazer."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O agendamento está em pausa. Abra o programa para ver o que fazer."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Расписание приостановлено. Откройте программу, чтобы узнать, что делать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schemat är pausat. Öppna programmet för att se vad du ska göra."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำหนดเวลาหยุดชั่วคราว เปิดโปรแกรมเพื่อดูว่าต้องทำอะไร"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamanlama duraklatıldı. Ne yapacağını görmek için programı aç."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розклад призупинено. Відкрийте програму, щоб дізнатися, що робити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lịch đã tạm dừng. Hãy mở chương trình để xem cần làm gì."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排程已暂停。打开程序查看需要做什么。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排程已暫停。開啟程式查看需要做什麼。"
+          }
+        }
+      }
+    },
+    "programs_schedule_paused_approval" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف مؤقتًا: لم تعد موافقتك تشمل هذا البرنامج، مثلًا لأن البرنامج تغيّر. افتح الجدول وأكّده مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaveno: vaše schválení už tento program nepokrývá, například proto, že se program změnil. Otevřete plán a znovu ho potvrďte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert: Deine Freigabe deckt dieses Programm nicht mehr ab, zum Beispiel weil sich das Programm geändert hat. Öffne den Zeitplan und bestätige ihn erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε παύση: η έγκρισή σας δεν καλύπτει πλέον αυτό το πρόγραμμα, για παράδειγμα επειδή το πρόγραμμα άλλαξε. Ανοίξτε το χρονοδιάγραμμα και επιβεβαιώστε το ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف شده: تأیید شما دیگر این برنامه را پوشش نمی‌دهد، مثلاً چون برنامه تغییر کرده است. زمان‌بندی را باز کنید و دوباره آن را تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause : votre autorisation ne couvre plus ce programme, par exemple parce qu’il a changé. Ouvrez la planification et confirmez-la à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מושהה: האישור שלך כבר לא מכסה את התוכנית הזו, למשל כי התוכנית השתנתה. יש לפתוח את התזמון ולאשר אותו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रुका हुआ: आपकी मंज़ूरी अब इस प्रोग्राम पर लागू नहीं होती, जैसे कि प्रोग्राम बदल जाने के कारण। शेड्यूल खोलें और उसकी फिर से पुष्टि करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijeda: persetujuan Anda tidak lagi mencakup program ini, misalnya karena programnya berubah. Buka jadwalnya dan konfirmasikan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa: la tua autorizzazione non copre più questo programma, per esempio perché il programma è cambiato. Apri la pianificazione e confermala di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止中：プログラムが変更されたなどの理由で、承認の対象から外れています。スケジュールを開いて、もう一度確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시중지됨: 프로그램이 변경되는 등의 이유로 승인이 더 이상 이 프로그램에 적용되지 않습니다. 일정을 열고 다시 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerd: je toestemming geldt niet meer voor dit programma, bijvoorbeeld omdat het programma is gewijzigd. Open het schema en bevestig het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano: Twoja zgoda nie obejmuje już tego programu, na przykład dlatego, że program się zmienił. Otwórz harmonogram i potwierdź go ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: a sua autorização já não abrange este programa, por exemplo, porque o programa foi alterado. Abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: sua autorização não cobre mais este programa, por exemplo, porque o programa mudou. Abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: a sua autorização já não abrange este programa, por exemplo, porque o programa foi alterado. Abra o agendamento e confirme-o novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено: ваше разрешение больше не распространяется на эту программу, например потому, что она изменилась. Откройте расписание и подтвердите его ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausat: ditt godkännande gäller inte längre för det här programmet, till exempel för att programmet har ändrats. Öppna schemat och bekräfta det igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดชั่วคราว: การอนุมัติของคุณไม่ครอบคลุมโปรแกรมนี้แล้ว เช่น เพราะโปรแกรมมีการเปลี่ยนแปลง เปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatıldı: Onayın artık bu programı kapsamıyor, örneğin program değiştiği için. Zamanlamayı aç ve yeniden onayla."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинено: ваш дозвіл більше не поширюється на цю програму, наприклад, бо вона змінилася. Відкрийте розклад і підтвердьте його ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tạm dừng: phê duyệt của bạn không còn áp dụng cho chương trình này, chẳng hạn vì chương trình đã thay đổi. Hãy mở lịch và xác nhận lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停：你的批准不再适用于此程序，例如因为程序已更改。请打开排程并重新确认。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暫停：你的批准不再適用於此程式，例如因為程式已更改。請開啟排程並重新確認。"
+          }
+        }
+      }
+    },
+    "programs_schedule_paused_balance" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the credit for AI models and enclaves is used up. Compute balance as in account_compute_balance. Says what to do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف مؤقتًا: لم يتبقَّ أي رصيد حوسبة. أضف إليه، ثم افتح الجدول وأكّده مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaveno: nezbývá žádný výpočetní zůstatek. Doplňte ho, potom otevřete plán a znovu ho potvrďte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert: Es ist kein Rechenguthaben mehr da. Lade es auf, öffne dann den Zeitplan und bestätige ihn erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε παύση: δεν απομένει υπόλοιπο υπολογισμού. Προσθέστε υπόλοιπο, μετά ανοίξτε το χρονοδιάγραμμα και επιβεβαιώστε το ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused: there is no compute balance left. Add to it, then open the schedule and confirm it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف شده: موجودی پردازش تمام شده است. آن را افزایش دهید، سپس زمان‌بندی را باز کنید و دوباره آن را تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause : il n’y a plus de solde de calcul. Rechargez-le, puis ouvrez la planification et confirmez-la à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מושהה: לא נותרה יתרת מחשוב. יש להוסיף יתרה, ואז לפתוח את התזמון ולאשר אותו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रुका हुआ: कोई कंप्यूट बैलेंस नहीं बचा है। बैलेंस जोड़ें, फिर शेड्यूल खोलें और उसकी फिर से पुष्टि करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijeda: tidak ada saldo komputasi yang tersisa. Tambahkan saldo, lalu buka jadwalnya dan konfirmasikan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa: il saldo di calcolo è esaurito. Ricaricalo, poi apri la pianificazione e confermala di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止中：コンピュート残高がありません。残高を追加してから、スケジュールを開いて、もう一度確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시중지됨: 남은 컴퓨팅 잔액이 없습니다. 잔액을 추가한 다음 일정을 열고 다시 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerd: er is geen rekentegoed meer. Vul het aan, open daarna het schema en bevestig het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano: nie ma już salda obliczeniowego. Doładuj je, a następnie otwórz harmonogram i potwierdź go ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: já não há saldo de computação. Adicione saldo e, depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: não há mais saldo de computação. Adicione saldo e, depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: já não há saldo de computação. Adicione saldo e, depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено: баланс вычислений исчерпан. Пополните его, затем откройте расписание и подтвердите его ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausat: det finns inget beräkningssaldo kvar. Fyll på det, öppna sedan schemat och bekräfta det igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดชั่วคราว: ไม่มียอดเครดิตประมวลผลเหลือแล้ว เติมยอดเครดิต จากนั้นเปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatıldı: Hesaplama bakiyesi kalmadı. Bakiye ekle, ardından zamanlamayı aç ve yeniden onayla."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинено: баланс обчислень вичерпано. Поповніть його, потім відкрийте розклад і підтвердьте його ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tạm dừng: không còn số dư điện toán. Hãy nạp thêm, sau đó mở lịch và xác nhận lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停：算力余额已用完。请充值，然后打开排程并重新确认。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暫停：算力餘額已用完。請增值，然後開啟排程並重新確認。"
+          }
+        }
+      }
+    },
+    "programs_schedule_paused_budget" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the money that the person gave this schedule for a run or a month is used up. Says what to do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف مؤقتًا: نفدت ميزانية هذا الجدول. افتح الجدول وارفع الميزانية وأكّده مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaveno: rozpočet tohoto plánu je vyčerpaný. Otevřete plán, zvyšte rozpočet a znovu ho potvrďte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert: Das Budget dieses Zeitplans ist aufgebraucht. Öffne den Zeitplan, erhöhe das Budget und bestätige ihn erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε παύση: ο προϋπολογισμός αυτού του χρονοδιαγράμματος έχει εξαντληθεί. Ανοίξτε το χρονοδιάγραμμα, αυξήστε τον προϋπολογισμό και επιβεβαιώστε το ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused: this schedule’s budget is used up. Open the schedule, raise the budget and confirm it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف شده: بودجهٔ این زمان‌بندی تمام شده است. زمان‌بندی را باز کنید، بودجه را افزایش دهید و دوباره آن را تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause : le budget de cette planification est épuisé. Ouvrez la planification, augmentez le budget et confirmez-la à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מושהה: התקציב של התזמון הזה נוצל. יש לפתוח את התזמון, להגדיל את התקציב ולאשר אותו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रुका हुआ: इस शेड्यूल का बजट खत्म हो गया है। शेड्यूल खोलें, बजट बढ़ाएँ और उसकी फिर से पुष्टि करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijeda: anggaran jadwal ini sudah habis. Buka jadwalnya, naikkan anggarannya, dan konfirmasikan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa: il budget di questa pianificazione è esaurito. Apri la pianificazione, aumenta il budget e confermala di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止中：このスケジュールの予算を使い切りました。スケジュールを開いて予算を増やし、もう一度確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시중지됨: 이 일정의 예산을 모두 사용했습니다. 일정을 열고 예산을 늘린 뒤 다시 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerd: het budget van dit schema is op. Open het schema, verhoog het budget en bevestig het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano: budżet tego harmonogramu został wykorzystany. Otwórz harmonogram, zwiększ budżet i potwierdź go ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: o orçamento deste agendamento esgotou-se. Abra o agendamento, aumente o orçamento e confirme-o novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: o orçamento deste agendamento acabou. Abra o agendamento, aumente o orçamento e confirme-o novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: o orçamento deste agendamento esgotou-se. Abra o agendamento, aumente o orçamento e confirme-o novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено: бюджет этого расписания исчерпан. Откройте расписание, увеличьте бюджет и подтвердите его ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausat: schemats budget är slut. Öppna schemat, höj budgeten och bekräfta det igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดชั่วคราว: งบประมาณของกำหนดเวลานี้หมดแล้ว เปิดกำหนดเวลา เพิ่มงบประมาณ แล้วยืนยันอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatıldı: Bu zamanlamanın bütçesi tükendi. Zamanlamayı aç, bütçeyi artır ve yeniden onayla."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинено: бюджет цього розкладу вичерпано. Відкрийте розклад, збільште бюджет і підтвердьте його ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tạm dừng: ngân sách của lịch này đã hết. Hãy mở lịch, tăng ngân sách và xác nhận lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停：此排程的预算已用完。请打开排程，提高预算并重新确认。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暫停：此排程的預算已用完。請開啟排程，提高預算並重新確認。"
+          }
+        }
+      }
+    },
+    "programs_schedule_paused_model" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because its AI model can't be used: the access, the key at an AI provider or the subscription is gone. Says what to do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف مؤقتًا: لا يمكن استخدام نموذج الذكاء الاصطناعي لهذا البرنامج. تحقق من صلاحية وصولك أو مفتاحك أو خطتك، أو اختر نموذجًا آخر. ثم افتح الجدول وأكّده مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaveno: model AI tohoto programu nelze použít. Zkontrolujte svůj přístup, klíč nebo plán, nebo vyberte jiný model. Potom otevřete plán a znovu ho potvrďte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert: Das KI-Modell dieses Programms kann nicht verwendet werden. Prüfe deinen Zugang, deinen Schlüssel oder deinen Tarif, oder wähle ein anderes Modell. Öffne dann den Zeitplan und bestätige ihn erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε παύση: το μοντέλο AI αυτού του προγράμματος δεν μπορεί να χρησιμοποιηθεί. Ελέγξτε την πρόσβαση, το κλειδί ή τη συνδρομή σας ή επιλέξτε άλλο μοντέλο. Μετά ανοίξτε το χρονοδιάγραμμα και επιβεβαιώστε το ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused: this program’s AI model can’t be used. Check your access, your key or your plan, or choose another model. Then open the schedule and confirm it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف شده: نمی‌توان از مدل هوش مصنوعی این برنامه استفاده کرد. دسترسی، کلید یا طرح خود را بررسی کنید یا مدل دیگری انتخاب کنید. سپس زمان‌بندی را باز کنید و دوباره آن را تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause : le modèle d’IA de ce programme ne peut pas être utilisé. Vérifiez votre accès, votre clé ou votre forfait, ou choisissez un autre modèle. Ouvrez ensuite la planification et confirmez-la à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מושהה: אי אפשר להשתמש במודל ה־AI של התוכנית הזו. יש לבדוק את הגישה, את המפתח או את המינוי, או לבחור מודל אחר. לאחר מכן יש לפתוח את התזמון ולאשר אותו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रुका हुआ: इस प्रोग्राम के AI मॉडल का इस्तेमाल नहीं किया जा सकता। अपना ऐक्सेस, कुंजी या प्लान जाँचें, या कोई दूसरा मॉडल चुनें। फिर शेड्यूल खोलें और उसकी फिर से पुष्टि करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijeda: model AI program ini tidak dapat digunakan. Periksa akses, kunci, atau paket Anda, atau pilih model lain. Lalu buka jadwalnya dan konfirmasikan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa: il modello di IA di questo programma non può essere usato. Controlla il tuo accesso, la tua chiave o il tuo piano, oppure scegli un altro modello. Poi apri la pianificazione e confermala di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止中：このプログラムの AI モデルを使用できません。アクセス権、キー、プランを確認するか、別のモデルを選んでください。その後、スケジュールを開いて、もう一度確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시중지됨: 이 프로그램의 AI 모델을 사용할 수 없습니다. 액세스 권한, 키 또는 요금제를 확인하거나 다른 모델을 선택하세요. 그런 다음 일정을 열고 다시 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerd: het AI-model van dit programma kan niet worden gebruikt. Controleer je toegang, je sleutel of je abonnement, of kies een ander model. Open daarna het schema en bevestig het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano: nie można użyć modelu AI tego programu. Sprawdź swój dostęp, klucz lub plan albo wybierz inny model. Następnie otwórz harmonogram i potwierdź go ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: não é possível usar o modelo de IA deste programa. Verifique o seu acesso, a sua chave ou o seu plano, ou escolha outro modelo. Depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: não é possível usar o modelo de IA deste programa. Verifique seu acesso, sua chave ou seu plano, ou escolha outro modelo. Depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: não é possível usar o modelo de IA deste programa. Verifique o seu acesso, a sua chave ou o seu plano, ou escolha outro modelo. Depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено: ИИ-модель этой программы нельзя использовать. Проверьте доступ, ключ или тариф либо выберите другую модель. Затем откройте расписание и подтвердите его ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausat: det går inte att använda programmets AI-modell. Kontrollera din åtkomst, din nyckel eller ditt abonnemang, eller välj en annan modell. Öppna sedan schemat och bekräfta det igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดชั่วคราว: ใช้โมเดล AI ของโปรแกรมนี้ไม่ได้ ตรวจสอบสิทธิ์เข้าถึง คีย์ หรือแพ็กเกจของคุณ หรือเลือกโมเดลอื่น จากนั้นเปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatıldı: Bu programın AI modeli kullanılamıyor. Erişimini, anahtarını veya planını kontrol et ya da başka bir model seç. Ardından zamanlamayı aç ve yeniden onayla."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинено: ШІ-модель цієї програми не можна використовувати. Перевірте доступ, ключ або тариф чи виберіть іншу модель. Потім відкрийте розклад і підтвердьте його ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tạm dừng: không thể dùng mô hình AI của chương trình này. Hãy kiểm tra quyền truy cập, khóa hoặc gói của bạn, hoặc chọn mô hình khác. Sau đó mở lịch và xác nhận lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停：无法使用此程序的 AI 模型。请检查你的访问权限、密钥或套餐，或选择其他模型。然后打开排程并重新确认。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暫停：無法使用此程式的 AI 模型。請檢查你的存取權限、金鑰或計劃，或選擇其他模型。然後開啟排程並重新確認。"
+          }
+        }
+      }
+    },
+    "programs_schedule_paused_program" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program can't start: a tool isn't there, or a value it asks for isn't set. Says what to do.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف مؤقتًا: لا يمكن بدء هذا البرنامج كما هو. تحقق من أدواته وما يطلبه، ثم افتح الجدول وأكّده مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaveno: tento program se v této podobě nemůže spustit. Zkontrolujte jeho nástroje a co požaduje, potom otevřete plán a znovu ho potvrďte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert: Dieses Programm kann so nicht starten. Prüfe seine Werkzeuge und was es abfragt, öffne dann den Zeitplan und bestätige ihn erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε παύση: αυτό το πρόγραμμα δεν μπορεί να ξεκινήσει όπως είναι. Ελέγξτε τα εργαλεία του και όσα ζητά, μετά ανοίξτε το χρονοδιάγραμμα και επιβεβαιώστε το ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused: this program can’t start as it is. Check its tools and what it asks for, then open the schedule and confirm it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متوقف شده: این برنامه با وضع کنونی شروع نمی‌شود. ابزارهای آن و چیزی را که می‌خواهد بررسی کنید، سپس زمان‌بندی را باز کنید و دوباره آن را تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause : ce programme ne peut pas démarrer en l’état. Vérifiez ses outils et ce qu’il demande, puis ouvrez la planification et confirmez-la à nouveau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מושהה: התוכנית הזו לא יכולה להתחיל במצבה הנוכחי. יש לבדוק את הכלים שלה ואת מה שהיא מבקשת, ואז לפתוח את התזמון ולאשר אותו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रुका हुआ: यह प्रोग्राम अपनी मौजूदा स्थिति में शुरू नहीं हो सकता। इसके टूल और यह जो माँगता है उसे जाँचें, फिर शेड्यूल खोलें और उसकी फिर से पुष्टि करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dijeda: program ini tidak dapat dimulai dalam keadaannya sekarang. Periksa alatnya dan apa yang dimintanya, lalu buka jadwalnya dan konfirmasikan lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa: questo programma non può avviarsi così com’è. Controlla i suoi strumenti e ciò che richiede, poi apri la pianificazione e confermala di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一時停止中：このプログラムは今のままでは開始できません。ツールと必要な入力を確認してから、スケジュールを開いて、もう一度確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일시중지됨: 이 프로그램은 현재 상태로 시작할 수 없습니다. 도구와 요청하는 입력을 확인한 다음 일정을 열고 다시 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerd: dit programma kan zo niet starten. Controleer de tools en wat het vraagt, open daarna het schema en bevestig het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano: ten program nie może się uruchomić w obecnej postaci. Sprawdź jego narzędzia i to, o co prosi, a następnie otwórz harmonogram i potwierdź go ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: este programa não pode iniciar tal como está. Verifique as suas ferramentas e o que pede e, depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: este programa não pode iniciar do jeito que está. Verifique as ferramentas e o que ele pede e, depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa: este programa não pode iniciar tal como está. Verifique as suas ferramentas e o que pede e, depois, abra o agendamento e confirme-o novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено: программа не может запуститься в нынешнем виде. Проверьте её инструменты и то, что она запрашивает, затем откройте расписание и подтвердите его ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausat: programmet kan inte starta som det är. Kontrollera dess verktyg och vad det frågar efter, öppna sedan schemat och bekräfta det igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หยุดชั่วคราว: โปรแกรมนี้เริ่มไม่ได้ในสภาพปัจจุบัน ตรวจสอบเครื่องมือและสิ่งที่โปรแกรมขอ จากนั้นเปิดกำหนดเวลาแล้วยืนยันอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duraklatıldı: Bu program bu hâliyle başlatılamıyor. Araçlarını ve istediklerini kontrol et, ardından zamanlamayı aç ve yeniden onayla."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинено: програма не може запуститися в нинішньому вигляді. Перевірте її інструменти й те, що вона запитує, потім відкрийте розклад і підтвердьте його ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tạm dừng: chương trình này không thể khởi động như hiện tại. Hãy kiểm tra công cụ và những gì nó yêu cầu, sau đó mở lịch và xác nhận lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停：此程序在当前状态下无法启动。请检查它的工具和所需的输入，然后打开排程并重新确认。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暫停：此程式在目前狀態下無法啟動。請檢查它的工具和所需的輸入，然後開啟排程並重新確認。"
+          }
+        }
+      }
+    },
+    "programs_schedule_skipped_busy" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because an earlier run of the same program was still working. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تخطي التشغيل المقرر %@ لأن تشغيلًا سابقًا كان لا يزال جاريًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ bylo vynecháno, protože ještě probíhalo předchozí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf wurde ausgelassen, weil ein früherer Lauf noch nicht fertig war."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ παραλείφθηκε, επειδή μια προηγούμενη εκτέλεση συνεχιζόταν ακόμη."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ was skipped, because an earlier run was still going."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@ porque una anterior seguía en curso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@ porque una anterior seguía en curso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@ porque una anterior seguía en curso."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ رد شد، چون اجرای قبلی هنوز ادامه داشت."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ a été ignorée, car une exécution précédente était encore en cours."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ דולגה, כי הרצה קודמת עדיין נמשכה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन छोड़ दिया गया, क्योंकि पिछला रन अभी चल रहा था।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ dilewati karena proses sebelumnya masih berjalan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ è stata saltata perché una precedente era ancora in corso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行は、前の実行がまだ続いていたためスキップされました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 실행이 아직 진행 중이어서 %@에 예정된 실행을 건너뛰었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ is overgeslagen, omdat een eerdere uitvoering nog bezig was."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięto uruchomienie zaplanowane na %@, ponieważ wcześniejsze jeszcze trwało."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada, porque uma anterior ainda estava em curso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada porque uma anterior ainda estava em andamento."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada, porque uma anterior ainda estava em curso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, пропущен, потому что предыдущий ещё продолжался."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ hoppades över eftersom en tidigare körning fortfarande pågick."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามการรันที่กำหนดไว้ %@ เพราะการรันก่อนหน้ายังไม่เสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma, önceki bir çalıştırma hâlâ sürdüğü için atlandı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, пропущено, бо попередній ще тривав."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ đã bị bỏ qua vì lần chạy trước vẫn đang diễn ra."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行已跳过，因为之前的运行仍在进行。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行已略過，因為之前的執行仍在進行。"
+          }
+        }
+      }
+    },
+    "programs_schedule_skipped_late" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because its device couldn't start it in time. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تخطي التشغيل المقرر %@: كان جهازه متوقفًا أو غير متصل، أو لم يكن URnetwork مفتوحًا عليه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ bylo vynecháno: jeho zařízení bylo vypnuté nebo offline, nebo na něm nebyl otevřený URnetwork."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf wurde ausgelassen: Sein Gerät war aus oder offline, oder URnetwork war dort nicht geöffnet."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ παραλείφθηκε: η συσκευή της ήταν κλειστή ή εκτός σύνδεσης ή το URnetwork δεν ήταν ανοιχτό σε αυτήν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ was skipped: its device was off or offline, or URnetwork wasn’t open on it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@: su dispositivo estaba apagado o sin conexión, o URnetwork no estaba abierto en él."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@: su dispositivo estaba apagado o sin conexión, o URnetwork no estaba abierto en él."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@: su dispositivo estaba apagado o sin conexión, o URnetwork no estaba abierto en él."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ رد شد: دستگاه آن خاموش یا آفلاین بود، یا URnetwork روی آن باز نبود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ a été ignorée : son appareil était éteint ou hors ligne, ou URnetwork n’y était pas ouvert."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ דולגה: המכשיר שלה היה כבוי או לא מחובר, או ש־URnetwork לא היה פתוח בו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन छोड़ दिया गया: इसका डिवाइस बंद या ऑफ़लाइन था, या उस पर URnetwork खुला नहीं था।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ dilewati: perangkatnya mati atau offline, atau URnetwork tidak terbuka di perangkat itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ è stata saltata: il suo dispositivo era spento o offline, oppure URnetwork non era aperto lì."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行はスキップされました。デバイスの電源が切れていたかオフラインだったか、URnetwork が開いていませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 예정된 실행을 건너뛰었습니다. 기기가 꺼져 있거나 오프라인이었거나, URnetwork가 열려 있지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ is overgeslagen: het apparaat stond uit of was offline, of URnetwork was er niet open."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięto uruchomienie zaplanowane na %@: jego urządzenie było wyłączone lub offline albo URnetwork nie był na nim otwarty."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada: o dispositivo estava desligado ou offline, ou o URnetwork não estava aberto nele."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada: o dispositivo estava desligado ou offline, ou o URnetwork não estava aberto nele."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada: o dispositivo estava desligado ou offline, ou o URnetwork não estava aberto nele."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, пропущен: устройство было выключено или не в сети либо на нём не был открыт URnetwork."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ hoppades över: enheten var avstängd eller offline, eller så var URnetwork inte öppet på den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามการรันที่กำหนดไว้ %@ เพราะอุปกรณ์ปิดหรือออฟไลน์อยู่ หรือไม่ได้เปิด URnetwork ไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma atlandı: Cihazı kapalıydı veya çevrimdışıydı ya da URnetwork o cihazda açık değildi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, пропущено: пристрій був вимкнений або не в мережі, або на ньому не було відкрито URnetwork."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ đã bị bỏ qua: thiết bị của nó đang tắt hoặc ngoại tuyến, hoặc URnetwork không mở trên đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行已跳过：设备已关机或离线，或者其上未打开 URnetwork。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行已略過：裝置已關機或離線，或者該裝置上未開啟 URnetwork。"
+          }
+        }
+      }
+    },
+    "programs_schedule_skipped_limit" : {
+      "comment" : "A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, beside its next run: the last time that was due had no run, because a program has a most of scheduled runs in a day. {time} is the localized date and time that this run was due.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم تخطي التشغيل المقرر %@ لأن هذا البرنامج بلغ حدّه من عمليات التشغيل المجدولة لذلك اليوم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spuštění plánované na %@ bylo vynecháno, protože program dosáhl denního limitu naplánovaných spuštění."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der für %@ geplante Lauf wurde ausgelassen, weil dieses Programm sein Tageslimit für geplante Läufe erreicht hatte."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η εκτέλεση για %@ παραλείφθηκε, επειδή το πρόγραμμα είχε φτάσει το ημερήσιο όριο προγραμματισμένων εκτελέσεων."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run due %@ was skipped, because this program had reached its limit of scheduled runs for the day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@ porque este programa había llegado a su límite diario de ejecuciones programadas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@ porque este programa había llegado a su límite diario de ejecuciones programadas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se omitió la ejecución prevista para %@ porque este programa había llegado a su límite diario de ejecuciones programadas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجرای مقرر در %@ رد شد، چون این برنامه به سقف روزانهٔ اجراهای زمان‌بندی‌شده رسیده بود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’exécution prévue %@ a été ignorée, car ce programme avait atteint sa limite quotidienne d’exécutions planifiées."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה שתוכננה ל־%@ דולגה, כי התוכנית הגיעה למגבלת ההרצות המתוזמנות ליום."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के लिए तय रन छोड़ दिया गया, क्योंकि यह प्रोग्राम उस दिन के शेड्यूल किए गए रन की सीमा तक पहुँच चुका था।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses yang dijadwalkan %@ dilewati karena program ini sudah mencapai batas proses terjadwal untuk hari itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’esecuzione prevista per %@ è stata saltata perché questo programma aveva raggiunto il limite giornaliero di esecuzioni pianificate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に予定されていた実行は、このプログラムが 1 日のスケジュール実行の上限に達していたためスキップされました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로그램이 하루 예약 실행 한도에 도달하여 %@에 예정된 실행을 건너뛰었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De uitvoering van %@ is overgeslagen, omdat dit programma de daglimiet voor geplande uitvoeringen had bereikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięto uruchomienie zaplanowane na %@, ponieważ ten program osiągnął dzienny limit zaplanowanych uruchomień."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada, porque este programa tinha atingido o limite diário de execuções agendadas."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada porque este programa tinha atingido o limite diário de execuções agendadas."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A execução prevista para %@ foi ignorada, porque este programa tinha atingido o limite diário de execuções agendadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, назначенный на %@, пропущен, потому что программа исчерпала дневной лимит запусков по расписанию."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körningen som var planerad till %@ hoppades över eftersom programmet hade nått dagens gräns för schemalagda körningar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้ามการรันที่กำหนดไว้ %@ เพราะโปรแกรมนี้รันตามกำหนดเวลาครบจำนวนสูงสุดของวันแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için planlanan çalıştırma, bu program günlük zamanlanmış çalıştırma sınırına ulaştığı için atlandı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск, призначений на %@, пропущено, бо програма вичерпала денний ліміт запусків за розкладом."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy dự kiến lúc %@ đã bị bỏ qua vì chương trình này đã đạt giới hạn số lần chạy theo lịch trong ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的运行已跳过，因为此程序已达到当天的定时运行上限。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原定 %@ 的執行已略過，因為此程式已達到當天的排程執行上限。"
           }
         }
       }

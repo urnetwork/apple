@@ -99,6 +99,9 @@ enum TuningWords {
             return until.map { sidecarText("tuning_pause_plan_until", BotProgramWords.time($0)) }
                 ?? sidecarText("tuning_pause_plan")
         case SdkSidecarTuningPauseBalance: return sidecarText("tuning_pause_balance")
+        case SdkSidecarTuningPauseKeyLimit: return sidecarText("tuning_pause_key_limit")
+        case SdkSidecarTuningPauseLost: return sidecarText("tuning_pause_lost")
+        case SdkSidecarTuningPauseTurn: return sidecarText("tuning_pause_turn")
         case SdkSidecarTuningPauseRefused: return sidecarText("tuning_pause_refused")
         case SdkSidecarTuningPauseOutage: return sidecarText("tuning_pause_outage")
         case SdkSidecarTuningPauseComputer: return sidecarText("tuning_pause_computer")
@@ -121,8 +124,11 @@ enum TuningWords {
 
     /// Why the person's settings don't count now.
     static func stale(_ id: String, name: String) -> String {
-        id == SdkSidecarTuningStaleDevice
-            ? sidecarText("tuning_stale_device", sidecarName(name)) : sidecarText("tuning_stale")
+        switch id {
+        case SdkSidecarTuningStaleDevice: return sidecarText("tuning_stale_device", sidecarName(name))
+        case SdkSidecarTuningStaleOther: return sidecarText("tuning_stale_other")
+        default: return sidecarText("tuning_stale")
+        }
     }
 
     /// What pays for a tuning, said before it starts and on the model's page.

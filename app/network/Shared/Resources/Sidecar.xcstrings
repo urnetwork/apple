@@ -690801,6 +690801,185 @@
         }
       }
     },
+    "tuning_away_paid" : {
+      "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): on a phone, after tuning_keep_open, where calls cost money: a run that is cut off as the person leaves the app may have been paid, so it is played again only once they go on (decisions 1246 and 1282).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا قطعت مغادرتك تشغيلًا مدفوعًا، ينتظر الضبط حتى تتابع أنت."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když váš odchod přeruší placený běh, ladění počká, až budete pokračovat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bricht das eine bezahlte Ausführung ab, wartet das Tuning, bis du weitermachst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν η έξοδός σας διακόψει μια πληρωμένη εκτέλεση, η βελτιστοποίηση περιμένει να συνεχίσετε εσείς."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If leaving cuts off a paid run, the tuning waits for you to go on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si al salir se corta una ejecución de pago, el ajuste espera a que tú continúes."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si al salir se corta una ejecución pagada, el ajuste espera a que tú continúes."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si al salir se corta una ejecución pagada, el ajuste espera a que tú continúes."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر خروج شما اجرایی پولی را قطع کند، تنظیم منتظر می‌ماند تا خودتان ادامه دهید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si votre départ interrompt une exécution payante, l’optimisation attend que vous la repreniez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם היציאה קוטעת הרצה בתשלום, הכוונון ממתין עד שתמשיכו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके जाने से कोई सशुल्क रन बीच में रुक जाए, तो ट्यूनिंग आपके आगे बढ़ाने का इंतज़ार करती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika kepergian Anda memutus eksekusi berbayar, penyetelan menunggu Anda melanjutkannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la tua uscita interrompe un’esecuzione a pagamento, l’ottimizzazione aspetta che sia tu a riprenderla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離れたために有料の実行が途切れた場合は、あなたが再開するまで待ちます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나가면서 유료 실행이 중단되면 직접 계속할 때까지 기다립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je vertrek een betaalde uitvoering afbreekt, wacht het afstemmen tot jij verdergaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli wyjście przerwie płatne uruchomienie, dostrajanie poczeka, aż je wznowisz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua saída interromper uma execução paga, a afinação espera que continue."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua saída interromper uma execução paga, o ajuste espera você continuar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua saída interromper uma execução paga, a afinação espera que continue."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если ваш выход прервёт платный запуск, подстройка подождёт, пока вы её не продолжите."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om en betald körning avbryts när du lämnar appen väntar finjusteringen tills du fortsätter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากการออกของคุณตัดการรันที่มีค่าใช้จ่าย การปรับแต่งจะรอจนกว่าคุณจะทำต่อ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkışınız ücretli bir çalıştırmayı keserse ince ayar, siz devam edene kadar bekler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ваш вихід перерве платний запуск, підбір зачекає, доки ви його продовжите."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu việc bạn rời đi làm ngắt một lần chạy trả phí, quá trình tinh chỉnh sẽ chờ bạn tiếp tục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你的离开中断了付费运行，调优会等你来继续。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你的離開中斷了付費執行，調校會等你來繼續。"
+          }
+        }
+      }
+    },
     "tuning_better" : {
       "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a tuning ended and found settings that are better than the release's.",
       "localizations" : {
@@ -697424,6 +697603,185 @@
         }
       }
     },
+    "tuning_pause_key_limit" : {
+      "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the person's own key reached the monthly limit they set for it, or its account's limit at the AI provider.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بلغ مفتاحك حدّه"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Váš klíč dosáhl svého limitu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schlüssel hat sein Limit erreicht"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το κλειδί σας έφτασε στο όριό του"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your key reached its limit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu clave llegó a su límite"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu clave llegó a su límite"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu clave llegó a su límite"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلید شما به سقف خود رسید"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre clé a atteint sa limite"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המפתח שלך הגיע למגבלה שלו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी कुंजी अपनी सीमा तक पहुँच गई"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunci Anda mencapai batasnya"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua chiave ha raggiunto il suo limite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーが上限に達しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키가 한도에 도달했습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je sleutel heeft zijn limiet bereikt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój klucz osiągnął swój limit"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua chave atingiu o limite"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua chave chegou ao limite"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sua chave atingiu o limite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш ключ достиг своего лимита"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din nyckel har nått sin gräns"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คีย์ของคุณถึงขีดจำกัดแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anahtarınız sınırına ulaştı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш ключ досяг свого ліміту"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khóa của bạn đã đến giới hạn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的密钥已达到上限"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的金鑰已達到上限"
+          }
+        }
+      }
+    },
     "tuning_pause_limit" : {
       "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: it used what the person allows.",
       "localizations" : {
@@ -697599,6 +697957,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已達到你的上限"
+          }
+        }
+      }
+    },
+    "tuning_pause_lost" : {
+      "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: the answer to a call was lost, and the call may have been paid, so nothing asks again until the person goes on.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضاعت المحاولة الأخيرة وربما احتُسبت تكلفتها"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslední pokus se ztratil a mohl být naúčtován"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Versuch ging verloren und wurde vielleicht berechnet"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η τελευταία προσπάθεια χάθηκε και ίσως χρεώθηκε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last try was lost and may have been charged"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El último intento se perdió y puede que se haya cobrado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El último intento se perdió y es posible que se haya cobrado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El último intento se perdió y es posible que se haya cobrado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخرین تلاش از دست رفت و شاید هزینهٔ آن حساب شده باشد"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le dernier essai a été perdu et a peut-être été facturé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הניסיון האחרון אבד וייתכן שחויב"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आखिरी कोशिश खो गई और हो सकता है उसका शुल्क लगा हो"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Percobaan terakhir hilang dan mungkin sudah ditagih"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ultimo tentativo è andato perso e potrebbe essere stato addebitato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直前の試行は失われましたが、課金された可能性があります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 시도의 결과가 사라졌으며 요금이 청구되었을 수 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De laatste poging ging verloren en is mogelijk in rekening gebracht"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnia próba przepadła i mogła zostać naliczona"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última tentativa perdeu-se e pode ter sido cobrada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última tentativa se perdeu e pode ter sido cobrada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última tentativa perdeu-se e pode ter sido cobrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя попытка потеряна, но за неё могли списать деньги"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det sista försöket gick förlorat och kan ha debiterats"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ความพยายามครั้งล่าสุดสูญหายและอาจถูกเรียกเก็บเงินแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son deneme kayboldu ve ücretlendirilmiş olabilir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останню спробу втрачено, але за неї могли стягнути плату"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần thử cuối đã bị mất và có thể đã bị tính phí"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一次尝试已丢失，但可能已计费"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上一次嘗試已遺失，但可能已收費"
           }
         }
       }
@@ -698673,6 +699210,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你已停止"
+          }
+        }
+      }
+    },
+    "tuning_pause_turn" : {
+      "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): why a tuning is paused: only one runs at a time on a device, and it goes on by itself once the other one has finished.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بانتظار انتهاء الضبط الآخر"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čeká, až skončí druhé ladění"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet, bis das andere Tuning fertig ist"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναμονή να τελειώσει η άλλη βελτιστοποίηση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the other tuning to finish"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que termine el otro ajuste"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que termine el otro ajuste"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando a que termine el otro ajuste"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "در انتظار پایان تنظیم دیگر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de la fin de l’autre optimisation"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בהמתנה לסיום הכוונון האחר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरी ट्यूनिंग के खत्म होने का इंतज़ार"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menunggu penyetelan lain selesai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In attesa che finisca l’altra ottimizzazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一方のチューニングの完了待ち"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 튜닝이 끝나기를 기다리는 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht tot de andere afstemming klaar is"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oczekiwanie na koniec drugiego dostrajania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À espera de que a outra afinação termine"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aguardando o outro ajuste terminar"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À espera de que a outra afinação termine"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание завершения другой подстройки"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntar på att den andra finjusteringen blir klar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กำลังรอให้การปรับแต่งอีกรายการเสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer ince ayarın bitmesi bekleniyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікування завершення іншого підбору"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ lần tinh chỉnh kia hoàn tất"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待另一项调优完成"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在等待另一項調校完成"
           }
         }
       }
@@ -702616,180 +703332,359 @@
       }
     },
     "tuning_stale_device" : {
-      "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the device that changed them last was removed. {model} is the model's name.",
+      "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since the changes of the device that changed them last don't count now: it was removed or is parked. {model} is the model's name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آخر تغيير لإعداداتك الخاصة بـ %@ كان على جهاز أزلته، لذلك تُستخدم إعدادات الإصدار."
+            "value" : "آخر تغيير لإعداداتك الخاصة بـ %@ كان على جهاز لم يعد بإمكانه تغييرها، لذلك تُستخدم إعدادات الإصدار."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vaše nastavení pro %@ bylo naposledy změněno na zařízení, které jste odebrali, proto se používá nastavení verze."
+            "value" : "Vaše nastavení pro %@ bylo naposledy změněno na zařízení, které ho už měnit nemůže, proto se používá nastavení verze."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Einstellungen für %@ wurden zuletzt auf einem Gerät geändert, das du entfernt hast. Daher gelten die der Version."
+            "value" : "Deine Einstellungen für %@ wurden zuletzt auf einem Gerät geändert, das sie nicht mehr ändern darf. Daher gelten die der Version."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Οι ρυθμίσεις σας για το %@ άλλαξαν τελευταία φορά σε συσκευή που αφαιρέσατε, γι’ αυτό χρησιμοποιούνται οι ρυθμίσεις της έκδοσης."
+            "value" : "Οι ρυθμίσεις σας για το %@ άλλαξαν τελευταία φορά σε συσκευή που δεν μπορεί πλέον να τις αλλάξει, γι’ αυτό χρησιμοποιούνται οι ρυθμίσεις της έκδοσης."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your settings for %@ were last changed on a device you removed, so the release’s are used."
+            "value" : "Your settings for %@ were last changed on a device that can no longer change them, so the release’s are used."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus ajustes de %@ se cambiaron por última vez en un dispositivo que quitaste, así que se usan los de la versión."
+            "value" : "Tus ajustes de %@ se cambiaron por última vez en un dispositivo que ya no puede cambiarlos, así que se usan los de la versión."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus ajustes de %@ se cambiaron por última vez en un dispositivo que quitaste, así que se usan los de la versión."
+            "value" : "Tus ajustes de %@ se cambiaron por última vez en un dispositivo que ya no puede cambiarlos, así que se usan los de la versión."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tus ajustes de %@ se cambiaron por última vez en un dispositivo que quitaste, así que se usan los de la versión."
+            "value" : "Tus ajustes de %@ se cambiaron por última vez en un dispositivo que ya no puede cambiarlos, así que se usan los de la versión."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تنظیمات شما برای %@ آخرین بار در دستگاهی تغییر کرده که حذفش کرده‌اید، پس تنظیمات نسخه استفاده می‌شود."
+            "value" : "تنظیمات شما برای %@ آخرین بار در دستگاهی تغییر کرده که دیگر نمی‌تواند آن‌ها را تغییر دهد، پس تنظیمات نسخه استفاده می‌شود."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vos réglages pour %@ ont été modifiés en dernier sur un appareil que vous avez retiré, ceux de la version sont donc utilisés."
+            "value" : "Vos réglages pour %@ ont été modifiés en dernier sur un appareil qui ne peut plus les modifier, ceux de la version sont donc utilisés."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ההגדרות שלך עבור %@ שונו לאחרונה במכשיר שהסרת, ולכן נעשה שימוש בהגדרות הגרסה."
+            "value" : "ההגדרות שלך עבור %@ שונו לאחרונה במכשיר שכבר לא יכול לשנות אותן, ולכן נעשה שימוש בהגדרות הגרסה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ के लिए आपकी सेटिंग आखिरी बार उस डिवाइस पर बदली गई थी जिसे आपने हटा दिया, इसलिए रिलीज़ की सेटिंग इस्तेमाल हो रही है।"
+            "value" : "%@ के लिए आपकी सेटिंग आखिरी बार ऐसे डिवाइस पर बदली गई थी जो अब उसे बदल नहीं सकता, इसलिए रिलीज़ की सेटिंग इस्तेमाल हो रही है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Setelan Anda untuk %@ terakhir diubah di perangkat yang Anda hapus, jadi setelan rilis yang digunakan."
+            "value" : "Setelan Anda untuk %@ terakhir diubah di perangkat yang tidak dapat lagi mengubahnya, jadi setelan rilis yang digunakan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le tue impostazioni per %@ sono state modificate l’ultima volta su un dispositivo che hai rimosso, quindi si usano quelle della versione."
+            "value" : "Le tue impostazioni per %@ sono state modificate l’ultima volta su un dispositivo che non può più modificarle, quindi si usano quelle della versione."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ の設定は削除したデバイスで最後に変更されたため、リリースの設定を使用しています。"
+            "value" : "%@ の設定は、設定を変更できなくなったデバイスで最後に変更されたため、リリースの設定を使用しています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 설정이 제거한 기기에서 마지막으로 변경되어 릴리스 설정을 사용합니다."
+            "value" : "%@ 설정이 더 이상 설정을 변경할 수 없는 기기에서 마지막으로 변경되어 릴리스 설정을 사용합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je instellingen voor %@ zijn het laatst gewijzigd op een apparaat dat je hebt verwijderd, dus die van de versie worden gebruikt."
+            "value" : "Je instellingen voor %@ zijn het laatst gewijzigd op een apparaat dat ze niet meer kan wijzigen, dus die van de versie worden gebruikt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje ustawienia dla %@ zmieniono ostatnio na urządzeniu, które usunięto, więc używane są ustawienia wersji."
+            "value" : "Twoje ustawienia dla %@ zmieniono ostatnio na urządzeniu, które nie może ich już zmieniać, więc używane są ustawienia wersji."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As suas definições para %@ foram alteradas pela última vez num dispositivo que removeu, por isso são usadas as da versão."
+            "value" : "As suas definições para %@ foram alteradas pela última vez num dispositivo que já não as pode alterar, por isso são usadas as da versão."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suas configurações para %@ foram alteradas pela última vez em um dispositivo que você removeu, então são usadas as da versão."
+            "value" : "Suas configurações para %@ foram alteradas pela última vez em um dispositivo que não pode mais alterá-las, então são usadas as da versão."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As suas definições para %@ foram alteradas pela última vez num dispositivo que removeu, por isso são usadas as da versão."
+            "value" : "As suas definições para %@ foram alteradas pela última vez num dispositivo que já não as pode alterar, por isso são usadas as da versão."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваши настройки для %@ в последний раз меняли на устройстве, которое вы удалили, поэтому используются настройки версии."
+            "value" : "Ваши настройки для %@ в последний раз меняли на устройстве, которое больше не может их менять, поэтому используются настройки версии."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dina inställningar för %@ ändrades senast på en enhet som du har tagit bort, så versionens används."
+            "value" : "Dina inställningar för %@ ändrades senast på en enhet som inte längre kan ändra dem, så versionens används."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การตั้งค่าของคุณสำหรับ %@ ถูกเปลี่ยนล่าสุดบนอุปกรณ์ที่คุณนำออก จึงใช้การตั้งค่าของรุ่นที่เผยแพร่"
+            "value" : "การตั้งค่าของคุณสำหรับ %@ ถูกเปลี่ยนล่าสุดบนอุปกรณ์ที่เปลี่ยนการตั้งค่านี้ไม่ได้แล้ว จึงใช้การตั้งค่าของรุ่นที่เผยแพร่"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ayarlarınız en son kaldırdığınız bir cihazda değiştirildi, bu yüzden sürümün ayarları kullanılıyor."
+            "value" : "%@ ayarlarınız en son artık bunları değiştiremeyen bir cihazda değiştirildi, bu yüzden sürümün ayarları kullanılıyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваші налаштування для %@ востаннє змінено на пристрої, який ви вилучили, тому використовуються налаштування версії."
+            "value" : "Ваші налаштування для %@ востаннє змінено на пристрої, який більше не може їх змінювати, тому використовуються налаштування версії."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cài đặt của bạn cho %@ được thay đổi lần cuối trên một thiết bị bạn đã xóa nên cài đặt của bản phát hành được dùng."
+            "value" : "Cài đặt của bạn cho %@ được thay đổi lần cuối trên một thiết bị không còn thay đổi được chúng nên cài đặt của bản phát hành được dùng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你对 %@ 的设置最后是在你已移除的设备上更改的，因此使用版本自带的设置。"
+            "value" : "你对 %@ 的设置最后是在一台已无法再更改这些设置的设备上更改的，因此使用版本自带的设置。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你對 %@ 的設定最後是在你已移除的裝置上更改的，因此使用版本內置的設定。"
+            "value" : "你對 %@ 的設定最後是在一部已無法再更改這些設定的裝置上更改的，因此使用版本內置的設定。"
+          }
+        }
+      }
+    },
+    "tuning_stale_other" : {
+      "comment" : "The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): the person's own settings aren't used, since something whose changes don't count wrote over them last, such as an agent's cloud computer.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخر تغيير لإعداداتك جاء من جهة غير أجهزتك، لذلك تُستخدم إعدادات الإصدار."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše nastavení naposledy změnilo něco jiného než vaše zařízení, proto se používá nastavení verze."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Einstellungen wurden zuletzt nicht von einem deiner Geräte geändert, daher gelten die der Version."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ρυθμίσεις σας άλλαξαν τελευταία από κάτι άλλο εκτός από τις συσκευές σας, γι’ αυτό χρησιμοποιούνται οι ρυθμίσεις της έκδοσης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings were last changed by something other than your devices, so the release’s are used."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo último que cambió tus ajustes no fue uno de tus dispositivos, así que se usan los de la versión."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo último que cambió tus ajustes no fue uno de tus dispositivos, así que se usan los de la versión."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo último que cambió tus ajustes no fue uno de tus dispositivos, así que se usan los de la versión."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات شما آخرین بار از جایی غیر از دستگاه‌های شما تغییر کرد، پس تنظیمات نسخه استفاده می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos réglages ont été modifiés en dernier par autre chose que vos appareils, ceux de la version sont donc utilisés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההגדרות שלך שונו לאחרונה על ידי משהו שאינו אחד המכשירים שלך, ולכן נעשה שימוש בהגדרות הגרסה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी सेटिंग आखिरी बार आपके डिवाइसों के अलावा किसी और ने बदली, इसलिए रिलीज़ की सेटिंग इस्तेमाल हो रही है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelan Anda terakhir diubah oleh sesuatu selain perangkat Anda, jadi setelan rilis yang digunakan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue impostazioni sono state modificate per ultimo da qualcosa che non è un tuo dispositivo, quindi si usano quelle della versione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分のデバイス以外から設定が最後に変更されたため、リリースの設定を使用しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 기기가 아닌 곳에서 설정이 마지막으로 변경되어 릴리스 설정을 사용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je instellingen zijn het laatst gewijzigd door iets anders dan je apparaten, dus die van de versie worden gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ustawienia ostatnio zmieniło coś innego niż Twoje urządzenia, więc używane są ustawienia wersji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As suas definições foram alteradas por último por algo que não é um dos seus dispositivos, por isso são usadas as da versão."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas configurações foram alteradas por último por algo que não é um dos seus dispositivos, então são usadas as da versão."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As suas definições foram alteradas por último por algo que não é um dos seus dispositivos, por isso são usadas as da versão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши настройки последним изменило не ваше устройство, поэтому используются настройки версии."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina inställningar ändrades senast av något annat än dina enheter, så versionens används."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การตั้งค่าของคุณถูกเปลี่ยนครั้งล่าสุดโดยสิ่งที่ไม่ใช่อุปกรณ์ของคุณ จึงใช้การตั้งค่าของรุ่นที่เผยแพร่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarlarınızı en son cihazlarınızdan başka bir şey değiştirdi, bu yüzden sürümün ayarları kullanılıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші налаштування востаннє змінив не ваш пристрій, тому використовуються налаштування версії."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt của bạn được thay đổi lần cuối bởi thứ không phải thiết bị của bạn nên cài đặt của bản phát hành được dùng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的设置最后一次并非由你的设备更改，因此使用版本自带的设置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的設定最後一次並非由你的裝置更改，因此使用版本內置的設定。"
           }
         }
       }

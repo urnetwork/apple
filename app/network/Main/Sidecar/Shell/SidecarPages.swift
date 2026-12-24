@@ -112,12 +112,15 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
     let presence = SidecarScreenPresence()
     /// what the detail last showed, for while it slides away
     let last = SidecarLast<(screen: Controller.Screen, openKey: String?)>()
+    /// the same of what was opened from the detail
+    let lastInner = SidecarLast<Controller.Screen>()
 
     /// what the page opened by itself, for a controller that holds no such
     /// thing
     @Published var openKey: String?
     /// what the person went back from, until the controller lets go of it
     @Published var leftId: String?
+    @Published var leftInnerId: String?
     /// the detail has room beside the list. Written while the page is drawn
     var isBeside = false
 
@@ -130,11 +133,21 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
         if sourceId != nil, id != sourceId {
             openKey = nil
             leftId = nil
+            leftInnerId = nil
             last.forget()
+            lastInner.forget()
             fields.forget()
         }
         sourceId = id
         holder.follow(open, id: id, isShown: isShown)
+    }
+
+    /// It is gone at once, and the controller's answer comes after.
+    func closeInner(_ innerId: String, _ close: (Controller) -> Void) {
+        leftInnerId = innerId
+        if let controller = holder.controller {
+            close(controller)
+        }
     }
 }
 

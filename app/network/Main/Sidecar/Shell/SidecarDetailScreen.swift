@@ -12,13 +12,47 @@
 import SwiftUI
 import URnetworkSdk
 
-struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, Detail: View>: View {
+struct SidecarDetailScreen<
+    Controller: SidecarScreenController, Content: View, Detail: View, Inner: View
+>: View {
     @Environment(\.sidecarPages) private var pages
     @StateObject private var taken = SidecarTaken<SidecarDetailState<Controller>>()
 
     private let open: SidecarPageOpen<Controller>
-    private let parts: SidecarDetailParts<Controller, Content, Detail>
+    private let parts: SidecarDetailParts<Controller, Content, Detail, Inner>
 
+    /// For a controller that also opens one thing from the detail, such as one
+    /// endpoint of a device's: it covers the detail, and Back closes it first.
+    init(
+        open: @escaping (SidecarSource) -> Controller?,
+        detailId: @escaping (Controller.Screen) -> String?,
+        onCloseDetail: @escaping (Controller) -> Void,
+        innerId: @escaping (Controller.Screen) -> String?,
+        onCloseInner: @escaping (Controller) -> Void,
+        @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content,
+        @ViewBuilder detail: @escaping (Controller.Screen, Controller?) -> Detail,
+        @ViewBuilder inner: @escaping (Controller.Screen, Controller?) -> Inner
+    ) {
+        self.open = .sidecar(open)
+        parts = SidecarDetailParts(
+            detailId: { screen, _ in detailId(screen) },
+            innerId: innerId,
+            canClose: { _ in true },
+            onCloseDetail: onCloseDetail,
+            onCloseInner: onCloseInner,
+            content: { screen, controller, _ in content(screen, controller) },
+            detail: { screen, _, controller in detail(screen, controller) },
+            inner: inner
+        )
+    }
+
+    var body: some View {
+        let state = taken.take(from: pages) { SidecarDetailState() }
+        SidecarDetailPanes(state: state, holder: state.holder, open: open, parts: parts)
+    }
+}
+
+extension SidecarDetailScreen where Inner == EmptyView {
     /// For a controller that opens and closes the detail itself. `detailId`
     /// names what is open, nil for nothing; `onCloseDetail` runs when the
     /// person goes back from it, and again at each change while the controller
@@ -50,10 +84,13 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
         self.open = open
         parts = SidecarDetailParts(
             detailId: { screen, _ in detailId(screen) },
+            innerId: { _ in nil },
             canClose: canClose,
             onCloseDetail: onCloseDetail,
+            onCloseInner: { _ in },
             content: { screen, controller, _ in content(screen, controller) },
-            detail: { screen, _, controller in detail(screen, controller) }
+            detail: { screen, _, controller in detail(screen, controller) },
+            inner: { _, _ in EmptyView() }
         )
     }
 
@@ -70,28 +107,31 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
         self.open = .sidecar(open)
         parts = SidecarDetailParts(
             detailId: detailId,
+            innerId: { _ in nil },
             canClose: { _ in true },
             onCloseDetail: onCloseDetail,
+            onCloseInner: { _ in },
             content: content,
-            detail: detail
+            detail: detail,
+            inner: { _, _ in EmptyView() }
         )
     }
-
-    var body: some View {
-        let state = taken.take(from: pages) { SidecarDetailState() }
-        SidecarDetailPanes(state: state, holder: state.holder, open: open, parts: parts)
-    }
 }
 
-private struct SidecarDetailParts<Controller: SidecarScreenController, Content: View, Detail: View> {
+private struct SidecarDetailParts<Controller: SidecarScreenController, Content: View, Detail: View, Inner: View> {
     let detailId: (Controller.Screen, String?) -> String?
+    let innerId: (Controller.Screen) -> String?
     let canClose: (Controller.Screen) -> Bool
     let onCloseDetail: (Controller) -> Void
+    let onCloseInner: (Controller) -> Void
     @ViewBuilder let content: (Controller.Screen?, Controller?, @escaping (String?) -> Void) -> Content
     @ViewBuilder let detail: (Controller.Screen, String?, Controller?) -> Detail
+    @ViewBuilder let inner: (Controller.Screen, Controller?) -> Inner
 }
 
-private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: View, Detail: View>: View {
+private struct SidecarDetailPanes<
+    Controller: SidecarScreenController, Content: View, Detail: View, Inner: View
+>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     @EnvironmentObject private var host: SidecarHost
     #if os(iOS)
@@ -101,13 +141,15 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
     @ObservedObject var state: SidecarDetailState<Controller>
     @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
     let open: SidecarPageOpen<Controller>
-    let parts: SidecarDetailParts<Controller, Content, Detail>
+    let parts: SidecarDetailParts<Controller, Content, Detail, Inner>
 
     private let settings = SidecarPaneSettings.default()
 
     var body: some View {
         let openId = holder.screen.flatMap { parts.detailId($0, state.openKey) }
         let shownId = openId == state.leftId ? nil : openId
+        let innerId = holder.screen.flatMap(parts.innerId)
+        let shownInnerId = shownId == nil || innerId == state.leftInnerId ? nil : innerId
         let _ = state.fields.belong(to: shownId)
 
         GeometryReader { geometry in
@@ -130,15 +172,20 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
                         .frame(width: KitSpace.hairline)
                         .ignoresSafeArea()
                         .padding(.leading, panes.secondStart - panes.firstEnd)
-                    detail
-                        .environment(\.kitIsBesideList, true)
-                        .frame(maxWidth: .infinity)
+                    Group {
+                        if shownInnerId == nil {
+                            detail
+                        } else {
+                            inner
+                        }
+                    }
+                    .environment(\.kitIsBesideList, true)
+                    .frame(maxWidth: .infinity)
                 }
             }
             .navigationDestination(isPresented: isPushed(openId: openId, shownId: panes == nil ? shownId : nil)) {
-                detail
-                    .navigationBarBackButtonHidden(!canClose)
-                    .modifier(SidecarPageFollowing(state: state, open: open, host: host))
+                SidecarPushedDetail(state: state, holder: holder, host: host, open: open, parts: parts)
+                    .environmentObject(state.fields)
             }
             // Back closes the detail first, and then leaves the page
             .navigationBarBackButtonHidden(besideId != nil)
@@ -146,7 +193,11 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
                 if let besideId {
                     ToolbarItem(placement: .navigation) {
                         Button {
-                            close(besideId)
+                            if let shownInnerId {
+                                state.closeInner(shownInnerId, parts.onCloseInner)
+                            } else {
+                                close(besideId)
+                            }
                         } label: {
                             Image(systemName: "chevron.backward")
                         }
@@ -162,9 +213,14 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
         .onChange(of: openId) { _ in
             state.leftId = nil
         }
+        .onChange(of: innerId) { _ in
+            state.leftInnerId = nil
+        }
         .onChange(of: holder.screen?.version) { _ in
             if let leftId = state.leftId, leftId == openId, let controller = holder.controller {
                 parts.onCloseDetail(controller)
+            } else if let leftInnerId = state.leftInnerId, leftInnerId == innerId, let controller = holder.controller {
+                parts.onCloseInner(controller)
             }
         }
     }
@@ -183,6 +239,11 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
 
     private var detail: some View {
         SidecarDetailPage(state: state, holder: holder, parts: parts)
+            .environmentObject(state.fields)
+    }
+
+    private var inner: some View {
+        SidecarInnerPage(state: state, holder: holder, parts: parts)
             .environmentObject(state.fields)
     }
 
@@ -224,12 +285,48 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
     }
 }
 
-/// What is open. While it slides away it keeps what it showed, and it is
-/// another view for another thing, which starts at its top.
-private struct SidecarDetailPage<Controller: SidecarScreenController, Content: View, Detail: View>: View {
+/// The detail over the list, and what was opened from it over the detail.
+private struct SidecarPushedDetail<
+    Controller: SidecarScreenController, Content: View, Detail: View, Inner: View
+>: View {
     @ObservedObject var state: SidecarDetailState<Controller>
     @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
-    let parts: SidecarDetailParts<Controller, Content, Detail>
+    let host: SidecarHost
+    let open: SidecarPageOpen<Controller>
+    let parts: SidecarDetailParts<Controller, Content, Detail, Inner>
+
+    var body: some View {
+        SidecarDetailPage(state: state, holder: holder, parts: parts)
+            .navigationBarBackButtonHidden(!(holder.screen.map(parts.canClose) ?? true))
+            .navigationDestination(isPresented: isInnerPushed) {
+                SidecarInnerPage(state: state, holder: holder, parts: parts)
+                    .environmentObject(state.fields)
+                    .modifier(SidecarPageFollowing(state: state, open: open, host: host))
+            }
+            .modifier(SidecarPageFollowing(state: state, open: open, host: host))
+    }
+
+    private var isInnerPushed: Binding<Bool> {
+        let innerId = holder.screen.flatMap(parts.innerId)
+        return Binding(
+            get: { innerId != nil && innerId != state.leftInnerId },
+            set: { isPresented in
+                // a pane that grew takes the page back too, and closes nothing
+                guard !isPresented, !state.isBeside, let innerId, innerId != state.leftInnerId else { return }
+                state.closeInner(innerId, parts.onCloseInner)
+            }
+        )
+    }
+}
+
+/// What is open. While it slides away it keeps what it showed, and it is
+/// another view for another thing, which starts at its top.
+private struct SidecarDetailPage<
+    Controller: SidecarScreenController, Content: View, Detail: View, Inner: View
+>: View {
+    @ObservedObject var state: SidecarDetailState<Controller>
+    @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
+    let parts: SidecarDetailParts<Controller, Content, Detail, Inner>
 
     var body: some View {
         let now = holder.screen.flatMap { screen in
@@ -239,6 +336,24 @@ private struct SidecarDetailPage<Controller: SidecarScreenController, Content: V
         if let shown = now ?? state.last.value {
             parts.detail(shown.screen, shown.openKey, now == nil ? nil : holder.controller)
                 .id(parts.detailId(shown.screen, shown.openKey))
+        }
+    }
+}
+
+/// What was opened from the detail, kept in the same way.
+private struct SidecarInnerPage<
+    Controller: SidecarScreenController, Content: View, Detail: View, Inner: View
+>: View {
+    @ObservedObject var state: SidecarDetailState<Controller>
+    @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
+    let parts: SidecarDetailParts<Controller, Content, Detail, Inner>
+
+    var body: some View {
+        let now = holder.screen.flatMap { parts.innerId($0) == nil ? nil : $0 }
+        let _ = state.lastInner.keep(now)
+        if let shown = now ?? state.lastInner.value {
+            parts.inner(shown, now == nil ? nil : holder.controller)
+                .id(parts.innerId(shown))
         }
     }
 }

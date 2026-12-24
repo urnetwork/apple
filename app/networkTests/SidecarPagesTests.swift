@@ -60,6 +60,8 @@ struct SidecarPagesTests {
         state.follow(nil, id: 1, isShown: false)
         state.openKey = "cap"
         state.last.keep((screen: Screen(version: 1), openKey: "cap"))
+        state.leftInnerId = "endpoint"
+        state.lastInner.keep(Screen(version: 1))
         state.fields.belong(to: "cap")
         state.fields.binding("cap", 0).wrappedValue = 5
 
@@ -71,6 +73,8 @@ struct SidecarPagesTests {
         state.follow(nil, id: 2, isShown: true)
         #expect(state.openKey == nil)
         #expect(state.last.value == nil)
+        #expect(state.leftInnerId == nil)
+        #expect(state.lastInner.value == nil)
         #expect(state.fields.binding("cap", 0).wrappedValue == 0)
     }
 

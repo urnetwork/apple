@@ -86,7 +86,7 @@ private struct GoAppPage: View {
                 addresses(screen)
                 if screen.file?.hasHole == true {
                     KitSection {
-                        GoAppHole(canBuild: screen.canBuild) { controller?.build() }
+                        GoAppHole(screen: screen, controller: controller)
                     }
                 }
                 logTail(screen)
@@ -135,6 +135,13 @@ private struct GoAppPage: View {
 
     private var hasFoot: Bool {
         [SdkSidecarGoAppDoStop, SdkSidecarGoAppDoRun, SdkSidecarGoAppDoBuild].contains(screen?.primaryId ?? "")
+            || screen.flatMap(whyNotBuilt) != nil
+    }
+
+    /// Why there is no Build where it would be the page's button.
+    private func whyNotBuilt(_ screen: GoAppScreen) -> String? {
+        screen.primaryId.isEmpty && screen.questions.isEmpty && !screen.build.isOut && !screen.hasNoSource
+            ? GoAppWords.cannotBuild(screen) : nil
     }
 
     @ViewBuilder
@@ -150,7 +157,10 @@ private struct GoAppPage: View {
             )
         case SdkSidecarGoAppDoRun: GoAppRunButton(screen: screen, controller: controller)
         case SdkSidecarGoAppDoBuild: GoAppBuildButton(screen: screen, controller: controller)
-        default: EmptyView()
+        default:
+            if let why = whyNotBuilt(screen) {
+                KitNote(text: why)
+            }
         }
     }
 
@@ -402,13 +412,17 @@ struct GoAppBuildLine: View {
 
 /// Its Go version has a security hole that is known.
 struct GoAppHole: View {
-    let canBuild: Bool
-    let onBuild: () -> Void
+    let screen: GoAppScreen
+    let controller: GoAppController?
 
     var body: some View {
+        let cannot = GoAppWords.cannotBuild(screen)
         KitAttention(
             title: sidecarText("go_app_hole"),
-            actions: [KitAction(label: sidecarText("go_app_rebuild"), isEnabled: canBuild, run: onBuild)]
+            message: cannot,
+            actions: cannot != nil ? [] : [
+                KitAction(label: sidecarText("go_app_rebuild"), isEnabled: screen.canBuild) { controller?.build() },
+            ]
         )
     }
 }

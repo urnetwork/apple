@@ -384983,6 +384983,364 @@
         }
       }
     },
+    "go_app_cannot_build_engine" : {
+      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Stands where the Build button would be. The phone's web view is too old for the compiler and for a Go app; an update of the system brings a newer one.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برنامج هذا الجهاز قديم جدًا لتطبيقات Go. حدّثه، أو استخدم جهازًا آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software tohoto zařízení je na aplikace Go příliš starý. Aktualizujte ho, nebo použijte jiné zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Software dieses Geräts ist zu alt für Go-Apps. Aktualisiere sie oder nutze ein anderes Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το λογισμικό αυτής της συσκευής είναι πολύ παλιό για εφαρμογές Go. Ενημερώστε το ή χρησιμοποιήστε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s software is too old for Go apps. Update it, or use another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El software de este dispositivo es demasiado antiguo para las apps de Go. Actualízalo o usa otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El software de este dispositivo es demasiado antiguo para las apps de Go. Actualízalo o usa otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El software de este dispositivo es demasiado antiguo para las apps de Go. Actualízalo o usa otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نرم‌افزار این دستگاه برای برنامه‌های Go بسیار قدیمی است. آن را به‌روز کنید یا از دستگاه دیگری استفاده کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le logiciel de cet appareil est trop ancien pour les applis Go. Mettez-le à jour ou utilisez un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התוכנה של המכשיר הזה ישנה מדי לאפליקציות Go. אפשר לעדכן אותה או להשתמש במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस का सॉफ़्टवेयर Go ऐप के लिए बहुत पुराना है। इसे अपडेट करें या दूसरा डिवाइस इस्तेमाल करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat lunak perangkat ini terlalu lama untuk aplikasi Go. Perbarui, atau gunakan perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il software di questo dispositivo è troppo vecchio per le app Go. Aggiornalo o usa un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのソフトウェアは古いため、Go アプリを使えません。アップデートするか、別のデバイスを使用してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 소프트웨어가 너무 오래되어 Go 앱을 사용할 수 없습니다. 업데이트하거나 다른 기기를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De software van dit apparaat is te oud voor Go-apps. Werk die bij of gebruik een ander apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprogramowanie tego urządzenia jest za stare na aplikacje Go. Zaktualizuj je lub użyj innego urządzenia."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O software deste dispositivo é antigo demais para apps Go. Atualize-o ou use outro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O software deste dispositivo é antigo demais para apps Go. Atualize-o ou use outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O software deste dispositivo é demasiado antigo para apps Go. Atualize-o ou utilize outro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Программное обеспечение этого устройства слишком старое для приложений Go. Обновите его или используйте другое устройство."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enhetens programvara är för gammal för Go-appar. Uppdatera den eller använd en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซอฟต์แวร์ของอุปกรณ์นี้เก่าเกินไปสำหรับแอป Go โปรดอัปเดต หรือใช้อุปกรณ์อื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın yazılımı Go uygulamaları için çok eski. Güncelleyin veya başka bir cihaz kullanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програмне забезпечення цього пристрою застаре для застосунків Go. Оновіть його або скористайтеся іншим пристроєм."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần mềm của thiết bị này quá cũ cho ứng dụng Go. Hãy cập nhật hoặc dùng thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备的软件过旧，无法使用 Go 应用。请更新软件，或使用其他设备。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置的軟件過舊，無法使用 Go 應用程式。請更新軟件，或使用其他裝置。"
+          }
+        }
+      }
+    },
+    "go_app_cannot_build_tools" : {
+      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الإصدار بناء تطبيقات Go. ابنِ على جهاز آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato verze neumí sestavovat aplikace Go. Sestavujte na jiném zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version kann keine Go-Apps bauen. Baue auf einem anderen Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η έκδοση δεν μπορεί να δημιουργήσει εφαρμογές Go. Χρησιμοποιήστε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version can’t build Go apps. Build on another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión no puede compilar apps de Go. Compila en otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión no puede compilar apps de Go. Compila en otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión no puede compilar apps de Go. Compila en otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این نسخه نمی‌تواند برنامه‌های Go بسازد. روی دستگاه دیگری بسازید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version ne peut pas compiler d’applis Go. Compilez sur un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הגרסה הזו לא יכולה לבנות אפליקציות Go. יש לבנות במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह वर्शन Go ऐप बिल्ड नहीं कर सकता। दूसरे डिवाइस पर बिल्ड करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versi ini tidak dapat membangun aplikasi Go. Bangun di perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione non può compilare app Go. Compila su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバージョンでは Go アプリをビルドできません。別のデバイスでビルドしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 버전에서는 Go 앱을 빌드할 수 없습니다. 다른 기기에서 빌드하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze versie kan geen Go-apps bouwen. Bouw op een ander apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta wersja nie może budować aplikacji Go. Buduj na innym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão não consegue compilar apps Go. Compile em outro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão não consegue compilar apps Go. Compile em outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão não consegue compilar apps Go. Compile noutro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия не может собирать приложения Go. Собирайте на другом устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här versionen kan inte bygga Go-appar. Bygg på en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เวอร์ชันนี้บิลด์แอป Go ไม่ได้ โปรดบิลด์บนอุปกรณ์อื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sürüm Go uygulamalarını derleyemez. Başka bir cihazda derleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця версія не може збирати застосунки Go. Збирайте на іншому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên bản này không thể dựng ứng dụng Go. Hãy dựng trên thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本无法构建 Go 应用。请在其他设备上构建。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本無法建置 Go 應用程式。請在其他裝置上建置。"
+          }
+        }
+      }
+    },
     "go_app_changed" : {
       "comment" : "Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. A file of the source: its words changed.",
       "localizations" : {

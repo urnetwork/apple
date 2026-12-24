@@ -233,6 +233,16 @@ enum GoAppWords {
         }
     }
 
+    /// Why nothing can be built on this device, in the place of Build; nil
+    /// where it can. A reason that this build doesn't know says that, too.
+    static func cannotBuild(_ screen: GoAppScreen) -> String? {
+        switch screen.build.cannotBuildId {
+        case "": return nil
+        case SdkSidecarGoAppCannotBuildEngine: return sidecarText("go_app_cannot_build_engine")
+        default: return sidecarText("go_app_cannot_build_tools")
+        }
+    }
+
     static func build(_ file: GoAppScreen.File?) -> String {
         guard let file else { return sidecarText("go_app_build") }
         // nothing of the source changed: only its Go is older than this app's

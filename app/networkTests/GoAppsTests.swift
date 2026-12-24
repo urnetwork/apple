@@ -197,6 +197,17 @@ struct GoAppsTests {
         }) == nil)
     }
 
+    @Test func aDeviceThatCannotBuildSaysWhy() {
+        func words(_ id: String) -> String? {
+            GoAppWords.cannotBuild(screen { $0.build.cannotBuildId = id })
+        }
+        #expect(words("") == nil)
+        #expect(words(SdkSidecarGoAppCannotBuildEngine) == sidecarText("go_app_cannot_build_engine"))
+        #expect(words(SdkSidecarGoAppCannotBuildTools) == sidecarText("go_app_cannot_build_tools"))
+        // a reason of a later sdk still leaves no button without one
+        #expect(words("later") == sidecarText("go_app_cannot_build_tools"))
+    }
+
     @Test func onlyAGoAppsSourceHasABuild() {
         #expect(FileEditorTarget.isGoSource("ur://home/notes/main.go"))
         #expect(FileEditorTarget.isGoSource("ur://home/notes/go.mod"))

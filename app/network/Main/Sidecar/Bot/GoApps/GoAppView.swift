@@ -76,6 +76,7 @@ private struct GoAppPage: View {
     private var isRead: Bool { shown.body == .content }
 
     var body: some View {
+        let state = screen.map(spoken) ?? ""
         KitScreen(title: title, menu: menu) {
             GoAppRead(shown: shown) { controller?.refresh() }
             if let screen, isRead {
@@ -104,10 +105,10 @@ private struct GoAppPage: View {
             screen: isRead ? screen : nil, controller: controller, links: links, publishingId: $publishingId,
             isBudgeting: $isBudgeting
         ))
-        // only how it goes is said, and never its log
-        .onChange(of: screen.map(spoken) ?? "") {
-            if !$0.isEmpty {
-                KitAnnouncement.say($0)
+        // a change of how it goes is said, and never its log
+        .onChange(of: state) { [state] next in
+            if !state.isEmpty, !next.isEmpty {
+                KitAnnouncement.say(next)
             }
         }
     }

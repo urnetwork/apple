@@ -48,6 +48,7 @@ private struct FileEditorPage: View {
                 ToolbarItem(placement: .navigation) {
                     if let controller {
                         Button {
+                            buildPath = ""
                             // a page that never got its file has nothing to keep
                             if screen == nil {
                                 onClose()

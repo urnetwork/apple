@@ -1,0 +1,356 @@
+//
+//  CloudMachinesView.swift
+//  URnetwork
+//
+//  The machines in the person's own cloud that this device manages (DESIGN-UI
+//  CL10). A machine stands beside the list where there is room.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct CloudMachinesLinks {
+    /// the setup, for a new machine with "" or for one still being made
+    let setup: (_ machineId: String, _ kindId: String) -> Void
+    /// moving the network's storage off a machine (ST7)
+    let moveStorage: () -> Void
+}
+
+struct CloudMachinesView: View {
+    /// one to open at first, "" for the list
+    var machineId = ""
+    let links: CloudMachinesLinks
+
+    var body: some View {
+        SidecarDetailScreen(
+            open: { [machineId] in CloudMachinesController($0, machineId: machineId) },
+            detailId: { $0.openId.isEmpty ? nil : $0.openId },
+            onCloseDetail: { $0.closeMachine() }
+        ) { screen, controller in
+            CloudMachineList(screen: screen ?? CloudMachinesScreen(), controller: controller, links: links)
+        } detail: { screen, controller in
+            CloudMachinePage(screen: screen, controller: controller, links: links)
+                .id(screen.openId)
+        }
+        // opened at a machine, it is another one
+        .environment(\.sidecarPages, nil)
+    }
+}
+
+private struct CloudMachineList: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
+    let screen: CloudMachinesScreen
+    let controller: CloudMachinesController?
+    let links: CloudMachinesLinks
+
+    var body: some View {
+        KitScreen(title: sidecarText("cloud_machines_title")) {
+            if screen.openId.isEmpty, let notice = screen.notice {
+                CloudMachineNotice(notice: notice, cloudId: "", controller: controller)
+            }
+            KitRead(
+                shown: screen.shown,
+                words: .page(empty: sidecarText("cloud_machines_none"), failed: sidecarText("cloud_machines_unread")),
+                onRetry: { controller?.refresh() }
+            ) {}
+                .padding(.top, KitSpace.gap(.block))
+            if screen.shown.body == .content {
+                KitRows(rows: screen.machines) { machine in
+                    KitRow(
+                        title: CloudWords.kind(machine.kindId),
+                        supporting: KitRules.facts([
+                            CloudWords.name(machine.cloudId),
+                            machine.regionId.isEmpty ? nil : sidecarAddress(machine.regionId),
+                            machine.accountName.isEmpty ? nil : sidecarAddress(machine.accountName),
+                        ]),
+                        end: CloudWords.state(machine.stateId),
+                        isSelected: machine.id == besideId
+                    ) { open(machine) }
+                }
+            }
+            if screen.shown.body == .content || screen.shown.body == .empty {
+                KitSection {
+                    KitGroup {
+                        KitRow(title: sidecarText("cloud_setup_entry"), end: .go()) { links.setup("", "") }
+                    }
+                }
+            }
+        }
+    }
+
+    /// One that isn't made yet goes on in its setup.
+    private func open(_ machine: CloudMachine) {
+        switch machine.stateId {
+        case SdkSidecarCloudMachineCreating, SdkSidecarCloudMachineFailed: links.setup(machine.id, machine.kindId)
+        default: controller?.open(machine)
+        }
+    }
+}
+
+private struct CloudMachineNotice: View {
+    let notice: CloudNotice
+    let cloudId: String
+    let controller: CloudMachinesController?
+
+    var body: some View {
+        KitSection {
+            KitMessage(
+                text: CloudWords.machineNotice(notice, cloudId: cloudId),
+                action: KitAction(label: sidecarText("dismiss")) { controller?.dismissNotice() },
+                isInCard: true
+            )
+        }
+    }
+}
+
+private struct CloudMachinePage: View {
+    private enum Sheet: String {
+        case size, disk, stop, resize, delete
+    }
+
+    @State private var sheet: Sheet?
+
+    let screen: CloudMachinesScreen
+    let controller: CloudMachinesController?
+    let links: CloudMachinesLinks
+
+    private var isFree: Bool { screen.actId.isEmpty && controller != nil }
+
+    /// What the list knows of it stands while it is read, and when it can't be.
+    private var shown: KitShown {
+        guard screen.machine != nil, screen.machineShown.body != .content else { return screen.machineShown }
+        if screen.machineShown.body == .skeleton || screen.needsSignIn { return KitShown(body: .content) }
+        return KitShown(body: .content, stale: .refreshFailed, canRetry: screen.machineShown.canRetry)
+    }
+
+    var body: some View {
+        let machine = screen.machine
+        KitScreen(
+            title: machine.map { CloudWords.kind($0.kindId) } ?? sidecarText("cloud_machines_title"),
+            menu: machine == nil || screen.needsSignIn ? [] : [
+                KitAction(label: String(localized: "Delete"), isDanger: true, isEnabled: isFree) { sheet = .delete },
+            ]
+        ) {
+            if let notice = screen.notice {
+                CloudMachineNotice(notice: notice, cloudId: machine?.cloudId ?? "", controller: controller)
+            }
+            if screen.needsSignIn {
+                KitSection {
+                    KitMessage(text: sidecarText("cloud_error_sign_in"), isInCard: true)
+                }
+            }
+            if let machine, !machine.reasonText.isEmpty {
+                KitPageNote(
+                    sidecarText("cloud_stopped_by", CloudWords.name(machine.cloudId), sidecarName(machine.reasonText))
+                )
+            }
+            if machine != nil || !screen.needsSignIn {
+                let unread = sidecarText("cloud_machines_unread")
+                KitRead(
+                    shown: shown, words: .page(empty: unread, failed: unread), onRetry: { controller?.refresh() }
+                ) {}
+                    .padding(.top, KitSpace.gap(.block))
+            }
+            if let machine {
+                KitSection {
+                    KitGroup {
+                        KitRow(title: CloudWords.name(machine.cloudId), end: CloudWords.state(machine.stateId))
+                        KitFacts(facts: CloudWords.facts(machine, hasKind: false))
+                    }
+                }
+                if let label = CloudWords.label(
+                    machine.kindId, cloudId: machine.cloudId, confidentialId: machine.confidentialId
+                ) {
+                    KitPageNote(label)
+                }
+                KitPageNote(CloudWords.bills(machine.cloudId))
+                if !screen.needsSignIn, !screen.sizeIds.isEmpty {
+                    size(machine)
+                }
+            }
+        }
+        .kitFoot(isShown: foot != nil) {
+            if let foot {
+                KitButton(action: foot.action, weight: foot.weight, isFullWidth: true, isBusy: foot.isBusy)
+            }
+        }
+        .sidecarSheet(sheet, id: \.rawValue, onClose: { sheet = nil }) { sheet in
+            if let machine {
+                self.sheet(sheet, of: machine)
+            }
+        }
+    }
+
+    /// The size and the disk to change to, with the price of that, and the
+    /// change itself once it differs.
+    private func size(_ machine: CloudMachine) -> some View {
+        KitSection {
+            KitGroup {
+                KitRow(
+                    title: sidecarText("storage_move_size"), end: .go(CloudWords.size(screen.sizeId)), isEnabled: isFree
+                ) { sheet = .size }
+                KitRow(
+                    title: sidecarText("cloud_disk"), end: .go(CloudWords.disk(screen.diskGib)), isEnabled: isFree
+                ) { sheet = .disk }
+                if screen.sizeId != machine.sizeId || screen.diskGib != machine.diskGib {
+                    KitRow(
+                        title: sidecarText("cloud_resize"),
+                        supporting: resizePrice,
+                        end: screen.actId == SdkSidecarCloudMachineActResize
+                            ? .busy
+                            : .act(KitAction(
+                                label: String(localized: "Change"), isEnabled: screen.canResize && isFree
+                            ) { sheet = .resize }),
+                        isWhole: true
+                    )
+                }
+            }
+        }
+    }
+
+    private var resizePrice: String {
+        if let price = screen.price { return CloudWords.month(micros: price.monthlyMicros) }
+        return screen.priceShown.canRetry ? sidecarText("cloud_price_unread") : sidecarText("cloud_price_reading")
+    }
+
+    private struct Foot {
+        let action: KitAction
+        var weight = KitWeight.primary
+        let isBusy: Bool
+    }
+
+    private var foot: Foot? {
+        if screen.needsSignIn {
+            // a machine whose first read was refused is known by its id alone
+            return Foot(
+                action: KitAction(
+                    label: sidecarText("cloud_sign_in_here"), isEnabled: screen.canSignIn && controller != nil
+                ) { controller?.signInHere(machineId: screen.openId) },
+                isBusy: screen.actId == SdkSidecarCloudMachineActSignIn
+            )
+        }
+        guard let machine = screen.machine else { return nil }
+        switch machine.stateId {
+        case SdkSidecarCloudMachineStopped:
+            return Foot(
+                action: KitAction(label: sidecarText("svc_start_action"), isEnabled: isFree) {
+                    controller?.start(machine)
+                },
+                isBusy: screen.actId == SdkSidecarCloudMachineActStart
+            )
+        case SdkSidecarCloudMachineRunning:
+            return Foot(
+                action: KitAction(label: sidecarText("bot_run_stop"), isEnabled: isFree) { sheet = .stop },
+                weight: .secondary,
+                isBusy: screen.actId == SdkSidecarCloudMachineActStop
+            )
+        default:
+            return nil
+        }
+    }
+
+    @ViewBuilder
+    private func sheet(_ sheet: Sheet, of machine: CloudMachine) -> some View {
+        switch sheet {
+        case .size:
+            CloudPickSheet(
+                heading: sidecarText("storage_move_size"),
+                values: screen.sizeIds,
+                chosen: screen.sizeId,
+                words: CloudWords.size,
+                onPick: { controller?.setSize($0, diskGib: screen.diskGib) },
+                onClose: { self.sheet = nil }
+            )
+        case .disk:
+            CloudPickSheet(
+                heading: sidecarText("cloud_disk"),
+                values: CloudWords.disks(set: screen.diskGib, least: machine.diskGib),
+                chosen: screen.diskGib,
+                words: CloudWords.disk,
+                onPick: { controller?.setSize(screen.sizeId, diskGib: $0) },
+                onClose: { self.sheet = nil }
+            )
+        case .stop:
+            SidecarQuestion(
+                title: sidecarText("cloud_stop_ask"),
+                message: sidecarText("cloud_stop_means", CloudWords.name(machine.cloudId)),
+                confirm: KitAction(label: sidecarText("bot_run_stop"), isDanger: true, isEnabled: isFree) {
+                    controller?.stop(machine)
+                    self.sheet = nil
+                },
+                onCancel: { self.sheet = nil }
+            )
+        case .resize:
+            if let price = screen.price {
+                SidecarQuestion(
+                    title: sidecarText("cloud_resize_ask"),
+                    message: sidecarText(
+                        "cloud_resize_means", CloudWords.money(micros: price.monthlyMicros),
+                        CloudWords.name(machine.cloudId)
+                    ),
+                    confirm: KitAction(label: sidecarText("cloud_resize"), isEnabled: isFree) {
+                        controller?.resize(price)
+                        self.sheet = nil
+                    },
+                    onCancel: { self.sheet = nil }
+                )
+            }
+        case .delete:
+            CloudDeleteSheet(
+                machine: machine,
+                onDelete: {
+                    controller?.delete(machine, withStore: $0)
+                    self.sheet = nil
+                },
+                onMove: {
+                    self.sheet = nil
+                    links.moveStorage()
+                },
+                onCancel: { self.sheet = nil }
+            )
+        }
+    }
+}
+
+/// Never deletes the network's store silently: a machine that holds it says
+/// so, offers the move, and takes a second yes.
+private struct CloudDeleteSheet: View {
+    // said anew each time the sheet opens
+    @State private var withStore = false
+
+    let machine: CloudMachine
+    let onDelete: (_ withStore: Bool) -> Void
+    let onMove: () -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        KitSheet(heading: sidecarText("cloud_delete_ask")) {
+            KitSection {
+                KitPlainText(
+                    text: machine.holdsStore ? sidecarText("cloud_error_holds_store") : sidecarText("cloud_delete_means")
+                )
+            }
+            if machine.holdsStore {
+                KitSection {
+                    KitGroup {
+                        KitRow(title: sidecarText("storage_move_title"), end: .go(), action: onMove)
+                        KitRow(
+                            title: sidecarText("cloud_delete_store_too"),
+                            supporting: sidecarText("cloud_delete_means"),
+                            end: .toggle(isOn: withStore) { withStore = $0 },
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+        } foot: {
+            KitButtonPair(
+                secondary: KitAction(label: String(localized: "Cancel"), run: onCancel),
+                primary: KitAction(
+                    label: String(localized: "Delete"), isDanger: true, isEnabled: !machine.holdsStore || withStore
+                ) { onDelete(withStore) }
+            )
+        }
+    }
+}

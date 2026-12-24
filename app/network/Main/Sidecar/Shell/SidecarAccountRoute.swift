@@ -21,6 +21,8 @@ enum SidecarAccountRoute: Hashable {
     case connectedApps(ConnectedAppsRoute)
     case plans(PlansRoute)
     case storage(StorageRoute)
+    /// machines in the person's own cloud
+    case cloud(CloudRoute)
     /// where the app connects: Connect's list of locations and providers
     case network
     // the rows in Settings
@@ -77,6 +79,8 @@ struct SidecarAccountPage: View {
             PlansArea(route: route, open: open)
         case .storage(let route):
             StorageArea(route: route, open: open)
+        case .cloud(let route):
+            CloudArea(route: route, open: open)
         case .network:
             SidecarNetworkPage(providerListStore: providerListStore, openConnect: openConnect)
         case .approvals(let route):

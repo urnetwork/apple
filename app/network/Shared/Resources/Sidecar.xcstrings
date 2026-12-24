@@ -647566,6 +647566,185 @@
         }
       }
     },
+    "team_remove_invites" : {
+      "comment" : "Team. After team_remove_effect, under the question whether to remove a person: the invites that nobody has accepted yet, both those the person made and those sent to them.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنتهي أيضًا الدعوات المفتوحة التي أرسلها أو تلقاها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skončí i otevřené pozvánky, které tato osoba poslala nebo dostala."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offene Einladungen, die die Person verschickt oder bekommen hat, enden auch."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Λήγουν και οι ανοιχτές προσκλήσεις που έστειλε ή έλαβε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open invites they sent or received end too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También terminan las invitaciones abiertas que envió o recibió."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También terminan las invitaciones abiertas que envió o recibió."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También terminan las invitaciones abiertas que envió o recibió."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دعوت‌نامه‌های بازی هم که فرستاده یا دریافت کرده است پایان می‌یابند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les invitations ouvertes que cette personne a envoyées ou reçues prennent aussi fin."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "גם הזמנות פתוחות שנשלחו על ידו או אליו מסתיימות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उनके भेजे या उन्हें मिले खुले निमंत्रण भी खत्म हो जाएँगे।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undangan terbuka yang dikirim atau diterimanya juga berakhir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminano anche gli inviti aperti che ha inviato o ricevuto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本人が送った、または受け取った未承諾の招待も無効になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 사람이 보내거나 받은 열려 있는 초대장도 만료됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Openstaande uitnodigingen die deze persoon heeft verstuurd of gekregen, vervallen ook."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygasną też otwarte zaproszenia, które ta osoba wysłała lub dostała."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os convites abertos que enviou ou recebeu também terminam."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os convites abertos que enviou ou recebeu também terminam."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os convites abertos que enviou ou recebeu também terminam."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открытые приглашения, которые этот человек отправил или получил, тоже перестанут действовать."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna inbjudningar som personen har skickat eller fått upphör också."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คำเชิญที่ยังเปิดอยู่ซึ่งส่งหรือได้รับจะสิ้นสุดด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gönderdiği veya aldığı açık davetler de sona erer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриті запрошення, які ця людина надіслала або отримала, теж перестануть діяти."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các lời mời còn mở mà người này đã gửi hoặc nhận cũng hết hiệu lực."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对方发出或收到的未接受邀请也会失效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對方發出或收到的未接受邀請也會失效。"
+          }
+        }
+      }
+    },
     "team_remove_key_admits" : {
       "comment" : "Team. After removing a person or revoking an auth key: a copy of the key may still be used until it expires.",
       "localizations" : {

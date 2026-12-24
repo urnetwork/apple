@@ -13,7 +13,7 @@ import URnetworkSdk
 struct ConnectedAppsView: View {
     var body: some View {
         SidecarDetailScreen(
-            open: ConnectedAppsController.init,
+            on: .signIn(ConnectedAppsController.init),
             detailId: { $0.site?.id },
             onCloseDetail: { $0.closeSite() }
         ) { screen, controller in

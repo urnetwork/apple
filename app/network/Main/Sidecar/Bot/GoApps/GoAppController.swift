@@ -91,6 +91,9 @@ struct GoAppScreen: SidecarScreenValue {
         var totalCount: Int64 = 0
         /// how much the first build downloads before it starts, 0 for nothing
         var toolsByteCount: Int64 = 0
+        /// why nothing can be built on this device, an SdkSidecarGoAppCannotBuild*,
+        /// "" while it can or that isn't known
+        var cannotBuildId = ""
         /// packages that no module has: one yes adds a module for each
         var missingImports: [String] = []
         var missingModules: [String] = []
@@ -474,6 +477,7 @@ private extension GoAppScreen.Build {
         doneCount = build.doneCount
         totalCount = build.totalCount
         toolsByteCount = build.toolsByteCount
+        cannotBuildId = build.cannotBuildId
         missingImports = build.missingImports.map(sidecarStrings) ?? []
         missingModules = build.missingModules.map(sidecarStrings) ?? []
         errorText = build.errorText

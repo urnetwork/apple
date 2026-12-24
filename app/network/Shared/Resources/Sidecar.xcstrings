@@ -384983,6 +384983,364 @@
         }
       }
     },
+    "go_app_cannot_build_engine" : {
+      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Stands where the Build button would be. The phone's web view is too old for the compiler and for a Go app; an update of the system brings a newer one.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برنامج هذا الجهاز قديم جدًا لتطبيقات Go. حدّثه، أو استخدم جهازًا آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Software tohoto zařízení je na aplikace Go příliš starý. Aktualizujte ho, nebo použijte jiné zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Software dieses Geräts ist zu alt für Go-Apps. Aktualisiere sie oder nutze ein anderes Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το λογισμικό αυτής της συσκευής είναι πολύ παλιό για εφαρμογές Go. Ενημερώστε το ή χρησιμοποιήστε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device’s software is too old for Go apps. Update it, or use another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El software de este dispositivo es demasiado antiguo para las apps de Go. Actualízalo o usa otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El software de este dispositivo es demasiado antiguo para las apps de Go. Actualízalo o usa otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El software de este dispositivo es demasiado antiguo para las apps de Go. Actualízalo o usa otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نرم‌افزار این دستگاه برای برنامه‌های Go بسیار قدیمی است. آن را به‌روز کنید یا از دستگاه دیگری استفاده کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le logiciel de cet appareil est trop ancien pour les applis Go. Mettez-le à jour ou utilisez un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "התוכנה של המכשיר הזה ישנה מדי לאפליקציות Go. אפשר לעדכן אותה או להשתמש במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस का सॉफ़्टवेयर Go ऐप के लिए बहुत पुराना है। इसे अपडेट करें या दूसरा डिवाइस इस्तेमाल करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat lunak perangkat ini terlalu lama untuk aplikasi Go. Perbarui, atau gunakan perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il software di questo dispositivo è troppo vecchio per le app Go. Aggiornalo o usa un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのソフトウェアは古いため、Go アプリを使えません。アップデートするか、別のデバイスを使用してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 소프트웨어가 너무 오래되어 Go 앱을 사용할 수 없습니다. 업데이트하거나 다른 기기를 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De software van dit apparaat is te oud voor Go-apps. Werk die bij of gebruik een ander apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprogramowanie tego urządzenia jest za stare na aplikacje Go. Zaktualizuj je lub użyj innego urządzenia."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O software deste dispositivo é antigo demais para apps Go. Atualize-o ou use outro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O software deste dispositivo é antigo demais para apps Go. Atualize-o ou use outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O software deste dispositivo é demasiado antigo para apps Go. Atualize-o ou utilize outro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Программное обеспечение этого устройства слишком старое для приложений Go. Обновите его или используйте другое устройство."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enhetens programvara är för gammal för Go-appar. Uppdatera den eller använd en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ซอฟต์แวร์ของอุปกรณ์นี้เก่าเกินไปสำหรับแอป Go โปรดอัปเดต หรือใช้อุปกรณ์อื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın yazılımı Go uygulamaları için çok eski. Güncelleyin veya başka bir cihaz kullanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програмне забезпечення цього пристрою застаре для застосунків Go. Оновіть його або скористайтеся іншим пристроєм."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phần mềm của thiết bị này quá cũ cho ứng dụng Go. Hãy cập nhật hoặc dùng thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备的软件过旧，无法使用 Go 应用。请更新软件，或使用其他设备。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置的軟件過舊，無法使用 Go 應用程式。請更新軟件，或使用其他裝置。"
+          }
+        }
+      }
+    },
+    "go_app_cannot_build_tools" : {
+      "comment" : "Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جاء هذا التطبيق بلا مترجم Go. يمكنك بناء هذا في URnetwork على جهاز آخر من أجهزتك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato aplikace neobsahuje kompilátor Go. Sestavit to můžete v URnetwork na jiném svém zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese App enthält keinen Go-Compiler. Du kannst das in URnetwork auf einem anderen deiner Geräte bauen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η εφαρμογή δεν περιλαμβάνει τον μεταγλωττιστή Go. Μπορείτε να το δημιουργήσετε στο URnetwork σε άλλη συσκευή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app came without the Go compiler. You can build this in URnetwork on another device of yours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app no incluye el compilador de Go. Puedes compilar esto en URnetwork en otro de tus dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app no incluye el compilador de Go. Puedes compilar esto en URnetwork en otro de tus dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app no incluye el compilador de Go. Puedes compilar esto en URnetwork en otro de tus dispositivos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این برنامه بدون کامپایلر Go ارائه شده است. می‌توانید این را در URnetwork روی دستگاه دیگری از خودتان بسازید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette appli ne contient pas le compilateur Go. Vous pouvez compiler ceci dans URnetwork sur un autre de vos appareils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "האפליקציה הזו הגיעה ללא המהדר של Go. אפשר לבנות את זה ב-URnetwork במכשיר אחר שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस ऐप में Go कंपाइलर नहीं है। आप इसे अपने किसी दूसरे डिवाइस पर URnetwork में बिल्ड कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikasi ini tidak menyertakan kompiler Go. Anda dapat membangunnya di URnetwork pada perangkat Anda yang lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa app non include il compilatore Go. Puoi compilare questo in URnetwork su un altro dei tuoi dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリには Go コンパイラーが含まれていません。お使いの別のデバイスの URnetwork でビルドできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 앱에는 Go 컴파일러가 포함되어 있지 않습니다. 내 다른 기기의 URnetwork에서 빌드할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze app bevat geen Go-compiler. Je kunt dit in URnetwork op een ander apparaat van jou bouwen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta aplikacja nie zawiera kompilatora Go. Możesz to zbudować w URnetwork na innym swoim urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app não inclui o compilador Go. Você pode compilar isto no URnetwork em outro dispositivo seu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app não inclui o compilador Go. Você pode compilar isto no URnetwork em outro dispositivo seu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta app não inclui o compilador Go. Pode compilar isto no URnetwork noutro dispositivo seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом приложении нет компилятора Go. Собрать это можно в URnetwork на другом вашем устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här appen har ingen Go-kompilator. Du kan bygga det här i URnetwork på en annan av dina enheter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แอปนี้ไม่มีคอมไพเลอร์ Go มาด้วย คุณบิลด์สิ่งนี้ได้ใน URnetwork บนอุปกรณ์อื่นของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uygulama Go derleyicisi içermiyor. Bunu başka bir cihazınızdaki URnetwork’te derleyebilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому застосунку немає компілятора Go. Зібрати це можна в URnetwork на іншому вашому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng này không kèm trình biên dịch Go. Bạn có thể dựng tệp này trong URnetwork trên một thiết bị khác của mình."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此应用不包含 Go 编译器。你可以在自己的其他设备上用 URnetwork 构建。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此應用程式不包含 Go 編譯器。你可以在自己的其他裝置上用 URnetwork 建置。"
+          }
+        }
+      }
+    },
     "go_app_changed" : {
       "comment" : "Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. A file of the source: its words changed.",
       "localizations" : {

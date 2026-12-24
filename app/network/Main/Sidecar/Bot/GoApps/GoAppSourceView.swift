@@ -83,6 +83,12 @@ private struct GoAppSourcePage: View {
     private var hasFoot: Bool {
         guard let screen else { return false }
         return screen.build.isOut || [SdkSidecarGoAppDoRun, SdkSidecarGoAppDoBuild].contains(screen.buildPrimaryId)
+            || whyNotBuilt(screen) != nil
+    }
+
+    /// Why there is no Build where it would be the page's button.
+    private func whyNotBuilt(_ screen: GoAppScreen) -> String? {
+        screen.buildPrimaryId.isEmpty && !screen.hasNoSource ? GoAppWords.cannotBuild(screen) : nil
     }
 
     @ViewBuilder
@@ -96,6 +102,8 @@ private struct GoAppSourcePage: View {
             )
         } else if screen.buildPrimaryId == SdkSidecarGoAppDoRun {
             GoAppRunButton(screen: screen, controller: controller)
+        } else if let why = whyNotBuilt(screen) {
+            KitNote(text: why)
         } else {
             GoAppBuildButton(screen: screen, controller: controller)
         }
@@ -156,7 +164,7 @@ private struct GoAppSourcePage: View {
         }
         if file.hasHole {
             KitSection {
-                GoAppHole(canBuild: screen.canBuild) { controller?.build() }
+                GoAppHole(screen: screen, controller: controller)
             }
         }
     }

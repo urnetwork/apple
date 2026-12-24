@@ -24,7 +24,7 @@ struct CloudMachinesView: View {
     var body: some View {
         SidecarDetailScreen(
             open: { [machineId] in CloudMachinesController($0, machineId: machineId) },
-            detailId: { $0.openId.isEmpty ? nil : $0.openId },
+            detailId: { $0.detailId },
             onCloseDetail: { $0.closeMachine() }
         ) { screen, controller in
             CloudMachineList(screen: screen ?? CloudMachinesScreen(), controller: controller, links: links)
@@ -44,8 +44,14 @@ private struct CloudMachineList: View {
     let controller: CloudMachinesController?
     let links: CloudMachinesLinks
 
+    /// the unfinished enclave whose Delete is asked about
+    @State private var asked: CloudMachine?
+
     var body: some View {
         KitScreen(title: sidecarText("cloud_machines_title")) {
+            ForEach(screen.machines.filter(\.isUnfinished)) { machine in
+                CloudUnfinishedCard(machine: machine, screen: screen, controller: controller) { asked = machine }
+            }
             if screen.openId.isEmpty, let notice = screen.notice {
                 CloudMachineNotice(notice: notice, cloudId: "", controller: controller)
             }
@@ -56,7 +62,7 @@ private struct CloudMachineList: View {
             ) {}
                 .padding(.top, KitSpace.gap(.block))
             if screen.shown.body == .content {
-                KitRows(rows: screen.machines) { machine in
+                KitRows(rows: screen.machines.filter { !$0.isUnfinished }) { machine in
                     KitRow(
                         title: CloudWords.kind(machine.kindId),
                         supporting: KitRules.facts([
@@ -65,7 +71,9 @@ private struct CloudMachineList: View {
                             machine.accountName.isEmpty ? nil : sidecarAddress(machine.accountName),
                         ]),
                         end: CloudWords.state(machine.stateId),
-                        isSelected: machine.id == besideId
+                        isSelected: machine.id == besideId,
+                        // the controller has one machine at a time
+                        isEnabled: screen.actId.isEmpty || !screen.isUnfinishedOpen
                     ) { open(machine) }
                 }
             }
@@ -77,6 +85,20 @@ private struct CloudMachineList: View {
                 }
             }
         }
+        .sidecarSheet(asked, id: \.id, onClose: { asked = nil }) { machine in
+            CloudDeleteSheet(
+                machine: machine,
+                onDelete: {
+                    controller?.deleteUnfinished(machine, withStore: $0)
+                    asked = nil
+                },
+                onMove: {
+                    asked = nil
+                    links.moveStorage()
+                },
+                onCancel: { asked = nil }
+            )
+        }
     }
 
     /// One that isn't made yet goes on in its setup.
@@ -85,6 +107,55 @@ private struct CloudMachineList: View {
         case SdkSidecarCloudMachineCreating, SdkSidecarCloudMachineFailed: links.setup(machine.id, machine.kindId)
         default: controller?.open(machine)
         }
+    }
+}
+
+/// An enclave that was left behind as the app was closed: what it may cost, and
+/// its Delete, until it is gone. It can't be dismissed.
+private struct CloudUnfinishedCard: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let machine: CloudMachine
+    let screen: CloudMachinesScreen
+    let controller: CloudMachinesController?
+    let onDelete: () -> Void
+
+    var body: some View {
+        let card = CloudUnfinished(machine, in: screen)
+        let isFree = screen.actId.isEmpty && controller != nil
+        KitSection {
+            KitAttentionCard(
+                title: sidecarText("cloud_unfinished_title"), request: AnyHashable([machine.id, card.line])
+            ) {
+                text(card.line)
+                if let about = card.about {
+                    text(about)
+                }
+                if let note = card.note {
+                    text(note)
+                        .onAppear { KitAnnouncement.say(note) }
+                        .onChange(of: note) { KitAnnouncement.say($0) }
+                }
+            } acts: {
+                KitButton(
+                    action: card.asksSignIn
+                        ? KitAction(label: sidecarText("cloud_sign_in_here"), isEnabled: isFree) {
+                            controller?.signInHere(machineId: machine.id)
+                        }
+                        : KitAction(
+                            label: String(localized: "Delete"), isDanger: true, isEnabled: isFree, run: onDelete
+                        ),
+                    isBusy: card.isBusy
+                )
+            }
+        }
+        .onChange(of: card.line) { KitAnnouncement.say($0) }
+    }
+
+    private func text(_ words: String) -> some View {
+        Text(verbatim: words)
+            .font(themeManager.currentTheme.kitDetailFont)
+            .foregroundColor(themeManager.currentTheme.textColor)
     }
 }
 

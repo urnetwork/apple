@@ -31,6 +31,49 @@ struct CloudMachinesScreen: SidecarScreenValue {
     /// an SdkSidecarCloudMachineAct*, "" for none
     var actId = ""
     var notice: CloudNotice?
+
+    /// An unfinished enclave is dealt with on its card in the list.
+    var isUnfinishedOpen: Bool {
+        machine?.isUnfinished ?? machines.contains { $0.id == openId && $0.isUnfinished }
+    }
+
+    /// The machine that has a page now, nil for none.
+    var detailId: String? {
+        openId.isEmpty || isUnfinishedOpen ? nil : openId
+    }
+}
+
+/// What the card of an unfinished enclave says and offers. Only the machine
+/// that is open has an act or a notice.
+struct CloudUnfinished {
+    let line: String
+    /// which one it is, nil where the record has nothing to tell it by
+    let about: String?
+    /// how the last act on it went, beside `line`
+    let note: String?
+    /// its cloud wants a sign-in before the rest can be deleted
+    let asksSignIn: Bool
+    let isBusy: Bool
+
+    init(_ machine: CloudMachine, in screen: CloudMachinesScreen) {
+        let isOpen = screen.openId == machine.id
+        let notice = isOpen ? screen.notice : nil
+        // the read after a refused delete may succeed, and then only the
+        // notice still has it
+        let isRefusedForSignIn = [SdkSidecarCloudErrorSignIn, SdkSidecarCloudErrorAccessRemoved]
+            .contains(notice?.errorId ?? "")
+        let isDeleting = isOpen && screen.actId == SdkSidecarCloudMachineActDelete
+        let cloud = CloudWords.name(machine.cloudId)
+        asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn)
+        isBusy = isDeleting || (isOpen && screen.actId == SdkSidecarCloudMachineActSignIn)
+        line = asksSignIn ? sidecarText("cloud_unfinished_signin", cloud) : sidecarText("cloud_unfinished_line", cloud)
+        about = KitRules.facts([
+            CloudWords.kind(machine.kindId),
+            machine.regionId.isEmpty ? nil : sidecarAddress(machine.regionId),
+            machine.accountName.isEmpty ? nil : sidecarAddress(machine.accountName),
+        ])
+        note = isRefusedForSignIn ? nil : notice.map { CloudWords.machineNotice($0, cloudId: machine.cloudId) }
+    }
 }
 
 final class CloudMachinesController: SidecarScreenController {
@@ -103,6 +146,14 @@ final class CloudMachinesController: SidecarScreenController {
     func resize(_ price: CloudPrice) { machines.resize(price.version) }
     /// `withStore` is the person's own "Delete the store too".
     func delete(_ machine: CloudMachine, withStore: Bool) { machines.delete(machine.id, withStore: withStore) }
+    /// The same for one that has no page. Opened anew: one that was opened
+    /// before the list was read isn't known to the controller, which would do
+    /// nothing.
+    func deleteUnfinished(_ machine: CloudMachine, withStore: Bool) {
+        machines.closeMachine()
+        machines.open(machine.id)
+        machines.delete(machine.id, withStore: withStore)
+    }
     func dismissNotice() { machines.dismissNotice() }
 }
 

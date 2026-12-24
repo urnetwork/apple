@@ -173,16 +173,19 @@ private struct BotLeftOpenList<Waits: View>: View {
                 ComputeRequests()
                 waits
             }
-            KitRead(
-                shown: shown,
-                words: .page(
-                    empty: sidecarText("bot_thr_zero"),
-                    failed: sidecarText("something_went_wrong"),
-                    notAllowed: sidecarText("sidecar_state_unavailable")
-                ),
-                skeletonCount: 5,
-                onRetry: { controller?.retry() }
-            ) {}
+            let empty = screen.flatMap(BotLeftOpenWords.empty)
+            if shown.body != .empty || empty != nil {
+                KitRead(
+                    shown: shown,
+                    words: .page(
+                        empty: empty ?? "",
+                        failed: sidecarText("something_went_wrong"),
+                        notAllowed: sidecarText("sidecar_state_unavailable")
+                    ),
+                    skeletonCount: 5,
+                    onRetry: { controller?.retry() }
+                ) {}
+            }
         }
     }
 
@@ -353,6 +356,17 @@ private struct BotLeftOpenItemPage: View {
 // MARK: words
 
 enum BotLeftOpenWords {
+    /// In the place of a list with nothing in it. That nothing is left behind
+    /// only where the sdk says so, never for want of a row; nil for nothing to
+    /// say: unsaved work has a row of its own over it (KeptWaits), and what
+    /// isn't known yet is told by nothing.
+    static func empty(_ screen: BotLeftOpenScreen) -> String? {
+        if screen.isNothingLeft {
+            return sidecarText("bot_thr_zero")
+        }
+        return screen.keptId == SdkSidecarLeftOpenKeptUnread ? sidecarText("bot_thr_kept_unread") : nil
+    }
+
     static func group(_ group: BotLeftOpenScreen.Group) -> String {
         self.group(group, count: group.count)
     }

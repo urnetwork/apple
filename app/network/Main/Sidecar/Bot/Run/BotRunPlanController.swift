@@ -61,6 +61,12 @@ struct BotLeftOpenCounts: SidecarScreenValue {
     var problemCount = 0
     /// something waited on the person for over a week
     var isAmber = false
+    /// an SdkSidecarLeftOpenKept* value: whether this device keeps folders with
+    /// unsaved work. It holds whatever `shown` says
+    var keptId = ""
+    /// all of it was read and none of it is there: the one leave to say so,
+    /// since the person may wipe the device on it (owner decision 1273)
+    var isNothingLeft = false
 }
 
 final class BotLeftOpenCountController: SidecarScreenController {
@@ -89,7 +95,9 @@ final class BotLeftOpenCountController: SidecarScreenController {
             questionCount: snapshot.questionCount,
             workCount: snapshot.workCount,
             problemCount: snapshot.problemCount,
-            isAmber: snapshot.amber
+            isAmber: snapshot.amber,
+            keptId: snapshot.keptId,
+            isNothingLeft: snapshot.nothingLeft
         )
     }
 }

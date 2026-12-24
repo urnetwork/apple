@@ -236,6 +236,48 @@ struct BotRunTests {
         #expect(words.parts.contains(sidecarText("bot_thr_problems", 1)))
     }
 
+    /// The person may wipe the device on "Nothing left behind", so a count of
+    /// none is no leave to say it (owner decision 1273).
+    @Test func nothingIsLeftBehindOnlyWhereTheSdkSaysSo() {
+        var counts = BotLeftOpenCounts()
+        for body in [KitBody.skeleton, .content, .empty, .failed] {
+            counts.shown = KitShown(body: body)
+            for keptId in [
+                SdkSidecarLeftOpenKeptUnknown, SdkSidecarLeftOpenKeptNone, SdkSidecarLeftOpenKeptWork,
+                SdkSidecarLeftOpenKeptUnread, "one of a later sdk",
+            ] {
+                counts.keptId = keptId
+                #expect(BotRunWords.leftOpen(counts) == nil, "\(body) \(keptId)")
+            }
+        }
+        counts.keptId = SdkSidecarLeftOpenKeptNone
+        counts.isNothingLeft = true
+        #expect(BotRunWords.leftOpen(counts)?.parts == sidecarText("bot_thr_zero"))
+        #expect(BotRunWords.leftOpen(counts)?.short == sidecarText("bot_thr_zero"))
+    }
+
+    @Test func unsavedWorkIsSaidAndSoIsThatItCouldNotBeRead() {
+        #expect(BotRunWords.kept(SdkSidecarLeftOpenKeptWork) == sidecarText("kept_title"))
+        #expect(BotRunWords.kept(SdkSidecarLeftOpenKeptUnread) == sidecarText("bot_thr_kept_unread"))
+        for id in [SdkSidecarLeftOpenKeptUnknown, SdkSidecarLeftOpenKeptNone, "one of a later sdk"] {
+            #expect(BotRunWords.kept(id) == nil, "\(id)")
+        }
+    }
+
+    @Test func leftOpensEmptyPageSaysNoMoreThanIsKnown() {
+        var screen = BotLeftOpenScreen()
+        screen.shown = KitShown(body: .empty)
+        #expect(BotLeftOpenWords.empty(screen) == nil)
+        screen.keptId = SdkSidecarLeftOpenKeptWork
+        #expect(BotLeftOpenWords.empty(screen) == nil)
+        screen.keptId = SdkSidecarLeftOpenKeptUnread
+        #expect(BotLeftOpenWords.empty(screen) == sidecarText("bot_thr_kept_unread"))
+        screen.keptId = SdkSidecarLeftOpenKeptNone
+        #expect(BotLeftOpenWords.empty(screen) == nil)
+        screen.isNothingLeft = true
+        #expect(BotLeftOpenWords.empty(screen) == sidecarText("bot_thr_zero"))
+    }
+
     @Test func aPaidModelSaysBothOfItsPrices() {
         let words = BotRequestCard.words(.init(
             option: "3", choiceId: SdkSidecarRunChoicePaidModel,

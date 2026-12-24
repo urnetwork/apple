@@ -31,6 +31,32 @@ struct KitCodeBreaksTests {
         return zip(at, at.dropFirst()).map { String(decoding: units[$0..<$1], as: UTF16.self) }
     }
 
+    /// Where what stands after a tab begins, in columns.
+    @Test func aTabGoesOnToTheNextStop() {
+        func after(_ text: String) -> [Double] {
+            let rule = KitCodeBreaks(text, widths: text.utf16.map { _ in 1 }, tab: 4)
+            var x = 0.0
+            var after: [Double] = []
+            for (i, unit) in text.utf16.enumerated() {
+                x = unit == 0x0A ? 0 : x + rule.width(at: i)
+                if unit == 0x09 {
+                    after.append(x)
+                }
+            }
+            return after
+        }
+        #expect(after("+\treturn n < maxCount") == [4])
+        #expect(after("+\t\treturn") == [4, 8])
+        #expect(after("\ta") == [4])
+        #expect(after("abc\td") == [4])
+        #expect(after("abcd\te") == [8])
+        // each line is counted from its own beginning
+        #expect(after("+\tif a {\n-\t\tb\n") == [4, 4, 8])
+        #expect(KitCodeBreaks.spaced("+\treturn n < maxCount") == "+   return n < maxCount")
+        #expect(KitCodeBreaks.spaced("\t\ta\tb") == "        a   b")
+        #expect(KitCodeBreaks.spaced("a b") == "a b")
+    }
+
     @Test func aPathStandsWholeOnTheNextLine() {
         #expect(lines(Self.command, 32) == ["rm -rf /srv/web/releases/2.9.4 ", "/srv/web/releases/3.0.0"])
         #expect(lines(Self.command, 16) == ["rm -rf ", "/srv/web/", "releases/2.9.4 ", "/srv/web/", "releases/3.0.0"])

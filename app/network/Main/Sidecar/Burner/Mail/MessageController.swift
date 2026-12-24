@@ -39,17 +39,10 @@ struct MessageScreen: SidecarScreenValue, CustomStringConvertible {
         let canBlockSender: Bool
     }
 
-    /// Text, or an address on the web with whose it is.
-    struct Part {
-        let text: String
-        let url: String
-        let host: String
-    }
-
     /// A line of the page: a long text is drawn as it is scrolled to.
     struct Block: Identifiable {
         let id: Int
-        var parts: [Part]
+        let runs: [MessageRun]
     }
 
     struct File: SidecarRow {
@@ -169,16 +162,16 @@ final class MessageController: SidecarScreenController {
 
     // the blocks come in their order, each part naming its own
     private static func blocks(_ content: SdkSidecarMailContent?) -> [MessageScreen.Block] {
-        var blocks: [MessageScreen.Block] = []
+        var blocks: [(id: Int, parts: [MessagePart])] = []
         for part in burnerValues(content?.parts?.len(), { content?.parts?.get($0) }) {
-            let piece = MessageScreen.Part(text: part.text, url: part.url, host: part.host)
+            let piece = MessagePart(text: part.text, url: part.url, host: part.host)
             if blocks.last?.id == part.block {
                 blocks[blocks.count - 1].parts.append(piece)
             } else {
-                blocks.append(.init(id: part.block, parts: [piece]))
+                blocks.append((id: part.block, parts: [piece]))
             }
         }
-        return blocks
+        return blocks.map { .init(id: $0.id, runs: MessageRun.runs(of: $0.parts)) }
     }
 
     private static func acts(_ acts: SdkSidecarMailActList?) -> [MessageScreen.Act] {

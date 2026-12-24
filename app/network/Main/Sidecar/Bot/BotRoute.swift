@@ -37,6 +37,10 @@ enum BotRoute: SidecarRoute {
     /// the runs in sessions of other harnesses (T19), at one of them, "" for
     /// the list
     case attachedRuns(runId: String)
+    /// a file that an answer, a session or a draft names (T43 to T46)
+    case file(FileEditorTarget)
+    /// a page of the programs, the templates and the skills over their lists
+    case programPage(BotProgramPage)
 
     static let everythingLeftOpen = BotRoute.leftOpen(agentId: "", runId: "", itemId: "")
 

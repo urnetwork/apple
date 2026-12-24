@@ -22,7 +22,7 @@ struct MemoryArea: View {
         case .memory:
             MemoryView()
         case .defaultMentor:
-            SidecarComing(title: sidecarText("amp_default"))
+            AmplifiersView(agentId: "") { open(.memory(.memory)) }
         }
     }
 }

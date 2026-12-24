@@ -16,6 +16,8 @@ struct BotThreadLinks {
     var page: (String) -> Void = { _ in }
     /// the whole output of a tool, by its row
     var output: (String) -> Void = { _ in }
+    /// a file that an answer names, in the folder of an agent (T44)
+    var file: (_ path: String, _ agentId: String) -> Void = { _, _ in }
     /// something the run left open (T35)
     var leftOpen: (String) -> Void = { _ in }
     /// the plan (T25)
@@ -153,7 +155,10 @@ struct BotThreadRowView: View, Equatable {
                     .font(themeManager.currentTheme.kitBodyFont)
                     .foregroundColor(themeManager.currentTheme.textColor)
             } else {
-                BotRunText(text: text, color: themeManager.currentTheme.textColor)
+                VStack(alignment: .leading, spacing: KitSpace.s) {
+                    BotRunText(text: text, color: themeManager.currentTheme.textColor)
+                    BotAnswerFiles(text: text, onOpen: links.file)
+                }
             }
         }
     }
@@ -230,18 +235,26 @@ struct BotThreadRowView: View, Equatable {
 /// every language.
 struct BotCodeText: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.botRedaction) private var redaction
 
     let text: String
     var isMuted = false
 
     var body: some View {
-        BotRunText(
-            text: text,
-            style: .code,
-            color: isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor
-        )
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .environment(\.layoutDirection, .leftToRight)
+        // SwiftUI's text can't be told where a tab goes
+        if text.contains("\t") {
+            KitCodeText(
+                text: text, isMuted: isMuted, hasArrows: false, selectionAction: redaction?.selectionAction
+            )
+        } else {
+            BotRunText(
+                text: text,
+                style: .code,
+                color: isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .environment(\.layoutDirection, .leftToRight)
+        }
     }
 }
 
@@ -441,24 +454,46 @@ private struct BotToolCard: View {
         ])
     }
 
+    @ViewBuilder
     private func changes(_ lines: [BotThreadTool.DiffLine]) -> some View {
+        if lines.contains(where: { $0.text.contains("\t") }) {
+            KitCodeText(
+                text: lines.map(\.text).joined(separator: "\n"), isMuted: true, tints: Self.tints(lines),
+                hasArrows: false
+            )
+        } else {
+            Text(Self.words(lines))
+                .font(themeManager.currentTheme.kitCodeFont)
+                .foregroundColor(themeManager.currentTheme.textMutedColor)
+                .multilineTextAlignment(.leading)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .environment(\.layoutDirection, .leftToRight)
+        }
+    }
+
+    private static func color(_ line: BotThreadTool.DiffLine) -> Color? {
+        if line.isAdded { return KitTone.good.textColor }
+        return line.isRemoved ? KitTone.danger.textColor : nil
+    }
+
+    private static func words(_ lines: [BotThreadTool.DiffLine]) -> AttributedString {
         var words = AttributedString()
         for (index, line) in lines.enumerated() {
             var part = AttributedString((index == 0 ? "" : "\n") + line.text)
-            if line.isAdded {
-                part.foregroundColor = KitTone.good.textColor
-            } else if line.isRemoved {
-                part.foregroundColor = KitTone.danger.textColor
-            }
+            part.foregroundColor = color(line)
             words += part
         }
-        return Text(words)
-            .font(themeManager.currentTheme.kitCodeFont)
-            .foregroundColor(themeManager.currentTheme.textMutedColor)
-            .multilineTextAlignment(.leading)
-            .textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .environment(\.layoutDirection, .leftToRight)
+        return words
+    }
+
+    private static func tints(_ lines: [BotThreadTool.DiffLine]) -> [KitCodeTint] {
+        var at = 0
+        return lines.compactMap { line in
+            let range = NSRange(location: at, length: line.text.utf16.count)
+            at = NSMaxRange(range) + 1
+            return color(line).map { KitCodeTint(range: range, color: $0) }
+        }
     }
 
     @ViewBuilder

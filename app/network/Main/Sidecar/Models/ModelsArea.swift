@@ -19,6 +19,8 @@ enum ModelsRoute: Hashable {
     /// the models' settings at how the calls to a provider's models leave
     /// (T24)
     case exits(ModelExitsAt)
+    /// who reviews what every agent sends (T69)
+    case reviewer
 }
 
 struct ModelsArea: View {
@@ -35,6 +37,8 @@ struct ModelsArea: View {
             ModelSettingsView(links: links)
         case .exits(let exits):
             ModelSettingsView(exits: exits, links: links)
+        case .reviewer:
+            BotReviewerView(of: .everyone)
         case .picker(let taskId):
             ModelPickerView(target: ModelPickerTarget(task: taskId), links: ModelPickerLinks(
                 plans: { open(.plans(.home)) },
@@ -48,7 +52,8 @@ struct ModelsArea: View {
     private var links: ModelSettingsLinks {
         ModelSettingsLinks(
             picker: { open(.models(.picker(taskId: $0))) },
-            plans: { open(.plans(.home)) }
+            plans: { open(.plans(.home)) },
+            reviewer: { open(.models(.reviewer)) }
         )
     }
 }

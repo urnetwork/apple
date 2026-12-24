@@ -33,6 +33,8 @@ struct BotLeftOpenScreen: SidecarScreenValue {
         let branch: String
         let deviceName: String
         let fromName: String
+        /// the agent whose run it is from, "" for a session or a folder
+        let agentId: String
         /// the runs that reported a problem
         let runCount: Int
         let canFinish: Bool
@@ -270,6 +272,7 @@ final class BotLeftOpenController: SidecarScreenController {
     func openWork(runId: String, agentId: String, itemId: String) {
         leftOpen.openWork(runId, agentId: agentId, itemKey: itemId)
     }
+    func openProblem(programId: String, itemId: String) { leftOpen.openProblem(programId, itemKey: itemId) }
     /// Closes the review that is open, else the item.
     func back() { leftOpen.back() }
 
@@ -335,6 +338,7 @@ private extension BotLeftOpenScreen.Row {
         branch = row.branch
         deviceName = row.deviceName
         fromName = row.fromName
+        agentId = row.agentId
         runCount = row.runCount
         canFinish = row.canFinish
         canDrop = row.canDrop

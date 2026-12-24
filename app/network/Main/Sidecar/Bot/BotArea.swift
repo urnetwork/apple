@@ -75,6 +75,7 @@ struct BotArea: View {
                 words: query,
                 currentAgentId: pages.agentId,
                 onOpen: run(agentId:),
+                onFile: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
                 onNew: { run(command: SdkSidecarBotCommandNew) },
                 onCompact: { run(command: SdkSidecarBotCommandCompact) }
             )
@@ -90,6 +91,7 @@ struct BotArea: View {
             BotLeftOpenView(
                 at: BotLeftOpenAt(agentId: agentId, runId: runId, itemId: itemId),
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onDraft: { open(.file($0)) },
                 onSession: run(agentId:)
             )
         case .attachedRuns(let runId):
@@ -109,17 +111,26 @@ struct BotArea: View {
             }
         case .account(let route):
             account(route, open)
-        // drawn by the tracks that have them (PORTING-BOT.md)
-        case .programs:
-            SidecarComing(title: sidecarText("bot_programs_title"))
-        case .skills:
-            SidecarComing(title: sidecarText("skills_kind_skills"))
-        case .templates:
-            SidecarComing(title: sidecarText("templates"))
-        case .amplifiers:
-            SidecarComing(title: sidecarText("amp_title"))
-        case .plan:
-            SidecarComing(title: sidecarText("programs_plan_steps"))
+        case .amplifiers(let agentId):
+            AmplifiersView(agentId: agentId) {
+                deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))])))
+            }
+        case .file(let target):
+            FileEditorView(target: target, onClose: open.close)
+        case .programs, .plan, .templates, .skills, .programPage:
+            BotProgramsArea(
+                route: route,
+                open: { open($0) },
+                onClose: { next in
+                    open.close()
+                    if let next {
+                        navigator.set(navigator.path + [next])
+                    }
+                },
+                onSession: run(agentId:),
+                onMemory: { deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))]))) },
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) }
+            )
         }
     }
 
@@ -163,8 +174,7 @@ struct BotArea: View {
                 }
             },
             session: run(agentId:),
-            // an agent's reviewer is set where the programs are (T27)
-            reviewer: { open(.programs) },
+            reviewer: { open(.programPage(.agentReviewer(name: name))) },
             amplifiers: { open(.amplifiers(agentId: $0)) }
         ))
     }

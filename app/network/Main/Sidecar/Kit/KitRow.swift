@@ -18,6 +18,8 @@ enum KitEnd {
     case value(String)
     /// the row's state, its dot and its words
     case status(KitDot, String)
+    /// the row opens a page, and its state stands before the chevron
+    case goStatus(KitDot, String)
     /// the row's state as a chip, where it needs the person or marks the one
     /// in use
     case chip(String, KitTone = .neutral)
@@ -69,6 +71,8 @@ struct KitRow<Leading: View>: View {
     let isEnabled: Bool
     let supportingLines: Int?
     let isWhole: Bool
+    /// more than one for a sentence that the row stands for, such as a question
+    let titleLines: Int
     let action: (() -> Void)?
     let leading: Leading
 
@@ -81,6 +85,7 @@ struct KitRow<Leading: View>: View {
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
         isWhole: Bool = false,
+        titleLines: Int = 1,
         action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading
     ) {
@@ -92,6 +97,7 @@ struct KitRow<Leading: View>: View {
         self.isEnabled = isEnabled
         self.supportingLines = supportingLines
         self.isWhole = isWhole
+        self.titleLines = titleLines
         self.action = action
         self.leading = leading()
     }
@@ -136,7 +142,7 @@ struct KitRow<Leading: View>: View {
         case .choice(let isChosen):
             tappable
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
-        case .none, .go, .value, .status, .chip, .busy:
+        case .none, .go, .value, .status, .goStatus, .chip, .busy:
             tappable
         }
     }
@@ -181,7 +187,9 @@ struct KitRow<Leading: View>: View {
                 .font(themeManager.currentTheme.kitBodyFont)
                 // the supporting line, which says why, keeps its contrast
                 .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
-                .lineLimit(isWhole || end.isToggle ? nil : KitRules.titleLines(fontScale: fontPercent / 100))
+                .lineLimit(
+                    isWhole || end.isToggle ? nil : max(titleLines, KitRules.titleLines(fontScale: fontPercent / 100))
+                )
             if let supporting {
                 if let supportingShort {
                     ViewThatFits(in: .horizontal) {
@@ -214,7 +222,7 @@ struct KitRow<Leading: View>: View {
             Text(verbatim: value)
                 .font(themeManager.currentTheme.kitDetailFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
-        case .status(let dot, let words):
+        case .status(let dot, let words), .goStatus(let dot, let words):
             KitStatus(dot: dot, words: words)
         case .chip(let text, let tone):
             KitChip(text: text, tone: tone)
@@ -231,7 +239,7 @@ struct KitRow<Leading: View>: View {
     @ViewBuilder
     private var endMark: some View {
         switch end {
-        case .go:
+        case .go, .goStatus:
             Image(systemName: "chevron.forward")
                 .font(.footnote.weight(.semibold))
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
@@ -271,6 +279,7 @@ extension KitRow where Leading == EmptyView {
         isEnabled: Bool = true,
         supportingLines: Int? = nil,
         isWhole: Bool = false,
+        titleLines: Int = 1,
         action: (() -> Void)? = nil
     ) {
         self.init(
@@ -282,6 +291,7 @@ extension KitRow where Leading == EmptyView {
             isEnabled: isEnabled,
             supportingLines: supportingLines,
             isWhole: isWhole,
+            titleLines: titleLines,
             action: action,
             leading: { EmptyView() }
         )

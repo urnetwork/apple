@@ -124,9 +124,8 @@ struct BotProgramsArea: View {
             BotArchiveView(programId: programId, isSharing: true, onDone: { onClose(nil) })
         case .importFile:
             BotImportView(onAdded: { onClose(.programPage(.program($0))) }, onImported: openImport)
-        // the models' track draws it
-        case .model:
-            SidecarComing(title: sidecarText("models_title"))
+        case .model(let programId):
+            BotProgramModelView(programId: programId, links: links, onDone: { onClose(nil) })
         case .reviewer(let programId):
             BotReviewerView(of: .program(programId))
         case .agentReviewer(let name):

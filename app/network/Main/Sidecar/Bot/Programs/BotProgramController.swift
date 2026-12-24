@@ -55,6 +55,9 @@ struct BotProgramScreen: SidecarScreenValue {
     /// What its agents run on, of the version that is shown.
     struct Models {
         let versionId: String
+        // for the picker: the type of task, and the whole choice there is now
+        let taskId: String
+        let pickId: String
         let worker: String
         let mentor: String
         let fallback: String
@@ -331,7 +334,8 @@ private extension BotProgramScreen.Page {
             },
             models: page.models.map {
                 .init(
-                    versionId: $0.version, worker: $0.worker, mentor: $0.mentor, fallback: $0.fallback,
+                    versionId: $0.version, taskId: $0.task, pickId: $0.pick, worker: $0.worker, mentor: $0.mentor,
+                    fallback: $0.fallback,
                     isParallel: $0.hasAttempts ? $0.parallelAttempts : nil
                 )
             },

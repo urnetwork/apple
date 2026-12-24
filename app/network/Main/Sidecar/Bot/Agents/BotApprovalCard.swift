@@ -12,18 +12,39 @@ import SwiftUI
 import URnetworkSdk
 
 struct BotApprovalCard: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
     let approval: BotApprovalsScreen.Approval
     let controller: BotApprovalsController?
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
-            KitAttention(
+            KitAttentionCard(
                 title: sidecarText("bot_agents_needs_approval"),
-                message: approval.isTainted ? sidecarText("private_outside") : nil,
-                command: approval.text,
-                actions: approval.canApprove ? [approve] : approval.canDeny ? [deny] : [],
-                refuse: approval.canApprove && approval.canDeny ? deny : nil
-            )
+                request: AnyHashable([approval.isTainted.description] + (approval.request?.asked ?? []))
+            ) {
+                if approval.isTainted {
+                    Text(verbatim: sidecarText("private_outside"))
+                        .font(themeManager.currentTheme.kitDetailFont)
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                }
+                if let request = approval.request {
+                    ApprovalRequest(approval: request)
+                }
+            } acts: {
+                if let reasons = approval.request?.reasons, !reasons.isEmpty {
+                    // the margin that they bring is the card's already
+                    VStack(alignment: .leading, spacing: KitSpace.s) { ApprovalNotes(notes: reasons, tone: .caution) }
+                        .padding(.horizontal, -KitSpace.edge)
+                }
+                if approval.canApprove && approval.canDeny {
+                    KitDecision(refuse: deny, accept: approve)
+                } else if approval.canApprove {
+                    KitButton(action: approve)
+                } else if approval.canDeny {
+                    KitButton(action: deny)
+                }
+            }
             if let line {
                 KitNote(text: line)
                     .onAppear { KitAnnouncement.say(line) }
@@ -49,6 +70,9 @@ struct BotApprovalCard: View {
     private var line: String? {
         switch approval.outcomeId {
         case "":
+            if let request = approval.request, !request.reasons.isEmpty {
+                return nil
+            }
             return approval.canApprove || approval.canDeny ? nil : sidecarText("bot_run_approval_elsewhere")
         case SdkSidecarApprovalsOutcomeChanged, SdkSidecarApprovalsOutcomeUnknown:
             return sidecarText("settings_approvals_changed")

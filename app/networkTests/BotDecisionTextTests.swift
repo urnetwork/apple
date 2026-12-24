@@ -79,15 +79,27 @@ struct BotDecisionTextTests {
     }
 
     @Test func whatIsApproved() {
-        expectWhole { text in
-            BotApprovalCard(
-                approval: .init(
-                    id: "one", version: 1, agentId: "agent", runId: "run", at: nil, text: text, isTainted: false,
-                    canApprove: true, canDeny: true, isDeciding: false, outcomeId: "", outcomeText: ""
-                ),
-                controller: nil
-            )
-        }
+        expectWhole { BotApprovalCard(approval: self.approval(text: $0), controller: nil) }
+        expectWhole { BotApprovalCard(approval: self.approval(content: $0), controller: nil) }
+    }
+
+    /// A request by its whole text, as an older core sends it, or by its lines.
+    private func approval(text: String = "", content: String = "") -> BotApprovalsScreen.Approval {
+        let line = ApprovalLine(
+            id: "content", name: "content", values: [.init(id: "", kindId: "content", text: content, number: 0)],
+            text: content, isOutside: true, entryNumber: 0, before: "", isChange: false
+        )
+        return .init(
+            id: "one", version: 1, agentId: "agent", runId: "run",
+            request: .init(
+                version: 1, key: "one", kindId: "request", actionId: "mail_send", approvalId: "", deviceName: "",
+                deviceId: "", memberId: "", at: nil, safetyNumber: "", text: text, useCount: 1, isTemplate: false,
+                reasons: [], meanings: [], warnings: [], lines: content.isEmpty ? [] : [line], supportLines: [],
+                events: [], oldDevices: [], asksPresence: false, asksCompare: false, isCompared: false,
+                offersApprove: true, canApprove: true, canDeny: true, canRevoke: false
+            ),
+            isTainted: false, isDeciding: false, outcomeId: "", outcomeText: ""
+        )
     }
 
     // MARK: runs in other harnesses (T20, T21)

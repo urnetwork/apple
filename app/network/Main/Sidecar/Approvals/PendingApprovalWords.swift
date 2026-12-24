@@ -16,8 +16,17 @@ enum PendingApprovalWords {
     static let revoking = SdkSidecarDecisionRevoke
 
     /// A line that says nothing to a person but which item it is.
-    static func isForSupport(_ field: PendingApproval.Field) -> Bool {
-        field.id == SdkSidecarApprovalFieldProposal
+    static func isForSupport(_ line: ApprovalLine) -> Bool {
+        line.id == SdkSidecarApprovalFieldProposal
+    }
+
+    /// What an item of the list is about, on one line. It is somebody's own
+    /// words: cut, and kept from turning what stands beside it.
+    static func subject(_ subject: String) -> String? {
+        guard !subject.isEmpty else { return nil }
+        let line = subject.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let most = 60
+        return sidecarName(line.count <= most ? line : line.prefix(most - 1) + "…")
     }
 
     /// What an item is, in a few words: a request's act, or the kind of
@@ -31,6 +40,30 @@ enum PendingApprovalWords {
     static func unnamedAct(kindId: String, actionId: String) -> String? {
         guard kindId == SdkSidecarApprovalKindRequest, !actionId.isEmpty, act(actionId) == nil else { return nil }
         return actionId
+    }
+
+    static func title(of event: PendingApproval.Event) -> String {
+        event.title.isEmpty ? String(localized: "None") : event.title
+    }
+
+    /// What this device knows of a request beside what it holds.
+    static func about(_ approval: PendingApproval) -> [KitFact] {
+        var facts: [KitFact] = []
+        if !approval.deviceName.isEmpty {
+            facts.append(KitFact(label: String(localized: "Device"), value: approval.deviceName))
+        }
+        if let at = approval.at {
+            facts.append(KitFact(label: sidecarText("approval_field_raised"), value: sidecarWhen(at)))
+        }
+        if approval.isTemplate || 1 < approval.useCount {
+            facts.append(KitFact(label: sidecarText("settings_approval_uses"), value: approval.useCount.formatted()))
+        }
+        if approval.asksPresence {
+            facts.append(KitFact(
+                label: sidecarText("approval_field_confirm"), value: sidecarText("other_device_presence_required")
+            ))
+        }
+        return facts
     }
 
     private static func kind(_ id: String) -> String? {
@@ -87,8 +120,9 @@ enum PendingApprovalWords {
         }
     }
 
-    /// The label of a line. One this build doesn't know keeps its id.
-    static func label(_ id: String) -> String {
+    /// The label of a line. One this build doesn't know goes by its English
+    /// name, else by its id.
+    static func label(_ id: String, name: String = "") -> String {
         switch id {
         case SdkSidecarApprovalFieldName: return String(localized: "Name")
         case SdkSidecarApprovalFieldLink: return sidecarText("settings_calendar_link")
@@ -122,7 +156,8 @@ enum PendingApprovalWords {
         case SdkSidecarApprovalFieldUntil: return sidecarText("approval_field_until")
         case SdkSidecarApprovalFieldProposal: return sidecarText("settings_approval_proposal")
         case SdkSidecarApprovalFieldTainted: return sidecarText("approval_field_tainted")
-        default: return id
+        case SdkSidecarApprovalFieldAddress: return sidecarText("burner_address_label")
+        default: return ApprovalNoteWords.words("approval_field_" + id) ?? (name.isEmpty ? id : name)
         }
     }
 
@@ -139,25 +174,42 @@ enum PendingApprovalWords {
         }
     }
 
-    /// A line, and under a change what it replaces.
-    static func fact(_ field: PendingApproval.Field) -> KitFact {
-        var value = value(field.id, field.text)
-        if field.isChange {
-            value += "\n" + sidecarText("settings_calendar_before") + ": " + Self.value(field.id, field.before)
+    /// A line, its values one under the other, and under a change what it
+    /// replaces.
+    static func fact(_ line: ApprovalLine) -> KitFact {
+        let values = line.values.compactMap(ApprovalNoteWords.value)
+        var value = values.isEmpty || values.count < line.values.count
+            ? value(line.id, line.text)
+            : values.joined(separator: "\n")
+        if line.isChange {
+            value += "\n" + sidecarText("settings_calendar_before") + ": " + Self.value(line.id, line.before)
         }
+        let label = label(line.id, name: line.name)
         return KitFact(
-            label: label(field.id),
+            label: 0 < line.entryNumber ? "\(label) \(line.entryNumber.formatted())" : label,
             value: value,
-            tone: field.id == SdkSidecarApprovalFieldTainted ? .caution : nil
+            tone: line.id == SdkSidecarApprovalFieldTainted ? .caution : nil
         )
     }
 
-    /// What it warns of, each once. An event's own stand with the event, and
-    /// `ofEvents` has them too.
-    static func warnings(_ approval: PendingApproval, ofEvents: Bool) -> [String] {
-        let isTainted = approval.fields.contains { $0.id == SdkSidecarApprovalFieldTainted && $0.text == "true" }
-        let all = (isTainted ? [sidecarText("private_outside")] : []) + approval.flags
-            + (ofEvents ? approval.events.flatMap(\.flags) : [])
+    /// What somebody else wrote stands apart from the page's own words, and so
+    /// does what is too long to stand beside its label.
+    static func isBoxed(_ line: ApprovalLine) -> Bool {
+        let longest = 120
+        return line.isOutside || line.values.contains {
+            $0.isContent && ($0.text.contains("\n") || longest < $0.text.count)
+        }
+    }
+
+    /// An access request that a run made after it read content from outside.
+    static func isTainted(_ approval: PendingApproval) -> Bool {
+        approval.lines.contains { $0.id == SdkSidecarApprovalFieldTainted && $0.text == "true" }
+    }
+
+    /// All that it warns of, each once, those of its events too.
+    static func warnings(_ approval: PendingApproval) -> [String] {
+        let notes = approval.warnings + approval.events.flatMap(\.warnings)
+        let all = (isTainted(approval) ? [sidecarText("private_outside")] : []) + notes.map(ApprovalNoteWords.sentence)
         return all.reduce(into: []) { said, warning in
             if !warning.isEmpty, !said.contains(warning) {
                 said.append(warning)

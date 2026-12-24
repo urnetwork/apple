@@ -20,6 +20,8 @@ enum SidecarAppName {
     static let stateOffline = "offline"
     static let stateOnline = "online"
     static let stateRevoked = "revoked"
+    static let stateSetUp = "set_up"
+    static let stateWaiting = "waiting"
     static let stateUnavailable = "unavailable"
 
     static let unavailableNotPreview = "not_preview"
@@ -45,6 +47,21 @@ enum SidecarAppName {
     static let actSignInAgain = "sign_in_again"
 }
 
+/// The reasons of the two states of a device that isn't in its network yet,
+/// held to the sdk's in the same way.
+enum SidecarEntryName {
+    /// this device is starting the network now
+    static let startAsked = "asked"
+
+    // who lets a waiting device in
+    static let byDevice = "device"
+    static let byAdmin = "admin"
+    static let byCode = "code"
+    static let byNobody = "nobody"
+    /// it was let in, and another device removed it since
+    static let removed = "removed"
+}
+
 struct SidecarAppReading: Equatable {
     var state: String
     var reason = ""
@@ -63,11 +80,15 @@ struct SidecarAppReading: Equatable {
     /// names the open Sidecar, 0 for none
     var sessionId: Int64 = 0
 
+    /// There is a Sidecar of this person, whether or not it is in its network
+    /// yet: what the pages that bring it in open on.
+    var isOpen: Bool { !forgets && sessionId != 0 }
+
     /// The screens have the Sidecar: one that runs, or the one they held
     /// before (`heldId`), whose content they keep through a pause. Never one
     /// whose person has left.
     func isShown(heldId: Int64?) -> Bool {
-        !forgets && sessionId != 0 && (runs || shows && heldId == sessionId)
+        isOpen && (runs || shows && heldId == sessionId)
     }
 
     /// An id the app doesn't know is unavailable, never online: a newer state
@@ -92,6 +113,10 @@ struct SidecarAppReading: Equatable {
             return .online
         case SidecarAppName.stateRevoked:
             return .revoked
+        case SidecarAppName.stateSetUp:
+            return .setUp(isAsked: reason == SidecarEntryName.startAsked)
+        case SidecarAppName.stateWaiting:
+            return .waiting(by: reason, signIn: signIn)
         case SidecarAppName.stateUnavailable:
             return .unavailable(code: reason, message: message, canRetry: canRetry, signIn: signIn)
         default:

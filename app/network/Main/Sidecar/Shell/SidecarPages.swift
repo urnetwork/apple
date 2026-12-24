@@ -85,6 +85,9 @@ enum SidecarPageOpen<Controller> {
     /// the sign-in alone, for what the server keeps of an account: the page is
     /// there on a device where no sidecar runs, too
     case signIn((SdkApi) -> Controller?)
+    /// a sidecar that isn't in its network yet, too: the pages that bring it
+    /// in, which say by themselves why there is none
+    case opened((SidecarSource) -> Controller?)
 
     /// The opener on what there is now, nil while there is nothing to open on.
     /// `id` is another for each sidecar, or each sign-in.
@@ -97,6 +100,9 @@ enum SidecarPageOpen<Controller> {
         case .signIn(let open):
             guard let signIn = host.signIn else { return nil }
             return ({ open(signIn.api) }, signIn.id)
+        case .opened(let open):
+            guard let id = host.opened?.id, let source = host.openedSource else { return nil }
+            return ({ open(source) }, AnyHashable(id))
         }
     }
 
@@ -106,7 +112,7 @@ enum SidecarPageOpen<Controller> {
         switch self {
         case .sidecar:
             return host.ready == nil && !host.state.isWorking
-        case .signIn:
+        case .signIn, .opened:
             return false
         }
     }

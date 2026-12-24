@@ -18,7 +18,20 @@ struct SidecarShellScreenTests {
         #expect(closed.settingsGroups.isEmpty)
         #expect(!closed.isPreview)
         #expect(closed.bar == nil)
+        #expect(closed.warning == nil)
         #expect(!closed.has(.burner))
+    }
+
+    /// The Mac's app can't make the code yet, so it doesn't offer to.
+    @Test func theRecoveryCodeIsAPageOverTheWindow() {
+        var shell = SidecarShellScreen.closed
+        shell.settingsGroups = [.init(id: "devices", rows: [.init(id: "recovery_code"), .init(id: "keep_running")])]
+        #expect(SidecarSettingsRow.recoveryCode.destination == .entry(.setUp))
+        #if os(macOS)
+        #expect(shell.knownSettingsGroups.isEmpty)
+        #else
+        #expect(shell.knownSettingsGroups.map { $0.rows.map(\.id) } == [["recovery_code"]])
+        #endif
     }
 
     @Test func aBadgeIsItsCountWithAPlusWhereThereAreMore() {

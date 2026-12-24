@@ -28,6 +28,14 @@ struct SidecarHostStateTests {
             (.unenrolled(reason: "session_ended"), "sidecar_state_session_ended"),
             (.unenrolled(reason: "keystore_lost"), "sidecar_state_keystore_lost"),
             (.unenrolled(reason: "a newer reason"), "sidecar_state_unenrolled"),
+            (.setUp(isAsked: false), "set_up_title"),
+            (.setUp(isAsked: true), "sidecar_state_setting_up"),
+            (.waiting(by: "device"), "waiting_line_device"),
+            (.waiting(by: "admin"), "waiting_line_admin"),
+            (.waiting(by: "code"), "waiting_code_now"),
+            (.waiting(by: "nobody"), "waiting_nobody"),
+            (.waiting(by: "removed"), "waiting_code_removed"),
+            (.waiting(by: ""), ""),
             (.offline(reason: ""), "sidecar_state_offline"),
             (.offline(reason: "subprotocol_store_failed"), "sidecar_state_store_failed"),
             (.online, "sidecar_state_online"),
@@ -54,6 +62,22 @@ struct SidecarHostStateTests {
         #expect(SidecarHostState.offline(reason: "").action == nil)
     }
 
+    /// A device that isn't in its network yet leads to the page that brings it
+    /// in, but for one that starts it already, and one that was removed.
+    @Test func aDeviceThatIsNotInItsNetworkLeadsToItsPage() {
+        #expect(SidecarHostState.setUp(isAsked: false).action == .setUp)
+        #expect(SidecarHostState.setUp(isAsked: true).action == nil)
+        for by in ["device", "admin", "code", "nobody", ""] {
+            #expect(SidecarHostState.waiting(by: by).action == .showWaiting)
+        }
+        #expect(SidecarHostState.waiting(by: "removed").action == nil)
+        #expect(SidecarHostState.waiting(by: "removed", signIn: .signInAgain).action == .signInAgain)
+        // they say what they wait for, and draw no outline
+        #expect(!SidecarHostState.setUp(isAsked: false).isWorking)
+        #expect(!SidecarHostState.setUp(isAsked: true).isWorking)
+        #expect(!SidecarHostState.waiting(by: "").isWorking)
+    }
+
     @Test func aPhonesStatesAreTheHostsOwn() {
         let states: [(SidecarAppReading, SidecarHostState)] = [
             (SidecarAppReading(state: "off"), .off),
@@ -65,6 +89,13 @@ struct SidecarHostStateTests {
             (SidecarAppReading(state: "offline", reason: "a reason"), .offline(reason: "a reason")),
             (SidecarAppReading(state: "online"), .online),
             (SidecarAppReading(state: "revoked"), .revoked),
+            (SidecarAppReading(state: "set_up"), .setUp(isAsked: false)),
+            (SidecarAppReading(state: "set_up", reason: "asked"), .setUp(isAsked: true)),
+            (SidecarAppReading(state: "waiting", reason: "device"), .waiting(by: "device")),
+            (
+                SidecarAppReading(state: "waiting", reason: "removed", signInActId: "sign_in_again"),
+                .waiting(by: "removed", signIn: .signInAgain)
+            ),
             (
                 SidecarAppReading(state: "unavailable", reason: "enroll_refused", message: "no", canRetry: true),
                 .unavailable(code: "enroll_refused", message: "no", canRetry: true)
@@ -92,6 +123,19 @@ struct SidecarHostStateTests {
         #expect(!SidecarAppReading(state: "starting", shows: true, sessionId: 5).isShown(heldId: 4))
         #expect(!SidecarAppReading(state: "starting", shows: true, sessionId: 0).isShown(heldId: 4))
         #expect(!SidecarAppReading(state: "unenrolled", sessionId: 4).isShown(heldId: 4))
+    }
+
+    /// The pages that bring a device in have the Sidecar no other screen has,
+    /// and never one of a person who left.
+    @Test func aDeviceThatIsNotInItsNetworkHasASidecarForItsOwnPagesAlone() {
+        for state in ["set_up", "waiting"] {
+            let reading = SidecarAppReading(state: state, sessionId: 4)
+            #expect(reading.isOpen)
+            #expect(!reading.isShown(heldId: nil))
+            #expect(!reading.isShown(heldId: 4))
+        }
+        #expect(!SidecarAppReading(state: "set_up", sessionId: 0).isOpen)
+        #expect(!SidecarAppReading(state: "set_up", forgets: true, sessionId: 4).isOpen)
     }
 
     /// With `shows` the next person's Sidecar is on its way, and the screens

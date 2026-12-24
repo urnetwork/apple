@@ -181,7 +181,8 @@ extension SidecarShellScreen {
             tabs: tabs.isEmpty ? Self.closed.tabs : tabs,
             settingsGroups: Self.groups(snapshot.settingsRows),
             areas: areas,
-            bar: snapshot.bar.flatMap(SidecarMigrationBar.init)
+            bar: snapshot.bar.flatMap(SidecarMigrationBar.init),
+            warning: SidecarShellWarning(rawValue: snapshot.warningId)
         )
     }
 

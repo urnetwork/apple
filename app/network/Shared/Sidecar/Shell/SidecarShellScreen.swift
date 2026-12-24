@@ -59,6 +59,8 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     var areas: [String: Area] = [:]
     /// nil without one
     var bar: SidecarMigrationBar?
+    /// nil without one, and while it is not known
+    var warning: SidecarShellWarning?
 
     /// The shipped app: what shows until the controller first answers, and
     /// where a network has no sidecar.
@@ -75,6 +77,15 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     static func badge(count: Int64, over: Bool, locale: Locale = .current) -> String {
         count.formatted(.number.locale(locale)) + (over ? "+" : "")
     }
+}
+
+/// What is lost with this device alone, an SdkSidecarShellWarning… name.
+enum SidecarShellWarning: String {
+    /// nothing else lets the person into Burner and Bot: a recovery code would
+    case onlyDevice = "only_device"
+    /// their mail and sessions are here alone (the free plan), and nothing
+    /// brings them back
+    case onlyStore = "only_store"
 }
 
 /// The migration bar's one line above every tab (DESIGN-UI ST1).

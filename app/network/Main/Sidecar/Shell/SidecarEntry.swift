@@ -1,0 +1,85 @@
+//
+//  SidecarEntry.swift
+//  URnetwork
+//
+//  The pages that bring a device into its network: the first set-up, and the
+//  page of a device that waits to be let in. They open over the signed-in
+//  window from every place that waits for the sidecar, and closing one leads
+//  back there.
+//
+
+import SwiftUI
+
+enum SidecarEntryPage: Equatable {
+    /// the first set-up, and a recovery code on a device that is set up
+    case setUp
+    case waiting
+}
+
+private struct SidecarEntryKey: EnvironmentKey {
+    static let defaultValue: ((SidecarEntryPage) -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    /// Opens a page that brings this device into its network. Nil outside the
+    /// signed-in window.
+    var sidecarEnter: ((SidecarEntryPage) -> Void)? {
+        get { self[SidecarEntryKey.self] }
+        set { self[SidecarEntryKey.self] = newValue }
+    }
+}
+
+/// Has the pages over the signed-in window, under its ways back to a new
+/// sign-in (SidecarSignIn).
+struct SidecarEntryHost: ViewModifier {
+    @Environment(\.sidecarSignIn) private var signIn
+    @State private var isShown = false
+    /// stays while the sheet slides away
+    @State private var page = SidecarEntryPage.setUp
+    /// what waits for the sheet to be gone: the window can't ask over it
+    @State private var next: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        // read here, for the sheet to be drawn again with it
+        let page = self.page
+        content
+            .environment(\.sidecarEnter) { page in
+                self.page = page
+                isShown = true
+            }
+            .signedInSheet(isPresented: $isShown, onDismiss: {
+                let run = next
+                next = nil
+                run?()
+            }) {
+                NavigationStack {
+                    switch page {
+                    case .setUp:
+                        SetUpView(close: close)
+                    case .waiting:
+                        WaitingView(close: close)
+                    }
+                }
+                // from the one to the other, in the sheet that is open
+                .environment(\.sidecarEnter) { self.page = $0 }
+                .environment(\.sidecarSignIn, signIn.map { signIn in
+                    SidecarSignIn(
+                        addSignIn: { leave(for: signIn.addSignIn) },
+                        signOut: { leave(for: signIn.signOut) }
+                    )
+                })
+                #if os(macOS)
+                .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 480)
+                #endif
+            }
+    }
+
+    private func close() {
+        isShown = false
+    }
+
+    private func leave(for next: @escaping () -> Void) {
+        self.next = next
+        close()
+    }
+}

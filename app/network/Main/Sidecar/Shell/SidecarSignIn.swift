@@ -17,6 +17,17 @@ struct SidecarSignIn {
     let signOut: () -> Void
 }
 
+extension SidecarSignIn {
+    /// Asks before it signs in again, which signs the person out first.
+    var again: KitConfirmation {
+        KitConfirmation(
+            title: sidecarText("sidecar_sign_in_again_title"),
+            message: sidecarText("sidecar_sign_in_again_body"),
+            action: KitAction(label: String(localized: "Sign out"), isDanger: true, run: signOut)
+        )
+    }
+}
+
 private struct SidecarSignInKey: EnvironmentKey {
     static let defaultValue: SidecarSignIn? = nil
 }
@@ -51,6 +62,7 @@ private struct SidecarSignInHost: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .modifier(SidecarEntryHost())
             .environment(\.sidecarSignIn, SidecarSignIn(addSignIn: { isAdding = true }, signOut: signOut))
             .signedInSheet(isPresented: $isAdding) {
                 GuestConversionSheet(urApiService: urApiService)

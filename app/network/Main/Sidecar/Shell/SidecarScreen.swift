@@ -140,6 +140,7 @@ struct SidecarPageFollowing<Page: SidecarPageState>: ViewModifier {
 struct SidecarHostStateView: View {
     @EnvironmentObject private var host: SidecarHost
     @Environment(\.sidecarSignIn) private var signIn
+    @Environment(\.sidecarEnter) private var enter
     @State private var confirmation: KitConfirmation?
 
     var body: some View {
@@ -162,7 +163,7 @@ struct SidecarHostStateView: View {
         .onChange(of: host.state.action) { _ in confirmation = nil }
     }
 
-    /// Nil for a new sign-in where nothing here leads to one.
+    /// Nil for a new sign-in, or a page, where nothing here leads to one.
     private func action(for action: SidecarHostAction) -> KitAction? {
         switch action {
         case .retry:
@@ -173,14 +174,12 @@ struct SidecarHostStateView: View {
             }
         case .signInAgain:
             return signIn.map { signIn in
-                KitAction(label: String(localized: "Sign in")) {
-                    confirmation = KitConfirmation(
-                        title: sidecarText("sidecar_sign_in_again_title"),
-                        message: sidecarText("sidecar_sign_in_again_body"),
-                        action: KitAction(label: String(localized: "Sign out"), isDanger: true, run: signIn.signOut)
-                    )
-                }
+                KitAction(label: String(localized: "Sign in")) { confirmation = signIn.again }
             }
+        case .setUp:
+            return enter.map { enter in KitAction(label: sidecarText("set_up_action")) { enter(.setUp) } }
+        case .showWaiting:
+            return enter.map { enter in KitAction(label: String(localized: "Continue")) { enter(.waiting) } }
         }
     }
 }

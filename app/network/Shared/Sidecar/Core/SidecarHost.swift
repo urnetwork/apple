@@ -20,6 +20,9 @@ final class SidecarHost: ObservableObject {
 
     @Published private(set) var state = SidecarHostState.off
     @Published private(set) var ready: Ready?
+    /// The open Sidecar of this sign-in, whether or not it is in its network
+    /// yet: for the pages that bring it in.
+    @Published private(set) var opened: Ready?
     /// for Support's form
     @Published private(set) var help = SidecarHelp()
     /// who the shell is open for, with or without a sidecar
@@ -78,9 +81,22 @@ final class SidecarHost: ObservableObject {
     var isOff: Bool { ready == nil && !state.isWorking }
 
     /// What a screen opens on now, nil while there is no Sidecar.
-    var source: SidecarSource? {
-        guard let ready, let api = ready.account.device.getNetworkSpace()?.getApi() else { return nil }
+    var source: SidecarSource? { ready.flatMap(Self.source(of:)) }
+
+    /// What the pages open on that bring a device into its network.
+    var openedSource: SidecarSource? { opened.flatMap(Self.source(of:)) }
+
+    private static func source(of ready: Ready) -> SidecarSource? {
+        guard let api = ready.account.device.getNetworkSpace()?.getApi() else { return nil }
         return SidecarSource(sidecar: ready.sidecar, api: api)
+    }
+
+    /// Returns once the sidecar goes on, for what follows a moment outside the
+    /// app such as the device's own lock; after a few seconds at the latest.
+    func waitOutPause() async {
+        for _ in 0..<50 where state == .paused {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
     }
 
     /// What a screen that needs no sidecar opens on, nil signed out.
@@ -95,6 +111,10 @@ final class SidecarHost: ObservableObject {
         }
         if help != connection.help {
             help = connection.help
+        }
+        let nextOpened = connection.opened
+        if nextOpened?.id != opened?.id || nextOpened?.account.device !== opened?.account.device {
+            opened = nextOpened
         }
         let next = connection.ready
         if next?.id != ready?.id || next?.account.device !== ready?.account.device {

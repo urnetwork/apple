@@ -23,6 +23,52 @@ final class PrivateBytes: @unchecked Sendable {
         }
     }
 
+    /// All of a file, nil where it can't be read, is empty or has more than
+    /// `most` bytes. Nothing else reads it, so no other copy stays behind.
+    init?(file: URL, most: Int) {
+        let descriptor = Darwin.open(file.path, O_RDONLY | O_NONBLOCK | O_CLOEXEC)
+        guard 0 <= descriptor else { return nil }
+        defer { Darwin.close(descriptor) }
+        var info = stat()
+        guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG else { return nil }
+        // one byte more than it may have says that there is more
+        let bytes = UnsafeMutableRawBufferPointer.allocate(byteCount: most + 1, alignment: 1)
+        var length = 0
+        var isRead = false
+        while length < bytes.count, let base = bytes.baseAddress {
+            let part = Darwin.read(descriptor, base + length, bytes.count - length)
+            if part < 0, errno == EINTR {
+                continue
+            }
+            guard 0 < part else {
+                isRead = part == 0
+                break
+            }
+            length += part
+        }
+        guard isRead, 0 < length, length <= most else {
+            if let base = bytes.baseAddress {
+                _ = memset_s(base, bytes.count, 0, bytes.count)
+            }
+            bytes.deallocate()
+            return nil
+        }
+        memory = bytes
+        count = length
+    }
+
+    private init(_ bytes: UnsafeRawBufferPointer) {
+        memory = .allocate(byteCount: max(bytes.count, 1), alignment: 1)
+        memory.copyMemory(from: bytes)
+        count = bytes.count
+    }
+
+    /// For a call that overwrites what it is given, where this is needed for
+    /// another try.
+    func copy() -> PrivateBytes {
+        lock.withLock { PrivateBytes(UnsafeRawBufferPointer(rebasing: memory[0..<count])) }
+    }
+
     /// 0 once it is cleared
     private(set) var count: Int
 

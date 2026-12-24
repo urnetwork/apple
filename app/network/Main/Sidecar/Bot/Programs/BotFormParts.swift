@@ -19,6 +19,8 @@ struct BotFormField: View {
         case name
         /// one of them on each line
         case names
+        /// sentences over several lines
+        case words
         case secret
     }
 
@@ -28,6 +30,8 @@ struct BotFormField: View {
     let label: String
     let kind: Kind
     let note: String?
+    /// what stands in it while it is empty: how a thing is written
+    let hint: String
     let isEnabled: Bool
     let onChange: (String) -> Void
 
@@ -36,12 +40,14 @@ struct BotFormField: View {
         value: String,
         kind: Kind = .text,
         note: String? = nil,
+        hint: String = "",
         isEnabled: Bool = true,
         onChange: @escaping (String) -> Void
     ) {
         self.label = label
         self.kind = kind
         self.note = note
+        self.hint = hint
         self.isEnabled = isEnabled
         self.onChange = onChange
         _text = State(initialValue: value)
@@ -58,10 +64,10 @@ struct BotFormField: View {
                 .font(themeManager.currentTheme.kitBodyFont)
                 .foregroundColor(isEnabled ? ThemePalette.typedTextColor : themeManager.currentTheme.textMutedColor)
                 .disabled(!isEnabled)
-                .autocorrectionDisabled(kind != .text)
+                .autocorrectionDisabled(!isWritten)
                 #if os(iOS)
-                .textInputAutocapitalization(kind == .text ? .sentences : .never)
-                .keyboardType(kind == .amount ? .decimalPad : .default)
+                .textInputAutocapitalization(isWritten ? .sentences : .never)
+                .keyboardType(kind == .amount ? Self.amountKeyboard : .default)
                 #endif
                 .accessibilityLabel(Text(verbatim: label))
                 .modifier(BotFieldShape())
@@ -72,16 +78,27 @@ struct BotFormField: View {
         .onChange(of: text, perform: onChange)
     }
 
+    /// the person's own sentences, which the keyboard may help with
+    private var isWritten: Bool { kind == .text || kind == .words }
+
+    #if os(iOS)
+    /// The sdk reads an amount with a point in every language, and the pad of
+    /// numbers has the language's own sign alone.
+    private static var amountKeyboard: UIKeyboardType {
+        Locale.current.decimalSeparator ?? "." == "." ? .decimalPad : .numbersAndPunctuation
+    }
+    #endif
+
     @ViewBuilder
     private var field: some View {
         switch kind {
         case .secret:
             SecureField("", text: $text)
-        case .names:
+        case .names, .words:
             TextField("", text: $text, axis: .vertical)
                 .lineLimit(1...6)
         case .text, .amount, .name:
-            TextField("", text: $text)
+            TextField("", text: $text, prompt: hint.isEmpty ? nil : Text(verbatim: hint))
         }
     }
 }

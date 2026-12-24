@@ -60,10 +60,12 @@ struct ApprovalLine {
 }
 
 extension ApprovalNote {
+    init(_ note: SdkSidecarApprovalNote) {
+        self.init(id: note.id_, fieldId: note.fieldId, values: ApprovalValue.list(note.values), text: note.text)
+    }
+
     static func list(_ notes: SdkSidecarApprovalNoteList?) -> [ApprovalNote] {
-        sidecarValues(notes?.len(), { notes?.get($0) }) {
-            ApprovalNote(id: $0.id_, fieldId: $0.fieldId, values: ApprovalValue.list($0.values), text: $0.text)
-        }
+        sidecarValues(notes?.len(), { notes?.get($0) }) { ApprovalNote($0) }
     }
 }
 

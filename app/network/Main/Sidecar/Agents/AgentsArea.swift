@@ -2,8 +2,9 @@
 //  AgentsArea.swift
 //  URnetwork
 //
-//  The agents' settings (DESIGN-UI T72; Settings), and the person's own
-//  instructions, which every run starts with (T34).
+//  The agents' settings (DESIGN-UI T72; Settings), the person's own
+//  instructions, which every run starts with (T34), and git outside URnetwork
+//  (T78 to T84).
 //
 
 import SwiftUI
@@ -11,6 +12,8 @@ import SwiftUI
 enum AgentsRoute: Hashable {
     case home
     case instructions
+    /// at the name for commits where an agent waits for it
+    case git(isAskingName: Bool = false)
 }
 
 struct AgentsArea: View {
@@ -20,9 +23,17 @@ struct AgentsArea: View {
     var body: some View {
         switch route {
         case .home:
-            AgentSettingsView { open(.agents(.instructions)) }
+            AgentSettingsView(
+                openInstructions: { open(.agents(.instructions)) }, openGit: { open(.agents(.git())) }
+            )
         case .instructions:
             AgentInstructionsView()
+        case .git(let isAskingName):
+            GitView(isAskingName: isAskingName, links: GitLinks(
+                services: { open(.connectedServices(.home)) },
+                providerKeys: { open(.models(.models)) },
+                plans: { open(.plans(.home)) }
+            ))
         }
     }
 }

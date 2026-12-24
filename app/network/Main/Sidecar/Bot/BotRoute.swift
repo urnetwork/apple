@@ -32,6 +32,8 @@ enum BotRoute: SidecarRoute {
     case plan(agentId: String, runId: String)
     /// what is left open (T35), of every run and at its top where these are ""
     case leftOpen(agentId: String, runId: String, itemId: String)
+    /// the folders of sessions whose work is on this device alone (T85)
+    case unsavedWork
 
     /// a page of Account that the Bot's pages lead to, over them: the models'
     /// settings, the plans and the compute balance

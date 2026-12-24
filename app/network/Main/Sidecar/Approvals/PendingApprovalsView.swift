@@ -169,7 +169,8 @@ private struct PendingApprovalPage: View {
             }
         }
         .kitFoot(
-            isShown: approval.offersApprove || approval.canDeny || approval.canRevoke || !approval.reasons.isEmpty,
+            isShown: approval.offersApprove || approval.canDeny || approval.canRevoke
+                || !(approval.reasons + approval.instead).isEmpty,
             request: AnyHashable(approval.asked)
         ) {
             VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -177,6 +178,8 @@ private struct PendingApprovalPage: View {
                     PendingApprovalWarnings(warnings: PendingApprovalWords.warnings(approval))
                 }
                 ApprovalNotes(notes: approval.reasons, tone: .caution)
+                // what helps where this device takes no yes
+                ApprovalNotes(notes: approval.instead)
                 decisions
             }
         }

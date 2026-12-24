@@ -18,6 +18,8 @@ struct ModelSettingsLinks {
     var plans: (() -> Void)?
     /// who reviews what every agent sends (T69)
     let reviewer: () -> Void
+    /// the settings that solve more for less, model by model
+    let tuning: () -> Void
 }
 
 struct ModelSettingsView: View {
@@ -111,6 +113,7 @@ private struct ModelSettingsList: View {
                 }
                 KitSection {
                     KitGroup {
+                        KitRow(title: sidecarText("tuning_title"), end: .go(), action: links.tuning)
                         if let plans = links.plans {
                             KitRow(title: sidecarText("account_plans"), end: .go(), action: plans)
                         }

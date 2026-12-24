@@ -21,9 +21,13 @@ enum ModelsRoute: Hashable {
     case exits(ModelExitsAt)
     /// who reviews what every agent sends (T69)
     case reviewer
+    /// finds the settings that suit a model
+    case tuning
 }
 
 struct ModelsArea: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
     let route: ModelsRoute
     let open: SidecarAccountOpen
 
@@ -39,6 +43,8 @@ struct ModelsArea: View {
             ModelSettingsView(exits: exits, links: links)
         case .reviewer:
             BotReviewerView(of: .everyone)
+        case .tuning:
+            TuningView(openSupport: { deepLinkRouter.open(.place(.support([]))) })
         case .picker(let taskId):
             ModelPickerView(target: ModelPickerTarget(task: taskId), links: ModelPickerLinks(
                 plans: { open(.plans(.home)) },
@@ -53,7 +59,8 @@ struct ModelsArea: View {
         ModelSettingsLinks(
             picker: { open(.models(.picker(taskId: $0))) },
             plans: { open(.plans(.home)) },
-            reviewer: { open(.models(.reviewer)) }
+            reviewer: { open(.models(.reviewer)) },
+            tuning: { open(.models(.tuning)) }
         )
     }
 }

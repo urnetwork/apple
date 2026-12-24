@@ -62,6 +62,12 @@ final class SidecarPhoneConnection {
     private var pauseTask = UIBackgroundTaskIdentifier.invalid
     /// how long iOS is asked to let the sidecar finish as the person leaves
     private static let pauseSeconds: TimeInterval = 5
+    /// A tuning lets the runs under way finish for up to 20 seconds. One that
+    /// is cut is played again, and its calls are paid for twice.
+    private static let tuningPauseSeconds: TimeInterval = 21
+
+    /// A tuning ran in this app when a page last looked.
+    var isTuning = false
 
     // MARK: what the app tells it
 
@@ -192,7 +198,7 @@ final class SidecarPhoneConnection {
             self?.endPauseTask()
         }
         let task = pauseTask
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.pauseSeconds) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + (isTuning ? Self.tuningPauseSeconds : Self.pauseSeconds)) { [weak self] in
             MainActor.assumeIsolated {
                 // another pause has a task of its own
                 if self?.pauseTask == task {

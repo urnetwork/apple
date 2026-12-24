@@ -356,6 +356,33 @@ struct BotProgramsTests {
         }
     }
 
+    // MARK: a schedule that this Mac runs (T18, T14)
+
+    @Test func aRunnerSaysWhyItCannotOrThatItIsThisOne() {
+        func runner(_ unfitId: String, isHere: Bool) -> String? {
+            BotScheduleWords.standing(.init(id: "a", name: "Desk", unfitId: unfitId, isHere: isHere))
+        }
+        #expect(runner(SdkSidecarRunnerFits, isHere: true) == sidecarText("bot_run_this_device"))
+        #expect(runner(SdkSidecarRunnerFits, isHere: false) == nil)
+        #expect(runner(SdkSidecarRunnerThisDevice, isHere: true) == sidecarText("programs_runner_this"))
+        #expect(runner(SdkSidecarRunnerNotLive, isHere: false) == sidecarText("bot_agent_status_offline"))
+    }
+
+    @Test func onlyAMacWhoseSwitchIsOffNeedsTheAppOpen() {
+        let ready = SidecarDaemonStanding(state: SidecarDaemonName.stateReady)
+        func needs(_ stateId: String, isHere: Bool = true) -> Bool {
+            BotScheduleWords.needsAppOpen(
+                isHere: isHere, background: SidecarBackground(stateId: stateId, errorId: "", standing: ready)
+            )
+        }
+        #expect(needs(SidecarDaemonName.backgroundOff))
+        #expect(!needs(SidecarDaemonName.backgroundOff, isHere: false))
+        #expect(!needs(SidecarDaemonName.backgroundOn))
+        #expect(!needs(SidecarDaemonName.backgroundOwnUr))
+        // no switch to turn on
+        #expect(!needs(""))
+    }
+
     // MARK: templates (T51 to T53)
 
     @Test func whyATemplateCannotBeInstalledIsSaid() {

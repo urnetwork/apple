@@ -476,6 +476,7 @@ private struct BotProgramHow: View {
                             end: .go(page.times == nil ? String(localized: "None") : nil),
                             isEnabled: page.canSchedule
                         ) { links.open(.programPage(.schedule(programId: page.program.id))) }
+                        BotAppOpenRow(isHere: page.times?.isHere == true)
                     }
                     if let isNotifying = screen.isNotifying {
                         BotProgramNotifyRows(isNotifying: isNotifying) { controller?.setNotifying($0) }

@@ -4,7 +4,7 @@
   The packet tunnel as a SYSTEM extension (URnetworkVPNSystem target), for the
   direct-download macOS build. It runs as root, so it deliberately carries no
   keychain-access-groups: the DIRECT_DOWNLOAD code paths never read the user's
-  keychain or the user's app-group container -- everything the tunnel needs
+  keychain or the user's app-group container: everything the tunnel needs
   arrives in NETunnelProviderProtocol.providerConfiguration and its logs go to
   /Library/Logs/URnetwork (see DiagnosticsLogContract). The app group is the
   direct build's own (com.bringyour.urnetwork, see TunnelProviderIdentity.swift)

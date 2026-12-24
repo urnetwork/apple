@@ -9,11 +9,11 @@ import (
 	"testing"
 )
 
-// Every permission of the two Mac apps, and nothing else: what their signature
-// claims, from the entitlements file, and what Xcode adds to it from the build
-// settings. App Review asks for the reason of each one, so a new permission
-// fails here until it is listed with its reason, and with a line for the review
-// notes (the App Store app's).
+// Every permission of the two Mac apps and of the parts inside them, and nothing
+// else: what each signature claims, from the entitlements file, and what Xcode
+// adds to it from the build settings. App Review asks for the reason of each
+// one, so a new permission fails here until it is listed with its reason, and
+// with a line for the review notes (the App Store app's).
 //
 // Of the sandbox's:
 //   - files.bookmarks.app-scope: the person picks folders for their agents
@@ -23,30 +23,41 @@ import (
 //   - ENABLE_USER_SELECTED_FILES: reads and writes only what the person picks in
 //     an open or save panel: those folders, an attachment, an exported program.
 //   - the two network settings: the app connects out, and accepts connections
-//     from the person's own devices and for the local proxy.
+//     from the person's own devices and for the local proxy; the tunnel does
+//     both, and the split tunnel only connects out.
 func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 	const (
 		bookmarks = "com.apple.security.files.bookmarks.app-scope"
 		groups    = "com.apple.security.application-groups"
 		extension = "com.apple.developer.networking.networkextension"
 		install   = "com.apple.developer.system-extension.install"
+		vpn       = "com.apple.developer.networking.vpn.api"
+		sustained = "com.apple.developer.sustained-execution"
 		keychain  = "keychain-access-groups"
+
+		forMac = "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]"
+		only   = "CODE_SIGN_ENTITLEMENTS"
+
+		sandbox  = "ENABLE_APP_SANDBOX"
+		incoming = "ENABLE_INCOMING_NETWORK_CONNECTIONS"
+		outgoing = "ENABLE_OUTGOING_NETWORK_CONNECTIONS"
+		picked   = "ENABLE_USER_SELECTED_FILES"
 	)
-	settings := map[string]string{
-		"ENABLE_APP_SANDBOX":                  "YES",
-		"ENABLE_INCOMING_NETWORK_CONNECTIONS": "YES",
-		"ENABLE_OUTGOING_NETWORK_CONNECTIONS": "YES",
-		"ENABLE_USER_SELECTED_FILES":          "readwrite",
-	}
-	for _, app := range []struct {
+	storeGroup := []any{"6BGU69Q742.group.network.ur"}
+	directGroup := []any{"6BGU69Q742.group.com.bringyour.urnetwork"}
+	app := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES", picked: "readwrite"}
+	tunnel := map[string]string{sandbox: "YES", incoming: "YES", outgoing: "YES"}
+	splitTunnel := map[string]string{sandbox: "YES", outgoing: "YES"}
+	for _, part := range []struct {
 		target, setting, file string
 		entitlements          map[string]any
+		settings              map[string]string
 	}{
 		{
-			target: "URnetwork", setting: "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]", file: "network-macOS.entitlements",
+			target: "URnetwork", setting: forMac, file: "network/network-macOS.entitlements", settings: app,
 			entitlements: map[string]any{
 				bookmarks:                             true,
-				groups:                                []any{"6BGU69Q742.group.network.ur"},
+				groups:                                storeGroup,
 				extension:                             []any{"dns-settings", "packet-tunnel-provider", "dns-proxy", "app-proxy-provider"},
 				install:                               true,
 				keychain:                              []any{"$(AppIdentifierPrefix)network.ur.tunnel-credentials", "$(AppIdentifierPrefix)network.ur.bittensor-key"},
@@ -54,41 +65,67 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 				"com.apple.developer.aps-environment": "development",
 				"com.apple.developer.applesignin":     []any{"Default"},
 				"com.apple.developer.kernel.increased-memory-limit": true,
-				"com.apple.developer.networking.vpn.api":            []any{"allow-vpn"},
-				"com.apple.developer.sustained-execution":           true,
+				vpn:       []any{"allow-vpn"},
+				sustained: true,
 			},
 		},
 		{
-			target: "URnetworkDirect", setting: "CODE_SIGN_ENTITLEMENTS", file: "network-macOS-direct.entitlements",
+			target: "URnetworkVPN", setting: forMac, file: "extension/extension-macOS.entitlements", settings: tunnel,
+			entitlements: map[string]any{
+				groups:    storeGroup,
+				extension: []any{"packet-tunnel-provider", "dns-settings", "dns-proxy"},
+				vpn:       []any{"allow-vpn"},
+				sustained: true,
+				keychain:  []any{"$(AppIdentifierPrefix)network.ur.tunnel-credentials"},
+			},
+		},
+		{
+			target: "URnetworkSplitTunnel", setting: only, file: "splittunnel/splittunnel.entitlements", settings: splitTunnel,
+			entitlements: map[string]any{groups: storeGroup, extension: []any{"app-proxy-provider"}},
+		},
+		{
+			target: "URnetworkWidgets", setting: forMac, file: "widgets/widgets-macOS.entitlements", settings: map[string]string{sandbox: "YES"},
+			entitlements: map[string]any{groups: storeGroup, extension: []any{"packet-tunnel-provider"}},
+		},
+		{
+			target: "URnetworkDirect", setting: only, file: "network/network-macOS-direct.entitlements", settings: app,
 			entitlements: map[string]any{
 				bookmarks: true,
-				groups:    []any{"6BGU69Q742.group.com.bringyour.urnetwork"},
+				groups:    directGroup,
 				extension: []any{"packet-tunnel-provider-systemextension", "dns-settings", "app-proxy-provider-systemextension"},
 				install:   true,
 				keychain:  []any{"$(AppIdentifierPrefix)com.bringyour.urnetwork.tunnel-credentials", "$(AppIdentifierPrefix)network.ur.bittensor-key"},
 			},
 		},
+		{
+			target: "URnetworkVPNSystem", setting: only, file: "extension/extension-macOS-sysext.entitlements", settings: tunnel,
+			entitlements: map[string]any{groups: directGroup, extension: []any{"packet-tunnel-provider-systemextension"}},
+		},
+		{
+			target: "URnetworkSplitTunnelDirect", setting: only, file: "splittunnel/splittunnel-direct.entitlements", settings: splitTunnel,
+			entitlements: map[string]any{groups: directGroup, extension: []any{"app-proxy-provider-systemextension"}},
+		},
 	} {
-		has := readEntitlements(t, filepath.Join(repoRoot(t), "app", "network", app.file))
+		has := readEntitlements(t, filepath.Join(repoRoot(t), "app", filepath.FromSlash(part.file)))
 		for key, value := range has {
-			if want, ok := app.entitlements[key]; !ok {
-				t.Errorf("%s claims a permission that is not in this test's list: %s = %v", app.file, key, value)
+			if want, ok := part.entitlements[key]; !ok {
+				t.Errorf("%s claims a permission that is not in this test's list: %s = %v", part.file, key, value)
 			} else if !reflect.DeepEqual(value, want) {
-				t.Errorf("%s claims %s = %v, and the list says %v", app.file, key, value, want)
+				t.Errorf("%s claims %s = %v, and the list says %v", part.file, key, value, want)
 			}
 		}
-		for key := range app.entitlements {
+		for key := range part.entitlements {
 			if _, ok := has[key]; !ok {
-				t.Errorf("%s lacks %s", app.file, key)
+				t.Errorf("%s lacks %s", part.file, key)
 			}
 		}
 		for _, configuration := range []string{"Debug", "Release"} {
-			set := targetBuildSettings(t, app.target, configuration)
-			if want := "network/" + app.file; set[app.setting] != want {
-				t.Errorf("%s %s is signed with %q, not with %q", app.target, configuration, set[app.setting], want)
+			set := targetBuildSettings(t, part.target, configuration)
+			if set[part.setting] != part.file {
+				t.Errorf("%s %s is signed with %q, not with %q", part.target, configuration, set[part.setting], part.file)
 			}
-			if granted := grantedBySettings(set); !reflect.DeepEqual(granted, settings) {
-				t.Errorf("%s %s takes %v from its build settings, and the list says %v", app.target, configuration, granted, settings)
+			if granted := grantedBySettings(set); !reflect.DeepEqual(granted, part.settings) {
+				t.Errorf("%s %s takes %v from its build settings, and the list says %v", part.target, configuration, granted, part.settings)
 			}
 		}
 	}

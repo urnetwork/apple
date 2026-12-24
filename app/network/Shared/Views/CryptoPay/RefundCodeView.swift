@@ -147,20 +147,11 @@ struct RefundCodeView: View {
         panel.isExtensionHidden = false
         panel.begin { response in
             do {
-                try write(text, to: response == .OK ? panel.url : nil, saved: saved)
+                try CryptoRefundCode.write(text, to: response == .OK ? panel.url : nil, saved: saved)
             } catch {
                 NSAlert(error: error).runModal()
             }
         }
-    }
-
-    /// Writes the file; nil is Cancel. `saved` runs only once it is written.
-    static func write(_ text: String, to url: URL?, saved: () -> Void) throws {
-        guard let url else {
-            return
-        }
-        try Data(text.utf8).write(to: url, options: .atomic)
-        saved()
     }
 }
 

@@ -265,8 +265,6 @@ struct SheetDraftsTests {
     }
 }
 
-#if DIRECT_DOWNLOAD
-@MainActor
 struct RefundCodeSaveTests {
 
     // Cancel, or a write that fails: the buyer doesn't have the code yet
@@ -276,22 +274,21 @@ struct RefundCodeSaveTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         var saves = 0
 
-        try RefundCodeView.write("code", to: nil, saved: { saves += 1 })
+        try CryptoRefundCode.write("code", to: nil, saved: { saves += 1 })
         #expect(saves == 0)
 
         let missing = folder.appendingPathComponent("missing/code.txt")
         #expect(throws: (any Error).self) {
-            try RefundCodeView.write("code", to: missing, saved: { saves += 1 })
+            try CryptoRefundCode.write("code", to: missing, saved: { saves += 1 })
         }
         #expect(saves == 0)
 
         let file = folder.appendingPathComponent("code.txt")
-        try RefundCodeView.write("code", to: file, saved: { saves += 1 })
+        try CryptoRefundCode.write("code", to: file, saved: { saves += 1 })
         #expect(saves == 1)
         #expect(try String(contentsOf: file, encoding: .utf8) == "code")
     }
 }
-#endif
 
 #endif
 
@@ -488,8 +485,7 @@ struct SheetDismissalWiringTests {
         #expect(source.components(separatedBy: "kept = true").count - 1 == 2)
         let save = try #require(source.range(of: "saveText(CryptoRefundCode.fileText("))
         #expect(source[save.upperBound...].prefix(120).contains("kept = true"))
-        let write = try #require(source.range(of: "try Data(text.utf8).write("))
-        #expect(source[write.upperBound...].prefix(80).contains("saved()"))
+        #expect(source.contains("try CryptoRefundCode.write("))
     }
 
     /// Drafts go with the account.

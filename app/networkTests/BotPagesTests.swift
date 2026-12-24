@@ -191,7 +191,7 @@ struct BotPagesTests {
     }
 
     @Test func whatWaitedTooLongSaysSoWithItsDot() {
-        guard case .status(.caution, _) = BotLeftOpenWords.end(item(SdkSidecarLeftOpenQuestion, isLate: true)) else {
+        guard case .goStatus(.caution, _) = BotLeftOpenWords.end(item(SdkSidecarLeftOpenQuestion, isLate: true)) else {
             Issue.record("no dot")
             return
         }

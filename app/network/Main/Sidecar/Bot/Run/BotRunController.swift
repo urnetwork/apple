@@ -202,20 +202,28 @@ final class BotRunController: SidecarScreenController {
     func firstPassTold(_ first: BotRunScreen.FirstPass) { run.firstPassTold(first.agentId, runId: first.runId) }
 }
 
-/// Where a phone's harness has its files. A Mac's is ur daemon's, which has a
-/// folder of its own and reads neither of these.
-private enum BotWorkspace {
+/// Where a phone's agents have their files. A Mac's are with ur daemon, which
+/// has a folder of its own and reads neither of these.
+enum BotWorkspace {
     #if os(macOS)
     static let isMobile = false
     static let path = ""
     #else
     static let isMobile = true
-    static var path: String {
-        let directory = URL.cachesDirectory.appending(path: "harness", directoryHint: .isDirectory)
-        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        return directory.path(percentEncoded: false)
-    }
+    static var path: String { folder(in: .applicationSupportDirectory).path(percentEncoded: false) }
     #endif
+
+    /// Not among the caches: iOS empties those when storage is low, and work
+    /// that nobody saved elsewhere would go with them. Where it can't be made
+    /// the harness says that a session couldn't start.
+    static func folder(in base: URL) -> URL {
+        var folder = base.appending(path: "harness", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? folder.setResourceValues(values)
+        return folder
+    }
 }
 
 /// The controller's listener, on an sdk thread.

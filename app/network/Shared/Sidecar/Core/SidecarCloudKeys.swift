@@ -5,7 +5,9 @@
 //  The keys of the person's own cloud machines (sdk, sidecar_cloud_key.go): a
 //  P-256 key each, made in the Secure Enclave, which signs and never gives it
 //  out. The kept sign-in to the cloud uses it in the background, so it asks
-//  for no face or finger.
+//  for no face or finger. They are in the app's own Keychain group, as the
+//  sidecar's secrets are (SidecarKeychainStore), and the sdk calls this on
+//  goroutines of its own, never on the main actor.
 //
 
 #if os(iOS)
@@ -15,20 +17,30 @@ import URnetworkSdk
 
 final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
     private let lock = NSLock()
+    private let keychain: SidecarKeychain
+    private let accessGroup: String?
+
+    init(
+        keychain: SidecarKeychain = SystemSidecarKeychain(),
+        accessGroup: String? = SidecarKeychainStore.bundleAccessGroup()
+    ) {
+        self.keychain = keychain
+        self.accessGroup = accessGroup
+    }
 
     /// Empty where there is none and `create` isn't set.
     func cloudPublicKey(_ stackId: String?, create: Bool) throws -> Data {
         try lock.withLock {
-            let tag = try Self.tag(of: stackId)
-            if let key = try Self.key(tag) {
+            let query = try self.query(of: stackId)
+            if let key = try key(query) {
                 return try Self.publicKey(of: key)
             }
-            return create ? try Self.publicKey(of: Self.make(tag)) : Data()
+            return create ? try Self.publicKey(of: make(query)) : Data()
         }
     }
 
     func cloudSign(_ stackId: String?, digest: Data?) throws -> Data {
-        guard let digest, digest.count == 32, let key = try Self.key(Self.tag(of: stackId)) else {
+        guard let digest, digest.count == 32, let key = try key(self.query(of: stackId)) else {
             throw Failure.noKey
         }
         var error: Unmanaged<CFError>?
@@ -41,7 +53,7 @@ final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
 
     func cloudDeleteKey(_ stackId: String?) throws {
         try lock.withLock {
-            let status = SecItemDelete(Self.query(try Self.tag(of: stackId)) as CFDictionary)
+            let status = keychain.delete(try self.query(of: stackId))
             guard status == errSecSuccess || status == errSecItemNotFound else { throw Failure.keychain(status) }
         }
     }
@@ -49,6 +61,8 @@ final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
     enum Failure: Error, Equatable {
         case notAMachine
         case noKey
+        /// this build names no Keychain group of the app's own
+        case noGroup
         case keychain(OSStatus)
     }
 
@@ -68,17 +82,23 @@ final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
         ]) + point
     }
 
-    private static func query(_ tag: Data) -> [CFString: Any] {
-        [
-            kSecClass: kSecClassKey,
-            kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom,
-            kSecAttrApplicationTag: tag,
+    /// What finds the key of a machine, and only that. With no group a key
+    /// would land in the entitlements' first one, which the tunnel extension
+    /// shares, so there is none then.
+    func query(of stackId: String?) throws -> [String: Any] {
+        let tag = try Self.tag(of: stackId)
+        guard let accessGroup, !accessGroup.isEmpty else { throw Failure.noGroup }
+        return [
+            kSecClass as String: kSecClassKey,
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrApplicationTag as String: tag,
+            kSecAttrAccessGroup as String: accessGroup,
         ]
     }
 
-    private static func key(_ tag: Data) throws -> SecKey? {
+    private func key(_ query: [String: Any]) throws -> SecKey? {
         var found: CFTypeRef?
-        let status = SecItemCopyMatching(query(tag).merging([kSecReturnRef: true]) { $1 } as CFDictionary, &found)
+        let status = keychain.copyMatching(query.merging([kSecReturnRef as String: true]) { $1 }, result: &found)
         switch status {
         case errSecSuccess:
             guard let found, CFGetTypeID(found) == SecKeyGetTypeID() else { throw Failure.noKey }
@@ -90,25 +110,32 @@ final class SidecarCloudKeys: NSObject, SdkSidecarCloudKeyHostProtocol {
         }
     }
 
-    private static func make(_ tag: Data) throws -> SecKey {
+    private func make(_ query: [String: Any]) throws -> SecKey {
         var error: Unmanaged<CFError>?
         // readable once the phone was unlocked, and never in a backup or on
         // another device
         guard let access = SecAccessControlCreateWithFlags(
             nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, .privateKeyUsage, &error
-        ) else { throw failure(error) }
-        let attributes: [CFString: Any] = [
-            kSecAttrKeyType: kSecAttrKeyTypeECSECPrimeRandom,
-            kSecAttrKeySizeInBits: 256,
-            kSecAttrTokenID: kSecAttrTokenIDSecureEnclave,
-            kSecPrivateKeyAttrs: [
-                kSecAttrIsPermanent: true,
-                kSecAttrApplicationTag: tag,
-                kSecAttrAccessControl: access,
-            ] as [CFString: Any],
-        ]
-        guard let key = SecKeyCreateRandomKey(attributes as CFDictionary, &error) else { throw failure(error) }
+        ) else { throw Self.failure(error) }
+        guard let key = SecKeyCreateRandomKey(
+            Self.attributes(query, access: access) as CFDictionary, &error
+        ) else { throw Self.failure(error) }
         return key
+    }
+
+    /// What makes the key that `query` finds.
+    static func attributes(_ query: [String: Any], access: SecAccessControl) -> [String: Any] {
+        [
+            kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom,
+            kSecAttrKeySizeInBits as String: 256,
+            kSecAttrTokenID as String: kSecAttrTokenIDSecureEnclave,
+            kSecPrivateKeyAttrs as String: [
+                kSecAttrIsPermanent as String: true,
+                kSecAttrApplicationTag as String: query[kSecAttrApplicationTag as String] ?? Data(),
+                kSecAttrAccessGroup as String: query[kSecAttrAccessGroup as String] ?? "",
+                kSecAttrAccessControl as String: access,
+            ] as [String: Any],
+        ]
     }
 
     private static func publicKey(of key: SecKey) throws -> Data {

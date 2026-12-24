@@ -53,6 +53,9 @@ private struct BotArchivePage: View {
 
     var body: some View {
         KitScreen(title: title) {
+            if screen.isChoosing {
+                choices
+            }
             if let contents = screen.contents {
                 BotArchiveContentsPage(
                     screen: screen, contents: contents, isSharing: isSharing, controller: controller
@@ -61,8 +64,6 @@ private struct BotArchivePage: View {
                 BotArchiveProposalPage(screen: screen, proposal: proposal, controller: controller) { edited = $0 }
             } else if let terms = screen.editorTerms {
                 BotArchiveEditorPage(terms: terms, review: screen.editor, controller: controller)
-            } else {
-                choices
             }
             KitRequestEnd()
         }
@@ -97,7 +98,7 @@ private struct BotArchivePage: View {
     /// What the foot agrees to: all that leaves, the smaller program, or what the
     /// model that makes it is shown.
     private var request: AnyHashable? {
-        if screen.contents != nil {
+        if !screen.isForGoal || screen.contents != nil {
             return screen.review.asked
         }
         if let proposal = screen.proposal {
@@ -116,19 +117,17 @@ private struct BotArchivePage: View {
 
     @ViewBuilder
     private var choices: some View {
-        // said before a link is made, and again over the button that makes it
-        if isSharing {
-            KitPageNote(sidecarText("programs_link_warning"))
-        }
         KitSection {
             KitChoice(
                 label: title,
                 options: [
                     KitOption(
-                        id: false, label: sidecarText("programs_whole"), detail: sidecarText("programs_manifest")
+                        id: false, label: sidecarText("programs_whole"), detail: sidecarText("programs_manifest"),
+                        isEnabled: !screen.review.isActing
                     ),
                     KitOption(
-                        id: true, label: sidecarText("programs_smaller"), detail: sidecarText("programs_smaller_line")
+                        id: true, label: sidecarText("programs_smaller"), detail: sidecarText("programs_smaller_line"),
+                        isEnabled: !screen.review.isActing
                     ),
                 ],
                 selected: screen.isForGoal,
@@ -149,11 +148,12 @@ private struct BotArchivePage: View {
                 }
             }
         } else {
-            KitSection {
+            KitSection(note: isSharing ? BotArchiveWords.history(for: screen.contents?.audience) : nil) {
                 KitGroup {
                     KitRow(
                         title: sidecarText("programs_include_history"),
                         end: .toggle(isOn: screen.hasHistory) { controller?.setHistory($0) },
+                        isEnabled: !screen.review.isActing,
                         isWhole: true
                     )
                 }
@@ -196,7 +196,7 @@ private struct BotArchivePage: View {
                     BotReviewProblem(text: sidecarText("connected_apps_unconfirmed"))
                 }
                 BotReviewFoot(
-                    review: screen.review,
+                    review: isSharing ? screen.shareReview : screen.review,
                     act: title,
                     onChange: screen.isForGoal ? { controller?.back() } : nil,
                     onReview: { controller?.review() },
@@ -386,10 +386,9 @@ private struct BotArchiveContentsPage: View {
                 }
             }
         }
-        if isSharing {
-            KitPageNote(sidecarText("programs_link_warning"))
+        if isSharing, let audience = contents.audience {
+            self.audience(audience)
         }
-        audience
         KitSection {
             KitGroup {
                 KitRow(
@@ -455,23 +454,22 @@ private struct BotArchiveContentsPage: View {
         }
     }
 
-    /// Who the link is for, and whether anything will answer it.
+    /// What the link shows and to whom, before it is made and after, and whether
+    /// anything will answer it.
     @ViewBuilder
-    private var audience: some View {
-        if !contents.audienceId.isEmpty {
-            KitSection {
-                KitGroup {
-                    KitRow(
-                        title: sidecarText("programs_audience"),
-                        supporting: KitRules.facts([
-                            BotArchiveWords.warning(contents.warningId),
-                            contents.isUntilIndexer ? sidecarText("programs_share_until_indexer") : nil,
-                        ]),
-                        end: .value(contents.audienceId == SdkSidecarShareTeam
-                            ? String(localized: "Your network") : sidecarText("programs_share_anyone")),
-                        isWhole: true
-                    )
-                }
+    private func audience(_ audience: BotShareAudience) -> some View {
+        KitPageNote(BotArchiveWords.link(for: audience))
+        KitSection(note: BotArchiveWords.notice(for: audience)) {
+            KitGroup {
+                KitRow(
+                    title: sidecarText("programs_audience"),
+                    supporting: KitRules.facts([
+                        BotArchiveWords.warning(contents.warningId),
+                        contents.isUntilIndexer ? sidecarText("programs_share_until_indexer") : nil,
+                    ]),
+                    end: .value(BotArchiveWords.name(of: audience)),
+                    isWhole: true
+                )
             }
         }
     }
@@ -518,6 +516,7 @@ private struct BotInstructionsSheet: View {
 /// many the same were left out between. A line wraps and is never cut.
 struct BotDiffText: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let lines: [BotDiffLine]
     // what each side is called for a screen reader
@@ -554,15 +553,27 @@ struct BotDiffText: View {
         HStack(alignment: .firstTextBaseline, spacing: KitSpace.s) {
             Text(verbatim: sign)
                 .accessibilityHidden(true)
-            Text(verbatim: text)
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if text.contains("\t") {
+                KitCodeText(
+                    text: text,
+                    tints: tone.map {
+                        [KitCodeTint(range: NSRange(location: 0, length: text.utf16.count), color: $0.textColor)]
+                    } ?? [],
+                    hasArrows: false
+                )
+                .alignmentGuide(.firstTextBaseline) { _ in KitTextFace.code.font(at: dynamicTypeSize).ascender }
+            } else {
+                Text(verbatim: text)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
         .font(themeManager.currentTheme.kitCodeFont)
         .foregroundColor(tone?.textColor ?? themeManager.currentTheme.textColor)
         .padding(.horizontal, KitSpace.edge)
         .background(tone?.tint ?? .clear)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: text))
         .accessibilityValue(Text(verbatim: spoken ?? ""))
     }
 }
@@ -576,8 +587,46 @@ enum BotArchiveWords {
         case "edges": return String(localized: "Connections")
         case "inputs": return sidecarText("programs_inputs")
         case "sessions": return String(localized: "Sessions")
+        case "messages": return sidecarText("programs_count_messages")
+        case "untrusted": return sidecarText("programs_count_untrusted")
+        case "omitted": return sidecarText("programs_count_omitted")
+        case "private runs": return sidecarText("programs_count_private")
+        case "files": return sidecarText("templates_new_files")
+        case "binary files": return sidecarText("programs_unread_files")
+        case "outside mail": return sidecarText("programs_count_mail")
+        case "calendar events": return sidecarText("programs_count_calendar")
+        case "fetched pages": return sidecarText("programs_count_pages")
+        case "file reads": return sidecarText("programs_count_reads")
+        case "web searches": return sidecarText("programs_count_searches")
+        case "connected services": return sidecarText("settings_connected_services")
         default: return kindId
         }
+    }
+
+    static func name(of audience: BotShareAudience) -> String {
+        switch audience {
+        case .team: return String(localized: "Your network")
+        case .anyone: return sidecarText("bridge_visitor_accounts")
+        }
+    }
+
+    /// What a link shows, and to whom.
+    static func link(for audience: BotShareAudience) -> String {
+        switch audience {
+        case .team: return sidecarText("programs_link_warning")
+        case .anyone: return sidecarText("programs_link_warning_accounts")
+        }
+    }
+
+    /// What strangers read of the program; nil where there are none.
+    static func notice(for audience: BotShareAudience) -> String? {
+        audience == .anyone ? sidecarText("programs_share_accounts_notice") : nil
+    }
+
+    /// What the history would show strangers; nil where there are none, or it
+    /// isn't known.
+    static func history(for audience: BotShareAudience?) -> String? {
+        audience == .anyone ? sidecarText("programs_share_accounts_history") : nil
     }
 
     /// Whether a device will answer the link; nil where one does.

@@ -106,7 +106,8 @@ private struct BotLeftOpenList: View {
                 title: row.title,
                 supporting: BotLeftOpenWords.row(row),
                 end: BotLeftOpenWords.end(row),
-                isSelected: row.id == besideId
+                isSelected: row.id == besideId,
+                titleLines: BotLeftOpenWords.titleLines(row)
             ) { controller?.openItem(row.id) }
         } head: {
             head
@@ -373,10 +374,16 @@ enum BotLeftOpenWords {
         ])
     }
 
-    /// Since when it waits on the person, or when it closed.
+    /// A question and a problem are sentences, and work has a name.
+    static func titleLines(_ row: BotLeftOpenScreen.Row) -> Int {
+        [SdkSidecarLeftOpenQuestion, SdkSidecarLeftOpenProblem].contains(row.kindId) ? 2 : 1
+    }
+
+    /// Since when it waits on the person, or when it closed. The dot says that
+    /// it has waited too long, so it stands with the time.
     static func end(_ row: BotLeftOpenScreen.Row) -> KitEnd {
         if row.isLate, let since = row.waitsSince {
-            return .status(.caution, sidecarWhen(since))
+            return .goStatus(.caution, sidecarWhen(since))
         }
         return .go((row.closedAt ?? row.waitsSince).map { sidecarWhen($0) })
     }

@@ -37,7 +37,7 @@ struct BotScheduleTime {
         dueHour = form.dueHour
         dueMinute = form.dueMinute
         dueMinutes = form.dueMinutes
-        self.zone = zone ?? botField(form, "zone")
+        self.zone = zone ?? form.timeZone
     }
 }
 
@@ -256,14 +256,6 @@ private final class BotScheduleChanges: NSObject, SdkSidecarProgramScheduleListe
 
 // MARK: the sdk's values as this app's
 
-/// A field whose name NSObject has too, `zone` and `release`: Swift sees only
-/// NSObject's, so the sdk's is read by its key. The sdk's next names are
-/// `timeZone` and `version`, and nothing but a crash tells that these keys are
-/// gone: this goes with them.
-private func botField(_ object: NSObject, _ key: String) -> String {
-    object.value(forKey: key) as? String ?? ""
-}
-
 func botNumbers(_ list: SdkInt64List?) -> [Int64] {
     guard let list else { return [] }
     return (0..<list.len()).map { list.get($0) }
@@ -321,7 +313,7 @@ private extension BotScheduleScreen.Terms {
             agents: sidecarValues(terms.agents?.len(), { terms.agents?.get($0) }) {
                 .init(name: $0.name, model: $0.model, label: $0.label, reviewer: .init($0))
             },
-            time: terms.when.map { BotScheduleTime($0, zone: botField(terms, "zone")) },
+            time: terms.when.map { BotScheduleTime($0, zone: terms.timeZone) },
             runnerName: terms.runnerName,
             catchUpMinutes: terms.catchUpMinutes,
             pauseMinutes: terms.pauseMinutes,
@@ -338,7 +330,7 @@ private extension BotScheduleScreen.Terms {
             ) : nil,
             template: terms.template.map {
                 .init(
-                    name: $0.id_, release: botField($0, "release"), repository: $0.repository, prefix: $0.prefix,
+                    name: $0.id_, release: $0.version, repository: $0.repository, prefix: $0.prefix,
                     files: $0.files.map(sidecarStrings) ?? [], draftModel: $0.draftModel, draftLabel: $0.draftLabel,
                     draftNanoUsd: $0.draftNanoUsd
                 )

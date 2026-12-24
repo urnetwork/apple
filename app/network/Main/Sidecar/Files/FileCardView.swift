@@ -62,7 +62,7 @@ struct FileCardRow: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(verbatim: line.isEmpty ? " " : line)
+                Text(verbatim: line.isEmpty ? " " : KitCodeBreaks.spaced(line))
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

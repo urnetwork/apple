@@ -103817,7 +103817,7 @@
       }
     },
     "Couldn't restore purchases. Please try again." : {
-      "comment" : "Restore-purchases outcome: the App Store sync failed (e.g. the user cancelled the credentials prompt or the store was unreachable) and no entitlement was found locally (Shared/ViewModels/AppStoreSubscriptionManager.swift).",
+      "comment" : "Restore-purchases outcome: the store could not be read (e.g. on apple the user cancelled the credentials prompt) and no purchase was found locally, or on android the server gave no answer yet (Shared/ViewModels/AppStoreSubscriptionManager.swift).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -256872,7 +256872,7 @@
       }
     },
     "Restore purchases" : {
-      "comment" : "Action label that resyncs App Store purchases (AppStore.sync + entitlement scan). Shown in Settings and in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).",
+      "comment" : "Action label that reads the store's purchases again and reports them to the server: the App Store on apple (AppStore.sync + entitlement scan), Google Play on android (settings/RestorePurchasesRow.kt). Shown in Settings and on apple in the upgrade flow's failure states (Main/Account/Settings/SettingsForm-iOS.swift, SettingsForm-macOS.swift, Shared/Views/UpgradeSubscriptionSheet.swift, Shared/Views/PurchaseSuccessView.swift, Shared/Views/Introduction/IntroductionView.swift).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

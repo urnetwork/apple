@@ -297,6 +297,7 @@ enum BotLeftOpenReviewWords {
         case "pull_open": return sidecarText("bot_thr_note_pull_open")
         case "pull_left": return sidecarText("bot_thr_note_pull_left", note.text)
         case "pull_closes": return sidecarText("bot_thr_note_pull_closes", note.text)
+        case "action_dropped": return sidecarText("bot_thr_note_action_dropped")
         case "drop_waits": return sidecarText("bot_thr_note_waits", sidecarName(note.text))
         case "archived": return sidecarText("bot_thr_note_archived", count, sidecarName(note.text))
         case "restores": return sidecarText("bot_thr_note_restores", sidecarName(note.text))

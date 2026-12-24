@@ -243,7 +243,7 @@ private struct BotLeftOpenItemPage: View {
                     }
                 }
                 if item.row.kindId == SdkSidecarLeftOpenProblem {
-                    list(item.runIds, title: sidecarText("bot_thr_reports", item.row.runCount))
+                    list(item.runIds, title: sidecarText("bot_thr_run_reports", item.row.runCount))
                 }
                 list(item.paths, title: sidecarText("bot_thr_files"))
             } else {
@@ -365,11 +365,22 @@ enum BotLeftOpenWords {
         }
     }
 
+    /// What became of a waiting action that the person dropped, by the core's
+    /// name for it. One that had begun by then was not taken back.
+    static func closed(_ closedById: String) -> String? {
+        switch closedById {
+        case "taken_back": return sidecarText("bot_thr_drop_taken")
+        case "started": return sidecarText("bot_thr_drop_late")
+        default: return nil
+        }
+    }
+
     static func row(_ row: BotLeftOpenScreen.Row) -> String? {
         KitRules.facts([
             row.isUntrusted ? sidecarText("bot_thr_untrusted") : nil,
             state(row.stateId),
-            row.kindId == SdkSidecarLeftOpenProblem ? sidecarText("bot_thr_reports", row.runCount) : nil,
+            closed(row.closedById),
+            row.kindId == SdkSidecarLeftOpenProblem ? sidecarText("bot_thr_run_reports", row.runCount) : nil,
             row.branch, row.deviceName, row.fromName,
         ])
     }
@@ -394,7 +405,9 @@ enum BotLeftOpenWords {
             (sidecarText("bot_thr_why"), item.why),
             (String(localized: "Next"), KitRules.facts([state(row.stateId), item.next])),
             (sidecarText("bot_thr_goes_on"), item.standing),
-            (sidecarText("bot_agents_closed"), row.closedAt.flatMap { KitRules.facts([item.closed, sidecarWhen($0)]) }),
+            (sidecarText("bot_agents_closed"), row.closedAt.flatMap {
+                KitRules.facts([closed(row.closedById) ?? item.closed, sidecarWhen($0)])
+            }),
             (sidecarText("bot_thr_restore"), row.canRestore ? row.restoreUntil.map(until) : nil),
             (sidecarText("programs_repository"), row.repository),
             (sidecarText("templates_branch"), row.branch),

@@ -28,6 +28,8 @@ struct BotLeftOpenScreen: SidecarScreenValue {
         let isLate: Bool
         let waitsSince: Date?
         let closedAt: Date?
+        /// by what it closed, the core's name
+        var closedById = ""
         let restoreUntil: Date?
         let repository: String
         let branch: String
@@ -333,6 +335,7 @@ private extension BotLeftOpenScreen.Row {
         isLate = row.amber
         waitsSince = sidecarDate(millis: row.sinceMillis)
         closedAt = sidecarDate(millis: row.closedMillis)
+        closedById = row.closedBy
         restoreUntil = sidecarDate(millis: row.restoreUntilMillis)
         repository = row.repository
         branch = row.branch

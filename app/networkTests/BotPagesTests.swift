@@ -218,6 +218,23 @@ struct BotPagesTests {
         #expect(when != nil)
     }
 
+    @Test func aDroppedActionSaysWhatBecameOfIt() {
+        var action = item(SdkSidecarLeftOpenWork)
+        #expect(BotLeftOpenWords.closed(action.closedById) == nil)
+        action.closedById = "taken_back"
+        #expect(BotLeftOpenWords.row(action)?.contains(sidecarText("bot_thr_drop_taken")) == true)
+        // it had begun by then, so nothing says that it was dropped
+        action.closedById = "started"
+        #expect(BotLeftOpenWords.row(action)?.contains(sidecarText("bot_thr_drop_late")) == true)
+        #expect(BotLeftOpenWords.row(action)?.contains(sidecarText("bot_thr_drop_taken")) == false)
+    }
+
+    @Test func aProblemSaysHowManyRunsReportIt() {
+        let words = BotLeftOpenWords.row(item(SdkSidecarLeftOpenProblem))
+        #expect(words?.contains(sidecarText("bot_thr_run_reports", 3)) == true)
+        #expect(BotLeftOpenWords.row(item(SdkSidecarLeftOpenWork))?.contains(sidecarText("bot_thr_run_reports", 3)) == false)
+    }
+
     @Test func eachKindNamesItsOwnFinish() {
         let names = [SdkSidecarLeftOpenQuestion, SdkSidecarLeftOpenProblem, SdkSidecarLeftOpenWork].map(BotLeftOpenWords.finish)
         #expect(names == [sidecarText("bot_thr_reply"), sidecarText("bot_thr_fixed"), sidecarText("bot_thr_finish")])

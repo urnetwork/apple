@@ -62,7 +62,7 @@ struct ApprovalNotesTests {
 
     @Test func aValueIsWrittenAsItsKindIs() {
         #expect(ApprovalNoteWords.value(value("count", number: 12)) == 12.formatted())
-        #expect(ApprovalNoteWords.value(value("amount", text: "USD", number: 1_500_000_000)).contains("1"))
+        #expect(ApprovalNoteWords.value(value("amount", text: "USD", number: 1_500_000_000))?.contains("1") == true)
         #expect(ApprovalNoteWords.value(value("word", id: "per_day", text: "the core's")) != "the core's")
         #expect(ApprovalNoteWords.value(value("word", id: "a_newer_word", text: "the core's")) == "the core's")
         #expect(ApprovalNoteWords.value(value("a newer kind", text: "whole")) == "whole")

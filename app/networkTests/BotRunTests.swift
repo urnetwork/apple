@@ -98,8 +98,8 @@ struct BotRunTests {
         screen.agentId = agentId
         screen.approvals = ids.map {
             .init(
-                id: $0, version: 1, agentId: agentId, runId: "run", at: nil, text: "rm -r build", isTainted: false,
-                canApprove: true, canDeny: true, isDeciding: false, outcomeId: "", outcomeText: ""
+                id: $0, version: 1, agentId: agentId, runId: "run", request: .asked(text: "rm -r build"),
+                isTainted: false, isDeciding: false, outcomeId: "", outcomeText: ""
             )
         }
         return screen

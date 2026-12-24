@@ -477,7 +477,7 @@ extension View {
 }
 
 /// What parts two rows of a card.
-private struct KitHairline: View {
+struct KitHairline: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     var body: some View {

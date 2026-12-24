@@ -18,7 +18,7 @@ struct BotDeliveryCard: View {
     let onOpenRun: ((String) -> Void)?
 
     var body: some View {
-        KitPinned(name: sidecarText("delivery_request")) {
+        KitPinned(name: sidecarText("delivery_request"), request: AnyHashable("\(delivery.id) \(delivery.revision)")) {
             if let review = delivery.review {
                 BotVerdictCard(verdict: review)
             } else {
@@ -53,7 +53,9 @@ struct BotDeliveryCard: View {
             KitAction(label: sidecarText("delivery_review_dont_send"), isEnabled: delivery.canRefuse && canAct) {
                 controller?.refuse(delivery)
             },
-            KitAction(label: sidecarText("delivery_review_send_anyway"), isEnabled: delivery.canSend && canAct) {
+            KitAction(
+                label: sidecarText("delivery_review_send_anyway"), isEnabled: delivery.canSend && canAct, needsAll: true
+            ) {
                 controller?.send(delivery)
             },
         ]

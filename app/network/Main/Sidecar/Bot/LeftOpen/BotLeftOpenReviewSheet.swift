@@ -36,7 +36,8 @@ struct BotLeftOpenReviewSheet: View {
                     .padding(.top, KitSpace.gap(.block))
             }
             .kitPage(title: BotLeftOpenWords.verb(review))
-            .kitFoot { foot }
+            // a review that was read again is another one
+            .kitFoot(request: AnyHashable(review.version)) { foot }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { controller?.back() }
@@ -172,7 +173,7 @@ struct BotLeftOpenReviewSheet: View {
             return KitAction(label: sidecarText("bot_thr_review")) { controller?.reviewAnswer(review) }
         }
         return KitAction(
-            label: BotLeftOpenWords.verb(review), isEnabled: review.canConfirm && controller != nil
+            label: BotLeftOpenWords.verb(review), isEnabled: review.canConfirm && controller != nil, needsAll: true
         ) { controller?.confirm(review) }
     }
 }

@@ -17,7 +17,8 @@ struct BotAttachedSendSheet: View {
     @State private var query = ""
 
     var body: some View {
-        KitSheet(heading: title) {
+        let isNotice = send.stepId == SdkSidecarAttachedSendDisclosure
+        KitSheet(heading: title, request: isNotice ? send.disclosure?.asked : nil) {
             if !send.failedId.isEmpty {
                 KitPageNote(BotAttachedWords.failure(send.failedId))
                     .onAppear { KitAnnouncement.say(BotAttachedWords.failure(send.failedId)) }
@@ -96,7 +97,8 @@ struct BotAttachedSendSheet: View {
         switch send.stepId {
         case SdkSidecarAttachedSendDisclosure:
             KitButtonPair(secondary: cancel, primary: KitAction(
-                label: sidecarText("bot_run_understand"), isEnabled: send.disclosure != nil && controller != nil
+                label: sidecarText("bot_run_understand"), isEnabled: send.disclosure != nil && controller != nil,
+                needsAll: true
             ) { controller?.understand(send) })
         case SdkSidecarAttachedSendFailed:
             KitButtonPair(secondary: cancel, primary: KitAction(

@@ -203,8 +203,8 @@ struct KitStaleLine: View {
 /// page or where the wait is. `command` is shown exactly and whole, in the
 /// code face, and never cut. The first of `actions` is its button; no more
 /// than two show. Where the page says how high it may be (kitCardRoom) they
-/// stand, and the rest scrolls over them. A thing that only went wrong is a
-/// KitMessage.
+/// stand, and the rest scrolls over them: what approves it then waits for its
+/// end (KitAction.needsAll). A thing that only went wrong is a KitMessage.
 struct KitAttention: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -217,7 +217,7 @@ struct KitAttention: View {
     var refuse: KitAction?
 
     var body: some View {
-        KitPinned(name: title, around: 2 * KitSpace.m) {
+        KitPinned(name: title, request: AnyHashable([title, message ?? "", command ?? ""]), around: 2 * KitSpace.m) {
             Text(verbatim: title)
                 .font(themeManager.currentTheme.kitBodyFont)
                 .foregroundColor(KitTone.caution.textColor)

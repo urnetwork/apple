@@ -152,6 +152,19 @@ enum PendingApprovalWords {
         )
     }
 
+    /// What it warns of, each once. An event's own stand with the event, and
+    /// `ofEvents` has them too.
+    static func warnings(_ approval: PendingApproval, ofEvents: Bool) -> [String] {
+        let isTainted = approval.fields.contains { $0.id == SdkSidecarApprovalFieldTainted && $0.text == "true" }
+        let all = (isTainted ? [sidecarText("private_outside")] : []) + approval.flags
+            + (ofEvents ? approval.events.flatMap(\.flags) : [])
+        return all.reduce(into: []) { said, warning in
+            if !warning.isEmpty, !said.contains(warning) {
+                said.append(warning)
+            }
+        }
+    }
+
     static func operation(_ id: String) -> String {
         switch id {
         case "add": return sidecarText("approval_event_add")

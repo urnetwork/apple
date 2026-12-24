@@ -39,7 +39,9 @@ struct BotApprovalCard: View {
     }
 
     private var approve: KitAction {
-        KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide) { controller?.approve(approval) }
+        KitAction(label: sidecarText("bot_run_approve"), isEnabled: canDecide, needsAll: true) {
+            controller?.approve(approval)
+        }
     }
 
     /// Who may decide it where this device may not, or what came of the last

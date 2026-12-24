@@ -59,6 +59,9 @@ private struct BridgeDevicesPage: View {
                 action: { controller?.open(device) }
             )
         } head: {
+            if let live = screen.live {
+                BridgeLiveCard(live: live, controller: controller)
+            }
             if screen.hasDeviceSearch {
                 KitSection {
                     KitSearch(text: $query, label: sidecarText("bridge_search_devices"))

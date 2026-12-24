@@ -101373,6 +101373,543 @@
         }
       }
     },
+    "bridge_not_live" : {
+      "comment" : "Bridge (BR1). The title of a card over the devices: the list doesn't follow the network until this device shares its own.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذه القائمة غير مباشرة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento seznam se neaktualizuje"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Liste ist nicht live"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η λίστα δεν ενημερώνεται ζωντανά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This list isn’t live"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta lista no está en vivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta lista no está en vivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta lista no está en vivo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این فهرست زنده نیست"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette liste n’est pas en direct"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הרשימה הזו לא מתעדכנת בזמן אמת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह सूची लाइव नहीं है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daftar ini tidak langsung diperbarui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo elenco non è in tempo reale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このリストは自動更新されていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 목록은 실시간이 아닙니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze lijst is niet live"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta lista nie jest na żywo"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta lista não está em direto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta lista não está ao vivo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta lista não está em direto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот список не обновляется сам"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listan uppdateras inte live"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รายการนี้ไม่ได้อัปเดตสด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu liste canlı değil"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей список не оновлюється сам"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Danh sách này không cập nhật trực tiếp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此列表未实时更新"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此清單並非即時更新"
+          }
+        }
+      }
+    },
+    "bridge_not_live_admin" : {
+      "comment" : "Bridge (BR1). Under “This list isn’t live”, where only an Owner or Admin can agree.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تظهر التغييرات هنا حتى يوافق مالك أو مشرف على مشاركة قوائم الأجهزة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změny se tu neukážou, dokud vlastník nebo správce nebude souhlasit se sdílením seznamů zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen erscheinen hier erst, wenn ein Inhaber oder Admin zustimmt, die Listen der Geräte zu teilen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι αλλαγές δεν εμφανίζονται εδώ μέχρι ένας ιδιοκτήτης ή διαχειριστής να συμφωνήσει να κοινοποιούνται οι λίστες των συσκευών."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes don’t show here until an Owner or Admin agrees to share the devices’ lists."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios no aparecen aquí hasta que un propietario o administrador acepte compartir las listas de los dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios no aparecen aquí hasta que un propietario o administrador acepte compartir las listas de los dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios no aparecen aquí hasta que un propietario o administrador acepte compartir las listas de los dispositivos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تا وقتی یک مالک یا مدیر با هم‌رسانی فهرست دستگاه‌ها موافقت نکند، تغییرات اینجا نشان داده نمی‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les changements n’apparaissent pas ici tant qu’un propriétaire ou un administrateur n’accepte pas de partager les listes des appareils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שינויים לא מופיעים כאן עד שבעלים או מנהל מסכימים לשתף את רשימות המכשירים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक कोई मालिक या एडमिन डिवाइसों की सूचियाँ शेयर करने के लिए सहमत नहीं होता, बदलाव यहाँ नहीं दिखेंगे।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perubahan tidak muncul di sini sampai Pemilik atau Admin setuju membagikan daftar perangkat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modifiche non appaiono qui finché un proprietario o un amministratore non accetta di condividere gli elenchi dei dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーナーまたは管理者がデバイスのリストの共有に同意するまで、変更はここに表示されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소유자나 관리자가 기기 목록 공유에 동의할 때까지 변경 사항이 여기에 표시되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzigingen verschijnen hier pas als een eigenaar of beheerder ermee instemt de lijsten van de apparaten te delen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany nie pojawią się tutaj, dopóki właściciel lub administrator nie zgodzi się udostępniać list urządzeń."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As alterações só aparecem aqui quando um proprietário ou administrador aceitar partilhar as listas dos dispositivos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mudanças só aparecem aqui quando um proprietário ou administrador aceitar compartilhar as listas dos dispositivos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As alterações só aparecem aqui quando um proprietário ou administrador aceitar partilhar as listas dos dispositivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения не появятся здесь, пока владелец или администратор не согласится делиться списками устройств."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändringar visas inte här förrän en ägare eller administratör går med på att dela enheternas listor."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การเปลี่ยนแปลงจะไม่แสดงที่นี่จนกว่าเจ้าของหรือผู้ดูแลระบบจะยินยอมแชร์รายการของอุปกรณ์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir Sahip veya Yönetici cihaz listelerini paylaşmayı kabul edene kadar değişiklikler burada görünmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни не з’являться тут, доки власник або адміністратор не погодиться ділитися списками пристроїв."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi chưa hiện ở đây cho đến khi một Chủ sở hữu hoặc Quản trị viên đồng ý chia sẻ danh sách của các thiết bị."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在所有者或管理员同意共享设备列表之前，更改不会显示在这里。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在擁有人或管理員同意分享裝置清單之前，變更不會在這裡顯示。"
+          }
+        }
+      }
+    },
+    "bridge_not_live_you" : {
+      "comment" : "Bridge (BR1). Under “This list isn’t live”, over a button that opens what is shared.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تظهر التغييرات هنا حتى توافق على مشاركة قائمة هذا الجهاز."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změny se tu neukážou, dokud nebudete souhlasit se sdílením seznamu tohoto zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen erscheinen hier erst, wenn du zustimmst, die Liste dieses Geräts zu teilen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι αλλαγές δεν εμφανίζονται εδώ μέχρι να συμφωνήσετε να κοινοποιείται η λίστα αυτής της συσκευής."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes don’t show here until you agree to share this device’s list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios no aparecen aquí hasta que aceptes compartir la lista de este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios no aparecen aquí hasta que aceptes compartir la lista de este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los cambios no aparecen aquí hasta que aceptes compartir la lista de este dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تا وقتی با هم‌رسانی فهرست این دستگاه موافقت نکنید، تغییرات اینجا نشان داده نمی‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les changements n’apparaissent pas ici tant que vous n’acceptez pas de partager la liste de cet appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שינויים לא מופיעים כאן עד שמסכימים לשתף את הרשימה של המכשיר הזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक आप इस डिवाइस की सूची शेयर करने के लिए सहमत नहीं होते, बदलाव यहाँ नहीं दिखेंगे।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perubahan tidak muncul di sini sampai Anda setuju membagikan daftar perangkat ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modifiche non appaiono qui finché non accetti di condividere l’elenco di questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのリストの共有に同意するまで、変更はここに表示されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 목록을 공유하는 데 동의할 때까지 변경 사항이 여기에 표시되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzigingen verschijnen hier pas als je ermee instemt de lijst van dit apparaat te delen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmiany nie pojawią się tutaj, dopóki nie zgodzisz się udostępniać listy tego urządzenia."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As alterações só aparecem aqui quando aceitar partilhar a lista deste dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mudanças só aparecem aqui quando você aceitar compartilhar a lista deste dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As alterações só aparecem aqui quando aceitar partilhar a lista deste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменения не появятся здесь, пока вы не согласитесь делиться списком этого устройства."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändringar visas inte här förrän du går med på att dela den här enhetens lista."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การเปลี่ยนแปลงจะไม่แสดงที่นี่จนกว่าคุณจะยินยอมแชร์รายการของอุปกรณ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın listesini paylaşmayı kabul edene kadar değişiklikler burada görünmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни не з’являться тут, доки ви не погодитеся ділитися списком цього пристрою."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thay đổi chưa hiện ở đây cho đến khi bạn đồng ý chia sẻ danh sách của thiết bị này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你同意共享此设备的列表之前，更改不会显示在这里。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你同意分享此裝置的清單之前，變更不會在這裡顯示。"
+          }
+        }
+      }
+    },
     "bridge_own_device" : {
       "comment" : "Android Account Bridge BR1 ownership label for one of the person's other devices.",
       "localizations" : {
@@ -105307,6 +105844,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "DNS-SD 服務類型"
+          }
+        }
+      }
+    },
+    "bridge_share_list" : {
+      "comment" : "Bridge (BR1). The title of the page that says what sharing this device's list tells other devices.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مشاركة قائمة هذا الجهاز"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sdílet seznam tohoto zařízení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste dieses Geräts teilen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κοινοποίηση της λίστας αυτής της συσκευής"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share this device’s list"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir la lista de este dispositivo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir la lista de este dispositivo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir la lista de este dispositivo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هم‌رسانی فهرست این دستگاه"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager la liste de cet appareil"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "שיתוף הרשימה של המכשיר הזה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस की सूची शेयर करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagikan daftar perangkat ini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi l’elenco di questo dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスのリストを共有"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기의 목록 공유"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lijst van dit apparaat delen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij listę tego urządzenia"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar a lista deste dispositivo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar a lista deste dispositivo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar a lista deste dispositivo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Делиться списком этого устройства"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela den här enhetens lista"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แชร์รายการของอุปกรณ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın listesini paylaş"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ділитися списком цього пристрою"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chia sẻ danh sách của thiết bị này"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享此设备的列表"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享此裝置的清單"
           }
         }
       }
@@ -206849,185 +207565,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一個私密的 AI，執行本機模型或安全飛地中的模型，每個智能體的工作都一目了然。"
-          }
-        }
-      }
-    },
-    "coming_bridge_line" : {
-      "comment" : "Account > Bridge (BR1) before it is built: one line, under Coming soon, on what it will show: the network's devices, their private addresses, and the services, ports and forwards each one offers.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "كل جهاز على شبكتك، وعناوينه، وكل طريقة للوصول إلى ما يقدّمه."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Každé zařízení ve vaší síti, jeho adresy a všechny cesty k tomu, co nabízí."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedes Gerät in deinem Netzwerk, seine Adressen und jeder Weg zu dem, was es anbietet."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Κάθε συσκευή του δικτύου σας, οι διευθύνσεις της και κάθε τρόπος για να φτάσετε σε ό,τι προσφέρει."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every device on your network, its addresses, and every way to reach what it offers."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada dispositivo de tu red, sus direcciones y todas las formas de llegar a lo que ofrece."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada dispositivo de tu red, sus direcciones y todas las formas de llegar a lo que ofrece."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada dispositivo de tu red, sus direcciones y todas las formas de llegar a lo que ofrece."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هر دستگاه در شبکه‌تان، نشانی‌هایش و همه راه‌های دسترسی به آنچه ارائه می‌دهد."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque appareil de votre réseau, ses adresses, et tous les moyens d’atteindre ce qu’il propose."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "כל מכשיר ברשת שלכם, הכתובות שלו וכל הדרכים להגיע למה שהוא מציע."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आपके नेटवर्क का हर डिवाइस, उसके पते, और वह जो कुछ देता है उस तक पहुँचने का हर तरीका।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Setiap perangkat di jaringan Anda, alamatnya, dan setiap cara untuk menjangkau apa yang ditawarkannya."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni dispositivo della tua rete, i suoi indirizzi e ogni modo per raggiungere ciò che offre."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ネットワーク上のすべてのデバイスとそのアドレス、そして各デバイスが提供するものへのあらゆる経路。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "네트워크의 모든 기기와 그 주소, 그리고 각 기기가 제공하는 것에 닿는 모든 방법."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elk apparaat in je netwerk, de adressen ervan en elke manier om te bereiken wat het aanbiedt."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Każde urządzenie w Twojej sieci, jego adresy i wszystkie sposoby dotarcia do tego, co udostępnia."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada dispositivo da sua rede, os seus endereços e todas as formas de aceder ao que oferece."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada dispositivo da sua rede, seus endereços e todas as formas de acessar o que ele oferece."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada dispositivo da sua rede, os seus endereços e todas as formas de aceder ao que oferece."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Каждое устройство вашей сети, его адреса и все способы добраться до того, что оно предлагает."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varje enhet i ditt nätverk, dess adresser och alla sätt att nå det den erbjuder."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ทุกอุปกรณ์ในเครือข่ายของคุณ ที่อยู่ของแต่ละเครื่อง และทุกวิธีในการเข้าถึงสิ่งที่อุปกรณ์นั้นให้บริการ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ağınızdaki her cihaz, adresleri ve sunduklarına ulaşmanın her yolu."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кожен пристрій вашої мережі, його адреси та всі способи дістатися до того, що він пропонує."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mọi thiết bị trong mạng của bạn, địa chỉ của chúng, và mọi cách để truy cập những gì chúng cung cấp."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你网络中的每台设备、它们的地址，以及访问它们所提供内容的每一种方式。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你網絡中的每部裝置、它們的地址，以及存取它們所提供內容的每一種方式。"
           }
         }
       }

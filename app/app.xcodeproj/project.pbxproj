@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6A0A99012F30000100000002 /* goapp in Resources */ = {isa = PBXBuildFile; fileRef = 6A0A99012F30000100000001 /* goapp */; };
+		6A0A99012F30000100000003 /* goapp in Resources */ = {isa = PBXBuildFile; fileRef = 6A0A99012F30000100000001 /* goapp */; };
 		17041CF72D026BE4003F4D5A /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 17041CF62D026BE4003F4D5A /* GoogleSignIn */; };
 		17041CF92D026BE4003F4D5A /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 17041CF82D026BE4003F4D5A /* GoogleSignInSwift */; };
 		1728CF992D1691F100050EC5 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1B95A832CEBE76400542E0E /* NetworkExtension.framework */; };
@@ -186,6 +188,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6A0A99012F30000100000001 /* goapp */ = {isa = PBXFileReference; lastKnownFileType = folder; path = goapp; sourceTree = SOURCE_ROOT; };
 		175DEFB52D6DAB7700A9BD36 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		1783A00D2D60111600024F80 /* URnetworkLaunchHelper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = URnetworkLaunchHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		178F47EA2CEDA80A00CD9C3D /* URnetwork-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "URnetwork-Info.plist"; sourceTree = "<group>"; };
@@ -427,6 +430,7 @@
 		D12FB4D230335883004A3A45 /* Recovered References */ = {
 			isa = PBXGroup;
 			children = (
+				6A0A99012F30000100000001 /* goapp */,
 				B17E00042F00000100000004 /* extension/TunnelMemoryBounds.swift */,
 				B17E01402F0000010000A040 /* extension/TunnelLocalStateIdentity.swift */,
 				B17E01422F0000010000A042 /* extension/TunnelIpv6Routes.swift */,
@@ -865,6 +869,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A0A99012F30000100000003 /* goapp in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -903,6 +908,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				17A25D3E2D5C702200507C75 /* LaunchScreen.storyboard in Resources */,
+				6A0A99012F30000100000002 /* goapp in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

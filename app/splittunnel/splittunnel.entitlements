@@ -4,7 +4,7 @@
   The split tunnel system extension of the App Store build
   (URnetworkSplitTunnel target, network.ur.splittunnel, automatic signing).
   A transparent proxy is an app-proxy provider, and macOS runs transparent
-  proxies only as system extensions -- also in the App Store build, whose
+  proxies only as system extensions, also in the App Store build, whose
   packet tunnel is an app extension. It reads nothing but its
   NETunnelProviderProtocol, so no keychain group; the app group is there
   because NEMachServiceName (Info.plist) must be prefixed by one of the

@@ -36,6 +36,11 @@ final class SidecarGoAppEngineHost: NSObject, SdkGoAppEngineHostProtocol {
         super.init()
     }
 
+    func hasGoToolchain() -> Bool {
+        guard let toolchainFolder else { return false }
+        return FileManager.default.fileExists(atPath: toolchainFolder.appendingPathComponent("manifest.json.z").path)
+    }
+
     func openGoAppEngine(
         _ page: Data?, toolchain: Bool, listener: SdkGoAppEngineListenerProtocol?
     ) -> SdkGoAppEngineProtocol? {

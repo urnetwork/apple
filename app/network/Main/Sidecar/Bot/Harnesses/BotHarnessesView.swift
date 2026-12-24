@@ -26,6 +26,7 @@ struct BotHarnessesView: View {
 }
 
 private struct BotHarnessesPage: View {
+    @Environment(\.botOpenRemote) private var openRemote
     @State private var query = ""
     /// the harness whose agents are open, "" for none
     @State private var openId = ""
@@ -48,7 +49,11 @@ private struct BotHarnessesPage: View {
                 menu: [KitAction(label: sidecarText("skills_featured"), run: onSkills)]
             )
             .sidecarSheet(screen?.harnesses.rows.first { $0.id == openId }, id: \.id, onClose: { openId = "" }) {
-                BotHarnessAgentsSheet(harness: $0)
+                BotHarnessAgentsSheet(harness: $0) { session in
+                    // the page that opens takes the sheet's place
+                    openId = ""
+                    openRemote(session)
+                }
             }
             .sidecarSheet(
                 screen?.key.flatMap { $0.isShown ? $0 : nil }, id: { "\($0.review)" },
@@ -245,9 +250,10 @@ private struct BotHarnessKeySheet: View {
     }
 }
 
-/// What runs on one harness.
+/// What runs on one harness, each agent the way to its session.
 private struct BotHarnessAgentsSheet: View {
     let harness: BotHarnessesScreen.Harness
+    let onOpen: (BotRemoteSession) -> Void
 
     var body: some View {
         KitSheet(heading: BotHarnessWords.name(harness)) {
@@ -257,10 +263,18 @@ private struct BotHarnessAgentsSheet: View {
                         title: agent.name.isEmpty ? agent.id : agent.name,
                         supporting: KitRules.facts([agent.model]),
                         end: BotHarnessWords.agent(agent.statusId)
-                    )
+                    ) { onOpen(harness.session(of: agent)) }
                 }
             }
         } foot: {}
+    }
+}
+
+extension BotHarnessesScreen.Harness {
+    func session(of agent: BotHarnessesScreen.Agent) -> BotRemoteSession {
+        BotRemoteSession(
+            harnessId: id, agentId: agent.id, runId: agent.runId, holderName: name, label: agent.name
+        )
     }
 }
 

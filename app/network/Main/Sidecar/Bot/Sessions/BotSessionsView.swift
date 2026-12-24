@@ -3,8 +3,8 @@
 //  URnetwork
 //
 //  Every session newest first (DESIGN-UI T9), with search over what was said
-//  in them, going on with one here (T10), watching one that another device
-//  runs, Compact on the current one, and New session.
+//  in them, going on with one here (T10), joining one that another harness has
+//  open, Compact on the current one, and New session.
 //
 
 import SwiftUI
@@ -72,39 +72,25 @@ private struct BotSessionsPage: View {
     private var shown: KitShown { screen?.shown ?? .loading }
 
     var body: some View {
-        ZStack {
-            // the list stands where the person left it when they leave the
-            // joined session
-            list
-                .botPage(
-                    title: sidecarText("bot_sessions_title"),
-                    primary: KitAction(label: sidecarText("bot_run_new_session"), run: onNew)
-                )
-                .opacity(screen?.joined == nil ? 1 : 0)
-                .accessibilityHidden(screen?.joined != nil)
-                .allowsHitTesting(screen?.joined == nil)
-            if let screen, let joined = screen.joined {
-                BotSessionJoinedView(joined: joined, rows: screen.joinedRows, controller: controller)
-                    .id(joined.key)
+        list
+            .botPage(
+                title: sidecarText("bot_sessions_title"),
+                primary: KitAction(label: sidecarText("bot_run_new_session"), run: onNew)
+            )
+            .task(id: Told(controller: controller.map(ObjectIdentifier.init), currentAgentId: currentAgentId)) {
+                controller?.setCurrentAgent(currentAgentId)
+                if !query.isEmpty {
+                    controller?.setQuery(query)
+                }
+                while !Task.isCancelled {
+                    now = Date()
+                    controller?.setDays(now: now)
+                    let minute: TimeInterval = 60
+                    let left = minute - now.timeIntervalSince1970.truncatingRemainder(dividingBy: minute)
+                    try? await Task.sleep(nanoseconds: UInt64((left + 0.01) * 1_000_000_000))
+                }
             }
-        }
-        #if os(iOS)
-        .navigationBarBackButtonHidden(screen?.joined != nil)
-        #endif
-        .task(id: Told(controller: controller.map(ObjectIdentifier.init), currentAgentId: currentAgentId)) {
-            controller?.setCurrentAgent(currentAgentId)
-            if !query.isEmpty {
-                controller?.setQuery(query)
-            }
-            while !Task.isCancelled {
-                now = Date()
-                controller?.setDays(now: now)
-                let minute: TimeInterval = 60
-                let left = minute - now.timeIntervalSince1970.truncatingRemainder(dividingBy: minute)
-                try? await Task.sleep(nanoseconds: UInt64((left + 0.01) * 1_000_000_000))
-            }
-        }
-        .onChange(of: query) { controller?.setQuery($0) }
+            .onChange(of: query) { controller?.setQuery($0) }
     }
 
     private var list: some View {
@@ -189,6 +175,8 @@ private struct BotSessionsPage: View {
 /// the one thing to do with it. Under it are the files that a search found
 /// named in it, by their exact paths.
 private struct BotSessionRow: View {
+    @Environment(\.botOpenRemote) private var openRemote
+
     let session: BotSessionsScreen.Session
     let now: Date
     /// the network, or this computer, lets no session of another device be
@@ -221,7 +209,7 @@ private struct BotSessionRow: View {
         case SdkSidecarSessionActionCompact:
             return .act(KitAction(label: sidecarText("bot_run_compact"), run: onCompact))
         case SdkSidecarSessionActionJoin:
-            return .act(KitAction(label: sidecarText("bot_sessions_join")) { controller?.choose(session) })
+            return .act(KitAction(label: sidecarText("bot_sessions_join")) { openRemote(session.remote) })
         case SdkSidecarSessionActionOpen, SdkSidecarSessionActionSwitch:
             return .act(KitAction(label: sidecarText("bot_sessions_switch")) { controller?.choose(session) })
         case SdkSidecarSessionActionUnavailable where !isJoinDenied:
@@ -285,12 +273,6 @@ enum BotSessionWords {
         return session.isHere || session.deviceName.isEmpty ? unnamed(isHere: session.isHere) : session.deviceName
     }
 
-    /// Only the device that runs a joined session has its plan.
-    static func plan(of joined: BotSessionsScreen.Joined) -> String {
-        joined.deviceName.isEmpty
-            ? sidecarText("bot_work_on_other_device") : sidecarText("bot_work_on_device", sidecarName(joined.deviceName))
-    }
-
     /// "Today · 8", over the sessions of that time.
     static func group(_ periodId: String, count: Int) -> String {
         let period: String
@@ -317,21 +299,6 @@ enum BotSessionWords {
 
     /// Why a session can't be read or gone on with; nil for a reason with no
     /// words of its own.
-    /// Why a joined session shows nothing that comes: this device may not open
-    /// it, or the link to it ended.
-    static func ended(_ joined: BotSessionsScreen.Joined) -> String {
-        if let denied = BotHarnessWords.denied(joined.errorId) {
-            return denied
-        }
-        if joined.errorId == SdkSidecarReadNotAllowed {
-            return sidecarText(
-                "sidecar_thread_link_denied",
-                joined.deviceName.isEmpty ? unnamed(isHere: false) : sidecarName(joined.deviceName)
-            )
-        }
-        return sidecarText("bot_agents_live_unavailable")
-    }
-
     static func refusal(_ errorId: String) -> String? {
         switch errorId {
         case SdkSidecarSessionErrorNoHarness: return sidecarText("bot_sessions_no_harness")

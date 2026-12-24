@@ -12,8 +12,11 @@ import SwiftUI
 import URnetworkSdk
 
 /// What going on with a session opens over a page: the plan of the switch,
-/// and at the end the agent that T1 takes.
+/// and at the end the agent that T1 takes, or the page of a session that
+/// another harness has open.
 struct BotSessionOpening: ViewModifier {
+    @Environment(\.botOpenRemote) private var openRemote
+
     let screen: BotSessionsScreen?
     let controller: BotSessionsController?
     let onOpen: (String) -> Void
@@ -27,6 +30,11 @@ struct BotSessionOpening: ViewModifier {
                 guard !agentId.isEmpty else { return }
                 controller?.openTaken()
                 onOpen(agentId)
+            }
+            .onChange(of: screen?.joined) { joined in
+                guard let joined else { return }
+                controller?.leaveJoined()
+                openRemote(joined)
             }
     }
 }

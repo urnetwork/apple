@@ -11,6 +11,8 @@ import URnetworkSdk
 enum BotRoute: SidecarRoute {
     /// the sessions, with what is looked for in them (T9)
     case sessions(query: String)
+    /// one that another device or an enclave has open (T9, T2)
+    case remoteSession(BotRemoteSession)
     case harnesses
     /// every agent's messages, and what they ask of the person (T5)
     case agents

@@ -65,7 +65,18 @@ struct BotRequestsScreen: SidecarScreenValue {
     var disclosureLines: [String: String] = [:]
 }
 
-final class BotRequestsController: SidecarScreenController {
+/// Takes the person's answers to what a run waits for, by the request's id.
+/// Each returns at once.
+protocol BotRequestAnswering {
+    func choose(_ key: String, _ option: String)
+    func confirm(_ key: String, _ isConfirmed: Bool)
+    func setText(_ key: String, _ text: String)
+    func sendText(_ key: String)
+    func cancel(_ key: String)
+    func setAlwaysWait(plan: String, _ waits: Bool)
+}
+
+final class BotRequestsController: SidecarScreenController, BotRequestAnswering {
     private let requests: SdkSidecarRunRequestsViewController
 
     init?(_ source: SidecarSource) {

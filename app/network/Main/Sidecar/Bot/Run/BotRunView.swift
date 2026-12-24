@@ -101,13 +101,7 @@ struct BotRunView: View {
 
     private var links: BotThreadLinks {
         BotThreadLinks(
-            page: { text in
-                // the sdk gives no other kind; a link of a page someone else
-                // wrote opens nothing but a page
-                if let url = URL(string: text), url.scheme?.lowercased() == "https" {
-                    openURL(url)
-                }
-            },
+            page: BotThreadLinks.page(openURL),
             output: { pages.thread.controller?.readOutput($0) },
             file: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
             leftOpen: { open(.leftOpen(agentId: pages.agentId, runId: pages.runId, itemId: $0)) },

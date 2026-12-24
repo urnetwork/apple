@@ -13,7 +13,7 @@ import URnetworkSdk
 
 struct BotRequestCard: View {
     let request: BotRequestsScreen.Request
-    let controller: BotRequestsController?
+    let controller: BotRequestAnswering?
     /// opens the whole of what is accepted
     let onDisclosure: () -> Void
 
@@ -92,7 +92,10 @@ struct BotRequestCard: View {
         default:
             // a connection is made on its own page, and one this build doesn't
             // know is answered elsewhere
-            KitAttention(title: title, message: message(sidecarText("bot_run_request_elsewhere")), actions: [cancel])
+            KitAttention(
+                title: title, message: message(sidecarText("bot_run_request_elsewhere")),
+                actions: request.canCancel ? [cancel] : []
+            )
         }
     }
 

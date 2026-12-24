@@ -69,15 +69,129 @@ struct BotSessionsTests {
         #expect(BotSessionWords.when(at, periodId: SdkSidecarSessionPeriodToday, now: now) == sidecarWhen(at, now: now))
     }
 
-    @Test func aJoinedSessionSaysWhereItsPlanIs() {
-        func joined(_ deviceName: String) -> BotSessionsScreen.Joined {
-            .init(
-                key: "0123456789", label: "", deviceName: deviceName, stateId: SdkSidecarSessionJoinLive, isSending: false,
-                sentCount: 0
-            )
+    // MARK: one that another harness has open
+
+    @Test func aRemoteSessionIsNamedByItsRunOrItsAgent() {
+        var remote = BotRemoteSession(harnessId: "device:a", agentId: "abcdefghijk", runId: "0123456789")
+        #expect(remote.name == sidecarText("bot_sessions_run_id", "01234567"))
+        #expect(remote.holder == sidecarText("bot_sessions_another_device"))
+        remote.runId = ""
+        #expect(remote.name == sidecarText("bot_sessions_run_id", "abcdefgh"))
+        remote.label = "Login"
+        remote.holderName = "Office Mac"
+        #expect(remote.name == "Login")
+        #expect(remote.holder.contains("Office Mac"))
+    }
+
+    private func thread(
+        told: BotThreadScreen.Told = .init(), isRunning: Bool = true, linkErrorId: String = "", isEnded: Bool = false,
+        body: KitBody = .content
+    ) -> BotThreadScreen {
+        var screen = BotThreadScreen()
+        screen.shown = KitShown(body: body)
+        screen.can = .init(prompt: true, steer: true, stop: true, answer: true)
+        screen.told = told
+        screen.isRunning = isRunning
+        screen.linkErrorId = linkErrorId
+        screen.isEnded = isEnded
+        return screen
+    }
+
+    @Test func aBusyAgentThatTakesMoreThanPromptsReadsATextAfterItsWork() {
+        var screen = thread()
+        #expect(BotRemoteWords.howId(screen) == SdkSidecarThreadSayFollowUp)
+        // a joined one takes prompts alone, and an idle one needs no more
+        screen.can.steer = false
+        #expect(BotRemoteWords.howId(screen) == SdkSidecarThreadSayPrompt)
+        #expect(BotRemoteWords.howId(thread(isRunning: false)) == SdkSidecarThreadSayPrompt)
+    }
+
+    @Test func whatMayHaveArrivedIsNeverSaidToBeUnsent() {
+        func failed(_ actId: String, _ failedId: String, isRunning: Bool = true) -> String? {
+            BotRemoteWords.failed(thread(told: .init(failedActId: actId, failedId: failedId), isRunning: isRunning))
         }
-        #expect(BotSessionWords.plan(of: joined("Office Mac")).contains("Office Mac"))
-        #expect(BotSessionWords.plan(of: joined("")) == sidecarText("bot_work_on_other_device"))
+        #expect(failed("", "") == nil)
+        #expect(failed(SdkSidecarThreadToldSay, SdkSidecarThreadTellNotSent) == sidecarText("bot_run_send_failed"))
+        #expect(failed(SdkSidecarThreadToldSay, SdkSidecarThreadTellUnsure) == sidecarText("bot_agents_send_unsure"))
+        #expect(failed(SdkSidecarThreadToldStop, SdkSidecarThreadTellUnsure) == sidecarText("bot_session_stop_unsure"))
+        // it stopped all the same
+        #expect(failed(SdkSidecarThreadToldStop, SdkSidecarThreadTellUnsure, isRunning: false) == nil)
+        // an answer's stands on its card
+        #expect(failed(SdkSidecarThreadToldAnswer, SdkSidecarThreadTellUnsure) == nil)
+    }
+
+    @Test func aLostLinkIsSaidOnceAndClaimsNothingItDoesNotKnow() {
+        #expect(BotRemoteWords.followed(thread(), holder: "Desk") == nil)
+        let gone = BotRemoteWords.followed(thread(linkErrorId: SdkSidecarThreadLinkNotAnswering), holder: "Desk")
+        #expect(gone?.contains("Desk") == true)
+        #expect(
+            BotRemoteWords.followed(thread(linkErrorId: "a later one"), holder: "Desk")
+                == sidecarText("bot_agents_live_unavailable")
+        )
+        #expect(BotRemoteWords.followed(thread(isEnded: true), holder: "Desk") == sidecarText("bot_agents_live_unavailable"))
+        // where there are no rows the page says it in their place
+        #expect(
+            BotRemoteWords.followed(
+                thread(linkErrorId: SdkSidecarThreadLinkNotAnswering, body: .unavailable), holder: "Desk"
+            ) == nil
+        )
+    }
+
+    @Test func onlyWhatHelpsIsOffered() {
+        #expect(BotRemoteWords.help(SdkSidecarThreadLinkNotAnswering) == .retry)
+        #expect(BotRemoteWords.help(SdkSidecarThreadLinkStoppedCredit) == .credit)
+        #expect(BotRemoteWords.help(SdkSidecarThreadLinkSessionEnded) == nil)
+        #expect(BotRemoteWords.help(SdkSidecarThreadLinkDenied) == nil)
+        #expect(BotRemoteWords.help(SdkSidecarHarnessDeniedByPolicy) == nil)
+        #expect(BotRemoteWords.help("") == .retry)
+    }
+
+    private let row = BotThreadRow(
+        id: "row", version: 3, kindId: SdkSidecarThreadRequest, continues: false, isWriting: false, isPerson: false,
+        isUntrusted: true, goneId: "", part: nil
+    )
+
+    private func asked(_ kindId: String, isDeliveryReview: Bool = false) -> BotThreadRequest {
+        .init(
+            title: "Which one?", message: "", isClosed: false, requestId: "ask", kindId: kindId, options: ["a", "b"],
+            isDeliveryReview: isDeliveryReview
+        )
+    }
+
+    @Test func aDialogIsAnsweredHereAndANoticeOnItsOwnDevice() {
+        let choice = BotRemoteWords.request(row, asked(SdkSidecarRunRequestSelect), in: thread(), text: "")
+        #expect(choice.id == "ask" && choice.kindId == SdkSidecarRunRequestSelect && choice.isUntrusted)
+        #expect(choice.canAnswer && choice.canCancel && choice.options.map(\.option) == ["a", "b"])
+        for elsewhere in [
+            asked(SdkSidecarRunRequestDisclosure), asked(SdkSidecarRunRequestConnect), asked("a later one"),
+            asked(SdkSidecarRunRequestSelect, isDeliveryReview: true),
+        ] {
+            let request = BotRemoteWords.request(row, elsewhere, in: thread(), text: "")
+            #expect(request.kindId.isEmpty && !request.canAnswer && !request.canCancel)
+        }
+        // and a word needs one
+        #expect(!BotRemoteWords.request(row, asked(SdkSidecarRunRequestInput), in: thread(), text: " ").canAnswer)
+        #expect(BotRemoteWords.request(row, asked(SdkSidecarRunRequestInput), in: thread(), text: "x").canAnswer)
+    }
+
+    @Test func anAnswerGoesOnce() {
+        func request(_ failedId: String) -> BotRequestsScreen.Request {
+            let told = BotThreadScreen.Told(
+                failedActId: SdkSidecarThreadToldAnswer, failedId: failedId, requestId: "ask"
+            )
+            return BotRemoteWords.request(row, asked(SdkSidecarRunRequestConfirm), in: thread(told: told), text: "")
+        }
+        // nothing of it arrived, so it can go again
+        #expect(request(SdkSidecarThreadTellNotSent).canAnswer)
+        #expect(!request(SdkSidecarThreadTellNotSent).failedReasonId.isEmpty)
+        let unsure = request(SdkSidecarThreadTellUnsure)
+        #expect(!unsure.canAnswer && !unsure.canCancel && unsure.kindId.isEmpty && unsure.failedReasonId.isEmpty)
+    }
+
+    @Test func anAnswerIsWrittenAsTheSdkReadsIt() {
+        #expect(BotThreadAnswer.value("a \"b\"").json == #"{"value":"a \"b\""}"#)
+        #expect(BotThreadAnswer.confirmed(false).json == #"{"confirmed":false}"#)
+        #expect(BotThreadAnswer.cancelled.json == #"{"cancelled":true}"#)
     }
 
     @Test func aPromptThatArrivedEmptiesTheFieldOfItAlone() {
@@ -85,7 +199,7 @@ struct BotSessionsTests {
         draft.text = "Run the tests"
         #expect(draft.send() == "Run the tests")
         #expect(draft.text == "Run the tests")
-        draft.arrived()
+        draft.arrived(count: 1)
         #expect(draft.text.isEmpty)
     }
 
@@ -94,11 +208,22 @@ struct BotSessionsTests {
         draft.text = "Run the tests"
         _ = draft.send()
         draft.text = "Run the tests, and then the linter"
-        draft.arrived()
+        draft.arrived(count: 1)
         #expect(draft.text == "Run the tests, and then the linter")
         // and a prompt that this field did not send empties nothing
-        draft.arrived()
+        draft.arrived(count: 2)
         #expect(draft.text == "Run the tests, and then the linter")
+    }
+
+    @Test func aConversationThatOpenedAgainSaysNothingOfWhatWasSent() {
+        var draft = BotSentDraft()
+        draft.arrived(count: 3)
+        draft.text = "Run the tests"
+        _ = draft.send()
+        draft.arrived(count: 0)
+        #expect(draft.text == "Run the tests")
+        draft.arrived(count: 1)
+        #expect(draft.text.isEmpty)
     }
 
     @Test func aFileIsNamedByItsLastPart() {

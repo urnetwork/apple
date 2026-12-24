@@ -37,6 +37,7 @@ struct BotArea: View {
             home
                 .navigationDestination(for: BotRoute.self) { route in
                     page(route, SidecarOpen(navigator: navigator, origin: route, selected: nil, isHomeBeside: false))
+                        .environment(\.botOpenRemote, { navigator.open(.remoteSession($0), from: route) })
                         // another thing in the same place is another screen,
                         // with a controller of its own
                         .id(PageId(route: route, sourceId: host.ready.map { AnyHashable($0.id) }))
@@ -53,6 +54,7 @@ struct BotArea: View {
                 pages: feed, onAgent: { navigator.open(.agent(name: $0), from: nil) }, onSession: run(agentId:)
             )
         }
+        .environment(\.botOpenRemote, { navigator.open(.remoteSession($0), from: nil) })
     }
 
     /// T1 with another session, "" for a new one, over whatever is open.
@@ -78,6 +80,10 @@ struct BotArea: View {
                 onFile: { open(.file(FileEditorTarget(words: $0, agentId: $1))) },
                 onNew: { run(command: SdkSidecarBotCommandNew) },
                 onCompact: { run(command: SdkSidecarBotCommandCompact) }
+            )
+        case .remoteSession(let session):
+            BotRemoteSessionView(
+                session: session, onLeave: open.close, onCredit: { open(.account(.computeBalance(.home))) }
             )
         case .harnesses:
             BotHarnessesView { open(.skills) }

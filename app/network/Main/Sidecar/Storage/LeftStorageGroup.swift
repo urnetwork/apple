@@ -2,8 +2,9 @@
 //  LeftStorageGroup.swift
 //  URnetwork
 //
-//  The last group of Storage and of the first set-up page: what an earlier
-//  sign-out left on this device, each with its Delete.
+//  The last group of Storage and of the first set-up page: what is left on this
+//  device and isn't in use. What this person may delete has its Delete, and
+//  what somebody else left stands under it with who can.
 //
 
 import SwiftUI
@@ -12,13 +13,13 @@ struct LeftStorageGroup: View {
     var body: some View {
         // the set-up page has it too, before there is a network
         SidecarScreen(isPart: true, on: .opened(LeftStorageController.init)) { screen, controller in
-            LeftStorageRows(rows: screen?.rows ?? []) { controller?.delete($0) }
+            LeftStorageRows(screen: screen ?? LeftStorageScreen()) { controller?.delete($0) }
         }
     }
 }
 
 private struct LeftStorageRows: View {
-    let rows: [LeftStorage]
+    let screen: LeftStorageScreen
     let onDelete: (String) -> Void
 
     @State private var confirmation: KitConfirmation?
@@ -27,17 +28,15 @@ private struct LeftStorageRows: View {
         // always there: a part without a view never appears, and its
         // controller would not start
         VStack(alignment: .leading, spacing: 0) {
-            if !rows.isEmpty {
-                KitSection(title: sidecarText("storage_on_this_device")) {
-                    KitGroup {
-                        ForEach(rows) { row in
-                            KitRow(
-                                title: sidecarText("storage_left_row"),
-                                supporting: row.line,
-                                end: row.isDeleting ? .busy : .act(ask(row))
-                            )
-                        }
-                    }
+            let title = sidecarText("storage_on_this_device")
+            if !screen.own.isEmpty {
+                KitSection(title: title, note: screen.startedOwn) { group(screen.own) }
+            }
+            // another person's are a card of their own, so that what is said of
+            // them is of no other row
+            if !screen.theirs.isEmpty {
+                KitSection(title: screen.own.isEmpty ? title : nil, note: sidecarText("storage_left_person")) {
+                    group(screen.theirs)
                 }
             }
         }
@@ -45,13 +44,24 @@ private struct LeftStorageRows: View {
         .kitConfirmation($confirmation)
     }
 
+    private func group(_ rows: [LeftStorage]) -> some View {
+        KitGroup {
+            ForEach(rows) { row in
+                KitRow(title: row.title, supporting: row.line, end: end(of: row))
+            }
+        }
+    }
+
+    private func end(of row: LeftStorage) -> KitEnd {
+        if row.isDeleting { return .busy }
+        return row.canDelete ? .act(ask(row)) : .none
+    }
+
     private func ask(_ row: LeftStorage) -> KitAction {
         let delete = KitAction(label: String(localized: "Delete"), isDanger: true) { onDelete(row.id) }
         return KitAction(label: delete.label, isDanger: true) {
             confirmation = KitConfirmation(
-                title: sidecarText("storage_left_delete_title"),
-                message: sidecarText("storage_left_delete_body"),
-                action: delete
+                title: sidecarText("storage_left_delete_title"), message: row.whatGoes, action: delete
             )
         }
     }

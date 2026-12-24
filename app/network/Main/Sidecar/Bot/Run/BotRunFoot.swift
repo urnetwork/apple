@@ -79,12 +79,7 @@ struct BotRunFoot: View {
                 }
             }
         }
-        ForEach(Array((thread.screen?.waitingToGo ?? []).enumerated()), id: \.offset) { _, text in
-            Text(verbatim: sidecarText("bot_run_waiting_to_go", text))
-                .font(themeManager.currentTheme.kitDetailFont)
-                .foregroundColor(themeManager.currentTheme.textFaintColor)
-                .lineLimit(1)
-        }
+        BotWaitingToGo(texts: thread.screen?.waitingToGo ?? [])
         if let commands = screen?.commands, !commands.isEmpty {
             KitGroup {
                 ForEach(commands, id: \.self) { command in
@@ -132,5 +127,21 @@ struct BotRunFoot: View {
         .accessibilityHint(Text(verbatim: sidecarText("dismiss")))
         .onAppear { KitAnnouncement.say(words) }
         .onChange(of: words) { KitAnnouncement.say($0) }
+    }
+}
+
+/// What the person sent that the agent hasn't taken yet.
+struct BotWaitingToGo: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let texts: [String]
+
+    var body: some View {
+        ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
+            Text(verbatim: sidecarText("bot_run_waiting_to_go", text))
+                .font(themeManager.currentTheme.kitDetailFont)
+                .foregroundColor(themeManager.currentTheme.textFaintColor)
+                .lineLimit(1)
+        }
     }
 }

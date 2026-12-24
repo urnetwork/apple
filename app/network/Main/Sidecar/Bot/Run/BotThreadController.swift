@@ -21,10 +21,43 @@ struct BotThreadScreen: SidecarScreenValue {
         let byteCount: Int64
     }
 
+    /// What this device can tell the agent of another harness. Nothing for its
+    /// own, whose run's controller takes that.
+    struct Can: Equatable {
+        var prompt = false
+        /// also what waits until the agent has no more work
+        var steer = false
+        var stop = false
+        var answer = false
+    }
+
+    /// What became of what the person told it.
+    struct Told: Equatable {
+        var isSending = false
+        /// how many texts arrived since the thread opened
+        var sentCount: Int64 = 0
+        var isStopping = false
+        /// the dialog whose answer is on its way, "" for none
+        var answeringId = ""
+        /// the last that failed, an SdkSidecarThreadTold*, and why, an
+        /// SdkSidecarThreadTell*; "" for none
+        var failedActId = ""
+        var failedId = ""
+        /// the dialog, for an answer that failed
+        var requestId = ""
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// the connection to it is lost, and comes back by itself
     var isReconnecting = false
+    /// the link to its harness ended, and why, "" for no reason that is known
+    var isEnded = false
+    var linkErrorId = ""
+    var can = Can()
+    var told = Told()
+    /// its files open on its own device alone
+    var hasFilesElsewhere = false
     var rows = SidecarRows<BotThreadRow>()
     /// what waits on the person, whole
     var waiting: [BotThreadRow] = []
@@ -32,6 +65,8 @@ struct BotThreadScreen: SidecarScreenValue {
     /// what the person sent that the agent hasn't taken yet
     var waitingToGo: [String] = []
     var isOlderUnavailable = false
+    /// earlier messages are still on their way here
+    var isIncomplete = false
     var output: Output?
 }
 
@@ -110,8 +145,6 @@ struct BotThreadTool {
     let canReadOutput: Bool
     let diff: Diff?
     let search: Search?
-    let jobReason: String
-    let jobError: String
     /// what became of a parked one, once that was decided
     let parkedOutcomeId: String
     /// what it waits for, or was refused for want of, an
@@ -153,11 +186,18 @@ struct BotThreadApproval {
     var hasMoreDevices = false
 }
 
-/// A dialog that was answered. The one that waits is BotRequestsScreen's.
+/// A dialog. One of this device's own run that waits is BotRequestsScreen's.
 struct BotThreadRequest {
     let title: String
     let message: String
     let isClosed: Bool
+    var requestId = ""
+    /// an SdkSidecarRunRequest* kind
+    var kindId = ""
+    var options: [String] = []
+    var placeholder = ""
+    /// of a delivery (T70), whose own approval is the card to show
+    var isDeliveryReview = false
 }
 
 struct BotThreadPlan {
@@ -227,6 +267,9 @@ struct BotThreadLine {
     let second: Int64
     /// what the run waited for, "" where nobody said
     var causeId = ""
+    /// why the run or its compacting failed, an SdkSidecarThreadFailed*; ""
+    /// for a cause this build doesn't know
+    var failedId = ""
 }
 
 final class BotThreadController: SidecarScreenController {
@@ -236,6 +279,15 @@ final class BotThreadController: SidecarScreenController {
     init?(_ source: SidecarSource, agentId: String) {
         guard let thread = source.sidecar.openSessionThreadViewController(source.api, agentId: agentId, runId: "")
         else { return nil }
+        self.thread = thread
+    }
+
+    /// The transcript of a session that another harness holds, by a link of
+    /// its own, which closing it ends.
+    init?(_ source: SidecarSource, session: BotRemoteSession) {
+        guard let thread = source.sidecar.openHarnessThreadViewController(
+            source.api, harnessId: session.harnessId, agentId: session.agentId, runId: session.runId
+        ) else { return nil }
         self.thread = thread
     }
 
@@ -253,6 +305,11 @@ final class BotThreadController: SidecarScreenController {
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.isReconnecting = snapshot.follow == SdkSidecarThreadReconnecting
+            next.isEnded = snapshot.follow == SdkSidecarThreadEnded
+            next.linkErrorId = snapshot.linkErrorId
+            next.can = snapshot.can.map(BotThreadScreen.Can.init) ?? .init()
+            next.told = snapshot.told.map(BotThreadScreen.Told.init) ?? .init()
+            next.hasFilesElsewhere = snapshot.filesElsewhere
             // an approval's whole text crosses once, not again with each word
             // that is written beside it
             let waiting = next.waiting
@@ -262,6 +319,7 @@ final class BotThreadController: SidecarScreenController {
             next.isRunning = snapshot.running
             next.waitingToGo = (snapshot.steering.map(sidecarStrings) ?? []) + (snapshot.followUp.map(sidecarStrings) ?? [])
             next.isOlderUnavailable = snapshot.olderUnavailable
+            next.isIncomplete = snapshot.incomplete
             next.output = snapshot.output.map { BotThreadScreen.Output($0, held: next.output) }
             return next.rows.apply(snapshot.list, texts: snapshot.texts) { index in
                 snapshot.rows?.get(index).map(BotThreadRow.init)
@@ -278,6 +336,39 @@ final class BotThreadController: SidecarScreenController {
     func refresh() { thread.refresh() }
     func readOutput(_ key: String, from offset: Int64 = 0) { thread.readOutput(key, offset: offset) }
     func closeOutput() { thread.closeOutput() }
+
+    // what goes to the agent of another harness, which `told` says the fate of
+
+    /// `howId` is an SdkSidecarThreadSay*.
+    func say(_ text: String, howId: String) { thread.say(howId, text: text) }
+    func stopTurn() { thread.stopTurn() }
+    func answer(_ requestId: String, _ answer: BotThreadAnswer) {
+        thread.answerDialog(requestId, responseJson: answer.json)
+    }
+}
+
+/// What the person answered a dialog with, as the sdk reads it.
+enum BotThreadAnswer {
+    case value(String)
+    case confirmed(Bool)
+    case cancelled
+
+    private struct Wire: Encodable {
+        var value: String?
+        var confirmed: Bool?
+        var cancelled: Bool?
+    }
+
+    var json: String {
+        let wire: Wire
+        switch self {
+        case .value(let value): wire = Wire(value: value)
+        case .confirmed(let isConfirmed): wire = Wire(confirmed: isConfirmed)
+        case .cancelled: wire = Wire(cancelled: true)
+        }
+        // three optional fields always encode; "" is no answer to the sdk
+        return (try? JSONEncoder().encode(wire)).map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -294,6 +385,22 @@ private final class BotThreadChanges: NSObject, SdkSidecarThreadListenerProtocol
 }
 
 // MARK: from the sdk's rows
+
+private extension BotThreadScreen.Can {
+    init(_ can: SdkSidecarThreadCan) {
+        self.init(prompt: can.prompt, steer: can.steer, stop: can.stop, answer: can.answer)
+    }
+}
+
+private extension BotThreadScreen.Told {
+    init(_ told: SdkSidecarThreadTold) {
+        self.init(
+            isSending: told.sending, sentCount: told.sentCount, isStopping: told.stopping,
+            answeringId: told.answeringId, failedActId: told.failed, failedId: told.failedId,
+            requestId: told.requestId
+        )
+    }
+}
 
 private extension BotThreadScreen.Output {
     /// The one held where its place and its size say that it is the same, so
@@ -346,7 +453,12 @@ private extension BotThreadPart {
                 devices: approval.answerDevices.map(sidecarStrings) ?? [], hasMoreDevices: approval.answerDevicesMore
             ))
         } else if let request = row.request {
-            self = .request(BotThreadRequest(title: request.title, message: request.message, isClosed: request.closed))
+            self = .request(BotThreadRequest(
+                title: request.title, message: request.message, isClosed: request.closed,
+                requestId: request.requestId, kindId: request.method,
+                options: request.options.map(sidecarStrings) ?? [], placeholder: request.placeholder,
+                isDeliveryReview: request.isDeliveryReview
+            ))
         } else if let plan = row.plan {
             self = .plan(BotThreadPlan(plan))
         } else if let review = row.review {
@@ -361,7 +473,7 @@ private extension BotThreadPart {
         } else if let line = row.line {
             self = .line(BotThreadLine(
                 whatId: line.what, text: line.text, detail: line.detail, first: line.first, second: line.second,
-                causeId: line.waitCause
+                causeId: line.waitCause, failedId: line.failedId
             ))
         } else {
             return nil
@@ -394,8 +506,6 @@ private extension BotThreadTool {
                 nanoUsd: search.nanoUsd, disclosureId: search.disclosureId
             )
         }
-        jobReason = tool.jobReason
-        jobError = tool.jobError
         parkedOutcomeId = tool.parkedOutcome
         needsId = tool.needs
         needsOf = tool.needsOf

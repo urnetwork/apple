@@ -23,6 +23,10 @@ struct BotLeftOpenView: View {
     /// what the runs would send although their review failed waits here too
     @StateObject private var deliveries = BotHolder(BotDeliveriesController.init)
     @StateObject private var sessions = BotHolder(BotSessionsController.init)
+    /// what this device keeps of sessions that ended (T85), and whether an
+    /// agent waits for the name on the person's commits (T79)
+    @StateObject private var kept = BotHolder(KeptController.init)
+    @StateObject private var git = BotHolder(GitController.init)
 
     let at: BotLeftOpenAt
     /// where the secrets that were found are decided (T40)
@@ -31,6 +35,8 @@ struct BotLeftOpenView: View {
     let onDraft: (FileEditorTarget) -> Void
     /// T1 with this session
     let onSession: (_ agentId: String) -> Void
+    let onUnsaved: () -> Void
+    let onGitName: () -> Void
 
     var body: some View {
         SidecarDetailScreen(
@@ -41,7 +47,10 @@ struct BotLeftOpenView: View {
             BotLeftOpenList(
                 screen: screen, controller: controller, deliveries: deliveries, sessions: sessions, at: at,
                 onSession: onSession
-            )
+            ) {
+                GitNameWaits(screen: git.screen, onOpen: onGitName)
+                KeptWaits(screen: kept.screen, onOpen: onUnsaved)
+            }
             .modifier(BotLeftOpenReviewing(
                 review: screen?.openId == nil ? screen?.review : nil, controller: controller
             ))
@@ -55,6 +64,8 @@ struct BotLeftOpenView: View {
             let id = host.ready.map { AnyHashable($0.id) }
             deliveries.follow(host.source, id: id, isShown: isShown)
             sessions.follow(host.source, id: id, isShown: isShown)
+            kept.follow(host.source, id: id, isShown: isShown)
+            git.follow(host.source, id: id, isShown: isShown)
         })
     }
 }
@@ -72,7 +83,7 @@ private struct BotLeftOpenReviewing: ViewModifier {
     }
 }
 
-private struct BotLeftOpenList: View {
+private struct BotLeftOpenList<Waits: View>: View {
     @Environment(\.sidecarBesideId) private var besideId
     @State private var query = ""
     /// the item of the link was asked for once: the person can go back from it
@@ -84,6 +95,8 @@ private struct BotLeftOpenList: View {
     @ObservedObject var sessions: BotHolder<BotSessionsController>
     let at: BotLeftOpenAt
     let onSession: (_ agentId: String) -> Void
+    /// what else waits, which the count of open things leaves out
+    @ViewBuilder let waits: Waits
 
     private var shown: KitShown { screen?.shown ?? .loading }
 
@@ -158,6 +171,7 @@ private struct BotLeftOpenList: View {
             if screen?.isNarrowed != true {
                 // what members ask those who may buy for
                 ComputeRequests()
+                waits
             }
             KitRead(
                 shown: shown,
@@ -243,7 +257,7 @@ private struct BotLeftOpenItemPage: View {
                     }
                 }
                 if item.row.kindId == SdkSidecarLeftOpenProblem {
-                    list(item.runIds, title: sidecarText("bot_thr_reports", item.row.runCount))
+                    list(item.runIds, title: sidecarText("bot_thr_run_reports", item.row.runCount))
                 }
                 list(item.paths, title: sidecarText("bot_thr_files"))
             } else {
@@ -365,11 +379,22 @@ enum BotLeftOpenWords {
         }
     }
 
+    /// What became of a waiting action that the person dropped, by the core's
+    /// name for it. One that had begun by then was not taken back.
+    static func closed(_ closedById: String) -> String? {
+        switch closedById {
+        case "taken_back": return sidecarText("bot_thr_drop_taken")
+        case "started": return sidecarText("bot_thr_drop_late")
+        default: return nil
+        }
+    }
+
     static func row(_ row: BotLeftOpenScreen.Row) -> String? {
         KitRules.facts([
             row.isUntrusted ? sidecarText("bot_thr_untrusted") : nil,
             state(row.stateId),
-            row.kindId == SdkSidecarLeftOpenProblem ? sidecarText("bot_thr_reports", row.runCount) : nil,
+            closed(row.closedById),
+            row.kindId == SdkSidecarLeftOpenProblem ? sidecarText("bot_thr_run_reports", row.runCount) : nil,
             row.branch, row.deviceName, row.fromName,
         ])
     }
@@ -394,7 +419,9 @@ enum BotLeftOpenWords {
             (sidecarText("bot_thr_why"), item.why),
             (String(localized: "Next"), KitRules.facts([state(row.stateId), item.next])),
             (sidecarText("bot_thr_goes_on"), item.standing),
-            (sidecarText("bot_agents_closed"), row.closedAt.flatMap { KitRules.facts([item.closed, sidecarWhen($0)]) }),
+            (sidecarText("bot_agents_closed"), row.closedAt.flatMap {
+                KitRules.facts([closed(row.closedById) ?? item.closed, sidecarWhen($0)])
+            }),
             (sidecarText("bot_thr_restore"), row.canRestore ? row.restoreUntil.map(until) : nil),
             (sidecarText("programs_repository"), row.repository),
             (sidecarText("templates_branch"), row.branch),

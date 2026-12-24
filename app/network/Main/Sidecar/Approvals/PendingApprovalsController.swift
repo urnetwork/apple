@@ -75,6 +75,8 @@ struct PendingApproval {
     /// why this device takes no approval of it. One keeps Approve away, also one
     /// that this build has no words for
     let reasons: [ApprovalNote]
+    /// what the person can do here in place of approving it, at most one
+    var instead: [ApprovalNote] = []
     /// what approving does
     let meanings: [ApprovalNote]
     let warnings: [ApprovalNote]
@@ -215,6 +217,7 @@ extension PendingApproval {
         useCount = detail.useCount
         isTemplate = detail.template
         reasons = ApprovalNote.list(detail.reasons)
+        instead = detail.instead.map { [ApprovalNote($0)] } ?? []
         meanings = ApprovalNote.list(detail.meanings)
         warnings = ApprovalNote.list(detail.warnings)
         lines = ApprovalLine.list(detail.fields)

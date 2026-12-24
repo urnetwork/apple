@@ -37,6 +37,7 @@ struct BotArea: View {
             home
                 .navigationDestination(for: BotRoute.self) { route in
                     page(route, SidecarOpen(navigator: navigator, origin: route, selected: nil, isHomeBeside: false))
+                        .environment(\.botOpenRemote, { navigator.open(.remoteSession($0), from: route) })
                         // another thing in the same place is another screen,
                         // with a controller of its own
                         .id(PageId(route: route, sourceId: host.ready.map { AnyHashable($0.id) }))
@@ -53,6 +54,7 @@ struct BotArea: View {
                 pages: feed, onAgent: { navigator.open(.agent(name: $0), from: nil) }, onSession: run(agentId:)
             )
         }
+        .environment(\.botOpenRemote, { navigator.open(.remoteSession($0), from: nil) })
     }
 
     /// T1 with another session, "" for a new one, over whatever is open.
@@ -79,6 +81,10 @@ struct BotArea: View {
                 onNew: { run(command: SdkSidecarBotCommandNew) },
                 onCompact: { run(command: SdkSidecarBotCommandCompact) }
             )
+        case .remoteSession(let session):
+            BotRemoteSessionView(
+                session: session, onLeave: open.close, onCredit: { open(.account(.computeBalance(.home))) }
+            )
         case .harnesses:
             BotHarnessesView { open(.skills) }
         case .agents:
@@ -92,8 +98,12 @@ struct BotArea: View {
                 at: BotLeftOpenAt(agentId: agentId, runId: runId, itemId: itemId),
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
                 onDraft: { open(.file($0)) },
-                onSession: run(agentId:)
+                onSession: run(agentId:),
+                onUnsaved: { open(.unsavedWork) },
+                onGitName: { open(.account(.agents(.git(isAskingName: true)))) }
             )
+        case .unsavedWork:
+            KeptView()
         case .attachedRuns(let runId):
             BotAttachedView(runId: runId)
         case .models:
@@ -116,7 +126,14 @@ struct BotArea: View {
                 deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))])))
             }
         case .file(let target):
-            FileEditorView(target: target, onClose: open.close)
+            FileEditorView(target: target, onClose: open.close) { path in
+                open.close()
+                // it goes back to the build that it was opened from
+                if case .programPage(.goAppSource)? = navigator.path.last {
+                    return
+                }
+                navigator.set(navigator.path + [.programPage(.goAppSource(key: path))])
+            }
         case .programs, .plan, .templates, .skills, .programPage:
             BotProgramsArea(
                 route: route,
@@ -129,18 +146,27 @@ struct BotArea: View {
                 },
                 onSession: run(agentId:),
                 onMemory: { deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))]))) },
-                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) }
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) },
+                onAccount: { deepLinkRouter.open(.place(.account([.sidecar($0)]))) }
             )
         }
     }
 
+    /// The pages of Account that open over the Bot's.
+    private static func isHere(_ route: SidecarAccountRoute) -> Bool {
+        switch route {
+        case .models, .plans, .computeBalance, .agents: return true
+        default: return false
+        }
+    }
+
     /// A page of Account over the Bot's. What it leads to opens here too, and
-    /// what isn't the sidecar's in Account.
+    /// any other one in Account.
     @ViewBuilder
     private func account(_ route: SidecarAccountRoute, _ open: SidecarOpen<BotRoute>) -> some View {
         let links = SidecarAccountOpen(
             page: { path in
-                if case .sidecar(let route) = path {
+                if case .sidecar(let route) = path, Self.isHere(route) {
                     open(.account(route))
                 } else {
                     deepLinkRouter.open(.place(.account([path])))
@@ -155,6 +181,8 @@ struct BotArea: View {
             PlansArea(route: route, open: links)
         case .computeBalance(let route):
             ComputeBalanceArea(route: route, open: links)
+        case .agents(let route):
+            AgentsArea(route: route, open: links)
         default:
             // nothing here leads to another
             SidecarHostStateView()

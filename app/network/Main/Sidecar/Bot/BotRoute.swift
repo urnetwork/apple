@@ -11,6 +11,8 @@ import URnetworkSdk
 enum BotRoute: SidecarRoute {
     /// the sessions, with what is looked for in them (T9)
     case sessions(query: String)
+    /// one that another device or an enclave has open (T9, T2)
+    case remoteSession(BotRemoteSession)
     case harnesses
     /// every agent's messages, and what they ask of the person (T5)
     case agents
@@ -30,6 +32,8 @@ enum BotRoute: SidecarRoute {
     case plan(agentId: String, runId: String)
     /// what is left open (T35), of every run and at its top where these are ""
     case leftOpen(agentId: String, runId: String, itemId: String)
+    /// the folders of sessions whose work is on this device alone (T85)
+    case unsavedWork
 
     /// a page of Account that the Bot's pages lead to, over them: the models'
     /// settings, the plans and the compute balance

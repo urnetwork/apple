@@ -110,7 +110,49 @@ enum BotRunWords {
             return KitRules.facts([sidecarText("bot_run_send_failed"), sidecarText("bot_agent_status_offline")]) ?? ""
         case SdkSidecarBotNoticeSendUnsure: return sidecarText("bot_agents_send_unsure")
         case SdkSidecarBotNoticeStopFailed: return sidecarText("something_went_wrong")
-        default: return sidecarText("bot_run_send_failed")
+        default: return withReason(sidecarText("bot_run_send_failed"), notTakenReason(notice.failedId))
+        }
+    }
+
+    /// What failed has no full stop, so why is a line of its own.
+    static func withReason(_ failed: String, _ reason: String?) -> String {
+        [failed, reason].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    /// Why the Bot didn't take a message, a model or a compacting.
+    static func notTakenReason(_ failedId: String) -> String? {
+        switch failedId {
+        // the agents' settings are in the person's own storage
+        case SdkSidecarBotFailedNotReady, SdkSidecarBotFailedNoVault: return sidecarText("storage_being_set_up")
+        case SdkSidecarBotFailedNothingToCompact: return sidecarText("bot_run_compact_nothing")
+        default: return nil
+        }
+    }
+
+    /// "Nothing to compact" is the whole of it.
+    static func notCompacted(_ failedId: String) -> String {
+        let reason = notTakenReason(failedId)
+        if failedId == SdkSidecarBotFailedNothingToCompact, let reason {
+            return reason
+        }
+        return withReason(sidecarText("bot_run_compact_failed"), reason)
+    }
+
+    /// Why a run or its compacting ended on an error.
+    static func failed(_ failedId: String) -> String? {
+        switch failedId {
+        case SdkSidecarThreadFailedPlanNotAllowed, SdkSidecarThreadFailedModelRefused:
+            return sidecarText("bot_run_failed_model")
+        case SdkSidecarThreadFailedPlanLimit: return sidecarText("bot_run_failed_plan_limit")
+        case SdkSidecarThreadFailedInsufficientQuota: return sidecarText("bot_run_failed_credit")
+        case SdkSidecarThreadFailedCapacity: return sidecarText("bot_run_failed_busy")
+        case SdkSidecarThreadFailedPaused: return sidecarText("bot_run_failed_paused")
+        case SdkSidecarThreadFailedContextLength: return sidecarText("bot_run_failed_long")
+        case SdkSidecarThreadFailedEngineFailed, SdkSidecarThreadFailedEgressUnavailable:
+            return sidecarText("bot_run_failed_engine")
+        case SdkSidecarThreadFailedDisclosureRequired: return sidecarText("bot_run_failed_disclosure")
+        case SdkSidecarThreadFailedTeeUnverified: return sidecarText("bot_run_failed_unproved")
+        default: return nil
         }
     }
 
@@ -278,8 +320,7 @@ enum BotRunWords {
         case SdkSidecarThreadLineAborted: return sidecarText("bot_run_stopped")
         case SdkSidecarThreadLineProblem: return sidecarText("bot_run_problem_reported")
         case SdkSidecarThreadLineWaited:
-            // its cause isn't in the sdk's line yet, and what it has of it is
-            // the core's English
+            // what the line's text has of it is the core's English
             return waited(causeId: line.causeId, time: wait(millis: line.first))
         case SdkSidecarThreadLineFailed: return sidecarText("bot_run_run_failed")
         case SdkSidecarThreadLineRetrying: return sidecarText("bot_run_retrying", line.first, line.second)

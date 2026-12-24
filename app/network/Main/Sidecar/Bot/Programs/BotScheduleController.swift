@@ -47,6 +47,8 @@ struct BotScheduleScreen: SidecarScreenValue {
         let name: String
         /// an SdkSidecarRunner* value: why it can't
         let unfitId: String
+        /// the device in hand
+        var isHere = false
 
         var isFit: Bool { unfitId == SdkSidecarRunnerFits }
     }
@@ -85,6 +87,8 @@ struct BotScheduleScreen: SidecarScreenValue {
         let time: BotScheduleTime
         let runnerId: String
         let runners: [Runner]
+        /// the one picked is the device in hand
+        let isRunHere: Bool
         let catchUpMinutes: Int64
         let pauseMinutes: Int64
         let reach: Reach
@@ -276,8 +280,9 @@ private extension BotScheduleScreen.Form {
             time: BotScheduleTime(form),
             runnerId: form.runner,
             runners: sidecarValues(form.runners?.len(), { form.runners?.get($0) }) {
-                .init(id: $0.key, name: $0.name, unfitId: $0.unfit)
+                .init(id: $0.key, name: $0.name, unfitId: $0.unfit, isHere: $0.this)
             },
+            isRunHere: form.onThisDevice,
             catchUpMinutes: form.catchUpMinutes,
             pauseMinutes: form.pauseMinutes,
             reach: .init(

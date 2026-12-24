@@ -120,6 +120,14 @@ final class SidecarHost: ObservableObject {
         connection.setForeground(foreground)
     }
 
+    /// Whether a tuning runs in this app: an iPhone then gets longer to finish
+    /// as the person leaves.
+    func setTuning(_ isRunning: Bool) {
+        #if os(iOS)
+        connection.isTuning = isRunning
+        #endif
+    }
+
     /// The button the person pressed, which `state` offered.
     func perform(_ action: SidecarHostAction) {
         #if os(macOS)

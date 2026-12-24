@@ -92,17 +92,23 @@ struct BotComposer: View {
 struct BotSentDraft {
     var text = ""
     private var sent: String?
+    private var arrivedCount: Int64 = 0
 
     mutating func send() -> String {
         sent = text
         return text
     }
 
-    mutating func arrived() {
-        if text == sent {
-            text = ""
+    /// `count` is of all that arrived since the conversation opened. One that
+    /// opened again counts from nothing, which says nothing of what was sent.
+    mutating func arrived(count: Int64) {
+        if arrivedCount < count {
+            if text == sent {
+                text = ""
+            }
+            sent = nil
         }
-        sent = nil
+        arrivedCount = count
     }
 }
 

@@ -20,14 +20,25 @@ struct BotThreadLinks {
     var output: (String) -> Void = { _ in }
     /// a file that an answer names, in the folder of an agent (T44)
     var file: (_ path: String, _ agentId: String) -> Void = { _, _ in }
+    // nil where the session is another harness's, which has them
     /// something the run left open (T35)
-    var leftOpen: (String) -> Void = { _ in }
+    var leftOpen: ((String) -> Void)?
     /// the plan (T25)
-    var plan: () -> Void = {}
+    var plan: (() -> Void)?
     /// the models, for another try with a stronger one
-    var models: () -> Void = {}
+    var models: (() -> Void)?
     /// a row shows that names this disclosure
     var disclosure: (String) -> Void = { _ in }
+
+    /// The sdk gives no other kind, and a link of a page someone else wrote
+    /// opens nothing but a page.
+    static func page(_ openURL: OpenURLAction) -> (String) -> Void {
+        { text in
+            if let url = URL(string: text), url.scheme?.lowercased() == "https" {
+                openURL(url)
+            }
+        }
+    }
 }
 
 /// Drawn again only for its own version and its own text: a word that comes
@@ -207,9 +218,12 @@ struct BotThreadRowView: View, Equatable {
         }
     }
 
-    /// Someone else's words are among it. Of a wait only its time shows.
+    /// Someone else's words are among it. Of a wait only its time shows, and
+    /// of a failure only its cause.
     private func isOthers(_ line: BotThreadLine) -> Bool {
-        row.isUntrusted && line.whatId != SdkSidecarThreadLineWaited
+        row.isUntrusted && ![
+            SdkSidecarThreadLineWaited, SdkSidecarThreadLineFailed, SdkSidecarThreadLineCompactFailed,
+        ].contains(line.whatId)
     }
 
     private func color(of line: BotThreadLine) -> Color? {
@@ -223,13 +237,11 @@ struct BotThreadRowView: View, Equatable {
         }
     }
 
+    /// What a run said of its problem, or why it failed: the core's own words
+    /// for that are for a log.
     private static func more(of line: BotThreadLine) -> String? {
-        switch line.whatId {
-        case SdkSidecarThreadLineFailed, SdkSidecarThreadLineCompactFailed, SdkSidecarThreadLineProblem:
-            return line.text.isEmpty ? nil : line.text
-        default:
-            return nil
-        }
+        line.whatId == SdkSidecarThreadLineProblem && !line.text.isEmpty
+            ? line.text : BotRunWords.failed(line.failedId)
     }
 }
 
@@ -444,13 +456,10 @@ private struct BotToolCard: View {
             .foregroundColor(color)
     }
 
-    /// The size of an edit, why a job is in the background or failed, what a
-    /// parked call waits for or came to.
+    /// The size of an edit, and what a parked call waits for or came to.
     private var facts: String? {
         KitRules.facts([
             tool.diff.map { "+\($0.addedCount.formatted()) −\($0.removedCount.formatted())" },
-            tool.jobReason,
-            tool.jobError,
             waits.isEmpty ? nil : waits,
             BotRunWords.parkedOutcome(tool.parkedOutcomeId),
         ])
@@ -527,17 +536,17 @@ private struct BotToolCard: View {
 /// What changed in the plan, which opens it.
 private struct BotPlanCard: View {
     let plan: BotThreadPlan
-    let onOpen: () -> Void
+    let onOpen: (() -> Void)?
 
     var body: some View {
         KitGroup {
             KitRow(
                 title: plan.isNewGoal && !plan.goal.isEmpty ? plan.goal : sidecarText("bot_work_plan_updated"),
                 supporting: BotRunWords.plan(plan),
-                end: .go(),
+                end: onOpen == nil ? .none : .go(),
                 action: onOpen
             )
-            .accessibilityHint(Text(verbatim: sidecarText("bot_work_open_plan")))
+            .accessibilityHint(Text(verbatim: onOpen == nil ? "" : sidecarText("bot_work_open_plan")))
             ForEach(plan.steps) { step in
                 KitRow(
                     title: step.title,
@@ -553,18 +562,18 @@ private struct BotPlanCard: View {
 /// A step that no longer fits before the deadline, and why (T26), both whole.
 private struct BotPlanCutCard: View {
     let line: BotThreadLine
-    let onOpen: () -> Void
+    let onOpen: (() -> Void)?
 
     var body: some View {
         KitGroup {
             KitRow(
                 title: BotRunWords.line(line) ?? "",
                 supporting: line.detail.isEmpty ? nil : line.detail,
-                end: .go(),
+                end: onOpen == nil ? .none : .go(),
                 isWhole: true,
                 action: onOpen
             )
-            .accessibilityHint(Text(verbatim: sidecarText("bot_work_open_plan")))
+            .accessibilityHint(Text(verbatim: onOpen == nil ? "" : sidecarText("bot_work_open_plan")))
         }
     }
 }
@@ -648,19 +657,20 @@ private struct BotResultCard: View {
                     .padding(.top, KitSpace.s)
                 KitGroup {
                     ForEach(result.leftOpen) { item in
+                        let open = item.canOpen ? links.leftOpen : nil
                         KitRow(
                             title: item.title,
                             supporting: KitRules.facts([
                                 item.isUntrusted ? sidecarText("bot_run_untrusted_text") : nil, item.why,
                             ]),
-                            end: item.canOpen ? .go() : .none,
-                            action: item.canOpen ? { links.leftOpen(item.id) } : nil
+                            end: open == nil ? .none : .go(),
+                            action: open.map { open in { open(item.id) } }
                         )
                     }
                 }
             }
-            if result.canRetry {
-                KitButton(action: KitAction(label: sidecarText("amp_retry_model"), run: links.models))
+            if result.canRetry, let models = links.models {
+                KitButton(action: KitAction(label: sidecarText("amp_retry_model"), run: models))
             }
         }
     }

@@ -102,7 +102,7 @@ enum SupportWords {
 
     /// Why the message wasn't sent. The core's own line stands under the one
     /// for a refusal this build doesn't know.
-    private static func refusal(_ id: String) -> String? {
+    static func refusal(_ id: String) -> String? {
         switch id {
         case SdkSidecarSupportRefusedNone: return nil
         case SdkSidecarSupportRefusedOff: return sidecarText("support_refused_off")

@@ -18,6 +18,8 @@ struct ModelSettingsLinks {
     var plans: (() -> Void)?
     /// who reviews what every agent sends (T69)
     let reviewer: () -> Void
+    /// the settings that solve more for less, model by model
+    let tuning: () -> Void
 }
 
 struct ModelSettingsView: View {
@@ -111,6 +113,7 @@ private struct ModelSettingsList: View {
                 }
                 KitSection {
                     KitGroup {
+                        KitRow(title: sidecarText("tuning_title"), end: .go(), action: links.tuning)
                         if let plans = links.plans {
                             KitRow(title: sidecarText("account_plans"), end: .go(), action: plans)
                         }
@@ -264,12 +267,12 @@ struct ModelSettingsErrors: View {
 
 /// What Reset picks for each type of task, read before the one press that does
 /// it.
-private struct ModelResetSheet: View {
+struct ModelResetSheet: View {
     let reset: ModelSettingsScreen.Reset
     let controller: ModelSettingsController?
 
     var body: some View {
-        KitSheet(heading: sidecarText("picker_reset")) {
+        KitSheet(heading: sidecarText("picker_reset"), request: reset.asked) {
             KitSection {
                 KitRead(
                     shown: reset.shown,
@@ -296,12 +299,18 @@ private struct ModelResetSheet: View {
                 }
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel")) { controller?.cancelReset() },
-                    primary: KitAction(
-                        label: sidecarText("picker_reset"), isEnabled: !reset.revision.isEmpty
-                    ) { controller?.confirmReset(reset) },
+                    primary: agree,
                     isBusy: reset.isSaving
                 )
             }
         }
+    }
+
+    /// Waits until each model, its price and who would see the work were on the
+    /// screen (decision 1156).
+    var agree: KitAction {
+        KitAction(
+            label: sidecarText("picker_reset"), isEnabled: reset.asked != nil, needsAll: true
+        ) { controller?.confirmReset(reset) }
     }
 }

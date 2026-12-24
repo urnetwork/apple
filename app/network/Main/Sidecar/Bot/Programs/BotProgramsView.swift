@@ -32,6 +32,9 @@ private struct BotProgramsList: View {
     @Environment(\.sidecarBesideId) private var besideId
     @State private var query = ""
     @State private var asked: KitConfirmation?
+    /// the person's Go apps, a group of their own under the programs
+    @StateObject private var goApps = BotHolder(GoAppsController.init)
+    @State private var isMakingGoApp = false
 
     let screen: BotProgramsScreen?
     let controller: BotProgramsController?
@@ -54,9 +57,17 @@ private struct BotProgramsList: View {
                     KitAction(label: sidecarText("programs_import_file")) { links.open(.programPage(.importFile)) },
                     KitAction(label: sidecarText("skills_featured")) { links.open(.skills) },
                     KitAction(label: sidecarText("skills_link")) { links.open(.programPage(.skillLink(""))) },
-                ]
+                    goApps.screen?.canMake == true
+                        ? KitAction(label: sidecarText("go_app_new")) { isMakingGoApp = true } : nil,
+                ].compactMap { $0 }
             )
             .kitConfirmation($asked)
+            .modifier(GoAppMaking(
+                isAsking: $isMakingGoApp, screen: goApps.screen, controller: goApps.controller, onOpen: openGoApp
+            ))
+            .modifier(BotPlaceFollowing { host, isShown, _ in
+                goApps.follow(host.source, id: host.ready.map { AnyHashable($0.id) }, isShown: isShown)
+            })
             .onChange(of: query) { controller?.search($0) }
             .task(id: controller.map(ObjectIdentifier.init)) {
                 if !query.isEmpty {
@@ -79,8 +90,21 @@ private struct BotProgramsList: View {
                 onAtNewest: { controller?.setAtNewest($0) },
                 content: row,
                 head: {
-                    head
-                        .padding(.top, KitSpace.gap(.block))
+                    VStack(alignment: .leading, spacing: KitSpace.m) {
+                        head
+                        // under a hundred programs nobody would find them
+                        if let goApps = goApps.screen, goApps.isShown {
+                            KitGroup {
+                                KitRow(
+                                    title: sidecarText("go_apps_title"),
+                                    supporting: goApps.needsYouCount == 0
+                                        ? nil : sidecarText("program_status_needs_you", goApps.needsYouCount.formatted()),
+                                    end: .go(goApps.count.formatted())
+                                ) { links.open(.programPage(.goApps)) }
+                            }
+                        }
+                    }
+                    .padding(.top, KitSpace.gap(.block))
                 }
             )
         } else {
@@ -100,6 +124,9 @@ private struct BotProgramsList: View {
                         content: row
                     )
                     external(screen.external)
+                }
+                if let screen = goApps.screen, screen.isShown {
+                    GoAppsGroup(screen: screen, controller: goApps.controller, onOpen: openGoApp)
                 }
             }
         }
@@ -141,6 +168,10 @@ private struct BotProgramsList: View {
                 }
             }
         }
+    }
+
+    private func openGoApp(_ key: String) {
+        links.open(.programPage(.goApp(key)))
     }
 
     private func narrow(_ screen: BotProgramsScreen, _ filter: BotProgramFilter) {

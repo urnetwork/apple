@@ -194,6 +194,21 @@ struct BotPagesTests {
         #expect(BotAttachedWords.filters(screen).map(\.id) == [SdkSidecarAttachedFilterNeedsYou, SdkSidecarAttachedFilterEnded])
     }
 
+    // MARK: a delivery that waits (T71)
+
+    @Test func onlySendAnywayWaitsForTheEndOfADelivery() {
+        let delivery = BotDeliveriesScreen.Delivery(
+            id: "delivery", revision: 1, runId: "run", review: nil, text: "a request", expiresAt: nil, canSend: true,
+            canRefuse: true, isActing: false, problemId: ""
+        )
+        let actions = BotDeliveryCard(delivery: delivery, controller: nil, onOpenRun: { _ in }).actions
+        #expect(actions.map(\.label) == [
+            sidecarText("delivery_review_dont_send"), sidecarText("delivery_review_send_anyway"),
+            sidecarText("delivery_review_open"), sidecarText("delivery_request"),
+        ])
+        #expect(actions.filter(\.needsAll).map(\.label) == [sidecarText("delivery_review_send_anyway")])
+    }
+
     // MARK: what is left open (T35 to T37)
 
     private func item(_ kindId: String, isLate: Bool = false) -> BotLeftOpenScreen.Row {
@@ -216,6 +231,23 @@ struct BotPagesTests {
             return
         }
         #expect(when != nil)
+    }
+
+    @Test func aDroppedActionSaysWhatBecameOfIt() {
+        var action = item(SdkSidecarLeftOpenWork)
+        #expect(BotLeftOpenWords.closed(action.closedById) == nil)
+        action.closedById = "taken_back"
+        #expect(BotLeftOpenWords.row(action)?.contains(sidecarText("bot_thr_drop_taken")) == true)
+        // it had begun by then, so nothing says that it was dropped
+        action.closedById = "started"
+        #expect(BotLeftOpenWords.row(action)?.contains(sidecarText("bot_thr_drop_late")) == true)
+        #expect(BotLeftOpenWords.row(action)?.contains(sidecarText("bot_thr_drop_taken")) == false)
+    }
+
+    @Test func aProblemSaysHowManyRunsReportIt() {
+        let words = BotLeftOpenWords.row(item(SdkSidecarLeftOpenProblem))
+        #expect(words?.contains(sidecarText("bot_thr_run_reports", 3)) == true)
+        #expect(BotLeftOpenWords.row(item(SdkSidecarLeftOpenWork))?.contains(sidecarText("bot_thr_run_reports", 3)) == false)
     }
 
     @Test func eachKindNamesItsOwnFinish() {

@@ -476,6 +476,7 @@ private struct BotProgramHow: View {
                             end: .go(page.times == nil ? String(localized: "None") : nil),
                             isEnabled: page.canSchedule
                         ) { links.open(.programPage(.schedule(programId: page.program.id))) }
+                        BotAppOpenRow(isHere: page.times?.isHere == true)
                     }
                     if let isNotifying = screen.isNotifying {
                         BotProgramNotifyRows(isNotifying: isNotifying) { controller?.setNotifying($0) }
@@ -575,15 +576,17 @@ struct BotMemoryRows: View {
 
     var body: some View {
         let body = screen?.shown.body ?? .skeleton
-        if body != .skeleton {
-            KitRow(
-                title: sidecarText("amp_memory"),
-                supporting: sidecarText("amp_memory_line"),
-                end: body == .content || body == .empty
-                    ? .toggle(isOn: screen?.isOn == true) { controller?.setOn($0) }
-                    : .value(sidecarText("sidecar_state_unavailable")),
-                isEnabled: screen?.canAct == true
-            )
+        if let screen, body != .skeleton {
+            if !screen.hasNoVault {
+                KitRow(
+                    title: sidecarText("amp_memory"),
+                    supporting: sidecarText("amp_memory_line"),
+                    end: screen.hasSwitch
+                        ? .toggle(isOn: screen.isOn) { controller?.setOn($0) }
+                        : .value(sidecarText("sidecar_state_unavailable")),
+                    isEnabled: screen.canAct
+                )
+            }
             KitRow(title: sidecarText("amp_what_it_remembers"), end: .go(), action: onOpen)
         }
     }

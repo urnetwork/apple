@@ -35,7 +35,7 @@ private struct MemoryPage: View {
     var body: some View {
         let words = KitReadWords.page(
             empty: sidecarText("amp_nothing_remembered"),
-            failed: String(localized: "Couldn't load. Check your connection and try again.")
+            failed: MemoryWords.unread(screen.shown.errorId)
         )
         KitWindowList(
             rows: screen.rows,
@@ -53,7 +53,7 @@ private struct MemoryPage: View {
                 action: { openKey = row.id }
             )
         } head: {
-            if screen.version != 0 {
+            if screen.hasSwitch {
                 KitSection {
                     KitGroup {
                         KitRow(
@@ -198,7 +198,7 @@ private struct MemorySheet: View {
     }
 }
 
-private enum MemoryWords {
+enum MemoryWords {
     static func kind(_ id: String) -> String {
         switch id {
         case SdkSidecarMemoryPreference: return sidecarText("amp_preference")
@@ -206,6 +206,14 @@ private enum MemoryWords {
         case SdkSidecarMemoryRepair: return sidecarText("amp_repair")
         default: return sidecarText("plan_other")
         }
+    }
+
+    /// Why nothing of it could be read. Where another device has yet to pass
+    /// it on, the page isn't empty: nobody here knows what is in it.
+    static func unread(_ errorId: String) -> String {
+        errorId == SdkSidecarMemoryWaitingForDevice
+            ? sidecarText("plans_waiting_for_copy")
+            : String(localized: "Couldn't load. Check your connection and try again.")
     }
 
     /// Why the last act failed, nil for none.

@@ -2,9 +2,9 @@
 //  BotConversation.swift
 //  URnetwork
 //
-//  The shape of T1, which a session joined from another device takes too
-//  (DESIGN-UI T9): what names it, its transcript, and under that what is
-//  typed.
+//  The shape of T1, which a session of another harness takes too (DESIGN-UI
+//  T9): what names it, its transcript, and under that what waits on the person
+//  and what is typed.
 //
 
 import SwiftUI
@@ -75,16 +75,6 @@ struct BotConversation<Head: View, Transcript: View, Cards: View, Foot: View>: V
             }
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-    }
-}
-
-extension BotConversation where Cards == EmptyView {
-    init(
-        @ViewBuilder head: @escaping (BotRoom) -> Head,
-        @ViewBuilder transcript: () -> Transcript,
-        @ViewBuilder foot: @escaping (BotRoom) -> Foot
-    ) {
-        self.init(head: head, transcript: transcript, cards: { _ in EmptyView() }, foot: foot)
     }
 }
 

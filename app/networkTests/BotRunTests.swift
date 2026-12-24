@@ -84,6 +84,43 @@ struct BotRunTests {
         )
     }
 
+    @Test func aFailureSaysItsCauseAndNothingOfTheCores() {
+        let core = "the harness config cannot be read now"
+        func notice(_ failedId: String) -> String {
+            BotRunWords.notice(.init(id: SdkSidecarBotNoticeSendFailed, text: core, failedId: failedId))
+        }
+        let failed = sidecarText("bot_run_send_failed")
+        #expect(notice(SdkSidecarBotFailedNotReady) == failed + "\n" + sidecarText("storage_being_set_up"))
+        #expect(notice(SdkSidecarBotFailedNoVault) == notice(SdkSidecarBotFailedNotReady))
+        // none, and one that this version has no word for
+        #expect(notice("") == failed)
+        #expect(notice("a later one") == failed)
+    }
+
+    @Test func nothingToCompactIsTheWholeOfIt() {
+        #expect(
+            BotRunWords.notCompacted(SdkSidecarBotFailedNothingToCompact) == sidecarText("bot_run_compact_nothing")
+        )
+        #expect(BotRunWords.notCompacted("a later one") == sidecarText("bot_run_compact_failed"))
+    }
+
+    @Test func eachCauseOfAFailedRunHasASentence() {
+        let causes = [
+            SdkSidecarThreadFailedPlanNotAllowed, SdkSidecarThreadFailedPlanLimit,
+            SdkSidecarThreadFailedInsufficientQuota, SdkSidecarThreadFailedCapacity, SdkSidecarThreadFailedPaused,
+            SdkSidecarThreadFailedContextLength, SdkSidecarThreadFailedModelRefused,
+            SdkSidecarThreadFailedEngineFailed, SdkSidecarThreadFailedEgressUnavailable,
+            SdkSidecarThreadFailedDisclosureRequired, SdkSidecarThreadFailedTeeUnverified,
+        ]
+        let words = causes.compactMap(BotRunWords.failed)
+        #expect(words.count == causes.count)
+        // a model that isn't allowed and one that isn't there read the same, as
+        // do a model's side that failed and no way out to it
+        #expect(Set(words).count == causes.count - 2)
+        #expect(BotRunWords.failed("") == nil)
+        #expect(BotRunWords.failed("a later one") == nil)
+    }
+
     // MARK: what waits on the person
 
     private func approval(_ id: String) -> BotThreadApproval {

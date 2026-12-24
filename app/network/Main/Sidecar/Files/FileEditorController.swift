@@ -21,6 +21,14 @@ struct FileEditorTarget: Hashable {
     var isExact = true
     /// the person's draft to go on with, "" for none
     var draftId = ""
+    /// from 1, 0 for none. A file with a draft is a choice first, and opens
+    /// there then
+    var line = 0
+
+    /// A file of a Go app's source, which has a build.
+    static func isGoSource(_ path: String) -> Bool {
+        path.hasSuffix(".go") || path.split(separator: "/").last == "go.mod"
+    }
 }
 
 /// A file found. It is no permission to open or change it, and its words are
@@ -144,7 +152,9 @@ final class FileEditorController: SidecarScreenController {
         isRunning = true
         guard !isAsked else { return }
         isAsked = true
-        if target.draftId.isEmpty {
+        if 0 < target.line {
+            editor.showLine(target.words, agent: target.agentId, line: target.line)
+        } else if target.draftId.isEmpty {
             editor.show(target.words, agent: target.agentId, exact: target.isExact)
         } else {
             editor.showDraft(target.words, agent: target.agentId, draftId: target.draftId)

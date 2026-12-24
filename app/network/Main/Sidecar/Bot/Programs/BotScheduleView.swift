@@ -122,12 +122,13 @@ private struct BotSchedulePage: View {
                 ForEach(form.runners) { runner in
                     KitRow(
                         title: runner.name,
-                        supporting: BotScheduleWords.unfit(runner.unfitId),
+                        supporting: BotScheduleWords.standing(runner),
                         end: .choice(isChosen: runner.id == form.runnerId),
                         isEnabled: runner.isFit,
                         isWhole: true
                     ) { controller?.setRunner(runner) }
                 }
+                BotAppOpenRow(isHere: form.isRunHere)
             }
         }
         reach(form)
@@ -296,6 +297,27 @@ private struct BotSchedulePage: View {
         ) {
             onPick($0)
             sheet = nil
+        }
+    }
+}
+
+/// Under a schedule that this Mac runs, while "Keep running in the background"
+/// is off: it runs only while the app is open, and the way to that switch.
+struct BotAppOpenRow: View {
+    @EnvironmentObject private var host: SidecarHost
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
+    /// the schedule runs on the device in hand
+    let isHere: Bool
+
+    var body: some View {
+        if BotScheduleWords.needsAppOpen(isHere: isHere, background: host.background) {
+            KitRow(
+                title: sidecarText("settings_keep_running"),
+                supporting: sidecarText("programs_schedule_app_open_only"),
+                end: .go(String(localized: "Off")),
+                isWhole: true
+            ) { deepLinkRouter.open(.place(.account([.settings]))) }
         }
     }
 }
@@ -617,6 +639,17 @@ enum BotScheduleWords {
     }
 
     /// Why a device can't run a schedule; nil where it can.
+    /// Why a device can't run it, or that it is the one in hand.
+    static func standing(_ runner: BotScheduleScreen.Runner) -> String? {
+        runner.isFit && runner.isHere ? sidecarText("bot_run_this_device") : unfit(runner.unfitId)
+    }
+
+    /// Where nothing shows the switch there is none to turn on, and the
+    /// person's own ur stays without it.
+    static func needsAppOpen(isHere: Bool, background: SidecarBackground) -> Bool {
+        isHere && background.isShown && !background.isOn
+    }
+
     static func unfit(_ unfitId: String) -> String? {
         switch unfitId {
         case SdkSidecarRunnerThisDevice: return sidecarText("programs_runner_this")

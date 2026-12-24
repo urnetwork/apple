@@ -14,11 +14,14 @@ import URnetworkSdk
 struct AgentSettingsView: View {
     /// opens the person's instructions (T34)
     let openInstructions: () -> Void
+    /// opens git outside URnetwork (T78)
+    let openGit: () -> Void
 
     var body: some View {
         SidecarScreen(open: { AgentSettingsController($0) }) { screen, controller in
             AgentSettingsPage(
-                screen: screen ?? AgentSettingsScreen(), controller: controller, openInstructions: openInstructions
+                screen: screen ?? AgentSettingsScreen(), controller: controller, openInstructions: openInstructions,
+                openGit: openGit
             )
         }
     }
@@ -34,6 +37,7 @@ private struct AgentSettingsPage: View {
     let screen: AgentSettingsScreen
     let controller: AgentSettingsController?
     let openInstructions: () -> Void
+    let openGit: () -> Void
 
     @State private var sheet: AgentSettingsSheet?
     @State private var isChoosingFolder = false
@@ -49,7 +53,13 @@ private struct AgentSettingsPage: View {
                 .padding(.top, KitSpace.gap(.block))
             if screen.shown.body == .content {
                 KitSection {
-                    KitGroup { instructions }
+                    KitGroup {
+                        instructions
+                        KitRow(
+                            title: sidecarText("git_title"), supporting: sidecarText("git_row"), end: .go(),
+                            action: openGit
+                        )
+                    }
                 }
                 defaults
             }

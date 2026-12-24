@@ -15,12 +15,15 @@ struct FileEditorView: View {
     let target: FileEditorTarget
     /// the file was left
     let onClose: () -> Void
+    /// the build of the Go app that the file is of, once the file was left; nil
+    /// where nothing leads to one
+    var onBuild: ((_ path: String) -> Void)?
 
     @StateObject private var picker = FileEditorPicker()
 
     var body: some View {
         SidecarScreen(open: { [picker] in FileEditorController($0, target: target, picker: picker) }) { screen, controller in
-            FileEditorPage(screen: screen, controller: controller, onClose: onClose)
+            FileEditorPage(screen: screen, controller: controller, onClose: onClose, onBuild: onBuild)
         }
         .fileEditorPicker(picker)
         .onAppear { picker.isShown = true }
@@ -29,9 +32,13 @@ struct FileEditorView: View {
 }
 
 private struct FileEditorPage: View {
+    /// the file whose build comes in its place, "" for none
+    @State private var buildPath = ""
+
     let screen: FileEditorScreen?
     let controller: FileEditorController?
     let onClose: () -> Void
+    let onBuild: ((_ path: String) -> Void)?
 
     var body: some View {
         page
@@ -41,6 +48,7 @@ private struct FileEditorPage: View {
                 ToolbarItem(placement: .navigation) {
                     if let controller {
                         Button {
+                            buildPath = ""
                             // a page that never got its file has nothing to keep
                             if screen == nil {
                                 onClose()
@@ -54,7 +62,10 @@ private struct FileEditorPage: View {
                 }
             }
             .onChange(of: screen?.isClosed ?? false) { isClosed in
-                if isClosed {
+                guard isClosed else { return }
+                if let onBuild, !buildPath.isEmpty {
+                    onBuild(buildPath)
+                } else {
                     onClose()
                 }
             }
@@ -66,11 +77,22 @@ private struct FileEditorPage: View {
             if let conflict = screen.conflict {
                 FileConflictPage(screen: screen, file: file, conflict: conflict, controller: controller)
             } else if let text = screen.text {
-                FileTextPage(screen: screen, file: file, text: text, controller: controller)
+                FileTextPage(screen: screen, file: file, text: text, controller: controller, onBuild: build(file))
                     .id(file.path)
             }
         } else {
             FileChoicePage(screen: screen ?? FileEditorScreen(), controller: controller)
+        }
+    }
+}
+
+extension FileEditorPage {
+    /// Leaves the file for its build, nil for a file that has none.
+    private func build(_ file: FileEditorScreen.File) -> (() -> Void)? {
+        guard onBuild != nil, FileEditorTarget.isGoSource(file.path) else { return nil }
+        return {
+            buildPath = file.path
+            controller?.leave()
         }
     }
 }
@@ -88,6 +110,8 @@ private struct FileTextPage: View {
     let file: FileEditorScreen.File
     let text: FileEditorScreen.Text
     let controller: FileEditorController?
+    /// nil for a file that has no build
+    let onBuild: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -135,6 +159,12 @@ private struct FileTextPage: View {
 
     private var menu: [KitAction] {
         var actions: [KitAction] = []
+        if let onBuild {
+            // what is saved is what is built
+            actions.append(KitAction(
+                label: sidecarText("go_app_build"), isEnabled: !screen.isDirty && !screen.isBusy
+            ) { onBuild() })
+        }
         if screen.canExport {
             actions.append(KitAction(label: String(localized: "Share")) {
                 askToExport(String(localized: "Share"), isShared: true)

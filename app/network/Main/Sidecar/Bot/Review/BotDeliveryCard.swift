@@ -47,7 +47,8 @@ struct BotDeliveryCard: View {
         }
     }
 
-    private var actions: [KitAction] {
+    /// Only "Send anyway" waits for the end of the request.
+    var actions: [KitAction] {
         let canAct = !delivery.isActing && controller != nil
         var actions = [
             KitAction(label: sidecarText("delivery_review_dont_send"), isEnabled: delivery.canRefuse && canAct) {

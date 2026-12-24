@@ -12,8 +12,11 @@ import SwiftUI
 import URnetworkSdk
 
 /// What going on with a session opens over a page: the plan of the switch,
-/// and at the end the agent that T1 takes.
+/// and at the end the agent that T1 takes, or the page of a session that
+/// another harness has open.
 struct BotSessionOpening: ViewModifier {
+    @Environment(\.botOpenRemote) private var openRemote
+
     let screen: BotSessionsScreen?
     let controller: BotSessionsController?
     let onOpen: (String) -> Void
@@ -28,6 +31,11 @@ struct BotSessionOpening: ViewModifier {
                 controller?.openTaken()
                 onOpen(agentId)
             }
+            .onChange(of: screen?.joined) { joined in
+                guard let joined else { return }
+                controller?.leaveJoined()
+                openRemote(joined)
+            }
     }
 }
 
@@ -38,14 +46,18 @@ struct BotSwitchSheet: View {
     let controller: BotSessionsController?
 
     private var isSending: Bool { switching.stateId == SdkSidecarSessionSwitchSending }
+    private var isPlanning: Bool { switching.stateId == SdkSidecarSessionSwitchPlanning }
 
     var body: some View {
         KitSheet(heading: sidecarText(
             "bot_sessions_switch_title", BotSessionWords.name(switching.label, key: switching.key)
-        )) {
+        ), request: BotSwitchWords.asked(switching)) {
             KitSection {
                 switch switching.stateId {
-                case SdkSidecarSessionSwitchFinding, SdkSidecarSessionSwitchPlanning:
+                // with another model the plan that was read stays until the
+                // next one is there: the end of what only loads is no end
+                case SdkSidecarSessionSwitchFinding,
+                     SdkSidecarSessionSwitchPlanning where !switching.hasPlan:
                     KitSkeleton(count: 3)
                 case SdkSidecarSessionSwitchRefused:
                     KitMessage(
@@ -63,13 +75,7 @@ struct BotSwitchSheet: View {
             if switching.stateId == SdkSidecarSessionSwitchRefused {
                 KitButton(action: cancel, isFullWidth: true)
             } else {
-                KitButtonPair(
-                    secondary: cancel,
-                    primary: KitAction(
-                        label: sidecarText("bot_sessions_switch_action"), isEnabled: switching.canSwitch
-                    ) { controller?.confirmSwitch(switching.plan) },
-                    isBusy: isSending
-                )
+                KitButtonPair(secondary: cancel, primary: agree, isBusy: isSending)
             }
         }
         // once it was sent it is not put away before its answer
@@ -80,6 +86,13 @@ struct BotSwitchSheet: View {
                 controller?.chooseModel(model)
             }
         }
+    }
+
+    /// Waits until all that comes over was on the screen (decision 1156).
+    var agree: KitAction {
+        KitAction(
+            label: sidecarText("bot_sessions_switch_action"), isEnabled: switching.canSwitch, needsAll: true
+        ) { controller?.confirmSwitch(switching.plan) }
     }
 
     private var plan: some View {
@@ -102,8 +115,8 @@ struct BotSwitchSheet: View {
                 KitRow(
                     title: sidecarText("bot_run_models_title"),
                     supporting: switching.model.isEmpty ? nil : switching.model,
-                    end: .go(),
-                    isEnabled: !isSending,
+                    end: isPlanning ? .busy : .go(),
+                    isEnabled: !isSending && !isPlanning,
                     action: { isChoosingModel = true }
                 )
             }
@@ -120,6 +133,13 @@ enum BotSwitchWords {
             return sidecarText("bot_sessions_switch_live_on", sidecarName(switching.deviceName))
         }
         return BotSessionWords.refusal(switching.errorId)
+    }
+
+    /// What Switch agrees to, nil while there is nothing to agree to. The model
+    /// isn't among it: another one starts nothing again.
+    static func asked(_ switching: BotSessionsScreen.Switching) -> AnyHashable? {
+        guard switching.hasPlan, switching.stateId != SdkSidecarSessionSwitchRefused else { return nil }
+        return AnyHashable([switching.key, switching.isHere ? "" : switching.deviceName] + lines(switching))
     }
 
     /// What going on with it here means, and what comes over with it.

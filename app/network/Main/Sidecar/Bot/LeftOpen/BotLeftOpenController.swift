@@ -30,6 +30,9 @@ struct BotLeftOpenScreen: SidecarScreenValue {
         let closedAt: Date?
         /// by what it closed, the core's name
         var closedById = ""
+        /// the person dropped it, and the device it waits on hasn't said yet
+        /// what became of it
+        var isDropUnconfirmed = false
         let restoreUntil: Date?
         let repository: String
         let branch: String
@@ -336,6 +339,7 @@ private extension BotLeftOpenScreen.Row {
         waitsSince = sidecarDate(millis: row.sinceMillis)
         closedAt = sidecarDate(millis: row.closedMillis)
         closedById = row.closedBy
+        isDropUnconfirmed = row.dropUnconfirmed
         restoreUntil = sidecarDate(millis: row.restoreUntilMillis)
         repository = row.repository
         branch = row.branch

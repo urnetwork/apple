@@ -380,9 +380,11 @@ enum BotLeftOpenWords {
     }
 
     /// What became of a waiting action that the person dropped, by the core's
-    /// name for it. One that had begun by then was not taken back.
-    static func closed(_ closedById: String) -> String? {
-        switch closedById {
+    /// name for it. One that had begun by then was not taken back, and one of
+    /// a device that is away may have begun.
+    static func closed(_ row: BotLeftOpenScreen.Row) -> String? {
+        if row.isDropUnconfirmed { return sidecarText("bot_thr_drop_unconfirmed") }
+        switch row.closedById {
         case "taken_back": return sidecarText("bot_thr_drop_taken")
         case "started": return sidecarText("bot_thr_drop_late")
         default: return nil
@@ -393,7 +395,7 @@ enum BotLeftOpenWords {
         KitRules.facts([
             row.isUntrusted ? sidecarText("bot_thr_untrusted") : nil,
             state(row.stateId),
-            closed(row.closedById),
+            closed(row),
             row.kindId == SdkSidecarLeftOpenProblem ? sidecarText("bot_thr_run_reports", row.runCount) : nil,
             row.branch, row.deviceName, row.fromName,
         ])
@@ -420,7 +422,7 @@ enum BotLeftOpenWords {
             (String(localized: "Next"), KitRules.facts([state(row.stateId), item.next])),
             (sidecarText("bot_thr_goes_on"), item.standing),
             (sidecarText("bot_agents_closed"), row.closedAt.flatMap {
-                KitRules.facts([closed(row.closedById) ?? item.closed, sidecarWhen($0)])
+                KitRules.facts([closed(row) ?? item.closed, sidecarWhen($0)])
             }),
             (sidecarText("bot_thr_restore"), row.canRestore ? row.restoreUntil.map(until) : nil),
             (sidecarText("programs_repository"), row.repository),

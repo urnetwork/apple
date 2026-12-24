@@ -92,6 +92,8 @@ private struct StoragePage: View {
                                 action: opensMachines(place) ? openMachines : nil
                             )
                         }
+                    } else if screen.isPlaceNotKnown {
+                        KitMessage(text: sidecarText("storage_where_not_known"))
                     } else {
                         KitMessage(text: unread, action: KitAction(label: String(localized: "Retry")) { controller?.refresh() })
                     }

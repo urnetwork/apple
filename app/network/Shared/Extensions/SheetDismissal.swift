@@ -45,7 +45,8 @@ extension View {
     }
 
     /// What a click outside and Escape do on the Mac in place of a plain
-    /// dismiss: the action of the sheet's own close button.
+    /// dismiss: the action of the sheet's own close button. A part of the sheet
+    /// with a close button of its own names that one, which then counts.
     func onSheetClose(_ close: @escaping () -> Void) -> some View {
         #if os(macOS)
         return modifier(SheetCloseAction(close: close))
@@ -167,7 +168,9 @@ final class SheetCloser: ObservableObject {
     private(set) weak var window: NSWindow?
     /// the presentation's own dismiss
     var dismiss: () -> Void = {}
-    private var closeAction: (owner: UUID, close: () -> Void)?
+    /// what the shown parts of the sheet do to close it, each at its depth in
+    /// the others
+    private var closeActions: [(owner: UUID, depth: Int, close: () -> Void)] = []
     private var hold = SheetHold.free
     private var waitingSince: TimeInterval = 0
     private var keySince: TimeInterval = .infinity
@@ -180,19 +183,28 @@ final class SheetCloser: ObservableObject {
         self.hold = hold
     }
 
-    func setCloseAction(_ close: @escaping () -> Void, owner: UUID) {
-        closeAction = (owner, close)
+    /// `owner` shows, `depth` parts inside the outermost.
+    func addCloseAction(_ close: @escaping () -> Void, owner: UUID, depth: Int) {
+        removeCloseAction(owner: owner)
+        closeActions.append((owner, depth, close))
     }
 
-    /// `owner` left the sheet. A later owner's action stays.
-    func clearCloseAction(owner: UUID) {
-        if closeAction?.owner == owner {
-            closeAction = nil
+    /// `owner` rendered again. Nothing for one that doesn't show.
+    func updateCloseAction(_ close: @escaping () -> Void, owner: UUID) {
+        if let index = closeActions.firstIndex(where: { $0.owner == owner }) {
+            closeActions[index].close = close
         }
     }
 
+    func removeCloseAction(owner: UUID) {
+        closeActions.removeAll { $0.owner == owner }
+    }
+
+    /// The innermost part's action; while one part replaces another, the new
+    /// one's.
     func close() {
-        (closeAction?.close ?? dismiss)()
+        let depth = closeActions.map(\.depth).max()
+        (closeActions.last { $0.depth == depth }?.close ?? dismiss)()
     }
 
     /// The sheet's content entered `window`, or left its window (nil).
@@ -379,6 +391,7 @@ struct SheetDismissal: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.sheetCloser, closer)
+            .environment(\.sheetCloseDepth, 0)
             .onPreferenceChange(SheetHoldKey.self) { [closer] hold in
                 MainActor.assumeIsolated {
                     closer.setHold(hold)
@@ -413,12 +426,22 @@ private struct SheetCloserKey: EnvironmentKey {
     static let defaultValue: SheetCloser? = nil
 }
 
+private struct SheetCloseDepthKey: EnvironmentKey {
+    static let defaultValue = 0
+}
+
 private extension EnvironmentValues {
 
     /// The sheet this view is in; a sheet over it sets its own.
     var sheetCloser: SheetCloser? {
         get { self[SheetCloserKey.self] }
         set { self[SheetCloserKey.self] = newValue }
+    }
+
+    /// How many parts with a close action of their own this view is in.
+    var sheetCloseDepth: Int {
+        get { self[SheetCloseDepthKey.self] }
+        set { self[SheetCloseDepthKey.self] = newValue }
     }
 }
 
@@ -427,19 +450,21 @@ private extension EnvironmentValues {
 private struct SheetCloseAction: ViewModifier {
 
     @Environment(\.sheetCloser) private var closer
+    @Environment(\.sheetCloseDepth) private var depth
     @State private var owner = UUID()
 
     let close: () -> Void
 
     func body(content: Content) -> some View {
         // again on every render: the action reads the view's current values
-        closer?.setCloseAction(close, owner: owner)
+        closer?.updateCloseAction(close, owner: owner)
         return content
+            .environment(\.sheetCloseDepth, depth + 1)
             .onAppear {
-                closer?.setCloseAction(close, owner: owner)
+                closer?.addCloseAction(close, owner: owner, depth: depth)
             }
             .onDisappear {
-                closer?.clearCloseAction(owner: owner)
+                closer?.removeCloseAction(owner: owner)
             }
     }
 }

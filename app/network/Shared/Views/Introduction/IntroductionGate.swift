@@ -42,7 +42,8 @@ enum IntroductionGate {
 
 #if os(macOS)
 /// The introduction closed on the Mac by a click outside or Escape, which is
-/// neither Skip nor its end: it comes back once, at the app's next start, and
+/// neither Skip nor its end (the offer page and the pages after it finish it):
+/// it comes back once, at the app's next start, and
 /// closed again it counts as finished. Remembered on this Mac for the one
 /// network; the SDK's flag, which the phones share, changes only as it
 /// finishes.

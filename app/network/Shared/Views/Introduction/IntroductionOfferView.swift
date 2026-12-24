@@ -322,6 +322,10 @@ struct IntroductionOfferView: View {
             }
         }
         .navigationBarBackButtonHidden(true)
+        // closing the page keeps the free plan, as its link does
+        .onSheetClose {
+            decline(SdkOfferDeclineControlSystemDismiss, then: continueFree)
+        }
         #if os(iOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif

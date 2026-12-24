@@ -124,9 +124,9 @@ struct SheetCloserTests {
         closer.dismiss = { log.append("dismiss") }
         closer.close()
         let owner = UUID()
-        closer.setCloseAction({ log.append("x") }, owner: owner)
+        closer.addCloseAction({ log.append("x") }, owner: owner, depth: 0)
         closer.close()
-        closer.clearCloseAction(owner: owner)
+        closer.removeCloseAction(owner: owner)
         closer.close()
         #expect(log == ["dismiss", "x", "dismiss"])
     }
@@ -136,11 +136,50 @@ struct SheetCloserTests {
         let closer = SheetCloser()
         var closed = ""
         let first = UUID()
-        closer.setCloseAction({ closed = "first" }, owner: first)
-        closer.setCloseAction({ closed = "second" }, owner: UUID())
-        closer.clearCloseAction(owner: first)
+        closer.addCloseAction({ closed = "first" }, owner: first, depth: 0)
+        closer.addCloseAction({ closed = "second" }, owner: UUID(), depth: 0)
         closer.close()
         #expect(closed == "second")
+        closed = ""
+        closer.removeCloseAction(owner: first)
+        closer.close()
+        #expect(closed == "second")
+    }
+
+    // the offer page in the offer sheet: its decline counts whichever of the
+    // two appeared or rendered last
+    @Test func theInnermostPartsActionCounts() {
+        for innerFirst in [true, false] {
+            let closer = SheetCloser()
+            var closed = ""
+            let sheet = UUID()
+            let page = UUID()
+            let addSheet = { closer.addCloseAction({ closed = "sheet" }, owner: sheet, depth: 0) }
+            let addPage = { closer.addCloseAction({ closed = "page" }, owner: page, depth: 1) }
+            if innerFirst {
+                addPage()
+                addSheet()
+            } else {
+                addSheet()
+                addPage()
+            }
+            closer.updateCloseAction({ closed = "sheet again" }, owner: sheet)
+            closer.close()
+            #expect(closed == "page")
+
+            closer.removeCloseAction(owner: page)
+            closer.close()
+            #expect(closed == "sheet again")
+        }
+    }
+
+    @Test func aPartThatRendersWhileItDoesNotShowClosesNothing() {
+        let closer = SheetCloser()
+        var closed = ""
+        closer.dismiss = { closed = "dismiss" }
+        closer.updateCloseAction({ closed = "hidden" }, owner: UUID())
+        closer.close()
+        #expect(closed == "dismiss")
     }
 
     @Test func aSheetWithoutAWindowIsNeverClosed() {
@@ -278,6 +317,8 @@ struct SheetDismissalWiringTests {
             // the purchase attempt
             ("Shared/Views/UpgradeSubscriptionSheet.swift", "close"),
             ("Shared/Views/Introduction/OnboardingOfferSheet.swift", "close"),
+            // the introduction, finished on the screens after a purchase
+            ("Shared/Views/Introduction/IntroductionView.swift", "close"),
             // the wallet attempt
             ("Authenticate/LoginInitial/LoginInitialView.swift", "closeSolanaSignIn"),
             // the last save's error
@@ -290,6 +331,17 @@ struct SheetDismissalWiringTests {
                 "\(path): its close button runs something else"
             )
         }
+    }
+
+    /// Closing the offer page is "Continue with the free plan": the offer is
+    /// declined and the introduction finished.
+    @Test func closingTheOfferPageDeclinesTheOffer() throws {
+        let page = try Self.source("Shared/Views/Introduction/IntroductionOfferView.swift")
+        let start = try #require(page.range(of: ".onSheetClose {"))
+        let action = page[start.upperBound...].prefix(while: { $0 != "}" })
+        #expect(action.contains("decline(SdkOfferDeclineControlSystemDismiss, then: continueFree)"))
+        // and that link finishes the introduction
+        #expect(try Self.source("Shared/Views/Introduction/IntroductionView.swift").contains("continueFree: close,"))
     }
 
     /// The one overlay of its own closes on Escape and beside its text.

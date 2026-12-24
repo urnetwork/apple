@@ -146,12 +146,65 @@ enum BotProgramWords {
         ])
     }
 
+    /// When it runs next, or what a paused one waits for, and under that one
+    /// sentence at most: that this computer starts none now, else what became of
+    /// the last time (PORTING-PROGRAMS.md has the order).
     static func times(_ times: BotProgramScreen.Times) -> String? {
-        KitRules.facts([
-            next(isPaused: times.isPaused, at: times.nextRunAt),
-            times.monthSavingNanoUsd == 0
-                ? nil : sidecarText("programs_local_month_saving", money(times.monthSavingNanoUsd)),
-        ])
+        let saving = times.monthSavingNanoUsd == 0
+            ? nil : sidecarText("programs_local_month_saving", money(times.monthSavingNanoUsd))
+        let sentence = paused(times.pausedId)
+        let lines = [
+            sentence,
+            KitRules.facts([sentence == nil ? next(isPaused: times.isPaused, at: times.nextRunAt) : nil, saving]),
+            times.isPaused ? nil : trouble(times),
+        ].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    private static func trouble(_ times: BotProgramScreen.Times) -> String? {
+        if times.isNotStarting {
+            return sidecarText("programs_schedule_not_starting")
+        }
+        return failed(times)
+            ?? (times.isInterrupted ? sidecarText("programs_schedule_interrupted") : nil)
+            ?? skipped(times)
+    }
+
+    /// Why the time that was due last had no run; nil where it had one.
+    private static func skipped(_ times: BotProgramScreen.Times) -> String? {
+        guard let at = times.skippedAt.map(time) else { return nil }
+        switch times.skippedId {
+        case SdkSidecarScheduleSkippedLate: return sidecarText("programs_schedule_skipped_late", at)
+        case SdkSidecarScheduleSkippedBusy: return sidecarText("programs_schedule_skipped_busy", at)
+        case SdkSidecarScheduleSkippedLimit: return sidecarText("programs_schedule_skipped_limit", at)
+        default: return nil
+        }
+    }
+
+    /// Why the last run failed; nil where it didn't. One of a later sdk ended
+    /// before it was done too.
+    private static func failed(_ times: BotProgramScreen.Times) -> String? {
+        guard !times.failedId.isEmpty, let at = times.failedAt.map(time) else { return nil }
+        switch times.failedId {
+        case SdkSidecarScheduleFailedProvider: return sidecarText("programs_schedule_failed_provider", at)
+        case SdkSidecarScheduleFailedPlanLimit: return sidecarText("programs_schedule_failed_plan_limit", at)
+        case SdkSidecarScheduleFailedSpendLimit: return sidecarText("programs_schedule_failed_spend_limit", at)
+        case SdkSidecarScheduleFailedUnanswered: return sidecarText("programs_schedule_failed_unanswered", at)
+        default: return sidecarText("programs_schedule_failed_unfinished", at)
+        }
+    }
+
+    /// What the person has to do before a paused schedule runs again, nil where
+    /// this version has no word for it.
+    private static func paused(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarSchedulePausedApproval: return sidecarText("programs_schedule_paused_approval")
+        case SdkSidecarSchedulePausedModel: return sidecarText("programs_schedule_paused_model")
+        case SdkSidecarSchedulePausedBudget: return sidecarText("programs_schedule_paused_budget")
+        case SdkSidecarSchedulePausedBalance: return sidecarText("programs_schedule_paused_balance")
+        case SdkSidecarSchedulePausedProgram: return sidecarText("programs_schedule_paused_program")
+        default: return nil
+        }
     }
 
     /// What refining means, and last what a provider of the model could see,

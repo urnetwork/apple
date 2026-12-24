@@ -179,6 +179,24 @@ struct BotSessionsTests {
             let request = BotRemoteWords.request(row, elsewhere, in: thread(), text: "")
             #expect(request.kindId.isEmpty && !request.canAnswer && !request.canCancel)
         }
+        // it says there too that trying again may cost a second time
+        var charged = asked(SdkSidecarRunRequestSelect)
+        #expect(!choice.maybeCharged)
+        charged.maybeCharged = true
+        #expect(BotRemoteWords.request(row, charged, in: thread(), text: "").maybeCharged)
+        // its answers are the app's words where the sdk says what each does
+        charged.purposeId = SdkSidecarRunPurposeModelFailure
+        charged.choiceIds = [SdkSidecarRunChoiceRetry, SdkSidecarRunChoiceAnotherModel]
+        let failure = BotRemoteWords.request(row, charged, in: thread(), text: "")
+        #expect(failure.options.map(\.option) == ["a", "b"])
+        #expect(failure.options.map(\.choiceId) == charged.choiceIds)
+        #expect(failure.purposeId == SdkSidecarRunPurposeModelFailure)
+        // one for each, or none
+        charged.choiceIds = [SdkSidecarRunChoiceRetry]
+        #expect(BotRemoteWords.request(row, charged, in: thread(), text: "").options.map(\.choiceId) == ["", ""])
+        // a plan's limit needs the plan's name, which isn't there
+        charged.purposeId = SdkSidecarRunPurposePlanLimit
+        #expect(BotRemoteWords.request(row, charged, in: thread(), text: "").purposeId.isEmpty)
         // and a word needs one
         #expect(!BotRemoteWords.request(row, asked(SdkSidecarRunRequestInput), in: thread(), text: " ").canAnswer)
         #expect(BotRemoteWords.request(row, asked(SdkSidecarRunRequestInput), in: thread(), text: "x").canAnswer)

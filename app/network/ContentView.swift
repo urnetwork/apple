@@ -346,6 +346,10 @@ struct ContentView: View {
         _ way: WayOut, isKeyWarned: Bool = false, stays: (() -> Void)? = nil,
         started: (() -> Void)? = nil, finished: (() -> Void)? = nil
     ) {
+        if way != .switching {
+            // an invitation is kept for the switch into its Team alone
+            TeamInvitationHeld.shared.forget()
+        }
         let leave = {
             switch way {
             case .signOut:

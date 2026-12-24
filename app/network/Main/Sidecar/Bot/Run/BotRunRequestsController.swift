@@ -42,6 +42,16 @@ struct BotRequestsScreen: SidecarScreenValue {
         let failedReasonId: String
         /// of a run that a provider key stopped
         var keyStop: KeyStop?
+        /// nobody can tell whether the call that failed was charged
+        var maybeCharged = false
+        /// of the harness's own question, by their names: the model and who runs
+        /// it, "" for none
+        var model = ""
+        var provider = ""
+        /// why the call to the model failed, an SdkSidecarThreadFailed*
+        var codeId = ""
+        /// who can add credit where the person can't, "" for nobody to name
+        var buyer = ""
     }
 
     /// Why one of the person's provider keys stopped a run.
@@ -57,10 +67,11 @@ struct BotRequestsScreen: SidecarScreenValue {
     }
 
     struct Option {
-        /// what choosing it takes
+        /// what choosing it takes, never shown: something may hide in it
         let option: String
-        /// an SdkSidecarRunChoice*; where the app doesn't know it, the words
-        /// to show are `option`
+        /// the words to show where the app has none for `choiceId`
+        let label: String
+        /// an SdkSidecarRunChoice*
         let choiceId: String
         /// of a paid model, for a million tokens of each kind; nil for none
         let price: Price?
@@ -166,6 +177,7 @@ private extension BotRequestsScreen.Request {
         options = sidecarValues(request.options?.len(), { request.options?.get($0) }) {
             .init(
                 option: $0.option,
+                label: $0.label,
                 choiceId: $0.choice,
                 price: $0.hasPrice
                     ? .init(
@@ -195,5 +207,10 @@ private extension BotRequestsScreen.Request {
                 providerText: request.providerText
             )
             : nil
+        maybeCharged = request.maybeCharged
+        model = request.modelName.isEmpty ? request.model : request.modelName
+        provider = request.provider
+        codeId = request.code
+        buyer = request.buyer
     }
 }

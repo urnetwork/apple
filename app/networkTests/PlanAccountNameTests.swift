@@ -33,9 +33,11 @@ struct PlanAccountNameTests {
     /// The plan cards name the account between the plan and the usage bar,
     /// from the sdk's rule, and only when it names one.
     @Test func thePlanCardsNameTheAccount() throws {
-        for path in [
-            "network/Main/Account/AccountRootView.swift",
-            "network/Main/Connect/ConnectActions/ConnectActions.swift",
+        // Account's card draws the line in a view of its own, which a Team's has too
+        let ownLine = "AccountPlanName(name: planAccountName)"
+        for (path, line) in [
+            ("network/Main/Account/AccountRootView.swift", ownLine),
+            ("network/Main/Connect/ConnectActions/ConnectActions.swift", Self.accountLine),
         ] {
             let source = try Self.source(path)
             let plan = try #require(source.range(of: #"Text("Plan")"#), "\(path) has no plan card")
@@ -43,8 +45,11 @@ struct PlanAccountNameTests {
             let card = source[plan.upperBound..<usage.lowerBound]
             #expect(card.contains("SdkPlanAccountName("), "\(path)")
             #expect(card.contains("if !planAccountName.isEmpty"), "\(path)")
-            #expect(card.contains(Self.accountLine), "\(path)")
+            #expect(card.contains(line), "\(path)")
         }
+        let own = try Self.source("network/Main/Sidecar/Team/AccountTeamIdentity.swift")
+        let view = try #require(own.range(of: "struct AccountPlanName: View {"))
+        #expect(own[view.upperBound...].contains(Self.accountLine + "name)"))
     }
 
     /// The purchase confirmation names the account the purchase is for, in

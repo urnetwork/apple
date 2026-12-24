@@ -27,6 +27,8 @@ private struct TeamJoinPage: View {
 
     /// a secret: it is in this field alone, and gone once it was used
     @State private var invite = ""
+    /// the one they joined with, for their first device there to ask with
+    @State private var used: TeamSecret?
 
     var body: some View {
         KitScreen(title: sidecarText("team_join")) {
@@ -41,9 +43,9 @@ private struct TeamJoinPage: View {
             ) {
                 if screen.isJoined {
                     KitSection {
-                        KitMessage(text: sidecarText("team_join_done"))
+                        KitMessage(text: screen.joinedWords)
                     }
-                    .onAppear { KitAnnouncement.say(sidecarText("team_join_done")) }
+                    .onAppear { KitAnnouncement.say(screen.joinedWords) }
                 } else {
                     form
                 }
@@ -57,12 +59,19 @@ private struct TeamJoinPage: View {
         }
         .onChange(of: screen.isJoined) { isJoined in
             if isJoined {
+                used = TeamSecret(invite)
                 invite = ""
             }
         }
         .onChange(of: screen.opening?.byJwt) { byJwt in
             if let byJwt {
-                switchNetwork?(to: byJwt) { controller?.stayHere() }
+                if let used {
+                    TeamInvitationHeld.shared.keep(used, for: byJwt)
+                }
+                switchNetwork?(to: byJwt) {
+                    TeamInvitationHeld.shared.forget()
+                    controller?.stayHere()
+                }
             }
         }
     }

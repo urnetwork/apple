@@ -3,9 +3,10 @@
 //  URnetwork
 //
 //  The system's notification of a program that finished, for a person who
-//  asked to be told of it (DESIGN-UI T14 "Tell me when it finishes"). The
+//  asked to be told of it (DESIGN-UI T14 "Tell me when it finishes"), and of
+//  a schedule that failed or paused on this device (owner decision 1256). The
 //  sdk's controller gives each finish until it was told. A notification names
-//  the program and says how it ended, and nothing of what it did. While the
+//  the program and says how it went, and nothing of what it did. While the
 //  app isn't running nothing is told: it is on the next time the app runs.
 //
 
@@ -77,11 +78,14 @@ enum BotProgramNotice {
     /// app's others
     private static let prefix = "network.ur.bot.program."
 
-    /// How a run ended, as its status says it.
+    /// How a run ended, as its status says it, or what became of the schedule:
+    /// the program's page says why.
     static func ending(_ reasonId: String) -> String {
         switch reasonId {
         case SdkSidecarProgramNoticeDone: return sidecarText("program_status_completed")
         case SdkSidecarProgramNoticeStopped: return sidecarText("program_status_stopped")
+        case SdkSidecarProgramNoticeScheduleFailed: return sidecarText("programs_schedule_notice_failed")
+        case SdkSidecarProgramNoticeSchedulePaused: return sidecarText("programs_schedule_notice_paused")
         default: return sidecarText("program_status_failed")
         }
     }

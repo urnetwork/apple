@@ -196,6 +196,13 @@ private struct PendingApprovalPage: View {
 
     @ViewBuilder
     private var safety: some View {
+        let claimed = PendingApprovalWords.claimed(approval.claimed)
+        if !claimed.isEmpty {
+            // over the number, which is what is compared
+            KitSection(title: sidecarText("amp_unchecked")) {
+                KitGroup { KitFacts(facts: claimed) }
+            }
+        }
         if !approval.safetyNumber.isEmpty {
             KitSection(title: sidecarText("team_wait_number")) {
                 KitGroup {

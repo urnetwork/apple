@@ -55,6 +55,7 @@ struct StorageView: View {
 
 private struct StoragePage: View {
     @Environment(\.sidecarBesideId) private var besideId
+    @Environment(\.sidecarEnter) private var enter
 
     let screen: StorageScreen
     let controller: StorageController?
@@ -107,7 +108,7 @@ private struct StoragePage: View {
                 thisDevice
                 more
             }
-            LeftStorageGroup()
+            LeftStorageGroup(onUse: enter.map { enter in { enter(.takeBack(chosenId: $0)) } })
         }
     }
 

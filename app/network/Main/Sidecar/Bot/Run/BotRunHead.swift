@@ -19,6 +19,8 @@ struct BotRunWays {
     let balance: () -> Void
     let programs: () -> Void
     let leftOpen: () -> Void
+    /// the folders with unsaved work (T85)
+    let unsavedWork: () -> Void
     /// what an agent has beside its model (T31), "" the default's
     let amplifiers: (String) -> Void
     /// another model for where the next session's own fails
@@ -90,6 +92,7 @@ struct BotRunHead: View {
             leftOpen: leftOpen.screen.flatMap { counts in
                 BotRunWords.leftOpen(counts).map { (parts: $0.parts, short: $0.short, isAmber: counts.isAmber) }
             },
+            kept: leftOpen.screen.flatMap { BotRunWords.kept($0.keptId) },
             isWide: room.isWide,
             ways: ways
         )
@@ -124,7 +127,7 @@ private struct BotRunPills: View {
     @Environment(\.displayScale) private var displayScale
 
     private enum Pill: Hashable {
-        case harness, model, agents, balance, leftOpen
+        case harness, model, agents, balance, leftOpen, kept
     }
 
     @FocusState private var focused: Pill?
@@ -135,6 +138,8 @@ private struct BotRunPills: View {
 
     let run: BotRunScreen?
     let leftOpen: (parts: String, short: String, isAmber: Bool)?
+    /// said beside it, whatever became of its read
+    let kept: String?
     let isWide: Bool
     let ways: BotRunWays
 
@@ -194,6 +199,10 @@ private struct BotRunPills: View {
                     .leftOpen, leftOpenText, isAmber: leftOpen.isAmber, spoken: leftOpen.parts, widest: widest,
                     action: ways.leftOpen
                 )
+            }
+            if let kept {
+                // the app's own words, never cut
+                pill(.kept, kept, widest: .infinity, action: ways.unsavedWork)
             }
         }
     }

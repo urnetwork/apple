@@ -85,6 +85,9 @@ struct BotLeftOpenScreen: SidecarScreenValue {
     var rows = SidecarRows<Row>()
     /// how many Finish all takes, 0 for none
     var finishCount = 0
+    /// as BotLeftOpenCounts has them
+    var keptId = ""
+    var isNothingLeft = false
     var canSearch = false
     var query = ""
     var groupId = ""
@@ -243,6 +246,8 @@ final class BotLeftOpenController: SidecarScreenController {
                 )
             }
             next.finishCount = snapshot.finishCount
+            next.keptId = snapshot.keptId
+            next.isNothingLeft = snapshot.nothingLeft
             next.canSearch = snapshot.canSearch
             next.query = snapshot.query
             next.groupId = snapshot.groupKey

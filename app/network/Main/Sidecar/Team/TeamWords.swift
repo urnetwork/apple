@@ -52,6 +52,14 @@ struct TeamSecret: Equatable, CustomStringConvertible, CustomReflectable {
     var customMirror: Mirror { Mirror(self, children: [:]) }
 }
 
+extension TeamJoinScreen {
+    /// Where every seat was taken, the person is in the Team and has no access
+    /// yet.
+    var joinedWords: String {
+        isWaitingForSeat ? sidecarText("team_seat_waiting_self") : sidecarText("team_join_done")
+    }
+}
+
 enum TeamWords {
     /// A page's read, where the app's own sign-in can be what is missing.
     static func read(

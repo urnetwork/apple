@@ -200,7 +200,7 @@ struct BotRunTests {
     @Test func aHeldDeliverysAnswersStandInTheirOrder() {
         let options = [
             SdkSidecarRunChoiceStop, SdkSidecarRunChoiceSendAnyway, "", SdkSidecarRunChoiceRetry,
-        ].map { BotRequestsScreen.Option(option: "option \($0)", choiceId: $0, price: nil) }
+        ].map { BotRequestsScreen.Option(option: "option \($0)", label: "", choiceId: $0, price: nil) }
         #expect(
             BotRequestCard.reviewOrder(options).map(\.choiceId)
                 == ["", SdkSidecarRunChoiceSendAnyway, SdkSidecarRunChoiceRetry, SdkSidecarRunChoiceStop]
@@ -211,7 +211,7 @@ struct BotRunTests {
     /// the screen; what only stops or tries again doesn't.
     @Test func anAnswerThatDecidesWaitsForTheEnd() {
         func decides(_ choiceId: String, _ purposeId: String) -> Bool {
-            BotRequestCard.decides(.init(option: "an answer", choiceId: choiceId, price: nil), purposeId: purposeId)
+            BotRequestCard.decides(.init(option: "an answer", label: "an answer", choiceId: choiceId, price: nil), purposeId: purposeId)
         }
         #expect(decides(SdkSidecarRunChoiceSendAnyway, SdkSidecarRunPurposeDeliveryReview))
         #expect(decides("", SdkSidecarRunPurposeDeliveryReview))
@@ -236,9 +236,51 @@ struct BotRunTests {
         #expect(words.parts.contains(sidecarText("bot_thr_problems", 1)))
     }
 
+    /// The person may wipe the device on "Nothing left behind", so a count of
+    /// none is no leave to say it (owner decision 1273).
+    @Test func nothingIsLeftBehindOnlyWhereTheSdkSaysSo() {
+        var counts = BotLeftOpenCounts()
+        for body in [KitBody.skeleton, .content, .empty, .failed] {
+            counts.shown = KitShown(body: body)
+            for keptId in [
+                SdkSidecarLeftOpenKeptUnknown, SdkSidecarLeftOpenKeptNone, SdkSidecarLeftOpenKeptWork,
+                SdkSidecarLeftOpenKeptUnread, "one of a later sdk",
+            ] {
+                counts.keptId = keptId
+                #expect(BotRunWords.leftOpen(counts) == nil, "\(body) \(keptId)")
+            }
+        }
+        counts.keptId = SdkSidecarLeftOpenKeptNone
+        counts.isNothingLeft = true
+        #expect(BotRunWords.leftOpen(counts)?.parts == sidecarText("bot_thr_zero"))
+        #expect(BotRunWords.leftOpen(counts)?.short == sidecarText("bot_thr_zero"))
+    }
+
+    @Test func unsavedWorkIsSaidAndSoIsThatItCouldNotBeRead() {
+        #expect(BotRunWords.kept(SdkSidecarLeftOpenKeptWork) == sidecarText("kept_title"))
+        #expect(BotRunWords.kept(SdkSidecarLeftOpenKeptUnread) == sidecarText("bot_thr_kept_unread"))
+        for id in [SdkSidecarLeftOpenKeptUnknown, SdkSidecarLeftOpenKeptNone, "one of a later sdk"] {
+            #expect(BotRunWords.kept(id) == nil, "\(id)")
+        }
+    }
+
+    @Test func leftOpensEmptyPageSaysNoMoreThanIsKnown() {
+        var screen = BotLeftOpenScreen()
+        screen.shown = KitShown(body: .empty)
+        #expect(BotLeftOpenWords.empty(screen) == nil)
+        screen.keptId = SdkSidecarLeftOpenKeptWork
+        #expect(BotLeftOpenWords.empty(screen) == nil)
+        screen.keptId = SdkSidecarLeftOpenKeptUnread
+        #expect(BotLeftOpenWords.empty(screen) == sidecarText("bot_thr_kept_unread"))
+        screen.keptId = SdkSidecarLeftOpenKeptNone
+        #expect(BotLeftOpenWords.empty(screen) == nil)
+        screen.isNothingLeft = true
+        #expect(BotLeftOpenWords.empty(screen) == sidecarText("bot_thr_zero"))
+    }
+
     @Test func aPaidModelSaysBothOfItsPrices() {
         let words = BotRequestCard.words(.init(
-            option: "3", choiceId: SdkSidecarRunChoicePaidModel,
+            option: "3", label: "3", choiceId: SdkSidecarRunChoicePaidModel,
             price: .init(model: "a-model", inputNanoUsd: 3_000_000_000, outputNanoUsd: 15_000_000_000)
         ))
         #expect(words.contains("a-model"))
@@ -246,8 +288,63 @@ struct BotRunTests {
         #expect(words.contains(BotRunWords.price(15_000_000_000)))
     }
 
+    /// They are shown as the sdk wrote them out, so that nothing hides in them.
     @Test func anAnswerThisBuildDoesNotKnowKeepsItsOwnWords() {
-        #expect(BotRequestCard.words(.init(option: "Use the other branch", choiceId: "", price: nil)) == "Use the other branch")
+        for choiceId in ["", "one of a later sdk"] {
+            #expect(
+                BotRequestCard.words(.init(
+                    option: "Keep\u{202E} it", label: "Keep\\u{202e} it", choiceId: choiceId, price: nil
+                )) == "Keep\\u{202e} it"
+            )
+        }
+    }
+
+    private func failure(
+        _ purposeId: String, model: String = "a-model", provider: String = "", codeId: String = ""
+    ) -> BotRequestsScreen.Request {
+        .init(
+            id: "request", version: 1, kindId: SdkSidecarRunRequestSelect, purposeId: purposeId, isUntrusted: false,
+            title: "in English", message: "in English", options: [], placeholder: "", text: "", plan: "", resetAt: nil,
+            review: nil, canAlwaysWait: false, isAlwaysWait: false, hasAlwaysWaitFailed: false, disclosure: nil,
+            disclosureShown: .loading, canAnswer: true, canCancel: true, isSending: false, failedReasonId: "",
+            model: model, provider: provider, codeId: codeId
+        )
+    }
+
+    @Test func aModelThatFailedIsAskedAboutInTheAppsWords() {
+        #expect(BotRequestCard.title(failure(SdkSidecarRunPurposeModelFailure))?.contains("a-model") == true)
+        #expect(BotRequestCard.title(failure(SdkSidecarRunPurposeModel)) == sidecarText("bot_run_another_model"))
+        #expect(BotRequestCard.title(failure(SdkSidecarRunPurposeProvider)) == sidecarText("bot_run_another_provider"))
+        #expect(BotRequestCard.title(failure(SdkSidecarRunPurposePaidModel)) == sidecarText("bot_run_choose_paid"))
+        let scope = BotRequestCard.title(failure(SdkSidecarRunPurposeProviderScope, provider: "Example"))
+        #expect(scope?.contains("a-model") == true && scope?.contains("Example") == true)
+        // a run on another device names no model
+        #expect(
+            BotRequestCard.title(failure(SdkSidecarRunPurposeModelFailure, model: ""))
+                == sidecarText("bot_run_model_stopped_unnamed")
+        )
+        // without the names its own title says more, and so does a tool's
+        #expect(BotRequestCard.title(failure(SdkSidecarRunPurposeProviderScope)) == nil)
+        #expect(BotRequestCard.title(failure("")) == nil)
+    }
+
+    @Test func whyAModelFailedIsSaidWhereTheAppHasWordsForIt() {
+        #expect(
+            BotRequestCard.cause(failure(SdkSidecarRunPurposeModelFailure, codeId: SdkSidecarThreadFailedCapacity))
+                == sidecarText("bot_run_failed_busy")
+        )
+        #expect(BotRequestCard.cause(failure(SdkSidecarRunPurposeModelFailure, codeId: "a later one")) == nil)
+        // a cause is no other question's
+        #expect(BotRequestCard.cause(failure("", codeId: SdkSidecarThreadFailedCapacity)) == nil)
+    }
+
+    @Test func theAnswersOfAFailedModelAreTheAppsWords() {
+        let words = [
+            SdkSidecarRunChoiceAnotherModel, SdkSidecarRunChoiceAnotherProvider, SdkSidecarRunChoiceAddCredit,
+            SdkSidecarRunChoiceRaiseBudget, SdkSidecarRunChoiceOnce, SdkSidecarRunChoiceAlways,
+        ].map { BotRequestCard.words(.init(option: "in English", label: "in English", choiceId: $0, price: nil)) }
+        #expect(!words.contains("in English"))
+        #expect(Set(words).count == words.count)
     }
 
     @Test func aFailureNeverShowsTheCoresOwnText() {

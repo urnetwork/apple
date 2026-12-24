@@ -100,9 +100,13 @@ private struct TeamPage: View {
     private var network: some View {
         switch screen.accountId {
         case SdkSidecarTeamAccountPersonal:
-            // no store sells it yet, so there is no price and no button
-            KitSection(title: sidecarText("coming_soon")) {
+            KitSection {
                 KitPlainText(text: sidecarText("team_create_features"))
+            }
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("team_plan_info"), end: .go(), action: { open(.team(.plan)) })
+                }
             }
         case SdkSidecarTeamAccountStanding:
             KitMessage(text: sidecarText("team_standing"))
@@ -145,7 +149,7 @@ private struct TeamPage: View {
                 .privacySensitive()
             }
         }
-        ForEach(screen.sections) { section in
+        ForEach(screen.shownSections) { section in
             KitSection(title: Self.title(of: section)) {
                 KitGroup {
                     ForEach(section.rows) { row in
@@ -153,13 +157,13 @@ private struct TeamPage: View {
                             if let charges = screen.charges {
                                 TeamChargesRow(charges: charges, controller: controller)
                             }
-                        } else {
+                        } else if let page = TeamRowPage(row.id) {
                             KitRow(
-                                title: Self.title(of: row),
+                                title: page.title,
                                 supporting: TeamWords.reason(row.reasonId),
                                 end: row.isEnabled ? .go(Self.count(of: row)) : .none,
                                 isEnabled: row.isEnabled,
-                                action: { go(to: row) }
+                                action: { go(to: page) }
                             )
                         }
                     }
@@ -168,17 +172,10 @@ private struct TeamPage: View {
         }
     }
 
-    private func go(to row: TeamScreen.Row) {
-        switch row.id {
-        case SdkSidecarTeamRowPeople: open(.team(.people))
-        case SdkSidecarTeamRowDevices: open.page(.manageDevices)
-        case SdkSidecarTeamRowWaiting: open(.team(.waiting))
-        case SdkSidecarTeamRowAuthKeys: open(.team(.authKeys))
-        case SdkSidecarTeamRowOauthClients: open(.team(.oauthClients))
-        case SdkSidecarTeamRowIdentityProvider: open(.team(.signIn))
-        case SdkSidecarTeamRowCustomDomain: open(.team(.domains))
-        case SdkSidecarTeamRowAuditLog: open(.team(.audit))
-        default: break
+    private func go(to page: TeamRowPage) {
+        switch page.opens {
+        case .team(let route): open(.team(route))
+        case .devices: open.page(.manageDevices)
         }
     }
 
@@ -188,21 +185,6 @@ private struct TeamPage: View {
         case SdkSidecarTeamSectionAccess: return sidecarText("team_access")
         case SdkSidecarTeamSectionSettings: return String(localized: "Settings")
         default: return nil
-        }
-    }
-
-    private static func title(of row: TeamScreen.Row) -> String {
-        switch row.id {
-        case SdkSidecarTeamRowPeople: return sidecarText("team_people")
-        case SdkSidecarTeamRowDevices: return String(localized: "Devices")
-        case SdkSidecarTeamRowWaiting: return String(localized: "Waiting for approval")
-        case SdkSidecarTeamRowAuthKeys: return sidecarText("team_auth_keys")
-        case SdkSidecarTeamRowOauthClients: return sidecarText("team_oauth_clients")
-        case SdkSidecarTeamRowRoles: return sidecarText("team_roles_rules")
-        case SdkSidecarTeamRowIdentityProvider: return sidecarText("team_identity_provider")
-        case SdkSidecarTeamRowCustomDomain: return sidecarText("team_custom_domain")
-        case SdkSidecarTeamRowAuditLog: return sidecarText("team_audit_log")
-        default: return sidecarText("team_billing")
         }
     }
 

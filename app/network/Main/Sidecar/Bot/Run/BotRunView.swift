@@ -97,6 +97,7 @@ struct BotRunView: View {
             balance: { deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))]))) },
             programs: { open(.programs) },
             leftOpen: { open(.everythingLeftOpen) },
+            unsavedWork: { open(.unsavedWork) },
             amplifiers: { open(.amplifiers(agentId: $0)) },
             fallback: { open(.fallback) },
             details: { opened = .details }

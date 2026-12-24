@@ -45,6 +45,7 @@ enum LostKeysCode {
     static let takeBackAdmitted = "TAKE_BACK_ADMITTED"
     static let takeBackUnchecked = "TAKE_BACK_UNCHECKED"
     static let takeBackMachines = "TAKE_BACK_MACHINES"
+    static let takeBackShared = "TAKE_BACK_SHARED"
     static let takeBackRevoked = "TAKE_BACK_REVOKED"
     static let takeBackWrongPass = "TAKE_BACK_WRONG_PASS"
 
@@ -142,8 +143,8 @@ extension LostKeysScreen {
             .joined(separator: " ")
     }
 
-    /// What starting new costs, and who lets the device in then: the question
-    /// before it.
+    /// What starting new costs, what stays here of either device, and who lets
+    /// this one in then: the question before it.
     var question: String {
         let cost: String
         if !canComeBack {
@@ -151,7 +152,8 @@ extension LostKeysScreen {
         } else {
             cost = hasPassField ? "lost_keys_start_back_pass" : "lost_keys_start_back"
         }
-        return [sidecarText(cost), admitterLine].compactMap { $0 }.joined(separator: "\n\n")
+        return [sidecarText(cost), canComeBack ? sidecarText("lost_keys_start_kept") : nil, admitterLine]
+            .compactMap { $0 }.joined(separator: "\n\n")
     }
 
     var passError: String? {

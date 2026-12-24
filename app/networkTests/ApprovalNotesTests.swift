@@ -120,6 +120,19 @@ struct ApprovalNotesTests {
         #expect(PresenceWords.elsewhere(PendingApproval(detail).elsewhereId) == sidecarText("approval_key_lost"))
     }
 
+    /// It is shown, and no yes is about it: the number is what is compared.
+    @Test func whatADeviceSaysOfItselfIsNoPartOfWhatIsAsked() {
+        let detail = SdkSidecarApprovalDetail()
+        #expect(PendingApprovalWords.claimed(PendingApproval(detail).claimed).isEmpty)
+        let asked = PendingApproval(detail).asked
+        detail.claimedDeviceName = "Ada's laptop"
+        detail.claimedMemberMine = true
+        let facts = PendingApprovalWords.claimed(PendingApproval(detail).claimed)
+        #expect(facts.count == 2)
+        #expect(facts.first?.value.contains("Ada's laptop") == true)
+        #expect(PendingApproval(detail).asked == asked)
+    }
+
     /// A run's card names the devices too, where they are known.
     @Test func aRunsApprovalSaysWhyAndWhere() {
         func words(_ devices: [String], _ whyId: String) -> String {

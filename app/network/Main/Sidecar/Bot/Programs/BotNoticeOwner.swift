@@ -44,7 +44,7 @@ final class BotNoticeOwner {
         switch state {
         case .off, .notSignedIn, .revoked:
             return true
-        case .unenrolled(let reason):
+        case .unenrolled(let reason, _):
             return reason == SidecarPhoneName.unenrolledSessionEnded
         case .daemon(let standing):
             return !standing.isAttached && standing.reason == SidecarDaemonName.reasonRevoked

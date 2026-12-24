@@ -65,7 +65,6 @@ struct BotRunScreen: SidecarScreenValue {
         let readNanoUsd: Int64
         let cachedPercent: Int64
         let isOffline: Bool
-        let failedText: String
     }
 
     struct Compact {
@@ -76,7 +75,6 @@ struct BotRunScreen: SidecarScreenValue {
         let focus: String
         let hasFailed: Bool
         let isOffline: Bool
-        let failedText: String
     }
 
     /// A page that a command opens, with what is looked for there.
@@ -273,7 +271,6 @@ private extension BotRunScreen.ModelChange {
         readNanoUsd = change.readNanoUsd
         cachedPercent = change.cachedPercent
         isOffline = change.offline
-        failedText = change.failedText
     }
 }
 
@@ -285,6 +282,5 @@ private extension BotRunScreen.Compact {
         focus = compact.focus
         hasFailed = compact.failed
         isOffline = compact.offline
-        failedText = compact.failedText
     }
 }

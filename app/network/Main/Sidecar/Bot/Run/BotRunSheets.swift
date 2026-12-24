@@ -37,7 +37,7 @@ struct BotCompactSheet: View {
                 KitPageNote(sidecarText("sidecar_state_offline"))
             }
             if compact.hasFailed {
-                KitOutcome(KitRules.facts([sidecarText("bot_run_compact_failed"), compact.failedText]))
+                KitOutcome(sidecarText("bot_run_compact_failed"))
             }
         } foot: {
             KitButton(
@@ -93,7 +93,7 @@ struct BotModelChangeSheet: View {
             default:
                 KitOutcome(KitRules.facts([
                     sidecarText("bot_run_model_failed"),
-                    change.isOffline ? sidecarText("bot_agent_status_offline") : change.failedText,
+                    change.isOffline ? sidecarText("bot_agent_status_offline") : nil,
                 ]))
             }
         } foot: {

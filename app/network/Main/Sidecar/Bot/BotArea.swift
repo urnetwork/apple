@@ -99,16 +99,22 @@ struct BotArea: View {
             SidecarComing(title: sidecarText("models_title"))
         case .fallback:
             SidecarComing(title: sidecarText("amp_fallback"))
-        case .programs:
-            SidecarComing(title: sidecarText("bot_programs_title"))
-        case .skills:
-            SidecarComing(title: sidecarText("skills_kind_skills"))
-        case .templates:
-            SidecarComing(title: sidecarText("templates"))
         case .amplifiers:
             SidecarComing(title: sidecarText("amp_title"))
-        case .plan:
-            SidecarComing(title: sidecarText("programs_plan_steps"))
+        case .programs, .plan, .templates, .skills, .programPage:
+            BotProgramsArea(
+                route: route,
+                open: { open($0) },
+                onClose: { next in
+                    open.close()
+                    if let next {
+                        navigator.set(navigator.path + [next])
+                    }
+                },
+                onSession: run(agentId:),
+                onMemory: { deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))]))) },
+                onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) }
+            )
         }
     }
 
@@ -125,8 +131,7 @@ struct BotArea: View {
                 }
             },
             session: run(agentId:),
-            // an agent's reviewer is set where the programs are (T27)
-            reviewer: { open(.programs) },
+            reviewer: { open(.programPage(.agentReviewer(name: name))) },
             amplifiers: { open(.amplifiers(agentId: $0)) }
         ))
     }
@@ -140,5 +145,25 @@ struct BotModelChoice: View {
 
     var body: some View {
         SidecarComing(title: sidecarText("models_title"))
+    }
+}
+
+/// The same over a page or another sheet, with a way out.
+struct BotModelChoiceSheet: View {
+    let onCancel: () -> Void
+    let onChoose: (String) -> Void
+
+    var body: some View {
+        NavigationStack {
+            BotModelChoice(onChoose: onChoose)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Cancel", action: onCancel)
+                    }
+                }
+        }
+        #if os(macOS)
+        .frame(minWidth: 480, idealWidth: TabletLayout.contentWidth, minHeight: 560)
+        #endif
     }
 }

@@ -34,6 +34,8 @@ enum BotRoute: SidecarRoute {
     /// the runs in sessions of other harnesses (T19), at one of them, "" for
     /// the list
     case attachedRuns(runId: String)
+    /// a page of the programs, the templates and the skills over their lists
+    case programPage(BotProgramPage)
 
     static let everythingLeftOpen = BotRoute.leftOpen(agentId: "", runId: "", itemId: "")
 

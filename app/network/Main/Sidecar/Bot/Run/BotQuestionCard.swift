@@ -126,10 +126,13 @@ struct BotQuestionParts: View {
                     isEnabled: isEnabled,
                     isWhole: true
                 ) { onChoose(index, option.option, !(option.isChosen && part.isMultiple)) }
+                    // what "Use the recommended answer" sends is read to here
+                    .kitAsked(option.isRecommended && option.preview.isEmpty)
                 if !option.preview.isEmpty {
                     KitCode(text: option.preview)
                         .padding(.horizontal, KitSpace.edge)
                         .padding(.bottom, KitSpace.m)
+                        .kitAsked(option.isRecommended)
                 }
             }
         }

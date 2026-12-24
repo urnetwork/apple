@@ -158,6 +158,20 @@ struct BotRunTests {
         )
     }
 
+    /// What decides for the person waits until the end of what is asked was on
+    /// the screen; what only stops or tries again doesn't.
+    @Test func anAnswerThatDecidesWaitsForTheEnd() {
+        func decides(_ choiceId: String, _ purposeId: String) -> Bool {
+            BotRequestCard.decides(.init(option: "an answer", choiceId: choiceId, price: nil), purposeId: purposeId)
+        }
+        #expect(decides(SdkSidecarRunChoiceSendAnyway, SdkSidecarRunPurposeDeliveryReview))
+        #expect(decides("", SdkSidecarRunPurposeDeliveryReview))
+        #expect(!decides(SdkSidecarRunChoiceRetry, SdkSidecarRunPurposeDeliveryReview))
+        #expect(!decides(SdkSidecarRunChoiceStop, SdkSidecarRunPurposeDeliveryReview))
+        #expect(decides("", ""))
+        #expect(!decides(SdkSidecarRunChoicePaidModel, SdkSidecarRunPurposePlanLimit))
+    }
+
     @Test func whatIsLeftOpenHasItsPartsByNameAndOneCount() throws {
         var counts = BotLeftOpenCounts()
         #expect(BotRunWords.leftOpen(counts) == nil)

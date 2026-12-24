@@ -60,10 +60,14 @@ private final class FileEditorLayout {
     /// Calls `draw` for each line that starts within `rect` of the container.
     func eachLine(in rect: CGRect, of lines: FileEditorLines, _ draw: (_ number: Int, _ line: CGRect) -> Void) {
         let glyphs = manager.glyphRange(forBoundingRect: rect, in: container)
-        manager.enumerateLineFragments(forGlyphRange: glyphs) { line, _, _, range, _ in
-            let start = self.manager.characterIndexForGlyph(at: range.location)
-            if let number = lines.number(at: start) {
-                draw(number, line)
+        // the layout manager calls its block before it returns, which its
+        // header doesn't say
+        withoutActuallyEscaping(draw) { draw in
+            manager.enumerateLineFragments(forGlyphRange: glyphs) { line, _, _, range, _ in
+                let start = self.manager.characterIndexForGlyph(at: range.location)
+                if let number = lines.number(at: start) {
+                    draw(number, line)
+                }
             }
         }
         // the empty last line has no glyph

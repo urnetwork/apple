@@ -17,6 +17,8 @@ struct MainView: View {
     // (EarningsSessions): every window's Account screens draw this one
     let earningsSession: EarningsSession
     let logout: () -> Void
+    /// out of the app alone: this device stays in its network
+    let signOutOfApp: () -> Void
     // var connectViewController: SdkConnectViewController?
     let welcomeAnimationComplete: Binding<Bool>
     let introductionComplete: Binding<Bool>
@@ -49,6 +51,7 @@ struct MainView: View {
         device: SdkDeviceRemote,
         earningsSession: EarningsSession,
         logout: @escaping () -> Void,
+        signOutOfApp: @escaping () -> Void,
         welcomeAnimationComplete: Binding<Bool>,
         networkId: SdkId?,
         introductionComplete: Binding<Bool>,
@@ -62,6 +65,7 @@ struct MainView: View {
     ) {
         self.api = api
         self.logout = logout
+        self.signOutOfApp = signOutOfApp
         self.device = device
         self.earningsSession = earningsSession
         let urApiService = UrApiService(api: api)
@@ -189,7 +193,7 @@ struct MainView: View {
         )
         .tellsSidecarOfBeta(device: device)
         .hasComputePlans(api: api, urApiService: urApiService)
-        .bringsSidecarBack(urApiService: urApiService, signOut: logout)
+        .bringsSidecarBack(urApiService: urApiService, signOut: signOutOfApp)
         .environmentObject(subscriptionBalanceViewModel)
         .environmentObject(subscriptionManager)
         .environmentObject(stripeSubscriptionStore)

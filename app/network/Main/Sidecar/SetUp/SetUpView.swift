@@ -119,6 +119,9 @@ private struct SetUpPage: View {
                 .onAppear { KitAnnouncement.say(error) }
         }
         KitPageNote(screen.isOffline ? sidecarText("sidecar_state_no_connection") : nil)
+        if screen.stateId == SetUpName.intro {
+            LeftStorageGroup()
+        }
     }
 
     // MARK: the foot

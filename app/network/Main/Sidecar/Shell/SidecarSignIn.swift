@@ -13,7 +13,9 @@ struct SidecarSignIn {
     /// A guest's, who could not come back after a sign-out: gives the account
     /// they have a way to sign in. The host asks again once it did.
     let addSignIn: () -> Void
-    /// the account menu's, with its warning about a payout key that isn't saved
+    /// Out of the app alone, with the warning about a payout key that isn't
+    /// saved: this device stays in its network, and the new sign-in finds what
+    /// it has here
     let signOut: () -> Void
 }
 
@@ -48,13 +50,16 @@ extension SidecarHostState {
 }
 
 extension View {
-    /// Has the ways back over the signed-in window, for every page in it.
+    /// Has the ways back over the signed-in window, for every page in it, and
+    /// the question that the account menu's Sign out asks. `signOut` signs out
+    /// of the app alone.
     func bringsSidecarBack(urApiService: UrApiServiceProtocol, signOut: @escaping () -> Void) -> some View {
         modifier(SidecarSignInHost(urApiService: urApiService, signOut: signOut))
     }
 }
 
 private struct SidecarSignInHost: ViewModifier {
+    @EnvironmentObject private var host: SidecarHost
     @State private var isAdding = false
 
     let urApiService: UrApiServiceProtocol
@@ -62,6 +67,7 @@ private struct SidecarSignInHost: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .modifier(SignOutQuestionHost(signOut: host.signOut))
             .modifier(SidecarEntryHost())
             .environment(\.sidecarSignIn, SidecarSignIn(addSignIn: { isAdding = true }, signOut: signOut))
             .signedInSheet(isPresented: $isAdding) {

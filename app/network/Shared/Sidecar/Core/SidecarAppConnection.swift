@@ -179,6 +179,12 @@ final class SidecarAppConnection {
         host?.retry()
     }
 
+    /// Asks what a sign-out of this phone takes. Nil where the app never had a
+    /// sidecar since it started.
+    func openSignOut() -> SignOutController? {
+        host?.openSignOutViewController().map(SignOutController.init)
+    }
+
     // MARK: the host
 
     private func open() -> SdkSidecarAppHost? {

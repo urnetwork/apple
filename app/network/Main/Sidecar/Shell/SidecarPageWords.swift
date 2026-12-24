@@ -53,10 +53,6 @@ func sidecarWhen(_ at: Date, now: Date = Date()) -> String {
     return formatter.localizedString(for: at, relativeTo: now)
 }
 
-func sidecarSize(_ byteCount: Int64) -> String {
-    byteCount.formatted(.byteCount(style: .file))
-}
-
 /// An address, a domain or an id beside words of another script: read left to
 /// right in every language. The marks go in only where the page reads right to
 /// left, so elsewhere a copy of it is the id alone.

@@ -32,6 +32,13 @@ final class SidecarHost: ObservableObject {
     /// before.
     var onReady: (Ready?) -> Void = { _ in }
 
+    /// The person's Sign out, which leaves the network first.
+    private(set) lazy var signOut = SidecarSignOut { [weak self] in
+        self?.connection.openSignOut()
+    }
+    /// the sign-in now, whether or not the shell is open for it
+    private weak var signedInDevice: SdkDeviceRemote?
+
     private let connection = SidecarAppConnection()
 
     init() {
@@ -43,6 +50,11 @@ final class SidecarHost: ObservableObject {
     /// The sign-in, nil signed out, and whether `shell`, the sdk's, is open
     /// for it.
     func setAccount(_ account: Account?, isGateOpen: Bool, shell: SdkSidecarShellViewController?) {
+        if signedInDevice !== account?.device {
+            signedInDevice = account?.device
+            // it was another one's question
+            signOut.forget()
+        }
         let open = isGateOpen ? account : nil
         if self.account?.device !== open?.device {
             self.account = open

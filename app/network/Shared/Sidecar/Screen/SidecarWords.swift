@@ -20,3 +20,7 @@ func sidecarText(_ id: String, _ arguments: CVarArg...) -> String {
     guard !arguments.isEmpty else { return format }
     return String(format: format, locale: .current, arguments: arguments)
 }
+
+func sidecarSize(_ byteCount: Int64) -> String {
+    byteCount.formatted(.byteCount(style: .file))
+}

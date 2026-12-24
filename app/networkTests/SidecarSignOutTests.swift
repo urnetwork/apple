@@ -1,0 +1,116 @@
+//
+//  SidecarSignOutTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+@testable import URnetwork
+
+/// The sign-out from its question to its end, with what asks faked.
+@MainActor
+struct SidecarSignOutTests {
+
+    private final class Asking: SignOutAsking {
+        var next = SignOutScreen()
+        private(set) var calls: [String] = []
+        private var changed: (() -> Void)?
+
+        func listen(_ changed: @escaping () -> Void) -> () -> Void {
+            self.changed = changed
+            return { [weak self] in self?.changed = nil }
+        }
+
+        func start() { calls.append("start") }
+        func close() { calls.append("close") }
+        func read(after held: SignOutScreen?) -> SignOutScreen? { next }
+        func ask() { calls.append("ask") }
+        func signOut(_ version: Int64) { calls.append("signOut \(version)") }
+        func deleteStorageAndSignOut(_ version: Int64) { calls.append("delete \(version)") }
+        func leaveStorageAndSignOut(_ version: Int64) { calls.append("leaveStorage \(version)") }
+        func signOutAndLeave(_ version: Int64) { calls.append("leave \(version)") }
+        func tryAgain() { calls.append("tryAgain") }
+
+        func say(_ next: SignOutScreen) async {
+            self.next = next
+            changed?()
+            // the holder reads on the main queue
+            await withCheckedContinuation { done in DispatchQueue.main.async { done.resume() } }
+        }
+    }
+
+    @Test func withoutASidecarTheAppSignsOutAtOnce() {
+        var ends = 0
+        SidecarSignOut { nil }.begin { ends += 1 }
+        #expect(ends == 1)
+    }
+
+    @Test func aDeviceInNoNetworkIsAskedNothing() {
+        let asking = Asking()
+        asking.next = SignOutScreen(stepId: "done")
+        var ends = 0
+        let signOut = SidecarSignOut { asking }
+        signOut.begin { ends += 1 }
+        #expect(ends == 1)
+        #expect(signOut.screen == nil)
+        #expect(asking.calls == ["start", "ask", "close"])
+    }
+
+    @Test func theAppSignsOutOnceTheDeviceIsOutOfItsNetwork() async {
+        let asking = Asking()
+        asking.next = SignOutScreen(version: 1, stepId: "ask")
+        var ends = 0
+        let signOut = SidecarSignOut { asking }
+        signOut.begin { ends += 1 }
+        // the same tap again
+        signOut.begin { ends += 10 }
+        guard let shown = signOut.screen else {
+            Issue.record("nothing is asked")
+            return
+        }
+        // a yes is to what was shown, whatever came since
+        await asking.say(SignOutScreen(version: 2, stepId: "ask", isStorageHosted: true))
+        signOut.answer(.signOut, to: shown)
+        #expect(asking.calls.last == "signOut 1")
+        await asking.say(SignOutScreen(version: 3, stepId: "signing_out"))
+        #expect(ends == 0)
+        // on its way it can't be taken back
+        signOut.cancel()
+        #expect(signOut.screen?.isSigningOut == true)
+        await asking.say(SignOutScreen(version: 4, stepId: "done"))
+        #expect(ends == 1)
+        #expect(signOut.screen == nil)
+    }
+
+    @Test func aNoLeavesEverythingAsItIs() async {
+        let asking = Asking()
+        asking.next = SignOutScreen(version: 1, stepId: "ask", isLastDevice: true)
+        var ends = 0
+        let signOut = SidecarSignOut { asking }
+        signOut.begin { ends += 1 }
+        signOut.cancel()
+        #expect(signOut.screen == nil)
+        #expect(asking.calls == ["start", "ask", "close"])
+        // a way to another page is a no too
+        signOut.begin { ends += 1 }
+        if let shown = signOut.screen {
+            signOut.answer(.createCode, to: shown)
+        }
+        #expect(signOut.screen == nil)
+        await asking.say(SignOutScreen(version: 5, stepId: "done"))
+        #expect(ends == 0)
+    }
+
+    /// The sign-in ended by itself: nobody is signed out for it.
+    @Test func anotherSignInEndsTheQuestion() async {
+        let asking = Asking()
+        asking.next = SignOutScreen(version: 1, stepId: "signing_out")
+        var ends = 0
+        let signOut = SidecarSignOut { asking }
+        signOut.begin { ends += 1 }
+        signOut.forget()
+        await asking.say(SignOutScreen(version: 2, stepId: "done"))
+        #expect(ends == 0)
+        #expect(signOut.screen == nil)
+    }
+}

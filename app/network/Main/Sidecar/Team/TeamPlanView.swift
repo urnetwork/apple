@@ -18,9 +18,11 @@ struct TeamPlanView: View {
     var body: some View {
         let isBeta = beta.showsBeta
         let guestId = ComputePlans.guestId(claim: deviceManager.parsedJwt?.guestMode, balance: balance)
-        // the same controller after a resize: a payment goes on
+        // the same controller after a resize: a payment goes on. Another once the
+        // store said that this is a test build, which sells nothing
         SidecarScreen(
-            pageId: TeamRoute.plan, on: .signIn { TeamPlanController($0, isBeta: isBeta, guestId: guestId) }
+            pageId: AnyHashable([AnyHashable(TeamRoute.plan), AnyHashable(isBeta)]),
+            on: .signIn { TeamPlanController($0, isBeta: isBeta, guestId: guestId) }
         ) { screen, controller in
             TeamPlanPage(screen: screen ?? TeamPlanScreen(), controller: controller)
                 .modifier(TeamPlanHandoffs(
@@ -28,6 +30,7 @@ struct TeamPlanView: View {
                     controller: controller
                 ))
         }
+        .id(isBeta)
     }
 }
 

@@ -46,6 +46,20 @@ struct TeamWaitingScreen: SidecarScreenValue {
         var isSending: Bool { stateId == SdkSidecarTeamStepSending }
         /// the device shows another number: the page warns, and it still waits
         var isMismatch: Bool { stateId == SdkSidecarTeamStepMismatch }
+        /// It is the person's to approve, and they haven't said the numbers
+        /// differ.
+        var isOffered: Bool { device.reasonId.isEmpty && !isMismatch }
+
+        /// All that is approved, which has to have been on the screen: the
+        /// device, the number that is compared and what it could read then.
+        /// Nil where nothing is asked.
+        var asked: [String]? {
+            guard isOffered else { return nil }
+            return [
+                "\(id)", device.id, device.memberId, device.memberEmail, "\(device.isMine)",
+                "\(device.signatureCount)", "\(device.signaturesNeeded)", readsId,
+            ] + safetyNumber
+        }
     }
 
     var version: Int64 = 0

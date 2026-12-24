@@ -120,8 +120,7 @@ private struct TeamWaitingRequestPage: View {
     var onDone: (() -> Void)?
 
     private var device: TeamWaitingScreen.Device { request.device }
-    /// It is the person's to approve, and they haven't said the numbers differ.
-    private var isOffered: Bool { device.reasonId.isEmpty && !request.isMismatch }
+    private var isOffered: Bool { request.isOffered }
 
     var body: some View {
         KitScreen(title: String(localized: "Waiting for approval")) {
@@ -130,7 +129,9 @@ private struct TeamWaitingRequestPage: View {
                     KitRow(
                         title: TeamWaitingWords.name(of: device),
                         supporting: TeamWaitingWords.facts(of: device, reason: nil),
-                        end: device.raisedAt.map { .value(sidecarWhen($0)) } ?? .none
+                        end: device.raisedAt.map { .value(sidecarWhen($0)) } ?? .none,
+                        // whose it is, and never the start of it alone
+                        isWhole: true
                     )
                 }
             }
@@ -163,8 +164,7 @@ private struct TeamWaitingRequestPage: View {
         }
         .kitFoot(
             isShown: isOffered || request.isMismatch,
-            // all that is approved: the device, and the number that was compared
-            request: isOffered ? AnyHashable(["\(request.id)"] + request.safetyNumber) : nil
+            request: request.asked.map { AnyHashable($0) }
         ) {
             if request.isMismatch {
                 TeamDone {

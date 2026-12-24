@@ -54,6 +54,9 @@ struct RecordsScreen: SidecarScreenValue {
             have = record.have
             canCopy = record.canCopy
         }
+
+        /// What setting it changes.
+        var asked: [String] { [id, owner, type, want, have] }
     }
 
     /// One change of the last 30 days.
@@ -130,6 +133,17 @@ struct RecordsScreen: SidecarScreenValue {
         /// what is applied together, once no key is left
         let changes: [Record]
         let canApply: Bool
+
+        /// All that this step's yes decides, which has to have been on the
+        /// screen: the one key, then the changes. Nil where it asks nothing,
+        /// as while it is read.
+        var asked: [String]? {
+            if let key {
+                return [id, "key", "\(key.number)", "\(key.count)"] + key.record.asked
+            }
+            guard canApply, shown.body == .content else { return nil }
+            return [id, "changes"] + changes.flatMap(\.asked)
+        }
     }
 
     /// The records to set at the domain's DNS host.

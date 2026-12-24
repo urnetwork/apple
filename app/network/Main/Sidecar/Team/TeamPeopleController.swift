@@ -46,6 +46,16 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let signatureId: String
         let doesKeyStillAdmit: Bool
         let refusal: TeamRefusal?
+
+        /// All that Remove decides, which has to have been on the screen. Nil
+        /// before it was checked, when nothing is said yet, and once it is
+        /// over.
+        var asked: [String]? {
+            guard stateId == SdkSidecarTeamStepConfirm || stateId == SdkSidecarTeamStepSending else { return nil }
+            return [
+                "\(id)", memberId, email, "\(signaturesNeeded)", "\(deviceCount)", "\(agentCount)", "\(projectCount)",
+            ]
+        }
     }
 
     var version: Int64 = 0

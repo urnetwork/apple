@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import URnetworkSdk
 
 struct BurnerArea: View {
     /// A page is one thing's, on one Sidecar.
@@ -63,6 +64,12 @@ struct BurnerArea: View {
         deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))])))
     }
 
+    /// An indexer on a machine in the person's own cloud (CL1).
+    private func openCloud() {
+        let setup = CloudRoute.setup(purposeId: SdkSidecarCloudForIndexer, machineId: "")
+        deepLinkRouter.open(.place(.account([.sidecar(.cloud(setup))])))
+    }
+
     @ViewBuilder
     private func page(_ route: BurnerRoute, _ open: SidecarOpen<BurnerRoute>) -> some View {
         switch route {
@@ -107,7 +114,9 @@ struct BurnerArea: View {
         case .recordsDomain(let domain):
             RecordsDomainView(domain: domain)
         case .indexer:
-            IndexerView(places: IndexerPlaces(onPair: pair, onMove: openStorage, onCredits: openCredits))
+            IndexerView(places: IndexerPlaces(
+                onPair: pair, onMove: openStorage, onCredits: openCredits, onCloud: openCloud
+            ))
         case .search(let address, let category, let groupRepoId):
             SearchView(address: address, category: category, groupRepoId: groupRepoId, open: open)
         }

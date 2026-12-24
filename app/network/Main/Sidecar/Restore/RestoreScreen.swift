@@ -27,6 +27,10 @@ struct RestoreScreen {
         var memberCount: Int64 = 1
         var hasCode = true
         var byteCount: Int64 = 0
+        /// what restoring it still writes, and what this device has free, -1
+        /// where nobody knows
+        var needByteCount: Int64 = 0
+        var freeByteCount: Int64 = -1
         var hasRoom = true
         /// if it is restored now
         var wait = RestoreWait()
@@ -37,6 +41,14 @@ struct RestoreScreen {
             if 1 < memberCount { return SdkSidecarStorageRestoreErrorMembers }
             if !hasCode { return SdkSidecarStorageRestoreErrorNoWords }
             return hasRoom ? "" : SdkSidecarStorageRestoreErrorNoRoom
+        }
+
+        /// How much room it takes, where that is why it can't be restored.
+        var room: String? {
+            guard refusalId == SdkSidecarStorageRestoreErrorNoRoom, 0 < needByteCount, 0 <= freeByteCount else {
+                return nil
+            }
+            return sidecarText("storage_restore_room", sidecarSize(needByteCount), sidecarSize(freeByteCount))
         }
     }
 
@@ -80,10 +92,10 @@ struct RestoreScreen {
     /// holds a storage already.
     var isOver: Bool { stateId == SdkSidecarStorageRestoreNone && errorId.isEmpty && actId.isEmpty }
 
-    /// It takes a while, and stops with the app.
-    var isBusy: Bool { !actId.isEmpty && !isGivingUp }
+    /// Something runs that takes a while, and stops with the app.
+    var isBusy: Bool { !actId.isEmpty }
+    var isRestoring: Bool { actId == SdkSidecarStorageRestoreActRestore }
     var isGoingOn: Bool { actId == SdkSidecarStorageRestoreActGoOn }
-    var isGivingUp: Bool { actId == SdkSidecarStorageRestoreActGiveUp }
 
     /// A folder may be picked now.
     var takesExport: Bool {
@@ -96,6 +108,8 @@ struct RestoreScreen {
             return working(sidecarText("storage_restore_running"))
         case SdkSidecarStorageRestoreActCheck:
             return working(sidecarText("storage_restore_checking"))
+        case SdkSidecarStorageRestoreActGiveUp:
+            return .working(.indefinite, count: "", line: sidecarText("storage_restore_giving_up"))
         default:
             break
         }
@@ -105,7 +119,7 @@ struct RestoreScreen {
         case SdkSidecarStorageRestoreLapsed:
             return .words(line: sidecarText("storage_restore_lapsed"))
         case SdkSidecarStorageRestoreAdmitted:
-            return .words(line: sidecarText("storage_restore_admitted"))
+            return .words(line: sidecarText("storage_restore_admitted_app"))
         case SdkSidecarStorageRestoreWaiting:
             return .waiting(wait)
         default:
@@ -142,7 +156,7 @@ struct RestoreWait: Equatable {
     var line: String? {
         guard let admitsAt, let lastDay = lastDay() else { return nil }
         return sidecarText(
-            "storage_restore_dates",
+            "storage_restore_dates_app",
             admitsAt.formatted(.dateTime.month(.wide).day().hour().minute()),
             lastDay.formatted(.dateTime.month(.wide).day())
         )
@@ -165,17 +179,21 @@ extension RestoreScreen {
         case SdkSidecarStorageRestoreErrorNoWords:
             return sidecarText("storage_restore_no_words")
         case SdkSidecarStorageRestoreErrorMembers:
-            return sidecarText("storage_restore_members")
+            return sidecarText("storage_restore_members_app")
         case SdkSidecarStorageRestoreErrorIndexer:
-            return sidecarText("storage_restore_indexer")
+            return sidecarText("storage_restore_indexer_app")
         case SdkSidecarStorageRestoreErrorKnown:
-            return sidecarText("storage_restore_known")
+            return sidecarText("storage_restore_known_app")
         case SdkSidecarStorageRestoreErrorInUse:
-            return sidecarText("storage_restore_in_use")
+            return sidecarText("storage_restore_in_use_app")
+        case SdkSidecarStorageRestoreErrorOtherExport:
+            return sidecarText("storage_restore_other_export")
         case SdkSidecarStorageRestoreErrorFiles:
-            return sidecarText("storage_restore_files")
+            return sidecarText("storage_restore_files_app")
+        case SdkSidecarStorageRestoreErrorFolder:
+            return sidecarText("storage_restore_folder_unread")
         case SdkSidecarStorageRestoreErrorNoRoom:
-            return sidecarText("storage_restore_no_room")
+            return sidecarText("storage_restore_no_room_app")
         default:
             return sidecarText("storage_restore_retry")
         }

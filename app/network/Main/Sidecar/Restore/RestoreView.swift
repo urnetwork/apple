@@ -22,7 +22,7 @@ struct RestoreOffer: View {
                         KitGroup {
                             KitRow(
                                 title: sidecarText("storage_restore"),
-                                supporting: sidecarText("storage_restore_about"),
+                                supporting: sidecarText("storage_restore_about_app"),
                                 end: .go(),
                                 action: { enter(.restore) }
                             )
@@ -136,10 +136,7 @@ private struct RestorePage: View {
                     activity: count.isEmpty ? nil : line
                 )
             }
-            #if os(iOS)
-            // the system stops an app that isn't in front
-            KitPageNote(sidecarText("storage_export_open_app"))
-            #endif
+            KitPageNote(screen.isRestoring ? sidecarText("storage_restore_open_app") : nil)
             if screen.canCancel {
                 KitSection {
                     KitButton(action: KitAction(label: String(localized: "Cancel")) { controller?.cancel() })
@@ -157,6 +154,7 @@ private struct RestorePage: View {
             }
         case .waiting(let wait):
             KitSection(title: sidecarText("storage_restore_waiting")) { wait.line.map { KitPlainText(text: $0) } }
+            KitSection { KitPlainText(text: sidecarText("storage_restore_meanwhile")) }
             KitPageNote(sidecarText("storage_restore_mail"))
         }
     }
@@ -167,7 +165,7 @@ private struct RestorePage: View {
     private func pick(_ screen: RestoreScreen) -> some View {
         let isStopped = screen.stateId == SdkSidecarStorageRestoreStopped
         KitSection {
-            KitPlainText(text: sidecarText(isStopped ? "storage_restore_stopped" : "storage_restore_about"))
+            KitPlainText(text: sidecarText(isStopped ? "storage_restore_stopped" : "storage_restore_about_app"))
         }
         if isStopped, let madeAt = screen.stoppedExportAt {
             KitPageNote(sidecarText("storage_restore_stopped_made", Self.day(madeAt)))
@@ -185,10 +183,21 @@ private struct RestorePage: View {
                 isFullWidth: true
             )
         }
+        giveUpButton(screen)
+    }
+
+    @ViewBuilder
+    private func giveUpButton(_ screen: RestoreScreen) -> some View {
         if screen.canGiveUp {
             KitSection {
-                KitButton(action: giveUp(screen), weight: .text, isBusy: screen.isGivingUp)
+                KitButton(action: giveUp(screen), weight: .text)
             }
+        }
+    }
+
+    private var otherFolder: some View {
+        KitSection {
+            KitButton(action: KitAction(label: sidecarText("storage_restore_folder")) { isChoosing = true })
         }
     }
 
@@ -224,14 +233,14 @@ private struct RestorePage: View {
         if !export.refusalId.isEmpty {
             EntryError(text: RestoreScreen.words(export.refusalId))
                 .padding(.top, KitSpace.gap(.block))
-            KitSection {
-                KitButton(action: KitAction(label: sidecarText("storage_restore_folder")) { isChoosing = true })
-            }
+            KitPageNote(export.room)
+            otherFolder
         } else {
             let isAlone = aloneFor == export
-            KitSection { KitPlainText(text: sidecarText("storage_restore_other_device")) }
+            KitSection { KitPlainText(text: sidecarText("storage_restore_other_device_app")) }
             if let dates = export.wait.line {
                 KitSection { KitPlainText(text: dates) }
+                KitSection { KitPlainText(text: sidecarText("storage_restore_meanwhile")) }
             }
             KitSection { KitPlainText(text: sidecarText("storage_restore_mail")) }
             KitSection {
@@ -248,7 +257,12 @@ private struct RestorePage: View {
                     use: { controller?.restore(words: $0) ?? false }
                 )
             }
+            // the one that stopped here may be of another export
+            if screen.canGiveUp {
+                otherFolder
+            }
         }
+        giveUpButton(screen)
     }
 
     private static func day(_ date: Date) -> String {
@@ -295,7 +309,7 @@ private struct RestoreWords: View {
                 label: sidecarText("storage_restore_enter"), text: $words, isEnabled: isEnabled && !isBusy,
                 useCount: useCount
             ),
-            error: isNoCode ? sidecarText("recovery_code_checksum") : error,
+            error: isNoCode ? sidecarText("storage_restore_words_wrong") : error,
             isBusy: isBusy,
             act: KitAction(label: label) {
                 isNoCode = !use(words)

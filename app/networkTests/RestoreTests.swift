@@ -49,7 +49,7 @@ struct RestoreTests {
         for (state, words) in [
             (SdkSidecarStorageRestoreUnfiled, "storage_restore_unfiled"),
             (SdkSidecarStorageRestoreLapsed, "storage_restore_lapsed"),
-            (SdkSidecarStorageRestoreAdmitted, "storage_restore_admitted"),
+            (SdkSidecarStorageRestoreAdmitted, "storage_restore_admitted_app"),
         ] {
             #expect(RestoreScreen(stateId: state).step == .words(line: sidecarText(words)))
             // the field stays, and its button is busy
@@ -65,6 +65,36 @@ struct RestoreTests {
         #expect(RestoreScreen.Export(memberCount: 2, hasCode: false).refusalId == SdkSidecarStorageRestoreErrorMembers)
         #expect(RestoreScreen.Export(hasCode: false).refusalId == SdkSidecarStorageRestoreErrorNoWords)
         #expect(RestoreScreen.Export(hasRoom: false).refusalId == SdkSidecarStorageRestoreErrorNoRoom)
+    }
+
+    @Test func howMuchRoomIsMissingIsSaidWhereItIsKnown() {
+        let full = RestoreScreen.Export(needByteCount: 4_000_000, freeByteCount: 1_000_000, hasRoom: false)
+        #expect(full.room == sidecarText("storage_restore_room", sidecarSize(4_000_000), sidecarSize(1_000_000)))
+        #expect(RestoreScreen.Export(needByteCount: 4_000_000, hasRoom: false).room == nil)
+        #expect(RestoreScreen.Export(needByteCount: 1, freeByteCount: 2).room == nil)
+        // room is not what it lacks
+        #expect(RestoreScreen.Export(memberCount: 2, needByteCount: 2, freeByteCount: 1, hasRoom: false).room == nil)
+    }
+
+    /// What was written goes away, and nothing else can be pressed meanwhile.
+    @Test func givingUpIsShownWhileItRuns() {
+        let screen = RestoreScreen(
+            stateId: SdkSidecarStorageRestoreStopped, actId: SdkSidecarStorageRestoreActGiveUp
+        )
+        #expect(screen.step == .working(.indefinite, count: "", line: sidecarText("storage_restore_giving_up")))
+        #expect(!screen.isRestoring && screen.isBusy)
+    }
+
+    @Test func everyReasonHasItsOwnWords() {
+        let ids = [
+            SdkSidecarStorageRestoreErrorWordsOther, SdkSidecarStorageRestoreErrorWordsReplaced,
+            SdkSidecarStorageRestoreErrorNoWords, SdkSidecarStorageRestoreErrorMembers,
+            SdkSidecarStorageRestoreErrorIndexer, SdkSidecarStorageRestoreErrorKnown,
+            SdkSidecarStorageRestoreErrorInUse, SdkSidecarStorageRestoreErrorOtherExport,
+            SdkSidecarStorageRestoreErrorFiles, SdkSidecarStorageRestoreErrorFolder,
+            SdkSidecarStorageRestoreErrorNoRoom, SdkSidecarStorageRestoreErrorRetry,
+        ]
+        #expect(Set(ids.map { RestoreScreen.words($0) }).count == ids.count)
     }
 
     @Test func aReasonOfALaterSdkMayBeTriedAgain() {

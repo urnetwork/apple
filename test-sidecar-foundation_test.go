@@ -225,12 +225,14 @@ func TestSidecarEntryNamesAreTheSdks(t *testing.T) {
 	waiting := sidecarFoundationBeside(t, "sdk/sidecar_waiting_view_controller.go")
 	want := map[string]string{}
 	for name, constant := range map[string][2]string{
-		"startAsked": {sidecarFoundationBeside(t, "sdk/sidecar_network_start.go"), "SidecarNetworkStartAsked"},
-		"byDevice":   {waiting, "SidecarWaitingByDevice"},
-		"byAdmin":    {waiting, "SidecarWaitingByAdmin"},
-		"byCode":     {waiting, "SidecarWaitingByCode"},
-		"byNobody":   {waiting, "SidecarWaitingByNobody"},
-		"removed":    {waiting, "SidecarWaitingRemoved"},
+		"startAsked":   {sidecarFoundationBeside(t, "sdk/sidecar_network_start.go"), "SidecarNetworkStartAsked"},
+		"byDevice":     {waiting, "SidecarWaitingByDevice"},
+		"byAdmin":      {waiting, "SidecarWaitingByAdmin"},
+		"byCode":       {waiting, "SidecarWaitingByCode"},
+		"byNobody":     {waiting, "SidecarWaitingByNobody"},
+		"removed":      {waiting, "SidecarWaitingRemoved"},
+		"restore":      {waiting, "SidecarWaitingRestore"},
+		"restoreWords": {waiting, "SidecarWaitingRestoreWords"},
 	} {
 		value := regexp.MustCompile(`(?m)^\s*(?:const\s+)?` + constant[1] + `\s*=\s*"([^"]*)"`).FindStringSubmatch(constant[0])
 		if value == nil {
@@ -255,17 +257,17 @@ func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 		enum   string
 		sdk    string
 		prefix string
-		// constants of that prefix which the app has elsewhere
-		others string
+		// constants of that prefix which the app has elsewhere, by how they go on
+		others []string
 	}{
-		{"SetUp/SetUpScreen.swift", "SetUpName", "sdk/sidecar_set_up_view_controller.go", "SidecarSetUp", ""},
-		{"SetUp/WaitingScreen.swift", "WaitingName", "sdk/sidecar_waiting_view_controller.go", "SidecarWaiting", "By"},
-		{"LostKeys/LostKeysScreen.swift", "LostKeysName", "sdk/sidecar_lost_keys_view_controller.go", "SidecarLostKeys", ""},
-		{"LostKeys/TakeBackScreen.swift", "TakeBackName", "sdk/sidecar_take_back_view_controller.go", "SidecarTakeBack", ""},
-		{"SignOut/SignOutScreen.swift", "SignOutStep", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutStep", ""},
-		{"SignOut/SignOutScreen.swift", "SignOutUnsaved", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutUnsaved", ""},
-		{"DeletedNetwork/DeletedNetworkScreen.swift", "DeletedNetworkName", "sdk/sidecar_deleted_network_view_controller.go", "SidecarDeletedNetwork", "Unsaved"},
-		{"DeletedNetwork/DeletedNetworkScreen.swift", "DeletedNetworkUnsaved", "sdk/sidecar_deleted_network_view_controller.go", "SidecarDeletedNetworkUnsaved", ""},
+		{"SetUp/SetUpScreen.swift", "SetUpName", "sdk/sidecar_set_up_view_controller.go", "SidecarSetUp", nil},
+		{"SetUp/WaitingScreen.swift", "WaitingName", "sdk/sidecar_waiting_view_controller.go", "SidecarWaiting", []string{"By", "Restore"}},
+		{"LostKeys/LostKeysScreen.swift", "LostKeysName", "sdk/sidecar_lost_keys_view_controller.go", "SidecarLostKeys", nil},
+		{"LostKeys/TakeBackScreen.swift", "TakeBackName", "sdk/sidecar_take_back_view_controller.go", "SidecarTakeBack", nil},
+		{"SignOut/SignOutScreen.swift", "SignOutStep", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutStep", nil},
+		{"SignOut/SignOutScreen.swift", "SignOutUnsaved", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutUnsaved", nil},
+		{"DeletedNetwork/DeletedNetworkScreen.swift", "DeletedNetworkName", "sdk/sidecar_deleted_network_view_controller.go", "SidecarDeletedNetwork", []string{"Unsaved"}},
+		{"DeletedNetwork/DeletedNetworkScreen.swift", "DeletedNetworkUnsaved", "sdk/sidecar_deleted_network_view_controller.go", "SidecarDeletedNetworkUnsaved", nil},
 	} {
 		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+page.swift), "enum "+page.enum+" {")
 		source, _, _ = strings.Cut(source, "\n}")
@@ -276,7 +278,8 @@ func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 		want := map[string]string{}
 		constant := regexp.MustCompile(`(?m)^\s*(` + page.prefix + `[A-Z]\w*)\s*=\s*"([^"]+)"`)
 		for _, match := range constant.FindAllStringSubmatch(sidecarFoundationBeside(t, page.sdk), -1) {
-			if page.others == "" || !strings.HasPrefix(match[1], page.prefix+page.others) {
+			isOther := func(other string) bool { return strings.HasPrefix(match[1], page.prefix+other) }
+			if !slices.ContainsFunc(page.others, isOther) {
 				want[match[1]] = match[2]
 			}
 		}

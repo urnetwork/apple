@@ -133,9 +133,9 @@ extension SidecarHostState {
         case SidecarEntryName.removed:
             return "waiting_code_removed"
         case SidecarEntryName.restore:
-            return "storage_restore_waiting"
+            return "storage_restore_under_way"
         case SidecarEntryName.restoreWords:
-            return "storage_restore_admitted"
+            return "storage_restore_needs_you"
         default:
             return ""
         }

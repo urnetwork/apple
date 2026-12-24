@@ -184,9 +184,11 @@ struct BotArchiveScreen: SidecarScreenValue {
     }
 
     /// Whom a link is for can be said here: the network allows more than its own
-    /// members, and nothing was sent.
+    /// members, and nothing was sent. Not over a review that says a word this
+    /// version doesn't know: the page then names nobody.
     var isChoosingAudience: Bool {
         audience != nil && 1 < audiences.count && !review.isPending && !review.isDone
+            && (contents == nil || contents?.audience != nil)
     }
 
     /// The review as a link's page acts on it: none is made before the page can

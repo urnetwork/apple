@@ -142,6 +142,16 @@ struct BotProgramsTests {
         // a word of a later version is no choice to show
         screen.audience = BotShareAudience("a word of a later version")
         #expect(!screen.isChoosingAudience)
+        // nor is one over a review that says such a word, whatever was picked
+        screen.audience = .team
+        screen.contents = contents(for: nil)
+        #expect(!screen.isChoosingAudience)
+        #expect(!screen.shareReview.canAct)
+        // it keeps its place while what was picked is reviewed again
+        screen.contents = nil
+        #expect(screen.isChoosingAudience)
+        screen.contents = contents(for: .team)
+        #expect(screen.isChoosingAudience)
         // and what was sent stands
         screen.audience = .anyone
         screen.review.stageId = SdkSidecarReviewStageDone

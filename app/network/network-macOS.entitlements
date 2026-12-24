@@ -27,11 +27,16 @@
   configuration. The network.ur App ID already has the Network Extensions and
   System Extension capabilities, so its profiles grant both (see
   splittunnel/splittunnel.entitlements for the extension's own App ID).
+  bookmarks.app-scope keeps the folders the person picks for their agents after
+  the app quits (PickedFolders). The sandbox enforces it, and no profile grants
+  it.
 -->
 <plist version="1.0">
 <dict>
 	<key>aps-environment</key>
 	<string>development</string>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>6BGU69Q742.group.network.ur</string>

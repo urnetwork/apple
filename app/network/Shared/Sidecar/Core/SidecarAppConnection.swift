@@ -123,11 +123,18 @@ final class SidecarAppConnection {
             shell = nextShell
         }
         let device = next?.device
+        #if os(macOS)
+        let networkId = next?.networkId
+        #endif
         queue.async { [weak self] in
             if isOtherShell {
                 host.setShell(nextShell)
             }
             if isOther {
+                #if os(macOS)
+                // the sidecar reads them as soon as it opens
+                PickedFolders.shared.open(networkId: networkId)
+                #endif
                 host.setDevice(device)
                 DispatchQueue.main.async { [weak self] in
                     MainActor.assumeIsolated {
@@ -181,6 +188,8 @@ final class SidecarAppConnection {
         settings.hostClass = SdkSidecarHostClassIos
         #else
         settings.hostClass = SdkSidecarHostClassDesktop
+        // it works for as long as the app runs, with a window or without
+        settings.keepRunning = true
         #endif
         // no presence signer: another device approves (DESIGN.md 16.6)
         guard let host = SdkNewSidecarAppHost(settings, SidecarKeychainStore(), nil) else { return nil }
@@ -214,6 +223,11 @@ final class SidecarAppConnection {
             forName: NSWorkspace.didWakeNotification, object: nil, queue: nil
         ) { [queue] _ in
             queue.async { host.checkClock() }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didMountNotification, object: nil, queue: nil
+        ) { [queue] _ in
+            queue.async { PickedFolders.shared.reopen() }
         }
         #endif
         // the first path comes at once, then each change of it

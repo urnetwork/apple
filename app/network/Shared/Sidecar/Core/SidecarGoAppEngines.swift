@@ -2,11 +2,11 @@
 //  SidecarGoAppEngines.swift
 //  URnetwork
 //
-//  The hidden web views that an iPhone or iPad builds and runs Go apps in
+//  The hidden web views that the app builds and runs Go apps in
 //  (DESIGN-COMPUTE.md section 58, CO-194): an app may not make machine code,
 //  and the system's web engine may. The sdk asks for one (GoAppEngineHost),
 //  gives it its page and speaks with that page by messages; this holds the web
-//  view and passes them on. A Mac runs Go apps in ur daemon.
+//  view and passes them on.
 //
 //  The page is the only thing that loads. It has a store of its own that is
 //  never written down, a rule that blocks every address but the page's, and
@@ -16,10 +16,13 @@
 //  Never in the tunnel extension, which has no web engine and little memory.
 //
 
-#if os(iOS)
 import Compression
-import UIKit
 import WebKit
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
 @preconcurrency import URnetworkSdk
 
 /// The sdk's way to an engine. Any thread.
@@ -154,25 +157,47 @@ private final class SidecarGoAppWebView: NSObject {
         configuration.userContentController.add(list)
         // it holds what it is given, so it is given something that lets go
         configuration.userContentController.add(SidecarGoAppChannel(view: self), name: Self.channel)
-        if #available(iOS 17.0, *) {
+        // runs on as it is outside of a window too
+        if #available(iOS 17.0, macOS 14.0, *) {
             configuration.preferences.inactiveSchedulingPolicy = .none
         }
-        // a web view outside of a window is held still, so this one is in it,
-        // one point large behind everything else
         let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 1, height: 1), configuration: configuration)
         webView.navigationDelegate = self
-        webView.isUserInteractionEnabled = false
-        webView.isAccessibilityElement = false
-        webView.accessibilityElementsHidden = true
         self.webView = webView
-        Self.frontWindow()?.insertSubview(webView, at: 0)
+        hide(webView)
         webView.load(URLRequest(url: Self.pageAddress))
     }
 
-    private static func frontWindow() -> UIWindow? {
+#if os(iOS)
+    /// Before iOS 17 a web view outside of a window is held still, so this one
+    /// is in it, one point large behind everything else.
+    private func hide(_ webView: WKWebView) {
+        webView.isUserInteractionEnabled = false
+        webView.isAccessibilityElement = false
+        webView.accessibilityElementsHidden = true
         let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-        return windows.first(where: \.isKeyWindow) ?? windows.first
+        (windows.first(where: \.isKeyWindow) ?? windows.first)?.insertSubview(webView, at: 0)
     }
+#else
+    /// The app runs on with its windows closed, so the web view is in none of
+    /// them. Before macOS 14, which holds such a web view still, it has a
+    /// window of its own that nobody sees.
+    private func hide(_ webView: WKWebView) {
+        if #available(macOS 14.0, *) { return }
+        let window = NSWindow(contentRect: webView.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        window.isExcludedFromWindowsMenu = true
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+        window.setAccessibilityElement(false)
+        window.contentView = webView
+        window.orderBack(nil)
+        self.window = window
+    }
+
+    private var window: NSWindow?
+#endif
 
     func send(_ message: Data) {
         guard !isGone else { return }
@@ -207,6 +232,10 @@ private final class SidecarGoAppWebView: NSObject {
             webView.configuration.userContentController.removeAllScriptMessageHandlers()
             webView.removeFromSuperview()
         }
+#if os(macOS)
+        window?.close()
+        window = nil
+#endif
         // the last hold on it, and its process ends with it
         webView = nil
         ended(reason)
@@ -272,7 +301,7 @@ extension SidecarGoAppWebView: WKNavigationDelegate {
         close(reason: SidecarGoAppEngineEnd.lost)
     }
 
-    /// It crashed, or iOS took it for want of memory.
+    /// It crashed, or the system took it for want of memory.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         close(reason: SidecarGoAppEngineEnd.lost)
     }
@@ -366,7 +395,7 @@ private struct SidecarGoAppToolchain: Sendable {
             hand(Data(), true)
             return
         }
-        // iOS before 16.4, whose web engine can't: Compression knows the
+        // before iOS 16.4, whose web engine can't: Compression knows the
         // deflate inside of gzip, not gzip's own ten bytes before it. Our build
         // writes no name or comment there
         guard let start = try file.read(upToCount: 10), start.count == 10, start.starts(with: [0x1f, 0x8b, 8, 0]) else {
@@ -379,4 +408,3 @@ private struct SidecarGoAppToolchain: Sendable {
         hand(Data(), true)
     }
 }
-#endif

@@ -251,6 +251,10 @@ private struct ComposeFoot: View {
         if screen.isMaybeSent {
             return (sidecarText("burner_maybe_sent"), .caution, nil)
         }
+        // nothing is wrong with the message, and it stays in the outbox
+        if screen.isRefused, screen.errorId == "MAIL_BUSY" {
+            return (sidecarText("burner_send_busy"), .caution, nil)
+        }
         if screen.isRefused {
             return (sidecarText("burner_not_sent"), .danger, ComposeWords.refusal(screen.errorId))
         }

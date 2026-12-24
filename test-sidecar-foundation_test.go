@@ -294,6 +294,8 @@ func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 		{"SetUp/WaitingScreen.swift", "WaitingName", "sdk/sidecar_waiting_view_controller.go", "SidecarWaiting", "By"},
 		{"LostKeys/LostKeysScreen.swift", "LostKeysName", "sdk/sidecar_lost_keys_view_controller.go", "SidecarLostKeys", ""},
 		{"LostKeys/TakeBackScreen.swift", "TakeBackName", "sdk/sidecar_take_back_view_controller.go", "SidecarTakeBack", ""},
+		{"SignOut/SignOutScreen.swift", "SignOutStep", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutStep", ""},
+		{"SignOut/SignOutScreen.swift", "SignOutUnsaved", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutUnsaved", ""},
 	} {
 		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+page.swift), "enum "+page.enum+" {")
 		source, _, _ = strings.Cut(source, "\n}")
@@ -314,14 +316,8 @@ func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 	}
 }
 
-// Why lost keys opened nothing, or a start over changed nothing: codes of several files of the sdk.
-func TestSidecarLostKeysCodesAreTheSdks(t *testing.T) {
-	_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/LostKeys/LostKeysScreen.swift"), "enum LostKeysCode {")
-	source, _, _ = strings.Cut(source, "\n}")
-	codes := regexp.MustCompile(`static let (\w+) = "([^"]+)"`).FindAllStringSubmatch(source, -1)
-	if len(codes) == 0 {
-		t.Fatal("LostKeysCode has no codes")
-	}
+// Why an act changed nothing: codes that several files of the sdk have, each by its name there without the prefix.
+func TestSidecarRefusalCodesAreTheSdks(t *testing.T) {
 	files, err := filepath.Glob(filepath.Join(sidecarFoundationRoot(t), "../sdk/sidecar*.go"))
 	if err != nil {
 		t.Fatal(err)
@@ -330,7 +326,7 @@ func TestSidecarLostKeysCodesAreTheSdks(t *testing.T) {
 		t.Skip("NOT TESTED: sdk is not beside this repository")
 	}
 	sdk := map[string]string{}
-	constant := regexp.MustCompile(`(?m)^\s*(?:const )?(Sidecar(?:Code|Error)[A-Z]\w*)\s*=\s*"([^"]+)"`)
+	constant := regexp.MustCompile(`(?m)^\s*(?:const )?(Sidecar[A-Z]\w*)\s*=\s*"([^"]+)"`)
 	for _, file := range files {
 		content, err := os.ReadFile(file)
 		if err != nil {
@@ -340,10 +336,29 @@ func TestSidecarLostKeysCodesAreTheSdks(t *testing.T) {
 			sdk[match[1]] = match[2]
 		}
 	}
-	for _, code := range codes {
-		name := strings.ToUpper(code[1][:1]) + code[1][1:]
-		if sdk["SidecarCode"+name] != code[2] && sdk["SidecarError"+name] != code[2] {
-			t.Errorf("LostKeysCode.%s is %q, and the sdk has %q", code[1], code[2], sdk["SidecarCode"+name]+sdk["SidecarError"+name])
+	for _, codes := range []struct {
+		swift    string
+		enum     string
+		prefixes []string
+	}{
+		{"LostKeys/LostKeysScreen.swift", "LostKeysCode", []string{"SidecarCode", "SidecarError"}},
+		{"SignOut/SignOutScreen.swift", "SignOutCode", []string{"SidecarSignOut"}},
+	} {
+		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+codes.swift), "enum "+codes.enum+" {")
+		source, _, _ = strings.Cut(source, "\n}")
+		found := regexp.MustCompile(`static let (\w+) = "([^"]+)"`).FindAllStringSubmatch(source, -1)
+		if len(found) == 0 {
+			t.Errorf("%s has no codes", codes.enum)
+		}
+		for _, code := range found {
+			name := strings.ToUpper(code[1][:1]) + code[1][1:]
+			values := []string{}
+			for _, prefix := range codes.prefixes {
+				values = append(values, sdk[prefix+name])
+			}
+			if !slices.Contains(values, code[2]) {
+				t.Errorf("%s.%s is %q, and the sdk has %q", codes.enum, code[1], code[2], values)
+			}
 		}
 	}
 }

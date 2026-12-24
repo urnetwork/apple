@@ -36,6 +36,7 @@ struct ContentView: View {
     @EnvironmentObject var connectViewModel: ConnectViewModel
     // the signed-in account's earnings session, which every window shares
     @EnvironmentObject var earningsSessions: EarningsSessions
+    @EnvironmentObject var sidecarHost: SidecarHost
     @StateObject private var snackbarManager = UrSnackbarManager()
     @StateObject private var connectWalletProviderViewModel = ConnectWalletProviderViewModel()
     @ObservedObject private var insufficientBalanceNoticePosts = InsufficientBalanceNoticePosts.shared
@@ -106,7 +107,8 @@ struct ContentView: View {
                             api: api,
                             device: device,
                             earningsSession: earningsSession,
-                            logout: { signOut() },
+                            logout: { signOut(leavesNetwork: true) },
+                            signOutOfApp: { signOut() },
                             welcomeAnimationComplete: $welcomeAnimationComplete,
                             networkId: networkId,
                             introductionComplete: $introductionComplete,
@@ -317,28 +319,41 @@ struct ContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem)
     }
     
-    /// `started` runs once this network is being left, which the person can
-    /// refuse until then, and `finished` once a sign-in can start again.
-    private func signOut(started: (() -> Void)? = nil, finished: (() -> Void)? = nil) {
+    /// With `leavesNetwork` it asks first what that takes, where this device
+    /// is in the person's network, and takes it out of it (SidecarSignOut).
+    /// Else what the device has of the network stays, and the next sign-in
+    /// finds it. `started` runs once the sign-out has begun, which the person
+    /// can refuse until then, and `finished` once a sign-in can start again.
+    private func signOut(
+        leavesNetwork: Bool = false, started: (() -> Void)? = nil, finished: (() -> Void)? = nil
+    ) {
         // warned first while the payout key isn't saved
         BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
-            Task {
-                // no connect from here; the disconnect reaches the sdk before
-                // the sign out, of this account only
-                await connectViewModel.signOut(
-                    currentDevice: { deviceManager.device },
-                    logout: {
-                        // the session's pending product events go out before it ends
-                        ClientEvents.shared.stop()
-                        // and the re-engagement object goes with its queue; the
-                        // logout clears its state (Reengagement.signedOut)
-                        Reengagement.shared.stop()
-                        if deviceManager.logout(finished: finished) {
-                            started?()
-                        }
-                    }
-                )
+            if leavesNetwork {
+                sidecarHost.signOut.begin { signOutOfApp(started: started, finished: finished) }
+            } else {
+                signOutOfApp(started: started, finished: finished)
             }
+        }
+    }
+
+    private func signOutOfApp(started: (() -> Void)?, finished: (() -> Void)?) {
+        Task {
+            // no connect from here; the disconnect reaches the sdk before
+            // the sign out, of this account only
+            await connectViewModel.signOut(
+                currentDevice: { deviceManager.device },
+                logout: {
+                    // the session's pending product events go out before it ends
+                    ClientEvents.shared.stop()
+                    // and the re-engagement object goes with its queue; the
+                    // logout clears its state (Reengagement.signedOut)
+                    Reengagement.shared.stop()
+                    if deviceManager.logout(finished: finished) {
+                        started?()
+                    }
+                }
+            )
         }
     }
 

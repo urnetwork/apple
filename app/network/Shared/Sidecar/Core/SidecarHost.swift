@@ -41,6 +41,18 @@ final class SidecarHost: ObservableObject {
     /// closes, on a phone once the sdk's host has let go of it.
     var onReady: (Ready?) -> Void = { _ in }
 
+    /// The person's Sign out, which leaves the network first. A Mac's sidecar
+    /// is ur's, and stays as it is.
+    private(set) lazy var signOut = SidecarSignOut { [weak self] in
+        #if os(iOS)
+        return self?.connection.openSignOut()
+        #else
+        return nil
+        #endif
+    }
+    /// the sign-in now, whether or not the shell is open for it
+    private weak var signedInDevice: SdkDeviceRemote?
+
     private let connection: Connection
 
     #if os(macOS)
@@ -70,6 +82,11 @@ final class SidecarHost: ObservableObject {
     /// The sign-in, nil signed out, and whether `shell`, the sdk's, is open
     /// for it.
     func setAccount(_ account: Account?, isGateOpen: Bool, shell: SdkSidecarShellViewController?) {
+        if signedInDevice !== account?.device {
+            signedInDevice = account?.device
+            // it was another one's question
+            signOut.forget()
+        }
         let open = isGateOpen ? account : nil
         if self.account?.device !== open?.device {
             self.account = open

@@ -94,6 +94,15 @@ enum KitBody: String {
     init(readState: String) {
         self = readState == "loading" ? .skeleton : KitBody(rawValue: readState) ?? .unavailable
     }
+
+    /// It could not be read, or not by this person: nobody there takes what is
+    /// written on its page.
+    var isRefused: Bool {
+        switch self {
+        case .failed, .locked, .unavailable, .notAllowed: return true
+        case .skeleton, .content, .empty: return false
+        }
+    }
 }
 
 /// The one quiet line over content that is kept from an earlier read.

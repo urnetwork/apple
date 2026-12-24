@@ -49,18 +49,23 @@ private struct BotFeedPage: View {
 
     private var screen: BotFeedScreen? { feed.screen }
     private var shown: KitShown { screen?.shown ?? .loading }
+    /// nobody takes a message where the feed could not be read
+    private var isOff: Bool { host.isOff || shown.body.isRefused }
 
     var body: some View {
         Group {
-            if host.ready == nil, !host.state.isWorking {
+            if host.isOff {
                 SidecarHostStateView()
             } else {
                 list
             }
         }
         .kitPage(title: sidecarText("bot_agents_title"))
-        .kitFoot(isShown: screen != nil) {
-            BotFeedComposer(pages: pages, composer: screen?.composer ?? .init(), draft: kept.feedDraft, controller: feed.controller)
+        .kitFoot(isShown: isOff ? !kept.feedDraft.isEmpty : screen != nil) {
+            BotFeedComposer(
+                pages: pages, composer: screen?.composer ?? .init(), draft: kept.feedDraft, isOff: isOff,
+                controller: feed.controller
+            )
         }
         .sidecarSheet(screen?.open, id: \.id, onClose: { feed.controller?.closeItem() }) { item in
             BotAgentThreadSheet(item: item, shown: KitShown(body: .content), now: now, onRetry: {})
@@ -291,6 +296,7 @@ private struct BotFeedComposer: View {
     let pages: BotFeedPages
     let composer: BotFeedScreen.Composer
     let draft: String
+    let isOff: Bool
     let controller: BotFeedController?
 
     /// more scroll
@@ -300,7 +306,7 @@ private struct BotFeedComposer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
-            if let mentions = composer.mentions, !mentions.isEmpty || composer.canMentionAll {
+            if !isOff, let mentions = composer.mentions, !mentions.isEmpty || composer.canMentionAll {
                 self.mentions(mentions)
             }
             if let outcome = BotAgentWords.outcome(composer) {
@@ -309,15 +315,18 @@ private struct BotFeedComposer: View {
             }
             // who receives it always stands over the field
             let to = composer.isTooLong ? sidecarText("bot_agents_too_long") : BotAgentWords.recipients(composer)
-            Text(verbatim: to)
-                .font(themeManager.currentTheme.kitDetailFont)
-                .foregroundColor(isRefused ? KitTone.danger.textColor : themeManager.currentTheme.textMutedColor)
-                .onChange(of: to) { KitAnnouncement.say($0) }
+            if !isOff {
+                Text(verbatim: to)
+                    .font(themeManager.currentTheme.kitDetailFont)
+                    .foregroundColor(isRefused ? KitTone.danger.textColor : themeManager.currentTheme.textMutedColor)
+                    .onChange(of: to) { KitAnnouncement.say($0) }
+            }
             BotComposer(
                 text: Binding(get: { draft }, set: { pages.type($0) }),
                 prompt: sidecarText("bot_agents_compose_hint"),
                 canSend: composer.canSend && controller != nil,
                 isSending: composer.isSending,
+                isOff: isOff,
                 onSend: { controller?.sendMessage() }
             )
         }

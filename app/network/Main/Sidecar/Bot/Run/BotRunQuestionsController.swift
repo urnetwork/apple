@@ -35,6 +35,19 @@ struct BotQuestionsScreen: SidecarScreenValue {
         /// It is still the person's to answer, or their answer is on its way.
         var isOpen: Bool { stateId == SdkSidecarRunQuestionWaiting || isSending }
         var isSending: Bool { stateId == SdkSidecarRunQuestionSending }
+
+        /// All that it asks: another question as this changes. What the person
+        /// chose or wrote so far is not of it.
+        var asked: [String] {
+            var asked = [id]
+            for part in parts {
+                asked += [part.header, part.question]
+                for option in part.options {
+                    asked += [option.label, option.about, option.preview, option.isRecommended ? "recommended" : ""]
+                }
+            }
+            return asked
+        }
     }
 
     var version: Int64 = 0

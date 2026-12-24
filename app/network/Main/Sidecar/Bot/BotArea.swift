@@ -94,11 +94,21 @@ struct BotArea: View {
             )
         case .attachedRuns(let runId):
             BotAttachedView(runId: runId)
-        // drawn by the tracks that have them (PORTING-BOT.md)
         case .models:
-            SidecarComing(title: sidecarText("models_title"))
+            ModelPickerView(target: ModelPickerTarget(), links: ModelPickerLinks(
+                settings: { open(.account(.models(.models))) },
+                plans: { open(.account(.plans(.home))) },
+                google: { open(.account(.plans(.google))) },
+                providers: { open(.account(.models(.providers))) },
+                canSendToSessions: true
+            ))
         case .fallback:
-            SidecarComing(title: sidecarText("amp_fallback"))
+            BotModelChoice { model in
+                pages.run.controller?.setFallback(model)
+                open.close()
+            }
+        case .account(let route):
+            account(route, open)
         case .amplifiers:
             SidecarComing(title: sidecarText("amp_title"))
         case .programs, .plan, .templates, .skills, .programPage:
@@ -115,6 +125,33 @@ struct BotArea: View {
                 onMemory: { deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))]))) },
                 onPrivacy: { deepLinkRouter.open(.place(.account([.sidecar(.privacy(.privacy))]))) }
             )
+        }
+    }
+
+    /// A page of Account over the Bot's. What it leads to opens here too, and
+    /// what isn't the sidecar's in Account.
+    @ViewBuilder
+    private func account(_ route: SidecarAccountRoute, _ open: SidecarOpen<BotRoute>) -> some View {
+        let links = SidecarAccountOpen(
+            page: { path in
+                if case .sidecar(let route) = path {
+                    open(.account(route))
+                } else {
+                    deepLinkRouter.open(.place(.account([path])))
+                }
+            },
+            back: open.close
+        )
+        switch route {
+        case .models(let route):
+            ModelsArea(route: route, open: links)
+        case .plans(let route):
+            PlansArea(route: route, open: links)
+        case .computeBalance(let route):
+            ComputeBalanceArea(route: route, open: links)
+        default:
+            // nothing here leads to another
+            SidecarHostStateView()
         }
     }
 
@@ -138,24 +175,29 @@ struct BotArea: View {
 }
 
 /// The picker of a model for one thing alone (T4), which hands the choice
-/// back: the one place it is opened from inside a sheet. The models' track
-/// draws it.
+/// back and saves nothing.
 struct BotModelChoice: View {
+    /// the type of task it opens on, "" for Chat
+    var task = ""
+    /// the model there is now, "" for none
+    var pick = ""
     let onChoose: (String) -> Void
 
     var body: some View {
-        SidecarComing(title: sidecarText("models_title"))
+        ModelPickerView(target: ModelPickerTarget(use: .choice, task: task, pick: pick), onDone: onChoose)
     }
 }
 
 /// The same over a page or another sheet, with a way out.
 struct BotModelChoiceSheet: View {
+    var task = ""
+    var pick = ""
     let onCancel: () -> Void
     let onChoose: (String) -> Void
 
     var body: some View {
         NavigationStack {
-            BotModelChoice(onChoose: onChoose)
+            BotModelChoice(task: task, pick: pick, onChoose: onChoose)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel", action: onCancel)

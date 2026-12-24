@@ -10,9 +10,15 @@ import SwiftUI
 
 enum ModelsRoute: Hashable {
     case providers
+    /// the providers, at one of them (T60), or at the question whether to stop
+    /// it
+    case provider(String, isStopAsked: Bool = false)
     case models
-    /// how the calls to a provider's models leave (T24), "" for every one
-    case exits(provider: String)
+    /// the models for a type of task (T4)
+    case picker(taskId: String)
+    /// the models' settings at how the calls to a provider's models leave
+    /// (T24)
+    case exits(ModelExitsAt)
 }
 
 struct ModelsArea: View {
@@ -22,20 +28,27 @@ struct ModelsArea: View {
     var body: some View {
         switch route {
         case .providers:
-            SidecarComing(title: sidecarText("overrun_title"))
+            ModelProvidersView()
+        case .provider(let provider, let isStopAsked):
+            ModelProvidersView(provider: provider, isStopAsked: isStopAsked)
         case .models:
-            // the models' track draws the rest of the page around this row
-            KitScreen(title: sidecarText("models_title")) {
-                KitSection {
-                    KitGroup {
-                        KitRow(title: sidecarText("models_exits_row"), end: .go()) {
-                            open(.models(.exits(provider: "")))
-                        }
-                    }
-                }
-            }
-        case .exits(let provider):
-            ModelExitsView(provider: provider)
+            ModelSettingsView(links: links)
+        case .exits(let exits):
+            ModelSettingsView(exits: exits, links: links)
+        case .picker(let taskId):
+            ModelPickerView(target: ModelPickerTarget(task: taskId), links: ModelPickerLinks(
+                plans: { open(.plans(.home)) },
+                google: { open(.plans(.google)) },
+                providers: { open(.models(.providers)) },
+                canSendToSessions: true
+            ))
         }
+    }
+
+    private var links: ModelSettingsLinks {
+        ModelSettingsLinks(
+            picker: { open(.models(.picker(taskId: $0))) },
+            plans: { open(.plans(.home)) }
+        )
     }
 }

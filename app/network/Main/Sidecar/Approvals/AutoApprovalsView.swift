@@ -140,19 +140,24 @@ private struct AutoApprovalReviewPage: View {
     @State private var isReadingDisclosures = false
 
     var body: some View {
-        KitScreen(
-            title: sidecarText("auto_approvals_turn_on"),
-            primary: review.canSave
-                ? KitAction(label: sidecarText("compute_auto_renew_turn_on")) { controller?.save(review) }
-                : KitAction(label: sidecarText("settings_auto_approval_review")) { isReadingDisclosures = true },
-            isBusy: isSaving
-        ) {
+        KitScreen(title: sidecarText("auto_approvals_turn_on")) {
             if !review.canSave {
                 KitPageNote(sidecarText("auto_approvals_read_first"))
             }
             if let disclosure = review.disclosure {
                 DisclosureSections(text: disclosure)
             }
+            KitRequestEnd()
+        }
+        .kitFoot(request: review.canSave ? review.disclosure?.asked : nil) {
+            KitButton(
+                action: review.canSave
+                    ? KitAction(label: sidecarText("compute_auto_renew_turn_on"), needsAll: true) {
+                        controller?.save(review)
+                    }
+                    : KitAction(label: sidecarText("settings_auto_approval_review")) { isReadingDisclosures = true },
+                weight: .primary, isFullWidth: true, isBusy: isSaving
+            )
         }
         // back from it the choice is made again, as the review was of what was
         // read before

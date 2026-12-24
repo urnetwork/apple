@@ -118,9 +118,11 @@ struct KitRow<Leading: View>: View {
                     .padding(.trailing, KitSpace.xs)
             }
         case .act(let act):
-            HStack(spacing: 0) {
+            // a control of its own too, under the words where it is long
+            KitSplitLayout(gap: 0) {
                 tappable
                 KitButton(action: act, weight: .text)
+                    .padding(.leading, KitSpace.edge - KitSpace.s)
                     .padding(.trailing, KitSpace.s)
             }
         case .choice(let isChosen):
@@ -418,7 +420,8 @@ struct KitSplitLayout: Layout {
     }
 }
 
-/// Rows on one card.
+/// Rows on one card, with a hairline between each two of its children: what is
+/// to stand without one goes in a stack of its own.
 struct KitGroup<Content: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -426,7 +429,15 @@ struct KitGroup<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // on several views a modifier is on each of them, however many
+            // show. The first one's line lies past the card's edge, where the
+            // card clips it
             content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .top) {
+                    KitHairline()
+                        .offset(y: -KitSpace.hairline)
+                }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(themeManager.currentTheme.tintedBackgroundBase)
@@ -449,10 +460,24 @@ struct KitRows<Row: Identifiable, Content: View>: View {
 }
 
 extension View {
-    /// This row's part of its card: the fill, the corners that are the card's,
-    /// and the hairline from the row above.
+    /// This row's part of its card, for rows that aren't in a KitGroup: the
+    /// fill, the corners that are the card's, and the hairline from the row
+    /// above.
     func kitSegment(_ place: KitPlace) -> some View {
         modifier(KitSegment(place: place))
+    }
+}
+
+/// What parts two rows of a card.
+private struct KitHairline: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    var body: some View {
+        Rectangle()
+            .fill(themeManager.currentTheme.borderBaseColor)
+            .frame(height: KitSpace.hairline)
+            .padding(.leading, KitSpace.edge)
+            .accessibilityHidden(true)
     }
 }
 
@@ -466,10 +491,7 @@ private struct KitSegment: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .top) {
                 if !place.startsCard {
-                    Rectangle()
-                        .fill(themeManager.currentTheme.borderBaseColor)
-                        .frame(height: KitSpace.hairline)
-                        .padding(.leading, KitSpace.edge)
+                    KitHairline()
                 }
             }
             .background(themeManager.currentTheme.tintedBackgroundBase)
@@ -511,11 +533,13 @@ struct KitNote: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let text: String
+    /// nil for a plain one
+    var tone: KitTone?
 
     var body: some View {
         Text(verbatim: text)
             .font(themeManager.currentTheme.kitDetailFont)
-            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .foregroundColor(tone?.textColor ?? themeManager.currentTheme.textMutedColor)
             .padding(.horizontal, KitSpace.edge)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

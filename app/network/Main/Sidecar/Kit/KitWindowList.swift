@@ -132,6 +132,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                             }
                         }
                         endLine(lastEnd)
+                        KitRequestEnd(isLast: !lastEnd.hasMore)
                         mark(.last)
                     }
                     .padding(.horizontal, KitSpace.edge)

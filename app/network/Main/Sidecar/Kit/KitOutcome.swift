@@ -59,30 +59,36 @@ struct KitPageNote: View {
 }
 
 /// A text whole on its card, to read and to copy: what an act does, or a
-/// number to compare, which reads left to right in every language.
+/// number to compare, which reads left to right in every language. What a
+/// person decides by `isExact`: its lines go on as KitCodeText has it.
 struct KitCardText: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let text: String
     var isCode = false
+    var isExact = false
     var isMuted = false
     /// what a person reads before they agree, in the size of a message
     var isLarge = false
 
     var body: some View {
-        let words = Text(verbatim: text)
-            .foregroundColor(isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor)
-            .textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        words
             .padding(.horizontal, KitSpace.edge)
             .padding(.vertical, KitSpace.m)
-        if isCode {
-            words
-                .font(themeManager.currentTheme.kitCodeFont)
-                .environment(\.layoutDirection, .leftToRight)
+    }
+
+    @ViewBuilder
+    private var words: some View {
+        if isCode || isExact {
+            KitCodeText(
+                text: text, face: isCode ? .code : isLarge ? .body : .detail, isMuted: isMuted, isWords: !isCode
+            )
         } else {
-            words
+            Text(verbatim: text)
                 .font(isLarge ? themeManager.currentTheme.kitBodyFont : themeManager.currentTheme.kitDetailFont)
+                .foregroundColor(isMuted ? themeManager.currentTheme.textMutedColor : themeManager.currentTheme.textColor)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

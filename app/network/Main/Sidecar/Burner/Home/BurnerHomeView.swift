@@ -132,6 +132,8 @@ private struct BurnerHomePage: View {
         KitSection {
             top(screen)
         }
+        // the first address is asked for above
+        ComputeSuggestion(isBurner: true, isUsed: screen.canWrite, onStart: nil)
         if KitRules.tier(count: screen.categoryCount + screen.inboxCount + screen.groupCount) == .large {
             KitSection {
                 KitSearch(text: $filter, label: sidecarText("burner_filter_home"))
@@ -167,10 +169,8 @@ private struct BurnerHomePage: View {
                     isSelected: open.selected == .outbox,
                     action: { open(.outbox) }
                 )
-                .kitSegment(screen.create == nil ? .middle : .first)
             }
             indexer(screen)
-                .kitSegment(screen.create == nil || 0 < (outbox?.count ?? 0) ? .last : .only)
         }
     }
 
@@ -454,7 +454,6 @@ private struct BurnerNewInboxSheet: View {
                     )
                     if !isMade, let sendWhenApproved {
                         BurnerSendWhenApprovedRow(isOn: sendWhenApproved) { controller?.setSendWhenApproved($0) }
-                            .kitSegment(.last)
                     }
                 }
             }

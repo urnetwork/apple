@@ -10,15 +10,57 @@ import SwiftUI
 import URnetworkSdk
 
 struct BotRunFoot: View {
+    @EnvironmentObject private var host: SidecarHost
     @EnvironmentObject private var themeManager: ThemeManager
 
     @ObservedObject var run: BotHolder<BotRunController>
     @ObservedObject var thread: BotHolder<BotThreadController>
     @ObservedObject var kept: BotRunKept
+    /// what stands over the field takes no more, and scrolls
+    let most: CGFloat
     let onType: (String) -> Void
     let onCommand: (String) -> Void
 
     var body: some View {
+        let screen = run.screen
+        // nobody takes a message where the run could not be read
+        let isOff = host.isOff || screen?.shown.body.isRefused == true
+        if hasLines {
+            KitScrollPart(most: most) {
+                VStack(alignment: .leading, spacing: KitSpace.s) { lines }
+            }
+        }
+        if !isOff || !kept.draft.isEmpty {
+            HStack(alignment: .bottom, spacing: 0) {
+                let name = screen?.session?.name ?? ""
+                BotComposer(
+                    text: Binding(get: { kept.draft }, set: { onType($0) }),
+                    prompt: name.isEmpty
+                        ? sidecarText("bot_run_placeholder") : sidecarText("bot_run_reply_to", sidecarName(name)),
+                    sendLabel: screen?.canQueue == true ? sidecarText("bot_run_steer") : String(localized: "Send"),
+                    canSend: screen?.canSend == true && run.controller != nil,
+                    isSending: screen?.isSending == true,
+                    isOff: isOff,
+                    onSend: { run.controller?.sendMessage() }
+                )
+                if !more.isEmpty {
+                    KitMenuButton(actions: more, label: sidecarText("bot_run_stop"))
+                }
+            }
+        }
+    }
+
+    private var hasLines: Bool {
+        let screen = run.screen
+        return thread.screen?.isReconnecting == true || screen?.notice != nil
+            || screen?.model.flatMap { BotRunWords.hold($0.holdId) } != nil
+            || thread.screen?.waitingToGo.isEmpty == false || screen?.commands.isEmpty == false
+            || screen?.isDraftTooLong == true
+    }
+
+    /// What went wrong, what waits to be taken, and what is typed can become.
+    @ViewBuilder
+    private var lines: some View {
         let screen = run.screen
         if thread.screen?.isReconnecting == true {
             KitStaleLine(text: sidecarText("sidecar_state_offline"))
@@ -52,21 +94,6 @@ struct BotRunFoot: View {
         }
         if screen?.isDraftTooLong == true {
             KitNote(text: sidecarText("bot_run_too_long"))
-        }
-        HStack(alignment: .bottom, spacing: 0) {
-            let name = screen?.session?.name ?? ""
-            BotComposer(
-                text: Binding(get: { kept.draft }, set: { onType($0) }),
-                prompt: name.isEmpty
-                    ? sidecarText("bot_run_placeholder") : sidecarText("bot_run_reply_to", sidecarName(name)),
-                sendLabel: screen?.canQueue == true ? sidecarText("bot_run_steer") : String(localized: "Send"),
-                canSend: screen?.canSend == true && run.controller != nil,
-                isSending: screen?.isSending == true,
-                onSend: { run.controller?.sendMessage() }
-            )
-            if !more.isEmpty {
-                KitMenuButton(actions: more, label: sidecarText("bot_run_stop"))
-            }
         }
     }
 

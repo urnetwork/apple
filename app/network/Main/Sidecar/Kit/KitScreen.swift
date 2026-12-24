@@ -218,6 +218,9 @@ struct KitSheet<Content: View, Foot: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let heading: String
+    /// what the foot agrees to, all of it, nil for nothing: an action there
+    /// with `needsAll` waits until the end of the content was on the screen
+    var request: AnyHashable?
     @ViewBuilder let content: Content
     @ViewBuilder let foot: Foot
 
@@ -229,11 +232,19 @@ struct KitSheet<Content: View, Foot: View>: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, KitSpace.edge)
                 .padding(.top, KitSpace.xl)
-            KitColumn {
-                content
+            if let request {
+                KitColumn {
+                    content
+                    KitRequestEnd()
+                }
+                .kitFoot(request: request) { foot }
+            } else {
+                KitColumn {
+                    content
+                }
+                foot
+                    .padding(KitSpace.edge)
             }
-            foot
-                .padding(KitSpace.edge)
         }
         .frame(maxWidth: TabletLayout.contentWidth)
         .frame(maxWidth: .infinity)

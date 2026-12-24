@@ -17,6 +17,8 @@ struct IndexerPlaces {
     let onMove: () -> Void
     /// the credits that pay for a month
     let onCredits: () -> Void
+    /// a machine in the person's own cloud (CL1)
+    let onCloud: () -> Void
 }
 
 struct IndexerView: View {
@@ -34,6 +36,7 @@ private struct IndexerPage: View {
     let controller: IndexerController?
     let places: IndexerPlaces
 
+    @Environment(\.computePlans) private var plans
     @State private var step: IndexerStep?
 
     private var shown: KitShown { screen?.shown ?? .loading }
@@ -138,8 +141,7 @@ private struct IndexerPage: View {
         )
     }
 
-    /// nil for a way this app has no screen of yet: the cloud wizard (CL1),
-    /// and an enclave's offer with its price (T67).
+    /// nil for a way that can't be opened here.
     private func opens(_ way: String) -> (() -> Void)? {
         switch way {
         case SdkSidecarMailIndexerComputer:
@@ -148,6 +150,11 @@ private struct IndexerPage: View {
             return places.onPair
         case SdkSidecarMailIndexerMove:
             return places.onMove
+        case SdkSidecarMailIndexerCloud:
+            return places.onCloud
+        case SdkSidecarMailIndexerSellers:
+            // an enclave's offer with its price (T67)
+            return plans.map { plans in { plans.openEnclave(isIndexer: true) } }
         default:
             return nil
         }
@@ -291,7 +298,6 @@ private struct IndexerMachineRows: View {
             supportingLines: 3,
             action: onKeeper
         )
-        .kitSegment(.last)
     }
 
     private var menu: [KitAction] {

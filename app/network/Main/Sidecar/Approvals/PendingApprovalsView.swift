@@ -61,6 +61,7 @@ private struct PendingApprovalsList: View {
             KitOutcome(PendingApprovalWords.outcome(
                 id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId
             ))
+            ComputeRequests()
             KitRead(shown: screen.shown, words: words, onRetry: { controller?.refresh() }) {}
                 .padding(.top, KitSpace.gap(.block))
         }
@@ -81,15 +82,17 @@ private struct PendingApprovalPage: View {
         KitScreen(title: PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)) {
             KitOutcome(PendingApprovalWords.outcome(id: screen.outcomeId, text: screen.outcomeText))
             KitPageNote(approval.refusedText)
+            // first, or they stand under all of what they are about
+            ForEach(PendingApprovalWords.warnings(approval, ofEvents: false), id: \.self) { warning in
+                KitNote(text: warning, tone: .caution)
+                    .padding(.top, KitSpace.gap(.block))
+            }
             facts(about)
             safety
             if !approval.text.isEmpty {
                 KitSection {
-                    KitGroup { KitCardText(text: approval.text) }
+                    KitGroup { KitCardText(text: approval.text, isExact: true) }
                 }
-            }
-            ForEach(Array(approval.flags.enumerated()), id: \.offset) { _, flag in
-                KitPageNote(flag)
             }
             ForEach(approval.events) { event in
                 KitSection { card(event) }
@@ -108,9 +111,20 @@ private struct PendingApprovalPage: View {
                     }
                 }
             }
+            KitRequestEnd()
             facts(ids, title: sidecarText("approval_for_support"))
         }
-        .kitFoot(isShown: approval.offersApprove || approval.canDeny || approval.canRevoke) { decisions }
+        .kitFoot(
+            isShown: approval.offersApprove || approval.canDeny || approval.canRevoke,
+            request: AnyHashable(approval.asked)
+        ) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                if approval.offersApprove {
+                    PendingApprovalWarnings(warnings: PendingApprovalWords.warnings(approval, ofEvents: true))
+                }
+                decisions
+            }
+        }
         .kitConfirmation($confirmation)
     }
 
@@ -155,11 +169,11 @@ private struct PendingApprovalPage: View {
                 isEnabled: isIdle,
                 isWhole: true
             )
-            KitFacts(facts: event.fields.map(PendingApprovalWords.fact))
             ForEach(Array(event.flags.enumerated()), id: \.offset) { _, flag in
-                KitNote(text: flag)
+                KitNote(text: flag, tone: .caution)
                     .padding(.vertical, KitSpace.s)
             }
+            KitFacts(facts: event.fields.map(PendingApprovalWords.fact))
         }
     }
 
@@ -212,7 +226,7 @@ private struct PendingApprovalPage: View {
     }
 
     private var approve: KitAction {
-        KitAction(label: sidecarText("bot_run_approve"), isEnabled: approval.canApprove && isIdle) {
+        KitAction(label: sidecarText("bot_run_approve"), isEnabled: approval.canApprove && isIdle, needsAll: true) {
             controller?.approve(approval)
         }
     }
@@ -245,6 +259,26 @@ private struct PendingApprovalPage: View {
             KitButton(action: deny, weight: .secondary, isFullWidth: true, isBusy: isDenying)
         } else {
             KitButton(action: approve, weight: .primary, isFullWidth: true, isBusy: isApproving)
+        }
+    }
+}
+
+/// Over the buttons of a request that is longer than the page: nobody comes to
+/// Approve without a sign that it warns of something.
+private struct PendingApprovalWarnings: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.kitIsRequestLong) private var isLong
+
+    let warnings: [String]
+
+    var body: some View {
+        if isLong, !warnings.isEmpty {
+            Text(verbatim: warnings.joined(separator: "\n"))
+                .font(themeManager.currentTheme.kitDetailFont)
+                .foregroundColor(KitTone.caution.textColor)
+                // all of them stand at the top of the page
+                .lineLimit(3)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

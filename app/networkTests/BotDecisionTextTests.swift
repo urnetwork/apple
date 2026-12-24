@@ -125,11 +125,11 @@ struct BotDecisionTextTests {
     // MARK: what a remote harness exposes (T3)
 
     @Test func whatAMachinesHolderCouldRead() {
-        let terms = BotEnclaveScreen.Terms(
+        let terms = ComputePlansScreen.Terms(
             name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "", regionClaim: "",
-            hourNanoUsd: 1, isReserved: false, reserveNanoUsd: 0
+            hourNanoUsd: 1, isReserved: false, reserveNanoUsd: 0, isIndexer: false
         )
-        let disclosures: [(String) -> BotEnclaveScreen.Disclosure] = [
+        let disclosures: [(String) -> ComputePlansScreen.Disclosure] = [
             { .init(id: "one", version: 1, label: "", asks: $0, summary: "", exposed: [], privateLines: []) },
             { .init(id: "one", version: 1, label: "", asks: "", summary: "", exposed: [$0], privateLines: []) },
             { .init(id: "one", version: 1, label: "", asks: "", summary: "", exposed: [], privateLines: [$0]) },
@@ -137,7 +137,7 @@ struct BotDecisionTextTests {
         for disclosure in disclosures {
             expectWhole { text in
                 VStack(spacing: 0) {
-                    BotEnclaveReview(terms: terms, disclosure: disclosure(text), controller: nil)
+                    ComputeEnclaveReview(terms: terms, disclosure: disclosure(text), controller: nil)
                 }
             }
         }

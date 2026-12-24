@@ -18,7 +18,7 @@ struct ConnectedAppsArea: View {
     var body: some View {
         switch route {
         case .home:
-            SidecarComing(title: sidecarText("account_connected_apps"), line: sidecarText("coming_connected_apps_line"))
+            ConnectedAppsView()
         }
     }
 }

@@ -22,6 +22,9 @@ struct KitAction: Identifiable {
     /// it deletes, stops or signs out: drawn in the danger color
     var isDanger = false
     var isEnabled = true
+    /// it approves what an agent asks, and waits until the end of that was on
+    /// the screen (KitRequestSeen)
+    var needsAll = false
     /// a setting in a menu, with a check while it is on: `run` changes it.
     /// Nil for an act
     var isOn: Bool?
@@ -47,20 +50,31 @@ enum KitWeight {
 /// its way, and takes no second tap.
 struct KitButton: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.kitIsEndSeen) private var isEndSeen
 
     let action: KitAction
     var weight: KitWeight = .secondary
     var isFullWidth = false
     var isBusy = false
 
+    private var isWaiting: Bool { action.needsAll && !isEndSeen }
+    private var isEnabled: Bool { action.isEnabled && !isWaiting }
+
     var body: some View {
+        button
+            // why it is dimmed
+            .accessibilityHint(Text(verbatim: isWaiting ? sidecarText("approval_more_below") : ""))
+    }
+
+    @ViewBuilder
+    private var button: some View {
         switch weight {
         case .primary:
             UrButton(
                 text: "",
                 action: action.run,
                 style: action.isDanger ? .danger : .primary,
-                enabled: action.isEnabled,
+                enabled: isEnabled,
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
                 words: action.label,
@@ -71,7 +85,7 @@ struct KitButton: View {
                 text: "",
                 action: action.run,
                 style: action.isDanger ? .outlineDanger : .outlineSecondary,
-                enabled: action.isEnabled,
+                enabled: isEnabled,
                 isFullWidth: isFullWidth,
                 isProcessing: isBusy,
                 words: action.label,
@@ -93,12 +107,12 @@ struct KitButton: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(!action.isEnabled || isBusy)
+            .disabled(!isEnabled || isBusy)
         }
     }
 
     private var textColor: Color {
-        if !action.isEnabled || isBusy {
+        if !isEnabled || isBusy {
             return themeManager.currentTheme.textMutedColor
         }
         return action.isDanger ? themeManager.currentTheme.dangerColor : themeManager.currentTheme.accentTextColor
@@ -213,6 +227,7 @@ struct KitActions: View {
 /// them.
 struct KitMenuButton: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.kitIsEndSeen) private var isEndSeen
 
     let actions: [KitAction]
     let label: String
@@ -221,7 +236,7 @@ struct KitMenuButton: View {
         Menu {
             ForEach(actions) { action in
                 item(action)
-                    .disabled(!action.isEnabled)
+                    .disabled(!action.isEnabled || (action.needsAll && !isEndSeen))
             }
         } label: {
             Image(systemName: "ellipsis")
@@ -429,7 +444,7 @@ struct KitChoice<ID: Hashable>: View {
 
     private var rows: some View {
         KitGroup {
-            ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
+            ForEach(options) { option in
                 KitRow(
                     title: option.label,
                     supporting: option.detail,
@@ -438,7 +453,6 @@ struct KitChoice<ID: Hashable>: View {
                     isWhole: true,
                     action: { onSelect(option.id) }
                 )
-                .kitSegment(KitRules.place(index: index, count: options.count))
             }
         }
         .accessibilityElement(children: .contain)

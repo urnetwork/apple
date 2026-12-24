@@ -27,6 +27,22 @@ struct DisclosureText {
     /// since the person last opened it whole
     let isChanged: Bool
 
+    /// What a person agrees to with it, all of it.
+    var asked: AnyHashable {
+        AnyHashable([id, summary, label, asks] + exposed + privateLines)
+    }
+
+    /// What the disclosure is about, for a title over it: never its summary,
+    /// which it says first. Nil for one that this build has no words for.
+    static func subject(ofId id: String) -> String? {
+        switch id.prefix(while: { $0 != ":" }) {
+        case "search": return sidecarText("compute_service_web_search")
+        case "support": return sidecarText("support_urnetwork")
+        case "approvals": return sidecarText("settings_auto_approval_title")
+        default: return nil
+        }
+    }
+
     init(_ text: SdkSidecarDisclosureText) {
         version = text.version
         id = text.id_

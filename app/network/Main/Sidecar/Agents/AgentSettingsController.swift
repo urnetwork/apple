@@ -135,6 +135,11 @@ final class AgentSettingsController: SidecarScreenController {
                 undoId: snapshot.undoSetting,
                 errorId: snapshot.errorId
             )
+            #if os(macOS)
+            if [.content, .empty].contains(next.foldersShown.body), !next.hasMoreFolders {
+                PickedFolders.shared.keepOnly(next.folders.map(\.path))
+            }
+            #endif
             return true
         }
     }
@@ -155,8 +160,10 @@ final class AgentSettingsController: SidecarScreenController {
     }
     func askRevoke(_ approval: AgentSettingsScreen.Approval) { settings.askRevoke(approval.id) }
     func askRemove(_ folder: AgentSettingsScreen.Folder) { settings.askRemoveFolder(folder.path) }
+    #if os(macOS)
     /// Watches a folder that the person picked with the system's own picker.
-    func add(folder: URL) { settings.addFolder(folder.path) }
+    func add(folder: URL) { settings.addFolder(PickedFolders.shared.keep(folder)) }
+    #endif
     func cancelReview() { settings.cancelReview() }
     /// Does what the open review asks about, by what was shown of it.
     func confirm(_ review: AgentSettingsScreen.Review) { settings.confirm(review.revision) }

@@ -107,12 +107,12 @@ struct ModelCombinationPage: View {
     private func file(_ file: ModelPickerScreen.File) -> some View {
         if file.stateId == SdkSidecarModelFileWhole {
             KitRow(
-                title: sidecarText("models_downloaded"),
+                title: SidecarDeviceWords.modelDownloaded,
                 supporting: ModelWords.file(file),
                 end: .act(KitAction(label: String(localized: "Remove"), isDanger: true) {
                     confirmation = KitConfirmation(
                         title: sidecarText("models_remove_title", sidecarName(row.name)),
-                        message: sidecarText("models_remove_line"),
+                        message: SidecarDeviceWords.modelRemove,
                         action: KitAction(label: String(localized: "Remove"), isDanger: true) {
                             controller?.remove(row)
                         }

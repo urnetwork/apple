@@ -177,7 +177,8 @@ extension SetUpScreen {
         codeId == SetUpName.codeOff ? sidecarText("recovery_code_old_stays") : sidecarText("recovery_code_old_until")
     }
 
-    // an app on the Mac isn't what holds its mail: deleting it loses nothing
+    // a Mac keeps the app's folder, and the mail in it, when the app goes to
+    // the Trash: only the computer's loss is named
     #if os(macOS)
     private static var ownStorePlan: String { sidecarText("set_up_free_plan_computer") }
     static var onlyDeviceStore: String { sidecarText("only_device_store_computer") }

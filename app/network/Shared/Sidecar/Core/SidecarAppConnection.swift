@@ -1,25 +1,48 @@
 //
-//  SidecarPhoneConnection.swift
+//  SidecarAppConnection.swift
 //  URnetwork
 //
-//  An iPhone's or iPad's connection to the sidecar, whose core runs in the
-//  app. The sdk's SidecarAppHost opens it, pauses it while the person is away
-//  for a moment, and closes it (DESIGN.md 18.4): this tells it what only the
-//  app knows, and reads where it stands. The key is in the Keychain
-//  (SidecarKeychainStore) and the sealed state in the app's own container.
-//  Never the bridge, which is the VPN component's, and never the tunnel
-//  extension's memory. A Mac runs none in the app (SidecarDaemonConnection).
+//  The app's connection to the sidecar, whose core runs in the app on every
+//  Apple device. The sdk's SidecarAppHost opens and closes it (DESIGN.md
+//  18.4): this tells it what only the app knows, and reads where it stands.
+//  The key is in the Keychain (SidecarKeychainStore) and the sealed state in
+//  the app's own container. Never the bridge, which is the VPN component's,
+//  and never the tunnel extension's memory.
+//
+//  A phone's pauses while the person is away for a moment, then closes. A
+//  Mac's works for as long as the app runs, with a window or without. Each of
+//  the two Mac builds has a container and Keychain items of its own, and so
+//  does a ur the person installed: none of them sees another's.
 //
 
-#if os(iOS)
 import Network
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 // its objects may be called from any thread, which its headers don't say
 @preconcurrency import URnetworkSdk
 
+/// A network signed in on this device. A sign-in is one device client, since
+/// each sign-in mints a new one.
+struct SidecarAccount {
+    /// as the sdk prints an Id
+    let networkId: String
+    let deviceClientId: String
+    /// the app's device, which the sidecar is a child of
+    let device: SdkDeviceRemote
+}
+
 @MainActor
-final class SidecarPhoneConnection {
-    typealias Account = SidecarAccount<SdkDeviceRemote>
+final class SidecarAppConnection {
+    typealias Account = SidecarAccount
+
+    #if os(macOS)
+    /// What the sdk's desktop class lets a Mac's sidecar use, which comes on
+    /// top of what the app needs for the rest (SdkSetMemoryLimit).
+    nonisolated static let memoryByteCount: Int64 = 128 * 1024 * 1024
+    #endif
 
     /// The Sidecar a screen may open its view controller on. `id` is another
     /// for each one.
@@ -52,17 +75,18 @@ final class SidecarPhoneConnection {
     private var account: Account?
     private var shell: SdkSidecarShellViewController?
     private var isForeground = false
-    /// the phone's own interfaces: a tunnel over none of them reaches nothing
+    /// the device's own interfaces: a tunnel over none of them reaches nothing
     private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
     private var use: SidecarUse?
 
     /// The host reads the sign-in from the device, whose calls may wait on the
     /// tunnel, so it is told of one here, in order.
-    private let queue = DispatchQueue(label: "network.ur.sidecar.phone", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "network.ur.sidecar.app", qos: .userInitiated)
     /// the sign-ins the host has not taken yet: until then what it says is of
     /// the one before
     private var handoverCount = 0
 
+    #if os(iOS)
     private var pauseTask = UIBackgroundTaskIdentifier.invalid
     /// how long iOS is asked to let the sidecar finish as the person leaves
     private static let pauseSeconds: TimeInterval = 5
@@ -72,6 +96,11 @@ final class SidecarPhoneConnection {
 
     /// A tuning ran in this app when a page last looked.
     var isTuning = false
+    #else
+    /// holds off App Nap and automatic termination while a sidecar is open;
+    /// the Mac still sleeps when idle
+    private var activity: NSObjectProtocol?
+    #endif
 
     // MARK: what the app tells it
 
@@ -82,8 +111,8 @@ final class SidecarPhoneConnection {
             if isGateOpen {
                 // no folder of the app's own to keep its state in
                 publish(
-                    .unavailable(code: SidecarPhoneName.unavailableOpenFailed), ready: nil,
-                    help: SidecarHelp(reasonId: next == nil ? "" : SidecarPhoneName.unavailableOpenFailed)
+                    .unavailable(code: SidecarAppName.unavailableOpenFailed), ready: nil,
+                    help: SidecarHelp(reasonId: next == nil ? "" : SidecarAppName.unavailableOpenFailed)
                 )
             }
             return
@@ -100,11 +129,18 @@ final class SidecarPhoneConnection {
             shell = nextShell
         }
         let device = next?.device
+        #if os(macOS)
+        let networkId = next?.networkId
+        #endif
         queue.async { [weak self] in
             if isOtherShell {
                 host.setShell(nextShell)
             }
             if isOther {
+                #if os(macOS)
+                // the sidecar reads them as soon as it opens
+                PickedFolders.shared.open(networkId: networkId)
+                #endif
                 host.setDevice(device)
                 DispatchQueue.main.async { [weak self] in
                     MainActor.assumeIsolated {
@@ -122,21 +158,29 @@ final class SidecarPhoneConnection {
         queue.async { host.signInChanged() }
     }
 
-    /// Whether the app is in front. What is over it for a moment counts as
-    /// leaving.
+    /// Whether the app is in front. On a phone what is over it for a moment
+    /// counts as leaving; a Mac's sidecar works on behind other windows.
     func setForeground(_ foreground: Bool) {
         guard isForeground != foreground else { return }
         isForeground = foreground
         guard let host else { return }
+        #if os(iOS)
         tellForeground(host)
         if !foreground {
             finishPausing()
         }
+        #else
+        if foreground {
+            // what was refused is tried again each time the person comes back
+            host.retry()
+            queue.async { host.checkClock() }
+        }
+        #endif
     }
 
     /// Asks once more for what was refused, or for the keychain.
     func retry() {
-        // the person's press says that the phone is unlocked
+        // the person's press says that the device is unlocked
         host?.setUserUnlocked(true)
         host?.retry()
     }
@@ -152,43 +196,74 @@ final class SidecarPhoneConnection {
     private func open() -> SdkSidecarAppHost? {
         guard let settings = SdkDefaultSidecarAppHostSettings(), let root = Self.stateRoot() else { return nil }
         settings.stateRoot = root.path
+        // where the Bot's sessions keep their files, so that a sign-out and the
+        // erase of a deleted network count and take them too
+        settings.workspaceDirectory = BotWorkspace.path
+        #if os(iOS)
         settings.hostClass = SdkSidecarHostClassIos
+        #else
+        settings.hostClass = SdkSidecarHostClassDesktop
+        // it works for as long as the app runs, with a window or without
+        settings.keepRunning = true
+        #endif
         // no presence signer: another device approves (DESIGN.md 16.6)
         guard let host = SdkNewSidecarAppHost(settings, SidecarKeychainStore(), nil) else { return nil }
         self.host = host
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
-        listenerSub = host.add(SidecarPhoneChanges { [weak self] in
+        host.setGoAppEngine(SidecarGoAppEngineHost())
+        listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     self?.read()
                 }
             }
         })
-        // both for the app's life, as the host is. The core's waits stop while
-        // the phone sleeps, and a set clock moves what they wait for
+        // all for the app's life, as the host is. The core's waits stop while
+        // the device sleeps, and a set clock moves what they wait for
         // (UI-HANDOFF 4.3)
         NotificationCenter.default.addObserver(
             forName: .NSSystemClockDidChange, object: nil, queue: nil
         ) { [queue] _ in
             queue.async { host.checkClock() }
         }
+        #if os(iOS)
         NotificationCenter.default.addObserver(
             forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
         ) { _ in
             host.lowMemory()
         }
+        #else
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: nil
+        ) { [queue] _ in
+            queue.async { host.checkClock() }
+        }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didMountNotification, object: nil, queue: nil
+        ) { [queue] _ in
+            queue.async { PickedFolders.shared.reopen() }
+        }
+        #endif
         // the first path comes at once, then each change of it
         pathMonitor.pathUpdateHandler = { path in
             host.setOffline(path.status == .unsatisfied)
         }
         pathMonitor.start(queue: queue)
         use = SidecarUse { host.used() }
+        #if os(iOS)
         tellForeground(host)
+        #else
+        // an app that runs means that the person signed in to the Mac. It is
+        // in front for the host as long as it runs, so nothing pauses
+        host.setUserUnlocked(true)
+        host.setForeground(true)
+        #endif
         return host
     }
 
+    #if os(iOS)
     private func tellForeground(_ host: SdkSidecarAppHost) {
         if isForeground {
             // an app in front means the phone was unlocked since it started
@@ -223,6 +298,32 @@ final class SidecarPhoneConnection {
         UIApplication.shared.endBackgroundTask(pauseTask)
         pauseTask = .invalid
     }
+    #else
+    /// The app quits: the sidecar closes and keeps its state. What it was
+    /// doing goes on at the next start.
+    func close(_ closed: @escaping () -> Void) {
+        listenerSub?.close()
+        listenerSub = nil
+        pathMonitor.cancel()
+        holdAwake(false)
+        guard let host else {
+            closed()
+            return
+        }
+        host.close(withCallback: SidecarAppClosed(closed))
+    }
+
+    private func holdAwake(_ isHeld: Bool) {
+        if isHeld, activity == nil {
+            activity = ProcessInfo.processInfo.beginActivity(
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "Mail and agents on this Mac"
+            )
+        } else if !isHeld, let activity {
+            ProcessInfo.processInfo.endActivity(activity)
+            self.activity = nil
+        }
+    }
+    #endif
 
     /// Where every network's sealed state is: the app's own container, where
     /// neither the extension nor a backup reaches it. It opens only with the
@@ -251,7 +352,7 @@ final class SidecarPhoneConnection {
 
     private func read() {
         guard handoverCount == 0, let snapshot = host?.getSnapshot() else { return }
-        let reading = SidecarPhoneReading(
+        let reading = SidecarAppReading(
             state: snapshot.stateId,
             reason: snapshot.reasonId,
             message: snapshot.message,
@@ -281,6 +382,9 @@ final class SidecarPhoneConnection {
         ready = nextReady
         opened = nextOpened
         help = nextHelp
+        #if os(macOS)
+        holdAwake(state != .off && state != .notSignedIn)
+        #endif
         onChange()
     }
 
@@ -289,8 +393,23 @@ final class SidecarPhoneConnection {
     }
 }
 
+#if os(macOS)
+/// The host's answer that everything has closed, on an sdk thread.
+private final class SidecarAppClosed: NSObject, SdkSidecarResultCallbackProtocol {
+    private let closed: () -> Void
+
+    init(_ closed: @escaping () -> Void) {
+        self.closed = closed
+    }
+
+    func result(_ result: SdkSidecarResult?, err: (any Error)?) {
+        closed()
+    }
+}
+#endif
+
 /// The host's listener, on an sdk thread.
-private final class SidecarPhoneChanges: NSObject, SdkSidecarAppHostListenerProtocol {
+private final class SidecarAppChanges: NSObject, SdkSidecarAppHostListenerProtocol {
     private let changed: () -> Void
 
     init(_ changed: @escaping () -> Void) {
@@ -301,4 +420,3 @@ private final class SidecarPhoneChanges: NSObject, SdkSidecarAppHostListenerProt
         changed()
     }
 }
-#endif

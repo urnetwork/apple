@@ -13,17 +13,6 @@ struct SidecarDeveloperSection: View {
     @EnvironmentObject private var sidecarShell: SidecarShell
     @EnvironmentObject private var sidecarHost: SidecarHost
 
-    private var standing: String {
-        // a Mac's connection in the sdk's own ids, since its words are only
-        // for where there is none
-        if case .daemon(let daemon) = sidecarHost.state {
-            return ["ur", daemon.daemonVersion, daemon.state, daemon.reason, daemon.busy]
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-        }
-        return sidecarHost.state.words
-    }
-
     var body: some View {
         if SidecarShellBuild.hasDeveloperSwitch {
             Section {
@@ -36,13 +25,13 @@ struct SidecarDeveloperSection: View {
                         .foregroundColor(themeManager.currentTheme.textColor)
                 }
                 HStack {
-                    Text(verbatim: standing)
+                    Text(verbatim: sidecarHost.state.words)
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
                     Spacer()
                     if sidecarHost.state.action == .retry {
                         Button("Retry") {
-                            sidecarHost.perform(.retry)
+                            sidecarHost.retry()
                         }
                     }
                 }

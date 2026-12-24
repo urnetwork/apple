@@ -38,7 +38,7 @@ struct SidecarGuestSettings: View {
                 }
             }
             #if os(macOS)
-            KeepRunningSection()
+            StartAtSignInSection()
             #endif
         }
         .asksForAccount($isPresentedCreateAccount, urApiService: urApiService)

@@ -5,7 +5,7 @@
   team-id prefixed on macOS ("TEAMID.group.network.ur"); iOS requires them
   unprefixed. One entitlements file cannot satisfy both, and with the
   unprefixed identifier containerURL(forSecurityApplicationGroupIdentifier:)
-  returns nil on macOS -- so the app and the extension each fall back to their
+  returns nil on macOS, so the app and the extension each fall back to their
   own private directory and a macOS diagnostic bundle can never contain the
   extension's logs. Wired by CODE_SIGN_ENTITLEMENTS[sdk=macosx*].
   The team id is written out literally rather than as $(AppIdentifierPrefix):
@@ -27,11 +27,16 @@
   configuration. The network.ur App ID already has the Network Extensions and
   System Extension capabilities, so its profiles grant both (see
   splittunnel/splittunnel.entitlements for the extension's own App ID).
+  bookmarks.app-scope keeps the folders the person picks for their agents after
+  the app quits (PickedFolders). The sandbox enforces it, and no profile grants
+  it.
 -->
 <plist version="1.0">
 <dict>
 	<key>aps-environment</key>
 	<string>development</string>
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>6BGU69Q742.group.network.ur</string>

@@ -217,13 +217,13 @@ struct BotProgramsTests {
     @MainActor
     @Test func aNotificationGoesWhereTheSidecarIsAnotherPersons() {
         let gone: [SidecarHostState] = [
-            .unenrolled(reason: SidecarPhoneName.unenrolledSessionEnded),
-            .unavailable(code: SidecarPhoneName.unavailablePersonUnknown),
-            .unavailable(code: SidecarPhoneName.unavailableOtherSignIn),
+            .unenrolled(reason: SidecarAppName.unenrolledSessionEnded),
+            .unavailable(code: SidecarAppName.unavailablePersonUnknown),
+            .unavailable(code: SidecarAppName.unavailableOtherSignIn),
         ]
         let stays: [SidecarHostState] = [
-            .unenrolled(reason: SidecarPhoneName.unenrolledExpired),
-            .unavailable(code: SidecarPhoneName.unavailableOpenFailed), .locked(), .starting,
+            .unenrolled(reason: SidecarAppName.unenrolledExpired),
+            .unavailable(code: SidecarAppName.unavailableOpenFailed), .locked(), .starting,
         ]
         #expect(gone.allSatisfy(BotNoticeOwner.forgets))
         #expect(!stays.contains(where: BotNoticeOwner.forgets))
@@ -368,19 +368,14 @@ struct BotProgramsTests {
         #expect(runner(SdkSidecarRunnerNotLive, isHere: false) == sidecarText("bot_agent_status_offline"))
     }
 
-    @Test func onlyAMacWhoseSwitchIsOffNeedsTheAppOpen() {
-        let ready = SidecarDaemonStanding(state: SidecarDaemonName.stateReady)
-        func needs(_ stateId: String, isHere: Bool = true) -> Bool {
-            BotScheduleWords.needsAppOpen(
-                isHere: isHere, background: SidecarBackground(stateId: stateId, errorId: "", standing: ready)
-            )
-        }
-        #expect(needs(SidecarDaemonName.backgroundOff))
-        #expect(!needs(SidecarDaemonName.backgroundOff, isHere: false))
-        #expect(!needs(SidecarDaemonName.backgroundOn))
-        #expect(!needs(SidecarDaemonName.backgroundOwnUr))
-        // no switch to turn on
-        #expect(!needs(""))
+    /// The app starts it itself, on a Mac alone.
+    @Test func onlyAScheduleOfThisMacNeedsTheAppOpen() {
+        #if os(macOS)
+        #expect(BotScheduleWords.whileOpen(isOnThisDevice: true) == sidecarText("programs_schedule_app_open_only"))
+        #else
+        #expect(BotScheduleWords.whileOpen(isOnThisDevice: true) == nil)
+        #endif
+        #expect(BotScheduleWords.whileOpen(isOnThisDevice: false) == nil)
     }
 
     // MARK: templates (T51 to T53)

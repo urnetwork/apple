@@ -439,7 +439,10 @@ private struct BotProgramHow: View {
 
     var body: some View {
         if isShown {
-            KitSection(title: sidecarText("programs_how")) {
+            KitSection(
+                title: sidecarText("programs_how"),
+                note: BotScheduleWords.whileOpen(isOnThisDevice: page.times?.isOnThisDevice == true)
+            ) {
                 KitGroup {
                     if let models = page.models {
                         KitRow(title: sidecarText("bot_run_models_title"), end: .go(models.worker)) {
@@ -476,7 +479,6 @@ private struct BotProgramHow: View {
                             end: .go(page.times == nil ? String(localized: "None") : nil),
                             isEnabled: page.canSchedule
                         ) { links.open(.programPage(.schedule(programId: page.program.id))) }
-                        BotAppOpenRow(isHere: page.times?.isHere == true)
                     }
                     if let isNotifying = screen.isNotifying {
                         BotProgramNotifyRows(isNotifying: isNotifying) { controller?.setNotifying($0) }

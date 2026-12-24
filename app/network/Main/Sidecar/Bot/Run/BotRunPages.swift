@@ -247,7 +247,7 @@ struct BotRunFollowing: ViewModifier {
         #if os(iOS)
         pages.setForeground(phase != .background)
         #else
-        // a Mac's agents are ur daemon's, which works on behind a closed window
+        // a Mac's agents work on behind a closed window
         pages.setForeground(true)
         #endif
     }

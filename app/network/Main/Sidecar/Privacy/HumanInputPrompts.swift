@@ -3,9 +3,8 @@
 //  URnetwork
 //
 //  T42 over whatever the signed-in app shows, a sheet too: a window of its own
-//  over the scene's, since a sheet can't open while another is open. Neither a
-//  tap beside it nor a swipe answers for the person. On the Mac the sidecar is
-//  the ur program, which asks by itself, so the app has none.
+//  over the app's, since a sheet can't open while another is open. Neither a
+//  tap beside it nor a swipe answers for the person.
 //
 
 import SwiftUI
@@ -15,16 +14,9 @@ extension View {
     /// Shows what agents ask the person to type in private, while the
     /// sidecar's tabs show.
     func asksForHumanInput() -> some View {
-        #if os(iOS)
         modifier(HumanInputPrompts())
-        #else
-        self
-        #endif
     }
 }
-
-#if os(iOS)
-import UIKit
 
 private struct HumanInputPrompts: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
@@ -33,12 +25,12 @@ private struct HumanInputPrompts: ViewModifier {
 
     @StateObject private var requests = SidecarScreenHolder(HumanInputController.init)
     @StateObject private var over = HumanInputWindow()
-    @State private var hostingWindow = HostingWindow()
+    @State private var hostingWindow = HumanInputUnder()
     @State private var isOnScreen = false
 
     func body(content: Content) -> some View {
         content
-            .readsHostingWindow(hostingWindow)
+            .modifier(HumanInputUnderReader(under: hostingWindow))
             .onAppear {
                 isOnScreen = true
                 follow(scenePhase)
@@ -74,61 +66,34 @@ private struct HumanInputPrompts: ViewModifier {
     }
 }
 
-/// The window over the scene's. It is there only while it shows.
+/// What shows a request, and which one it shows.
 @MainActor
 private final class HumanInputWindow: ObservableObject {
-    private var window: UIWindow?
-    private weak var under: UIWindow?
-    private var page: UIHostingController<AnyView>?
+    private let cover = HumanInputCover()
     private var request: HumanInputScreen?
     /// whose request it is: a controller is one person's
     private weak var controller: HumanInputController?
 
-    func show(_ request: HumanInputScreen, controller: HumanInputController?, over under: UIWindow?) {
+    func show(_ request: HumanInputScreen, controller: HumanInputController?, over under: HumanInputUnder.Window?) {
         let view = AnyView(
             HumanInputPage(request: request, controller: controller).environmentObject(ThemeManager.sheet)
         )
         let shown = self.controller === controller ? self.request : nil
         self.request = request
         self.controller = controller
-        if let page, let shown, request == shown || request.isSameRequest(as: shown) {
+        if let shown, request == shown || request.isSameRequest(as: shown), cover.update(view) {
             // the fields keep what was typed, and Submit answers the version of
             // now
-            page.rootView = view
             return
         }
         // another request has fields of its own: what was typed for the one
         // before is never sent with it
-        show(view, over: under)
-    }
-
-    private func show(_ view: AnyView, over under: UIWindow?) {
-        guard let scene = under?.windowScene else { return }
-        let window = self.window ?? UIWindow(windowScene: scene)
-        window.windowLevel = .alert
-        window.backgroundColor = .clear
-        window.overrideUserInterfaceStyle = under?.overrideUserInterfaceStyle ?? .unspecified
-        // a screen reader stays in it
-        window.accessibilityViewIsModal = true
-        let page = UIHostingController(rootView: view)
-        page.view.backgroundColor = .clear
-        window.rootViewController = page
-        self.page = page
-        self.window = window
-        self.under = under
-        window.makeKeyAndVisible()
-        UIAccessibility.post(notification: .screenChanged, argument: nil)
+        cover.show(view, over: under)
     }
 
     func hide() {
         request = nil
-        page = nil
-        guard let window else { return }
-        window.endEditing(true)
-        window.isHidden = true
-        window.rootViewController = nil
-        self.window = nil
-        under?.makeKey()
+        cover.hide()
     }
 }
 
@@ -185,4 +150,3 @@ private struct HumanInputPage: View {
         }
     }
 }
-#endif

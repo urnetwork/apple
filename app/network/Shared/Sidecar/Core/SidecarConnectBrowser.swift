@@ -2,18 +2,20 @@
 //  SidecarConnectBrowser.swift
 //  URnetwork
 //
-//  Signs the person in to another service on an iPhone or iPad
-//  (DESIGN-COMPUTE.md 25.5): it opens the page, answers the address the page
-//  came back by, and says when the person left it. The sdk keeps the rest of
-//  the sign-in.
+//  Signs the person in to another service (DESIGN-COMPUTE.md 25.5): it opens
+//  the page, answers the address the page came back by, and says when the
+//  person left it. The sdk keeps the rest of the sign-in.
 //
 //  The address carries the service's code, so it is never logged, and neither
 //  is an error, whose words could have it.
 //
 
-#if os(iOS)
 import AuthenticationServices
+#if os(iOS)
 import UIKit
+#else
+import AppKit
+#endif
 import URnetworkSdk
 
 final class SidecarConnectBrowser: NSObject, SdkSidecarConnectHostProtocol {
@@ -34,8 +36,8 @@ final class SidecarConnectBrowser: NSObject, SdkSidecarConnectHostProtocol {
         return answer ?? left(error)
     }
 
-    /// Android's account picker, which iOS has none of. The sdk goes on with
-    /// a page.
+    /// Android's account picker, which Apple's systems have none of. The sdk
+    /// goes on with a page.
     func authorize(_ requestJson: String?, error: NSErrorPointer) -> String {
         left(error)
     }
@@ -57,14 +59,18 @@ private final class SidecarBrowserVisit: NSObject, ASWebAuthenticationPresentati
 
     /// it holds the session, which holds its presentation provider weakly
     @MainActor private var session: ASWebAuthenticationSession?
-    @MainActor private var window: UIWindow?
+    @MainActor private var window: ASPresentationAnchor?
 
     @MainActor
     func start(_ page: SidecarBrowserPage) {
         guard let scheme = page.returnScheme else {
+            #if os(iOS)
             UIApplication.shared.open(page.url) { [weak self] isOpen in
                 self?.end(isOpen ? "" : nil)
             }
+            #else
+            end(NSWorkspace.shared.open(page.url) ? "" : nil)
+            #endif
             return
         }
         guard let window = Self.frontWindow() else {
@@ -84,7 +90,7 @@ private final class SidecarBrowserVisit: NSObject, ASWebAuthenticationPresentati
 
     /// Nil where the person left the page, or its time is over.
     func wait(seconds: TimeInterval) -> String? {
-        // by the clock on the wall, since the phone may sleep meanwhile
+        // by the clock on the wall, since the device may sleep meanwhile
         _ = ended.wait(wallTimeout: .now() + seconds)
         return lock.withLock { answer }
     }
@@ -106,6 +112,7 @@ private final class SidecarBrowserVisit: NSObject, ASWebAuthenticationPresentati
         MainActor.assumeIsolated { window ?? ASPresentationAnchor() }
     }
 
+    #if os(iOS)
     @MainActor
     private static func frontWindow() -> UIWindow? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
@@ -113,5 +120,13 @@ private final class SidecarBrowserVisit: NSObject, ASWebAuthenticationPresentati
             ?? scenes.first { $0.activationState == .foregroundInactive }
         return front?.windows.first { $0.isKeyWindow } ?? front?.windows.first
     }
+    #else
+    /// Nil while the app is only in the menu bar: a page then would come over
+    /// what the person does in another app.
+    @MainActor
+    private static func frontWindow() -> NSWindow? {
+        let window = NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.windows.first { $0.isVisible && $0.canBecomeMain }
+        return window?.isVisible == true ? window : nil
+    }
+    #endif
 }
-#endif

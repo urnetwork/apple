@@ -49,10 +49,7 @@ final class SidecarShell: ObservableObject {
         isDeveloperShellOn = SidecarShellBuild.isDeveloperShellOn
         holder = Holder { SidecarShellController(api: $0) }
         host.onReady = { [weak self] ready in
-            #if os(macOS)
-            // a phone's host hands its Sidecar to the shell itself
-            self?.holder.controller?.attach(ready?.sidecar)
-            #endif
+            // the sdk's host hands its Sidecar to the shell itself
             self?.accountList.attach(ready?.sidecar)
         }
         holder.$screen
@@ -179,9 +176,6 @@ final class SidecarShell: ObservableObject {
         if isFirst {
             // its controller has just opened, and heard nothing yet
             holder.controller?.setForeground(isForeground)
-            #if os(macOS)
-            holder.controller?.attach(host.ready?.sidecar)
-            #endif
         }
         check()
     }

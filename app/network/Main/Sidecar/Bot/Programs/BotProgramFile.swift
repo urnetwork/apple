@@ -3,9 +3,8 @@
 //  URnetwork
 //
 //  A program's file between the document the person picks and the sdk, which
-//  reads and writes a path. On a Mac ur daemon opens that path, so the copy
-//  stands where both the app and it can reach: the build's own app group. It
-//  lives for one page and is deleted with it.
+//  reads and writes a path. The copy lives for one page and is deleted with
+//  it.
 //
 
 import Combine
@@ -94,14 +93,7 @@ struct BotProgramFile: Equatable {
     }
 
     private static func parent() -> URL {
-        #if os(macOS)
-        if let group = FileManager.default.containerURL(
-            forSecurityApplicationGroupIdentifier: DiagnosticsLogContract.appGroupIdentifier
-        ) {
-            return group.appendingPathComponent("ProgramFiles", isDirectory: true)
-        }
-        #endif
-        return FileManager.default.temporaryDirectory.appendingPathComponent("program-files", isDirectory: true)
+        FileManager.default.temporaryDirectory.appendingPathComponent("program-files", isDirectory: true)
     }
 }
 

@@ -24,8 +24,6 @@ extension SidecarHostState {
         switch self {
         case .unavailable(_, let message, _, _):
             return message
-        case .daemon(let standing) where !standing.errorWordsId.isEmpty:
-            return sidecarText(standing.errorWordsId)
         default:
             return ""
         }
@@ -38,15 +36,13 @@ extension SidecarHostState {
         case .unavailable(_, _, let canRetry, let signIn):
             return canRetry ? .retry : signIn
         case .unenrolled(let reason, let signIn):
-            return reason == SidecarPhoneName.unenrolledKeyStoreLost ? .showLostKeys : signIn
+            return reason == SidecarAppName.unenrolledKeyStoreLost ? .showLostKeys : signIn
         case .setUp(let isAsked):
             return isAsked ? nil : .setUp
         case .waiting(let by, let signIn):
             return by == SidecarEntryName.removed ? signIn : .showWaiting
         case .locked(let canRetry):
             return canRetry ? .retry : nil
-        case .daemon(let standing):
-            return standing.button
         default:
             return nil
         }
@@ -60,8 +56,6 @@ extension SidecarHostState {
             return true
         case .unenrolled(let reason, _):
             return reason.isEmpty
-        case .daemon(let standing):
-            return standing.isWorking
         default:
             return false
         }
@@ -95,8 +89,6 @@ extension SidecarHostState {
             return "sidecar_state_revoked"
         case .unavailable(let code, _, _, _):
             return Self.unavailableWordsId(code)
-        case .daemon(let standing):
-            return standing.wordsId
         }
     }
 
@@ -108,13 +100,13 @@ extension SidecarHostState {
         case "":
             // before the first enrollment, which the host runs now
             return "sidecar_state_setting_up"
-        case SidecarPhoneName.unenrolledExpired, SidecarPhoneName.unenrolledRefused, SidecarPhoneName.unenrolledParentLost:
+        case SidecarAppName.unenrolledExpired, SidecarAppName.unenrolledRefused, SidecarAppName.unenrolledParentLost:
             // the host enrolls again now
             return "sidecar_state_signing_in_again"
-        case SidecarPhoneName.unenrolledSessionEnded:
+        case SidecarAppName.unenrolledSessionEnded:
             // only a new sign-in enrolls it again
             return "sidecar_state_session_ended"
-        case SidecarPhoneName.unenrolledKeyStoreLost:
+        case SidecarAppName.unenrolledKeyStoreLost:
             return "sidecar_state_keystore_lost"
         default:
             return "sidecar_state_unenrolled"
@@ -140,23 +132,23 @@ extension SidecarHostState {
 
     private static func unavailableWordsId(_ code: String) -> String {
         switch code {
-        case SidecarPhoneName.unavailableNotPreview:
+        case SidecarAppName.unavailableNotPreview:
             return "sidecar_state_not_preview"
-        case SidecarPhoneName.unavailablePersonUnknown:
+        case SidecarAppName.unavailablePersonUnknown:
             // the sign-in names nobody, which only a new one mends
             return "sidecar_state_not_signed_in"
-        case SidecarPhoneName.unavailableOtherSignIn:
+        case SidecarAppName.unavailableOtherSignIn:
             // it is another member's of the network, and asking again won't help
             return "sidecar_state_other_sign_in"
-        case SidecarPhoneName.unavailableEnrollRefused:
+        case SidecarAppName.unavailableEnrollRefused:
             return "sidecar_state_enroll_refused"
-        case SidecarPhoneName.unavailableNoConnection:
+        case SidecarAppName.unavailableNoConnection:
             return "sidecar_state_no_connection"
-        case SidecarPhoneName.unavailableNoAnswer:
+        case SidecarAppName.unavailableNoAnswer:
             return "sidecar_state_no_answer"
-        case SidecarPhoneName.unavailableKeyStoreFailed:
+        case SidecarAppName.unavailableKeyStoreFailed:
             return "sidecar_state_keystore_failed"
-        case SidecarPhoneName.unavailableOpenFailed:
+        case SidecarAppName.unavailableOpenFailed:
             return "sidecar_state_open_failed"
         default:
             return "sidecar_state_unavailable"

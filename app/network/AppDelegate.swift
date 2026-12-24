@@ -169,9 +169,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     // its queued connect and disconnect commands reach the sdk before the
     // process exits (QuitSequence)
     var connectViewModel: ConnectViewModel?
+    // the sidecar in this process closes with it
+    var sidecarHost: SidecarHost?
 
     override init() {
-        SdkSetMemoryLimit(64 * 1024 * 1024)
+        SdkSetMemoryLimit(64 * 1024 * 1024 + SidecarAppConnection.memoryByteCount)
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -181,6 +183,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared
+        StartAtSignIn.shared.launched(atSignIn: StartAtSignIn.isOpenedAtSignIn)
     }
 
     func applicationDidReceiveMemoryWarning(_ notification: Notification) {
@@ -194,16 +197,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateNow
         }
         let connectViewModel = self.connectViewModel
+        // it starts closing at once, and the quit waits for both
+        let ending = DispatchGroup()
+        if let sidecarHost {
+            ending.enter()
+            sidecarHost.close { ending.leave() }
+        }
         QuitSequence(
             settleCommands: {
                 await connectViewModel?.connectCommandsSettled()
             },
             close: { closed in
-                deviceManager.closeOnQuit { _ in
-                    DispatchQueue.main.async {
-                        MainActor.assumeIsolated {
-                            closed()
-                        }
+                ending.enter()
+                deviceManager.closeOnQuit { _ in ending.leave() }
+                ending.notify(queue: .main) {
+                    MainActor.assumeIsolated {
+                        closed()
                     }
                 }
             },
@@ -219,7 +228,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
  * Quitting with connect and disconnect commands still queued: they reach the
  * sdk first (ConnectViewModel.connectCommandsSettled), then the device closes
  * and the vpn profiles are removed (closeOnQuit), then the app answers
- * terminate. Answered before the commands, a disconnect tapped just before a
+ * terminate. The app's sidecar closes meanwhile, and the answer waits for it
+ * too. Answered before the commands, a disconnect tapped just before a
  * quit was lost, and the next launch reconnected.
  *
  * Bounded, because a logout, restart or shutdown waits on the answer. A

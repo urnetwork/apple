@@ -20,7 +20,7 @@
   (allow-vpn is the personal-VPN NEVPNManager entitlement; this app only
   uses NETunnelProviderManager, which the networkextension entitlement
   covers) and applesignin (the Developer ID profile does not carry it today,
-  so Sign in with Apple is hidden in this build -- see
+  so Sign in with Apple is hidden in this build: see
   AppleSignInConfiguration in TunnelProviderIdentity.swift).
   Sandbox entitlements (not profile-granted, so the Developer ID profile
   need not list them): the project's ENABLE_APP_SANDBOX / ENABLE_*

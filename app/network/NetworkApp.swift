@@ -478,6 +478,7 @@ struct NetworkApp: App {
         #if os(macOS)
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel
+        appDelegate.sidecarHost = sidecarShell.host
         #endif
         // the re-engagement rules hear of every connection and its end,
         // window shown or not, and read and turn on Connect On Demand through
@@ -925,7 +926,7 @@ struct NetworkApp: App {
                     // a sign-in opens the menu bar's network controller on
                     // the account api, a sign out closes it
                     networkMenuStore.follow(
-                        api: deviceManager.api, device: device, readsDaemon: sidecarShell.screen.isOpen)
+                        api: deviceManager.api, device: device, ready: sidecarShell.host.ready)
                     // a sign-in opens the Pro features notice's controller,
                     // a sign out closes it
                     proFeaturesNoticeStore.follow(api: deviceManager.api, device: device)
@@ -933,11 +934,11 @@ struct NetworkApp: App {
                     // signed-in device's events, none after a sign out
                     hotspotProxyJoinNotifier.follow(device)
                 }
-                .onChange(of: sidecarShell.screen.isOpen) { isOpen in
+                .onReceive(sidecarShell.host.$ready) { ready in
                     // the menu lists the network's listeners once the
-                    // sidecar's shell is open for this sign-in
+                    // sidecar is open for this sign-in
                     networkMenuStore.follow(
-                        api: deviceManager.api, device: deviceManager.device, readsDaemon: isOpen)
+                        api: deviceManager.api, device: deviceManager.device, ready: ready)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the
@@ -997,6 +998,20 @@ struct NetworkApp: App {
                         mainWindow?.isMiniaturized == false &&
                         mainWindow?.occlusionState.contains(.visible) == true
                     )
+                    hideAtSignIn()
+                }
+                .onReceive(StartAtSignIn.shared.$startsHidden) { startsHidden in
+                    if startsHidden {
+                        // once the property holds it
+                        DispatchQueue.main.async { hideAtSignIn() }
+                    }
+                }
+                // opened again from the Finder or the Dock
+                .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeMainNotification)) { notification in
+                    if let mainWindow, notification.object as? NSWindow === mainWindow,
+                       !StartAtSignIn.shared.startsHidden, NSApp.activationPolicy() == .accessory {
+                        NSApp.setActivationPolicy(.regular)
+                    }
                 }
                 .onReceive(
                     NotificationCenter.default.publisher(
@@ -1207,6 +1222,9 @@ struct NetworkApp: App {
         }
         if closed {
             mainWindowClosed = true
+            if keepsInMenuBar {
+                NSApp.setActivationPolicy(.accessory)  // Remove from Dock
+            }
         }
         setMainWindowVisible(visible)
     }
@@ -1243,6 +1261,19 @@ struct NetworkApp: App {
         NSApplication.shared.terminate(nil)
     }
 
+    /// An app that starts with the Mac is in the menu bar alone while it has no
+    /// window, where it has an icon there (StartAtSignIn).
+    private var keepsInMenuBar: Bool {
+        StartAtSignIn.shared.isOn && showMenuBarExtra
+    }
+
+    /// macOS opened the app at the sign-in: nobody asked for its window.
+    private func hideAtSignIn() {
+        if StartAtSignIn.shared.startsHidden, keepsInMenuBar, mainWindow != nil {
+            hideWindow()
+        }
+    }
+
     private func hideWindow() {
         setMainWindowVisible(false)
         mainWindow?.orderOut(nil)  // Hide the window without destroying it
@@ -1250,6 +1281,7 @@ struct NetworkApp: App {
     }
 
     private func showWindow() {
+        StartAtSignIn.shared.windowAskedFor()
         NSApp.setActivationPolicy(.regular)  // Show in Dock
 
         if let window = mainWindow {

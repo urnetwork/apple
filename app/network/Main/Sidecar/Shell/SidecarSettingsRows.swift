@@ -29,7 +29,8 @@ enum SidecarSettingsRow: String, CaseIterable {
     case extenders
     case checkIp = "check_ip"
     case review
-    // a Mac's switch in the System group (KeepRunningSetting)
+    // on a computer the switch that starts the app, which has a row of its own
+    // (StartAtSignInSetting)
     case keepRunning = "keep_running"
     case survey
 
@@ -44,16 +45,8 @@ enum SidecarSettingsRow: String, CaseIterable {
         case here
     }
 
-    /// Whether this app opens it. On a Mac the background service makes the
-    /// recovery code, and the app can't ask it to yet.
-    var isOpenable: Bool {
-        #if os(macOS)
-        if self == .recoveryCode {
-            return false
-        }
-        #endif
-        return destination != .here
-    }
+    /// Whether it opens something.
+    var isOpenable: Bool { destination != .here }
 
     var title: String {
         switch self {
@@ -92,7 +85,7 @@ enum SidecarSettingsRow: String, CaseIterable {
         case .review:
             return String(localized: "Review URnetwork")
         case .keepRunning:
-            return sidecarText("settings_keep_running")
+            return String(localized: "Launch URnetwork on system startup")
         case .survey:
             return sidecarText("settings_rate_urnetwork")
         }

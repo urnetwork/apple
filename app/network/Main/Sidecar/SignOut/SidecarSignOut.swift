@@ -39,6 +39,7 @@ final class SidecarSignOut: ObservableObject {
     static let unseenNanoseconds: UInt64 = 1_000_000_000
 
     private let open: () -> SignOutAsking?
+    private let left: () -> Void
     private var controller: SignOutAsking?
     private var stopListening: (() -> Void)?
     private var signedOut: (() -> Void)?
@@ -46,9 +47,11 @@ final class SidecarSignOut: ObservableObject {
     private var isUnseen = false
     private var unseenEnds: Task<Void, Never>?
 
-    /// `open` gives nil where this app has no sidecar to ask.
-    init(open: @escaping () -> SignOutAsking?) {
+    /// `open` gives nil where this app has no sidecar to ask. `left` is called
+    /// once this device is out of its network, before the app signs out.
+    init(open: @escaping () -> SignOutAsking?, left: @escaping () -> Void = {}) {
         self.open = open
+        self.left = left
     }
 
     /// Asks the person, unless a question is up; with `onlyIfLost` only where
@@ -133,6 +136,7 @@ final class SidecarSignOut: ObservableObject {
         if next.stepId == SignOutStep.done {
             let signedOut = self.signedOut
             forget()
+            left()
             signedOut?()
         } else {
             // a question ends the wait

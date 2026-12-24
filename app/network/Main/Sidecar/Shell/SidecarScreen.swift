@@ -139,6 +139,7 @@ struct SidecarPageFollowing<Page: SidecarPageState>: ViewModifier {
 /// and the button that helps where one does.
 struct SidecarHostStateView: View {
     @EnvironmentObject private var host: SidecarHost
+    @Environment(\.sidecarSignIn) private var signIn
     @State private var confirmation: KitConfirmation?
 
     var body: some View {
@@ -148,18 +149,21 @@ struct SidecarHostStateView: View {
                     KitSkeleton(count: 4)
                 } else {
                     KitMessage(
-                        text: [host.state.words, host.state.message]
+                        text: [host.state.words, host.state.message, host.state.comesFirst(signIn)]
                             .filter { !$0.isEmpty }
                             .joined(separator: "\n"),
-                        action: host.state.action.map(action(for:))
+                        action: host.state.action.flatMap(action(for:))
                     )
                 }
             }
         }
         .kitConfirmation($confirmation)
+        // the question is about a state that went
+        .onChange(of: host.state.action) { _ in confirmation = nil }
     }
 
-    private func action(for action: SidecarHostAction) -> KitAction {
+    /// Nil for a new sign-in where nothing here leads to one.
+    private func action(for action: SidecarHostAction) -> KitAction? {
         switch action {
         case .retry:
             return KitAction(label: String(localized: "Retry")) { host.perform(.retry) }
@@ -173,6 +177,20 @@ struct SidecarHostStateView: View {
                     message: sidecarText("ur_restart_text"),
                     action: restart
                 )
+            }
+        case .addSignIn:
+            return signIn.map { signIn in
+                KitAction(label: String(localized: "Add sign-in method"), run: signIn.addSignIn)
+            }
+        case .signInAgain:
+            return signIn.map { signIn in
+                KitAction(label: String(localized: "Sign in")) {
+                    confirmation = KitConfirmation(
+                        title: sidecarText("sidecar_sign_in_again_title"),
+                        message: sidecarText("sidecar_sign_in_again_body"),
+                        action: KitAction(label: String(localized: "Sign out"), isDanger: true, run: signIn.signOut)
+                    )
+                }
             }
         }
     }

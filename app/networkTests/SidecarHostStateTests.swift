@@ -107,6 +107,33 @@ struct SidecarHostStateTests {
         #expect(state.action == nil)
     }
 
+    /// The sdk says who may have which. Before that, or by an act of a later
+    /// sdk, there is no button.
+    @Test func aNewSignInIsOfferedAsTheSdkSays() {
+        for (id, action) in [
+            ("add_sign_in", SidecarHostAction.addSignIn), ("sign_in_again", .signInAgain), ("", nil), ("a newer act", nil),
+        ] as [(String, SidecarHostAction?)] {
+            for (state, reason) in [("unenrolled", "session_ended"), ("unavailable", "person_unknown")] {
+                let read = SidecarPhoneReading(state: state, reason: reason, signInActId: id).hostState
+                #expect(read.action == action)
+                #expect(!read.isWorking)
+            }
+        }
+        // what asking again mends needs no new sign-in
+        let failed = SidecarPhoneReading(state: "unavailable", reason: "open_failed", canRetry: true).hostState
+        #expect(failed.action == .retry)
+    }
+
+    /// Outside the signed-in window no page adds a sign-in, so nothing speaks
+    /// of one.
+    @Test func aGuestIsToldWhatComesFirstWhereTheyCanDoIt() {
+        let ways = SidecarSignIn(addSignIn: {}, signOut: {})
+        let guest = SidecarHostState.unenrolled(reason: "session_ended", signIn: .addSignIn)
+        #expect(!guest.comesFirst(ways).isEmpty)
+        #expect(guest.comesFirst(nil).isEmpty)
+        #expect(SidecarHostState.unenrolled(reason: "session_ended", signIn: .signInAgain).comesFirst(ways).isEmpty)
+    }
+
     @Test func anOutlineStandsOnlyWhileSomethingIsOnItsWay() {
         #expect(SidecarHostState.starting.isWorking)
         #expect(SidecarHostState.paused.isWorking)

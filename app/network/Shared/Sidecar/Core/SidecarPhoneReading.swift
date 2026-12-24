@@ -40,6 +40,9 @@ enum SidecarPhoneName {
     static let unenrolledParentLost = "parent_lost"
     static let unenrolledSessionEnded = "session_ended"
     static let unenrolledKeyStoreLost = "keystore_lost"
+
+    static let actAddSignIn = "add_sign_in"
+    static let actSignInAgain = "sign_in_again"
 }
 
 struct SidecarPhoneReading: Equatable {
@@ -48,6 +51,9 @@ struct SidecarPhoneReading: Equatable {
     /// the sdk's own words for a person, "" for none
     var message = ""
     var canRetry = false
+    /// what the person does where only a new sign-in helps, "" while the
+    /// server hasn't said who may have one
+    var signInActId = ""
     /// a screen may call the Sidecar, or show what it holds of it
     var runs = false
     var shows = false
@@ -79,7 +85,7 @@ struct SidecarPhoneReading: Equatable {
         case SidecarPhoneName.stateLocked:
             return .locked(canRetry: canRetry)
         case SidecarPhoneName.stateUnenrolled:
-            return .unenrolled(reason: reason)
+            return .unenrolled(reason: reason, signIn: signIn)
         case SidecarPhoneName.stateOffline:
             return .offline(reason: reason)
         case SidecarPhoneName.stateOnline:
@@ -87,9 +93,20 @@ struct SidecarPhoneReading: Equatable {
         case SidecarPhoneName.stateRevoked:
             return .revoked
         case SidecarPhoneName.stateUnavailable:
-            return .unavailable(code: reason, message: message, canRetry: canRetry)
+            return .unavailable(code: reason, message: message, canRetry: canRetry, signIn: signIn)
         default:
             return .unavailable(code: SidecarPhoneName.unavailableUnknownState)
+        }
+    }
+
+    private var signIn: SidecarHostAction? {
+        switch signInActId {
+        case SidecarPhoneName.actAddSignIn:
+            return .addSignIn
+        case SidecarPhoneName.actSignInAgain:
+            return .signInAgain
+        default:
+            return nil
         }
     }
 }

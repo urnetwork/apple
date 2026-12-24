@@ -18,6 +18,15 @@ func burnerAddress(_ text: String) -> String {
     return "\u{2066}" + text + "\u{2069}"
 }
 
+/// Someone else's words in a line the kit draws: they keep their own direction,
+/// and numbers alone read left to right. Marked only where the app reads the
+/// other way.
+func burnerOwn(_ words: String) -> String {
+    guard !words.isEmpty, KitRules.isRightToLeft else { return words }
+    // an isolate by the first letter, and its end
+    return "\u{2068}" + words + "\u{2069}"
+}
+
 /// The values of one of the sdk's lists, which have no type in common:
 /// `value` is the list's own at an index.
 func burnerValues<Value>(_ count: Int?, _ value: (Int) -> Value?) -> [Value] {

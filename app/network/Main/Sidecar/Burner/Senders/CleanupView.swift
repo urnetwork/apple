@@ -251,6 +251,7 @@ private struct CleanupCard: View {
                                 .font(themeManager.currentTheme.kitDetailFont)
                                 .foregroundColor(themeManager.currentTheme.textColor)
                                 .lineLimit(2)
+                                .burnerDirection(of: subject.element)
                         }
                     }
                     .padding(.horizontal, KitSpace.edge)

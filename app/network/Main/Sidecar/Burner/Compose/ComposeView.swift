@@ -315,7 +315,7 @@ private struct ComposeSentLines: View {
         KitSection {
             KitGroup {
                 KitRow(
-                    title: sent.subject.isEmpty ? sidecarText("burner_no_subject") : sent.subject,
+                    title: burnerOwn(MailWords.subject(sent.subject)),
                     supporting: sidecarText("burner_sent_from", burnerAddress(sent.from))
                 )
             }

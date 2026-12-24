@@ -25,8 +25,7 @@ struct OutboxView: View {
                         KitRows(rows: outbox?.messages.rows ?? []) { message in
                             KitRow(
                                 title: title(message),
-                                supporting: message.subject.isEmpty
-                                    ? sidecarText("burner_no_subject") : message.subject,
+                                supporting: burnerOwn(MailWords.subject(message.subject)),
                                 end: .chip(OutboxWords.state(message.state), OutboxWords.tone(message.state)),
                                 isSelected: open.selected == .kept(key: message.id),
                                 supportingLines: 1,

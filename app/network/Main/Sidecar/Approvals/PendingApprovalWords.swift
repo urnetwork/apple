@@ -228,7 +228,9 @@ enum PendingApprovalWords {
 
     /// What came of the last decision, or why the item that was open is no
     /// longer shown; nil for nothing to say.
-    static func outcome(id: String, text: String, closedId: String = "", presenceId: String = "") -> String? {
+    static func outcome(
+        id: String, text: String, closedId: String = "", presenceId: String = "", unlockId: String = ""
+    ) -> String? {
         switch id {
         case SdkSidecarApprovalsOutcomeNone:
             return closedId == SdkSidecarApprovalsClosedChanged ? sidecarText("settings_approvals_changed") : nil
@@ -237,6 +239,7 @@ enum PendingApprovalWords {
         case SdkSidecarApprovalsOutcomeChanged: return sidecarText("settings_approvals_changed")
         case SdkSidecarApprovalsOutcomePresence:
             return PresenceWords.text(presenceId) ?? sidecarText("settings_approvals_presence")
+        case SdkSidecarApprovalsOutcomeUnlock: return UnlockWords.outcome(unlockId)
         case SdkSidecarApprovalsOutcomeNotHere: return sidecarText("approval_outcome_not_here")
         case SdkSidecarApprovalsOutcomeUnknown: return sidecarText("approval_outcome_unknown")
         default: return text.isEmpty ? sidecarText("approval_outcome_refused") : text

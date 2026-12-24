@@ -30,6 +30,8 @@ struct BotApprovalsScreen: SidecarScreenValue {
         let outcomeText: String
         /// why the person's check did not pass, an SdkSidecarPresenceKey*
         var outcomePresenceId = ""
+        /// why this Mac was not unlocked for it, an SdkSidecarUnlock*
+        var outcomeUnlockId = ""
         /// the person's other devices that can decide it, and whether there are
         /// more. Nobody knows whether one of them is on
         var devices: [String] = []
@@ -116,6 +118,7 @@ private extension BotApprovalsScreen.Approval {
         outcomeId = approval.outcomeId
         outcomeText = approval.outcomeText
         outcomePresenceId = approval.outcomePresenceId
+        outcomeUnlockId = approval.outcomeUnlockId
         devices = approval.answerDevices.map(sidecarStrings) ?? []
         hasMoreDevices = approval.answerDevicesMore
     }

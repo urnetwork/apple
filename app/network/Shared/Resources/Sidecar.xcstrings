@@ -81625,6 +81625,364 @@
         }
       }
     },
+    "approval_note_instead_device" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وافق عليه من جهاز آخر لك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schvalte ji na jiném svém zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genehmige sie auf einem anderen deiner Geräte."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εγκρίνετέ το από άλλη συσκευή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve it on another of your devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébala en otro de tus dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébala en otro de tus dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébala en otro de tus dispositivos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آن را در دستگاه دیگری از خودتان تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuvez-la sur un autre de vos appareils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר לאשר אותה במכשיר אחר שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे अपने किसी दूसरे डिवाइस पर मंज़ूरी दें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setujui di perangkat Anda yang lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approvala su un altro tuo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いの別のデバイスで承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기에서 승인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keur het goed op een ander apparaat van jou."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdź ją na innym swoim urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove-o noutro dispositivo seu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove-a em outro dispositivo seu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove-o noutro dispositivo seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одобрите его на другом своём устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn den på en annan av dina enheter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu başka bir cihazınızda onaylayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схваліть його на іншому своєму пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy phê duyệt trên một thiết bị khác của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在你的另一台设备上批准。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在你的另一部裝置上批准。"
+          }
+        }
+      }
+    },
+    "approval_note_instead_device_key" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وافق عليه من جهاز آخر لك، أو أضف مفتاح موافقة إلى هذا الكمبيوتر ووافق عليه هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schvalte ji na jiném svém zařízení, nebo přidejte do tohoto počítače schvalovací klíč a schvalte ji zde."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genehmige sie auf einem anderen deiner Geräte, oder füge diesem Computer einen Freigabeschlüssel hinzu und genehmige sie hier."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Εγκρίνετέ το από άλλη συσκευή σας ή προσθέστε κλειδί έγκρισης σε αυτόν τον υπολογιστή και εγκρίνετέ το εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve it on another of your devices, or add an approval key to this computer and approve it here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébala en otro de tus dispositivos, o añade una llave de aprobación a este ordenador y apruébala aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébala en otro de tus dispositivos, o agrega una llave de aprobación a esta computadora y apruébala aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apruébala en otro de tus dispositivos, o agrega una llave de aprobación a esta computadora y apruébala aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آن را در دستگاه دیگری از خودتان تأیید کنید، یا یک کلید تأیید به این رایانه اضافه کنید و همین‌جا تأییدش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuvez-la sur un autre de vos appareils, ou ajoutez une clé d’approbation à cet ordinateur et approuvez-la ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר לאשר אותה במכשיר אחר שלך, או להוסיף מפתח אישור למחשב הזה ולאשר אותה כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे अपने किसी दूसरे डिवाइस पर मंज़ूरी दें, या इस कंप्यूटर में मंज़ूरी की कुंजी जोड़कर यहीं मंज़ूरी दें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setujui di perangkat Anda yang lain, atau tambahkan kunci persetujuan ke komputer ini dan setujui di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approvala su un altro tuo dispositivo, oppure aggiungi una chiave di approvazione a questo computer e approvala qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お使いの別のデバイスで承認するか、このコンピューターに承認キーを追加してここで承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기에서 승인하거나, 이 컴퓨터에 승인 키를 추가하고 여기에서 승인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keur het goed op een ander apparaat van jou, of voeg een goedkeuringssleutel toe aan deze computer en keur het hier goed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatwierdź ją na innym swoim urządzeniu albo dodaj klucz zatwierdzania do tego komputera i zatwierdź ją tutaj."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove-o noutro dispositivo seu, ou adicione uma chave de aprovação a este computador e aprove-o aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove-a em outro dispositivo seu, ou adicione uma chave de aprovação a este computador e aprove-a aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprove-o noutro dispositivo seu, ou adicione uma chave de aprovação a este computador e aprove-o aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одобрите его на другом своём устройстве или добавьте на этот компьютер ключ подтверждения и одобрите здесь."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Godkänn den på en annan av dina enheter, eller lägg till en godkännandenyckel på den här datorn och godkänn den här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ หรือเพิ่มคีย์อนุมัติในคอมพิวเตอร์เครื่องนี้แล้วอนุมัติที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu başka bir cihazınızda onaylayın ya da bu bilgisayara bir onay anahtarı ekleyip burada onaylayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схваліть його на іншому своєму пристрої або додайте на цей комп’ютер ключ підтвердження й схваліть тут."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy phê duyệt trên một thiết bị khác của bạn, hoặc thêm khóa phê duyệt vào máy tính này rồi phê duyệt tại đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在你的另一台设备上批准，或为此电脑添加批准密钥，然后在这里批准。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在你的另一部裝置上批准，或為此電腦加入批准密鑰，然後在這裡批准。"
+          }
+        }
+      }
+    },
     "approval_note_instead_git_list" : {
       "comment" : "Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to use a git repository that isn’t on the person’s list. Settings is the app’s settings page, named as in settings.",
       "localizations" : {
@@ -81800,6 +82158,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可在其他裝置上批准，或在「設定」中自行加入此儲存庫。"
+          }
+        }
+      }
+    },
+    "approval_note_instead_key" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أضف مفتاح موافقة إلى هذا الكمبيوتر، ثم وافق عليه هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidejte do tohoto počítače schvalovací klíč a schvalte ji zde."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge diesem Computer einen Freigabeschlüssel hinzu und genehmige sie dann hier."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Προσθέστε κλειδί έγκρισης σε αυτόν τον υπολογιστή και εγκρίνετέ το εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an approval key to this computer, then approve it here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade una llave de aprobación a este ordenador y apruébala aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega una llave de aprobación a esta computadora y apruébala aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrega una llave de aprobación a esta computadora y apruébala aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک کلید تأیید به این رایانه اضافه کنید، سپس همین‌جا تأییدش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez une clé d’approbation à cet ordinateur, puis approuvez-la ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אפשר להוסיף מפתח אישור למחשב הזה ואז לאשר אותה כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कंप्यूटर में मंज़ूरी की कुंजी जोड़ें, फिर इसे यहीं मंज़ूरी दें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tambahkan kunci persetujuan ke komputer ini, lalu setujui di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi una chiave di approvazione a questo computer, poi approvala qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターに承認キーを追加してから、ここで承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터에 승인 키를 추가한 다음 여기에서 승인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg een goedkeuringssleutel toe aan deze computer en keur het dan hier goed."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj klucz zatwierdzania do tego komputera, a potem zatwierdź ją tutaj."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione uma chave de aprovação a este computador e aprove-o aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione uma chave de aprovação a este computador e aprove-a aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione uma chave de aprovação a este computador e aprove-o aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте на этот компьютер ключ подтверждения и одобрите запрос здесь."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till en godkännandenyckel på den här datorn och godkänn den sedan här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เพิ่มคีย์อนุมัติในคอมพิวเตอร์เครื่องนี้ แล้วอนุมัติที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayara bir onay anahtarı ekleyin, sonra burada onaylayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте на цей комп’ютер ключ підтвердження, а потім схваліть запит тут."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thêm khóa phê duyệt vào máy tính này rồi phê duyệt tại đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先为此电脑添加批准密钥，然后在这里批准。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先為此電腦加入批准密鑰，然後在這裡批准。"
           }
         }
       }
@@ -84668,6 +85205,722 @@
         }
       }
     },
+    "approval_note_unlock_lasting" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: an unlock approves a single act, and this request would allow several, or something that goes on afterwards. It stands where the button would be.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فتح القفل على هذا الكمبيوتر يوافق على إجراء واحد في كل مرة، وهذا الطلب يسمح بأكثر من ذلك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odemknutím tohoto počítače schválíte vždy jen jeden úkon. Tato žádost dovoluje víc."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Entsperren an diesem Computer genehmigst du jeweils nur eine Aktion. Diese Anfrage erlaubt mehr als das."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το ξεκλείδωμα σε αυτόν τον υπολογιστή εγκρίνει μία ενέργεια τη φορά. Αυτό το αίτημα επιτρέπει περισσότερα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An unlock on this computer approves one act at a time. This request allows more than that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desbloquear este ordenador apruebas una sola acción cada vez. Esta solicitud permite más que eso."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desbloquear esta computadora apruebas una sola acción a la vez. Esta solicitud permite más que eso."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al desbloquear esta computadora apruebas una sola acción a la vez. Esta solicitud permite más que eso."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "باز کردن قفل این رایانه هر بار فقط یک کار را تأیید می‌کند. این درخواست بیش از آن را مجاز می‌کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le déverrouillage de cet ordinateur n’approuve qu’une action à la fois. Cette demande en autorise davantage."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול הנעילה במחשב הזה מאשר פעולה אחת בכל פעם. הבקשה הזו מתירה יותר מזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कंप्यूटर को अनलॉक करने से एक बार में एक ही काम को मंज़ूरी मिलती है। यह अनुरोध उससे ज़्यादा की अनुमति देता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka kunci di komputer ini hanya menyetujui satu tindakan setiap kali. Permintaan ini mengizinkan lebih dari itu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo sblocco di questo computer approva una sola azione alla volta. Questa richiesta ne consente di più."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターのロック解除で承認できるのは、一度に 1 つの操作だけです。このリクエストはそれ以上のことを許可します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터의 잠금 해제로는 한 번에 한 가지 작업만 승인할 수 있습니다. 이 요청은 그보다 많은 것을 허용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met ontgrendelen op deze computer keur je één handeling tegelijk goed. Dit verzoek staat meer toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odblokowanie na tym komputerze zatwierdza jedną czynność naraz. Ta prośba pozwala na więcej."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O desbloqueio neste computador aprova uma ação de cada vez. Este pedido permite mais do que isso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O desbloqueio neste computador aprova uma ação por vez. Esta solicitação permite mais do que isso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O desbloqueio neste computador aprova uma ação de cada vez. Este pedido permite mais do que isso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокировка на этом компьютере подтверждает только одно действие за раз. Этот запрос разрешает больше."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upplåsning på den här datorn godkänner en åtgärd i taget. Den här begäran tillåter mer än så."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การปลดล็อกบนคอมพิวเตอร์เครื่องนี้อนุมัติได้ทีละหนึ่งการกระทำ แต่คำขอนี้อนุญาตมากกว่านั้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayarda kilit açmak her seferinde tek bir işlemi onaylar. Bu istek bundan fazlasına izin veriyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розблокування на цьому комп’ютері підтверджує лише одну дію за раз. Цей запит дозволяє більше."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở khóa trên máy tính này chỉ phê duyệt mỗi lần một hành động. Yêu cầu này cho phép nhiều hơn thế."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此电脑上解锁一次只能批准一个操作，而此请求允许的不止于此。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此電腦上解鎖一次只能批准一個操作，而此請求允許的不止於此。"
+          }
+        }
+      }
+    },
+    "approval_note_unlock_policy" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: the rules of the person's network, which its Admins set, take no unlock for a request like this one. It stands where the button would be.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قواعد شبكتك لا تقبل فتح القفل على هذا الكمبيوتر لهذا الطلب."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravidla vaší sítě pro tuto žádost neuznávají odemknutí tohoto počítače."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach den Regeln deines Netzwerks reicht für diese Anfrage das Entsperren an diesem Computer nicht aus."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι κανόνες του δικτύου σας δεν δέχονται ξεκλείδωμα σε αυτόν τον υπολογιστή για αυτό το αίτημα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s rules don’t accept an unlock on this computer for this request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reglas de tu red no aceptan el desbloqueo de este ordenador para esta solicitud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reglas de tu red no aceptan el desbloqueo de esta computadora para esta solicitud."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reglas de tu red no aceptan el desbloqueo de esta computadora para esta solicitud."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قوانین شبکهٔ شما برای این درخواست باز کردن قفل این رایانه را نمی‌پذیرند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les règles de votre réseau n’acceptent pas le déverrouillage de cet ordinateur pour cette demande."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכללים של הרשת שלך לא מקבלים ביטול נעילה במחשב הזה עבור הבקשה הזו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके नेटवर्क के नियम इस अनुरोध के लिए इस कंप्यूटर को अनलॉक करना काफ़ी नहीं मानते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aturan jaringan Anda tidak menerima pembukaan kunci di komputer ini untuk permintaan ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le regole della tua rete non accettano lo sblocco di questo computer per questa richiesta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークのルールでは、このリクエストをこのコンピューターのロック解除で承認することはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 규칙상 이 요청은 이 컴퓨터의 잠금 해제로 승인할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De regels van je netwerk accepteren voor dit verzoek geen ontgrendeling op deze computer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zasady Twojej sieci nie uznają odblokowania na tym komputerze dla tej prośby."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As regras da sua rede não aceitam o desbloqueio neste computador para este pedido."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As regras da sua rede não aceitam o desbloqueio neste computador para esta solicitação."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As regras da sua rede não aceitam o desbloqueio neste computador para este pedido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила вашей сети не принимают разблокировку на этом компьютере для этого запроса."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt nätverks regler godtar inte upplåsning på den här datorn för den här begäran."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กฎของเครือข่ายของคุณไม่ยอมรับการปลดล็อกบนคอมพิวเตอร์เครื่องนี้สำหรับคำขอนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağınızın kuralları bu istek için bu bilgisayarda kilit açmayı kabul etmiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила вашої мережі не приймають розблокування на цьому комп’ютері для цього запиту."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quy tắc của mạng của bạn không chấp nhận việc mở khóa trên máy tính này cho yêu cầu này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的网络规则不接受以解锁此电脑的方式批准此请求。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的網絡規則不接受以解鎖此電腦的方式批准此請求。"
+          }
+        }
+      }
+    },
+    "approval_note_unlock_policy_unread" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: this computer has not read the rules of the person's network that say what this request takes, as while it has not synced yet. It stands where the button would be.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر على هذا الكمبيوتر قراءة قواعد شبكتك الخاصة بهذا الطلب."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento počítač nemohl načíst pravidla vaší sítě pro tuto žádost."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Computer konnte die Regeln deines Netzwerks für diese Anfrage nicht lesen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο υπολογιστής δεν μπόρεσε να διαβάσει τους κανόνες του δικτύου σας για αυτό το αίτημα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer couldn’t read your network’s rules for this request."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no pudo leer las reglas de tu red para esta solicitud."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta computadora no pudo leer las reglas de tu red para esta solicitud."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta computadora no pudo leer las reglas de tu red para esta solicitud."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این رایانه نتوانست قوانین شبکهٔ شما برای این درخواست را بخواند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet ordinateur n’a pas pu lire les règles de votre réseau pour cette demande."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב הזה לא הצליח לקרוא את הכללים של הרשת שלך עבור הבקשה הזו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कंप्यूटर इस अनुरोध के लिए आपके नेटवर्क के नियम नहीं पढ़ सका।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputer ini tidak dapat membaca aturan jaringan Anda untuk permintaan ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo computer non è riuscito a leggere le regole della tua rete per questa richiesta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターでは、このリクエストに関するネットワークのルールを読み取れませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터에서 이 요청에 대한 네트워크 규칙을 읽을 수 없었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze computer kon de regels van je netwerk voor dit verzoek niet lezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten komputer nie mógł odczytać zasad Twojej sieci dla tej prośby."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não conseguiu ler as regras da sua rede para este pedido."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não conseguiu ler as regras da sua rede para esta solicitação."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não conseguiu ler as regras da sua rede para este pedido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этому компьютеру не удалось прочитать правила вашей сети для этого запроса."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här datorn kunde inte läsa ditt nätverks regler för den här begäran."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คอมพิวเตอร์เครื่องนี้อ่านกฎของเครือข่ายของคุณสำหรับคำขอนี้ไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayar, ağınızın bu istekle ilgili kurallarını okuyamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цьому комп’ютеру не вдалося прочитати правила вашої мережі для цього запиту."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy tính này không đọc được quy tắc của mạng của bạn cho yêu cầu này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此电脑无法读取你的网络针对此请求的规则。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此電腦無法讀取你的網絡針對此請求的規則。"
+          }
+        }
+      }
+    },
+    "approval_note_unlock_unshown" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). Why there is no Approve button: this computer can't show the person everything that the request would do. It stands where the button would be.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لهذا الكمبيوتر عرض هذا الطلب كاملًا، لذلك لا يمكنه الموافقة عليه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento počítač nedokáže zobrazit celou žádost, takže ji nemůže schválit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Computer kann diese Anfrage nicht vollständig anzeigen und sie deshalb nicht genehmigen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο υπολογιστής δεν μπορεί να δείξει ολόκληρο το αίτημα, οπότε δεν μπορεί να το εγκρίνει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer can’t show all of this request, so it can’t approve it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no puede mostrar toda esta solicitud, así que no puede aprobarla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta computadora no puede mostrar toda esta solicitud, así que no puede aprobarla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta computadora no puede mostrar toda esta solicitud, así que no puede aprobarla."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این رایانه نمی‌تواند همهٔ این درخواست را نشان دهد، برای همین نمی‌تواند آن را تأیید کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet ordinateur ne peut pas afficher toute cette demande, il ne peut donc pas l’approuver."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב הזה לא יכול להציג את כל הבקשה הזו, ולכן הוא לא יכול לאשר אותה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कंप्यूटर यह पूरा अनुरोध नहीं दिखा सकता, इसलिए इसे मंज़ूरी नहीं दे सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputer ini tidak dapat menampilkan seluruh permintaan ini, jadi tidak dapat menyetujuinya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo computer non può mostrare tutta questa richiesta, quindi non può approvarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターではこのリクエストの全体を表示できないため、承認できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터에서는 이 요청 전체를 표시할 수 없으므로 승인할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze computer kan dit verzoek niet volledig tonen en kan het daarom niet goedkeuren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten komputer nie może pokazać całej tej prośby, więc nie może jej zatwierdzić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue mostrar todo este pedido, por isso não pode aprová-lo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue mostrar toda esta solicitação, então não pode aprová-la."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue mostrar todo este pedido, por isso não pode aprová-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот компьютер не может показать запрос целиком, поэтому не может его одобрить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här datorn kan inte visa hela den här begäran och kan därför inte godkänna den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คอมพิวเตอร์เครื่องนี้แสดงคำขอนี้ได้ไม่ครบ จึงอนุมัติไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayar bu isteğin tamamını gösteremiyor, bu yüzden onaylayamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей комп’ютер не може показати весь цей запит, тому не може його схвалити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy tính này không thể hiển thị toàn bộ yêu cầu này nên không thể phê duyệt."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此电脑无法显示此请求的全部内容，因此无法批准。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此電腦無法顯示此請求的全部內容，因此無法批准。"
+          }
+        }
+      }
+    },
     "approval_old_devices" : {
       "comment" : "Pending approvals, old browser devices near the network's cap: the title over the devices to remove",
       "localizations" : {
@@ -85917,6 +87170,1259 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "撤銷此裝置的存取權限？"
+          }
+        }
+      }
+    },
+    "approval_unlock_code" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). One line beside the Approve button, before the person presses it. The system's own prompt, which appears after the press, holds the same short code, so the person can see that it asks for this request and not for another one. code is four to eight letters and digits.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستعرض نافذة النظام هذا الرمز: %@. لا تفتح القفل إلا إذا تطابق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systémová výzva ukáže tento kód: %@. Odemkněte, jen pokud souhlasí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Abfrage deines Systems zeigt diesen Code: %@. Entsperre nur, wenn er übereinstimmt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μήνυμα του συστήματος θα δείξει αυτόν τον κωδικό: %@. Ξεκλειδώστε μόνο αν ταιριάζει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your system’s prompt will show this code: %@. Unlock only if it matches."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aviso del sistema mostrará este código: %@. Desbloquea solo si coincide."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aviso del sistema mostrará este código: %@. Desbloquea solo si coincide."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El aviso del sistema mostrará este código: %@. Desbloquea solo si coincide."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پنجرهٔ سیستم این کد را نشان می‌دهد: %@. فقط اگر یکی بود قفل را باز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La demande de votre système affichera ce code : %@. Déverrouillez seulement s’il correspond."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חלון המערכת יציג את הקוד הזה: %@. יש לבטל את הנעילה רק אם הוא זהה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके सिस्टम का अनुरोध यह कोड दिखाएगा: %@। मेल खाने पर ही अनलॉक करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permintaan dari sistem akan menampilkan kode ini: %@. Buka kunci hanya jika cocok."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La richiesta del sistema mostrerà questo codice: %@. Sblocca solo se corrisponde."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムの確認画面に次のコードが表示されます: %@。一致する場合のみロックを解除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 창에 다음 코드가 표시됩니다: %@. 일치할 때만 잠금을 해제하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vraag van je systeem toont deze code: %@. Ontgrendel alleen als hij overeenkomt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prośba systemu pokaże ten kod: %@. Odblokuj tylko, jeśli się zgadza."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido do sistema vai mostrar este código: %@. Desbloqueie apenas se coincidir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido do sistema mostrará este código: %@. Desbloqueie somente se for igual."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido do sistema vai mostrar este código: %@. Desbloqueie apenas se coincidir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системный запрос покажет этот код: %@. Разблокируйте, только если он совпадает."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemets fråga visar den här koden: %@. Lås bara upp om den stämmer."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หน้าต่างของระบบจะแสดงรหัสนี้: %@ ปลดล็อกเฉพาะเมื่อรหัสตรงกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sisteminizin isteği şu kodu gösterecek: %@. Yalnızca eşleşiyorsa kilidi açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системний запит покаже цей код: %@. Розблоковуйте, лише якщо він збігається."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu của hệ thống sẽ hiện mã này: %@. Chỉ mở khóa nếu mã trùng khớp."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统提示会显示此代码：%@。仅在一致时解锁。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統提示會顯示此代碼：%@。僅在一致時解鎖。"
+          }
+        }
+      }
+    },
+    "approval_unlock_failed" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The system's prompt itself failed (UNLOCK_FAILED).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تعمل نافذة فتح القفل في النظام، لذلك لم تتم الموافقة على شيء. حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systémová výzva k odemknutí selhala, takže se nic neschválilo. Zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Abfrage des Systems zum Entsperren ist fehlgeschlagen, daher wurde nichts genehmigt. Versuche es noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το μήνυμα ξεκλειδώματος του συστήματος απέτυχε, οπότε δεν εγκρίθηκε τίποτα. Δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The system’s unlock prompt failed, so nothing was approved. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló la petición de desbloqueo del sistema, así que no se aprobó nada. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló la solicitud de desbloqueo del sistema, así que no se aprobó nada. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falló la solicitud de desbloqueo del sistema, así que no se aprobó nada. Inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پنجره باز کردن قفل سیستم کار نکرد، برای همین چیزی تأیید نشد. دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La demande de déverrouillage du système a échoué, donc rien n’a été approuvé. Réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בקשת ביטול הנעילה של המערכת נכשלה, ולכן לא אושר דבר. יש לנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम का अनलॉक अनुरोध विफल रहा, इसलिए कुछ भी मंज़ूर नहीं हुआ। फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permintaan buka kunci dari sistem gagal, jadi tidak ada yang disetujui. Coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La richiesta di sblocco del sistema non è riuscita, quindi non è stato approvato nulla. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムのロック解除画面でエラーが発生したため、何も承認されませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템의 잠금 해제 창에 오류가 발생하여 아무것도 승인되지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De ontgrendelvraag van het systeem is mislukt, dus er is niets goedgekeurd. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemowa prośba o odblokowanie nie powiodła się, więc nic nie zatwierdzono. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido de desbloqueio do sistema falhou, por isso nada foi aprovado. Tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido de desbloqueio do sistema falhou, então nada foi aprovado. Tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O pedido de desbloqueio do sistema falhou, por isso nada foi aprovado. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системный запрос на разблокировку завершился ошибкой, поэтому ничего не одобрено. Попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemets fråga om upplåsning misslyckades, så inget godkändes. Försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หน้าต่างปลดล็อกของระบบทำงานผิดพลาด จึงไม่ได้อนุมัติอะไร ลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistemin kilit açma isteği başarısız oldu, bu yüzden hiçbir şey onaylanmadı. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системний запит на розблокування завершився помилкою, тому нічого не схвалено. Спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu mở khóa của hệ thống bị lỗi nên không có gì được phê duyệt. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统的解锁提示出错，因此未批准任何内容。请重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統的解鎖提示發生錯誤，因此沒有批准任何內容。請再試一次。"
+          }
+        }
+      }
+    },
+    "approval_unlock_keys_lost" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The keys of a network on this computer are gone, so ur asks for no unlock until the person opens that network again or starts it new, which the app offers elsewhere (UNLOCK_KEYS_LOST, UNLOCK_KEYS_LOST_OTHER).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن الموافقة على شيء هنا ما دامت شبكة على هذا الكمبيوتر قد فقدت مفاتيحها. افتحها أو ابدأها من جديد أولًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokud má některá síť v tomto počítači ztracené klíče, nelze tu nic schválit. Nejdřív ji otevřete, nebo založte znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange einem Netzwerk auf diesem Computer die Schlüssel fehlen, lässt sich hier nichts genehmigen. Öffne es zuerst oder beginne es neu."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορεί να εγκριθεί τίποτα εδώ όσο ένα δίκτυο σε αυτόν τον υπολογιστή έχει χάσει τα κλειδιά του. Ανοίξτε το ή ξεκινήστε το από την αρχή πρώτα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing can be approved here while a network on this computer has lost its keys. Open or start it new first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede aprobar nada aquí mientras una red de este ordenador haya perdido sus claves. Primero ábrela o empiézala de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede aprobar nada aquí mientras una red de esta computadora haya perdido sus claves. Primero ábrela o empiézala de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede aprobar nada aquí mientras una red de esta computadora haya perdido sus claves. Primero ábrela o empiézala de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تا وقتی شبکه‌ای در این رایانه کلیدهایش را از دست داده، اینجا چیزی تأیید نمی‌شود. اول آن را باز کنید یا از نو شروعش کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne peut être approuvé ici tant qu’un réseau de cet ordinateur a perdu ses clés. Ouvrez-le ou recommencez-le d’abord."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אי אפשר לאשר כאן דבר כל עוד רשת במחשב הזה איבדה את המפתחות שלה. קודם יש לפתוח אותה או להתחיל אותה מחדש."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब तक इस कंप्यूटर के किसी नेटवर्क की कुंजियाँ खोई हुई हैं, यहाँ कुछ भी मंज़ूर नहीं किया जा सकता। पहले उसे खोलें या नए सिरे से शुरू करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada yang bisa disetujui di sini selama ada jaringan di komputer ini yang kehilangan kuncinya. Buka atau mulai ulang jaringan itu dulu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui non si può approvare nulla finché una rete su questo computer ha perso le sue chiavi. Prima aprila o ricominciala da capo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターのネットワークのキーが失われている間は、ここでは何も承認できません。先にそのネットワークを開くか、新しく始めてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터의 네트워크가 키를 잃은 동안에는 여기에서 아무것도 승인할 수 없습니다. 먼저 그 네트워크를 열거나 새로 시작하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier kan niets worden goedgekeurd zolang een netwerk op deze computer zijn sleutels kwijt is. Open het of begin het eerst opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można tu niczego zatwierdzić, dopóki sieć na tym komputerze nie ma swoich kluczy. Najpierw ją otwórz albo zacznij od nowa."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada pode ser aprovado aqui enquanto uma rede neste computador tiver perdido as suas chaves. Abra-a ou comece-a de novo primeiro."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada pode ser aprovado aqui enquanto uma rede neste computador tiver perdido suas chaves. Abra-a ou comece-a de novo primeiro."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada pode ser aprovado aqui enquanto uma rede neste computador tiver perdido as suas chaves. Abra-a ou comece-a de novo primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь ничего нельзя одобрить, пока у одной из сетей на этом компьютере потеряны ключи. Сначала откройте её или начните заново."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget kan godkännas här så länge ett nätverk på den här datorn har förlorat sina nycklar. Öppna det eller börja om med det först."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "จะอนุมัติอะไรที่นี่ไม่ได้ตราบใดที่เครือข่ายหนึ่งในคอมพิวเตอร์เครื่องนี้ยังไม่มีกุญแจ เปิดเครือข่ายนั้นหรือเริ่มใหม่ก่อน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayardaki bir ağın anahtarları kayıpken burada hiçbir şey onaylanamaz. Önce o ağı açın ya da yeniden başlatın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут нічого не можна схвалити, доки в однієї з мереж на цьому комп’ютері втрачено ключі. Спершу відкрийте її або почніть заново."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể phê duyệt gì ở đây khi một mạng trên máy tính này đã mất khóa. Trước tiên hãy mở mạng đó hoặc bắt đầu lại từ đầu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此电脑上有网络丢失了密钥，在此期间无法在这里批准任何内容。请先打开该网络或重新开始。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此電腦上有網絡遺失了密鑰，在此期間無法在這裡批准任何內容。請先開啟該網絡或重新開始。"
+          }
+        }
+      }
+    },
+    "approval_unlock_never_asks" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. The computer's administrator set it to allow such a prompt without asking, so an answer would prove nothing and URnetwork takes none (UNLOCK_NEVER_ASKS).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا الكمبيوتر مضبوط على السماح بذلك دون أن يسألك، لذلك لم تتم الموافقة على شيء. يمكن لمسؤول الكمبيوتر تغيير ذلك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento počítač je nastavený tak, že to povolí, aniž by se vás zeptal, takže se nic neschválilo. Změnit to může jeho správce."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Computer erlaubt das, ohne dich zu fragen, daher wurde nichts genehmigt. Sein Administrator kann das ändern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο υπολογιστής είναι ρυθμισμένος να το επιτρέπει χωρίς να σας ρωτά, οπότε δεν εγκρίθηκε τίποτα. Ο διαχειριστής του μπορεί να το αλλάξει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer is set to allow this without asking you, so nothing was approved. Its administrator can change that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador está configurado para permitirlo sin preguntarte, así que no se aprobó nada. Su administrador puede cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta computadora está configurada para permitirlo sin preguntarte, así que no se aprobó nada. Su administrador puede cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta computadora está configurada para permitirlo sin preguntarte, así que no se aprobó nada. Su administrador puede cambiarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این رایانه طوری تنظیم شده که این کار را بدون پرسیدن از شما مجاز بداند، برای همین چیزی تأیید نشد. مدیر آن می‌تواند این را تغییر دهد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet ordinateur est réglé pour l’autoriser sans vous le demander, donc rien n’a été approuvé. Son administrateur peut changer cela."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב הזה מוגדר לאשר את זה בלי לשאול אותך, ולכן לא אושר דבר. מנהל המערכת שלו יכול לשנות זאת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कंप्यूटर आपसे पूछे बिना इसकी अनुमति देने के लिए सेट है, इसलिए कुछ भी मंज़ूर नहीं हुआ। इसका एडमिन इसे बदल सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputer ini diatur untuk mengizinkannya tanpa bertanya kepada Anda, jadi tidak ada yang disetujui. Administratornya dapat mengubahnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo computer è impostato per consentirlo senza chiedertelo, quindi non è stato approvato nulla. Il suo amministratore può cambiarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターは、あなたに確認せずに許可する設定になっているため、何も承認されませんでした。管理者が変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터는 사용자에게 묻지 않고 허용하도록 설정되어 있어 아무것도 승인되지 않았습니다. 관리자가 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze computer is ingesteld om dit toe te staan zonder je iets te vragen, dus er is niets goedgekeurd. De beheerder kan dat wijzigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten komputer zezwala na to bez pytania Cię o zgodę, więc nic nie zatwierdzono. Może to zmienić jego administrator."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador está configurado para permitir isto sem lhe perguntar, por isso nada foi aprovado. O administrador pode alterá-lo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador está configurado para permitir isso sem perguntar a você, então nada foi aprovado. O administrador pode mudar isso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador está configurado para permitir isto sem lhe perguntar, por isso nada foi aprovado. O administrador pode alterá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот компьютер настроен разрешать это без вашего подтверждения, поэтому ничего не одобрено. Изменить это может его администратор."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här datorn är inställd på att tillåta det utan att fråga dig, så inget godkändes. Datorns administratör kan ändra det."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คอมพิวเตอร์เครื่องนี้ตั้งค่าให้อนุญาตโดยไม่ถามคุณ จึงไม่ได้อนุมัติอะไร ผู้ดูแลระบบของเครื่องเปลี่ยนได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayar buna size sormadan izin verecek şekilde ayarlı, bu yüzden hiçbir şey onaylanmadı. Yöneticisi bunu değiştirebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей комп’ютер налаштовано дозволяти це без вашого підтвердження, тому нічого не схвалено. Змінити це може його адміністратор."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy tính này được đặt để cho phép việc này mà không hỏi bạn, nên không có gì được phê duyệt. Quản trị viên của máy có thể thay đổi điều đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此电脑设置为无需询问你即可允许此操作，因此未批准任何内容。其管理员可以更改此设置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此電腦設定為無需詢問你即可允許此操作，因此沒有批准任何內容。其管理員可以變更此設定。"
+          }
+        }
+      }
+    },
+    "approval_unlock_no_agent" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Linux: the desktop has no program that can show the system's password prompt (UNLOCK_NO_AGENT). Another device: a phone or computer that is signed in to the same network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد على سطح المكتب هذا ما يمكنه طلب كلمة مرورك. وافق عليه من جهاز آخر لك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na této ploše není nic, co by se mohlo zeptat na vaše heslo. Schvalte ji na jiném svém zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Desktop kann nichts nach deinem Passwort fragen. Genehmige sie auf einem anderen deiner Geräte."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τίποτα σε αυτή την επιφάνεια εργασίας δεν μπορεί να ζητήσει τον κωδικό σας. Εγκρίνετέ το από άλλη συσκευή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing on this desktop can ask for your password. Approve it on another of your devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada en este escritorio puede pedirte la contraseña. Apruébala en otro de tus dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada en este escritorio puede pedirte la contraseña. Apruébala en otro de tus dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada en este escritorio puede pedirte la contraseña. Apruébala en otro de tus dispositivos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "چیزی در این میزکار نمی‌تواند گذرواژهٔ شما را بخواهد. آن را در دستگاه دیگری از خودتان تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien sur ce bureau ne peut demander votre mot de passe. Approuvez-la sur un autre de vos appareils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין בשולחן העבודה הזה דבר שיכול לבקש את הסיסמה שלך. אפשר לאשר אותה במכשיר אחר שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डेस्कटॉप पर आपका पासवर्ड माँगने वाला कुछ नहीं है। इसे अपने किसी दूसरे डिवाइस पर मंज़ूरी दें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada apa pun di desktop ini yang dapat meminta kata sandi Anda. Setujui di perangkat Anda yang lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo desktop non c’è nulla che possa chiederti la password. Approvala su un altro tuo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデスクトップにはパスワードを確認できるものがありません。お使いの別のデバイスで承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 데스크톱에는 비밀번호를 물을 수 있는 프로그램이 없습니다. 다른 기기에서 승인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets op dit bureaublad kan om je wachtwoord vragen. Keur het goed op een ander apparaat van jou."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic na tym pulpicie nie może zapytać o Twoje hasło. Zatwierdź ją na innym swoim urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada neste ambiente de trabalho pode pedir a sua palavra-passe. Aprove-o noutro dispositivo seu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada nesta área de trabalho pode pedir sua senha. Aprove-a em outro dispositivo seu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada neste ambiente de trabalho pode pedir a sua palavra-passe. Aprove-o noutro dispositivo seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этом рабочем столе нечем запросить ваш пароль. Одобрите запрос на другом своём устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget på det här skrivbordet kan fråga efter ditt lösenord. Godkänn den på en annan av dina enheter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีโปรแกรมใดบนเดสก์ท็อปนี้ที่ถามรหัสผ่านของคุณได้ อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu masaüstünde parolanızı sorabilecek bir şey yok. Bunu başka bir cihazınızda onaylayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цьому робочому столі нічим запитати ваш пароль. Схваліть запит на іншому своєму пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có gì trên màn hình nền này có thể hỏi mật khẩu của bạn. Hãy phê duyệt trên một thiết bị khác của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此桌面上没有可询问你密码的程序。请在你的另一台设备上批准。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此桌面上沒有可詢問你密碼的程式。請在你的另一部裝置上批准。"
+          }
+        }
+      }
+    },
+    "approval_unlock_other_asked" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. Another program on the computer asked for an unlock while this one was open, so both were closed (UNLOCK_OTHER_ASKED).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طلب برنامج آخر على هذا الكمبيوتر فتح القفل في اللحظة نفسها، لذلك لم تتم الموافقة على شيء. حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ve stejnou chvíli žádal o odemknutí jiný program v tomto počítači, takže se nic neschválilo. Zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Programm auf diesem Computer wollte im selben Moment eine Entsperrung, daher wurde nichts genehmigt. Versuche es noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Άλλο πρόγραμμα σε αυτόν τον υπολογιστή ζήτησε ξεκλείδωμα την ίδια στιγμή, οπότε δεν εγκρίθηκε τίποτα. Δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another program on this computer asked for an unlock at the same moment, so nothing was approved. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro programa de este ordenador pidió desbloquear en el mismo momento, así que no se aprobó nada. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro programa de esta computadora pidió desbloquear en el mismo momento, así que no se aprobó nada. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro programa de esta computadora pidió desbloquear en el mismo momento, así que no se aprobó nada. Inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برنامهٔ دیگری در این رایانه همان لحظه باز کردن قفل را خواست، برای همین چیزی تأیید نشد. دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un autre programme de cet ordinateur a demandé un déverrouillage au même moment, donc rien n’a été approuvé. Réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "תוכנית אחרת במחשב הזה ביקשה ביטול נעילה באותו רגע, ולכן לא אושר דבר. יש לנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस कंप्यूटर के किसी दूसरे प्रोग्राम ने उसी समय अनलॉक माँगा, इसलिए कुछ भी मंज़ूर नहीं हुआ। फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program lain di komputer ini meminta pembukaan kunci pada saat yang sama, jadi tidak ada yang disetujui. Coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un altro programma su questo computer ha chiesto uno sblocco nello stesso momento, quindi non è stato approvato nulla. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターの別のプログラムが同時にロック解除を求めたため、何も承認されませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터의 다른 프로그램이 같은 순간에 잠금 해제를 요청하여 아무것도 승인되지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een ander programma op deze computer vroeg op hetzelfde moment om ontgrendeling, dus er is niets goedgekeurd. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inny program na tym komputerze poprosił o odblokowanie w tej samej chwili, więc nic nie zatwierdzono. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro programa neste computador pediu o desbloqueio no mesmo momento, por isso nada foi aprovado. Tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro programa neste computador pediu o desbloqueio no mesmo momento, então nada foi aprovado. Tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outro programa neste computador pediu o desbloqueio no mesmo momento, por isso nada foi aprovado. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другая программа на этом компьютере запросила разблокировку в тот же момент, поэтому ничего не одобрено. Попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett annat program på den här datorn bad om upplåsning i samma ögonblick, så inget godkändes. Försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โปรแกรมอื่นในคอมพิวเตอร์เครื่องนี้ขอปลดล็อกในเวลาเดียวกัน จึงไม่ได้อนุมัติอะไร ลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayardaki başka bir program aynı anda kilit açma istedi, bu yüzden hiçbir şey onaylanmadı. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інша програма на цьому комп’ютері в ту ж мить попросила розблокування, тому нічого не схвалено. Спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một chương trình khác trên máy tính này đã yêu cầu mở khóa cùng lúc nên không có gì được phê duyệt. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此电脑上的另一个程序同时请求了解锁，因此未批准任何内容。请重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此電腦上的另一個程式同時要求解鎖，因此沒有批准任何內容。請再試一次。"
+          }
+        }
+      }
+    },
+    "approval_unlock_unsupported" : {
+      "comment" : "Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). A line under the request after the person pressed Approve and no unlock came, so nothing was approved and the request still waits. This computer has no way for URnetwork to ask for an unlock (UNLOCK_UNSUPPORTED). Another device: a phone or computer that is signed in to the same network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع URnetwork طلب فتح القفل على هذا الكمبيوتر. وافق عليه من جهاز آخر لك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork nemůže v tomto počítači požádat o odemknutí. Schvalte ji na jiném svém zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kann auf diesem Computer keine Entsperrung anfordern. Genehmige sie auf einem anderen deiner Geräte."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το URnetwork δεν μπορεί να ζητήσει ξεκλείδωμα σε αυτόν τον υπολογιστή. Εγκρίνετέ το από άλλη συσκευή σας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork can’t ask for an unlock on this computer. Approve it on another of your devices."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede pedir el desbloqueo en este ordenador. Apruébala en otro de tus dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede pedir el desbloqueo en esta computadora. Apruébala en otro de tus dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede pedir el desbloqueo en esta computadora. Apruébala en otro de tus dispositivos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork نمی‌تواند در این رایانه باز کردن قفل را بخواهد. آن را در دستگاه دیگری از خودتان تأیید کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork ne peut pas demander de déverrouillage sur cet ordinateur. Approuvez-la sur un autre de vos appareils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork לא יכול לבקש ביטול נעילה במחשב הזה. אפשר לאשר אותה במכשיר אחר שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork इस कंप्यूटर पर अनलॉक नहीं माँग सकता। इसे अपने किसी दूसरे डिवाइस पर मंज़ूरी दें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork tidak dapat meminta pembukaan kunci di komputer ini. Setujui di perangkat Anda yang lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork non può chiedere lo sblocco su questo computer. Approvala su un altro tuo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork はこのコンピューターでロック解除を求めることができません。お使いの別のデバイスで承認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork는 이 컴퓨터에서 잠금 해제를 요청할 수 없습니다. 다른 기기에서 승인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kan op deze computer niet om ontgrendeling vragen. Keur het goed op een ander apparaat van jou."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork nie może poprosić o odblokowanie na tym komputerze. Zatwierdź ją na innym swoim urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue pedir o desbloqueio neste computador. Aprove-o noutro dispositivo seu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue pedir o desbloqueio neste computador. Aprove-a em outro dispositivo seu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue pedir o desbloqueio neste computador. Aprove-o noutro dispositivo seu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork не может запросить разблокировку на этом компьютере. Одобрите запрос на другом своём устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kan inte be om upplåsning på den här datorn. Godkänn den på en annan av dina enheter."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork ขอให้ปลดล็อกบนคอมพิวเตอร์เครื่องนี้ไม่ได้ อนุมัติบนอุปกรณ์เครื่องอื่นของคุณ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork bu bilgisayarda kilit açma isteyemiyor. Bunu başka bir cihazınızda onaylayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork не може попросити розблокування на цьому комп’ютері. Схваліть запит на іншому своєму пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork không thể yêu cầu mở khóa trên máy tính này. Hãy phê duyệt trên một thiết bị khác của bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 无法在此电脑上请求解锁。请在你的另一台设备上批准。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 無法在此電腦上要求解鎖。請在你的另一部裝置上批准。"
           }
         }
       }
@@ -516484,6 +518990,185 @@
         }
       }
     },
+    "programs_schedule_interrupted" : {
+      "comment" : "On a program's page and its schedule: the run that the schedule started last was cut off because the app was closed or the computer went off. It is not started again by itself; the schedule goes on with its next time.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "توقّف التشغيل الأخير عند إغلاق التطبيق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslední spuštění se zastavilo při zavření aplikace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Lauf wurde beim Schließen der App unterbrochen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η τελευταία εκτέλεση σταμάτησε όταν έκλεισε η εφαρμογή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last run stopped when the app closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última ejecución se detuvo al cerrarse la app."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última ejecución se detuvo al cerrarse la app."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última ejecución se detuvo al cerrarse la app."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آخرین اجرا با بسته شدن برنامه متوقف شد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La dernière exécution s’est arrêtée à la fermeture de l’app."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה האחרונה נעצרה כשהאפליקציה נסגרה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पिछला रन ऐप बंद होने पर रुक गया।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses terakhir berhenti saat aplikasi ditutup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ultima esecuzione si è interrotta alla chiusura dell’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の実行は、アプリが終了したときに中断しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 실행이 앱이 닫히면서 중단되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De laatste uitvoering stopte toen de app werd gesloten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostatnie uruchomienie zatrzymało się po zamknięciu aplikacji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última execução parou quando a app foi fechada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última execução parou quando o app foi fechado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última execução parou quando a app foi fechada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последний запуск остановился при закрытии приложения."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den senaste körningen stannade när appen stängdes."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การรันครั้งล่าสุดหยุดลงเมื่อแอปปิด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son çalıştırma, uygulama kapandığında durdu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останній запуск зупинився, коли застосунок закрився."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy gần nhất đã dừng khi ứng dụng đóng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次运行在应用关闭时停止了。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次執行在應用程式關閉時停止了。"
+          }
+        }
+      }
+    },
     "programs_schedule_notice" : {
       "comment" : "Android Programs, T13 through T18. Actions beyond this approval or after untrusted input pause the run and notify you.",
       "localizations" : {
@@ -687368,6 +690053,185 @@
         }
       }
     },
+    "unlock_no_display" : {
+      "comment" : "Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. ur runs where nobody could see a prompt: started over a remote terminal, as a service, or with the screen locked (UNLOCK_NO_DISPLAY).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا توجد شاشة هنا لطلب فتح القفل منك. سجّل الدخول على الكمبيوتر نفسه ثم حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Není tu obrazovka, na které by vás šlo požádat o odemknutí. Přihlaste se přímo u počítače a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier gibt es keinen Bildschirm, auf dem du zum Entsperren aufgefordert werden kannst. Melde dich direkt am Computer an und versuche es dann noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν υπάρχει οθόνη για να σας ζητηθεί το ξεκλείδωμα. Συνδεθείτε στον ίδιο τον υπολογιστή και δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no screen here to ask you to unlock on. Sign in at the computer itself, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay una pantalla en la que pedirte que desbloquees. Inicia sesión en el propio ordenador e inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay una pantalla en la que pedirte que desbloquees. Inicia sesión en la propia computadora e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aquí no hay una pantalla en la que pedirte que desbloquees. Inicia sesión en la propia computadora e inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اینجا صفحه‌ای نیست که باز کردن قفل از شما خواسته شود. روی خود رایانه وارد شوید و دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’y a pas d’écran ici pour vous demander de déverrouiller. Ouvrez une session sur l’ordinateur lui-même, puis réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין כאן מסך שאפשר לבקש בו ביטול נעילה. יש להתחבר במחשב עצמו ולנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ ऐसी कोई स्क्रीन नहीं है जिस पर आपसे अनलॉक करने को कहा जा सके। कंप्यूटर पर ही साइन इन करें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di sini tidak ada layar untuk meminta Anda membuka kunci. Masuk langsung di komputernya, lalu coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qui non c’è uno schermo su cui chiederti di sbloccare. Accedi direttamente al computer, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにはロック解除を求める画面がありません。コンピューター本体でサインインしてから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에는 잠금 해제를 요청할 화면이 없습니다. 컴퓨터에서 직접 로그인한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is hier geen scherm om je op te vragen te ontgrendelen. Log in op de computer zelf en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie ma tu ekranu, na którym można poprosić o odblokowanie. Zaloguj się bezpośrednio na komputerze i spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há uma tela aqui para pedir o desbloqueio. Entre no próprio computador e tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há uma tela aqui para pedir o desbloqueio. Entre no próprio computador e tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não há aqui um ecrã para pedir o desbloqueio. Inicie sessão no próprio computador e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Здесь нет экрана, на котором можно попросить вас о разблокировке. Войдите в систему на самом компьютере и попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns ingen skärm här att be dig låsa upp på. Logga in på själva datorn och försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่นี่ไม่มีหน้าจอสำหรับขอให้คุณปลดล็อก ลงชื่อเข้าใช้ที่ตัวคอมพิวเตอร์แล้วลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada kilidi açmanızı isteyecek bir ekran yok. Bilgisayarın kendisinde oturum açıp tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут немає екрана, на якому можна попросити вас про розблокування. Увійдіть у систему на самому комп’ютері та спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ở đây không có màn hình để yêu cầu bạn mở khóa. Hãy đăng nhập ngay trên máy tính đó rồi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这里没有可用来请求您解锁的屏幕。请直接在该电脑上登录，然后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這裡沒有可用來要求您解鎖的螢幕。請直接在該電腦上登入，然後再試一次。"
+          }
+        }
+      }
+    },
     "unlock_not_set_up" : {
       "comment" : "Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The person's account on the computer has no password, so there is nothing to unlock with (UNLOCK_NOT_SET_UP).",
       "localizations" : {
@@ -687543,6 +690407,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您在此電腦上的帳戶沒有可用來解鎖的密碼。請在系統設定中設定密碼，然後再試一次。"
+          }
+        }
+      }
+    },
+    "unlock_still_open" : {
+      "comment" : "Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The system's prompt of an earlier request is still open, and only the person can close it (UNLOCK_STILL_OPEN).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تزال نافذة فتح قفل سابقة معروضة على الشاشة. أغلقها ثم حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na obrazovce je pořád dřívější výzva k odemknutí. Zavřete ji a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine frühere Abfrage zum Entsperren ist noch auf dem Bildschirm. Schließe sie und versuche es dann noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένα προηγούμενο μήνυμα ξεκλειδώματος είναι ακόμη στην οθόνη. Κλείστε το και δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An earlier unlock prompt is still on the screen. Close it, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía hay en la pantalla una petición de desbloqueo anterior. Ciérrala e inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía hay en la pantalla una solicitud de desbloqueo anterior. Ciérrala e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía hay en la pantalla una solicitud de desbloqueo anterior. Ciérrala e inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک پنجره باز کردن قفل از قبل هنوز روی صفحه است. آن را ببندید و دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une demande de déverrouillage précédente est encore à l’écran. Fermez-la, puis réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בקשה קודמת לביטול הנעילה עדיין מוצגת במסך. יש לסגור אותה ולנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अनलॉक करने का पिछला अनुरोध अब भी स्क्रीन पर है। उसे बंद करें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permintaan buka kunci sebelumnya masih ada di layar. Tutup dulu, lalu coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una richiesta di sblocco precedente è ancora sullo schermo. Chiudila, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以前のロック解除の画面がまだ開いています。閉じてから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 잠금 해제 창이 아직 화면에 있습니다. 창을 닫은 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er staat nog een eerdere ontgrendelvraag op het scherm. Sluit die en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na ekranie jest jeszcze wcześniejsza prośba o odblokowanie. Zamknij ją i spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pedido de desbloqueio anterior ainda está na tela. Feche-o e tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pedido de desbloqueio anterior ainda está na tela. Feche-o e tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um pedido de desbloqueio anterior ainda está no ecrã. Feche-o e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На экране ещё открыт предыдущий запрос на разблокировку. Закройте его и попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tidigare fråga om upplåsning är kvar på skärmen. Stäng den och försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หน้าต่างปลดล็อกก่อนหน้านี้ยังอยู่บนหน้าจอ ปิดหน้าต่างนั้นแล้วลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki kilit açma isteği hâlâ ekranda. Kapatıp tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На екрані ще відкрито попередній запит на розблокування. Закрийте його та спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một yêu cầu mở khóa trước đó vẫn còn trên màn hình. Hãy đóng lại rồi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕上仍有之前的解锁提示。请将其关闭，然后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "畫面上仍有之前的解鎖提示。請將其關閉，然後再試一次。"
+          }
+        }
+      }
+    },
+    "unlock_too_many" : {
+      "comment" : "Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. Several prompts came within a minute, or the person turned three down, so the computer asks no more for up to five minutes (UNLOCK_TOO_MANY).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ظهرت طلبات كثيرة لفتح القفل خلال وقت قصير. انتظر بضع دقائق ثم حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Příliš mnoho výzev k odemknutí v krátké době. Počkejte pár minut a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu viele Abfragen zum Entsperren in kurzer Zeit. Warte ein paar Minuten und versuche es dann noch einmal."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πάρα πολλά μηνύματα ξεκλειδώματος σε λίγη ώρα. Περιμένετε λίγα λεπτά και δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many unlock prompts in a short time. Wait a few minutes, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas peticiones de desbloqueo en poco tiempo. Espera unos minutos e inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas solicitudes de desbloqueo en poco tiempo. Espera unos minutos e inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiadas solicitudes de desbloqueo en poco tiempo. Espera unos minutos e inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "درخواست‌های باز کردن قفل در مدت کوتاهی زیاد بود. چند دقیقه صبر کنید و دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de demandes de déverrouillage en peu de temps. Patientez quelques minutes, puis réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היו יותר מדי בקשות לביטול הנעילה בזמן קצר. יש להמתין כמה דקות ולנסות שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "थोड़े समय में अनलॉक करने के बहुत ज़्यादा अनुरोध आए। कुछ मिनट रुकें, फिर दोबारा कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terlalu banyak permintaan buka kunci dalam waktu singkat. Tunggu beberapa menit, lalu coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troppe richieste di sblocco in poco tempo. Attendi qualche minuto, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短い時間にロック解除の要求が多すぎました。数分待ってから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "짧은 시간에 잠금 해제 요청이 너무 많았습니다. 몇 분 기다린 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te veel ontgrendelvragen in korte tijd. Wacht een paar minuten en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbyt wiele próśb o odblokowanie w krótkim czasie. Odczekaj kilka minut i spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedidos de desbloqueio demais em pouco tempo. Espere alguns minutos e tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedidos de desbloqueio demais em pouco tempo. Espere alguns minutos e tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiados pedidos de desbloqueio em pouco tempo. Aguarde alguns minutos e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком много запросов на разблокировку за короткое время. Подождите несколько минут и попробуйте ещё раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För många frågor om upplåsning på kort tid. Vänta några minuter och försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีคำขอปลดล็อกมากเกินไปในเวลาสั้นๆ รอสักครู่แล้วลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa sürede çok fazla kilit açma isteği oldu. Birkaç dakika bekleyip tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Забагато запитів на розблокування за короткий час. Зачекайте кілька хвилин і спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có quá nhiều yêu cầu mở khóa trong thời gian ngắn. Hãy đợi vài phút rồi thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短时间内的解锁提示过多。请等待几分钟，然后重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "短時間內的解鎖提示過多。請等待幾分鐘，然後再試一次。"
           }
         }
       }

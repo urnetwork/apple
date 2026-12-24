@@ -361,6 +361,12 @@ final class DirectUpdater: ObservableObject {
             phase = .manualInstall(offer, bundleURL: plan.unpackedBundleURL)
             NSWorkspace.shared.activateFileViewerSelecting([plan.unpackedBundleURL])
         case .replaceInPlace(let installed, let aside):
+            // before anything is replaced: the new app starts as this one quits
+            guard QuitQuestion.shared.isAllowed() else {
+                try? fileManager.removeItem(at: plan.workDirectory)
+                phase = .available(offer)
+                return
+            }
             phase = .installing(offer)
             guard let applications = applicationsFolderAccess() else {
                 phase = .failed(offer, .access("Access to the Applications folder was not granted."))
@@ -378,7 +384,7 @@ final class DirectUpdater: ObservableObject {
             configuration.createsNewApplicationInstance = true
             NSWorkspace.shared.openApplication(at: installed, configuration: configuration) { _, _ in
                 DispatchQueue.main.async {
-                    NSApplication.shared.terminate(nil)
+                    QuitQuestion.shared.quit()
                 }
             }
         }

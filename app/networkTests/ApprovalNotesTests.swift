@@ -139,6 +139,32 @@ struct ApprovalNotesTests {
         #expect(words(SdkSidecarPresenceKeyRefused) == sidecarText("approval_key_refused"))
         #expect(words("") == sidecarText("settings_approvals_presence"))
     }
+
+    /// Each reason that no unlock came has words, but the ones the person knows.
+    @Test func anUnlockThatDidNotComeSaysWhy() {
+        func words(_ unlockId: String) -> String? {
+            PendingApprovalWords.outcome(id: SdkSidecarApprovalsOutcomeUnlock, text: "", unlockId: unlockId)
+        }
+        for quiet in [SdkSidecarUnlockDeclined, SdkSidecarUnlockEnded, SdkSidecarUnlockTimedOut] {
+            #expect(words(quiet) == nil)
+        }
+        #expect(words(SdkSidecarUnlockTooMany) == sidecarText("unlock_too_many"))
+        #expect(words(SdkSidecarUnlockNotSetUp) == sidecarText("unlock_not_set_up"))
+        #expect(words(SdkSidecarUnlockNeverAsks) == sidecarText("approval_unlock_never_asks"))
+        #expect(words(SdkSidecarUnlockFailed) == sidecarText("approval_unlock_failed"))
+        #expect(words("UNLOCK_A_LATER_ONE") == sidecarText("approval_unlock_failed"))
+    }
+
+    /// The code stands where this Mac's unlock approves the request, and only
+    /// there.
+    @Test func theCodeOfThePromptIsShown() {
+        let detail = SdkSidecarApprovalDetail()
+        detail.unlockCode = "4F7K"
+        #expect(PendingApproval(detail).unlockCode == "")
+        detail.asksUnlock = true
+        #expect(PendingApproval(detail).unlockCode == "4F7K")
+        #expect(UnlockWords.code("4F7K").contains("4F7K"))
+    }
 }
 
 extension PendingApproval {

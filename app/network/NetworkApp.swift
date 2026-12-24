@@ -479,6 +479,7 @@ struct NetworkApp: App {
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel
         appDelegate.sidecarHost = sidecarShell.host
+        QuitQuestion.shared.losesEnclave = { [host = sidecarShell.host] in host.quitLosesEnclave }
         #endif
         // the re-engagement rules hear of every connection and its end,
         // window shown or not, and read and turn on Connect On Demand through
@@ -1257,8 +1258,9 @@ struct NetworkApp: App {
     /// for its queued commands (QuitSequence), without blocking the main
     /// actor.
     private func quitDisconnecting() {
+        guard QuitQuestion.shared.isAllowed() else { return }
         connectViewModel.disconnect()
-        NSApplication.shared.terminate(nil)
+        QuitQuestion.shared.quit()
     }
 
     /// An app that starts with the Mac is in the menu bar alone while it has no

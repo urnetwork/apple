@@ -140,6 +140,9 @@ private struct SidecarLinkLanding: ViewModifier {
             // over every tab, as a link is
             .asksForHumanInput()
             .tellsOfPrograms()
+            .tellsOfModelProviders()
+            // what an earlier start shared or exported and left behind
+            .onAppear { FileEditorShares.cleanUp() }
     }
 
     private func landSection() {

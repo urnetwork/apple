@@ -290,10 +290,12 @@ func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 		// constants of that prefix which the app has elsewhere
 		others string
 	}{
-		{"SetUpScreen.swift", "SetUpName", "sdk/sidecar_set_up_view_controller.go", "SidecarSetUp", ""},
-		{"WaitingScreen.swift", "WaitingName", "sdk/sidecar_waiting_view_controller.go", "SidecarWaiting", "By"},
+		{"SetUp/SetUpScreen.swift", "SetUpName", "sdk/sidecar_set_up_view_controller.go", "SidecarSetUp", ""},
+		{"SetUp/WaitingScreen.swift", "WaitingName", "sdk/sidecar_waiting_view_controller.go", "SidecarWaiting", "By"},
+		{"LostKeys/LostKeysScreen.swift", "LostKeysName", "sdk/sidecar_lost_keys_view_controller.go", "SidecarLostKeys", ""},
+		{"LostKeys/TakeBackScreen.swift", "TakeBackName", "sdk/sidecar_take_back_view_controller.go", "SidecarTakeBack", ""},
 	} {
-		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/SetUp/"+page.swift), "enum "+page.enum+" {")
+		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+page.swift), "enum "+page.enum+" {")
 		source, _, _ = strings.Cut(source, "\n}")
 		got := map[string]string{}
 		for _, match := range regexp.MustCompile(`static let (\w+) = "([^"]+)"`).FindAllStringSubmatch(source, -1) {
@@ -308,6 +310,40 @@ func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 		}
 		if len(want) == 0 || !maps.Equal(got, want) {
 			t.Errorf("%s has %q, and the sdk has %q", page.enum, got, want)
+		}
+	}
+}
+
+// Why lost keys opened nothing, or a start over changed nothing: codes of several files of the sdk.
+func TestSidecarLostKeysCodesAreTheSdks(t *testing.T) {
+	_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/LostKeys/LostKeysScreen.swift"), "enum LostKeysCode {")
+	source, _, _ = strings.Cut(source, "\n}")
+	codes := regexp.MustCompile(`static let (\w+) = "([^"]+)"`).FindAllStringSubmatch(source, -1)
+	if len(codes) == 0 {
+		t.Fatal("LostKeysCode has no codes")
+	}
+	files, err := filepath.Glob(filepath.Join(sidecarFoundationRoot(t), "../sdk/sidecar*.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) == 0 {
+		t.Skip("NOT TESTED: sdk is not beside this repository")
+	}
+	sdk := map[string]string{}
+	constant := regexp.MustCompile(`(?m)^\s*(?:const )?(Sidecar(?:Code|Error)[A-Z]\w*)\s*=\s*"([^"]+)"`)
+	for _, file := range files {
+		content, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, match := range constant.FindAllStringSubmatch(string(content), -1) {
+			sdk[match[1]] = match[2]
+		}
+	}
+	for _, code := range codes {
+		name := strings.ToUpper(code[1][:1]) + code[1][1:]
+		if sdk["SidecarCode"+name] != code[2] && sdk["SidecarError"+name] != code[2] {
+			t.Errorf("LostKeysCode.%s is %q, and the sdk has %q", code[1], code[2], sdk["SidecarCode"+name]+sdk["SidecarError"+name])
 		}
 	}
 }

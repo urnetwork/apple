@@ -73,6 +73,9 @@ struct WaitingScreen {
     var codeUntil: Date?
     /// grows when an entry was used up
     var codesUsed = 0
+    /// this device started new after it lost its keys, and the old one can
+    /// still come back
+    var hasOldDevice = false
 
     /// There is something to say of it: before that the host's own state says
     /// why, or an outline stands here.

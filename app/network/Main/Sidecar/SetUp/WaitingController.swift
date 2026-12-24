@@ -47,7 +47,8 @@ final class WaitingController: SidecarScreenController {
             codeNeedsAdmin: snapshot.codeNeedsAdmin,
             codeAt: sidecarDate(millis: snapshot.codeAtMillis),
             codeUntil: sidecarDate(millis: snapshot.codeUntilMillis),
-            codesUsed: snapshot.codesUsed
+            codesUsed: snapshot.codesUsed,
+            hasOldDevice: snapshot.hasOldDevice
         )
     }
 

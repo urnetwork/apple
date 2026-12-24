@@ -26,6 +26,8 @@ enum SidecarHostAction {
     case setUp
     /// opens the page of a device that waits to be let into its network
     case showWaiting
+    /// opens the ways back for a device that lost its keys
+    case showLostKeys
 }
 
 /// What Support has in the place of a Sidecar, as the sdk's host says it.

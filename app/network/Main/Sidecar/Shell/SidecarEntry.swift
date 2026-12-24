@@ -17,8 +17,9 @@ enum SidecarEntryPage: Equatable {
     case waiting
     /// a device that lost its keys
     case lostKeys
-    /// the way back from having started new, on the page of a device that waits
-    case takeBack
+    /// the way back to a device that is kept here: from the page of a device that
+    /// waits, or to the one that a row in Storage names
+    case takeBack(chosenId: String? = nil)
     /// asking a Team to let this device in, with the invitation, on the page of a
     /// device that waits
     case askTeam
@@ -73,8 +74,13 @@ struct SidecarEntryHost: ViewModifier {
                         WaitingView(close: close)
                     case .lostKeys:
                         LostKeysView(close: close)
-                    case .takeBack:
-                        TakeBackView(back: { self.page = .waiting }, close: close)
+                    case .takeBack(let chosenId):
+                        TakeBackView(
+                            chosenId: chosenId,
+                            // Storage is under the sheet
+                            back: { if chosenId == nil { self.page = .waiting } else { close() } },
+                            close: close
+                        )
                     case .askTeam:
                         TeamAskView(back: isFromPage ? { self.page = .waiting } : nil, close: close)
                     }

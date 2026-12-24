@@ -182,6 +182,10 @@ private struct MailListPage: View {
                 KitNote(text: sidecarText("burner_unreadable"))
                     .padding(.top, KitSpace.gap(.tight))
             }
+            ForEach([screen.trash?.words, screen.trash?.unerasedWords].compactMap { $0 }, id: \.self) { words in
+                KitNote(text: words)
+                    .padding(.top, KitSpace.gap(.tight))
+            }
         }
         KitRead(
             shown: shown,

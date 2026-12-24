@@ -193,10 +193,16 @@ struct BotThreadRowView: View, Equatable {
     private func request(_ request: BotThreadRequest) -> some View {
         VStack(alignment: .leading, spacing: KitSpace.xs) {
             detail(KitRules.facts([
-                request.title, request.isClosed ? sidecarText("bot_run_request_answered") : nil,
+                // the core's own title of it is in English
+                request.purposeId == SdkSidecarRunPurposeModelFailure
+                    ? sidecarText("bot_run_model_stopped_unnamed") : request.title,
+                request.isClosed ? sidecarText("bot_run_request_answered") : nil,
             ]) ?? "")
             if !request.message.isEmpty {
                 detail(request.message, color: themeManager.currentTheme.textFaintColor)
+            }
+            if request.maybeCharged {
+                detail(sidecarText("bot_run_maybe_charged"), color: themeManager.currentTheme.textFaintColor)
             }
         }
     }

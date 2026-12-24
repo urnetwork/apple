@@ -155,9 +155,11 @@ struct CryptoPayGatingTests {
         var leaks: [String] = []
         var named = 0
         for (path, source) in try Self.swiftFiles() where !path.hasPrefix(Self.viewsDirectory + "/") {
-            for line in Self.lines(source) {
+            // most files have none of them: no line of those is looked at
+            let symbols = Self.gatedSymbols.filter { source.contains($0) }
+            for line in symbols.isEmpty ? [] : Self.lines(source) {
                 let code = Self.code(line.text)
-                for symbol in Self.gatedSymbols where Self.names(code, symbol) {
+                for symbol in symbols where Self.names(code, symbol) {
                     named += 1
                     if !line.directOnly {
                         leaks.append("\(path):\(line.number): \(symbol)")

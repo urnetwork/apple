@@ -137,6 +137,15 @@ struct BotArchiveScreen: SidecarScreenValue {
     var contents: Contents?
     /// 0 before the file was written
     var writtenByteCount: Int64 = 0
+
+    /// What to take can be chosen here. The sdk reviews the whole program as the
+    /// page opens, so its choices stay over what leaves until that is sent. A
+    /// smaller one goes step by step, and its goal is the first.
+    var isChoosing: Bool {
+        isForGoal
+            ? editorTerms == nil && proposal == nil && contents == nil
+            : !review.isPending && !review.isDone
+    }
 }
 
 final class BotArchiveController: SidecarScreenController {

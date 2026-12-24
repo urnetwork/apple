@@ -53,6 +53,9 @@ private struct BotArchivePage: View {
 
     var body: some View {
         KitScreen(title: title) {
+            if screen.isChoosing {
+                choices
+            }
             if let contents = screen.contents {
                 BotArchiveContentsPage(
                     screen: screen, contents: contents, isSharing: isSharing, controller: controller
@@ -61,8 +64,6 @@ private struct BotArchivePage: View {
                 BotArchiveProposalPage(screen: screen, proposal: proposal, controller: controller) { edited = $0 }
             } else if let terms = screen.editorTerms {
                 BotArchiveEditorPage(terms: terms, review: screen.editor, controller: controller)
-            } else {
-                choices
             }
             KitRequestEnd()
         }
@@ -97,7 +98,7 @@ private struct BotArchivePage: View {
     /// What the foot agrees to: all that leaves, the smaller program, or what the
     /// model that makes it is shown.
     private var request: AnyHashable? {
-        if screen.contents != nil {
+        if !screen.isForGoal || screen.contents != nil {
             return screen.review.asked
         }
         if let proposal = screen.proposal {
@@ -116,8 +117,8 @@ private struct BotArchivePage: View {
 
     @ViewBuilder
     private var choices: some View {
-        // said before a link is made, and again over the button that makes it
-        if isSharing {
+        // said before a link is made; what leaves says it itself, right under this
+        if isSharing, screen.contents == nil {
             KitPageNote(sidecarText("programs_link_warning"))
         }
         KitSection {
@@ -125,10 +126,12 @@ private struct BotArchivePage: View {
                 label: title,
                 options: [
                     KitOption(
-                        id: false, label: sidecarText("programs_whole"), detail: sidecarText("programs_manifest")
+                        id: false, label: sidecarText("programs_whole"), detail: sidecarText("programs_manifest"),
+                        isEnabled: !screen.review.isActing
                     ),
                     KitOption(
-                        id: true, label: sidecarText("programs_smaller"), detail: sidecarText("programs_smaller_line")
+                        id: true, label: sidecarText("programs_smaller"), detail: sidecarText("programs_smaller_line"),
+                        isEnabled: !screen.review.isActing
                     ),
                 ],
                 selected: screen.isForGoal,
@@ -154,6 +157,7 @@ private struct BotArchivePage: View {
                     KitRow(
                         title: sidecarText("programs_include_history"),
                         end: .toggle(isOn: screen.hasHistory) { controller?.setHistory($0) },
+                        isEnabled: !screen.review.isActing,
                         isWhole: true
                     )
                 }

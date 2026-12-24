@@ -53,6 +53,39 @@ struct BotProgramsTests {
         #expect(BotScheduleWords.needs([SdkSidecarScheduleMonthUnderRun]) == nil)
     }
 
+    // MARK: what an export or a link takes (T15, T16)
+
+    @Test func theChoicesStayOverAReviewedProgramUntilItIsSent() {
+        var screen = BotArchiveScreen()
+        #expect(screen.isChoosing)
+        screen.contents = contents()
+        screen.review.stageId = SdkSidecarReviewStageReview
+        #expect(screen.isChoosing)
+        screen.review.stageId = SdkSidecarReviewStagePending
+        #expect(!screen.isChoosing)
+        screen.review.stageId = SdkSidecarReviewStageDone
+        #expect(!screen.isChoosing)
+    }
+
+    @Test func aSmallerProgramLeavesItsGoalBehind() {
+        var screen = BotArchiveScreen()
+        screen.isForGoal = true
+        #expect(screen.isChoosing)
+        screen.editorTerms = .init(goal: "a goal", model: "a model", allowsHistory: false)
+        #expect(!screen.isChoosing)
+        screen.editorTerms = nil
+        screen.contents = contents()
+        #expect(!screen.isChoosing)
+    }
+
+    private func contents(audienceId: String = "") -> BotArchiveScreen.Contents {
+        .init(
+            name: "a program", about: "", goal: "", agents: [], hasHistory: false, counts: [], binary: [], removed: [],
+            removedCount: 0, byteCount: 0, audienceId: audienceId, link: "", warningId: "", isUntilIndexer: false,
+            lines: [], servers: []
+        )
+    }
+
     // MARK: the notification of a finish (T14)
 
     @MainActor

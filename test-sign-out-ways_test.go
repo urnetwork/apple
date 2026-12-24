@@ -104,7 +104,9 @@ func TestOnlyTheOneSignOutEndsTheSignIn(t *testing.T) {
 func TestEachWayOutOfTheWindowIsNamed(t *testing.T) {
 	files := signOutWaysSources(t)
 	window := files["ContentView.swift"]
-	// what leaves without the question is the way back in alone, of a device that stays in its network
+	// The one exception, on purpose: "Sign in" on a page that needs a newer sign-in asks nothing. The device stays in
+	// its network and nothing is taken away, while the question's yes would take the device out and could delete the
+	// storage. If another person signs in then, the first one's storage is left here, and Storage lists it without a name.
 	_, ways, found := strings.Cut(window, "switch way {")
 	ways, _, _ = strings.Cut(ways, "} }")
 	want := "case .signOut: sidecarHost.signOut.begin { signOutOfApp(started: started, finished: finished) } " +

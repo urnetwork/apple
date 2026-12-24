@@ -308020,6 +308020,543 @@
         }
       }
     },
+    "cloud_unfinished_line" : {
+      "comment" : "Under cloud_unfinished_title, beside a Delete button. cloud is the cloud's name, Google Cloud or AWS. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن إكماله. وقد يكلّفك مالًا في حسابك لدى %@ إلى أن تحذفه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nelze ji dokončit. Dokud ji nesmažete, může ve vašem účtu %@ stát peníze."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie lässt sich nicht fertigstellen. Bis du sie löschst, kann sie in deinem %@-Konto Geld kosten."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν μπορεί να ολοκληρωθεί. Μπορεί να χρεώνεται στον λογαριασμό σου στο %@ μέχρι να τον διαγράψεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can’t be finished. It may cost money in your %@ account until you delete it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede terminar. Puede costar dinero en tu cuenta de %@ hasta que lo elimines."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede terminar. Puede costar dinero en tu cuenta de %@ hasta que lo elimines."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede terminar. Puede costar dinero en tu cuenta de %@ hasta que lo elimines."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمی‌توان آن را تمام کرد. تا وقتی حذفش نکنید، ممکن است در حساب %@ شما هزینه داشته باشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle ne peut pas être terminée. Elle peut coûter de l’argent sur votre compte %@ tant que vous ne la supprimez pas."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אי אפשר להשלים אותה. היא עשויה לעלות כסף בחשבון %@ שלך עד שתימחק."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे पूरा नहीं किया जा सकता। जब तक आप इसे हटाते नहीं, आपके %@ खाते में इसका खर्च लग सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enclave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun %@ Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non può essere completata. Finché non la elimini, può avere un costo sul tuo account %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成させることはできません。削除するまで、%@ アカウントで料金がかかることがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완성할 수 없습니다. 삭제할 때까지 %@ 계정에서 비용이 발생할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hij kan niet worden voltooid. Tot je hem verwijdert, kan hij geld kosten in je %@-account."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można jej dokończyć. Dopóki jej nie usuniesz, może generować koszty na Twoim koncie %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não pode ser terminado. Pode custar dinheiro na sua conta %@ até o eliminar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ele não pode ser concluído. Pode custar dinheiro na sua conta %@ até você excluí-lo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não pode ser terminado. Pode custar dinheiro na sua conta %@ até o eliminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Его нельзя завершить. Пока вы его не удалите, он может стоить денег в вашем аккаунте %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den kan inte slutföras. Den kan kosta pengar på ditt %@-konto tills du tar bort den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทำต่อให้เสร็จไม่ได้ และอาจมีค่าใช้จ่ายในบัญชี %@ ของคุณจนกว่าคุณจะลบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlanamaz. Siz silene kadar %@ hesabınızda ücret doğurabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Його не можна завершити. Доки ви його не видалите, він може коштувати грошей у вашому обліковому записі %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể hoàn tất enclave này. Nó có thể tốn tiền trong tài khoản %@ của bạn cho đến khi bạn xóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它无法完成。在你删除之前，它可能会在你的 %@ 账户中产生费用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它無法完成。在你刪除之前，它可能會在你的 %@ 帳戶中產生費用。"
+          }
+        }
+      }
+    },
+    "cloud_unfinished_signin" : {
+      "comment" : "In place of cloud_unfinished_line once a delete was refused for lack of a sign-in, beside a button that signs in: part of it may be gone already. cloud is the cloud's name, Google Cloud or AWS.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سجّل الدخول إلى %@ لحذفه بالكامل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přihlaste se do %@, aby se smazala celá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich bei %@ an, um sie ganz zu löschen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συνδέσου στο %@ για να διαγραφεί ολόκληρος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to %@ to delete all of it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión en %@ para eliminarlo por completo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión en %@ para eliminarlo por completo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia sesión en %@ para eliminarlo por completo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برای حذف کامل آن، وارد %@ شوید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous à %@ pour la supprimer entièrement."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש להתחבר אל %@ כדי למחוק את כולה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे पूरी तरह हटाने के लिए %@ में साइन इन करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masuk ke %@ untuk menghapus semuanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accedi a %@ per eliminarla del tutto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて削除するには %@ にサインインしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 삭제하려면 %@에 로그인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log in bij %@ om hem helemaal te verwijderen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaloguj się do %@, aby usunąć ją w całości."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie sessão em %@ para o eliminar por completo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre no %@ para excluí-lo por completo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicie sessão em %@ para o eliminar por completo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Войдите в %@, чтобы удалить его полностью."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logga in på %@ för att ta bort hela."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ลงชื่อเข้าใช้ %@ เพื่อลบทั้งหมด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamını silmek için %@ oturumu açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увійдіть у %@, щоб видалити його повністю."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đăng nhập %@ để xóa toàn bộ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录 %@ 以将其全部删除。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登入 %@ 以將其全部刪除。"
+          }
+        }
+      }
+    },
+    "cloud_unfinished_title" : {
+      "comment" : "The cloud computers' page and one line on Bot's first page: the app was closed while an enclave was being made, and what was made of it is still in the person's cloud. enclave: a sealed, confidential machine in the person's own Google Cloud or AWS account (the word as in cloud_kind_agents_enclave).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بقي جيب آمن غير مكتمل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zůstala nedokončená enkláva"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine unfertige Enklave ist übrig"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Έχει μείνει ένας ημιτελής θύλακας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An unfinished enclave is left"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda un enclave sin terminar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda un enclave sin terminar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queda un enclave sin terminar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک محفظهٔ ناتمام باقی مانده است"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste une enclave inachevée"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נשארה מובלעת לא גמורה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक अधूरा एन्क्लेव बचा है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada enclave yang belum selesai"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È rimasta un’enclave incompleta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成のエンクレーブが残っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완성되지 않은 엔클레이브가 남아 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is een onvoltooide enclave over"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Została nieukończona enklawa"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficou um enclave por terminar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobrou um enclave inacabado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficou um enclave por terminar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остался незавершённый анклав"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ofärdig enklav är kvar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มี enclave ที่ยังไม่เสร็จค้างอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamamlanmamış bir enklav kaldı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишився незавершений анклав"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Còn lại một enclave chưa hoàn tất"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还留有一个未完成的飞地"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還留有一個未完成的飛地"
+          }
+        }
+      }
+    },
     "cloud_waits_approval" : {
       "comment" : "Cloud setup: the machine joined and waits for the person to approve it.",
       "localizations" : {
@@ -587679,6 +588216,185 @@
         }
       }
     },
+    "storage_left_person" : {
+      "comment" : "A note under storage that somebody left on this device when they signed out, where only that person can act on it. \"It\" is the storage. Whoever reads this may be somebody else.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع فتحها أو حذفها إلا من تركها هنا، بعد تسجيل الدخول على هذا الجهاز."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít nebo smazat ho může jen ten, kdo ho tu nechal, a to po přihlášení na tomto zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wer ihn hier gelassen hat, kann ihn öffnen oder löschen, nach der Anmeldung auf diesem Gerät."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μόνο όποιος τον άφησε εδώ μπορεί να τον ανοίξει ή να τον διαγράψει, αφού συνδεθεί σε αυτή τη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the person who left it here can open or delete it, after signing in on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo puede abrirlo o borrarlo quien lo dejó aquí, después de iniciar sesión en este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo puede abrirlo o borrarlo quien lo dejó aquí, después de iniciar sesión en este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo puede abrirlo o borrarlo quien lo dejó aquí, después de iniciar sesión en este dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فقط کسی که آن را اینجا گذاشته است، پس از ورود در این دستگاه می‌تواند آن را باز یا حذف کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seule la personne qui l’a laissé ici peut l’ouvrir ou le supprimer, après s’être connectée sur cet appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "רק מי שהשאיר אותו כאן יכול לפתוח או למחוק אותו, אחרי כניסה במכשיר הזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे सिर्फ़ वही व्यक्ति खोल या मिटा सकता है जिसने इसे यहाँ छोड़ा था, इस डिवाइस पर साइन इन करने के बाद।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya orang yang meninggalkannya di sini yang bisa membuka atau menghapusnya, setelah masuk di perangkat ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo chi lo ha lasciato qui può aprirlo o eliminarlo, dopo aver effettuato l’accesso su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いたり削除したりできるのは、ここに残した本人だけです。このデバイスでサインインする必要があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 남겨 둔 사람만 이 기기에서 로그인한 후 열거나 삭제할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen wie deze hier heeft achtergelaten, kan de opslag openen of verwijderen, na inloggen op dit apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otworzyć lub usunąć może ją tylko osoba, która ją tu zostawiła, po zalogowaniu się na tym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só quem o deixou aqui o pode abrir ou eliminar, depois de iniciar sessão neste dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só quem o deixou aqui pode abri-lo ou excluí-lo, depois de entrar neste dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só quem o deixou aqui o pode abrir ou eliminar, depois de iniciar sessão neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть или удалить его может только тот, кто его здесь оставил, после входа на этом устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara den som lämnade den här kan öppna eller radera den, efter att ha loggat in på den här enheten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เฉพาะคนที่ทิ้งไว้ที่นี่เท่านั้นที่เปิดหรือลบได้ หลังจากเข้าสู่ระบบบนอุปกรณ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onu yalnızca burada bırakan kişi, bu cihazda oturum açtıktan sonra açabilir veya silebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити або видалити його може лише той, хто його тут залишив, після входу на цьому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chỉ người đã để lại bộ nhớ ở đây mới có thể mở hoặc xóa, sau khi đăng nhập trên thiết bị này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有把它留在这里的人在此设备上登录后，才能打开或删除它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有把它留在這裡的人在此裝置登入後，才能打開或刪除它。"
+          }
+        }
+      }
+    },
     "storage_left_row" : {
       "comment" : "Storage page, under \"On this device\": a storage that somebody left here when they signed out of the app. The row names nobody. Under it stand the day and the size, and a button Delete.",
       "localizations" : {
@@ -593945,186 +594661,7 @@
       }
     },
     "storage_old_delete_body" : {
-      "comment" : "Under \"Delete this storage for good?\". The storage is what the device {device} kept here before it lost its keys and started over. {device} is a device's name.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تحتوي على ما خزّنه %@ قبل أن يبدأ من جديد: الملفات والبريد وبيانات الدخول المحفوظة والجلسات."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je v něm to, co zařízení %@ uložilo, než začalo znovu: soubory, pošta, uložená přihlášení i relace."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Darin ist, was %@ vor dem Neubeginn gespeichert hat: Dateien, E-Mails, gespeicherte Anmeldungen und Sitzungen."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Περιέχει όσα αποθήκευσε η συσκευή %@ πριν ξεκινήσει από την αρχή: αρχεία, αλληλογραφία, αποθηκευμένα στοιχεία σύνδεσης και συνεδρίες."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It holds what %@ stored before it started over: files, mail, saved logins and sessions."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contiene lo que %@ guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contiene lo que %@ guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contiene lo que %@ guardó antes de empezar de nuevo: archivos, correo, inicios de sesión guardados y sesiones."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آنچه %@ پیش از شروع دوباره ذخیره کرده بود در آن است: فایل‌ها، ایمیل‌ها، اطلاعات ورود ذخیره‌شده و نشست‌ها."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il contient ce que %@ avait enregistré avant de repartir de zéro : fichiers, e-mails, identifiants enregistrés et sessions."
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "יש בו מה ש-%@ שמר לפני שהתחיל מחדש: קבצים, דואר, פרטי כניסה שמורים וסשנים."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इसमें वह सब है जो %@ ने नए सिरे से शुरू करने से पहले सहेजा था: फ़ाइलें, मेल, सहेजे गए लॉगिन और सत्र।"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isinya adalah yang disimpan %@ sebelum memulai dari awal: file, email, info masuk tersimpan, dan sesi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contiene ciò che %@ aveva salvato prima di ricominciare da capo: file, posta, accessi salvati e sessioni."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ が最初からやり直す前に保存した、ファイル、メール、保存したログイン情報、セッションが入っています。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@이(가) 새로 시작하기 전에 저장한 파일, 메일, 저장된 로그인 정보, 세션이 들어 있습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hierin staat wat %@ heeft opgeslagen voordat het opnieuw begon: bestanden, e-mail, opgeslagen inloggegevens en sessies."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zawiera to, co urządzenie %@ zapisało, zanim zaczęło od nowa: pliki, pocztę, zapisane loginy i sesje."
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contém o que %@ guardou antes de recomeçar: ficheiros, correio, inícios de sessão guardados e sessões."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ele contém o que %@ armazenou antes de recomeçar: arquivos, e-mails, logins salvos e sessões."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contém o que %@ guardou antes de recomeçar: ficheiros, correio, inícios de sessão guardados e sessões."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В нём то, что устройство %@ сохранило до того, как начало заново: файлы, почта, сохранённые логины и сеансы."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den innehåller det som %@ sparade innan enheten började om: filer, e-post, sparade inloggningar och sessioner."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ในนี้มีสิ่งที่ %@ จัดเก็บไว้ก่อนเริ่มต้นใหม่ ได้แก่ ไฟล์ อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ และเซสชัน"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ cihazının baştan başlamadan önce depoladıkları burada: dosyalar, e-postalar, kayıtlı girişler ve oturumlar."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У ньому те, що пристрій %@ зберіг до того, як почав заново: файли, пошта, збережені логіни та сеанси."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bộ nhớ này chứa những gì %@ đã lưu trước khi bắt đầu lại: tệp, thư, thông tin đăng nhập đã lưu và phiên."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其中是 %@ 重新开始之前存储的内容：文件、邮件、已保存的登录信息和会话。"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "其中是 %@ 重新開始之前儲存的內容：檔案、郵件、已儲存的登入資料和工作階段。"
-          }
-        }
-      }
-    },
-    "storage_old_delete_body_unnamed" : {
-      "comment" : "As \"It holds what {device} stored before it started over\", where the old device's name can't be read any more.",
+      "comment" : "Under \"Delete this storage for good?\". The storage is what this same device kept before it lost its keys and started over.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -594482,186 +595019,7 @@
       }
     },
     "storage_old_row" : {
-      "comment" : "A row on Storage: what the device {device} stored here before it lost its keys and started over. {device} is a device's name.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مساحة تخزين %@"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Úložiště zařízení %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Speicher von %@"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Χώρος αποθήκευσης της συσκευής %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Storage of %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Almacenamiento de %@"
-          }
-        },
-        "es-419" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Almacenamiento de %@"
-          }
-        },
-        "es-MX" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Almacenamiento de %@"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فضای ذخیره‌سازی %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stockage de %@"
-          }
-        },
-        "he" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "האחסון של %@"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ का स्टोरेज"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Penyimpanan %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spazio di archiviazione di %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ のストレージ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@의 저장소"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opslag van %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pamięć urządzenia %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Armazenamento de %@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Armazenamento de %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Armazenamento de %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Хранилище устройства %@"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lagring från %@"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "พื้นที่จัดเก็บของ %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ cihazının depolama alanı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сховище пристрою %@"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bộ nhớ của %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 的存储"
-          }
-        },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ 的儲存空間"
-          }
-        }
-      }
-    },
-    "storage_old_row_unnamed" : {
-      "comment" : "As \"Storage of {device}\", where the old device's name can't be read any more.",
+      "comment" : "A row on Storage: what this device stored before it lost its keys and started over as a new device. The old device is this same phone or computer, under the number it had before.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

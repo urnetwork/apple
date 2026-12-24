@@ -993,6 +993,46 @@ struct StripeSubscriptionStoreTests {
         #expect(store.purchaseRetryPlan == nil)
     }
 
+    // the pay sheet went on in the browser and was closed before the return: the
+    // refusal was dropped, and the poll waited for a plan that wasn't coming
+    @Test @MainActor func aRefusalOfAPaySheetClosedBeforeItsReturnShowsTheNextTime() async throws {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_1", publishableKey: "pk", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        await store.purchase(plan: .yearly, onSuccess: {})
+        store.resetPurchaseState()
+
+        #expect(store.handle(.payDone))
+        #expect(client.reports == [.subscription("sub_test_1")])
+        let answer = try #require(client.reportDones.first)
+        answer(Self.cvcRefusal)
+        await Self.settle()
+        #expect(store.purchaseRefusal?.message == Self.cvcLine)
+        #expect(store.purchaseError == Self.cvcLine)
+        #expect(store.purchaseRetryPlan == .yearly)
+        #expect(!store.purchaseSuccess)
+    }
+
+    // the same payment credited, beside a plan: the close had ended its attempt
+    @Test @MainActor func aCreditOfAPaySheetClosedBeforeItsReturnCounts() async throws {
+        let client = FakeClient()
+        client.paymentSheet = .success(StripePaymentSheetResponse(setupIntentClientSecret: "seti_1", publishableKey: "pk", subscriptionId: "sub_test_1"))
+        let store = Self.store(client)
+        store.accountIsPro = { true }
+        var credits = 0
+        store.onPurchaseCredited = { credits += 1 }
+        await store.purchase(plan: .yearly, onSuccess: {})
+        store.resetPurchaseState()
+
+        #expect(store.handle(.payDone))
+        let answer = try #require(client.reportDones.first)
+        answer(StripePurchaseReport(status: SdkPurchaseReportStatusCredited))
+        await Self.settle()
+        #expect(credits == 1)
+        #expect(!store.purchaseAwaitsCredit)
+        #expect(!store.purchaseSuccess)
+    }
+
     /// A purchase started since (a new pay sheet open) is not about the
     /// refused one: the poll is still told to end, but the open purchase
     /// keeps its state and the overlay says nothing it could read as its own.

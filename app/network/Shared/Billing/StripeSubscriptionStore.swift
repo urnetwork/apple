@@ -419,8 +419,9 @@ final class StripeSubscriptionStore: ObservableObject, SubscriptionStore {
                 purchaseSuccess = true
             } else if let paidId, paidId == purchaseId {
                 // the sheet closed while the browser had the payment: reported
-                // again if the first report gave up
+                // again if the first report gave up, and its answer counts
                 reportPurchase(paidId)
+                confirm(paidId)
             }
             onPurchaseSuccess?()
             return true

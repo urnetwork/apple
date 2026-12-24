@@ -427802,6 +427802,185 @@
         }
       }
     },
+    "sidecar_thread_link_denied" : {
+      "comment" : "A session of an agent on another device or in an enclave (T9 in DESIGN-UI.md), opened as the full conversation: the sentence under its bar where this device has no permission to attach to agents there. {device} is the name of that device or enclave.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يُسمح لهذا الجهاز بفتح الجلسات على %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení nesmí otevírat relace na zařízení %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät darf keine Sitzungen auf %@ öffnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή δεν επιτρέπεται να ανοίγει συνεδρίες στη συσκευή %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device may not open sessions on %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede abrir sesiones en %@."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede abrir sesiones en %@."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no puede abrir sesiones en %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه اجازهٔ باز کردن نشست‌ها در %@ را ندارد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil n’est pas autorisé à ouvrir des sessions sur %@."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה אינו מורשה לפתוח סשנים במכשיר %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस को %@ पर सत्र खोलने की अनुमति नहीं है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini tidak diizinkan membuka sesi di %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo non può aprire sessioni su %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスには %@ のセッションを開く権限がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 %@의 세션을 열 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat mag geen sessies openen op %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie nie może otwierać sesji na urządzeniu %@."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não pode abrir sessões em %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não pode abrir sessões em %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo não pode abrir sessões em %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этому устройству не разрешено открывать сеансы на устройстве %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten får inte öppna sessioner på %@."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้ไม่ได้รับอนุญาตให้เปิดเซสชันบน %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihazın %@ cihazında oturum açmasına izin verilmiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цьому пристрою не дозволено відкривати сеанси на пристрої %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này không được phép mở phiên trên %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备无权打开 %@ 上的会话。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置無權開啟 %@ 上的工作階段。"
+          }
+        }
+      }
+    },
     "site_manage" : {
       "comment" : "Account panel: the small button on the plan card that opens Manage Subscription in the app.",
       "localizations" : {
@@ -524559,6 +524738,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟"
+          }
+        }
+      }
+    },
+    "unlock_unsupported" : {
+      "comment" : "Burner on Windows, Linux and the Mac (DESIGN-UI.md B6, B8). A line under a saved login, in the place of what the person asked to see: its password, one-time code or notes, which are shown only after the computer's own unlock (Windows Hello, Touch ID or the account's password). Nothing was shown. The computer's system has no unlock that a program can ask for and check (UNLOCK_UNSUPPORTED). Also in the Bot, over the list of sessions and in the list of devices (DESIGN-UI T2, T9): sessions of the person's other devices can't be opened from this computer, for the same reason.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لـ URnetwork طلب فتح القفل على هذا الكمبيوتر، لذلك لا يمكنه عرض هذا هنا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork nemůže na tomto počítači požádat o odemknutí, takže to tady nemůže zobrazit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kann auf diesem Computer nicht zum Entsperren auffordern und das hier deshalb nicht anzeigen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το URnetwork δεν μπορεί να ζητήσει ξεκλείδωμα σε αυτόν τον υπολογιστή, οπότε δεν μπορεί να το εμφανίσει εδώ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork can’t ask for an unlock on this computer, so it can’t show this here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede pedir el desbloqueo en este ordenador, así que no puede mostrarlo aquí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede pedir el desbloqueo en esta computadora, así que no puede mostrarlo aquí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork no puede pedir el desbloqueo en esta computadora, así que no puede mostrarlo aquí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork نمی‌تواند در این رایانه باز کردن قفل را بخواهد، برای همین نمی‌تواند این را اینجا نشان دهد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork ne peut pas demander de déverrouillage sur cet ordinateur, il ne peut donc pas l’afficher ici."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏URnetwork לא יכולה לבקש ביטול נעילה במחשב הזה, ולכן לא יכולה להציג את זה כאן."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork इस कंप्यूटर पर अनलॉक करने को नहीं कह सकता, इसलिए इसे यहाँ नहीं दिखा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork tidak dapat meminta pembukaan kunci di komputer ini, jadi tidak dapat menampilkannya di sini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork non può chiedere lo sblocco su questo computer, quindi non può mostrarlo qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork はこのコンピューターでロック解除を求められないため、ここには表示できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork는 이 컴퓨터에서 잠금 해제를 요청할 수 없어 여기에 표시할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kan op deze computer niet om ontgrendeling vragen en kan dit hier dus niet tonen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork nie może poprosić o odblokowanie na tym komputerze, więc nie może tego tutaj pokazać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue pedir o desbloqueio neste computador, então não pode mostrar isto aqui."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue pedir o desbloqueio neste computador, então não pode mostrar isto aqui."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O URnetwork não consegue pedir o desbloqueio neste computador, por isso não pode mostrar isto aqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork не может запросить разблокировку на этом компьютере, поэтому не может показать это здесь."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork kan inte be om upplåsning på den här datorn och kan därför inte visa det här."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork ขอให้ปลดล็อกในคอมพิวเตอร์เครื่องนี้ไม่ได้ จึงแสดงข้อมูลนี้ที่นี่ไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork bu bilgisayarda kilit açma isteyemediği için bunu burada gösteremez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork не може запитати розблокування на цьому комп’ютері, тому не може показати це тут."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork không thể yêu cầu mở khóa trên máy tính này nên không thể hiển thị nội dung này ở đây."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 无法在此电脑上请求解锁，因此无法在此处显示。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 無法在此電腦上要求解鎖，因此無法在此處顯示。"
           }
         }
       }

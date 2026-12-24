@@ -151,7 +151,7 @@ private extension BotHarnessesScreen.Harness {
         name = row.name
         statusId = row.status
         agents = sidecarValues(row.agents?.len(), { row.agents?.get($0) }) {
-            .init(id: $0.agentId, name: $0.name, model: $0.model, statusId: $0.status)
+            .init(id: $0.agentId, name: $0.name, model: $0.modelName, statusId: $0.status)
         }
         deniedById = row.deniedBy
     }

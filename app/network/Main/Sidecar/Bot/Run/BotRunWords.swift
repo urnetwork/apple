@@ -159,6 +159,25 @@ enum BotRunWords {
         }
     }
 
+    /// What a call waits for, or was refused for want of. Nil where the run's
+    /// device didn't say, or says what this build has no words for.
+    static func needs(_ needsId: String, of thing: String, deviceName: String) -> String? {
+        switch needsId {
+        case SdkSidecarThreadNeedsApproval: return sidecarText("bot_run_needs_approval")
+        case SdkSidecarThreadNeedsPrivateInput:
+            return deviceName.isEmpty
+                ? sidecarText("bot_run_needs_private_input")
+                : sidecarText("bot_run_needs_private_input_on", sidecarName(deviceName))
+        case SdkSidecarThreadNeedsPrivateInputNotHere: return sidecarText("bot_run_needs_private_input_not_here")
+        case SdkSidecarThreadNeedsFile:
+            return thing.isEmpty ? nil : sidecarText("bot_run_needs_file", sidecarAddress(thing))
+        case SdkSidecarThreadNeedsDisclosure: return sidecarText("bot_run_needs_disclosure")
+        case SdkSidecarThreadNeedsConnection: return sidecarText("bot_run_needs_connection")
+        case SdkSidecarThreadNeedsConfirmation: return sidecarText("bot_run_needs_confirmation")
+        default: return nil
+        }
+    }
+
     /// What became of a parked call.
     static func parkedOutcome(_ outcomeId: String) -> String? {
         switch outcomeId {
@@ -261,7 +280,7 @@ enum BotRunWords {
         case SdkSidecarThreadLineWaited:
             // its cause isn't in the sdk's line yet, and what it has of it is
             // the core's English
-            return waited(causeId: "", time: wait(millis: line.first))
+            return waited(causeId: line.causeId, time: wait(millis: line.first))
         case SdkSidecarThreadLineFailed: return sidecarText("bot_run_run_failed")
         case SdkSidecarThreadLineRetrying: return sidecarText("bot_run_retrying", line.first, line.second)
         case SdkSidecarThreadLineSpawned: return sidecarText("bot_run_spawned", sidecarName(line.text))

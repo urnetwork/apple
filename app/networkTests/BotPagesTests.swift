@@ -22,8 +22,6 @@ struct BotPagesTests {
         #expect(BotDraft.cursor(from: "", to: "👋@") == 3)
     }
 
-    // MARK: the feed beside the run (T1, T5)
-
     // MARK: a question (T32)
 
     /// "Use the recommended answer" waits until the end of the question was on
@@ -51,15 +49,54 @@ struct BotPagesTests {
         #expect(question("Drops the data").asked != asked)
     }
 
-    // MARK: the feed beside the run (T1, T5)
+    // MARK: what stands in the place of an answer
+
+    @Test func anApprovalNamesTheDevicesThatCanAnswerIt() {
+        func words(_ devices: [String], hasMore: Bool = false) -> String {
+            BotApprovalWords.elsewhere(devices, hasMore: hasMore)
+        }
+        let names = ["Laptop", "Phone", "Tablet"]
+        #expect(words([]) == sidecarText("bot_run_request_elsewhere"))
+        #expect(words([names[0]]) == sidecarText("bot_run_answer_on_one", sidecarName(names[0])))
+        for (devices, hasMore) in [(Array(names.prefix(2)), false), (names, false), (Array(names.prefix(2)), true)] {
+            let said = words(devices, hasMore: hasMore)
+            #expect(devices.allSatisfy { said.contains($0) })
+        }
+        #expect(words(Array(names.prefix(2)), hasMore: true) != words(Array(names.prefix(2))))
+    }
+
+    @Test func aCallSaysWhatItWaitsForAndNothingItCannotSay() {
+        #expect(BotRunWords.needs("", of: "", deviceName: "") == nil)
+        #expect(BotRunWords.needs("a later one", of: "x", deviceName: "") == nil)
+        #expect(BotRunWords.needs(SdkSidecarThreadNeedsFile, of: "", deviceName: "") == nil)
+        #expect(BotRunWords.needs(SdkSidecarThreadNeedsFile, of: "src/a.go", deviceName: "")?.contains("a.go") == true)
+        #expect(BotRunWords.needs(SdkSidecarThreadNeedsPrivateInput, of: "", deviceName: "Laptop")?
+            .contains("Laptop") == true)
+    }
 
     // MARK: where agents run (T2)
 
     @Test func aDeviceThatTheNetworkKeepsApartSaysWhy() {
         #expect(BotHarnessWords.denied(SdkSidecarHarnessDeniedByFeature) == sidecarText("bot_harnesses_denied_feature"))
         #expect(BotHarnessWords.denied(SdkSidecarHarnessDeniedByPolicy) == sidecarText("bot_harnesses_denied_policy"))
+        #expect(BotHarnessWords.denied(SdkSidecarErrorUnsupported) == sidecarText("ur_older_than_app"))
+        #expect(BotHarnessWords.denied(SdkSidecarUnlockUnsupported) == sidecarText("unlock_unsupported"))
         #expect(BotHarnessWords.denied("") == nil)
         #expect(BotHarnessWords.denied("a later one") == nil)
+    }
+
+    @Test func aJoinedSessionThatShowsNothingSaysWhy() {
+        func ended(_ errorId: String, device: String = "desk") -> String {
+            BotSessionWords.ended(.init(
+                key: "run", label: "", deviceName: device, stateId: SdkSidecarSessionJoinEnded, errorId: errorId,
+                isSending: false, sentCount: 0
+            ))
+        }
+        #expect(ended("") == sidecarText("bot_agents_live_unavailable"))
+        #expect(ended("a later one") == sidecarText("bot_agents_live_unavailable"))
+        #expect(ended(SdkSidecarHarnessDeniedByPolicy) == sidecarText("bot_harnesses_denied_policy"))
+        #expect(ended(SdkSidecarReadNotAllowed) == sidecarText("sidecar_thread_link_denied", sidecarName("desk")))
+        #expect(!ended(SdkSidecarReadNotAllowed, device: "").isEmpty)
     }
 
     // MARK: a notice's title
@@ -71,6 +108,8 @@ struct BotPagesTests {
         #expect(DisclosureText.subject(ofId: "inference:chutes") == nil)
         #expect(DisclosureText.subject(ofId: "") == nil)
     }
+
+    // MARK: the feed beside the run (T1, T5)
 
     @Test func theFeedStandsBesideTheRunFromTheWidthOfTwoPanes() throws {
         #expect(BotHomePanes.panes(size: CGSize(width: 839, height: 900), fold: nil) == nil)
@@ -342,6 +381,8 @@ struct HumanInputEntryTests {
     private func request(_ change: (inout HumanInputScreen) -> Void = { _ in }) -> HumanInputScreen {
         var request = HumanInputScreen()
         request.version = 3
+        request.requestId = "one"
+        request.requestVersion = 1
         request.canSubmit = true
         request.agent = "scout"
         request.call = "ssh dana@example.com"
@@ -354,17 +395,17 @@ struct HumanInputEntryTests {
 
     @Test func whatWaitsBehindARequestLeavesItAsItIs() {
         #expect(request { $0.version = 4 }.isSameRequest(as: request()))
+        #expect(request { $0.pendingCount = 2 }.isSameRequest(as: request()))
+        // its own words changed: what is typed stays, and only its new version
+        // can be answered
+        #expect(request { $0.requestVersion = 2 }.isSameRequest(as: request()))
         #expect(request { $0.endedId = SdkSidecarHumanInputExpired }.isSameRequest(as: request()))
     }
 
-    @Test func anotherRequestIsAnotherEvenWhenItAsksNearlyTheSame() {
+    @Test func anotherRequestIsAnotherEvenWhenItAsksTheSame() {
         let changes: [(inout HumanInputScreen) -> Void] = [
-            { $0.notAfterMillis = 1_001 },
-            { $0.agent = "helper" },
-            { $0.call = "ssh dana@example.org" },
-            { $0.destination = "https://example.org" },
-            { $0.isTainted = true },
-            { $0.warning = "This address is new" },
+            { $0.requestId = "two" },
+            { $0.requestId = "" },
             { $0.fields = [.init(label: "Password", kindId: "code", isSaved: false, canUseForRun: true, canSave: true)] },
             { $0.canSubmit = false },
         ]

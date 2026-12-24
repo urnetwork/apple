@@ -49,7 +49,7 @@ struct BotSwitchSheet: View {
                     KitSkeleton(count: 3)
                 case SdkSidecarSessionSwitchRefused:
                     KitMessage(
-                        text: BotSessionWords.refusal(switching.errorId) ?? sidecarText("bot_sessions_switch_failed"),
+                        text: BotSwitchWords.refusal(switching) ?? sidecarText("bot_sessions_switch_failed"),
                         isInCard: true
                     )
                 default:
@@ -113,6 +113,15 @@ struct BotSwitchSheet: View {
 }
 
 enum BotSwitchWords {
+    /// Why it can't go on here, and on which device its agent is still at
+    /// work.
+    static func refusal(_ switching: BotSessionsScreen.Switching) -> String? {
+        if switching.errorId == SdkSidecarSessionErrorLive, !switching.isHere, !switching.deviceName.isEmpty {
+            return sidecarText("bot_sessions_switch_live_on", sidecarName(switching.deviceName))
+        }
+        return BotSessionWords.refusal(switching.errorId)
+    }
+
     /// What going on with it here means, and what comes over with it.
     static func lines(_ switching: BotSessionsScreen.Switching) -> [String] {
         [

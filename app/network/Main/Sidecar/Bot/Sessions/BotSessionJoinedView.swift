@@ -36,7 +36,7 @@ struct BotSessionJoinedView: View {
             BotTranscript(
                 rows: rows,
                 disclosures: [:],
-                links: BotThreadLinks(),
+                links: BotThreadLinks(deviceName: joined.deviceName),
                 hasNewest: true,
                 onOlder: { controller?.loadOlderJoined() },
                 onNewer: { controller?.loadNewerJoined() },
@@ -50,7 +50,7 @@ struct BotSessionJoinedView: View {
                 case SdkSidecarSessionJoinLive:
                     EmptyView()
                 case SdkSidecarSessionJoinEnded:
-                    let ended = sidecarText("bot_agents_live_unavailable")
+                    let ended = BotSessionWords.ended(joined)
                     KitMessage(text: ended)
                         .onAppear { KitAnnouncement.say(ended) }
                 default:

@@ -144,7 +144,7 @@ private extension BotAgentScreen {
         runsShown = KitShown(snapshot.runsRead)
         runs = sidecarValues(snapshot.runs?.len(), { snapshot.runs?.get($0) }) {
             Run(
-                id: $0.key, model: $0.model, at: sidecarDate(millis: $0.lastMillis), entryCount: Int($0.entryCount),
+                id: $0.key, model: $0.modelName, at: sidecarDate(millis: $0.lastMillis), entryCount: Int($0.entryCount),
                 isOpen: $0.open
             )
         }
@@ -163,7 +163,7 @@ private extension BotAgentScreen.Facts {
     init(_ facts: SdkSidecarAgentFacts) {
         hostName = facts.hostName
         harness = facts.harness
-        model = facts.model
+        model = facts.modelName
         strength = facts.strength
         openAgentId = facts.openAgentId
         stateId = facts.state

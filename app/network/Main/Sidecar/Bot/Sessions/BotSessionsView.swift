@@ -119,7 +119,10 @@ private struct BotSessionsPage: View {
             onNewer: { controller?.loadNewer() },
             onAtNewest: { controller?.setAtNewest($0) }
         ) { session in
-            BotSessionRow(session: session, now: now, controller: controller, onFile: onFile, onCompact: onCompact)
+            BotSessionRow(
+                session: session, now: now, isJoinDenied: screen?.joinDeniedById.isEmpty == false,
+                controller: controller, onFile: onFile, onCompact: onCompact
+            )
         } head: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 if let screen, shown.body == .content {
@@ -161,6 +164,11 @@ private struct BotSessionsPage: View {
                 onToggle: { controller?.setDevice($0 == screen.deviceId ? "" : $0) }
             )
         }
+        // it stands once, over the rows that offer nothing for it
+        if screen.rows.rows.contains(where: { $0.actionId == SdkSidecarSessionActionUnavailable }),
+           let denied = BotHarnessWords.denied(screen.joinDeniedById) {
+            KitNote(text: denied)
+        }
         if let line = BotSessionWords.search(screen) {
             let act = screen.canRetrySearch
                 ? KitAction(label: String(localized: "Retry")) { controller?.search() }
@@ -183,6 +191,9 @@ private struct BotSessionsPage: View {
 private struct BotSessionRow: View {
     let session: BotSessionsScreen.Session
     let now: Date
+    /// the network, or this computer, lets no session of another device be
+    /// joined. The page says why
+    let isJoinDenied: Bool
     let controller: BotSessionsController?
     let onFile: (_ path: String, _ agentId: String) -> Void
     let onCompact: () -> Void
@@ -191,7 +202,7 @@ private struct BotSessionRow: View {
         VStack(alignment: .leading, spacing: 0) {
             KitRow(
                 title: BotSessionWords.name(session.label, key: session.id),
-                supporting: BotSessionWords.facts(session, now: now),
+                supporting: BotSessionWords.facts(session, now: now, isJoinDenied: isJoinDenied),
                 supportingShort: session.isCurrent ? BotSessionWords.facts(session, now: now, hasTime: false) : nil,
                 end: end
             )
@@ -213,7 +224,7 @@ private struct BotSessionRow: View {
             return .act(KitAction(label: sidecarText("bot_sessions_join")) { controller?.choose(session) })
         case SdkSidecarSessionActionOpen, SdkSidecarSessionActionSwitch:
             return .act(KitAction(label: sidecarText("bot_sessions_switch")) { controller?.choose(session) })
-        case SdkSidecarSessionActionUnavailable:
+        case SdkSidecarSessionActionUnavailable where !isJoinDenied:
             return .act(KitAction(label: String(localized: "Retry")) { controller?.retry() })
         default:
             return .none
@@ -239,10 +250,13 @@ enum BotSessionWords {
 
     /// Without its time for the current session's row, where there is no room
     /// for all of it.
-    static func facts(_ session: BotSessionsScreen.Session, now: Date, hasTime: Bool = true) -> String? {
+    static func facts(
+        _ session: BotSessionsScreen.Session, now: Date, hasTime: Bool = true, isJoinDenied: Bool = false
+    ) -> String? {
         KitRules.facts([
             session.isCurrent ? sidecarText("bot_sessions_current") : nil,
-            session.actionId == SdkSidecarSessionActionUnavailable ? sidecarText("remote_harnesses_state_unknown") : nil,
+            session.actionId == SdkSidecarSessionActionUnavailable && !isJoinDenied
+                ? sidecarText("remote_harnesses_state_unknown") : nil,
             place(session),
             // how full it is shows only once that is a reason to compact it
             session.isContextNearFull
@@ -303,6 +317,21 @@ enum BotSessionWords {
 
     /// Why a session can't be read or gone on with; nil for a reason with no
     /// words of its own.
+    /// Why a joined session shows nothing that comes: this device may not open
+    /// it, or the link to it ended.
+    static func ended(_ joined: BotSessionsScreen.Joined) -> String {
+        if let denied = BotHarnessWords.denied(joined.errorId) {
+            return denied
+        }
+        if joined.errorId == SdkSidecarReadNotAllowed {
+            return sidecarText(
+                "sidecar_thread_link_denied",
+                joined.deviceName.isEmpty ? unnamed(isHere: false) : sidecarName(joined.deviceName)
+            )
+        }
+        return sidecarText("bot_agents_live_unavailable")
+    }
+
     static func refusal(_ errorId: String) -> String? {
         switch errorId {
         case SdkSidecarSessionErrorNoHarness: return sidecarText("bot_sessions_no_harness")

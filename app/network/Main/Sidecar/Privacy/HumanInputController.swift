@@ -21,7 +21,15 @@ struct HumanInputScreen: SidecarScreenValue, Equatable {
     }
 
     var version: Int64 = 0
-    /// a request waits for the person's word
+    /// the request that waits for the person's word, "" for none. What is typed
+    /// belongs to it
+    var requestId = ""
+    /// what Submit and Decline answer: it rises when the request itself changes
+    var requestVersion: Int64 = 0
+    /// the requests that wait, the one that shows among them
+    var pendingCount = 0
+    /// it has a field for each value: this device can check that it is the
+    /// person
     var canSubmit = false
     /// the agent's name, "" for one that has none
     var agent = ""
@@ -30,10 +38,15 @@ struct HumanInputScreen: SidecarScreenValue, Equatable {
     var tool = ""
     /// what the values go into, exactly
     var call = ""
+    var callCharacterCount = 0
+    /// the characters of the task and the call that draw nothing, which are
+    /// written out there
+    var hiddenCount = 0
     /// the run read content from outside
     var isTainted = false
     var destination = ""
-    var warning = ""
+    /// why to read it twice, an SdkSidecarHumanInputAddress*, "" for nothing
+    var destinationFlagId = ""
     var provider = ""
     var label = ""
     var egress = ""
@@ -43,18 +56,13 @@ struct HumanInputScreen: SidecarScreenValue, Equatable {
     /// SdkSidecarHumanInput*, "" for none
     var endedId = ""
 
-    var isShown: Bool { canSubmit || !endedId.isEmpty }
+    var isAsked: Bool { !requestId.isEmpty }
+    var isShown: Bool { isAsked || !endedId.isEmpty }
 
-    /// The request that shows is the one that showed before: only what waits
-    /// behind it changed. The sdk gives a request no id yet, so all that is
-    /// known of the two is compared, their deadline's millisecond too, and what
-    /// was typed for one never stands under another's words.
+    /// What was typed for the request that showed before stays: it is still
+    /// that one, with the same fields.
     func isSameRequest(as other: HumanInputScreen) -> Bool {
-        guard canSubmit, other.canSubmit else { return false }
-        var (this, that) = (self, other)
-        (this.version, that.version) = (0, 0)
-        (this.endedId, that.endedId) = ("", "")
-        return this == that
+        isAsked && requestId == other.requestId && canSubmit == other.canSubmit && fields == other.fields
     }
 }
 
@@ -68,8 +76,7 @@ final class HumanInputController: SidecarScreenController {
     private let input: SdkSidecarHumanInputViewController
     private let acts = DispatchQueue(label: "network.ur.sidecar.humaninput", qos: .userInitiated)
 
-    /// Nil where this device can't check that it is the person: the request is
-    /// then answered on another.
+    /// Nil where nothing can ask here.
     init?(_ source: SidecarSource) {
         guard let input = source.sidecar.openHumanInputViewController() else { return nil }
         self.input = input
@@ -89,14 +96,19 @@ final class HumanInputController: SidecarScreenController {
         guard let snapshot = input.getSnapshot() else { return nil }
         return HumanInputScreen(
             version: snapshot.version,
+            requestId: snapshot.requestId,
+            requestVersion: snapshot.requestVersion,
+            pendingCount: snapshot.pendingCount,
             canSubmit: snapshot.canSubmit,
             agent: snapshot.agent,
             task: snapshot.task,
             tool: snapshot.tool,
             call: snapshot.call,
+            callCharacterCount: snapshot.callCharCount,
+            hiddenCount: snapshot.hiddenCount,
             isTainted: snapshot.tainted,
             destination: snapshot.destination,
-            warning: snapshot.warning,
+            destinationFlagId: snapshot.destinationFlag,
             provider: snapshot.provider,
             label: snapshot.label,
             egress: snapshot.egress,

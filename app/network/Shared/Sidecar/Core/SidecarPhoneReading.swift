@@ -77,7 +77,7 @@ struct SidecarPhoneReading: Equatable {
         case SidecarPhoneName.stateStarting:
             return .starting
         case SidecarPhoneName.stateLocked:
-            return .locked
+            return .locked(canRetry: canRetry)
         case SidecarPhoneName.stateUnenrolled:
             return .unenrolled(reason: reason)
         case SidecarPhoneName.stateOffline:

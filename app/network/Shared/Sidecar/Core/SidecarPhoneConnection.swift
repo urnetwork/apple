@@ -50,6 +50,7 @@ final class SidecarPhoneConnection {
     private var isForeground = false
     /// the phone's own interfaces: a tunnel over none of them reaches nothing
     private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
+    private var use: SidecarUse?
 
     /// The host reads the sign-in from the device, whose calls may wait on the
     /// tunnel, so it is told of one here, in order.
@@ -123,8 +124,10 @@ final class SidecarPhoneConnection {
         }
     }
 
-    /// Asks once more for what was refused.
+    /// Asks once more for what was refused, or for the keychain.
     func retry() {
+        // the person's press says that the phone is unlocked
+        host?.setUserUnlocked(true)
         host?.retry()
     }
 
@@ -165,6 +168,7 @@ final class SidecarPhoneConnection {
             host.setOffline(path.status == .unsatisfied)
         }
         pathMonitor.start(queue: queue)
+        use = SidecarUse { host.used() }
         tellForeground(host)
         return host
     }

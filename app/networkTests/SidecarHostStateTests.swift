@@ -20,7 +20,7 @@ struct SidecarHostStateTests {
             (.notSignedIn, "sidecar_state_not_signed_in"),
             (.paused, "sidecar_state_paused"),
             (.starting, "sidecar_state_starting"),
-            (.locked, "sidecar_state_locked"),
+            (.locked(), "sidecar_state_locked"),
             (.unenrolled(reason: ""), "sidecar_state_setting_up"),
             (.unenrolled(reason: "expired"), "sidecar_state_signing_in_again"),
             (.unenrolled(reason: "refused"), "sidecar_state_signing_in_again"),
@@ -49,6 +49,8 @@ struct SidecarHostStateTests {
     @Test func retryIsOfferedWhereItMayHelp() {
         #expect(SidecarHostState.unavailable(code: "open_failed", canRetry: true).action == .retry)
         #expect(SidecarHostState.unavailable(code: "not_preview").action == nil)
+        #expect(SidecarHostState.locked(canRetry: true).action == .retry)
+        #expect(SidecarHostState.locked().action == nil)
         #expect(SidecarHostState.offline(reason: "").action == nil)
     }
 
@@ -58,7 +60,7 @@ struct SidecarHostStateTests {
             (SidecarPhoneReading(state: "not_signed_in"), .notSignedIn),
             (SidecarPhoneReading(state: "paused"), .paused),
             (SidecarPhoneReading(state: "starting"), .starting),
-            (SidecarPhoneReading(state: "locked"), .locked),
+            (SidecarPhoneReading(state: "locked", canRetry: true), .locked(canRetry: true)),
             (SidecarPhoneReading(state: "unenrolled", reason: "expired"), .unenrolled(reason: "expired")),
             (SidecarPhoneReading(state: "offline", reason: "a reason"), .offline(reason: "a reason")),
             (SidecarPhoneReading(state: "online"), .online),
@@ -110,7 +112,7 @@ struct SidecarHostStateTests {
         #expect(SidecarHostState.paused.isWorking)
         #expect(SidecarHostState.unenrolled(reason: "").isWorking)
         #expect(!SidecarHostState.unenrolled(reason: "session_ended").isWorking)
-        #expect(!SidecarHostState.locked.isWorking)
+        #expect(!SidecarHostState.locked().isWorking)
         #expect(!SidecarHostState.revoked.isWorking)
     }
 }

@@ -31,7 +31,7 @@ extension SidecarHostState {
     /// helps.
     var action: SidecarHostAction? {
         switch self {
-        case .unavailable(_, _, let canRetry):
+        case .unavailable(_, _, let canRetry), .locked(let canRetry):
             return canRetry ? .retry : nil
         case .daemon(let standing):
             return standing.button

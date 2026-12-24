@@ -36,8 +36,9 @@ enum SidecarHostState: Equatable {
     case paused
     /// the host is opening the Sidecar and has no state from the core yet
     case starting
-    /// the keychain is closed until the person unlocks the device
-    case locked
+    /// the keychain is closed until the person unlocks the device, or uses
+    /// the app. `canRetry` where asking for it once more may help
+    case locked(canRetry: Bool = false)
     /// not a member of the network yet, or no longer, and why
     case unenrolled(reason: String)
     case offline(reason: String)

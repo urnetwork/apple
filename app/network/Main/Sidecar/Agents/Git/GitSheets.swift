@@ -310,7 +310,6 @@ struct GitAskSheet: View {
             KitPageNote(sidecarText("git_host_key_note", sidecarAddress(ask.hostName)))
             KitSection(title: sidecarText("git_host_key_of", fingerprint.typeName)) {
                 KitCode(text: fingerprint.text)
-                    .padding(.horizontal, KitSpace.edge)
             }
         } foot: {
             KitButtonPair(
@@ -392,9 +391,13 @@ private struct GitKeySteps: View {
         KitPageNote(sidecarText("git_key_step_copy"))
         VStack(alignment: .leading, spacing: KitSpace.s) {
             KitCode(text: key.publicLine)
-            KitButton(action: KitAction(label: String(localized: "Copy")) { KitCopy.copy(key.publicLine) }, isFullWidth: true)
+            KitButton(
+                action: KitAction(label: String(localized: "Copy"), systemImage: "doc.on.doc") {
+                    KitCopy.copy(key.publicLine)
+                },
+                isFullWidth: true
+            )
         }
-        .padding(.horizontal, KitSpace.edge)
         .padding(.top, KitSpace.m)
         KitPageNote(
             notice.hostName.isEmpty
@@ -513,7 +516,6 @@ private struct GitRepositoryDetail: View {
             }
             KitSection {
                 KitCode(text: repository.address)
-                    .padding(.horizontal, KitSpace.edge)
             }
             KitSection(note: sidecarText("git_repositories_note")) {
                 KitGroup {
@@ -604,13 +606,11 @@ struct GitRemoveSheet: View {
         KitSheet(heading: title, request: AnyHashable([title, message, named, after ?? ""] + stops)) {
             KitSection {
                 KitCode(text: named)
-                    .padding(.horizontal, KitSpace.edge)
             }
             KitPageNote(message)
             if !stops.isEmpty {
                 KitSection(title: sidecarText("git_stops_opening")) {
                     KitCode(text: GitWords.lines(stops))
-                        .padding(.horizontal, KitSpace.edge)
                 }
             }
             KitPageNote(after)

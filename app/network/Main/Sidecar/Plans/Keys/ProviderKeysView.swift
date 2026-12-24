@@ -84,6 +84,7 @@ private struct ProviderKeyNotices: View {
             )
             .onAppear { KitAnnouncement.say(words) }
             ProviderSaid(name: name, text: failed.providerText)
+                .padding(.top, KitSpace.s)
         }
     }
 
@@ -163,7 +164,6 @@ struct ProviderKeyPage: View {
                         },
                         weight: .primary, isFullWidth: true
                     )
-                    .padding(.horizontal, KitSpace.edge)
                     .padding(.top, KitSpace.gap(.block))
                 } else if listed == nil, screen.removed == nil {
                     KitSection { KitMessage(text: sidecarText("picker_group_gone"), isInCard: true) }

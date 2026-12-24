@@ -91,7 +91,6 @@ struct TuningSendSheet: View {
         let parts = Self.parts(of: send.fileText)
         KitSection(title: sidecarText("tuning_send_all")) {
             KitCode(text: send.sentMessage, isWords: true)
-                .padding(.horizontal, KitSpace.edge)
             KitNote(text: sidecarAddress(send.fileName))
                 .padding(.vertical, KitSpace.s)
             // a part at a time, as the file has a line for every run

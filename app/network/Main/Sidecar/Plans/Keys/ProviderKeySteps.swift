@@ -210,9 +210,10 @@ struct ProviderSaid: View {
 
     var body: some View {
         if !text.isEmpty {
-            KitNote(text: sidecarText("provider_key_said", sidecarName(name)))
-            KitCode(text: text, isWords: true)
-                .padding(.horizontal, KitSpace.edge)
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                KitNote(text: sidecarText("provider_key_said", sidecarName(name)))
+                KitCode(text: text, isWords: true)
+            }
         }
     }
 }

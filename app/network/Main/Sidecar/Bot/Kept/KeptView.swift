@@ -29,7 +29,8 @@ struct KeptWaits: View {
                 KitRow(
                     title: sidecarText("kept_title"),
                     // not read isn't none
-                    supporting: screen.shown.body == .failed ? sidecarText("something_went_wrong") : nil,
+                    supporting: screen.shown.body == .failed
+                        ? String(localized: "Couldn't load. Check your connection and try again.") : nil,
                     end: .go(screen.count == 0 ? nil : screen.count.formatted()),
                     action: onOpen
                 )
@@ -80,7 +81,7 @@ private struct KeptPage: View {
                 shown: screen.shown,
                 words: .page(
                     empty: sidecarText("kept_empty"),
-                    failed: sidecarText("something_went_wrong"),
+                    failed: String(localized: "Couldn't load. Check your connection and try again."),
                     unavailable: screen.unreadId.isEmpty ? nil : KeptWords.refusal(screen.unreadId)
                 ),
                 onRetry: { controller?.refresh() }

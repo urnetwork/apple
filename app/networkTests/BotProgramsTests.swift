@@ -53,6 +53,110 @@ struct BotProgramsTests {
         #expect(BotScheduleWords.needs([SdkSidecarScheduleMonthUnderRun]) == nil)
     }
 
+    // MARK: what an export or a link takes (T15, T16)
+
+    @Test func theChoicesStayOverAReviewedProgramUntilItIsSent() {
+        var screen = BotArchiveScreen()
+        #expect(screen.isChoosing)
+        screen.contents = contents()
+        screen.review.stageId = SdkSidecarReviewStageReview
+        #expect(screen.isChoosing)
+        screen.review.stageId = SdkSidecarReviewStagePending
+        #expect(!screen.isChoosing)
+        screen.review.stageId = SdkSidecarReviewStageDone
+        #expect(!screen.isChoosing)
+    }
+
+    @Test func aSmallerProgramLeavesItsGoalBehind() {
+        var screen = BotArchiveScreen()
+        screen.isForGoal = true
+        #expect(screen.isChoosing)
+        screen.editorTerms = .init(goal: "a goal", model: "a model", allowsHistory: false)
+        #expect(!screen.isChoosing)
+        screen.editorTerms = nil
+        screen.contents = contents()
+        #expect(!screen.isChoosing)
+    }
+
+    /// The core's own names of what a file's history holds.
+    @Test(arguments: [
+        "messages", "untrusted", "omitted", "private runs", "files", "binary files", "outside mail", "calendar events",
+        "fetched pages", "file reads", "web searches", "connected services",
+    ])
+    func eachKindThatIsCountedHasItsWords(kindId: String) {
+        #expect(BotArchiveWords.count(kindId) != kindId)
+    }
+
+    @Test func aKindOfALaterVersionKeepsItsName() {
+        #expect(BotArchiveWords.count("a later kind") == "a later kind")
+    }
+
+    // MARK: whom a link is for (T16)
+
+    @Test func aLinkForTheNetworkSaysOnlyMembersCanOpenIt() throws {
+        let audience = try #require(BotShareAudience(SdkSidecarShareTeam))
+        #expect(audience == .team)
+        #expect(BotArchiveWords.link(for: audience) == sidecarText("programs_link_warning"))
+        #expect(BotArchiveWords.name(of: audience) == String(localized: "Your network"))
+        #expect(BotArchiveWords.notice(for: audience) == nil)
+        #expect(BotArchiveWords.history(for: audience) == nil)
+        #expect(canShare(for: audience))
+    }
+
+    @Test func aLinkForAnyAccountSaysThatStrangersReadIt() throws {
+        let audience = try #require(BotShareAudience(SdkSidecarShareAnyone))
+        #expect(audience == .anyone)
+        #expect(BotArchiveWords.link(for: audience) == sidecarText("programs_link_warning_accounts"))
+        #expect(BotArchiveWords.name(of: audience) == sidecarText("bridge_visitor_accounts"))
+        #expect(BotArchiveWords.notice(for: audience) == sidecarText("programs_share_accounts_notice"))
+        #expect(BotArchiveWords.history(for: audience) == sidecarText("programs_share_accounts_history"))
+        #expect(canShare(for: audience))
+    }
+
+    /// Not said yet, or a word of a later version.
+    @Test(arguments: ["", "members", "Team", "team ", "everyone"])
+    func aLinkForNobodyKnownSaysNothingAndIsNotMade(id: String) {
+        let audience = BotShareAudience(id)
+        #expect(audience == nil)
+        #expect(BotArchiveWords.history(for: audience) == nil)
+        #expect(!canShare(for: audience))
+    }
+
+    @Test func noLinkIsMadeOfWhatIsNotReviewed() {
+        var screen = BotArchiveScreen()
+        screen.review.canAct = true
+        #expect(!screen.shareReview.canAct)
+        // nor of what the sdk says can't be sent yet
+        screen.contents = contents(for: .team)
+        screen.review.canAct = false
+        #expect(!screen.shareReview.canAct)
+    }
+
+    private func canShare(for audience: BotShareAudience?) -> Bool {
+        var screen = BotArchiveScreen()
+        screen.review.stageId = SdkSidecarReviewStageReview
+        screen.review.canAct = true
+        screen.contents = contents(for: audience)
+        return screen.shareReview.canAct
+    }
+
+    private func contents(for audience: BotShareAudience? = nil) -> BotArchiveScreen.Contents {
+        .init(
+            name: "a program", about: "", goal: "", agents: [], hasHistory: false, counts: [], binary: [], removed: [],
+            removedCount: 0, byteCount: 0, audience: audience, link: "", warningId: "", isUntilIndexer: false,
+            lines: [], servers: []
+        )
+    }
+
+    // MARK: a plan (T25)
+
+    @Test func whyThereIsNoPlanIsSaid() {
+        #expect(BotPlanWords.unavailable(errorId: SdkSidecarPlanRunNotHere) == sidecarText("bot_work_not_here"))
+        #expect(BotPlanWords.unavailable(errorId: "not_known") == sidecarText("bot_work_not_known"))
+        #expect(BotPlanWords.unavailable(errorId: "") == sidecarText("bot_work_unavailable"))
+        #expect(BotPlanWords.unavailable(errorId: "one of a later version") == sidecarText("bot_work_unavailable"))
+    }
+
     // MARK: the notification of a finish (T14)
 
     @MainActor
@@ -191,8 +295,8 @@ struct BotProgramsTests {
                 release: "1.2.0", repository: "acme/app", base: "0a1b", previous: "", blockedId: blockedId,
                 languages: [], unsupported: [], missingPins: missingPins, checks: [], files: [], changes: [],
                 instructions: "", hiddenCount: 0, prefix: "ur/", time: nil, runnerName: "", createNanoUsd: 0,
-                model: "", agents: [], draftModel: "", draftLabel: "", draftNanoUsd: 0, runBudgetNanoUsd: 0,
-                monthBudgetNanoUsd: 0
+                model: "", agents: [], canDraft: false, draftModel: "", draftLabel: "", draftNanoUsd: 0,
+                runBudgetNanoUsd: 0, monthBudgetNanoUsd: 0
             )
         }
         #expect(BotTemplateWords.blocked(plan(SdkSidecarTemplateNoRunner)) == sidecarText("templates_no_runner"))

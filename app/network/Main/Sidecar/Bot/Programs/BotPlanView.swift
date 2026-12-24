@@ -41,7 +41,7 @@ private struct BotPlanSteps: View {
     let onRun: ((_ name: String) -> Void)?
 
     var body: some View {
-        let unavailable = sidecarText("bot_work_unavailable")
+        let unavailable = BotPlanWords.unavailable(errorId: screen?.shown.errorId ?? "")
         TimelineView(.everyMinute) { clock in
             KitColumn {
                 KitRead(
@@ -419,6 +419,17 @@ enum BotPlanWords {
         let counted = sidecarText("program_status_progress_count", count.finished.formatted(), count.total.formatted())
         return count.unit.isEmpty
             ? counted : sidecarText("program_status_count_with_unit", counted, sidecarName(count.unit))
+    }
+
+    /// Why there is no plan to show, and what brings it where something does.
+    static func unavailable(errorId: String) -> String {
+        switch errorId {
+        case SdkSidecarPlanRunNotHere: return sidecarText("bot_work_not_here")
+        // the sdk has no constant for it yet: an older device that sends no plan
+        // before the agent changes it
+        case "not_known": return sidecarText("bot_work_not_known")
+        default: return sidecarText("bot_work_unavailable")
+        }
     }
 
     /// "Done (12)".

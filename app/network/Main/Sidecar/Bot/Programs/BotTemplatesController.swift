@@ -26,6 +26,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let languages: [String]
         /// the tools it installs
         let installs: [String]
+        /// a model can draft for it beside its agents
+        let canDraft: Bool
     }
 
     struct Form {
@@ -100,6 +102,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let createNanoUsd: Int64
         let model: String
         let agents: [Agent]
+        /// a model can draft for it beside its agents
+        let canDraft: Bool
         let draftModel: String
         let draftLabel: String
         let draftNanoUsd: Int64
@@ -254,7 +258,8 @@ private extension BotTemplatesScreen.Template {
         self.init(
             id: template.key, name: template.name, release: template.version, summary: template.summary,
             languages: template.languages.map(sidecarStrings) ?? [],
-            installs: template.installs.map(sidecarStrings) ?? []
+            installs: template.installs.map(sidecarStrings) ?? [],
+            canDraft: template.canDraft
         )
     }
 }
@@ -302,6 +307,7 @@ private extension BotTemplatesScreen.Plan {
                     name: $0.name, model: $0.model, label: $0.label, reviewer: BotProgramScreen.Reviewer($0)
                 )
             },
+            canDraft: plan.template?.canDraft ?? false,
             draftModel: plan.draftModel,
             draftLabel: plan.draftLabel,
             draftNanoUsd: plan.draftNanoUsd,

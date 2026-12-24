@@ -246,12 +246,14 @@ private struct BotTemplatePage: View {
                 }
             }
         }
-        KitSection(note: isDrafts ? sidecarText("templates_draft_settings") : nil) {
-            KitGroup {
-                BotTemplateDraftsRow(model: form.draftModel, supporting: sidecarText("templates_draft_hint")) {
-                    controller?.setDraftModel(0, "")
-                } onPick: {
-                    picking = .drafts(0)
+        if form.template?.canDraft == true {
+            KitSection(note: isDrafts ? sidecarText("templates_draft_settings") : nil) {
+                KitGroup {
+                    BotTemplateDraftsRow(model: form.draftModel, supporting: sidecarText("templates_draft_hint")) {
+                        controller?.setDraftModel(0, "")
+                    } onPick: {
+                        picking = .drafts(0)
+                    }
                 }
             }
         }
@@ -465,14 +467,16 @@ private struct BotTemplatePlan: View {
                     )
                 }
                 KitRow(title: sidecarText("bot_run_models_title"), end: .value(plan.model), isWhole: true)
-                BotTemplateDraftsRow(
-                    model: plan.draftModel,
-                    supporting: plan.draftModel.isEmpty || plan.draftLabel.isEmpty ? nil : plan.draftLabel,
-                    isEnabled: canChange
-                ) {
-                    controller?.setDraftModel(review.version, "")
-                } onPick: {
-                    onDrafts()
+                if plan.canDraft {
+                    BotTemplateDraftsRow(
+                        model: plan.draftModel,
+                        supporting: plan.draftModel.isEmpty || plan.draftLabel.isEmpty ? nil : plan.draftLabel,
+                        isEnabled: canChange
+                    ) {
+                        controller?.setDraftModel(review.version, "")
+                    } onPick: {
+                        onDrafts()
+                    }
                 }
                 KitRow(
                     title: sidecarText("templates_branch"), end: .value(sidecarAddress(plan.prefix)), isWhole: true

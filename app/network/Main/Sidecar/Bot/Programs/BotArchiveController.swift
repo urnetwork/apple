@@ -22,6 +22,24 @@ struct BotDiffLine {
     }
 }
 
+/// Whom a link is for. There is none for a link that isn't reviewed yet, nor for
+/// a word that this version doesn't know: the page then says nothing of who can
+/// open it, and makes no link.
+enum BotShareAudience {
+    /// the network's own members
+    case team
+    /// everyone with an account, in any network
+    case anyone
+
+    init?(_ id: String) {
+        switch id {
+        case SdkSidecarShareTeam: self = .team
+        case SdkSidecarShareAnyone: self = .anyone
+        default: return nil
+        }
+    }
+}
+
 struct BotArchiveScreen: SidecarScreenValue {
     /// The goal as it will be sent, and the model it goes to.
     struct EditorTerms {
@@ -109,9 +127,10 @@ struct BotArchiveScreen: SidecarScreenValue {
         let removed: [Count]
         let removedCount: Int64
         let byteCount: Int64
-        // of a link: SdkSidecarShare* values, "" for none
-        let audienceId: String
+        /// nil for a file, and for a link that this version can't say it of
+        let audience: BotShareAudience?
         let link: String
+        /// of a link, an SdkSidecarShare* value; "" for none
         let warningId: String
         let isUntilIndexer: Bool
         /// what is approved, in the core's words
@@ -137,6 +156,23 @@ struct BotArchiveScreen: SidecarScreenValue {
     var contents: Contents?
     /// 0 before the file was written
     var writtenByteCount: Int64 = 0
+
+    /// What to take can be chosen here. The sdk reviews the whole program as the
+    /// page opens, so its choices stay over what leaves until that is sent. A
+    /// smaller one goes step by step, and its goal is the first.
+    var isChoosing: Bool {
+        isForGoal
+            ? editorTerms == nil && proposal == nil && contents == nil
+            : !review.isPending && !review.isDone
+    }
+
+    /// The review as a link's page acts on it: none is made before the page can
+    /// say whom it is for.
+    var shareReview: BotReview {
+        var review = review
+        review.canAct = review.canAct && contents?.audience != nil
+        return review
+    }
 }
 
 final class BotArchiveController: SidecarScreenController {
@@ -283,7 +319,7 @@ private extension BotArchiveScreen.Contents {
             removed: counts(contents.removed),
             removedCount: contents.removedCount,
             byteCount: contents.byteCount,
-            audienceId: contents.audience,
+            audience: BotShareAudience(contents.audience),
             link: contents.link,
             warningId: contents.warning,
             isUntilIndexer: contents.untilIndexer,

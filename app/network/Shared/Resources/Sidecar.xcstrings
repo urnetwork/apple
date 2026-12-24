@@ -103131,6 +103131,364 @@
         }
       }
     },
+    "bot_work_not_here" : {
+      "comment" : "The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. \"Run\" is one stretch of the agent's work; \"session\" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the run is not on this device and its session isn't open here either, or the run has ended.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هذا التشغيل ليس على هذا الجهاز، أو أنه انتهى. افتح جلسته هنا لمتابعة خطته."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento běh není v tomto zařízení, nebo už skončil. Pokud chcete sledovat jeho plán, otevřete tady jeho relaci."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Lauf ist nicht auf diesem Gerät oder er ist beendet. Öffne seine Sitzung hier, um seinem Plan zu folgen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η εκτέλεση δεν βρίσκεται σε αυτή τη συσκευή ή έχει τελειώσει. Ανοίξτε εδώ τη συνεδρία της για να παρακολουθείτε το πλάνο της."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This run isn’t on this device, or it’s over. Open its session here to follow its plan."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ejecución no está en este dispositivo o ya terminó. Abre aquí su sesión para seguir su plan."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ejecución no está en este dispositivo o ya terminó. Abre aquí su sesión para seguir su plan."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ejecución no está en este dispositivo o ya terminó. Abre aquí su sesión para seguir su plan."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این اجرا در این دستگاه نیست یا پایان یافته است. برای دنبال کردن طرح آن، نشستش را اینجا باز کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette exécution n’est pas sur cet appareil, ou elle est terminée. Ouvrez sa session ici pour suivre son plan."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה הזו לא נמצאת במכשיר הזה, או שהיא הסתיימה. כדי לעקוב אחר התוכנית שלה, יש לפתוח כאן את הסשן שלה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह रन इस डिवाइस पर नहीं है, या समाप्त हो चुका है। इसकी योजना देखते रहने के लिए इसका सत्र यहाँ खोलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses ini tidak ada di perangkat ini, atau sudah berakhir. Buka sesinya di sini untuk mengikuti rencananya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa esecuzione non è su questo dispositivo, oppure è terminata. Apri qui la sua sessione per seguirne il piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この実行はこのデバイスにないか、すでに終了しています。計画を追うには、ここでそのセッションを開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 실행은 이 기기에 없거나 이미 끝났습니다. 계획을 따라가려면 여기에서 해당 세션을 여세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze run is niet op dit apparaat, of hij is voorbij. Open de sessie hier om het plan te volgen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tego uruchomienia nie ma na tym urządzeniu albo już się zakończyło. Otwórz tutaj jego sesję, aby śledzić plan."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta execução não está neste dispositivo ou já terminou. Abra aqui a sua sessão para seguir o plano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta execução não está neste dispositivo ou já terminou. Abra a sessão dela aqui para acompanhar o plano."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta execução não está neste dispositivo ou já terminou. Abra aqui a sua sessão para seguir o plano."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этого запуска нет на этом устройстве, или он завершён. Откройте здесь его сеанс, чтобы следить за планом."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här körningen finns inte på den här enheten, eller så är den över. Öppna dess session här för att följa planen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การทำงานนี้ไม่อยู่ในอุปกรณ์นี้ หรือจบลงแล้ว เปิดเซสชันของการทำงานนี้ที่นี่เพื่อติดตามแผน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu çalıştırma bu cihazda değil ya da sona erdi. Planını izlemek için oturumunu burada açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цього запуску немає на цьому пристрої, або він завершився. Відкрийте тут його сеанс, щоб стежити за планом."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy này không có trên thiết bị này hoặc đã kết thúc. Mở phiên của nó tại đây để theo dõi kế hoạch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次运行不在这台设备上，或已经结束。在这里打开它的会话即可跟进计划。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這次執行不在這部裝置上，或已經結束。在這裡打開它的工作階段即可跟進計劃。"
+          }
+        }
+      }
+    },
+    "bot_work_not_known" : {
+      "comment" : "The Bot tab's plan screen (T25 in DESIGN-UI.md): what an AI agent reports of its work, a goal and its steps. The agent can be on this device, on another of the person's devices or on a computer in the cloud. \"Run\" is one stretch of the agent's work; \"session\" is the conversation it is part of, which the person can open on this device too. In place of the plan, when the session is open here and the other device or computer has an earlier version of the app, which says nothing of a plan until the agent changes it. Whether the run has a plan is not known until then.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يرسل هذا التشغيل خطة بعد. ستظهر هنا عندما يغيّرها الوكيل في المرة القادمة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento běh zatím neposlal žádný plán. Zobrazí se tady, až ho agent příště změní."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Lauf hat noch keinen Plan gesendet. Er erscheint hier, sobald der Agent ihn das nächste Mal ändert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η εκτέλεση δεν έχει στείλει ακόμη πλάνο. Θα εμφανιστεί εδώ όταν το αλλάξει ξανά ο πράκτορας."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This run hasn’t sent a plan yet. It shows here when the agent next changes it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ejecución aún no ha enviado un plan. Aparecerá aquí la próxima vez que el agente lo cambie."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ejecución aún no ha enviado un plan. Aparecerá aquí la próxima vez que el agente lo cambie."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta ejecución aún no ha enviado un plan. Aparecerá aquí la próxima vez que el agente lo cambie."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این اجرا هنوز طرحی نفرستاده است. بار بعد که عامل آن را تغییر دهد، اینجا نشان داده می‌شود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette exécution n’a pas encore envoyé de plan. Il s’affichera ici la prochaine fois que l’agent le modifiera."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההרצה הזו עוד לא שלחה תוכנית. היא תופיע כאן בפעם הבאה שהסוכן ישנה אותה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस रन ने अभी तक कोई योजना नहीं भेजी है। एजेंट जब अगली बार इसे बदलेगा, यह यहाँ दिखेगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proses ini belum mengirim rencana. Rencana akan muncul di sini saat agen mengubahnya lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa esecuzione non ha ancora inviato un piano. Apparirà qui la prossima volta che l’agente lo modifica."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この実行からはまだ計画が届いていません。エージェントが次に計画を変更すると、ここに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 실행에서 아직 계획을 보내지 않았습니다. 에이전트가 다음에 계획을 바꾸면 여기에 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze run heeft nog geen plan gestuurd. Het verschijnt hier zodra de agent het weer wijzigt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To uruchomienie nie wysłało jeszcze planu. Pojawi się tutaj, gdy agent następnym razem go zmieni."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta execução ainda não enviou um plano. Aparecerá aqui da próxima vez que o agente o alterar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta execução ainda não enviou um plano. Ele aparecerá aqui na próxima vez que o agente o alterar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta execução ainda não enviou um plano. Aparecerá aqui da próxima vez que o agente o alterar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот запуск ещё не прислал план. Он появится здесь, когда агент изменит его в следующий раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här körningen har inte skickat någon plan än. Den visas här nästa gång agenten ändrar den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การทำงานนี้ยังไม่ได้ส่งแผนมา แผนจะแสดงที่นี่เมื่อเอเจนต์เปลี่ยนแผนครั้งถัดไป"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu çalıştırma henüz bir plan göndermedi. Ajan planı bir sonraki kez değiştirdiğinde burada görünür."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей запуск ще не надіслав план. Він з’явиться тут, коли агент змінить його наступного разу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lần chạy này chưa gửi kế hoạch nào. Kế hoạch sẽ hiện ở đây khi tác tử thay đổi nó lần tới."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这次运行还没有发来计划。智能体下次更改计划时，它会显示在这里。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這次執行尚未傳來計劃。智能體下次更改計劃時，它會顯示在這裡。"
+          }
+        }
+      }
+    },
     "bot_work_of" : {
       "comment" : "The Bot tab's run screen (T1 in DESIGN-UI.md), where the person watches an AI agent on this device work, and the plan screen it opens (T25). The agent reports a plan: a goal and its steps, each to do, doing, done, failed, skipped or blocked. Under the session's name, a thin progress bar with a small busy dot shows how far along the plan is; in the run, a card shows each time the agent changes its plan. How far along: {done} steps finished of {total} in all, as \"12 of 20\".",
       "localizations" : {
@@ -106739,6 +107097,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "目的地"
+          }
+        }
+      }
+    },
+    "bridge_visitor_accounts" : {
+      "comment" : "One of the choices of who may open something: everyone who signs in with a URnetwork account, in any network. For a website that the person's own computer serves (BR5 in DESIGN-UI.md), and for the link to a program, a saved set of AI agents (T16, under programs_audience).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أي شخص لديه حساب URnetwork"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdokoli s účtem URnetwork"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle mit einem URnetwork-Konto"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όλοι με λογαριασμό URnetwork"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone with a URnetwork account"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier persona con una cuenta de URnetwork"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier persona con una cuenta de URnetwork"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier persona con una cuenta de URnetwork"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هرکسی با حساب URnetwork"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute personne disposant d’un compte URnetwork"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כל מי שיש לו חשבון URnetwork"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork खाते वाला कोई भी व्यक्ति"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapa saja dengan akun URnetwork"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiunque abbia un account URnetwork"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork アカウントを持つすべての人"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 계정이 있는 모든 사용자"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iedereen met een URnetwork-account"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy z kontem URnetwork"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer pessoa com conta URnetwork"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer pessoa com conta URnetwork"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer pessoa com conta URnetwork"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все, у кого есть аккаунт URnetwork"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla med ett URnetwork-konto"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทุกคนที่มีบัญชี URnetwork"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork hesabı olan herkes"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі, хто має обліковий запис URnetwork"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bất kỳ ai có tài khoản URnetwork"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有拥有 URnetwork 账户的人"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有擁有 URnetwork 帳戶的人"
           }
         }
       }
@@ -255848,6 +256385,185 @@
         }
       }
     },
+    "file_not_saved_there" : {
+      "comment" : "The Bot tab's program pages (T15 in DESIGN-UI.md): the member exported a program and picked a place for its file. The file could not be written to that place; another place may work.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر حفظ الملف هناك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor se tam nepodařilo uložit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte dort nicht gespeichert werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η αποθήκευση του αρχείου εκεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t save the file there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el archivo ahí."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el archivo ahí."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el archivo ahí."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذخیرهٔ فایل در آنجا ممکن نشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’enregistrer le fichier à cet endroit."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה לשמור שם את הקובץ."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल वहाँ सहेजी नहीं जा सकी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat menyimpan file di sana."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare il file lì."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その場所にファイルを保存できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 위치에 파일을 저장하지 못했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand kon daar niet worden opgeslagen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się tam zapisać pliku."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar o ficheiro nesse local."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o arquivo nesse local."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível guardar o ficheiro nesse local."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл в этом месте."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att spara filen där."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่สามารถบันทึกไฟล์ไว้ที่นั่นได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya oraya kaydedilemedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл у цьому місці."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể lưu tệp vào đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将文件保存到该位置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法將檔案儲存到該位置。"
+          }
+        }
+      }
+    },
     "google_plan_credits" : {
       "comment" : "Android account plans and the Google AI connection screen. AI credits on",
       "localizations" : {
@@ -327211,6 +327927,1617 @@
         }
       }
     },
+    "programs_count_calendar" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or wrote to calendars.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أحداث التقويم"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Události kalendáře"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendertermine"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Συμβάντα ημερολογίου"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar events"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos del calendario"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos del calendario"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos del calendario"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رویدادهای تقویم"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Événements d’agenda"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אירועים ביומן"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलेंडर इवेंट"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acara kalender"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventi del calendario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カレンダーの予定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캘린더 일정"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agenda-afspraken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wydarzenia z kalendarza"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos do calendário"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos da agenda"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eventos do calendário"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "События календаря"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalenderhändelser"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กิจกรรมในปฏิทิน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvim etkinlikleri"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Події календаря"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự kiện lịch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日历活动"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日曆活動"
+          }
+        }
+      }
+    },
+    "programs_count_mail" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. What the agents read in or from mailboxes.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رسائل البريد الإلكتروني"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-maily"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mails"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μηνύματα email"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emails"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correos electrónicos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correos electrónicos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correos electrónicos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل‌ها"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mails"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות דוא״ל"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ईमेल"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이메일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mails"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-maile"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mails"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mails"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-mails"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письма"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postmeddelanden"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อีเมล"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postalar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Електронні листи"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "电子邮件"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "電郵"
+          }
+        }
+      }
+    },
+    "programs_count_messages" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Messages in the program’s past sessions: what the person and the agents wrote and what the tools answered.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرسائل"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μηνύματα"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌ها"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संदेश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messaggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メッセージ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메시지"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagens"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagens"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagens"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщения"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesajlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомлення"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tin nhắn"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消息"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訊息"
+          }
+        }
+      }
+    },
+    "programs_count_omitted" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Files that stay out, such as pictures: the safety check can’t look into them and nobody chose them.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملفات مستبعدة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechané soubory"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgelassene Dateien"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αρχεία που εξαιρέθηκαν"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos excluidos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos excluidos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivos excluidos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فایل‌های کنارگذاشته‌شده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichiers laissés de côté"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קבצים שהושמטו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोड़ी गई फ़ाइलें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berkas yang tidak disertakan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File esclusi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含めないファイル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제외된 파일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weggelaten bestanden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięte pliki"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos excluídos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos deixados de fora"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiros excluídos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исключённые файлы"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utelämnade filer"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไฟล์ที่ไม่รวมไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışarıda bırakılan dosyalar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучені файли"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tệp bị bỏ ra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未包含的文件"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未包含的檔案"
+          }
+        }
+      }
+    },
+    "programs_count_pages" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Web pages the agents read.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صفحات الويب"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webové stránky"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webseiten"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ιστοσελίδες"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web pages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas web"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas web"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas web"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صفحه‌های وب"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pages web"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "דפי אינטרנט"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब पेज"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halaman web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagine web"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウェブページ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "웹페이지"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webpagina’s"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strony internetowe"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas web"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas da web"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Páginas web"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Веб-страницы"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webbsidor"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หน้าเว็บ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web sayfaları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вебсторінки"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trang web"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网页"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網頁"
+          }
+        }
+      }
+    },
+    "programs_count_private" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Sessions that the person kept private, so they are not in the file.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جلسات خاصة مستبعدة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vynechané soukromé relace"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgelassene private Sitzungen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ιδιωτικές συνεδρίες που εξαιρέθηκαν"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private sessions left out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones privadas excluidas"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones privadas excluidas"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones privadas excluidas"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشست‌های خصوصی کنارگذاشته‌شده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessions privées laissées de côté"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלות פרטיות שהושמטו"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोड़े गए निजी सत्र"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesi pribadi yang tidak disertakan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessioni private escluse"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含めないプライベートセッション"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제외된 비공개 세션"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weggelaten privésessies"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięte sesje prywatne"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessões privadas excluídas"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessões privadas deixadas de fora"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessões privadas excluídas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исключённые приватные сеансы"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utelämnade privata sessioner"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เซสชันส่วนตัวที่ไม่รวมไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışarıda bırakılan özel oturumlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучені приватні сеанси"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phiên riêng tư bị bỏ ra"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未包含的私密会话"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未包含的私人工作階段"
+          }
+        }
+      }
+    },
+    "programs_count_reads" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. How many times the agents read a file.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قراءات الملفات"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čtení souborů"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateizugriffe"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναγνώσεις αρχείων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File reads"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecturas de archivos"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecturas de archivos"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecturas de archivos"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خواندن فایل‌ها"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lectures de fichiers"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "קריאות קבצים"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल पढ़ी गई"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembacaan berkas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letture di file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルの読み取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 읽기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelezen bestanden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczyty plików"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras de arquivos"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras de arquivos"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leituras de ficheiros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтения файлов"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filläsningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การอ่านไฟล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya okumaları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читання файлів"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt đọc tệp"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件读取"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檔案讀取"
+          }
+        }
+      }
+    },
+    "programs_count_searches" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Searches the agents made on the web.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عمليات البحث على الويب"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyhledávání na webu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Websuchen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αναζητήσεις στον ιστό"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web searches"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsquedas web"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsquedas web"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Búsquedas web"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جست‌وجوهای وب"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherches web"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חיפושים באינטרנט"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वेब खोजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pencarian web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricerche web"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウェブ検索"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "웹 검색"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoekopdrachten op het web"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyszukiwania w internecie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisas na web"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisas na web"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisas na web"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиски в интернете"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webbsökningar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การค้นหาเว็บ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web aramaları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошуки в інтернеті"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lượt tìm kiếm trên web"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网页搜索"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網頁搜尋"
+          }
+        }
+      }
+    },
+    "programs_count_untrusted" : {
+      "comment" : "The Bot tab’s export and share pages (T15 and T16 in DESIGN-UI.md): what leaves with a program, each kind on its row with how many beside it. Those of the messages that hold words from outside, such as a web page or an email, which nobody has checked.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رسائل فيها نص خارجي"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy s cizím textem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachrichten mit fremdem Text"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μηνύματα με εξωτερικό κείμενο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages with outside text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes con texto externo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes con texto externo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensajes con texto externo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیام‌های دارای متن بیرونی"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages avec du texte externe"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הודעות עם טקסט חיצוני"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाहरी टेक्स्ट वाले संदेश"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesan dengan teks dari luar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messaggi con testo esterno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外部のテキストを含むメッセージ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "외부 텍스트가 있는 메시지"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berichten met tekst van buiten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomości z tekstem z zewnątrz"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagens com texto externo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagens com texto externo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagens com texto externo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщения с внешним текстом"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddelanden med text utifrån"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ข้อความที่มีเนื้อหาจากภายนอก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışarıdan metin içeren mesajlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомлення із зовнішнім текстом"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tin nhắn có văn bản bên ngoài"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含外部文本的消息"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含外部文字的訊息"
+          }
+        }
+      }
+    },
     "programs_daily" : {
       "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. A choice of how often a program starts: once a day.",
       "localizations" : {
@@ -337364,7 +339691,7 @@
       }
     },
     "programs_link_warning" : {
-      "comment" : "The Bot tab’s page that shares a program by link (T18 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.",
+      "comment" : "The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md): a warning under the choices, before the link is made. A program is a saved set of AI agents. Without a sign-in the page at the link shows the program’s name, description, number of agents, date and the sharing network’s name. Its agents and its file open only to signed-in members of that network; programs_link_warning_accounts is its other version, for a link for anyone with an account. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -337538,6 +339865,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任何擁有連結的人都能看到程式的名稱、說明和你的網絡名稱。只有已登入的你的網絡成員才能查看其智能體並匯入，且需有已驗證的裝置提供連結服務。"
+          }
+        }
+      }
+    },
+    "programs_link_warning_accounts" : {
+      "comment" : "The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. The warning under the choices once the person has picked that anyone with a URnetwork account may open the link, in place of programs_link_warning. Without a sign-in the page at the link shows the name, description, number of agents, date and the sharing network’s name. The link works only while one of the network’s own devices, whose identity was checked, is online to answer it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل من لديه الرابط يرى اسم البرنامج ووصفه واسم شبكتك. وكل من يسجّل الدخول بحساب URnetwork، في أي شبكة، يمكنه رؤية وكلائه واستيراده، ما دام جهاز موثّق يخدم الرابط."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kdokoli s odkazem uvidí název programu, jeho popis a název vaší sítě. Kdokoli se přihlásí účtem URnetwork, v jakékoli síti, uvidí agenty programu a může ho importovat, dokud odkaz poskytuje ověřené zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer den Link hat, sieht den Namen des Programms, seine Beschreibung und den Namen deines Netzwerks. Wer sich mit einem URnetwork-Konto anmeldet, egal in welchem Netzwerk, kann seine Agenten sehen und es importieren, solange ein verifiziertes Gerät den Link bereitstellt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Όποιος έχει τον σύνδεσμο βλέπει το όνομα του προγράμματος, την περιγραφή του και το όνομα του δικτύου σας. Όποιος συνδεθεί με λογαριασμό URnetwork, σε οποιοδήποτε δίκτυο, μπορεί να δει τους πράκτορές του και να το εισαγάγει, όσο μια επαληθευμένη συσκευή εξυπηρετεί τον σύνδεσμο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone with the link sees the program’s name, its description and your network’s name. Anyone who signs in with a URnetwork account, in any network, can see its agents and import it, while a verified device serves the link."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien tenga el enlace verá el nombre del programa, su descripción y el nombre de tu red. Quien inicie sesión con una cuenta de URnetwork, en cualquier red, podrá ver sus agentes e importarlo, mientras un dispositivo verificado sirva el enlace."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien tenga el enlace verá el nombre del programa, su descripción y el nombre de tu red. Quien inicie sesión con una cuenta de URnetwork, en cualquier red, podrá ver sus agentes e importarlo, mientras un dispositivo verificado sirva el enlace."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quien tenga el enlace verá el nombre del programa, su descripción y el nombre de tu red. Quien inicie sesión con una cuenta de URnetwork, en cualquier red, podrá ver sus agentes e importarlo, mientras un dispositivo verificado sirva el enlace."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هرکس پیوند را دارد نام برنامه، توضیح آن و نام شبکهٔ شما را می‌بیند. هرکس با حساب URnetwork وارد شود، در هر شبکه‌ای، می‌تواند عامل‌های آن را ببیند و آن را وارد کند، تا وقتی دستگاه تأییدشده پیوند را ارائه کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toute personne disposant du lien voit le nom du programme, sa description et le nom de votre réseau. Toute personne qui se connecte avec un compte URnetwork, dans n’importe quel réseau, peut voir ses agents et l’importer, tant qu’un appareil vérifié sert le lien."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כל מי שברשותו הקישור רואה את שם התוכנית, את התיאור שלה ואת שם הרשת שלך. כל מי שנכנס עם חשבון URnetwork, בכל רשת, יכול לראות את הסוכנים שלה ולייבא אותה, כל עוד מכשיר מאומת מספק את הקישור."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लिंक वाला कोई भी व्यक्ति प्रोग्राम का नाम, उसका विवरण और आपके नेटवर्क का नाम देख सकता है। किसी भी नेटवर्क का कोई भी व्यक्ति URnetwork खाते से साइन इन करके उसके एजेंट देख सकता है और उसे आयात कर सकता है, जब तक सत्यापित डिवाइस लिंक उपलब्ध कराता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siapa saja yang memiliki tautan dapat melihat nama program, deskripsinya, dan nama jaringan Anda. Siapa saja yang masuk dengan akun URnetwork, di jaringan mana pun, dapat melihat agennya dan mengimpornya, selama perangkat terverifikasi melayani tautan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chi ha il link vede il nome del programma, la sua descrizione e il nome della tua rete. Chiunque acceda con un account URnetwork, in qualsiasi rete, può vedere i suoi agenti e importarlo, finché un dispositivo verificato serve il link."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを持つ人は誰でも、プログラムの名前と説明、あなたのネットワークの名前を見られます。どのネットワークの人でも、URnetwork アカウントでサインインすれば、エージェントを見たりインポートしたりできます。確認済み端末がリンクを提供している間に限ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크가 있는 사람은 누구나 프로그램의 이름과 설명, 내 네트워크의 이름을 볼 수 있습니다. 어느 네트워크에서든 URnetwork 계정으로 로그인한 사람은 누구나 에이전트를 보고 가져올 수 있으며, 확인된 기기가 링크를 제공하는 동안에만 가능합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iedereen met de link ziet de naam van het programma, de beschrijving en de naam van je netwerk. Iedereen die zich aanmeldt met een URnetwork-account, in welk netwerk dan ook, kan de agents zien en het programma importeren, zolang een geverifieerd apparaat de link aanbiedt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każdy z linkiem widzi nazwę programu, jego opis i nazwę Twojej sieci. Każdy, kto zaloguje się na konto URnetwork, w dowolnej sieci, może zobaczyć jego agentów i go zaimportować, gdy zweryfikowane urządzenie udostępnia link."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer pessoa com o link vê o nome do programa, a sua descrição e o nome da sua rede. Quem iniciar sessão com uma conta URnetwork, em qualquer rede, pode ver os seus agentes e importá-lo, enquanto um dispositivo verificado disponibilizar o link."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer pessoa com o link vê o nome do programa, a descrição dele e o nome da sua rede. Quem entrar com uma conta URnetwork, em qualquer rede, pode ver os agentes e importar o programa, enquanto um dispositivo verificado disponibilizar o link."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualquer pessoa com a ligação vê o nome do programa, a sua descrição e o nome da sua rede. Quem iniciar sessão com uma conta URnetwork, em qualquer rede, pode ver os seus agentes e importá-lo, enquanto um dispositivo verificado disponibilizar a ligação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все, у кого есть ссылка, видят название программы, её описание и название вашей сети. Любой, кто войдёт с аккаунтом URnetwork, в любой сети, сможет увидеть её агентов и импортировать её, пока проверенное устройство обслуживает ссылку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla med länken ser programmets namn, dess beskrivning och namnet på ditt nätverk. Alla som loggar in med ett URnetwork-konto, i vilket nätverk som helst, kan se dess agenter och importera det, medan en verifierad enhet tillhandahåller länken."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทุกคนที่มีลิงก์เห็นชื่อโปรแกรม คำอธิบาย และชื่อเครือข่ายของคุณ ทุกคนที่เข้าสู่ระบบด้วยบัญชี URnetwork ในเครือข่ายใดก็ได้ ดูเอเจนต์และนำเข้าโปรแกรมได้ ขณะที่อุปกรณ์ที่ยืนยันแล้วให้บริการลิงก์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bağlantıya sahip herkes programın adını, açıklamasını ve ağınızın adını görür. Hangi ağda olursa olsun URnetwork hesabıyla oturum açan herkes ajanlarını görebilir ve programı içe aktarabilir; bunun için doğrulanmış bir cihazın bağlantıyı sunması gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усі, хто має посилання, бачать назву програми, її опис і назву вашої мережі. Будь-хто, хто ввійде з обліковим записом URnetwork, у будь-якій мережі, зможе побачити її агентів та імпортувати її, поки перевірений пристрій обслуговує посилання."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ai có liên kết cũng thấy tên chương trình, mô tả và tên mạng của bạn. Bất kỳ ai đăng nhập bằng tài khoản URnetwork, ở bất kỳ mạng nào, đều xem được các tác tử và nhập chương trình, khi thiết bị đã xác minh cung cấp liên kết."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何拥有链接的人都能看到程序的名称、说明和您的网络名称。任何人只要用 URnetwork 账户登录，无论在哪个网络，都能查看其智能体并导入，且需有已验证的设备提供链接服务。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任何擁有連結的人都能看到程式的名稱、說明和你的網絡名稱。任何人只要以 URnetwork 帳戶登入，無論在哪個網絡，都能查看其智能體並匯入，且需有已驗證的裝置提供連結服務。"
           }
         }
       }
@@ -351894,181 +354400,360 @@
         }
       }
     },
-    "programs_share_anyone" : {
-      "comment" : "The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. Sharing a program by link: a choice. Everyone who has the link can read and import the program.",
+    "programs_share_accounts_history" : {
+      "comment" : "The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. Under the switch that puts the program’s history in the file, while the link is for anyone with a URnetwork account. The history is what the agents and the person wrote in past sessions, with the files they used.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أي شخص لديه الرابط"
+            "value" : "يمكن عندها لأي شخص لديه حساب URnetwork قراءة جلساته السابقة وملفاتها."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kdokoli s odkazem"
+            "value" : "Kdokoli s účtem URnetwork si pak může přečíst jeho minulé relace a jejich soubory."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle mit dem Link"
+            "value" : "Alle mit einem URnetwork-Konto könnten dann seine früheren Sitzungen und deren Dateien lesen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Όποιος έχει τον σύνδεσμο"
+            "value" : "Όλοι με λογαριασμό URnetwork θα μπορούσαν τότε να διαβάσουν τις προηγούμενες συνεδρίες του και τα αρχεία τους."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anyone with the link"
+            "value" : "Anyone with a URnetwork account could then read its past sessions and their files."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cualquier persona con el enlace"
+            "value" : "Cualquier persona con una cuenta de URnetwork podría leer entonces sus sesiones anteriores y sus archivos."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cualquier persona con el enlace"
+            "value" : "Cualquier persona con una cuenta de URnetwork podría leer entonces sus sesiones anteriores y sus archivos."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cualquier persona con el enlace"
+            "value" : "Cualquier persona con una cuenta de URnetwork podría leer entonces sus sesiones anteriores y sus archivos."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "هر کسی که پیوند را دارد"
+            "value" : "آنگاه هرکسی با حساب URnetwork می‌تواند نشست‌های پیشین آن و فایل‌هایشان را بخواند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toute personne disposant du lien"
+            "value" : "Toute personne disposant d’un compte URnetwork pourrait alors lire ses sessions passées et leurs fichiers."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כל מי שיש לו את הקישור"
+            "value" : "כל מי שיש לו חשבון URnetwork יוכל אז לקרוא את ההפעלות הקודמות שלה ואת הקבצים שלהן."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जिसके पास भी लिंक हो"
+            "value" : "तब URnetwork खाते वाला कोई भी व्यक्ति उसके पिछले सत्र और उनकी फ़ाइलें पढ़ सकेगा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siapa saja yang memiliki tautan"
+            "value" : "Siapa saja dengan akun URnetwork kemudian dapat membaca sesi-sesi sebelumnya beserta berkasnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiunque abbia il link"
+            "value" : "Chiunque abbia un account URnetwork potrebbe allora leggere le sue sessioni passate e i relativi file."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リンクを知っている全員"
+            "value" : "その場合、URnetwork アカウントを持つすべての人が、過去のセッションとそのファイルを読めるようになります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "링크가 있는 모든 사람"
+            "value" : "그러면 URnetwork 계정이 있는 모든 사용자가 지난 세션과 그 파일을 읽을 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iedereen met de link"
+            "value" : "Iedereen met een URnetwork-account kan dan de eerdere sessies en de bestanden daarvan lezen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Każdy, kto ma link"
+            "value" : "Każdy z kontem URnetwork mógłby wtedy przeczytać jego wcześniejsze sesje i ich pliki."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualquer pessoa com o link"
+            "value" : "Qualquer pessoa com conta URnetwork poderia então ler as suas sessões anteriores e os respetivos arquivos."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualquer pessoa com o link"
+            "value" : "Qualquer pessoa com conta URnetwork poderia então ler as sessões anteriores e os arquivos delas."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Qualquer pessoa com a ligação"
+            "value" : "Qualquer pessoa com conta URnetwork poderia então ler as suas sessões anteriores e os respetivos ficheiros."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Все, у кого есть ссылка"
+            "value" : "Тогда все, у кого есть аккаунт URnetwork, смогут прочитать её прошлые сеансы и файлы из них."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alla med länken"
+            "value" : "Alla med ett URnetwork-konto kan då läsa dess tidigare sessioner och deras filer."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ทุกคนที่มีลิงก์"
+            "value" : "ทุกคนที่มีบัญชี URnetwork จะอ่านเซสชันที่ผ่านมาและไฟล์ในเซสชันเหล่านั้นได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bağlantıya sahip herkes"
+            "value" : "O zaman URnetwork hesabı olan herkes geçmiş oturumlarını ve dosyalarını okuyabilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усі, хто має посилання"
+            "value" : "Тоді всі, хто має обліковий запис URnetwork, зможуть прочитати її минулі сеанси та їхні файли."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bất kỳ ai có liên kết"
+            "value" : "Khi đó bất kỳ ai có tài khoản URnetwork đều đọc được các phiên trước đây và tệp trong đó."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "任何有链接的人"
+            "value" : "这样，所有拥有 URnetwork 账户的人都能读到它过去的会话及其中的文件。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "任何擁有連結的人"
+            "value" : "這樣，所有擁有 URnetwork 帳戶的人都能讀到它過去的工作階段及其中的檔案。"
+          }
+        }
+      }
+    },
+    "programs_share_accounts_notice" : {
+      "comment" : "The Bot tab’s page that shares a program by link (T16 in DESIGN-UI.md). A program is a saved set of AI agents. A warning right under the choice of who can open the link, once it is anyone with a URnetwork account, people outside the network included. The safety check takes out only passwords, keys and other secrets, so everything else in the file reaches them.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنهم قراءة التعليمات الكاملة لكل وكيل. يُشارَك الملف كما كُتب: لا تُزال منه الأسماء والعناوين وأسماء المجلدات والملاحظات."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přečtou si úplné pokyny každého agenta. Soubor se sdílí tak, jak je napsaný: jména, adresy, názvy složek a poznámky se z něj neodstraňují."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie lesen die vollständigen Anweisungen jedes Agenten. Die Datei wird so geteilt, wie sie geschrieben ist: Namen, Adressen, Ordnernamen und Notizen darin werden nicht entfernt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διαβάζουν τις πλήρεις οδηγίες κάθε πράκτορα. Το αρχείο κοινοποιείται όπως είναι γραμμένο: ονόματα, διευθύνσεις, ονόματα φακέλων και σημειώσεις δεν αφαιρούνται."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They read each agent’s full instructions. The file is shared as written: names, addresses, folder names and notes in it are not removed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrán leer las instrucciones completas de cada agente. El archivo se comparte tal como está escrito: no se quitan nombres, direcciones, nombres de carpetas ni notas."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrán leer las instrucciones completas de cada agente. El archivo se comparte tal como está escrito: no se quitan nombres, direcciones, nombres de carpetas ni notas."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podrán leer las instrucciones completas de cada agente. El archivo se comparte tal como está escrito: no se quitan nombres, direcciones, nombres de carpetas ni notas."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آن‌ها دستورهای کامل هر عامل را می‌خوانند. فایل همان‌طور که نوشته شده به اشتراک گذاشته می‌شود: نام‌ها، نشانی‌ها، نام پوشه‌ها و یادداشت‌ها از آن حذف نمی‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elles lisent les instructions complètes de chaque agent. Le fichier est partagé tel qu’il est écrit : les noms, adresses, noms de dossiers et notes n’en sont pas retirés."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הם קוראים את ההוראות המלאות של כל סוכן. הקובץ משותף כפי שנכתב: שמות, כתובות, שמות תיקיות והערות לא מוסרים ממנו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे हर एजेंट के पूरे निर्देश पढ़ते हैं। फ़ाइल जैसी लिखी है वैसी ही शेयर होती है: उसमें मौजूद नाम, पते, फ़ोल्डर के नाम और नोट हटाए नहीं जाते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mereka dapat membaca petunjuk lengkap setiap agen. Berkas dibagikan sebagaimana ditulis: nama, alamat, nama folder, dan catatan di dalamnya tidak dihapus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggono le istruzioni complete di ogni agente. Il file viene condiviso così com’è scritto: nomi, indirizzi, nomi di cartelle e note non vengono rimossi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その人たちは、各エージェントの指示をすべて読めます。ファイルは書かれたまま共有され、名前、住所やアドレス、フォルダ名、メモは削除されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 사람들은 각 에이전트의 지침 전체를 읽습니다. 파일은 작성된 그대로 공유되며, 그 안의 이름, 주소, 폴더 이름, 메모는 삭제되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zij lezen de volledige instructies van elke agent. Het bestand wordt gedeeld zoals het is geschreven: namen, adressen, mapnamen en notities worden er niet uit verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeczytają pełne instrukcje każdego agenta. Plik jest udostępniany tak, jak został napisany: imiona i nazwiska, adresy, nazwy folderów i notatki nie są z niego usuwane."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podem ler as instruções completas de cada agente. O arquivo é partilhado tal como está escrito: nomes, endereços, nomes de pastas e notas não são removidos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elas leem as instruções completas de cada agente. O arquivo é compartilhado como foi escrito: nomes, endereços, nomes de pastas e anotações não são removidos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podem ler as instruções completas de cada agente. O ficheiro é partilhado tal como está escrito: nomes, endereços, nomes de pastas e notas não são removidos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Они прочитают полные инструкции каждого агента. Файл передаётся как есть: имена, адреса, названия папок и заметки из него не удаляются."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De läser varje agents fullständiga instruktioner. Filen delas som den är skriven: namn, adresser, mappnamn och anteckningar tas inte bort."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คนเหล่านั้นอ่านคำสั่งทั้งหมดของเอเจนต์แต่ละตัวได้ ไฟล์จะถูกแชร์ตามที่เขียนไว้ โดยไม่ลบชื่อ ที่อยู่ ชื่อโฟลเดอร์ และบันทึกในไฟล์"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her ajanın talimatlarının tamamını okurlar. Dosya yazıldığı gibi paylaşılır: içindeki adlar, adresler, klasör adları ve notlar kaldırılmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вони прочитають повні інструкції кожного агента. Файл передається так, як написаний: імена, адреси, назви папок і нотатки з нього не видаляються."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Họ đọc được toàn bộ chỉ dẫn của từng tác tử. Tệp được chia sẻ đúng như đã viết: tên, địa chỉ, tên thư mục và ghi chú trong đó không bị xóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "他们能读到每个智能体的完整指令。文件按原样分享：其中的姓名、地址、文件夹名称和备注不会被移除。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "他們能讀到每個智能體的完整指示。檔案按原樣分享：其中的姓名、地址、資料夾名稱和備註不會被移除。"
           }
         }
       }
@@ -377163,7 +379848,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Licence"
+            "value" : "License"
           }
         },
         "es" : {

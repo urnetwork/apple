@@ -71,9 +71,10 @@ final class SidecarHost: ObservableObject {
     }
 
     #if os(macOS)
-    /// The app quits.
-    func close() {
-        connection.close()
+    /// The app quits. `closed` is called once the sidecar has closed and its
+    /// folder is free, on any thread; at once where none was open.
+    func close(_ closed: @escaping () -> Void) {
+        connection.close(closed)
     }
     #endif
 

@@ -36,6 +36,7 @@ struct BotProgramScreen: SidecarScreenValue {
         let isPaused: Bool
         /// what running at the cheapest time saved in a month, 0 for nothing
         let monthSavingNanoUsd: Int64
+        let isOnThisDevice: Bool
     }
 
     struct Link: Identifiable {
@@ -331,7 +332,7 @@ private extension BotProgramScreen.Page {
             times: page.times.map {
                 .init(
                     key: $0.key, nextRunAt: sidecarDate(millis: $0.nextRunAtMillis), isPaused: $0.paused,
-                    monthSavingNanoUsd: $0.monthSavingNanoUsd
+                    monthSavingNanoUsd: $0.monthSavingNanoUsd, isOnThisDevice: $0.onThisDevice
                 )
             },
             links: sidecarValues(page.links?.len(), { page.links?.get($0) }) {

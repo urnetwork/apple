@@ -180,6 +180,8 @@ struct SidecarHostStateView: View {
             return enter.map { enter in KitAction(label: sidecarText("set_up_action")) { enter(.setUp) } }
         case .showWaiting:
             return enter.map { enter in KitAction(label: String(localized: "Continue")) { enter(.waiting) } }
+        case .showLostKeys:
+            return enter.map { enter in KitAction(label: String(localized: "Continue")) { enter(.lostKeys) } }
         }
     }
 }

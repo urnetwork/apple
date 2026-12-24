@@ -45,16 +45,8 @@ enum SidecarSettingsRow: String, CaseIterable {
         case here
     }
 
-    /// Whether this app opens it. On a Mac the background service makes the
-    /// recovery code, and the app can't ask it to yet.
-    var isOpenable: Bool {
-        #if os(macOS)
-        if self == .recoveryCode {
-            return false
-        }
-        #endif
-        return destination != .here
-    }
+    /// Whether it opens something.
+    var isOpenable: Bool { destination != .here }
 
     var title: String {
         switch self {

@@ -15,7 +15,9 @@ struct OtherDevicesScreen: SidecarScreenValue {
         let name: String
         /// an SdkSidecarDevice*
         let stateId: String
-        let changedAt: Date?
+        /// the day it was added; when it was last used is not known
+        let addedAt: Date?
+        /// it can be taken away, or be reported as lost or stolen after it was
         let canRevoke: Bool
     }
 
@@ -32,7 +34,7 @@ struct OtherDevicesScreen: SidecarScreenValue {
         let isOn: Bool
     }
 
-    /// the device being taken away, from why to done
+    /// the device being taken away, from the question to done
     struct Revocation {
         /// what Revoke names, so that it is of the plan the person read
         var version: Int64 = 0
@@ -40,9 +42,13 @@ struct OtherDevicesScreen: SidecarScreenValue {
         var deviceName = ""
         /// an SdkSidecarRevokeStep*
         var stepId = ""
-        /// an SdkSidecarRevokeLost or Compromise
+        /// it already went the ordinary way: this reports it as lost or stolen
+        var isRemoved = false
+        /// the person's answer, an SdkSidecarRevokeLost or Compromise, "" until
+        /// they gave one
         var reasonId = ""
         var heldAt: Date?
+        var canPreview = false
         var undoneFrom: Date?
         var plan = SidecarRows<PlanRow>()
         /// how many lines each effect has, by its id
@@ -54,6 +60,8 @@ struct OtherDevicesScreen: SidecarScreenValue {
         var canRevoke = false
         var refusalId = ""
         var refusalText = ""
+        /// another of the person's devices can take it away where this one can't
+        var canAnotherRevoke = false
     }
 
     var version: Int64 = 0
@@ -102,7 +110,7 @@ final class OtherDevicesController: SidecarScreenController {
                         version: $0.version,
                         name: $0.name,
                         stateId: $0.stateId,
-                        changedAt: sidecarDate(millis: $0.changedAtMillis),
+                        addedAt: sidecarDate(millis: $0.admittedAtMillis),
                         canRevoke: $0.canRevoke
                     )
                 }
@@ -118,8 +126,10 @@ final class OtherDevicesController: SidecarScreenController {
         next.deviceKey = revocation.deviceKey
         next.deviceName = revocation.deviceName
         next.stepId = revocation.stepId
+        next.isRemoved = revocation.removed
         next.reasonId = revocation.reasonId
         next.heldAt = sidecarDate(millis: revocation.heldAtMillis)
+        next.canPreview = revocation.canPreview
         next.undoneFrom = sidecarDate(millis: revocation.sinceAtMillis)
         next.counts = [
             SdkSidecarRevokeEffectVoid: revocation.voidCount,
@@ -134,6 +144,7 @@ final class OtherDevicesController: SidecarScreenController {
         next.canRevoke = revocation.canRevoke
         next.refusalId = revocation.refusalId
         next.refusalText = revocation.refusalText
+        next.canAnotherRevoke = revocation.anotherCanRevoke
         let fits = next.plan.apply(revocation.list) { index in
             revocation.rows?.get(index).map {
                 .init(
@@ -157,9 +168,10 @@ final class OtherDevicesController: SidecarScreenController {
     func loadOlder() { devices.loadOlder() }
     func loadNewer() { devices.loadNewer() }
     func choose(_ device: OtherDevicesScreen.Device) { devices.choose(device.id) }
-    func preview(reasonId: String, heldAt: Date?) {
-        devices.preview(reasonId, heldAtMillis: heldAt.map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0, sinceN: 0)
-    }
+    /// The person's own answer, never one that was chosen for them.
+    func answer(_ reasonId: String) { devices.answer(reasonId) }
+    func setHeldAt(_ heldAt: Date) { devices.setHeldAt(Int64(heldAt.timeIntervalSince1970 * 1000)) }
+    func preview() { devices.preview(0) }
     func previewAgain() { devices.previewAgain() }
     func setKey(_ row: OtherDevicesScreen.PlanRow, isOn: Bool) { devices.setKeyOn(row.id, on: isOn) }
     func loadMorePlan() { devices.loadMorePlan() }

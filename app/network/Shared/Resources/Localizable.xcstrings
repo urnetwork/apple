@@ -130791,7 +130791,7 @@
       }
     },
     "Export all logs (raw)" : {
-      "comment" : "Developer tools screen: action for exporting all diagnostic logs without redaction.",
+      "comment" : "Developer tools screen: action for exporting all diagnostic logs as they were logged, addresses and ids included. Sign-in secrets alone are masked. “Raw” is the opposite of “redacted”.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

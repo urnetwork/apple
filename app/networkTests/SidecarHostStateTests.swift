@@ -72,6 +72,9 @@ struct SidecarHostStateTests {
         }
         #expect(SidecarHostState.waiting(by: "removed").action == nil)
         #expect(SidecarHostState.waiting(by: "removed", signIn: .signInAgain).action == .signInAgain)
+        // one that lost its keys has two ways back, before any new sign-in
+        #expect(SidecarHostState.unenrolled(reason: "keystore_lost", signIn: .signInAgain).action == .showLostKeys)
+        #expect(SidecarHostState.unenrolled(reason: "session_ended", signIn: .signInAgain).action == .signInAgain)
         // they say what they wait for, and draw no outline
         #expect(!SidecarHostState.setUp(isAsked: false).isWorking)
         #expect(!SidecarHostState.setUp(isAsked: true).isWorking)

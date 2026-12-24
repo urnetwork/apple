@@ -114,7 +114,10 @@ private struct BotSchedulePage: View {
         KitSection {
             KitGroup { times(form) }
         }
-        KitSection(title: sidecarText("bot_agent_runs_on")) {
+        KitSection(
+            title: sidecarText("bot_agent_runs_on"),
+            note: BotScheduleWords.whileOpen(isOnThisDevice: form.isOnThisDevice)
+        ) {
             KitGroup {
                 if form.runners.isEmpty {
                     KitCardText(text: sidecarText("programs_no_runner"))
@@ -625,6 +628,16 @@ enum BotScheduleWords {
         case SdkSidecarRunnerTemporary: return sidecarText("programs_runner_temporary")
         default: return nil
         }
+    }
+
+    /// What a schedule on this device needs, nil for one of another device. A
+    /// Mac's app starts it itself, and no phone does.
+    static func whileOpen(isOnThisDevice: Bool) -> String? {
+        #if os(macOS)
+        return isOnThisDevice ? sidecarText("programs_schedule_app_open_only") : nil
+        #else
+        return nil
+        #endif
     }
 
     static func practice(_ practiceId: String) -> String {

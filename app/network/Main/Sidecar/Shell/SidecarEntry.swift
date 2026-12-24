@@ -2,8 +2,9 @@
 //  SidecarEntry.swift
 //  URnetwork
 //
-//  The pages that bring a device into its network: the first set-up, and the
-//  page of a device that waits to be let in. They open over the signed-in
+//  The pages that bring a device into its network: the first set-up, the page
+//  of a device that waits to be let in, and the ways back for one that lost its
+//  keys. They open over the signed-in
 //  window from every place that waits for the sidecar, and closing one leads
 //  back there.
 //
@@ -14,6 +15,10 @@ enum SidecarEntryPage: Equatable {
     /// the first set-up, and a recovery code on a device that is set up
     case setUp
     case waiting
+    /// a device that lost its keys
+    case lostKeys
+    /// the way back from having started new, on the page of a device that waits
+    case takeBack
 }
 
 private struct SidecarEntryKey: EnvironmentKey {
@@ -58,6 +63,10 @@ struct SidecarEntryHost: ViewModifier {
                         SetUpView(close: close)
                     case .waiting:
                         WaitingView(close: close)
+                    case .lostKeys:
+                        LostKeysView(close: close)
+                    case .takeBack:
+                        TakeBackView(back: { self.page = .waiting }, close: close)
                     }
                 }
                 // from the one to the other, in the sheet that is open

@@ -111,7 +111,7 @@ private struct RecordsFixSheet: View {
     }
 
     var body: some View {
-        KitSheet(heading: sidecarText("burner_records_fix")) {
+        KitSheet(heading: sidecarText("burner_records_fix"), request: fix.asked.map { AnyHashable($0) }) {
             if fix.shown.body != .content {
                 KitSection {
                     KitRead(
@@ -160,7 +160,8 @@ private struct RecordsFixSheet: View {
                         },
                         primary: KitAction(
                             label: sidecarText("burner_records_replace_button"),
-                            isEnabled: fix.canReplace && !screen.isBusy
+                            isEnabled: fix.canReplace && !screen.isBusy,
+                            needsAll: true
                         ) {
                             controller?.replaceKey(key.record.id, of: fix.id)
                         },
@@ -170,7 +171,9 @@ private struct RecordsFixSheet: View {
                 } else if fix.canApply {
                     KitButtonPair(
                         secondary: cancel,
-                        primary: KitAction(label: sidecarText("burner_records_fix"), isEnabled: !screen.isBusy) {
+                        primary: KitAction(
+                            label: sidecarText("burner_records_fix"), isEnabled: !screen.isBusy, needsAll: true
+                        ) {
                             controller?.applyFix(fix.id)
                         },
                         isBusy: screen.isRunning(SdkSidecarMailRecordsActFix)

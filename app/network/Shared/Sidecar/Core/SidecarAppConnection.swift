@@ -283,13 +283,18 @@ final class SidecarAppConnection {
         pauseTask = .invalid
     }
     #else
-    /// The app quits: the sidecar closes and keeps its state.
-    func close() {
+    /// The app quits: the sidecar closes and keeps its state. What it was
+    /// doing goes on at the next start.
+    func close(_ closed: @escaping () -> Void) {
         listenerSub?.close()
         listenerSub = nil
         pathMonitor.cancel()
-        host?.close()
         holdAwake(false)
+        guard let host else {
+            closed()
+            return
+        }
+        host.close(withCallback: SidecarAppClosed(closed))
     }
 
     private func holdAwake(_ isHeld: Bool) {
@@ -371,6 +376,21 @@ final class SidecarAppConnection {
         one?.id == other?.id && one?.account.device === other?.account.device
     }
 }
+
+#if os(macOS)
+/// The host's answer that everything has closed, on an sdk thread.
+private final class SidecarAppClosed: NSObject, SdkSidecarResultCallbackProtocol {
+    private let closed: () -> Void
+
+    init(_ closed: @escaping () -> Void) {
+        self.closed = closed
+    }
+
+    func result(_ result: SdkSidecarResult?, err: (any Error)?) {
+        closed()
+    }
+}
+#endif
 
 /// The host's listener, on an sdk thread.
 private final class SidecarAppChanges: NSObject, SdkSidecarAppHostListenerProtocol {

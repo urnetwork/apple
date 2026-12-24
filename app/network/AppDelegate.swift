@@ -197,18 +197,22 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return .terminateNow
         }
         let connectViewModel = self.connectViewModel
-        let sidecarHost = self.sidecarHost
+        // it starts closing at once, and the quit waits for both
+        let ending = DispatchGroup()
+        if let sidecarHost {
+            ending.enter()
+            sidecarHost.close { ending.leave() }
+        }
         QuitSequence(
             settleCommands: {
                 await connectViewModel?.connectCommandsSettled()
             },
             close: { closed in
-                sidecarHost?.close()
-                deviceManager.closeOnQuit { _ in
-                    DispatchQueue.main.async {
-                        MainActor.assumeIsolated {
-                            closed()
-                        }
+                ending.enter()
+                deviceManager.closeOnQuit { _ in ending.leave() }
+                ending.notify(queue: .main) {
+                    MainActor.assumeIsolated {
+                        closed()
                     }
                 }
             },
@@ -224,7 +228,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
  * Quitting with connect and disconnect commands still queued: they reach the
  * sdk first (ConnectViewModel.connectCommandsSettled), then the device closes
  * and the vpn profiles are removed (closeOnQuit), then the app answers
- * terminate. Answered before the commands, a disconnect tapped just before a
+ * terminate. The app's sidecar closes meanwhile, and the answer waits for it
+ * too. Answered before the commands, a disconnect tapped just before a
  * quit was lost, and the next launch reconnected.
  *
  * Bounded, because a logout, restart or shutdown waits on the answer. A

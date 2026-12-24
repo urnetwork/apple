@@ -24,6 +24,7 @@ struct WaitingView: View {
 
 private struct WaitingPage: View {
     @EnvironmentObject private var host: SidecarHost
+    @Environment(\.sidecarEnter) private var enter
 
     let screen: WaitingScreen?
     let controller: WaitingController?
@@ -109,6 +110,11 @@ private struct WaitingPage: View {
             }
         }
         code(screen)
+        if screen.hasOldDevice, let enter {
+            KitSection {
+                KitButton(action: KitAction(label: sidecarText("take_back_title")) { enter(.takeBack) }, weight: .text)
+            }
+        }
         KitPageNote(screen.isOffline ? sidecarText("sidecar_state_no_connection") : nil)
     }
 
@@ -128,23 +134,18 @@ private struct WaitingPage: View {
                     isBusy: screen.isLooking
                 )
                 if screen.errorId == WaitingName.errorUnread {
-                    WaitingError(text: String(localized: "Couldn't load. Check your connection and try again."))
+                    EntryError(text: String(localized: "Couldn't load. Check your connection and try again."))
+                        .padding(.top, KitSpace.gap(.tight))
                 }
             }
         }
         if screen.showsField(isOpened: isOpened) {
             ForEach(screen.codeNotes, id: \.self) { KitPageNote($0) }
             KitSection {
-                BurnerField(
-                    label: sidecarText("recovery_code"), text: $code, kind: .lines, isEnabled: !screen.isTrying
+                EntryField(
+                    label: sidecarText("recovery_code"), text: $code, isEnabled: !screen.isTrying,
+                    useCount: screen.codesUsed
                 )
-                // another field, whose undo has nothing of the last code
-                .id(screen.codesUsed)
-                .environment(\.layoutDirection, .leftToRight)
-                .privacySensitive()
-                #if os(macOS)
-                .background(BittensorKeyWindowPrivacy())
-                #endif
                 error(screen)
             }
         } else {
@@ -160,7 +161,8 @@ private struct WaitingPage: View {
     @ViewBuilder
     private func error(_ screen: WaitingScreen) -> some View {
         if let error = screen.codeError {
-            WaitingError(text: error)
+            EntryError(text: error)
+                .padding(.top, KitSpace.gap(.tight))
         }
     }
 
@@ -195,16 +197,5 @@ private struct WaitingPage: View {
         if state == .online {
             close()
         }
-    }
-}
-
-private struct WaitingError: View {
-    let text: String
-
-    var body: some View {
-        KitNote(text: text, tone: .danger)
-            .padding(.top, KitSpace.gap(.tight))
-            .onAppear { KitAnnouncement.say(text) }
-            .onChange(of: text) { KitAnnouncement.say($0) }
     }
 }

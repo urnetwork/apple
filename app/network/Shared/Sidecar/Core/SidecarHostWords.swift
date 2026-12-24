@@ -35,8 +35,8 @@ extension SidecarHostState {
         switch self {
         case .unavailable(_, _, let canRetry, let signIn):
             return canRetry ? .retry : signIn
-        case .unenrolled(_, let signIn):
-            return signIn
+        case .unenrolled(let reason, let signIn):
+            return reason == SidecarAppName.unenrolledKeyStoreLost ? .showLostKeys : signIn
         case .setUp(let isAsked):
             return isAsked ? nil : .setUp
         case .waiting(let by, let signIn):

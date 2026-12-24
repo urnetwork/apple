@@ -185,7 +185,7 @@ private struct TeamRemovalSheet: View {
     }
 
     var body: some View {
-        KitSheet(heading: title, request: isOver ? nil : AnyHashable([removal.memberId, removal.stateId])) {
+        KitSheet(heading: title, request: removal.asked.map { AnyHashable($0) }) {
             KitPageNote(TeamWords.personId(removal.email, id: removal.memberId))
             content
         } foot: {

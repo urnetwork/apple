@@ -84,6 +84,8 @@ struct BotScheduleScreen: SidecarScreenValue {
     struct Form {
         let time: BotScheduleTime
         let runnerId: String
+        /// the one it runs on is this device
+        let isOnThisDevice: Bool
         let runners: [Runner]
         let catchUpMinutes: Int64
         let pauseMinutes: Int64
@@ -275,6 +277,7 @@ private extension BotScheduleScreen.Form {
         self.init(
             time: BotScheduleTime(form),
             runnerId: form.runner,
+            isOnThisDevice: form.onThisDevice,
             runners: sidecarValues(form.runners?.len(), { form.runners?.get($0) }) {
                 .init(id: $0.key, name: $0.name, unfitId: $0.unfit)
             },

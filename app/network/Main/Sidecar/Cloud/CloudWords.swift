@@ -165,6 +165,16 @@ enum CloudWords {
         }
     }
 
+    /// The system may close an app that isn't in front, and only the app that
+    /// makes an enclave can finish it. A Mac's asks before it quits.
+    private static func keepOpen(_ kindId: String) -> String? {
+        #if os(iOS)
+        return kindId.isEmpty || kindId == SdkSidecarCloudKindIndexer ? nil : sidecarText("cloud_making_keep_open")
+        #else
+        return nil
+        #endif
+    }
+
     /// What stays said at a step: what the cloud is asked and may see, what is
     /// kept, and who bills.
     static func notes(_ screen: CloudSetupScreen) -> [String] {
@@ -179,7 +189,9 @@ enum CloudWords {
                 isAws(cloudId) ? signIn(cloudId) : nil,
             ].compactMap { $0 }
         case SdkSidecarCloudSetupMaking:
-            return screen.actId.isEmpty ? [] : [sidecarText("cloud_making_goes_on")]
+            return screen.actId.isEmpty ? [] : [
+                sidecarText("cloud_making_goes_on"), keepOpen(screen.machine?.kindId ?? screen.choice.kindId),
+            ].compactMap { $0 }
         case SdkSidecarCloudSetupDone:
             return [sidecarText("cloud_key_keeps"), bills(screen.machine?.cloudId ?? cloudId)]
         default:

@@ -299965,6 +299965,185 @@
         }
       }
     },
+    "cloud_making_keep_open" : {
+      "comment" : "On a phone or tablet, under the steps while an enclave is being made in the person's own Google Cloud or AWS account, after cloud_making_goes_on: the system may close the app once the person leaves it, and only the running app can finish the enclave. enclave: a sealed, confidential machine (the word as in cloud_kind_agents_enclave).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أبقِ التطبيق مفتوحًا حتى يصبح الجيب الآمن جاهزًا. إذا أُغلق التطبيق، فلا يمكن إكمال الجيب الآمن."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nechte aplikaci otevřenou, dokud nebude enkláva hotová. Když se aplikace zavře, enklávu nejde dokončit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass die App geöffnet, bis die Enklave fertig ist. Wird die App geschlossen, lässt sich die Enklave nicht fertigstellen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κρατήστε την εφαρμογή ανοιχτή μέχρι να είναι έτοιμος ο θύλακας. Αν κλείσει η εφαρμογή, ο θύλακας δεν μπορεί να ολοκληρωθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the app open until the enclave is ready. If the app closes, the enclave can’t be finished."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén la app abierta hasta que el enclave esté listo. Si la app se cierra, el enclave no se puede terminar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén la app abierta hasta que el enclave esté listo. Si la app se cierra, el enclave no se puede terminar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén la app abierta hasta que el enclave esté listo. Si la app se cierra, el enclave no se puede terminar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "برنامه را تا آماده شدن محفظه باز نگه دارید. اگر برنامه بسته شود، نمی‌توان محفظه را تمام کرد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez l’appli ouverte jusqu’à ce que l’enclave soit prête. Si l’appli se ferme, l’enclave ne peut pas être terminée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש להשאיר את האפליקציה פתוחה עד שהמובלעת מוכנה. אם האפליקציה תיסגר, אי אפשר יהיה להשלים את המובלעת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एन्क्लेव तैयार होने तक ऐप खुला रखें। ऐप बंद हो गया तो एन्क्लेव पूरा नहीं किया जा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biarkan aplikasi terbuka sampai enclave siap. Jika aplikasi tertutup, enclave tidak bisa diselesaikan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni aperta l’app finché l’enclave non è pronta. Se l’app si chiude, l’enclave non può essere completata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンクレーブの準備ができるまで、アプリを開いたままにしてください。アプリが閉じると、エンクレーブを完成させることはできません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "엔클레이브가 준비될 때까지 앱을 열어 두세요. 앱이 닫히면 엔클레이브를 완성할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd de app open tot de enclave klaar is. Als de app sluit, kan de enclave niet worden voltooid."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zamykaj aplikacji, dopóki enklawa nie będzie gotowa. Jeśli aplikacja się zamknie, enklawy nie da się dokończyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha a app aberta até o enclave estar pronto. Se a app fechar, o enclave não pode ser terminado."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha o app aberto até o enclave ficar pronto. Se o app fechar, o enclave não pode ser concluído."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha a app aberta até o enclave estar pronto. Se a app fechar, o enclave não pode ser terminado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не закрывайте приложение, пока анклав не будет готов. Если приложение закроется, завершить анклав будет нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Håll appen öppen tills enklaven är klar. Om appen stängs kan enklaven inte slutföras."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดแอปค้างไว้จนกว่า enclave จะพร้อม หากแอปปิด จะทำ enclave ต่อให้เสร็จไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enklav hazır olana kadar uygulamayı açık tutun. Uygulama kapanırsa enklav tamamlanamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не закривайте застосунок, доки анклав не буде готовий. Якщо застосунок закриється, завершити анклав буде неможливо."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy giữ ứng dụng mở cho đến khi enclave sẵn sàng. Nếu ứng dụng đóng, không thể hoàn tất enclave."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保持应用打开，直到飞地准备就绪。如果应用关闭，飞地将无法完成。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請保持應用程式開啟，直到飛地準備就緒。如果應用程式關閉，飛地將無法完成。"
+          }
+        }
+      }
+    },
     "cloud_notice_deleted" : {
       "comment" : "After a cloud machine, or what a failed setup had made, is deleted.",
       "localizations" : {

@@ -78,6 +78,25 @@ struct CloudTests {
         #expect(CloudWords.error("new", text: "", cloudId: "") == sidecarText("storage_act_refused"))
     }
 
+    /// The system may close the app once the person leaves it, and nothing else
+    /// can finish an enclave.
+    @Test func onlyAnEnclaveThatAPhoneMakesNeedsTheAppOpen() {
+        var screen = CloudSetupScreen()
+        screen.stepId = SdkSidecarCloudSetupMaking
+        #expect(CloudWords.notes(screen).isEmpty)
+        screen.actId = SdkSidecarCloudSetupActCreate
+        screen.choice.kindId = SdkSidecarCloudKindIndexer
+        #expect(CloudWords.notes(screen) == [sidecarText("cloud_making_goes_on")])
+        screen.choice.kindId = SdkSidecarCloudKindAgentsEnclave
+        #if os(iOS)
+        #expect(CloudWords.notes(screen) == [
+            sidecarText("cloud_making_goes_on"), sidecarText("cloud_making_keep_open"),
+        ])
+        #else
+        #expect(CloudWords.notes(screen) == [sidecarText("cloud_making_goes_on")])
+        #endif
+    }
+
     private func enclave(_ id: String = "a", isUnfinished: Bool = true) -> CloudMachine {
         CloudMachine(
             id: id, cloudId: SdkSidecarCloudGoogle, accountName: "", regionId: "us-east1",

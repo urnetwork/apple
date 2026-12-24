@@ -1,0 +1,80 @@
+//
+//  TrialQuestionView.swift
+//  URnetwork
+//
+//  The question after a free trial that didn't start, inside the sheet that sells
+//  Pro (macOS, direct-download build), where the checkout page was: why, what a
+//  yes charges, and its buttons (see TrialQuestion).
+//
+
+#if os(macOS)
+
+import SwiftUI
+
+struct TrialQuestionView: View {
+
+    @EnvironmentObject var themeManager: ThemeManager
+
+    let state: TrialQuestionState
+    @ObservedObject var store: StripeSubscriptionStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+
+            if let title = TrialQuestionText.title(state) {
+                Text(verbatim: title)
+                    .font(themeManager.currentTheme.titleFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Text(verbatim: TrialQuestionText.text(state))
+                .font(themeManager.currentTheme.bodyFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("acceptance.trialQuestion.text")
+
+            if let terms = TrialQuestionText.terms(state) {
+                Text(verbatim: terms)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer().frame(height: 4)
+
+            if state.isClosed {
+                UrButton(text: "Close", action: { store.endTrialQuestion() })
+            } else {
+                if let pay = TrialQuestionText.pay(state) {
+                    UrButton(
+                        text: LocalizedStringKey(pay),
+                        action: { store.answerTrialQuestion(subscribe: true) },
+                        enabled: !state.isAnswering,
+                        isProcessing: state.isAnswering,
+                        accessibilityIdentifier: "acceptance.trialQuestion.pay"
+                    )
+                }
+                if let otherWay = TrialQuestionText.otherWay(state) {
+                    UrButton(
+                        text: LocalizedStringKey(otherWay),
+                        action: { store.takeTrialQuestionOtherWay() },
+                        style: .outlineSecondary,
+                        accessibilityIdentifier: "acceptance.trialQuestion.otherWay"
+                    )
+                }
+                UrButton(
+                    text: "Not now",
+                    action: { store.answerTrialQuestion(subscribe: false) },
+                    style: .outlineSecondary,
+                    enabled: !state.isAnswering,
+                    accessibilityIdentifier: "acceptance.trialQuestion.notNow"
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+    }
+}
+
+#endif

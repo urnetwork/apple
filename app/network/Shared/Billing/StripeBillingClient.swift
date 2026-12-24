@@ -64,6 +64,11 @@ enum StripePurchaseId: Hashable {
 struct StripePurchaseRefusal: Equatable {
     var code: String
     var message: String
+    /// The line's key for a free trial that didn't start because its card or its
+    /// account already had one (SdkStripeTrialRefusalKey); "" for any other refusal.
+    var trialKey: String = ""
+    /// Whether to subscribe now instead, when the server asks it (TrialQuestion).
+    var trialQuestion: SdkStripeTrialQuestion? = nil
 }
 
 /// The server's answer to a card payment report.
@@ -139,11 +144,13 @@ enum StripeBillingError: LocalizedError, Equatable {
 
 protocol StripeBillingClient {
     func prices(storefrontCountry: String?) async throws -> StripePlanPrices
-    func paymentSheet(plan: String, storefrontCountry: String?) async throws -> StripePaymentSheetResponse
+    /// `skipTrial`, here and below: the yearly plan is charged now, without its
+    /// free trial.
+    func paymentSheet(plan: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripePaymentSheetResponse
     /// `redirectOnCompletion` is "never" (SdkStripeRedirectOnCompletionNever) for
     /// an embedded session that hands back from Stripe's onComplete, empty to
     /// leave it unset.
-    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse
+    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse
     func customerPortalURL() async throws -> URL
     /// Tells the server a card payment finished, so it credits the plan
     /// without waiting for Stripe's webhook. Returns at once: the sdk asks
@@ -152,6 +159,8 @@ protocol StripeBillingClient {
     /// was answered. A refused payment answers with its refusal, at the
     /// first report that draws it.
     func reportStripePurchase(_ purchaseId: StripePurchaseId, done: @escaping (StripePurchaseReport?) -> Void)
+    /// Asks a refused trial's question; nil for one this version can't ask.
+    @MainActor func ask(_ question: SdkStripeTrialQuestion) -> TrialQuestionAsking?
 }
 
 /// The client over the SDK api. A nil api (no network space yet) fails every call.
@@ -180,10 +189,11 @@ final class SdkStripeBillingClient: StripeBillingClient {
         return StripePlanPrices(result)
     }
 
-    func paymentSheet(plan: String, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {
+    func paymentSheet(plan: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripePaymentSheetResponse {
         guard let api else { throw StripeBillingError.unavailable }
         let args = SdkStripePaymentSheetArgs()
         args.plan = plan
+        args.skipTrial = skipTrial
         args.storefrontCountry = storefrontCountry ?? ""
         let result: SdkStripePaymentSheetResult = try await withCheckedThrowingContinuation { continuation in
             api.stripePaymentSheet(args, callback: StripePaymentSheetCallback { result, err in
@@ -211,12 +221,13 @@ final class SdkStripeBillingClient: StripeBillingClient {
         )
     }
 
-    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {
+    func checkoutSession(itemId: String, uiMode: String, redirectOnCompletion: String, skipTrial: Bool, storefrontCountry: String?) async throws -> StripeCheckoutSessionResponse {
         guard let api else { throw StripeBillingError.unavailable }
         let args = SdkStripeCreateCheckoutSessionArgs()
         args.itemId = itemId
         args.uiMode = uiMode
         args.redirectOnCompletion = redirectOnCompletion
+        args.skipTrial = skipTrial
         args.storefrontCountry = storefrontCountry ?? ""
         let result: SdkStripeCreateCheckoutSessionResult = try await withCheckedThrowingContinuation { continuation in
             api.createStripeCheckoutSession(args, callback: StripeCheckoutSessionCallback { result, err in
@@ -270,6 +281,13 @@ final class SdkStripeBillingClient: StripeBillingClient {
         })
     }
 
+    @MainActor func ask(_ question: SdkStripeTrialQuestion) -> TrialQuestionAsking? {
+        guard let api else {
+            return nil
+        }
+        return TrialQuestionController(api: api, question: question)
+    }
+
     /// The answer a report's callback carries: the status, the server's
     /// refusal when it names one (VerifyStorePurchaseResult.Error), and the
     /// store id the payment's attempt ends with (the invoice the answer names,
@@ -280,7 +298,9 @@ final class SdkStripeBillingClient: StripeBillingClient {
         }
         return StripePurchaseReport(
             status: result.status,
-            refusal: result.error.map { StripePurchaseRefusal(code: $0.code, message: $0.message) },
+            refusal: result.error.map {
+                StripePurchaseRefusal(code: $0.code, message: $0.message, trialKey: SdkStripeTrialRefusalKey(result), trialQuestion: result.trialQuestion)
+            },
             storeId: SdkPurchaseReportStoreId(result, reportedId)
         )
     }

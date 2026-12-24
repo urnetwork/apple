@@ -104,6 +104,13 @@ struct GuestPurchaseRefusalTests {
         }
         // nothing goes under the line when the server said nothing more
         #expect(CheckoutRefusal.reportMessage(code: "do_not_honor", words: "", screenLine: Self.screenLine) == Self.screenLine)
+        // a trial that didn't start took no money: never the line that doesn't know
+        #expect(CheckoutRefusal.reportMessage(code: "trial_used", words: Self.words, screenLine: Self.screenLine, trialKey: "checkout_error_trial_used_card")
+            == "This card already had a free trial, so nothing was charged. Try again to subscribe without the free days.")
+        #expect(CheckoutRefusal.reportMessage(code: "trial_used", words: Self.words, screenLine: Self.screenLine, trialKey: "checkout_error_trial_used_account")
+            == "This account already had a free trial, so nothing was charged. Try again to subscribe without the free days.")
+        #expect(CheckoutRefusal.reportMessage(code: "trial_needs_card", words: Self.words, screenLine: Self.screenLine) == Self.words)
+        #expect(CheckoutRefusal.reportMessage(code: "trial_used", words: "", screenLine: Self.screenLine) == CheckoutRefusal.notChargedLine)
         #expect(CheckoutRefusal.reportMessage(code: "", words: Self.screenLine, screenLine: Self.screenLine) == Self.screenLine)
     }
 

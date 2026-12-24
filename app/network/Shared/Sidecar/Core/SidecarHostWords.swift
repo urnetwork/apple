@@ -18,7 +18,7 @@ extension SidecarHostState {
     /// What the sdk wrote for a person beside it, "" for nothing.
     var message: String {
         switch self {
-        case .unavailable(_, let message, _):
+        case .unavailable(_, let message, _, _):
             return message
         case .daemon(let standing) where !standing.errorWordsId.isEmpty:
             return sidecarText(standing.errorWordsId)
@@ -31,8 +31,10 @@ extension SidecarHostState {
     /// helps.
     var action: SidecarHostAction? {
         switch self {
-        case .unavailable(_, _, let canRetry):
-            return canRetry ? .retry : nil
+        case .unavailable(_, _, let canRetry, let signIn):
+            return canRetry ? .retry : signIn
+        case .unenrolled(_, let signIn):
+            return signIn
         case .daemon(let standing):
             return standing.button
         default:
@@ -46,7 +48,7 @@ extension SidecarHostState {
         switch self {
         case .starting, .paused:
             return true
-        case .unenrolled(let reason):
+        case .unenrolled(let reason, _):
             return reason.isEmpty
         case .daemon(let standing):
             return standing.isWorking
@@ -67,7 +69,7 @@ extension SidecarHostState {
             return "sidecar_state_starting"
         case .locked:
             return "sidecar_state_locked"
-        case .unenrolled(let reason):
+        case .unenrolled(let reason, _):
             return Self.unenrolledWordsId(reason)
         case .offline(let reason):
             return reason == Self.reasonStoreFailed
@@ -77,7 +79,7 @@ extension SidecarHostState {
             return "sidecar_state_online"
         case .revoked:
             return "sidecar_state_revoked"
-        case .unavailable(let code, _, _):
+        case .unavailable(let code, _, _, _):
             return Self.unavailableWordsId(code)
         case .daemon(let standing):
             return standing.wordsId
@@ -112,6 +114,8 @@ extension SidecarHostState {
         case SidecarPhoneName.unavailablePersonUnknown:
             // the sign-in names nobody, which only a new one mends
             return "sidecar_state_not_signed_in"
+        case SidecarPhoneName.unavailableOtherSignIn:
+            return "sidecar_state_other_sign_in"
         case SidecarPhoneName.unavailableEnrollRefused:
             return "sidecar_state_enroll_refused"
         case SidecarPhoneName.unavailableKeyStoreFailed:

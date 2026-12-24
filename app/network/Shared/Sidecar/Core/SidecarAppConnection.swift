@@ -206,6 +206,7 @@ final class SidecarAppConnection {
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
+        host.setGoAppEngine(SidecarGoAppEngineHost())
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {

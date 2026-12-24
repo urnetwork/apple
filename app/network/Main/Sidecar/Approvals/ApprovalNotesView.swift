@@ -42,6 +42,10 @@ struct ApprovalRequest: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let approval: PendingApproval
+    /// the end of its text is missing
+    var isCut = false
+    /// what the menu of a selection offers besides
+    var selectionAction: KitSelectionAction?
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -55,18 +59,21 @@ struct ApprovalRequest: View {
             if !about.isEmpty {
                 KitFacts(facts: about)
             }
-            ApprovalLines(lines: approval.lines)
+            ApprovalLines(lines: approval.lines, selectionAction: selectionAction)
             ForEach(approval.events) { event in
                 KitHairline()
                 KitFacts(facts: [
                     KitFact(label: PendingApprovalWords.operation(event.operationId), value: PendingApprovalWords.title(of: event)),
                 ])
                 ApprovalNotes(notes: event.warnings, tone: .caution)
-                ApprovalLines(lines: event.lines)
+                ApprovalLines(lines: event.lines, selectionAction: selectionAction)
             }
             if !approval.text.isEmpty {
-                KitCode(text: approval.text)
+                KitCode(text: approval.text, selectionAction: selectionAction)
                     .padding(.horizontal, KitSpace.edge)
+            }
+            if isCut {
+                KitNote(text: sidecarText("bot_run_approval_cut"))
             }
             if !approval.supportLines.isEmpty {
                 KitNote(text: sidecarText("approval_for_support"))
@@ -86,6 +93,9 @@ struct ApprovalLines: View {
     }
 
     let lines: [ApprovalLine]
+    /// what the menu of a selection offers besides. The request's own words
+    /// then all have a box, which is where a selection has that menu
+    var selectionAction: KitSelectionAction?
 
     var body: some View {
         ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
@@ -95,7 +105,7 @@ struct ApprovalLines: View {
             case .box(let label, let text):
                 VStack(alignment: .leading, spacing: KitSpace.s) {
                     KitNote(text: label)
-                    KitCode(text: text, isWords: true)
+                    KitCode(text: text, isWords: true, selectionAction: selectionAction)
                         .padding(.horizontal, KitSpace.edge)
                 }
                 .padding(.vertical, KitSpace.m)
@@ -106,7 +116,7 @@ struct ApprovalLines: View {
     private var parts: [Part] {
         var parts: [Part] = []
         for line in lines {
-            if PendingApprovalWords.isBoxed(line) {
+            if PendingApprovalWords.isBoxed(line) || selectionAction != nil && line.values.contains(where: \.isContent) {
                 let fact = PendingApprovalWords.fact(line)
                 parts.append(.box(label: fact.label, text: fact.value))
             } else if case .facts(let facts)? = parts.last {

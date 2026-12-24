@@ -88,7 +88,7 @@ struct BotRunTests {
 
     private func approval(_ id: String) -> BotThreadApproval {
         BotThreadApproval(
-            approvalId: id, text: "rm -r build", isShortened: false, isTainted: false, stateId: "",
+            approvalId: id, request: .asked(text: "rm -r build"), isShortened: false, isTainted: false, stateId: "",
             isAutomatic: false, note: "", isParked: false, isChanged: false
         )
     }

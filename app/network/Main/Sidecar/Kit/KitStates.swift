@@ -276,9 +276,10 @@ struct KitAttentionCard<Words: View, Acts: View>: View {
 struct KitCode: View {
     let text: String
     var isWords = false
+    var selectionAction: KitSelectionAction?
 
     var body: some View {
-        KitCodeText(text: text, isWords: isWords)
+        KitCodeText(text: text, isWords: isWords, selectionAction: selectionAction)
             .padding(.horizontal, KitSpace.m)
             .padding(.vertical, KitSpace.s)
             .frame(maxWidth: .infinity, alignment: .leading)

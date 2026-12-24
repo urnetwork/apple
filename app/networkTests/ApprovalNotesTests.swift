@@ -5,6 +5,7 @@
 
 import Foundation
 import Testing
+import URnetworkSdk
 @testable import URnetwork
 
 /// What a request's page says by the sdk's ids. Whatever this build has no
@@ -83,5 +84,37 @@ struct ApprovalNotesTests {
         #expect(PendingApprovalWords.isBoxed(line("agent_reason", values: [value("content", text: "Go on")], isOutside: true)))
         #expect(PendingApprovalWords.isBoxed(line("content", values: [value("content", text: "one\ntwo")])))
         #expect(!PendingApprovalWords.isBoxed(line("record_type", values: [value("content", text: "TXT")])))
+    }
+
+    // MARK: the core's text
+
+    @Test func theCoresTextShowsUnlessThePartsSayAllOfIt() {
+        for isWorded in [false, true] {
+            let shown = isWorded ? "" : "send mail"
+            let detail = SdkSidecarApprovalDetail()
+            detail.text = "send mail"
+            detail.worded = isWorded
+            #expect(PendingApproval(detail).text == shown)
+
+            let asked = SdkSidecarThreadApprovalView()
+            asked.approvalKind = "mail_send"
+            asked.text = "send mail"
+            asked.worded = isWorded
+            #expect(PendingApproval(asked).text == shown)
+            #expect(PendingApproval(asked).actionId == "mail_send")
+        }
+    }
+}
+
+extension PendingApproval {
+    /// An agent's request that this device may decide.
+    static func asked(text: String, lines: [ApprovalLine] = []) -> PendingApproval {
+        .init(
+            version: 1, key: "one", kindId: "request", actionId: "mail_send", approvalId: "", deviceName: "",
+            deviceId: "", memberId: "", at: nil, safetyNumber: "", text: text, useCount: 1, isTemplate: false,
+            reasons: [], meanings: [], warnings: [], lines: lines, supportLines: [], events: [], oldDevices: [],
+            asksPresence: false, asksCompare: false, isCompared: false, offersApprove: true, canApprove: true,
+            canDeny: true, canRevoke: false
+        )
     }
 }

@@ -68,7 +68,8 @@ struct PendingApproval {
     /// lines of digit groups, "" for none
     let safetyNumber: String
     /// the core's own rendering of the act, with what an agent wrote in it, ""
-    /// where `meanings` and `lines` say all of it: shown, never followed
+    /// where `meanings` and `lines` say all of it, in words that this build
+    /// has: shown, never followed
     let text: String
     let useCount: Int64
     let isTemplate: Bool
@@ -211,7 +212,7 @@ extension PendingApproval {
         memberId = detail.memberId
         at = sidecarDate(millis: detail.atMillis)
         safetyNumber = detail.safetyNumber
-        text = detail.text
+        text = detail.worded ? "" : detail.text
         useCount = detail.useCount
         isTemplate = detail.template
         reasons = ApprovalNote.list(detail.reasons)
@@ -243,5 +244,37 @@ extension PendingApproval {
         canApprove = detail.canApprove && reasons.isEmpty
         canDeny = detail.canDeny
         canRevoke = detail.canRevoke
+    }
+
+    /// What a run asks, as its transcript has it: shown, never decided from
+    /// there.
+    init(_ approval: SdkSidecarThreadApprovalView) {
+        version = 0
+        key = approval.approvalId
+        kindId = SdkSidecarApprovalKindRequest
+        actionId = approval.approvalKind
+        approvalId = approval.approvalId
+        deviceName = ""
+        deviceId = ""
+        memberId = ""
+        at = nil
+        safetyNumber = ""
+        text = approval.worded ? "" : approval.text
+        useCount = approval.useCount
+        isTemplate = approval.template
+        reasons = ApprovalNote.list(approval.reasons)
+        meanings = ApprovalNote.list(approval.meanings)
+        warnings = ApprovalNote.list(approval.warnings)
+        lines = ApprovalLine.list(approval.fields)
+        supportLines = ApprovalLine.list(approval.supportFields)
+        events = []
+        oldDevices = []
+        asksPresence = false
+        asksCompare = false
+        isCompared = false
+        offersApprove = false
+        canApprove = false
+        canDeny = false
+        canRevoke = false
     }
 }

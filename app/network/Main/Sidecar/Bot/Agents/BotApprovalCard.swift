@@ -88,22 +88,37 @@ struct BotApprovalCard: View {
     }
 }
 
-/// An approval that this device may not decide: what is asked, whole, and
-/// where to decide. One that is cut says so.
+/// An approval that this device may not decide: what is asked, whole, and why
+/// or where to decide. One that is cut says so.
 struct BotApprovalElsewhere: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
     let approval: BotThreadApproval
 
     var body: some View {
-        KitAttention(
+        KitAttentionCard(
             title: sidecarText("bot_run_approval_title"),
-            message: [
+            request: AnyHashable([approval.isTainted.description] + approval.request.asked)
+        ) {
+            let about = [
                 approval.isTainted ? sidecarText("private_outside") : nil,
                 approval.isParked ? sidecarText("bot_run_carries_on") : nil,
-                sidecarText("bot_run_approval_elsewhere"),
-                approval.isShortened ? sidecarText("bot_run_approval_cut") : nil,
-            ].compactMap { $0 }.joined(separator: "\n\n"),
-            command: approval.text,
-            actions: []
-        )
+                approval.request.reasons.isEmpty ? sidecarText("bot_run_approval_elsewhere") : nil,
+            ].compactMap { $0 }
+            if !about.isEmpty {
+                Text(verbatim: about.joined(separator: "\n\n"))
+                    .font(themeManager.currentTheme.kitDetailFont)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+            }
+            ApprovalRequest(approval: approval.request, isCut: approval.isShortened)
+            if !approval.request.reasons.isEmpty {
+                // the margin that they bring is the card's already
+                VStack(alignment: .leading, spacing: KitSpace.s) {
+                    ApprovalNotes(notes: approval.request.reasons, tone: .caution)
+                }
+                .padding(.horizontal, -KitSpace.edge)
+            }
+        } acts: {
+        }
     }
 }

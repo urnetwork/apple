@@ -54,7 +54,8 @@ private struct SidecarHeldSheet<Item, Sheet: View>: ViewModifier {
 }
 
 /// A question whose answer waits on a read or takes its time: what an alert
-/// can't show. Cancel is first, as in kitConfirmation.
+/// can't show. Cancel is first, as in kitConfirmation, and always works;
+/// `confirm` waits until the end of the message was on the screen.
 struct SidecarQuestion: View {
     let title: String
     let message: String
@@ -62,15 +63,21 @@ struct SidecarQuestion: View {
     var isBusy = false
     let onCancel: () -> Void
 
+    private var answer: KitAction {
+        var answer = confirm
+        answer.needsAll = true
+        return answer
+    }
+
     var body: some View {
-        KitSheet(heading: title) {
+        KitSheet(heading: title, request: AnyHashable([title, message])) {
             KitSection {
                 KitPlainText(text: message)
             }
         } foot: {
             KitButtonPair(
                 secondary: KitAction(label: String(localized: "Cancel"), run: onCancel),
-                primary: confirm,
+                primary: answer,
                 isBusy: isBusy
             )
         }

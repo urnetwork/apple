@@ -159,3 +159,38 @@ func TestTheSessionsPageSignsThisAppOutAsAccountDoes(t *testing.T) {
 		}
 	}
 }
+
+// What this device keeps of a deleted network goes before the sign-in it is read from, and by the id the server answered:
+// the network signed in to may be a Team, which stays when a member deletes their own account.
+func TestADeletedNetworkIsErasedBeforeItsSignOut(t *testing.T) {
+	files := signOutWaysSources(t)
+	leave := files["Shared/Extensions/DeletedNetwork.swift"]
+	at := -1
+	for _, step := range []string{
+		"if signIn.isOf(id) { BittensorLocalKeyStore.queue.async {",
+		"guard let device = signIn.device, self.device === device else { return }",
+		"host.eraseDeletedNetwork(id) {",
+		"guard let self, let device, self.device === device else { return } self.logout()",
+	} {
+		next := strings.Index(leave, step)
+		if next <= at {
+			t.Errorf("%q isn't there, or not after the step before it", step)
+		}
+		at = next
+	}
+	settings := files["Main/Account/Settings/SettingsView.swift"]
+	if n := strings.Count(settings, "let signIn = deviceManager.deletingSignIn Task { let result = await viewModel.deleteAccount() self.handleResult(result, signIn) }"); n != 2 {
+		t.Errorf("%d of the 2 forms take the sign-in before the server is asked", n)
+	}
+	if !strings.Contains(settings, "case .success(let networkId): deviceManager.leaveDeletedNetwork(id: networkId, signIn, on: sidecarHost)") {
+		t.Error("the deleted account isn't left by the network the server named")
+	}
+	team := files["Main/Sidecar/Team/TeamDeletionSheet.swift"]
+	if !strings.Contains(team, "let signIn = deviceManager.deletingSignIn controller?.confirm(deletion) { networkId in DispatchQueue.main.async { guard signIn.isOf(networkId) else { return } deviceManager.leaveDeletedNetwork(id: networkId, signIn, on: host)") {
+		t.Error("the deleted Team isn't left in the sign-in it was confirmed in")
+	}
+	// and one that was deleted elsewhere is asked about where the app is signed out
+	if !strings.Contains(files["ContentView.swift"], "DeletedNetworkFirst { LoginNavigationView(") {
+		t.Error("the sign-in screen doesn't make way for the page of a deleted network")
+	}
+}

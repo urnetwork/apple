@@ -247,7 +247,7 @@ func TestSidecarEntryNamesAreTheSdks(t *testing.T) {
 	}
 }
 
-// The ids of the two pages that bring a device into its network: each of the app's names is the sdk's constant of the same
+// The ids of the pages around a device's place in its network: each of the app's names is the sdk's constant of the same
 // name, and none of the sdk's is missing, since a page says something else for an id it doesn't know.
 func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 	for _, page := range []struct {
@@ -264,6 +264,8 @@ func TestSidecarEntryPagesNamesAreTheSdks(t *testing.T) {
 		{"LostKeys/TakeBackScreen.swift", "TakeBackName", "sdk/sidecar_take_back_view_controller.go", "SidecarTakeBack", ""},
 		{"SignOut/SignOutScreen.swift", "SignOutStep", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutStep", ""},
 		{"SignOut/SignOutScreen.swift", "SignOutUnsaved", "sdk/sidecar_sign_out_view_controller.go", "SidecarSignOutUnsaved", ""},
+		{"DeletedNetwork/DeletedNetworkScreen.swift", "DeletedNetworkName", "sdk/sidecar_deleted_network_view_controller.go", "SidecarDeletedNetwork", "Unsaved"},
+		{"DeletedNetwork/DeletedNetworkScreen.swift", "DeletedNetworkUnsaved", "sdk/sidecar_deleted_network_view_controller.go", "SidecarDeletedNetworkUnsaved", ""},
 	} {
 		_, source, _ := strings.Cut(sidecarFoundationRead(t, "app/network/Main/Sidecar/"+page.swift), "enum "+page.enum+" {")
 		source, _, _ = strings.Cut(source, "\n}")

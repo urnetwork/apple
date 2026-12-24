@@ -427,7 +427,9 @@ extension SettingsView {
             accountDeletionController?.close()
         }
         
-        func deleteAccount() async -> Result<Void, Error> {
+        /// The id of the network that is gone, as the server named it, "" where it
+        /// didn't.
+        func deleteAccount() async -> Result<String, Error> {
             
             if isDeletingNetwork {
                 return .failure(NetworkDeleteError.inProgress)
@@ -448,7 +450,7 @@ extension SettingsView {
                     return .failure(NetworkDeleteError.refused(message: error.message))
                 }
                 
-                return .success(())
+                return .success(result.deletedNetworkId)
                 
             }
             catch(let error) {

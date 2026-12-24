@@ -115,6 +115,12 @@ enum GoAppWords {
         run.isHere || run.deviceName.isEmpty ? sidecarText("bot_run_this_device") : run.deviceName
     }
 
+    /// Why it is slow there.
+    static func slow(_ run: GoAppScreen.Run) -> String {
+        run.isHere || run.deviceName.isEmpty
+            ? sidecarText("go_app_slow_here") : sidecarText("go_app_slow", sidecarName(run.deviceName))
+    }
+
     /// "As of 3 hr. ago", nil for a device that is on.
     static func seen(_ at: Date?) -> String? { at.map { sidecarText("go_app_last_seen", sidecarWhen($0)) } }
 

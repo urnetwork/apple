@@ -717,7 +717,9 @@ func TestLightThemeAppearanceRowInSettings(t *testing.T) {
 	lightThemeInOrder(t, "SettingsForm-iOS", ios, `Section("General") {`, "AppearanceSettingRow()", "versionRow")
 	mac := lightThemeCode(lightThemeRead(t, "app/network/Main/Account/Settings/SettingsForm-macOS.swift"))
 	lightThemeInOrder(t, "SettingsForm-macOS", mac,
-		`UrLabel(text: "System")`, `Text("Launch URnetwork on system startup")`, "AppearanceSettingRow()", `UrLabel(text: "Account")`)
+		`UrLabel(text: "System")`, "StartAtSignInSetting()", "AppearanceSettingRow()", `UrLabel(text: "Account")`)
+	lightThemeInOrder(t, "StartAtSignInSetting", lightThemeCode(lightThemeRead(t, "app/network/Main/Account/Settings/StartAtSignInSetting.swift")),
+		`static var title: String { String(localized: "Launch URnetwork on system startup") }`, "Text(verbatim: StartAtSignInWords.title)")
 
 	var catalog struct {
 		Strings map[string]struct {

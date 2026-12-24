@@ -20,6 +20,7 @@ struct SettingsView: View {
     @EnvironmentObject var connectWalletProviderViewModel: ConnectWalletProviderViewModel
     // every build: Delete account's Back up first opens the Key screen through it
     @EnvironmentObject var deepLinkRouter: DeepLinkRouter
+    @EnvironmentObject private var sidecarHost: SidecarHost
     // in front with its window shown: the product updates are read again on
     // a return, as the address's confirmation lands outside the app
     @Environment(\.presentationActive) private var presentationActive
@@ -122,9 +123,10 @@ struct SettingsView: View {
                 }
                 Button("Delete account", role: .destructive) {
                     
+                    let signIn = deviceManager.deletingSignIn
                     Task {
                         let result = await viewModel.deleteAccount()
-                        self.handleResult(result)
+                        self.handleResult(result, signIn)
                     }
                     
                 }
@@ -255,9 +257,10 @@ struct SettingsView: View {
                 }
                 Button("Delete account", role: .destructive) {
                     
+                    let signIn = deviceManager.deletingSignIn
                     Task {
                         let result = await viewModel.deleteAccount()
-                        self.handleResult(result)
+                        self.handleResult(result, signIn)
                     }
                     
                 }
@@ -383,10 +386,11 @@ struct SettingsView: View {
         }
     }
 
-    private func handleResult(_ result: Result<Void, Error>) {
+    /// `signIn` is the one the person confirmed it in.
+    private func handleResult(_ result: Result<String, Error>, _ signIn: DeletingSignIn) {
         switch result {
-        case .success:
-            deviceManager.leaveDeletedNetwork(id: deviceManager.parsedJwt?.networkId?.idStr)
+        case .success(let networkId):
+            deviceManager.leaveDeletedNetwork(id: networkId, signIn, on: sidecarHost)
         case .failure(let error):
             // the account was not deleted: stay signed in so the user can retry
             print("Error deleting account: \(error)")

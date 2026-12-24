@@ -705,7 +705,7 @@ func TestBittensorKeyDecisionsStayInTheSdk(t *testing.T) {
 // warnings show what that read found.
 func TestBittensorKeySignOutAndAccountDeletion(t *testing.T) {
 	content := bittensorKeyRead(t, "app/network/ContentView.swift")
-	if !strings.Contains(content, "BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr)") || !strings.Contains(content, ".modifier(BittensorKeySignOutAlert())") {
+	if !strings.Contains(content, "BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr, signOut: leave, stays: stays)") || !strings.Contains(content, ".modifier(BittensorKeySignOutAlert())") {
 		t.Error("the app's Sign out does not go through the warning")
 	}
 	app := bittensorKeyRead(t, "app/network/NetworkApp.swift")
@@ -719,10 +719,21 @@ func TestBittensorKeySignOutAndAccountDeletion(t *testing.T) {
 		t.Error("the sessions screen's sign out does not warn")
 	}
 	settings := bittensorKeyRead(t, "app/network/Main/Account/Settings/SettingsView.swift")
-	forget := strings.Index(settings, "BittensorLocalKeyStore.shared.forgetNetwork(")
-	logout := strings.Index(settings, "deviceManager.logout()")
-	if forget < 0 || logout < forget {
+	// an account's and a Team's end go one way, and only the key of the network that the server says is gone goes with it
+	left := bittensorKeyRead(t, "app/network/Shared/Extensions/DeletedNetwork.swift")
+	gone := strings.Index(left, "if signIn.isOf(id) {\n            BittensorLocalKeyStore.queue.async {")
+	forget := strings.Index(left, "BittensorLocalKeyStore.shared.forgetNetwork(networkId: id)")
+	logout := strings.Index(left, "self.logout()")
+	if gone < 0 || forget < gone || logout < forget {
 		t.Error("account deletion does not forget the key before it signs out")
+	}
+	for name, page := range map[string]string{
+		"account": settings, "Team": bittensorKeyRead(t, "app/network/Main/Sidecar/Team/TeamDeletionSheet.swift"),
+	} {
+		if strings.Count(page, "deviceManager.leaveDeletedNetwork(id: networkId, signIn, on: ") != 1 ||
+			strings.Contains(page, "logout()") || strings.Contains(page, "forgetNetwork(") {
+			t.Errorf("the %s's deletion does not go that way", name)
+		}
 	}
 	// Back up first in each confirmation, and the key's line in the message
 	// both show (deleteAccountMessage, after the subscriptions' warning)

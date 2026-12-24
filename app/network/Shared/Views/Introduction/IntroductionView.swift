@@ -656,8 +656,10 @@ struct IntroductionView: View {
             }
         }
         .onDisappear {
-            // the success state describes one purchase
+            // the success state describes one purchase, and a checkout ends
+            // with the sheet
             cryptoInvoiceStore.resetPurchaseState()
+            subscriptionStore.resetPurchaseState()
         }
         #endif
         

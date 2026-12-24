@@ -32,6 +32,8 @@ struct MemoryScreen: SidecarScreenValue {
     var version: Int64 = 0
     var shown = KitShown.loading
     var isOn = false
+    /// nothing was recorded yet, so there is no place for it to be on or off
+    var hasNoVault = false
     var counts: [Count] = []
     var kindId = ""
     var query = ""
@@ -45,6 +47,9 @@ struct MemoryScreen: SidecarScreenValue {
     /// why the last one failed
     var failedId = ""
     var rows = SidecarRows<Row>()
+
+    /// Whether it is on isn't known where it could not be read.
+    var hasSwitch: Bool { !hasNoVault && (shown.body == .content || shown.body == .empty) }
 }
 
 final class MemoryController: SidecarScreenController {
@@ -69,6 +74,7 @@ final class MemoryController: SidecarScreenController {
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.isOn = snapshot.enabled
+            next.hasNoVault = snapshot.noVault
             next.counts = [
                 (SdkSidecarMemoryPreference, snapshot.preferenceCount),
                 (SdkSidecarMemorySuccess, snapshot.successCount),

@@ -44,7 +44,9 @@ func signOutWaysSources(t *testing.T) map[string]string {
 			}
 		}
 		rel, err := filepath.Rel(root, path)
-		files[filepath.ToSlash(rel)] = strings.Join(strings.Fields(strings.Join(lines, "\n")), " ")
+		code := strings.Join(strings.Fields(strings.Join(lines, "\n")), " ")
+		// what a function is named is no call of it
+		files[filepath.ToSlash(rel)] = strings.ReplaceAll(code, "func logout(", "func ")
 		return err
 	})
 	if err != nil {
@@ -74,12 +76,19 @@ func TestOnlyTheOneSignOutEndsTheSignIn(t *testing.T) {
 		pattern string
 		calls   map[string]int
 	}{
-		{"the app's own logout", `\b[dD]eviceManager\??\.logout\(`, map[string]int{
+		{"the app's own logout", `\blogout\((finished: finished)?\)`, map[string]int{
+			// the person's, after the question
 			"ContentView.swift": 1,
-			// the menu of the Mac
-			"NetworkApp.swift": 1,
+			"NetworkApp.swift":  1, // the menu of the Mac
 			// nobody calls it: GuestAccountConversionTests holds that
 			"Main/Account/GuestAccount.swift": 1,
+			// what the window or the menu above gave them
+			"Shared/ViewModels/ConnectViewModel.swift": 1,
+			"Shared/Views/AccountMenu.swift":           1,
+			// the server's: the person is out already, and all of it stays for their next sign-in
+			"Shared/ViewModels/DeviceManager.swift": 1,
+			// their account or Team is deleted, which they confirmed on a page of its own
+			"Shared/Extensions/DeletedNetwork.swift": 1,
 		}},
 		{"the end of one session at the server", `\.revokeSession\(`, map[string]int{"Main/Account/Sessions/SessionsStore.swift": 1}},
 		{"the sidecar's sign-out", `\.(signOut|deleteStorageAndSignOut|leaveStorageAndSignOut|signOutAndLeave)\(version\)`, map[string]int{

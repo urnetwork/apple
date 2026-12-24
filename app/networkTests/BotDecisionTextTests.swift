@@ -41,7 +41,7 @@ struct BotDecisionTextTests {
     private func request(_ kindId: String, option: String = "Keep", message: String = "") -> BotRequestsScreen.Request {
         .init(
             id: "request", version: 1, kindId: kindId, purposeId: "", isUntrusted: false, title: "Which one?",
-            message: message, options: [.init(option: option, choiceId: "", price: nil)], placeholder: "", text: "",
+            message: message, options: [.init(option: option, label: option, choiceId: "", price: nil)], placeholder: "", text: "",
             plan: "", resetAt: nil, review: nil, canAlwaysWait: false, isAlwaysWait: false, hasAlwaysWaitFailed: false,
             disclosure: nil, disclosureShown: .loading, canAnswer: true, canCancel: true, isSending: false,
             failedReasonId: ""

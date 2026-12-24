@@ -77,11 +77,16 @@ struct BotApprovalCard: View {
             if let request = approval.request, !request.reasons.isEmpty {
                 return nil
             }
-            return approval.canApprove || approval.canDeny ? nil : elsewhere
+            if approval.canApprove || approval.canDeny {
+                return nil
+            }
+            return BotApprovalWords.elsewhere(
+                approval.devices, hasMore: approval.hasMoreDevices, whyId: approval.request?.elsewhereId ?? ""
+            )
         case SdkSidecarApprovalsOutcomeChanged, SdkSidecarApprovalsOutcomeUnknown:
             return sidecarText("settings_approvals_changed")
         case SdkSidecarApprovalsOutcomePresence:
-            return sidecarText("settings_approvals_presence")
+            return PresenceWords.text(approval.outcomePresenceId) ?? sidecarText("settings_approvals_presence")
         case SdkSidecarApprovalsOutcomeNotHere:
             return elsewhere
         case SdkSidecarApprovalsOutcomeRefused:
@@ -94,6 +99,14 @@ struct BotApprovalCard: View {
 
 /// Where an approval that this device may not decide can be.
 enum BotApprovalWords {
+    /// With why this device can't sign the answer, an SdkSidecarPresenceKey*.
+    /// That says to use another device, so that one is named only where it is
+    /// known.
+    static func elsewhere(_ devices: [String], hasMore: Bool, whyId: String) -> String {
+        guard let why = PresenceWords.elsewhere(whyId) else { return elsewhere(devices, hasMore: hasMore) }
+        return devices.isEmpty ? why : why + "\n" + elsewhere(devices, hasMore: hasMore)
+    }
+
     static func elsewhere(_ devices: [String], hasMore: Bool) -> String {
         let names = devices.map(sidecarName)
         switch names.count {

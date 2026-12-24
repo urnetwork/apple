@@ -28,6 +28,8 @@ struct BotApprovalsScreen: SidecarScreenValue {
         /// core's own line for one it refused
         let outcomeId: String
         let outcomeText: String
+        /// why the person's check did not pass, an SdkSidecarPresenceKey*
+        var outcomePresenceId = ""
         /// the person's other devices that can decide it, and whether there are
         /// more. Nobody knows whether one of them is on
         var devices: [String] = []
@@ -113,6 +115,7 @@ private extension BotApprovalsScreen.Approval {
         isDeciding = !approval.decidingId.isEmpty
         outcomeId = approval.outcomeId
         outcomeText = approval.outcomeText
+        outcomePresenceId = approval.outcomePresenceId
         devices = approval.answerDevices.map(sidecarStrings) ?? []
         hasMoreDevices = approval.answerDevicesMore
     }

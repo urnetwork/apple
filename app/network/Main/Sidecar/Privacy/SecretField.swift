@@ -49,6 +49,9 @@ struct SecretField: View {
     /// the person may look at what they typed. It is only read then, so that
     /// no keyboard learns or offers it
     var hasEye = false
+    /// said while they look at it, where the system can't keep it out of a
+    /// screenshot
+    var screenshotNote: String?
 
     /// Shown to the person alone: not once it is gone, in a recording, or
     /// behind another app.
@@ -76,6 +79,12 @@ struct SecretField: View {
                 }
             }
             .modifier(BotFieldShape())
+            #if os(iOS)
+            if isRead, let screenshotNote {
+                KitNote(text: screenshotNote, tone: .caution)
+                    .onAppear { KitAnnouncement.say(screenshotNote) }
+            }
+            #endif
             if let note {
                 KitNote(text: note, tone: isWrong ? .danger : nil)
             }

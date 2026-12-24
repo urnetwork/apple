@@ -286,7 +286,8 @@ private struct ProviderKeyFieldStep: View {
             ProviderKeyStepError(step: step, screen: screen)
                 .padding(.top, KitSpace.gap(.block))
             SecretField(
-                label: ProviderKeysWords.title(step), entry: entry, note: sidecarText("provider_key_kept"), hasEye: true
+                label: ProviderKeysWords.title(step), entry: entry, note: sidecarText("provider_key_kept"),
+                hasEye: true, screenshotNote: sidecarText("provider_key_screenshot")
             )
             .padding(.top, KitSpace.gap(.block))
             if step.needsWorkspace {

@@ -19,7 +19,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
         /// what it is about, in somebody's own words, whole: "" for none
         let subject: String
         let at: Date?
-        /// this device refused it before
+        /// this device takes no approval of it: it refuses it, or another of
+        /// the person's devices decides it
         let isRefused: Bool
     }
 
@@ -34,6 +35,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
     /// what came of the last one, an SdkSidecarApprovalsOutcome*
     var outcomeId = ""
     var outcomeText = ""
+    /// why the person's check did not pass, an SdkSidecarPresenceKey*
+    var outcomePresenceId = ""
 }
 
 /// One item whole, as a decision signs it.
@@ -77,6 +80,9 @@ struct PendingApproval {
     let reasons: [ApprovalNote]
     /// what the person can do here in place of approving it, at most one
     var instead: [ApprovalNote] = []
+    /// why this device can't sign its answer, an SdkSidecarPresenceKey*, so
+    /// that another of the person's devices decides it; "" where this one does
+    var elsewhereId = ""
     /// what approving does
     let meanings: [ApprovalNote]
     let warnings: [ApprovalNote]
@@ -141,6 +147,7 @@ final class PendingApprovalsController: SidecarScreenController {
             next.decidingId = snapshot.decidingId
             next.outcomeId = snapshot.outcomeId
             next.outcomeText = snapshot.outcomeText
+            next.outcomePresenceId = snapshot.outcomePresenceId
             return next.rows.apply(snapshot.list) { index in
                 snapshot.rows?.get(index).map {
                     .init(
@@ -151,7 +158,7 @@ final class PendingApprovalsController: SidecarScreenController {
                         deviceName: $0.deviceName,
                         subject: $0.subject,
                         at: sidecarDate(millis: $0.atMillis),
-                        isRefused: $0.refused
+                        isRefused: $0.refused || !$0.elsewhereId.isEmpty
                     )
                 }
             }
@@ -218,6 +225,7 @@ extension PendingApproval {
         isTemplate = detail.template
         reasons = ApprovalNote.list(detail.reasons)
         instead = detail.instead.map { [ApprovalNote($0)] } ?? []
+        elsewhereId = detail.elsewhereId
         meanings = ApprovalNote.list(detail.meanings)
         warnings = ApprovalNote.list(detail.warnings)
         lines = ApprovalLine.list(detail.fields)

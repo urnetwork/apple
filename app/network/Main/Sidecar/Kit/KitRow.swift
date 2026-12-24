@@ -118,9 +118,11 @@ struct KitRow<Leading: View>: View {
                     .padding(.trailing, KitSpace.xs)
             }
         case .act(let act):
-            HStack(spacing: 0) {
+            // a control of its own too, under the words where it is long
+            KitSplitLayout(gap: 0) {
                 tappable
                 KitButton(action: act, weight: .text)
+                    .padding(.leading, KitSpace.edge - KitSpace.s)
                     .padding(.trailing, KitSpace.s)
             }
         case .choice(let isChosen):

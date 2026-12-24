@@ -49,6 +49,9 @@ private struct PrivacyList: View {
                 KitPageNote(screen.isRewritePending ? sidecarText("private_copies") : nil)
                 KitPageNote(screen.isRescanPending ? sidecarText("private_rescan") : nil)
                 KitPageNote(screen.isTeamDeliveryPending ? sidecarText("private_team_pending") : nil)
+                #if os(iOS)
+                ApprovalKeySection()
+                #endif
                 KitSection(title: sidecarText("private_redacted")) {
                     if screen.areEntriesUnavailable {
                         unavailable

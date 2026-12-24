@@ -6,7 +6,8 @@
 //  app. The sdk's SidecarAppHost opens it, pauses it while the person is away
 //  for a moment, and closes it (DESIGN.md 18.4): this tells it what only the
 //  app knows, and reads where it stands. The key is in the Keychain
-//  (SidecarKeychainStore) and the sealed state in the app's own container.
+//  (SidecarKeychainStore), the key that approves in the Secure Enclave
+//  (SidecarPresenceKeys), and the sealed state in the app's own container.
 //  Never the bridge, which is the VPN component's, and never the tunnel
 //  extension's memory. A Mac runs none in the app (SidecarDaemonConnection).
 //
@@ -126,8 +127,9 @@ final class SidecarPhoneConnection {
         guard let settings = SdkDefaultSidecarAppHostSettings(), let root = Self.stateRoot() else { return nil }
         settings.stateRoot = root.path
         settings.hostClass = SdkSidecarHostClassIos
-        // no presence signer: another device approves (DESIGN.md 16.6)
-        guard let host = SdkNewSidecarAppHost(settings, SidecarKeychainStore(), nil) else { return nil }
+        guard let host = SdkNewSidecarAppHost(
+            settings, SidecarKeychainStore(), SidecarPresenceKeys.signers()
+        ) else { return nil }
         self.host = host
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())

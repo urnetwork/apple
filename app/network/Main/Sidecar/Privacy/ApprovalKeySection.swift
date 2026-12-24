@@ -1,0 +1,141 @@
+//
+//  ApprovalKeySection.swift
+//  URnetwork
+//
+//  Settings > Privacy: the key with which this phone approves what the network
+//  records (DESIGN.md 16.6), and the person's keys on their other devices. A
+//  Mac has no such part, since ur keeps the computer's key.
+//
+
+#if os(iOS)
+import SwiftUI
+import URnetworkSdk
+
+struct ApprovalKeySection: View {
+    var body: some View {
+        SidecarScreen(open: ApprovalKeyController.init) { screen, controller in
+            ApprovalKeyCards(screen: screen ?? ApprovalKeyScreen(), controller: controller)
+        }
+    }
+}
+
+private struct ApprovalKeyCards: View {
+    let screen: ApprovalKeyScreen
+    let controller: ApprovalKeyController?
+
+    @State private var confirmation: KitConfirmation?
+
+    var body: some View {
+        KitSection(title: sidecarText("approval_key_title"), note: note) {
+            KitRead(
+                shown: screen.shown,
+                words: KitReadWords(empty: "", failed: sidecarText("sidecar_state_unavailable")),
+                skeletonCount: 1,
+                isInCard: true,
+                onRetry: { controller?.refresh() }
+            ) {
+                card
+            }
+        }
+        KitOutcome(outcome)
+        if !screen.others.isEmpty {
+            KitSection(title: sidecarText("other_device_title")) {
+                KitRows(rows: screen.others) { other in
+                    KitRow(
+                        title: other.deviceName.isEmpty ? sidecarText("approval_key_title") : other.deviceName,
+                        supporting: other.expiresAt.map { sidecarText("approval_key_until", sidecarWhen($0)) },
+                        end: end(other)
+                    )
+                }
+            }
+        }
+        // the alert's own place, which takes no room
+        Color.clear
+            .frame(height: 0)
+            .accessibilityHidden(true)
+            .kitConfirmation($confirmation)
+    }
+
+    private var isIdle: Bool { screen.changingId.isEmpty && controller != nil }
+
+    /// This phone's key and the one thing to do with it, or what is in its way.
+    @ViewBuilder
+    private var card: some View {
+        let isBusy = !screen.changingId.isEmpty && screen.changingKey.isEmpty
+        switch screen.stateId {
+        case SdkSidecarPresenceKeyOk:
+            KitGroup { KitRow(title: sidecarText("other_device_live"), end: isBusy ? .busy : .act(removal(of: nil))) }
+        case SdkSidecarPresenceKeyNone:
+            KitGroup {
+                KitRow(
+                    title: sidecarText("private_add_key"),
+                    end: isBusy ? .busy : .act(KitAction(
+                        label: sidecarText("add"), isEnabled: screen.canAdd && isIdle, run: askToAdd
+                    ))
+                )
+            }
+        case SdkSidecarPresenceKeyAdding:
+            KitMessage(text: sidecarText("approval_key_adding"), isInCard: true)
+        case SdkSidecarPresenceKeyRemoving:
+            KitMessage(text: sidecarText("approval_key_removing"), isInCard: true)
+        case "":
+            // a change was signed, and its reading is on its way
+            KitSkeleton(count: 1)
+        default:
+            KitMessage(
+                text: PresenceWords.text(screen.stateId) ?? sidecarText("approval_key_failed"),
+                action: screen.stateId == SdkSidecarPresenceKeyLost
+                    ? nil
+                    : KitAction(label: String(localized: "Retry"), isEnabled: isIdle) { controller?.refresh() },
+                isInCard: true
+            )
+        }
+    }
+
+    private var note: String? {
+        switch screen.stateId {
+        case SdkSidecarPresenceKeyOk: return screen.expiresAt.map { sidecarText("approval_key_until", sidecarWhen($0)) }
+        case SdkSidecarPresenceKeyNone:
+            return [sidecarText("approval_key_none"), sidecarText("approval_key_passcode")].joined(separator: "\n")
+        default: return nil
+        }
+    }
+
+    private var outcome: String? {
+        switch screen.outcomeId {
+        case SdkSidecarPresenceKeyOutcomeNotConfirmed:
+            return PresenceWords.text(screen.outcomePresenceId) ?? sidecarText("approval_key_refused")
+        case SdkSidecarPresenceKeyOutcomeRefused: return sidecarText("approval_outcome_refused")
+        // the card says the rest
+        default: return nil
+        }
+    }
+
+    private func end(_ other: ApprovalKeyScreen.Other) -> KitEnd {
+        if screen.changingKey == other.id {
+            return .busy
+        }
+        return screen.canRemove ? .act(removal(of: other)) : .none
+    }
+
+    private func askToAdd() {
+        confirmation = KitConfirmation(
+            title: sidecarText("private_add_key"),
+            message: sidecarText("approval_key_passcode"),
+            action: KitAction(label: sidecarText("add")) { controller?.add() }
+        )
+    }
+
+    private func removal(of other: ApprovalKeyScreen.Other?) -> KitAction {
+        KitAction(label: sidecarText("approval_event_remove"), isDanger: true, isEnabled: screen.canRemove && isIdle) {
+            confirmation = KitConfirmation(
+                title: sidecarText("approval_key_remove"),
+                message: KitRules.facts([other?.deviceName, sidecarText("approval_key_remove_body")]) ?? "",
+                action: KitAction(label: sidecarText("approval_event_remove"), isDanger: true) {
+                    controller?.remove(other)
+                }
+            )
+        }
+    }
+}
+#endif

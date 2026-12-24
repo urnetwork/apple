@@ -82,8 +82,8 @@ func TestOnlyTheOneSignOutEndsTheSignIn(t *testing.T) {
 			"Main/Account/GuestAccount.swift": 1,
 		}},
 		{"the end of one session at the server", `\.revokeSession\(`, map[string]int{"Main/Account/Sessions/SessionsStore.swift": 1}},
-		{"the sidecar's sign-out", `\.(signOut|deleteStorageAndSignOut|leaveStorageAndSignOut|signOutAndLeave)\((version|screen\.version)`, map[string]int{
-			"Main/Sidecar/SignOut/SidecarSignOut.swift": 5,
+		{"the sidecar's sign-out", `\.(signOut|deleteStorageAndSignOut|leaveStorageAndSignOut|signOutAndLeave)\(version\)`, map[string]int{
+			"Main/Sidecar/SignOut/SidecarSignOut.swift": 4,
 		}},
 		{"the question", `\bsignOut\.begin\(?`, map[string]int{"ContentView.swift": 2, "NetworkApp.swift": 1}},
 	} {

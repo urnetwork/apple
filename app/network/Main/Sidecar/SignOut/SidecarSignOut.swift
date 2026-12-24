@@ -144,7 +144,6 @@ final class SidecarSignOut: ObservableObject {
 
 final class SignOutController: SignOutAsking {
     private let signOut: SdkSidecarSignOutViewController
-    private var isOnlyIfLost = false
 
     init(_ signOut: SdkSidecarSignOutViewController) {
         self.signOut = signOut
@@ -160,7 +159,7 @@ final class SignOutController: SignOutAsking {
 
     func read(after held: SignOutScreen?) -> SignOutScreen? {
         guard let snapshot = signOut.getSnapshot() else { return nil }
-        let screen = SignOutScreen(
+        return SignOutScreen(
             version: snapshot.version,
             stepId: snapshot.stepId,
             unsavedId: snapshot.unsavedId,
@@ -178,17 +177,14 @@ final class SignOutController: SignOutAsking {
             morePersonCount: snapshot.morePersonCount,
             errorId: snapshot.errorId
         )
-        if isOnlyIfLost, screen.losesNothing {
-            // a storage here still brings up its own question
-            signOut.signOut(screen.version)
-            return held ?? SignOutScreen(stepId: SignOutStep.reading)
-        }
-        return screen
     }
 
     func ask(onlyIfLost: Bool) {
-        isOnlyIfLost = onlyIfLost
-        signOut.ask()
+        if onlyIfLost {
+            signOut.askIfAnythingIsLost()
+        } else {
+            signOut.ask()
+        }
     }
     func signOut(_ version: Int64) { signOut.signOut(version) }
     func deleteStorageAndSignOut(_ version: Int64) { signOut.deleteStorageAndSignOut(version) }

@@ -1,0 +1,258 @@
+//
+//  ComputePlansTests.swift
+//  networkTests
+//
+//  What the plan sheets say of a payment, what the store is asked and what is
+//  kept over a restart (DESIGN-UI T63 to T68).
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+struct ComputePlansTests {
+    private func screen(_ change: (inout ComputePlansScreen.Purchase) -> Void) -> ComputePlansScreen {
+        var screen = ComputePlansScreen()
+        change(&screen.purchase)
+        return screen
+    }
+
+    private func plan(_ id: String, name: String) -> ComputePlansScreen.Plan {
+        .init(
+            id: id, name: name, isCompute: true, priceStateId: SdkSidecarComputePriceMonth, monthNanoUsd: 5_000_000_000,
+            storePrice: "", credits: 5, isCurrent: false, isChosen: false, productId: ""
+        )
+    }
+
+    // MARK: what is said of a payment
+
+    @Test func aPaymentNobodyCanTellOfIsNeverSaidToHaveFailed() {
+        let unknown = screen {
+            $0.stateId = SdkSidecarComputePurchaseFailed
+            $0.moneyMovedId = SdkSidecarComputeMoneyUnknown
+            $0.errorId = SdkSidecarComputeErrorOffline
+        }
+        #expect(ComputePlanWords.said(unknown) == .init(money: sidecarText("compute_pay_unknown")))
+        var later = unknown
+        later.purchase.canPayAgain = true
+        #expect(ComputePlanWords.said(later).money == sidecarText("compute_pay_unknown_still"))
+    }
+
+    @Test func aPaymentThatTookNoMoneySaysSoFirst() {
+        let said = ComputePlanWords.said(screen {
+            $0.stateId = SdkSidecarComputePurchaseFailed
+            $0.moneyMovedId = SdkSidecarComputeMoneyNo
+            $0.errorId = SdkSidecarComputeErrorOfferChanged
+        })
+        #expect(said.money == sidecarText("compute_pay_not_charged"))
+        #expect(said.why == sidecarText("compute_pay_offer_changed"))
+    }
+
+    @Test func aPaymentThatWasTakenIsNeverSaidToBeFree() {
+        for errorId in [SdkSidecarComputeErrorPaidNotAccepted, SdkSidecarComputeErrorPaidOtherNetwork, ""] {
+            let said = ComputePlanWords.said(screen {
+                $0.stateId = SdkSidecarComputePurchaseFailed
+                $0.moneyMovedId = SdkSidecarComputeMoneyYes
+                $0.errorId = errorId
+            })
+            #expect(said.money != sidecarText("compute_pay_not_charged"))
+            #expect(said.money != nil)
+        }
+    }
+
+    @Test func aDonePaymentNamesWhatItBought() {
+        var done = screen {
+            $0.stateId = SdkSidecarComputePurchaseDone
+            $0.planId = "mini"
+        }
+        done.plans = [plan("mini", name: "Mini")]
+        #expect(ComputePlanWords.said(done).money == sidecarText("compute_pay_on", "Mini"))
+        // another payment's page can still take money
+        done.purchase.isPageOpen = true
+        #expect(ComputePlanWords.said(done).why == sidecarText("compute_pay_close_page"))
+    }
+
+    @Test func aLimitSaysWhatWorksNow() {
+        let said = ComputePlanWords.said(screen {
+            $0.stateId = SdkSidecarComputePurchaseFailed
+            $0.moneyMovedId = SdkSidecarComputeMoneyNo
+            $0.errorId = SdkSidecarComputeErrorDailyLimit
+            $0.limitCredits = 20
+        })
+        #expect(said.why == sidecarText("compute_limit_up_to", ComputePlanWords.dollars(20)))
+    }
+
+    // MARK: the button
+
+    @Test func theButtonHasThePriceItCharges() {
+        var button = ComputePlansScreen.Button()
+        button.actId = SdkSidecarComputeActCredits
+        button.nanoUsd = 20_000_000_000
+        #expect(ComputePlanWords.button(button, sheetId: SdkSidecarComputeSheetCredits)
+            .contains(ComputePlanWords.money(20_000_000_000)))
+        // a store's price is said in its own words
+        button.actId = SdkSidecarComputeActPlan
+        button.storePrice = "5,49 €"
+        let words = ComputePlanWords.button(button, sheetId: SdkSidecarComputeSheetUpgrade)
+        #expect(words.contains(sidecarText("compute_per_month", "5,49 €")))
+        #expect(!words.contains(ComputePlanWords.money(20_000_000_000)))
+    }
+
+    @Test func aPriceThatIsNotKnownIsNotFree() {
+        func plan(_ priceStateId: String) -> ComputePlansScreen.Plan {
+            .init(
+                id: "mini", name: "Mini", isCompute: true, priceStateId: priceStateId, monthNanoUsd: 0, storePrice: "",
+                credits: 0, isCurrent: false, isChosen: false, productId: ""
+            )
+        }
+        #expect(ComputePlanWords.price(plan(SdkSidecarComputePriceMissing)) == sidecarText("compute_plan_no_price"))
+        #expect(ComputePlanWords.price(plan(SdkSidecarComputePriceFree)) == String(localized: "Free"))
+    }
+
+    // MARK: what is kept
+
+    @Test func whatIsKeptIsEachPersonsOwn() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let kept = ComputePlansKept(folder: folder)
+        let value = ComputePlansKept.Value(state: "a payment on its way", suggestionId: "next")
+        kept.set(value, of: "one")
+        #expect(kept.value(of: "one") == value)
+        #expect(kept.value(of: "two") == .init())
+        // and it is there for the next start
+        #expect(ComputePlansKept(folder: folder).value(of: "one") == value)
+        // nobody signed in keeps nothing, and no file names its person
+        kept.set(value, of: "")
+        let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+        #expect(names.count == 1)
+        #expect(names.allSatisfy { !$0.contains("one") })
+    }
+
+    @Test func whatWasAskedOpensOnceAndOnlySoon() {
+        let asked = Date(timeIntervalSince1970: 1_000)
+        var held = ComputeAsked()
+        #expect(held.take(now: asked) == nil)
+        held.ask(at: asked) { _ in }
+        #expect(held.take(now: asked.addingTimeInterval(4)) != nil)
+        #expect(held.take(now: asked.addingTimeInterval(4)) == nil)
+        held.ask(at: asked) { _ in }
+        #expect(held.take(now: asked.addingTimeInterval(6)) == nil)
+    }
+}
+
+/// What the controller asks of the store and the browser: each is answered.
+struct ComputeHandoffsTests {
+    private static let proof = ComputeStoreProof(id: "7", marketId: "app_store", productId: "mini.month", json: "{}")
+
+    private func handoff(_ kindId: String, url: String = "", proofId: String = "") -> ComputePlansScreen.Handoff {
+        .init(id: 3, kindId: kindId, productId: "mini.month", accountId: "network", url: url, proofId: proofId)
+    }
+
+    private func app(opens: Bool = true, reaches: Bool = true) -> ComputePlans.App {
+        .init(
+            openPage: { _ in opens },
+            checkGuest: {},
+            reachingStore: { run in if reaches { await run() } }
+        )
+    }
+
+    private func run(
+        _ handoff: ComputePlansScreen.Handoff, store: FakeStore?, app: ComputePlans.App
+    ) async -> [String] {
+        let target = FakeTarget()
+        await ComputeHandoffs(target: target, store: store, productIds: ["mini.month"], app: app).run(handoff)
+        return target.calls
+    }
+
+    @Test func aPurchaseIsReportedBeforeItsSheetIsDone() async {
+        let store = FakeStore(outcome: .bought(Self.proof))
+        let calls = await run(handoff(SdkSidecarComputeHandoffBuyInStore), store: store, app: app())
+        #expect(calls == ["report 7", "done 3 \(SdkSidecarComputeOutcomeDone)"])
+        #expect(await store.calls == ["buy mini.month network"])
+    }
+
+    @Test func aStoreThatWasNotReachedBoughtNothing() async {
+        let store = FakeStore(outcome: .bought(Self.proof))
+        let calls = await run(handoff(SdkSidecarComputeHandoffBuyInStore), store: store, app: app(reaches: false))
+        #expect(calls == ["done 3 \(SdkSidecarComputeOutcomeCancelled)"])
+        #expect(await store.calls.isEmpty)
+        let without = await run(handoff(SdkSidecarComputeHandoffBuyInStore), store: nil, app: app())
+        #expect(without == ["done 3 \(SdkSidecarComputeOutcomeFailed)"])
+    }
+
+    @Test func aSheetThatWentAwayWithoutAnAnswerIsUnknown() async {
+        let store = FakeStore(outcome: .unknown)
+        let calls = await run(handoff(SdkSidecarComputeHandoffBuyInStore), store: store, app: app())
+        #expect(calls == ["done 3 \(SdkSidecarComputeOutcomeUnknown)"])
+    }
+
+    @Test func aPaymentsPageOpensOnlyOverHttps() async {
+        let page = handoff(SdkSidecarComputeHandoffOpenUrl, url: "https://pay.example/1")
+        #expect(await run(page, store: nil, app: app()) == ["done 3 \(SdkSidecarComputeOutcomeDone)"])
+        #expect(await run(page, store: nil, app: app(opens: false)) == ["done 3 \(SdkSidecarComputeOutcomeFailed)"])
+        let other = handoff(SdkSidecarComputeHandoffOpenUrl, url: "file:///etc/hosts")
+        #expect(await run(other, store: nil, app: app()) == ["done 3 \(SdkSidecarComputeOutcomeFailed)"])
+    }
+
+    @Test func aStoreThatDoesNotAnswerIsAnAnswer() async {
+        let read = handoff(SdkSidecarComputeHandoffReadStore)
+        #expect(await run(read, store: FakeStore(), app: app()) == ["done 3 \(SdkSidecarComputeOutcomeFailed)"])
+        let store = FakeStore(read: .init(products: [.init(id: "mini.month", price: "$5")], subscriptions: []))
+        #expect(await run(read, store: store, app: app())
+            == ["product mini.month $5", "done 3 \(SdkSidecarComputeOutcomeDone)"])
+    }
+
+    @Test func theStoreIsToldOnceTheServerIsDone() async {
+        let store = FakeStore()
+        let calls = await run(handoff(SdkSidecarComputeHandoffFinish, proofId: "7"), store: store, app: app())
+        #expect(calls.isEmpty)
+        #expect(await store.calls == ["finish 7"])
+    }
+}
+
+private final class FakeTarget: ComputeHandoffTarget {
+    private(set) var calls: [String] = []
+
+    func take(_ handoffId: Int64) -> Bool { true }
+
+    func done(_ handoffId: Int64, kindId: String, outcomeId: String) {
+        calls.append("done \(handoffId) \(outcomeId)")
+    }
+
+    func product(_ handoffId: Int64, id: String, price: String) {
+        calls.append("product \(id) \(price)")
+    }
+
+    func subscription(_ handoffId: Int64, productId: String, accountId: String) {
+        calls.append("subscription \(productId) \(accountId)")
+    }
+
+    func report(_ proof: ComputeStoreProof) {
+        calls.append("report \(proof.id)")
+    }
+}
+
+private actor FakeStore: ComputeStore {
+    private let answer: ComputeStoreRead?
+    private let outcome: ComputeStoreOutcome
+    private(set) var calls: [String] = []
+
+    init(read: ComputeStoreRead? = nil, outcome: ComputeStoreOutcome = .cancelled) {
+        answer = read
+        self.outcome = outcome
+    }
+
+    func read(_ productIds: [String]) async -> ComputeStoreRead? { answer }
+
+    func buy(_ productId: String, accountId: String) async -> ComputeStoreOutcome {
+        calls.append("buy \(productId) \(accountId)")
+        return outcome
+    }
+
+    func proofs() async -> [ComputeStoreProof] { [] }
+
+    func finish(_ proofId: String) async {
+        calls.append("finish \(proofId)")
+    }
+}

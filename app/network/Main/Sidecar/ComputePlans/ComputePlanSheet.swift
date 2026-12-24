@@ -1,0 +1,301 @@
+//
+//  ComputePlanSheet.swift
+//  URnetwork
+//
+//  T63 to T67 on one sheet over the signed-in app. Its foot has what is said
+//  of the payment, why the button is off, and the button, so a price and a
+//  refusal are always beside the press that they are about.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+/// Shows the sheet that the controller has open.
+struct ComputePlansPresenting: ViewModifier {
+    @ObservedObject var plans: ComputePlans
+
+    let urApiService: UrApiServiceProtocol
+
+    func body(content: Content) -> some View {
+        content.sidecarSheet(
+            plans.screen.flatMap { $0.sheetId.isEmpty ? nil : $0 },
+            id: { $0.sheetId },
+            onClose: { plans.controller?.dismiss() }
+        ) { screen in
+            ComputePlanSheet(screen: screen, controller: plans.controller)
+                .environment(\.computePlans, plans)
+                .interactiveDismissDisabled(!screen.canDismiss)
+                .modifier(ComputeSigningIn(plans: plans, urApiService: urApiService))
+        }
+    }
+}
+
+/// The sign-in that a guest adds before a payment, over its sheet.
+private struct ComputeSigningIn: ViewModifier {
+    @ObservedObject var plans: ComputePlans
+
+    let urApiService: UrApiServiceProtocol
+
+    func body(content: Content) -> some View {
+        content.signedInSheet(isPresented: $plans.isSigningIn, onDismiss: { plans.signInEnded() }) {
+            GuestConversionSheet(urApiService: urApiService) {
+                plans.signInAdded()
+            }
+            #if os(macOS)
+            .frame(minWidth: 520, minHeight: 620)
+            #endif
+        }
+    }
+}
+
+struct ComputePlanSheet: View {
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
+    let screen: ComputePlansScreen
+    let controller: ComputePlansController?
+
+    var body: some View {
+        KitSheet(heading: ComputePlanWords.title(screen), request: screen.launch.flatMap(ComputePlanWords.asked)) {
+            ComputePlanBody(screen: screen, controller: controller, onCloud: openCloud)
+        } foot: {
+            ComputePlanFoot(screen: screen, controller: controller)
+        }
+    }
+
+    /// The setup in the person's own cloud account, which is a page of its
+    /// own.
+    private func openCloud() {
+        let purposeId = screen.launch?.isIndexer == true ? SdkSidecarCloudForIndexer : SdkSidecarCloudForAgents
+        controller?.dismiss()
+        deepLinkRouter.open(.place(.account([
+            .sidecar(.cloud(.setup(purposeId: purposeId, machineId: ""))),
+        ])))
+    }
+}
+
+/// A sheet's inside, without its foot.
+struct ComputePlanBody: View {
+    let screen: ComputePlansScreen
+    let controller: ComputePlansController?
+    let onCloud: () -> Void
+
+    var body: some View {
+        if let storage = screen.storage {
+            ComputeStorageCost(storage: storage)
+        }
+        if let launch = screen.launch {
+            ComputeEnclaveView(screen: screen, launch: launch, controller: controller, onCloud: onCloud)
+        } else if screen.isUnsettled {
+            ComputeUnsettled(screen: screen, controller: controller)
+        } else if isDone, let balance = screen.purchase.balanceNanoUsd {
+            // credit came: the balance as it is now, where the amount to buy was
+            KitSection {
+                KitGroup { ComputeBalanceNow(nanoUsd: balance) }
+            }
+        } else if screen.plans.isEmpty {
+            unread
+        } else {
+            sheet
+        }
+        if isDone {
+            ComputeOtherRenewals(screen: screen, controller: controller)
+        }
+        ComputeManageFailed(screen: screen)
+        #if DIRECT_DOWNLOAD
+        // a store's build links to no payment elsewhere
+        if screen.raisesCap, screen.canBuy {
+            ComputeRaiseCap()
+        }
+        #endif
+    }
+
+    private var isDone: Bool { screen.purchase.stateId == SdkSidecarComputePurchaseDone }
+
+    @ViewBuilder
+    private var unread: some View {
+        if screen.shown.body == .skeleton {
+            KitSection { KitSkeleton(count: 3) }
+        } else if screen.isReadFailureShown {
+            KitSection {
+                KitMessage(
+                    text: sidecarText("compute_plans_failed"),
+                    action: screen.shown.canRetry
+                        ? KitAction(label: String(localized: "Retry")) { controller?.refresh() } : nil,
+                    isInCard: true
+                )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var sheet: some View {
+        switch screen.sheetId {
+        case SdkSidecarComputeSheetPlans:
+            ComputePlanChoice(screen: screen, controller: controller)
+        case SdkSidecarComputeSheetUpgrade:
+            ComputePlanUpgrade(screen: screen, controller: controller)
+        case SdkSidecarComputeSheetCredits:
+            ComputeCredits(screen: screen, controller: controller)
+        case SdkSidecarComputeSheetRenewal:
+            ComputePlanInForce(screen: screen, controller: controller)
+        case SdkSidecarComputeSheetRequest:
+            ComputePlanRequest(screen: screen)
+        default:
+            EmptyView()
+        }
+    }
+}
+
+extension ComputePlansScreen {
+    /// A payment took money, or may have, and did not go through: nothing is
+    /// sold beside it.
+    var isUnsettled: Bool {
+        button.actId == SdkSidecarComputeActCheck && purchase.stateId == SdkSidecarComputePurchaseFailed
+    }
+
+    /// Whether the plans' read is told as failed. Once money moved, or may
+    /// have, the payment is what is told.
+    var isReadFailureShown: Bool {
+        shown.body != .skeleton && shown.body != .content
+            && (purchase.moneyMovedId.isEmpty || purchase.moneyMovedId == SdkSidecarComputeMoneyNo)
+    }
+
+    /// Nothing is left to decide on the sheet.
+    var isSettled: Bool {
+        switch purchase.stateId {
+        case SdkSidecarComputePurchaseDone, SdkSidecarComputePurchaseCrediting, SdkSidecarComputePurchaseStorePending:
+            return true
+        default:
+            return requestStateId == SdkSidecarComputeRequestSent || sheetId == SdkSidecarComputeSheetStorage
+                || launch?.stateId == SdkSidecarComputeLaunchStarted
+        }
+    }
+}
+
+// MARK: the foot
+
+/// What is said of the payment, why the button is off, and the one button.
+struct ComputePlanFoot: View {
+    @State private var isCopied = false
+
+    let screen: ComputePlansScreen
+    let controller: ComputePlansController?
+
+    var body: some View {
+        let button = screen.button
+        VStack(spacing: KitSpace.s) {
+            ComputeSaid(said: ComputePlanWords.said(screen), isPageOpen: screen.purchase.isPageOpen)
+            if !button.actId.isEmpty, !button.isReady, !button.isBusy,
+               let reason = ComputePlanWords.reason(button.reasonId) {
+                KitNote(text: reason)
+            }
+            if button.actId == SdkSidecarComputeActPlan, let plan = screen.takesOver {
+                KitNote(text: ComputePlanWords.takesOver(plan))
+            }
+            if button.chargesNow {
+                KitNote(text: sidecarText("compute_tier_charge_now"))
+            }
+            if button.signsInFirst {
+                // why a guest is asked for a sign-in, before the press that asks
+                KitNote(text: sidecarText("compute_pay_guest"))
+            }
+            if button.actId == SdkSidecarComputeActCheck {
+                check
+            } else {
+                actions
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var actions: some View {
+        let button = screen.button
+        if !button.actId.isEmpty {
+            KitButton(
+                action: KitAction(
+                    label: ComputePlanWords.button(button, sheetId: screen.sheetId),
+                    isEnabled: button.isReady && controller != nil,
+                    // an enclave's terms, and who could read what runs there
+                    needsAll: true
+                ) { controller?.proceed(button) },
+                weight: .primary,
+                isFullWidth: true,
+                isBusy: button.isBusy
+            )
+        }
+        if !screen.purchase.url.isEmpty {
+            KitButton(
+                action: KitAction(label: isCopied ? String(localized: "Copied") : String(localized: "Copy link")) {
+                    KitCopy.copy(screen.purchase.url)
+                    isCopied = true
+                },
+                weight: .text
+            )
+        }
+        KitButton(
+            action: KitAction(label: screen.isSettled ? String(localized: "Done") : String(localized: "Not now")) {
+                controller?.dismiss()
+            },
+            weight: .text
+        )
+    }
+
+    /// After a payment that is not confirmed yet nothing is left to do here,
+    /// so Done leads, and looking again only reads.
+    @ViewBuilder
+    private var check: some View {
+        let button = screen.button
+        if screen.purchase.moneyMovedId == SdkSidecarComputeMoneyYes {
+            KitNote(text: sidecarText("compute_pay_no_second_charge"))
+        }
+        if !screen.purchase.checkErrorId.isEmpty {
+            KitNote(
+                text: ComputePlanWords.error(screen.purchase.checkErrorId) ?? sidecarText("compute_pay_check_failed")
+            )
+        }
+        KitButton(
+            action: KitAction(label: String(localized: "Done")) { controller?.dismiss() },
+            weight: .primary,
+            isFullWidth: true
+        )
+        KitButton(
+            action: KitAction(
+                label: sidecarText("compute_pay_check"), isEnabled: button.isReady && controller != nil
+            ) { controller?.proceed(button) },
+            weight: .text,
+            isBusy: button.isBusy
+        )
+    }
+}
+
+/// Said aloud too, once each time that it changes.
+private struct ComputeSaid: View {
+    let said: ComputePlanWords.Said
+    let isPageOpen: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
+            if let money = said.money {
+                KitPlainText(text: money)
+            }
+            if let why = said.why {
+                // a page that still takes money is told as plainly as what came
+                if said.money == nil || isPageOpen {
+                    KitPlainText(text: why)
+                } else {
+                    KitNote(text: why)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .onAppear { announce(said) }
+        .onChange(of: said) { announce($0) }
+    }
+
+    private func announce(_ said: ComputePlanWords.Said) {
+        let words = [said.money, said.why].compactMap { $0 }
+        if !words.isEmpty {
+            KitAnnouncement.say(words.joined(separator: " "))
+        }
+    }
+}

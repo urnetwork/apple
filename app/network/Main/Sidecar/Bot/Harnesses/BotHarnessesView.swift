@@ -11,17 +11,16 @@ import SwiftUI
 import URnetworkSdk
 
 struct BotHarnessesView: View {
-    /// T3
-    @State private var isCreating = false
+    /// T3: the plan sheets have its flow, for the network's own enclaves too
+    @Environment(\.computePlans) private var plans
 
     let onSkills: () -> Void
 
     var body: some View {
         SidecarScreen(open: BotHarnessesController.init) { screen, controller in
-            BotHarnessesPage(screen: screen, controller: controller, onSkills: onSkills) { isCreating = true }
-        }
-        .signedInSheet(isPresented: $isCreating) {
-            BotEnclaveSheet { isCreating = false }
+            BotHarnessesPage(screen: screen, controller: controller, onSkills: onSkills) {
+                plans?.openEnclave(isIndexer: false)
+            }
         }
     }
 }

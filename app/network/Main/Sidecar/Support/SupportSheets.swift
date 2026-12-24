@@ -24,7 +24,10 @@ struct SupportNoticeSheet: View {
     private var edition: String { "\(text.textVersion) \(text.textRevision) \(text.locale)" }
 
     var body: some View {
-        KitSheet(heading: text.isAcknowledged ? sidecarText("support_urnetwork") : sidecarText("support_first_title")) {
+        KitSheet(
+            heading: text.isAcknowledged ? sidecarText("support_urnetwork") : sidecarText("support_first_title"),
+            request: text.isAcknowledged ? nil : text.asked
+        ) {
             KitOutcome(error)
             DisclosureSections(text: text)
         } foot: {
@@ -33,9 +36,9 @@ struct SupportNoticeSheet: View {
             } else {
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Not now"), run: onClose),
-                    primary: KitAction(label: sidecarText("support_understand"), isEnabled: controller != nil) {
-                        controller?.acknowledge(text)
-                    },
+                    primary: KitAction(
+                        label: sidecarText("support_understand"), isEnabled: controller != nil, needsAll: true
+                    ) { controller?.acknowledge(text) },
                     isBusy: isBusy
                 )
             }

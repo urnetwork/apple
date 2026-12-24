@@ -79,12 +79,15 @@ struct BotWorkLines: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let status: BotWorkStatus
+    /// one line under the bar
+    var isShort = false
 
     var body: some View {
         let words = BotWorkWords.progress(status)
         if let dot = BotWorkWords.dot(status.activityId), !status.isOver {
             KitProgressLines(
-                progress: status.progress, dot: dot, words: words, activity: BotWorkWords.activity(status)
+                progress: status.progress, dot: dot, words: words, activity: BotWorkWords.activity(status),
+                isShort: isShort
             )
         } else {
             // how it ended, or an activity that isn't known: no dot says either
@@ -96,6 +99,7 @@ struct BotWorkLines: View {
                 Text(verbatim: words)
                     .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .lineLimit(isShort ? 1 : nil)
                     .accessibilityHidden(status.progress != nil)
             }
             .frame(maxWidth: .infinity, alignment: .leading)

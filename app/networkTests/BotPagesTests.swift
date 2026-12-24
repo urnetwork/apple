@@ -24,6 +24,43 @@ struct BotPagesTests {
 
     // MARK: the feed beside the run (T1, T5)
 
+    // MARK: a question (T32)
+
+    /// "Use the recommended answer" waits until the end of the question was on
+    /// the screen (decision 1156), and what the person sets starts nothing
+    /// again.
+    @Test func aQuestionIsAnotherByWhatItAsksAlone() {
+        func question(_ about: String, version: Int64 = 1, isChosen: Bool = false, other: String = "")
+            -> BotQuestionsScreen.Question {
+            .init(
+                id: "q", version: version, stateId: SdkSidecarRunQuestionWaiting, isTainted: false, isWorking: false,
+                deadlineAt: nil,
+                parts: [.init(
+                    header: "", question: "Which database?", isMultiple: false,
+                    options: [.init(
+                        option: 0, label: "Postgres", about: about, preview: "", isRecommended: true, isChosen: isChosen
+                    )],
+                    other: other
+                )],
+                isOneTap: false, canSend: isChosen, canSendRecommended: true, failedReasonId: "", answers: [], why: ""
+            )
+        }
+        let asked = question("Keeps the data").asked
+        #expect(question("Keeps the data", version: 2, isChosen: true).asked == asked)
+        #expect(question("Keeps the data", version: 3, other: "SQLite").asked == asked)
+        #expect(question("Drops the data").asked != asked)
+    }
+
+    // MARK: the feed beside the run (T1, T5)
+
+    @Test func aNoticeIsTitledByWhatItIsAbout() {
+        #expect(DisclosureText.subject(ofId: "search:parallel") == sidecarText("compute_service_web_search"))
+        #expect(DisclosureText.subject(ofId: "support:urnetwork") == sidecarText("support_urnetwork"))
+        // no name is made up
+        #expect(DisclosureText.subject(ofId: "inference:chutes") == nil)
+        #expect(DisclosureText.subject(ofId: "") == nil)
+    }
+
     @Test func theFeedStandsBesideTheRunFromTheWidthOfTwoPanes() throws {
         #expect(BotHomePanes.panes(size: CGSize(width: 839, height: 900), fold: nil) == nil)
         let panes = try #require(BotHomePanes.panes(size: CGSize(width: 1000, height: 900), fold: nil))
@@ -34,22 +71,22 @@ struct BotPagesTests {
     // MARK: a remote harness (T3)
 
     @Test func aMachinesPriceIsExact() {
-        let seller = BotEnclaveScreen.Seller(
+        let seller = ComputePlansScreen.Seller(
             id: "akash", provider: "akash", providerName: "Akash", label: "", regionClaim: "", hourNanoUsd: 23_456_789,
             moreNanoUsd: 0, isChosen: false, cloud: "", cloudHolder: "", cloudLineId: ""
         )
         let exact = KitMoney.text(nanoUsd: 23_456_789, form: .exact)
-        #expect(BotEnclaveWords.seller(seller)?.contains(exact) == true)
+        #expect(ComputePlanWords.seller(seller)?.contains(exact) == true)
         // who could read what is on it is said before it is chosen
-        #expect(BotEnclaveWords.seller(seller)?.contains(BotEnclaveWords.holder("akash")) == true)
+        #expect(ComputePlanWords.seller(seller)?.contains(ComputePlanWords.holder("akash")) == true)
     }
 
     @Test func theTermsAreThoseTheDeviceAnswered() {
-        let terms = BotEnclaveScreen.Terms(
+        let terms = ComputePlansScreen.Terms(
             name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "a1", regionClaim: "",
-            hourNanoUsd: 23_456_789, isReserved: true, reserveNanoUsd: 16_888_888_080
+            hourNanoUsd: 23_456_789, isReserved: true, reserveNanoUsd: 16_888_888_080, isIndexer: false
         )
-        let values = BotEnclaveWords.facts(terms).map(\.value)
+        let values = ComputePlanWords.facts(terms).map(\.value)
         #expect(values.contains { $0.contains("Akash") && $0.contains("a1") })
         #expect(values.last == KitMoney.text(nanoUsd: 16_888_888_080, form: .exact))
         #expect(values.contains { $0.contains(KitMoney.text(nanoUsd: 23_456_789, form: .exact)) })
@@ -209,7 +246,7 @@ struct BotPagesTests {
 
     // MARK: how a call leaves (T24)
 
-    private func way(isChosen: Bool = false, isAway: Bool = false, canChoose: Bool = false, refusedId: String = "") -> ModelExitsScreen.Way {
+    private func way(isChosen: Bool = false, isAway: Bool = false, canChoose: Bool = false, refusedId: String = "") -> ModelSettingsScreen.Way {
         .init(
             id: "way", kindId: SdkSidecarModelExitDevice, target: "", isChosen: isChosen, isAway: isAway,
             canChoose: canChoose, refusedId: refusedId, refusal: ""
@@ -217,12 +254,12 @@ struct BotPagesTests {
     }
 
     @Test func aWayThatCannotBeChosenSaysWhy() {
-        #expect(ModelExitsWords.refusal(way(canChoose: true)) == nil)
-        #expect(ModelExitsWords.refusal(way(isChosen: true)) == nil)
-        #expect(ModelExitsWords.refusal(way(refusedId: "page")) == sidecarText("models_exits_refused_page"))
+        #expect(ModelSettingsWords.refusal(way(canChoose: true)) == nil)
+        #expect(ModelSettingsWords.refusal(way(isChosen: true)) == nil)
+        #expect(ModelSettingsWords.refusal(way(refusedId: "page")) == sidecarText("models_exits_refused_page"))
         // never nothing
-        #expect(ModelExitsWords.refusal(way(refusedId: "a new one")) == sidecarText("models_exits_refused_policy"))
-        #expect(ModelExitsWords.refusal(way(isChosen: true, isAway: true)) != nil)
+        #expect(ModelSettingsWords.refusal(way(refusedId: "a new one")) == sidecarText("models_exits_refused_policy"))
+        #expect(ModelSettingsWords.refusal(way(isChosen: true, isAway: true)) != nil)
     }
 }
 

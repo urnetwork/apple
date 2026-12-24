@@ -33,7 +33,8 @@ struct StorageView: View {
                 screen: screen ?? StorageScreen(),
                 controller: controller,
                 openDetail: { openDetail($0.rawValue) },
-                openPairing: { open(.storage(.pairing)) }
+                openPairing: { open(.storage(.pairing)) },
+                openMachines: { open(.cloud(.machines(machineId: ""))) }
             )
         } detail: { screen, openKey, controller in
             switch openKey.flatMap(StorageDetail.init) {
@@ -59,6 +60,12 @@ private struct StoragePage: View {
     let controller: StorageController?
     let openDetail: (StorageDetail) -> Void
     let openPairing: () -> Void
+    /// the machines in the person's own cloud (CL10)
+    let openMachines: () -> Void
+
+    private func opensMachines(_ place: StorageScreen.Place) -> Bool {
+        place.id == SdkSidecarStorageWhereCloudVm || place.id == SdkSidecarStorageWhereCloudEnclave
+    }
 
     var body: some View {
         let unread = sidecarText("storage_unread")
@@ -80,7 +87,9 @@ private struct StoragePage: View {
                                 title: StorageWords.place(place),
                                 supporting: KitRules.facts([
                                     StorageWords.cloud(place), screen.sync.map(StorageWords.sync),
-                                ])
+                                ]),
+                                end: opensMachines(place) ? .go() : .none,
+                                action: opensMachines(place) ? openMachines : nil
                             )
                         }
                     } else {

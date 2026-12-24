@@ -67,7 +67,7 @@ private struct BotAgentPage: View {
 
     var body: some View {
         Group {
-            if host.ready == nil, !host.state.isWorking {
+            if host.isOff {
                 SidecarHostStateView()
             } else {
                 content

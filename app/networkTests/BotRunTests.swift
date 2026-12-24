@@ -120,12 +120,12 @@ struct BotRunTests {
         let shown = waiting(thread: thread, approvals: approvals(of: "agent", ["one"]))
         #expect(shown.approvals.map(\.id) == ["one"])
         #expect(shown.elsewhere.map(\.approvalId) == ["two"])
-        #expect(!shown.isEmpty)
+        #expect(shown.count == 2)
     }
 
     @Test func whatIsOfTheSessionBeforeDoesNotShow() {
-        #expect(waiting(approvals: approvals(of: "before", ["one"])).isEmpty)
-        #expect(waiting(agentId: "", approvals: approvals(of: "", ["one"])).isEmpty)
+        #expect(waiting(approvals: approvals(of: "before", ["one"])).count == 0)
+        #expect(waiting(agentId: "", approvals: approvals(of: "", ["one"])).count == 0)
     }
 
     private func question(_ stateId: String) -> BotQuestionsScreen.Question {

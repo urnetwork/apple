@@ -118,9 +118,11 @@ struct KitRow<Leading: View>: View {
                     .padding(.trailing, KitSpace.xs)
             }
         case .act(let act):
-            HStack(spacing: 0) {
+            // a control of its own too, under the words where it is long
+            KitSplitLayout(gap: 0) {
                 tappable
                 KitButton(action: act, weight: .text)
+                    .padding(.leading, KitSpace.edge - KitSpace.s)
                     .padding(.trailing, KitSpace.s)
             }
         case .choice(let isChosen):
@@ -531,11 +533,13 @@ struct KitNote: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let text: String
+    /// nil for a plain one
+    var tone: KitTone?
 
     var body: some View {
         Text(verbatim: text)
             .font(themeManager.currentTheme.kitDetailFont)
-            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .foregroundColor(tone?.textColor ?? themeManager.currentTheme.textMutedColor)
             .padding(.horizontal, KitSpace.edge)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

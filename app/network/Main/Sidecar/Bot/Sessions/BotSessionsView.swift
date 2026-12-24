@@ -318,6 +318,7 @@ extension View {
 }
 
 private struct BotPage: ViewModifier {
+    @ScaledMetric(relativeTo: .body) private var textScale: Double = 1
     @State private var isLow = false
 
     let title: String
@@ -329,9 +330,10 @@ private struct BotPage: ViewModifier {
             .kitPage(title: title, action: isLow ? primary : nil, menu: menu, primary: isLow ? nil : primary)
             .background(
                 GeometryReader { page in
+                    let room = BotRoom(width: page.size.width, height: page.size.height, textScale: textScale)
                     Color.clear
-                        .onAppear { isLow = BotRoom(size: page.size).isLow }
-                        .onChange(of: page.size) { isLow = BotRoom(size: $0).isLow }
+                        .onAppear { isLow = room.isLow }
+                        .onChange(of: room.isLow) { isLow = $0 }
                 }
             )
     }

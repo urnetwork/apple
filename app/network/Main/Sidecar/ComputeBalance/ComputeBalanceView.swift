@@ -1,0 +1,351 @@
+//
+//  ComputeBalanceView.swift
+//  URnetwork
+//
+//  T7: what the network has for compute, what is set aside of it, the plan,
+//  and where it was spent. The card providers' questions come first. It sells
+//  nothing by itself: each payment is the plan sheets'.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct ComputeBalanceView: View {
+    @ObservedObject private var beta = BetaChannelGate.shared
+
+    let onCharges: () -> Void
+    /// opens the providers at one, "" for all of them
+    let onProvider: (String) -> Void
+
+    var body: some View {
+        let isBeta = beta.showsBeta
+        SidecarScreen(open: { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
+            ComputeBalancePage(
+                screen: screen ?? ComputeBalanceScreen(), controller: controller, onCharges: onCharges,
+                onProvider: onProvider
+            )
+        }
+        // what may be sold is told as it opens
+        .id(isBeta)
+    }
+}
+
+private struct ComputeBalancePage: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @Environment(\.computePlans) private var plans
+    @State private var isRedeeming = false
+
+    let screen: ComputeBalanceScreen
+    let controller: ComputeBalanceController?
+    let onCharges: () -> Void
+    let onProvider: (String) -> Void
+
+    private static let migrateCommand = "ur storage migrate"
+
+    var body: some View {
+        KitScreen(title: sidecarText("account_compute_balance")) {
+            ModelProviderCards(open: onProvider)
+            KitSection {
+                KitRead(
+                    shown: screen.shown,
+                    words: readWords,
+                    skeletonCount: 3,
+                    isInCard: true,
+                    onRetry: { controller?.refresh() }
+                ) {
+                    VStack(alignment: .leading, spacing: KitSpace.gap(.block)) {
+                        warnings
+                        balance
+                    }
+                }
+            }
+            // paying never waits for the balance's read, nor hides with it
+            KitSection { pay }
+            plan
+            if let plans {
+                ComputeRenewals(plans: plans)
+            }
+            reserves
+            ComputeSpendView(screen: screen, controller: controller)
+            KitSection {
+                KitGroup {
+                    KitRow(title: String(localized: "Activity"), end: .go(), action: onCharges)
+                }
+            }
+            if let terms = screen.terms {
+                ComputeSearchTerms(terms: terms, controller: controller)
+            }
+        }
+        .signedInSheet(isPresented: $isRedeeming) {
+            ComputeRedeemSheet(redeem: screen.redeem, controller: controller) { isRedeeming = false }
+        }
+    }
+
+    private var readWords: KitReadWords {
+        let failed = sidecarText("compute_balance_unread")
+        let updateMillis = screen.updateMillis
+        // the amounts are exact to their settlement, not to when they were read
+        return KitReadWords(
+            empty: "", failed: failed, notAllowed: failed,
+            stale: { updateMillis == 0 ? sidecarStale($0) : ComputeBalanceWords.asOf(updateMillis) }
+        )
+    }
+
+    /// What waits on the person: credit that ran low, and hosted files that
+    /// will go.
+    @ViewBuilder
+    private var warnings: some View {
+        if let state = ComputeBalanceWords.state(screen.stateId) {
+            KitAttention(
+                title: state,
+                message: screen.atRiskEnclaveCount == 0
+                    ? nil : sidecarText("compute_at_risk_enclaves", screen.atRiskEnclaveCount),
+                actions: []
+            )
+        }
+        if 0 < screen.storageDaysLeft {
+            KitAttention(
+                title: sidecarText("compute_storage_delete_days", Int(screen.storageDaysLeft)),
+                message: KitRules.facts([
+                    ComputeBalanceWords.time(screen.storageDeleteMillis),
+                    sidecarText("compute_storage_move_files", Self.migrateCommand),
+                ]),
+                command: Self.migrateCommand,
+                actions: []
+            )
+        }
+    }
+
+    private var balance: some View {
+        KitGroup {
+            // the balance and its figures are one thing
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
+                    Text(verbatim: KitMoney.text(nanoUsd: screen.balanceNanoUsd, form: .balance))
+                        .font(themeManager.currentTheme.kitHeadingFont)
+                        .foregroundColor(themeManager.currentTheme.textColor)
+                    if let words = ComputeBalanceWords.balance(screen) {
+                        Text(verbatim: words)
+                            .font(themeManager.currentTheme.kitDetailFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                .padding(.horizontal, KitSpace.edge)
+                .padding(.vertical, KitSpace.m)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                KitFacts(facts: figures)
+            }
+        }
+    }
+
+    private var figures: [KitFact] {
+        var facts = [KitFact(
+            label: sidecarText("available"),
+            value: KitMoney.text(nanoUsd: screen.availableNanoUsd, form: .balance)
+        )]
+        if screen.heldNanoUsd != 0 {
+            facts.append(KitFact(
+                label: sidecarText("compute_held"), value: KitMoney.text(nanoUsd: screen.heldNanoUsd, form: .balance)
+            ))
+        }
+        return facts
+    }
+
+    private var pay: some View {
+        let act = ComputeBalanceWords.pay(screen.payActId)
+        return KitButtonPair(
+            secondary: KitAction(label: sidecarText("compute_redeem_code"), isEnabled: controller != nil) {
+                controller?.clearNotices()
+                isRedeeming = true
+            },
+            primary: KitAction(label: act.label, isEnabled: plans != nil) {
+                plans?.open(act.sheetId, actionId: "enclave")
+            }
+        )
+    }
+
+    @ViewBuilder
+    private var plan: some View {
+        if !screen.planName.isEmpty {
+            KitSection {
+                KitGroup {
+                    KitRow(title: screen.planName, supporting: ComputeBalanceWords.plan(screen), end: .go()) {
+                        plans?.open(
+                            screen.planCredits == 0 ? SdkSidecarComputeSheetPlans : SdkSidecarComputeSheetNone,
+                            actionId: "enclave"
+                        )
+                    }
+                    if let words = ComputePlanWords.market(screen.planMarketId) {
+                        KitRow(title: words, end: .go(), isWhole: true) {
+                            plans?.controller?.manageRenewal(screen.planMarketId)
+                        }
+                    }
+                    if let paygo = screen.paygo {
+                        KitRow(
+                            title: sidecarText("compute_tier_paygo"), supporting: ComputeBalanceWords.paygo(paygo)
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /// What is set aside, apart from what can be spent.
+    @ViewBuilder
+    private var reserves: some View {
+        if !screen.reserves.isEmpty || screen.hasStorageKept {
+            KitSection(title: sidecarText("compute_reserved")) {
+                KitGroup {
+                    ForEach(screen.reserves) { reserve in
+                        KitRow(
+                            title: reserve.name.isEmpty
+                                ? sidecarText("compute_service_enclaves") : sidecarName(reserve.name),
+                            supporting: ComputeBalanceWords.reserve(reserve),
+                            end: .toggle(isOn: reserve.isRenewed) { controller?.setRenewed(reserve, isOn: $0) },
+                            isEnabled: reserve.canChange && controller != nil,
+                            isWhole: true
+                        )
+                    }
+                    if screen.hasStorageKept {
+                        ComputeStorageKeptRows(screen: screen)
+                    }
+                }
+            }
+        }
+    }
+}
+
+extension ComputeBalanceScreen {
+    /// Something is set aside for deleted files, or it ran out.
+    var hasStorageKept: Bool { storageKeptNanoUsd != 0 || !isStorageFunded }
+}
+
+/// What still renews beside the plan.
+private struct ComputeRenewals: View {
+    @ObservedObject var plans: ComputePlans
+
+    var body: some View {
+        if let screen = plans.screen {
+            ComputeOtherRenewals(screen: screen, controller: plans.controller)
+            ComputeManageFailed(screen: screen)
+        }
+    }
+}
+
+/// What is set aside for the last days of files that were deleted, and what
+/// stops where it ran out (T7, T35).
+struct ComputeStorageKeptRows: View {
+    @Environment(\.computePlans) private var plans
+
+    let screen: ComputeBalanceScreen
+
+    var body: some View {
+        if 0 < screen.storageKeptNanoUsd {
+            KitRow(
+                title: sidecarText("compute_storage_reserve"),
+                supporting: sidecarText("compute_tier_retention"),
+                end: .value(KitMoney.text(nanoUsd: screen.storageKeptNanoUsd, form: .balance)),
+                isWhole: true
+            )
+        }
+        if !screen.isStorageFunded {
+            KitRow(title: sidecarText("compute_tier_paused"), end: .go(), isWhole: true) {
+                plans?.open(SdkSidecarComputeSheetNone, actionId: "storage")
+            }
+        }
+    }
+}
+
+// MARK: web search
+
+/// The terms of web search, whole, and Accept while they aren't accepted.
+private struct ComputeSearchTerms: View {
+    let terms: ComputeBalanceScreen.Terms
+    let controller: ComputeBalanceController?
+
+    var body: some View {
+        KitSection(title: sidecarText("compute_search_title")) {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                KitPlainText(text: terms.text)
+                if let words = ComputeBalanceWords.terms(terms) {
+                    KitNote(text: words)
+                }
+                if terms.stateId == SdkSidecarComputeActionFailed {
+                    KitOutcome(
+                        terms.errorId == SdkSidecarComputeErrorTermsChanged
+                            ? sidecarText("compute_search_terms_changed")
+                            : sidecarText("compute_search_accept_failed")
+                    )
+                }
+                if !terms.isCurrent, terms.canAccept {
+                    KitButton(
+                        action: KitAction(
+                            label: sidecarText("compute_search_accept"), isEnabled: controller != nil
+                        ) { controller?.accept(terms) },
+                        isBusy: terms.stateId == SdkSidecarComputeActionSending
+                    )
+                }
+            }
+        }
+    }
+}
+
+// MARK: a code
+
+private struct ComputeRedeemSheet: View {
+    @State private var code = ""
+
+    let redeem: ComputeBalanceScreen.Redeem
+    let controller: ComputeBalanceController?
+    let onClose: () -> Void
+
+    private var isDone: Bool { redeem.stateId == SdkSidecarComputeActionDone }
+    private var isSending: Bool { redeem.stateId == SdkSidecarComputeActionSending }
+
+    var body: some View {
+        KitSheet(heading: sidecarText("compute_redeem_code")) {
+            KitSection {
+                if isDone {
+                    KitPlainText(text: ComputeBalanceWords.redeemed(redeem))
+                        .onAppear { KitAnnouncement.say(ComputeBalanceWords.redeemed(redeem)) }
+                } else {
+                    VStack(alignment: .leading, spacing: KitSpace.s) {
+                        BurnerField(
+                            label: sidecarText("compute_redeem_field"), text: $code, kind: .address,
+                            isEnabled: !isSending, onSubmit: send
+                        )
+                        if redeem.stateId == SdkSidecarComputeActionFailed {
+                            KitOutcome(ComputeBalanceWords.redeemError(redeem.errorId))
+                        }
+                    }
+                }
+            }
+        } foot: {
+            if isDone {
+                KitButton(
+                    action: KitAction(label: String(localized: "Done"), run: onClose), weight: .primary,
+                    isFullWidth: true
+                )
+            } else {
+                KitButton(
+                    action: KitAction(
+                        label: String(localized: "Redeem"), isEnabled: !isBlank && controller != nil, run: send
+                    ),
+                    weight: .primary,
+                    isFullWidth: true,
+                    isBusy: isSending
+                )
+            }
+        }
+    }
+
+    private var isBlank: Bool { code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    // the controller sends it once, however often it is pressed
+    private func send() {
+        if !isBlank, !isSending {
+            controller?.redeem(code)
+        }
+    }
+}

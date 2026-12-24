@@ -1,0 +1,577 @@
+//
+//  ComputePlansController.swift
+//  URnetwork
+//
+//  The plan sheets over the sdk's SidecarComputePlansViewController (DESIGN-UI
+//  T63 to T68): the plans, credits, asking who may buy, an enclave, and what
+//  is said of a payment. The controller decides which sheet shows, what its
+//  one button does and whether a payment can be made again. An app draws it.
+//
+
+import Foundation
+import URnetworkSdk
+
+struct ComputePlansScreen: SidecarScreenValue {
+    struct Plan: Identifiable, Equatable {
+        /// "mini" and the like
+        let id: String
+        let name: String
+        /// one of those that renew compute credits
+        let isCompute: Bool
+        /// an SdkSidecarComputePrice*: it has a price, is free, or the service
+        /// did not say
+        let priceStateId: String
+        let monthNanoUsd: Int64
+        /// the store's own price, "" where no store sells it
+        let storePrice: String
+        let credits: Int64
+        let isCurrent: Bool
+        let isChosen: Bool
+        /// the store's product, "" where no store sells it
+        let productId: String
+    }
+
+    /// UR Pro goes on renewing in a store, beside the plan that includes it.
+    struct ProRenewal: Identifiable {
+        let marketId: String
+        let renewMillis: Int64
+
+        var id: String { marketId }
+    }
+
+    /// A plan that another store bills.
+    struct OtherPlan {
+        let name: String
+        let marketId: String
+        /// what becomes of its renewal, an SdkSidecarComputeRenewal*
+        let renewalId: String
+        let endMillis: Int64
+    }
+
+    /// The one button of a sheet.
+    struct Button {
+        /// an SdkSidecarComputeAct*, "" for no button
+        var actId = ""
+        var isReady = false
+        var isBusy = false
+        /// why it is off, an SdkSidecarComputeReason*
+        var reasonId = ""
+        /// what pressing it agrees to, handed back with the press
+        var offerId = ""
+        /// the price on it, 0 for none, and the store's own words for it
+        var nanoUsd: Int64 = 0
+        var storePrice = ""
+        /// pressing it charges at once
+        var chargesNow = false
+        /// a guest adds a sign-in first
+        var signsInFirst = false
+    }
+
+    /// The last payment.
+    struct Purchase {
+        var id: Int64 = 0
+        /// an SdkSidecarComputePurchase*
+        var stateId = ""
+        /// whether it took money, an SdkSidecarComputeMoney*
+        var moneyMovedId = ""
+        /// an SdkSidecarComputeError*
+        var errorId = ""
+        var planId = ""
+        var credits: Int64 = 0
+        /// the checkout page, while it is open
+        var url = ""
+        /// past a limit, the most dollars that work now, or when something
+        /// works again
+        var limitCredits: Int64 = 0
+        var limitMillis: Int64 = 0
+        /// why the last look at it did not answer
+        var checkErrorId = ""
+        /// from when one that nobody can tell of can be paid again, and
+        /// whether the person may say so now
+        var againMillis: Int64 = 0
+        var canPayAgain = false
+        /// the balance as it is now, where that is what there is to say
+        var balanceNanoUsd: Int64?
+        /// another payment's page may still be open, and takes money
+        var isPageOpen = false
+    }
+
+    /// Credits by themselves, in dollars.
+    struct Credits {
+        var amount: Int64 = 0
+        var least: Int64 = 0
+        var most: Int64 = 0
+        var step: Int64 = 0
+        /// the way to pay sells less at once
+        var isLowered = false
+        /// "card", or a coin's id
+        var methodId = ""
+        var methodIds: [String] = []
+
+        var isSold: Bool { !methodIds.isEmpty }
+    }
+
+    /// What a coin's payment is sent to.
+    struct Invoice {
+        let credits: Int64
+        let assetId: String
+        let network: String
+        let networkWarning: String
+        let amount: String
+        let address: String
+        let memo: String
+        /// "" where they did not check out
+        let walletUri: String
+        let qrText: String
+        let expiresMillis: Int64
+        let isExpired: Bool
+    }
+
+    /// What a member asked those who may buy for.
+    struct Request: Identifiable {
+        let id: String
+        /// "" where this device can't name them
+        let memberName: String
+        let actionId: String
+        let planId: String
+    }
+
+    /// What keeping a file costs.
+    struct StorageCost {
+        let byteCount: Int64
+        let monthNanoUsd: Int64
+        let retentionNanoUsd: Int64
+    }
+
+    /// What only an app can do.
+    struct Handoff: Identifiable {
+        let id: Int64
+        /// an SdkSidecarComputeHandoff*
+        let kindId: String
+        let productId: String
+        /// the network that it is bought for
+        let accountId: String
+        let url: String
+        let proofId: String
+    }
+
+    /// A saved enclave of the person's, which can be started again.
+    struct Enclave: Identifiable {
+        let id: String
+        let name: String
+        let isRunning: Bool
+        /// its month is set aside until then, with what is left of it
+        let reservedUntil: Date?
+        let reserveLeftNanoUsd: Int64
+        let isChosen: Bool
+    }
+
+    /// Someone who sells the machine by the hour, or a cloud the person
+    /// connected.
+    struct Seller: Identifiable {
+        let id: String
+        /// "" for a cloud of the person's own
+        let provider: String
+        /// what the screens call it
+        let providerName: String
+        let label: String
+        /// where the seller says it is, which proves nothing
+        let regionClaim: String
+        let hourNanoUsd: Int64
+        /// how much a month is above the cheapest
+        let moreNanoUsd: Int64
+        let isChosen: Bool
+        /// aws or gcp, "" for a seller; whose it is, and what its holder could
+        /// do, an SdkSidecarComputeCloud*
+        let cloud: String
+        let cloudHolder: String
+        let cloudLineId: String
+    }
+
+    /// What the device would start.
+    struct Terms {
+        let name: String
+        let shape: String
+        let provider: String
+        let providerName: String
+        let label: String
+        let regionClaim: String
+        let hourNanoUsd: Int64
+        let isReserved: Bool
+        let reserveNanoUsd: Int64
+        /// for the network's mail and search, which its holder could read
+        let isIndexer: Bool
+    }
+
+    /// The text to read and accept first.
+    struct Disclosure {
+        let id: String
+        let version: Int64
+        let label: String
+        let asks: String
+        let summary: String
+        let exposed: [String]
+        let privateLines: [String]
+    }
+
+    struct Launch {
+        var shown = KitShown.loading
+        /// for the network's mail and search, else for the person's agents
+        var isIndexer = false
+        /// an SdkSidecarComputeLaunch*
+        var stateId = ""
+        /// an SdkSidecarComputeError*
+        var errorId = ""
+        var name = ""
+        var shape = ""
+        /// the saved enclave that is started again, "" for a new one
+        var restartId = ""
+        /// "" until the person chose one
+        var provider = ""
+        var isReserved = false
+        var reserveNanoUsd: Int64 = 0
+        /// what the shape costs a month above the smallest one
+        var shapeMoreNanoUsd: Int64 = 0
+        var isLarge = false
+        var search = ""
+        var sellerCount = 0
+        var terms: Terms?
+        var disclosure: Disclosure?
+    }
+
+    var version: Int64 = 0
+    var shown = KitShown.loading
+    /// an SdkSidecarComputeSheet*, "" for none
+    var sheetId = ""
+    /// what needed compute: model, enclave, search or storage
+    var actionId = ""
+    var canDismiss = true
+    /// pay as you go reached its limit, which is raised on the web
+    var raisesCap = false
+    var currentPlanId = ""
+    var canBuy = false
+    /// who bills the plan being paid for, and when its month ends
+    var paidMarketId = ""
+    var paidEndMillis: Int64 = 0
+    var proRenewals: [ProRenewal] = []
+    /// the plan of another store that a plan bought here takes over from, and
+    /// the one still there once that is paid
+    var takesOver: OtherPlan?
+    var otherPlan: OtherPlan?
+    /// of the page where a renewal is ended, an SdkSidecarComputeAction*
+    var manageStateId = ""
+    var plans: [Plan] = []
+    /// those to choose from
+    var choices: [Plan] = []
+    var chosenPlanId = ""
+    /// the most that a change to the chosen plan adds to this month
+    var changeNanoUsd: Int64 = 0
+    /// the prices beside the plans, 0 for one that isn't known
+    var enclaveMonthNanoUsd: Int64 = 0
+    var storageGbMonthNanoUsd: Int64 = 0
+    var searchNanoUsd: Int64 = 0
+    var button = Button()
+    var purchase = Purchase()
+    var credits = Credits()
+    var invoice: Invoice?
+    /// an SdkSidecarComputeRequest*, and why it was not sent
+    var requestStateId = ""
+    var requestErrorId = ""
+    /// what the plan is asked for, as the person named it, "" where the action
+    /// says it
+    var requestName = ""
+    var requests: [Request] = []
+    /// T67, nil while its sheet isn't open
+    var launch: Launch?
+    var enclaves: [Enclave] = []
+    var shapes: [String] = []
+    /// the cheapest first
+    var sellers: [Seller] = []
+    var storage: StorageCost?
+    /// an SdkSidecarComputeSuggestion*, which the app keeps
+    var suggestionId = ""
+    var handoffs: [Handoff] = []
+    /// what the app keeps for the next start, and never reads
+    var savedState = ""
+
+    func plan(_ id: String) -> Plan? {
+        plans.first { $0.id == id }
+    }
+
+    var currentPlan: Plan? { plan(currentPlanId) }
+}
+
+final class ComputePlansController: SidecarScreenController {
+    private let plans: SdkSidecarComputePlansViewController
+    /// the network's, to report a store's purchase with
+    private let api: SdkApi
+
+    /// `kept` is what this person's sheets were left with.
+    init?(_ source: SidecarSource, isBeta: Bool, kept: ComputePlansKept.Value) {
+        guard let plans = source.sidecar.openComputePlansViewController(source.api) else { return nil }
+        self.plans = plans
+        api = source.api
+        // the texts to accept before an enclave starts are in the app's language
+        source.sidecar.setDisclosureLocale(SidecarHost.languageTag)
+        plans.setBuild(AppClientInfo.buildDistribution, beta: isBeta)
+        plans.setSuggestion(kept.suggestionId)
+        if !kept.state.isEmpty {
+            plans.restoreState(kept.state)
+        }
+    }
+
+    func listen(_ changed: @escaping () -> Void) -> () -> Void {
+        let sub = plans.add(ComputePlansChanges(changed))
+        return { sub?.close() }
+    }
+
+    func start() { plans.start() }
+    func stop() { plans.stop() }
+    func close() { plans.close() }
+
+    func read(after held: ComputePlansScreen?) -> ComputePlansScreen? {
+        plans.getSnapshotSince(held?.version ?? 0).map { ComputePlansScreen($0, savedState: plans.savedState()) }
+    }
+
+    // MARK: what the app knows
+
+    func setGuest(_ guestId: String) { plans.setGuest(guestId) }
+    func setProStore(_ store: String) { plans.setProStore(store) }
+    /// When UR Pro renews in a store, 0 where it doesn't.
+    func setProRenewal(_ store: String, millis: Int64) { plans.setProRenewal(store, renewMillis: millis) }
+
+    // MARK: what the person does. Each returns at once
+
+    /// Opens a sheet, or with "" the one that `actionId` needs.
+    func open(_ sheetId: String, actionId: String) { plans.open(sheetId, action: actionId) }
+    func openEnclave(isIndexer: Bool) {
+        plans.openEnclave(isIndexer ? SdkSidecarComputeSheetIndexer : SdkSidecarComputeSheetTask)
+    }
+    func open(_ request: ComputePlansScreen.Request) { plans.openRequest(request.id) }
+    func dismiss() { plans.dismiss() }
+    func refresh() { plans.refresh() }
+    /// Does what the button said as it was shown. What it stands for having
+    /// moved, nothing is bought and the new offer shows.
+    func proceed(_ button: ComputePlansScreen.Button) { plans.proceed(button.offerId) }
+    /// The person says to pay a second time. The sheet then sells again, and
+    /// this buys nothing.
+    func payAgain(_ purchase: ComputePlansScreen.Purchase) { plans.payAgain(purchase.id) }
+    func choose(_ plan: ComputePlansScreen.Plan) { plans.choose(plan.id) }
+    func setCredits(_ amount: Int64) { plans.setCredits(amount) }
+    func setMethod(_ methodId: String) { plans.setMethod(methodId) }
+    /// Opens the page where a renewal is ended. It ends nothing by itself.
+    func manageRenewal(_ marketId: String) { plans.manageRenewal(marketId) }
+    func advanceSuggestion(_ suggestionId: String, isUsed: Bool) {
+        plans.advanceSuggestion(suggestionId, used: isUsed)
+    }
+
+    func setName(_ name: String) { plans.setEnclaveName(name) }
+    func setShape(_ shape: String) { plans.setEnclaveShape(shape) }
+    func choose(_ seller: ComputePlansScreen.Seller) { plans.chooseSeller(seller.provider) }
+    func setReserved(_ isReserved: Bool) { plans.setReserve(isReserved) }
+    /// "" for a new one.
+    func choose(enclaveId: String) { plans.chooseEnclave(enclaveId) }
+    func search(_ text: String) { plans.searchSellers(text) }
+    func showMoreSellers() { plans.moreSellers() }
+    /// Its text stands before the person: only then can it be accepted.
+    func shown(_ disclosure: ComputePlansScreen.Disclosure) {
+        plans.disclosureShown(disclosure.id, version: disclosure.version)
+    }
+}
+
+// MARK: the handoffs
+
+extension ComputePlansController: ComputeHandoffTarget {
+    func take(_ handoffId: Int64) -> Bool { plans.takeHandoff(handoffId) }
+    func done(_ handoffId: Int64, kindId: String, outcomeId: String) {
+        plans.handoffDone(handoffId, kind: kindId, outcome: outcomeId)
+    }
+    func product(_ handoffId: Int64, id: String, price: String) {
+        plans.storeProduct(handoffId, productId: id, price: price)
+    }
+    func subscription(_ handoffId: Int64, productId: String, accountId: String) {
+        plans.storeSubscription(handoffId, productId: productId, accountId: accountId, pending: false)
+    }
+    func report(_ proof: ComputeStoreProof) {
+        plans.reportPurchase(
+            api, market: proof.marketId, proofId: proof.id, productId: proof.productId, purchaseJson: proof.json
+        )
+    }
+}
+
+/// The controller's listener, on an sdk thread.
+private final class ComputePlansChanges: NSObject, SdkSidecarComputePlansListenerProtocol {
+    private let changed: () -> Void
+
+    init(_ changed: @escaping () -> Void) {
+        self.changed = changed
+    }
+
+    func computePlansChanged() {
+        changed()
+    }
+}
+
+// MARK: from the sdk's values
+
+private extension ComputePlansScreen {
+    init(_ snapshot: SdkSidecarComputePlansSnapshot, savedState: String) {
+        version = snapshot.version
+        shown = KitShown(snapshot.read)
+        sheetId = snapshot.sheet
+        actionId = snapshot.action
+        canDismiss = snapshot.canDismiss
+        raisesCap = snapshot.raiseCap
+        currentPlanId = snapshot.currentPlan
+        canBuy = snapshot.mayBuy
+        paidMarketId = snapshot.paidMarket
+        paidEndMillis = snapshot.paidEndMillis
+        proRenewals = sidecarValues(snapshot.proRenewals?.len(), { snapshot.proRenewals?.get($0) }) {
+            ProRenewal(marketId: $0.market, renewMillis: $0.renewMillis)
+        }
+        takesOver = snapshot.takesOver.map(OtherPlan.init)
+        otherPlan = snapshot.otherPlan.map(OtherPlan.init)
+        manageStateId = snapshot.manageState
+        plans = sidecarValues(snapshot.plans?.len(), { snapshot.plans?.get($0) }, Plan.init)
+        choices = sidecarValues(snapshot.choices?.len(), { snapshot.choices?.get($0) }, Plan.init)
+        chosenPlanId = snapshot.chosenPlan
+        changeNanoUsd = snapshot.changeNanoUsd
+        enclaveMonthNanoUsd = snapshot.enclaveMonthNanoUsd
+        storageGbMonthNanoUsd = snapshot.storageGbMonthNanoUsd
+        searchNanoUsd = snapshot.searchNanoUsd
+        button = snapshot.button.map(Button.init) ?? Button()
+        purchase = snapshot.purchase.map(Purchase.init) ?? Purchase()
+        credits = Credits(
+            amount: snapshot.credits, least: snapshot.creditsMin, most: snapshot.creditsMax, step: snapshot.creditsStep,
+            isLowered: snapshot.creditsLowered, methodId: snapshot.creditsMethod,
+            methodIds: snapshot.methods.map(sidecarStrings) ?? []
+        )
+        invoice = snapshot.invoice.map {
+            Invoice(
+                credits: $0.credits, assetId: $0.asset, network: $0.network, networkWarning: $0.networkWarning,
+                amount: $0.amount, address: $0.address, memo: $0.memo, walletUri: $0.walletUri, qrText: $0.qrText,
+                expiresMillis: $0.expiresMillis, isExpired: $0.expired
+            )
+        }
+        requestStateId = snapshot.requestState
+        requestErrorId = snapshot.requestErrorId
+        requestName = snapshot.requestName
+        requests = sidecarValues(snapshot.requests?.len(), { snapshot.requests?.get($0) }) {
+            Request(id: $0.key, memberName: $0.memberName, actionId: $0.action, planId: $0.plan)
+        }
+        launch = snapshot.launch.map(Launch.init)
+        enclaves = sidecarValues(snapshot.enclaves?.len(), { snapshot.enclaves?.get($0) }) {
+            Enclave(
+                id: $0.enclaveId, name: $0.name, isRunning: $0.running,
+                reservedUntil: sidecarDate(millis: $0.reservedUntilMillis), reserveLeftNanoUsd: $0.reserveLeftNanoUsd,
+                isChosen: $0.chosen
+            )
+        }
+        shapes = snapshot.shapes.map(sidecarStrings) ?? []
+        sellers = sidecarValues(snapshot.sellers?.len(), { snapshot.sellers?.get($0) }) {
+            Seller(
+                id: $0.key, provider: $0.provider, providerName: $0.providerName, label: $0.label,
+                regionClaim: $0.regionClaim,
+                hourNanoUsd: $0.hourNanoUsd, moreNanoUsd: $0.moreNanoUsd, isChosen: $0.chosen, cloud: $0.cloud,
+                cloudHolder: $0.cloudHolder, cloudLineId: $0.cloudLine
+            )
+        }
+        storage = snapshot.storageByteCount == 0 ? nil : StorageCost(
+            byteCount: snapshot.storageByteCount, monthNanoUsd: snapshot.storageMonthNanoUsd,
+            retentionNanoUsd: snapshot.storageRetentionNanoUsd
+        )
+        suggestionId = snapshot.suggestion
+        handoffs = sidecarValues(snapshot.handoffs?.len(), { snapshot.handoffs?.get($0) }) {
+            Handoff(
+                id: $0.handoffId, kindId: $0.kind, productId: $0.productId, accountId: $0.accountId, url: $0.url,
+                proofId: $0.proofId
+            )
+        }
+        self.savedState = savedState
+    }
+}
+
+private extension ComputePlansScreen.Plan {
+    init(_ row: SdkSidecarComputePlanRow) {
+        self.init(
+            id: row.plan, name: row.name, isCompute: row.compute, priceStateId: row.priceState,
+            monthNanoUsd: row.monthNanoUsd, storePrice: row.storePrice, credits: row.computeCredits,
+            isCurrent: row.current, isChosen: row.chosen, productId: row.productId
+        )
+    }
+}
+
+private extension ComputePlansScreen.OtherPlan {
+    init(_ plan: SdkSidecarComputeOtherPlan) {
+        self.init(name: plan.name, marketId: plan.market, renewalId: plan.renewal, endMillis: plan.endMillis)
+    }
+}
+
+private extension ComputePlansScreen.Button {
+    init(_ button: SdkSidecarComputeButton) {
+        self.init(
+            actId: button.act,
+            isReady: button.state == SdkSidecarComputeButtonReady,
+            isBusy: button.state == SdkSidecarComputeButtonBusy || button.reason == SdkSidecarComputeReasonLoading,
+            reasonId: button.reason,
+            offerId: button.offerId,
+            nanoUsd: button.nanoUsd,
+            storePrice: button.storePrice,
+            chargesNow: button.chargesNow,
+            signsInFirst: button.signInFirst
+        )
+    }
+}
+
+private extension ComputePlansScreen.Purchase {
+    init(_ purchase: SdkSidecarComputePurchase) {
+        self.init(
+            id: purchase.purchaseId,
+            stateId: purchase.state,
+            moneyMovedId: purchase.moneyMoved,
+            errorId: purchase.errorId,
+            planId: purchase.plan,
+            credits: purchase.credits,
+            url: purchase.url,
+            limitCredits: purchase.limitCredits,
+            limitMillis: purchase.limitMillis,
+            checkErrorId: purchase.checkErrorId,
+            againMillis: purchase.againMillis,
+            canPayAgain: purchase.canPayAgain,
+            balanceNanoUsd: purchase.hasBalance ? purchase.balanceNanoUsd : nil,
+            isPageOpen: purchase.pageOpen
+        )
+    }
+}
+
+private extension ComputePlansScreen.Launch {
+    init(_ launch: SdkSidecarComputeLaunch) {
+        shown = KitShown(launch.read)
+        isIndexer = launch.role == "indexer"
+        stateId = launch.state
+        errorId = launch.errorId
+        name = launch.name
+        shape = launch.shape
+        restartId = launch.restartId
+        provider = launch.provider
+        isReserved = launch.reserve
+        reserveNanoUsd = launch.reserveNanoUsd
+        shapeMoreNanoUsd = launch.shapeMoreNanoUsd
+        isLarge = launch.layout == SdkSidecarComputeLayoutLarge
+        search = launch.search
+        sellerCount = Int(launch.sellerCount)
+        terms = launch.terms.map {
+            ComputePlansScreen.Terms(
+                name: $0.name, shape: $0.shape, provider: $0.provider, providerName: $0.providerName,
+                label: $0.label, regionClaim: $0.regionClaim, hourNanoUsd: $0.hourNanoUsd,
+                isReserved: $0.reserve, reserveNanoUsd: $0.reserveNanoUsd, isIndexer: $0.role == "indexer"
+            )
+        }
+        disclosure = launch.disclosure.map {
+            ComputePlansScreen.Disclosure(
+                id: $0.id_, version: $0.version, label: $0.label, asks: $0.asks, summary: $0.summary,
+                exposed: $0.exposedLines.map(sidecarStrings) ?? [], privateLines: $0.privateLines.map(sidecarStrings) ?? []
+            )
+        }
+    }
+}

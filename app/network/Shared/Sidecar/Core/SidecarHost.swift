@@ -26,6 +26,8 @@ final class SidecarHost: ObservableObject {
 
     @Published private(set) var state = SidecarHostState.off
     @Published private(set) var ready: Ready?
+    /// who the shell is open for, with or without a sidecar
+    @Published private var account: Account?
 
     /// Each change of `ready`: on a Mac before the Sidecar that was ready
     /// closes, on a phone once the sdk's host has let go of it.
@@ -54,6 +56,10 @@ final class SidecarHost: ObservableObject {
     /// The sign-in, nil signed out, and whether `shell`, the sdk's, is open
     /// for it.
     func setAccount(_ account: Account?, isGateOpen: Bool, shell: SdkSidecarShellViewController?) {
+        let open = isGateOpen ? account : nil
+        if self.account?.device !== open?.device {
+            self.account = open
+        }
         #if os(macOS)
         connection.setGateOpen(isGateOpen)
         connection.setAccount(account)
@@ -91,10 +97,19 @@ final class SidecarHost: ObservableObject {
         #endif
     }
 
+    /// There is no Sidecar and none is on its way: SidecarHostStateView says why.
+    var isOff: Bool { ready == nil && !state.isWorking }
+
     /// What a screen opens on now, nil while there is no Sidecar.
     var source: SidecarSource? {
         guard let ready, let api = ready.account.device.getNetworkSpace()?.getApi() else { return nil }
         return SidecarSource(sidecar: ready.sidecar, api: api)
+    }
+
+    /// What a screen that needs no sidecar opens on, nil signed out.
+    var signIn: (api: SdkApi, id: AnyHashable)? {
+        guard let account, let api = account.device.getNetworkSpace()?.getApi() else { return nil }
+        return (api, AnyHashable(ObjectIdentifier(account.device)))
     }
 
     private func publish() {

@@ -13,6 +13,9 @@ struct BotDeadlineCard: View {
     let deadline: BotDeadlineScreen
     let card: BotDeadlineScreen.Card
     let controller: BotDeadlineController?
+    /// no room for the actions under the time: they are in the row's menu, but
+    /// for a first pass that waits for the person's word
+    var isFolded = false
     /// a phone on its side has the width for the actions beside the time, and
     /// no height for them under it
     let isBeside: Bool
@@ -25,16 +28,19 @@ struct BotDeadlineCard: View {
 
     var body: some View {
         let actions = actions
+        let isInMenu = isFolded && !card.canReview && !actions.isEmpty
         VStack(alignment: .leading, spacing: KitSpace.s) {
             KitGroup {
-                if isBeside && !actions.isEmpty {
+                if isInMenu {
+                    time(end: isIdle ? .menu(actions, label: sidecarText("bot_deadline_extend")) : .busy)
+                } else if isBeside && !actions.isEmpty {
                     HStack(spacing: 0) {
-                        time
+                        time(end: isIdle ? .go() : .busy)
                         self.decide(actions)
                             .fixedSize()
                     }
                 } else {
-                    time
+                    time(end: isIdle ? .go() : .busy)
                     if !actions.isEmpty {
                         decide(actions)
                     }
@@ -48,11 +54,11 @@ struct BotDeadlineCard: View {
 
     private var isIdle: Bool { deadline.actId.isEmpty }
 
-    private var time: some View {
+    private func time(end: KitEnd) -> some View {
         KitRow(
             title: BotDeadlineWords.title(card),
             supporting: BotDeadlineWords.facts(card),
-            end: isIdle ? .go() : .busy,
+            end: end,
             action: onOpen
         )
     }
@@ -99,6 +105,7 @@ struct BotDeadlineCard: View {
 /// opens the whole (T33).
 struct BotIntentRow: View {
     let intent: BotDeadlineScreen.Intent
+    var isShort = false
     let onOpen: () -> Void
 
     var body: some View {
@@ -107,7 +114,7 @@ struct BotIntentRow: View {
                 title: sidecarText("plan_understood"),
                 supporting: intent.goal.isEmpty ? intent.ask : intent.goal,
                 end: .go(),
-                supportingLines: 2,
+                supportingLines: isShort ? 1 : 2,
                 action: onOpen
             )
         }

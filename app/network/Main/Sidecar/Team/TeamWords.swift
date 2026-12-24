@@ -1,0 +1,148 @@
+//
+//  TeamWords.swift
+//  URnetwork
+//
+//  What the Team's pages say alike: roles, plans, why a thing can't be done,
+//  and what a refusal says. The rules are the sdk's (sidecar_team_rights.go).
+//
+
+import Foundation
+import URnetworkSdk
+
+/// Why the server or the core refused: its id, and its own words where it
+/// gave some.
+struct TeamRefusal: Equatable {
+    let id: String
+    let message: String
+
+    init?(id: String, message: String) {
+        guard !id.isEmpty else { return nil }
+        self.id = id
+        self.message = message
+    }
+
+    /// The server's words, else the app's own.
+    var words: String {
+        guard message.isEmpty else { return message }
+        switch id {
+        case SdkSidecarTeamErrorUnknown:
+            return String(localized: "We couldn't confirm the change. This shows what's saved.")
+        case SdkSidecarTeamErrorChanged:
+            return sidecarText("team_error_changed")
+        case SdkSidecarTeamErrorSignedOut:
+            return sidecarText("sidecar_state_not_signed_in")
+        default:
+            return sidecarText("storage_act_refused")
+        }
+    }
+}
+
+/// A thing the sdk gives once, such as a new auth key or the sign-in of
+/// another network. It is copied, drawn as a code or handed on, and never in a
+/// description of what holds it.
+struct TeamSecret: Equatable, CustomStringConvertible, CustomReflectable {
+    let text: String
+
+    init?(_ text: String) {
+        guard !text.isEmpty else { return nil }
+        self.text = text
+    }
+
+    var description: String { "secret" }
+    var customMirror: Mirror { Mirror(self, children: [:]) }
+}
+
+enum TeamWords {
+    /// A page's read, where the app's own sign-in can be what is missing.
+    static func read(_ shown: KitShown, empty: String = "", failed: String = sidecarText("team_failed")) -> KitReadWords {
+        .page(
+            empty: empty,
+            failed: failed,
+            unavailable: unavailable(shown.errorId),
+            notAllowed: sidecarText("team_reason_role")
+        )
+    }
+
+    private static func unavailable(_ errorId: String) -> String? {
+        switch errorId {
+        case SdkSidecarTeamErrorSignedOut: return sidecarText("sidecar_state_not_signed_in")
+        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        default: return nil
+        }
+    }
+
+    /// Why a thing can't be done now; nil where nothing is in the way.
+    static func reason(_ id: String) -> String? {
+        switch id {
+        case "": return nil
+        case SdkSidecarTeamNotRole: return sidecarText("team_reason_role")
+        case SdkSidecarTeamNotUnsigned: return sidecarText("team_reason_unsigned")
+        case SdkSidecarTeamNotOffline: return sidecarText("bot_agent_status_offline")
+        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        default: return sidecarText("sidecar_state_unavailable")
+        }
+    }
+
+    /// One that no device has verified is said to be unavailable, never
+    /// guessed.
+    static func role(_ id: String) -> String {
+        switch id {
+        case SdkSidecarTeamRoleOwner: return sidecarText("team_people_role_owner")
+        case SdkSidecarTeamRoleAdmin: return sidecarText("team_people_role_admin")
+        case SdkSidecarTeamRoleNetworkAdmin: return sidecarText("team_people_role_network_admin")
+        case SdkSidecarTeamRoleItAdmin: return sidecarText("team_people_role_it_admin")
+        case SdkSidecarTeamRoleBillingAdmin: return sidecarText("team_people_role_billing_admin")
+        case SdkSidecarTeamRoleAuditor: return sidecarText("team_people_role_auditor")
+        case SdkSidecarTeamRoleMember: return sidecarText("team_people_role_member")
+        default: return sidecarText("team_people_role_unavailable")
+        }
+    }
+
+    /// A plan's name; nil for one that isn't known.
+    static func tier(_ id: String) -> String? {
+        switch id {
+        case "free": return String(localized: "Free")
+        case "pro": return String(localized: "Pro")
+        case teamTier: return sidecarText("account_team")
+        default: return nil
+        }
+    }
+
+    static let teamTier = "team"
+
+    /// A way into the Team (TM2), which is also the title of its form.
+    static func way(_ id: String) -> String {
+        switch id {
+        case SdkSidecarTeamWayInvite: return sidecarText("team_invite_email")
+        case SdkSidecarTeamWayQrCode: return sidecarText("team_qr_code")
+        case SdkSidecarTeamWayAuthKey: return sidecarText("team_auth_keys")
+        case SdkSidecarTeamWayMdmProfile: return sidecarText("team_mdm_profile")
+        case SdkSidecarTeamWayOauthClient: return sidecarText("team_oauth_clients")
+        case SdkSidecarTeamWayIdentityProvider: return sidecarText("team_identity_provider")
+        default: return String(localized: "Waiting for approval")
+        }
+    }
+
+    /// What an OAuth client may do.
+    static func scope(_ id: String) -> String {
+        switch id {
+        case SdkSidecarTeamScopeDevices: return String(localized: "Devices")
+        case SdkSidecarTeamScopeAuthKeys: return sidecarText("team_auth_keys")
+        case SdkSidecarTeamScopePolicy: return sidecarText("team_scope_policy")
+        case SdkSidecarTeamScopeLogs: return sidecarText("team_audit_log")
+        default: return sidecarText("team_scope_all")
+        }
+    }
+
+    /// What is wrong with a field the person has left; nil for nothing.
+    static func field(_ errorId: String) -> String? {
+        errorId.isEmpty ? nil : sidecarText("bridge_field_invalid")
+    }
+
+    /// "7 days"
+    static func days(_ days: Int64) -> String {
+        Duration.seconds(days * daySeconds).formatted(.units(allowed: [.days], width: .wide))
+    }
+
+    static let daySeconds: Int64 = 24 * 60 * 60
+}

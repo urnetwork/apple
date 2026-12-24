@@ -36,7 +36,8 @@ struct BotLeftOpenReviewSheet: View {
                     .padding(.top, KitSpace.gap(.block))
             }
             .kitPage(title: BotLeftOpenWords.verb(review))
-            .kitFoot { foot }
+            // a review that was read again is another one
+            .kitFoot(request: AnyHashable(review.version)) { foot }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { controller?.back() }
@@ -172,7 +173,7 @@ struct BotLeftOpenReviewSheet: View {
             return KitAction(label: sidecarText("bot_thr_review")) { controller?.reviewAnswer(review) }
         }
         return KitAction(
-            label: BotLeftOpenWords.verb(review), isEnabled: review.canConfirm && controller != nil
+            label: BotLeftOpenWords.verb(review), isEnabled: review.canConfirm && controller != nil, needsAll: true
         ) { controller?.confirm(review) }
     }
 }
@@ -188,19 +189,34 @@ struct BotLeftOpenEffectRow: View {
             KitRow(title: loss.title, supporting: BotLeftOpenReviewWords.loss(loss), isWhole: true)
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                KitRow(
-                    title: effect.text,
-                    supporting: KitRules.facts([
-                        BotLeftOpenReviewWords.effect(effect), effect.about, BotLeftOpenReviewWords.size(effect.byteCount),
-                    ]),
-                    isWhole: true
-                )
+                if isExact {
+                    KitCodeRow(text: effect.text, supporting: facts)
+                } else {
+                    KitRow(title: effect.text, supporting: facts, isWhole: true)
+                }
                 if !effect.preview.isEmpty {
-                    BotCodeText(text: effect.preview)
+                    KitCode(text: effect.preview, isWords: true)
                         .padding(.horizontal, KitSpace.edge)
                         .padding(.bottom, KitSpace.m)
                 }
             }
+        }
+    }
+
+    private var facts: String? {
+        KitRules.facts([
+            BotLeftOpenReviewWords.effect(effect), effect.about, BotLeftOpenReviewWords.size(effect.byteCount),
+        ])
+    }
+
+    /// A command, a check or a path, and no words about one.
+    private var isExact: Bool {
+        switch effect.kindId {
+        case SdkSidecarLeftOpenEffectCommand, SdkSidecarLeftOpenEffectCheck, SdkSidecarLeftOpenEffectCommitFile,
+             SdkSidecarLeftOpenEffectFile, SdkSidecarLeftOpenEffectIgnoredFile:
+            return true
+        default:
+            return false
         }
     }
 }

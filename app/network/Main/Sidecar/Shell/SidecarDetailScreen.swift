@@ -16,7 +16,7 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
     @Environment(\.sidecarPages) private var pages
     @StateObject private var taken = SidecarTaken<SidecarDetailState<Controller>>()
 
-    private let open: (SidecarSource) -> Controller?
+    private let open: SidecarPageOpen<Controller>
     private let parts: SidecarDetailParts<Controller, Content, Detail>
 
     /// For a controller that opens and closes the detail itself. `detailId`
@@ -26,6 +26,21 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
     /// while there is no way back. The rest is SidecarScreen's.
     init(
         open: @escaping (SidecarSource) -> Controller?,
+        detailId: @escaping (Controller.Screen) -> String?,
+        canClose: @escaping (Controller.Screen) -> Bool = { _ in true },
+        onCloseDetail: @escaping (Controller) -> Void,
+        @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content,
+        @ViewBuilder detail: @escaping (Controller.Screen, Controller?) -> Detail
+    ) {
+        self.init(
+            on: .sidecar(open), detailId: detailId, canClose: canClose, onCloseDetail: onCloseDetail,
+            content: content, detail: detail
+        )
+    }
+
+    /// The same, for a page that may open on the sign-in alone.
+    init(
+        on open: SidecarPageOpen<Controller>,
         detailId: @escaping (Controller.Screen) -> String?,
         canClose: @escaping (Controller.Screen) -> Bool = { _ in true },
         onCloseDetail: @escaping (Controller) -> Void,
@@ -52,7 +67,7 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?, @escaping (String?) -> Void) -> Content,
         @ViewBuilder detail: @escaping (Controller.Screen, String?, Controller?) -> Detail
     ) {
-        self.open = open
+        self.open = .sidecar(open)
         parts = SidecarDetailParts(
             detailId: detailId,
             canClose: { _ in true },
@@ -63,8 +78,8 @@ struct SidecarDetailScreen<Controller: SidecarScreenController, Content: View, D
     }
 
     var body: some View {
-        let state = taken.take(from: pages) { SidecarDetailState(open) }
-        SidecarDetailPanes(state: state, holder: state.holder, parts: parts)
+        let state = taken.take(from: pages) { SidecarDetailState() }
+        SidecarDetailPanes(state: state, holder: state.holder, open: open, parts: parts)
     }
 }
 
@@ -84,7 +99,8 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
     #endif
 
     @ObservedObject var state: SidecarDetailState<Controller>
-    @ObservedObject var holder: SidecarScreenHolder<SidecarSource, Controller>
+    @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
+    let open: SidecarPageOpen<Controller>
     let parts: SidecarDetailParts<Controller, Content, Detail>
 
     private let settings = SidecarPaneSettings.default()
@@ -122,7 +138,7 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
             .navigationDestination(isPresented: isPushed(openId: openId, shownId: panes == nil ? shownId : nil)) {
                 detail
                     .navigationBarBackButtonHidden(!canClose)
-                    .modifier(SidecarPageFollowing(state: state, host: host))
+                    .modifier(SidecarPageFollowing(state: state, open: open, host: host))
             }
             // Back closes the detail first, and then leaves the page
             .navigationBarBackButtonHidden(besideId != nil)
@@ -142,7 +158,7 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
             }
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
-        .modifier(SidecarPageFollowing(state: state, host: host))
+        .modifier(SidecarPageFollowing(state: state, open: open, host: host))
         .onChange(of: openId) { _ in
             state.leftId = nil
         }
@@ -155,7 +171,7 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
 
     @ViewBuilder
     private var list: some View {
-        if host.ready == nil, !host.state.isWorking {
+        if open.isMissing(host) {
             SidecarHostStateView()
         } else {
             parts.content(holder.screen, holder.controller) { key in
@@ -212,7 +228,7 @@ private struct SidecarDetailPanes<Controller: SidecarScreenController, Content: 
 /// another view for another thing, which starts at its top.
 private struct SidecarDetailPage<Controller: SidecarScreenController, Content: View, Detail: View>: View {
     @ObservedObject var state: SidecarDetailState<Controller>
-    @ObservedObject var holder: SidecarScreenHolder<SidecarSource, Controller>
+    @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
     let parts: SidecarDetailParts<Controller, Content, Detail>
 
     var body: some View {
@@ -233,6 +249,7 @@ private struct SidecarPageFollowing<Controller: SidecarScreenController>: ViewMo
     @State private var viewId = UUID()
 
     let state: SidecarDetailState<Controller>
+    let open: SidecarPageOpen<Controller>
     @ObservedObject var host: SidecarHost
 
     func body(content: Content) -> some View {
@@ -252,17 +269,14 @@ private struct SidecarPageFollowing<Controller: SidecarScreenController>: ViewMo
             .onChange(of: presentationActive) { isActive in
                 follow(isActive: isActive)
             }
-            .onChange(of: host.ready?.id) { _ in
+            .onChange(of: open.now(host)?.id) { _ in
                 follow(isActive: presentationActive)
             }
     }
 
     @MainActor
     private func follow(isActive: Bool) {
-        state.follow(
-            host.source,
-            id: host.ready.map { AnyHashable($0.id) },
-            isShown: state.presence.isOnScreen && isActive
-        )
+        let now = open.now(host)
+        state.follow(now?.open, id: now?.id, isShown: state.presence.isOnScreen && isActive)
     }
 }

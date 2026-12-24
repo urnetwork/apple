@@ -56,7 +56,7 @@ struct SidecarPagesTests {
     }
 
     @Test func anotherSidecarStartsWithNothingOfTheOneBefore() {
-        let state = SidecarDetailState<Controller> { _ in nil }
+        let state = SidecarDetailState<Controller>()
         state.follow(nil, id: 1, isShown: false)
         state.openKey = "cap"
         state.last.keep((screen: Screen(version: 1), openKey: "cap"))

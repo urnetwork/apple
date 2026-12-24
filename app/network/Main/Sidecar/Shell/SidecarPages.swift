@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import URnetworkSdk
 
 /// The pages of one window's Account, each by its kind. It keeps none alive:
 /// a page goes with the last view of it.
@@ -69,9 +70,44 @@ final class SidecarTaken<State: AnyObject>: ObservableObject {
     }
 }
 
+/// What a page opens its controller on.
+enum SidecarPageOpen<Controller> {
+    /// the sidecar: without one there is no page, and it says why
+    case sidecar((SidecarSource) -> Controller?)
+    /// the sign-in alone, for what the server keeps of an account: the page is
+    /// there on a device where no sidecar runs, too
+    case signIn((SdkApi) -> Controller?)
+
+    /// The opener on what there is now, nil while there is nothing to open on.
+    /// `id` is another for each sidecar, or each sign-in.
+    @MainActor
+    func now(_ host: SidecarHost) -> (open: () -> Controller?, id: AnyHashable)? {
+        switch self {
+        case .sidecar(let open):
+            guard let id = host.ready?.id, let source = host.source else { return nil }
+            return ({ open(source) }, AnyHashable(id))
+        case .signIn(let open):
+            guard let signIn = host.signIn else { return nil }
+            return ({ open(signIn.api) }, signIn.id)
+        }
+    }
+
+    /// Whether the page says why there is no sidecar, in the place of its list.
+    @MainActor
+    func isMissing(_ host: SidecarHost) -> Bool {
+        switch self {
+        case .sidecar:
+            return host.ready == nil && !host.state.isWorking
+        case .signIn:
+            return false
+        }
+    }
+}
+
 @MainActor
 final class SidecarDetailState<Controller: SidecarScreenController>: ObservableObject {
-    let holder: SidecarScreenHolder<SidecarSource, Controller>
+    /// its source is the opener on what there is now (SidecarPageOpen)
+    let holder = SidecarScreenHolder<() -> Controller?, Controller> { $0() }
     let fields = SidecarFields()
     let presence = SidecarScreenPresence()
     /// what the detail last showed, for while it slides away
@@ -85,16 +121,12 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
     /// the detail has room beside the list. Written while the page is drawn
     var isBeside = false
 
-    /// the sidecar that all of it is of
+    /// the sidecar, or the sign-in, that all of it is of
     private var sourceId: AnyHashable?
 
-    init(_ open: @escaping (SidecarSource) -> Controller?) {
-        holder = SidecarScreenHolder(open)
-    }
-
-    /// The holder's, whose controller goes with its sidecar. The next one may
+    /// The holder's, whose controller goes with its source. The next one may
     /// be another person's, so what was open and typed goes too.
-    func follow(_ source: SidecarSource?, id: AnyHashable?, isShown: Bool) {
+    func follow(_ open: (() -> Controller?)?, id: AnyHashable?, isShown: Bool) {
         if sourceId != nil, id != sourceId {
             openKey = nil
             leftId = nil
@@ -102,7 +134,7 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
             fields.forget()
         }
         sourceId = id
-        holder.follow(source, id: id, isShown: isShown)
+        holder.follow(open, id: id, isShown: isShown)
     }
 }
 

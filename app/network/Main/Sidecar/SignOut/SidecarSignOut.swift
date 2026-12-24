@@ -34,13 +34,16 @@ final class SidecarSignOut: ObservableObject {
     @Published private(set) var screen: SignOutScreen?
 
     private let open: () -> SignOutAsking?
+    private let left: () -> Void
     private var controller: SignOutAsking?
     private var stopListening: (() -> Void)?
     private var signedOut: (() -> Void)?
 
-    /// `open` gives nil where this app has no sidecar to ask.
-    init(open: @escaping () -> SignOutAsking?) {
+    /// `open` gives nil where this app has no sidecar to ask. `left` is called
+    /// once this device is out of its network, before the app signs out.
+    init(open: @escaping () -> SignOutAsking?, left: @escaping () -> Void = {}) {
         self.open = open
+        self.left = left
     }
 
     /// Asks the person, unless a question is up. `signedOut` signs the app
@@ -109,6 +112,7 @@ final class SidecarSignOut: ObservableObject {
         if next.stepId == SignOutStep.done {
             let signedOut = self.signedOut
             forget()
+            left()
             signedOut?()
         } else {
             screen = next.isAsking ? next : nil

@@ -75,6 +75,7 @@ final class PickedFolders: @unchecked Sendable {
 
     /// Keeps a folder that the person has just picked, and answers the path
     /// the sidecar knows it by.
+    @discardableResult
     func keep(_ folder: URL) -> String {
         let path = Self.path(of: folder)
         lock.withLock {
@@ -100,6 +101,19 @@ final class PickedFolders: @unchecked Sendable {
             for path in Set(stored.keys).union(held.keys).subtracting(wanted) {
                 held.removeValue(forKey: path).map(grants.stop)
                 store(nil, for: path)
+            }
+        }
+    }
+
+    /// This Mac has left the network: nothing of its folders stays, nor where
+    /// they were.
+    func forget() {
+        lock.withLock {
+            held.values.forEach(grants.stop)
+            held = [:]
+            asked = []
+            if let key {
+                defaults.removeObject(forKey: key)
             }
         }
     }

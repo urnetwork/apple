@@ -33,9 +33,14 @@ final class SidecarHost: ObservableObject {
     var onReady: (Ready?) -> Void = { _ in }
 
     /// The person's Sign out, which leaves the network first.
-    private(set) lazy var signOut = SidecarSignOut { [weak self] in
-        self?.connection.openSignOut()
-    }
+    private(set) lazy var signOut = SidecarSignOut(
+        open: { [weak self] in self?.connection.openSignOut() },
+        left: {
+            #if os(macOS)
+            PickedFolders.shared.forget()
+            #endif
+        }
+    )
     /// the sign-in now, whether or not the shell is open for it
     private weak var signedInDevice: SdkDeviceRemote?
 

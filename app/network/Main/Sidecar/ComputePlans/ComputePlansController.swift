@@ -482,10 +482,7 @@ private extension ComputePlansScreen {
         )
         suggestionId = snapshot.suggestion
         handoffs = sidecarValues(snapshot.handoffs?.len(), { snapshot.handoffs?.get($0) }) {
-            Handoff(
-                id: $0.handoffId, kindId: $0.kind, productId: $0.productId, accountId: $0.accountId, url: $0.url,
-                proofId: $0.proofId
-            )
+            Handoff($0)
         }
         self.savedState = savedState
     }
@@ -507,7 +504,16 @@ private extension ComputePlansScreen.OtherPlan {
     }
 }
 
-private extension ComputePlansScreen.Button {
+extension ComputePlansScreen.Handoff {
+    init(_ handoff: SdkSidecarComputeHandoff) {
+        self.init(
+            id: handoff.handoffId, kindId: handoff.kind, productId: handoff.productId, accountId: handoff.accountId,
+            url: handoff.url, proofId: handoff.proofId
+        )
+    }
+}
+
+extension ComputePlansScreen.Button {
     init(_ button: SdkSidecarComputeButton) {
         self.init(
             actId: button.act,

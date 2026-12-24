@@ -21,6 +21,9 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let isRoleSigned: Bool
         /// signed in through the identity provider, and waits for an admin
         let isPending: Bool
+        /// joined while every seat was taken, and has no access until one is
+        /// free or bought
+        let isWaitingForSeat: Bool
         let isMe: Bool
     }
 
@@ -125,6 +128,7 @@ final class TeamPeopleController: SidecarScreenController {
             roleId: row.roleId,
             isRoleSigned: row.roleSigned,
             isPending: row.pending,
+            isWaitingForSeat: row.waitingForSeat,
             isMe: row.me
         )
     }

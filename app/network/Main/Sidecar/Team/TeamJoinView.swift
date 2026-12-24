@@ -41,9 +41,9 @@ private struct TeamJoinPage: View {
             ) {
                 if screen.isJoined {
                     KitSection {
-                        KitMessage(text: sidecarText("team_join_done"))
+                        KitMessage(text: screen.joinedWords)
                     }
-                    .onAppear { KitAnnouncement.say(sidecarText("team_join_done")) }
+                    .onAppear { KitAnnouncement.say(screen.joinedWords) }
                 } else {
                     form
                 }

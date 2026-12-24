@@ -31,6 +31,9 @@ enum BotRoute: SidecarRoute {
     /// what is left open (T35), of every run and at its top where these are ""
     case leftOpen(agentId: String, runId: String, itemId: String)
 
+    /// a page of Account that the Bot's pages lead to, over them: the models'
+    /// settings, the plans and the compute balance
+    case account(SidecarAccountRoute)
     /// the runs in sessions of other harnesses (T19), at one of them, "" for
     /// the list
     case attachedRuns(runId: String)

@@ -131,6 +131,7 @@ final class SidecarPhoneConnection {
         self.host = host
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())
+        host.setCloudKey(SidecarCloudKeys())
         listenerSub = host.add(SidecarPhoneChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {

@@ -188,6 +188,7 @@ struct MainView: View {
                 .accessibilityHidden(true)
         )
         .tellsSidecarOfBeta(device: device)
+        .hasComputePlans(api: api, urApiService: urApiService)
         .environmentObject(subscriptionBalanceViewModel)
         .environmentObject(subscriptionManager)
         .environmentObject(stripeSubscriptionStore)

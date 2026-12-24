@@ -2,14 +2,63 @@
 //  TeamController.swift
 //  URnetwork
 //
-//  The Team as a whole, and the person's networks (DESIGN-UI A3, TM1), as the
-//  sdk's controller has them (sidecar_team_view_controller.go).
+//  The Team as a whole, and the person's networks (DESIGN-UI A3, A4, TM1), as
+//  the sdk's controller has them (sidecar_team_view_controller.go).
 //
 
 import Foundation
 import URnetworkSdk
 
 struct TeamScreen: SidecarScreenValue {
+    struct Row: Identifiable {
+        /// an SdkSidecarTeamRow*
+        let id: String
+        /// nil where it isn't known
+        let count: Int64?
+        /// there are more than `count`
+        let isMore: Bool
+        let isEnabled: Bool
+        let reasonId: String
+    }
+
+    struct Section: Identifiable {
+        /// an SdkSidecarTeamSection*
+        let id: String
+        let rows: [Row]
+    }
+
+    /// What waits for the person.
+    struct Waits: Identifiable {
+        /// an SdkSidecarTeamAttention*
+        let id: String
+        let count: Int64
+    }
+
+    /// Whether the Team pays for its people's data on other people's sites.
+    struct Charges {
+        struct Change: Identifiable {
+            let id: Int64
+            let stateId: String
+            let refusal: TeamRefusal?
+        }
+
+        let isAllowed: Bool
+        /// why the person can't change it now, "" where they can
+        let reasonId: String
+        let change: Change?
+    }
+
+    /// Deleting the Team, bound to the one it was opened for.
+    struct Deletion: Identifiable {
+        let id: Int64
+        let stateId: String
+        let networkId: String
+        /// written by a person
+        let networkName: String
+        let canConfirm: Bool
+        let refusal: TeamRefusal?
+    }
+
     struct Network: Identifiable {
         let id: String
         /// written by a person
@@ -30,8 +79,27 @@ struct TeamScreen: SidecarScreenValue {
 
     var version: Int64 = 0
     var shown = KitShown.loading
+    /// an SdkSidecarTeamAccount*
+    var accountId = ""
     /// written by a person
     var networkName = ""
+    /// "" while no device has verified it
+    var roleId = ""
+    var tierId = ""
+    /// nil while they aren't known
+    var seats: (used: Int64, paid: Int64)?
+    /// the most urgent first
+    var waits: [Waits] = []
+    var sections: [Section] = []
+    /// nil where there is no such switch
+    var charges: Charges?
+    var canAdd = false
+    var addReasonId = ""
+    var canJoin = false
+    var hasServices = false
+    var canDelete = false
+    var deleteReasonId = ""
+    var deletion: Deletion?
 
     var networksShown = KitShown.loading
     var networks: [Network] = []
@@ -60,7 +128,54 @@ final class TeamController: SidecarScreenController {
         var next = TeamScreen()
         next.version = snapshot.version
         next.shown = KitShown(snapshot.read)
+        next.accountId = snapshot.accountId
         next.networkName = snapshot.networkName
+        next.roleId = snapshot.roleId
+        next.tierId = snapshot.tierId
+        next.seats = snapshot.seatsKnown ? (used: snapshot.seatsUsed, paid: snapshot.seatsPaid) : nil
+        next.waits = sidecarValues(snapshot.attention?.len(), { snapshot.attention?.get($0) }) {
+            .init(id: $0.id_, count: $0.count)
+        }
+        next.sections = sidecarValues(snapshot.sections?.len(), { snapshot.sections?.get($0) }) { section in
+            .init(id: section.id_, rows: sidecarValues(section.rows?.len(), { section.rows?.get($0) }) {
+                .init(
+                    id: $0.id_,
+                    count: $0.hasCount ? $0.count : nil,
+                    isMore: $0.countOver,
+                    isEnabled: $0.enabled,
+                    reasonId: $0.reasonId
+                )
+            })
+        }
+        next.charges = snapshot.charges.map { charges in
+            .init(
+                isAllowed: charges.allowed,
+                reasonId: charges.reasonId,
+                change: charges.change.map {
+                    .init(
+                        id: $0.id_,
+                        stateId: $0.stateId,
+                        refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
+                    )
+                }
+            )
+        }
+        next.canAdd = snapshot.showAdd
+        next.addReasonId = snapshot.addReasonId
+        next.canJoin = snapshot.showJoin
+        next.hasServices = snapshot.showServices
+        next.canDelete = snapshot.showDelete
+        next.deleteReasonId = snapshot.deleteReasonId
+        next.deletion = snapshot.deletion.map {
+            .init(
+                id: $0.id_,
+                stateId: $0.stateId,
+                networkId: $0.networkId,
+                networkName: $0.networkName,
+                canConfirm: $0.canConfirm,
+                refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
+            )
+        }
         // nil until openNetworks asked for them
         next.networksShown = KitShown(snapshot.networksRead)
         next.networks = sidecarValues(snapshot.networks?.len(), { snapshot.networks?.get($0) }) {
@@ -89,6 +204,20 @@ final class TeamController: SidecarScreenController {
     /// Reads the person's networks, each time their page shows.
     func openNetworks() { team.openNetworks() }
     func go(to network: TeamScreen.Network) { team.switchNetwork(network.id) }
+
+    /// On is sent at once; off is asked first, as a change to confirm.
+    func setCharges(isAllowed: Bool) { team.openCharges(isAllowed) }
+    func confirm(_ change: TeamScreen.Charges.Change) { team.confirmCharges(change.id) }
+    func close(_ change: TeamScreen.Charges.Change) { team.closeCharges(change.id) }
+
+    func askDeletion() { team.openDeletion() }
+    func set(_ deletion: TeamScreen.Deletion, name: String) { team.setDeletionName(deletion.id, name: name) }
+    func close(_ deletion: TeamScreen.Deletion) { team.cancelDeletion(deletion.id) }
+    /// `gone` runs once, on an sdk thread, when the Team is deleted, whether or
+    /// not the page is still there.
+    func confirm(_ deletion: TeamScreen.Deletion, gone: @escaping (_ networkId: String) -> Void) {
+        team.confirmDeletion(deletion.id, listener: TeamGone(gone))
+    }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -101,5 +230,17 @@ private final class TeamChanges: NSObject, SdkSidecarTeamViewListenerProtocol {
 
     func teamChanged() {
         changed()
+    }
+}
+
+private final class TeamGone: NSObject, SdkSidecarTeamDeletedListenerProtocol {
+    private let gone: (String) -> Void
+
+    init(_ gone: @escaping (String) -> Void) {
+        self.gone = gone
+    }
+
+    func teamDeleted(_ networkId: String?) {
+        gone(networkId ?? "")
     }
 }

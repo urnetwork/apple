@@ -216,7 +216,7 @@ private struct TeamSyncSheet: View {
             let isSending = sync.stateId == SdkSidecarTeamStepSending
             SidecarQuestion(
                 title: title,
-                message: sidecarText(effectId),
+                message: sidecarText(effectWordsId),
                 confirm: KitAction(
                     label: sync.isNewToken ? String(localized: "Create") : title,
                     isDanger: !sync.isNewToken || sync.endsToken
@@ -228,7 +228,7 @@ private struct TeamSyncSheet: View {
         }
     }
 
-    private var effectId: String {
+    private var effectWordsId: String {
         guard sync.isNewToken else { return "team_sync_turn_off_effect" }
         return sync.endsToken ? "team_sync_new_token_effect" : "team_secret_once"
     }

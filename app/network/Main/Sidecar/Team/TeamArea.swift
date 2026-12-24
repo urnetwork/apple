@@ -10,6 +10,7 @@ import SwiftUI
 
 enum TeamRoute: Hashable {
     case home
+    case people
     /// the person's networks, to go to another
     case networks
     /// Join a Team, from a network of the person's own
@@ -22,6 +23,9 @@ enum TeamRoute: Hashable {
     /// the identity provider and the directory sync
     case signIn
     case domains
+    case audit
+    /// where the audit log is sent
+    case webhooks
 }
 
 struct TeamArea: View {
@@ -30,8 +34,10 @@ struct TeamArea: View {
 
     var body: some View {
         switch route {
-        case .home, .waiting:
-            SidecarComing(title: sidecarText("account_team"), line: sidecarText("coming_team_line"))
+        case .home:
+            TeamView(open: open)
+        case .people:
+            TeamPeopleView()
         case .networks:
             TeamNetworksView()
         case .join:
@@ -42,10 +48,16 @@ struct TeamArea: View {
             TeamAuthKeysView()
         case .oauthClients:
             TeamOauthClientsView()
+        case .waiting:
+            TeamWaitingView()
         case .signIn:
             TeamSignInView()
         case .domains:
             TeamDomainsView()
+        case .audit:
+            TeamAuditView(open: open)
+        case .webhooks:
+            TeamWebhooksView()
         }
     }
 }

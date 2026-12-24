@@ -16,6 +16,7 @@ struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
     @StateObject private var taken = SidecarTaken<SidecarScreenState<Controller>>()
 
     private let pageId: AnyHashable?
+    private let isPart: Bool
     private let open: SidecarPageOpen<Controller>
     private let content: (Controller.Screen?, Controller?) -> Content
 
@@ -27,28 +28,35 @@ struct SidecarScreen<Controller: SidecarScreenController, Content: View>: View {
     /// `pageId` names the page among those of its controller. With it, a resize
     /// that builds the page anew in the other layout goes on with the same
     /// controller, which a page with a secret that is given once needs.
+    ///
+    /// `isPart` is for a part of another page, which says nothing of a sidecar
+    /// that is missing. Its content has to draw a view at all times, nil given
+    /// or not: without one it never appears, and nothing starts.
     init(
         pageId: AnyHashable? = nil,
+        isPart: Bool = false,
         open: @escaping (SidecarSource) -> Controller?,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
     ) {
-        self.init(pageId: pageId, on: .sidecar(open), content: content)
+        self.init(pageId: pageId, isPart: isPart, on: .sidecar(open), content: content)
     }
 
     /// The same, for a page that may open on the sign-in alone.
     init(
         pageId: AnyHashable? = nil,
+        isPart: Bool = false,
         on open: SidecarPageOpen<Controller>,
         @ViewBuilder content: @escaping (Controller.Screen?, Controller?) -> Content
     ) {
         self.pageId = pageId
+        self.isPart = isPart
         self.open = open
         self.content = content
     }
 
     var body: some View {
         let state = taken.take(from: pageId == nil ? nil : pages, id: pageId) { SidecarScreenState() }
-        SidecarScreenBody(state: state, holder: state.holder, open: open, content: content)
+        SidecarScreenBody(state: state, holder: state.holder, isPart: isPart, open: open, content: content)
     }
 }
 
@@ -57,12 +65,13 @@ private struct SidecarScreenBody<Controller: SidecarScreenController, Content: V
 
     let state: SidecarScreenState<Controller>
     @ObservedObject var holder: SidecarScreenHolder<() -> Controller?, Controller>
+    let isPart: Bool
     let open: SidecarPageOpen<Controller>
     @ViewBuilder let content: (Controller.Screen?, Controller?) -> Content
 
     var body: some View {
         Group {
-            if open.isMissing(host) {
+            if open.isMissing(host), !isPart {
                 SidecarHostStateView()
             } else {
                 content(holder.screen, holder.controller)

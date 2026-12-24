@@ -118,6 +118,19 @@ final class PickedFolders: @unchecked Sendable {
         }
     }
 
+    /// The same for a network that was deleted, whoever is signed in now.
+    func forget(networkId gone: String) {
+        guard !gone.isEmpty else { return }
+        lock.withLock {
+            if gone == networkId {
+                held.values.forEach(grants.stop)
+                held = [:]
+                asked = []
+            }
+            defaults.removeObject(forKey: Self.key(of: gone))
+        }
+    }
+
     // MARK: with the lock held
 
     private func openMissing() {
@@ -135,7 +148,9 @@ final class PickedFolders: @unchecked Sendable {
         }
     }
 
-    private var key: String? { networkId.map { "sidecar.folders.\($0)" } }
+    private var key: String? { networkId.map(Self.key(of:)) }
+
+    private static func key(of networkId: String) -> String { "sidecar.folders.\(networkId)" }
 
     private var stored: [String: Data] {
         key.flatMap { defaults.dictionary(forKey: $0) as? [String: Data] } ?? [:]

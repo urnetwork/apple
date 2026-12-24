@@ -95,7 +95,7 @@ struct ComposeFields: View {
                     ComposeAttachButton(screen: screen, picks: picks, controller: controller)
                 }
             }
-            ComposeFileRows(screen: screen, controller: controller)
+            ComposeFileRows(screen: screen, picks: picks, controller: controller)
             ComposeTextArea(text: typed(.text, $texts.text), isLocked: screen.isLocked)
                 .focused($focus, equals: .text)
         }

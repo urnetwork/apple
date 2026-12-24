@@ -38,6 +38,23 @@ struct MailFilesTests {
         }
     }
 
+    @Test func oneThatIsStoppedLeavesNothing() throws {
+        try withFolder { folder in
+            let file = folder.appendingPathComponent("long.bin")
+            try Data(count: 3 << 20).write(to: file)
+            let copies = folder.appendingPathComponent("copies")
+            var parts = 0
+            #expect(throws: CancellationError.self) {
+                try MailFiles.copy(file, into: copies, maxByteCount: 4 << 20, isStopped: {
+                    parts += 1
+                    return parts == 2
+                })
+            }
+            #expect(parts == 2)
+            #expect(try FileManager.default.contentsOfDirectory(atPath: copies.path) == [])
+        }
+    }
+
     @Test func oneThatCannotBeReadLeavesNothing() throws {
         try withFolder { folder in
             let copies = folder.appendingPathComponent("copies")

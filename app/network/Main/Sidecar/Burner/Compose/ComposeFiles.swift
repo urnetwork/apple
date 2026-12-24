@@ -10,12 +10,13 @@
 import SwiftUI
 import URnetworkSdk
 
-/// The files the person picked last: they are being copied, or one of them
-/// couldn't be.
+/// The files the person picked last, on their way into the message.
 @MainActor
 final class ComposePicks: ObservableObject {
     @Published private(set) var isBusy = false
+    /// the system's dialog gave no files
     @Published private(set) var hasFailed = false
+    private var copies: [String: PickedFile] = [:]
 
     func attach(_ picked: Result<[URL], Error>, maxByteCount: Int64, to controller: ComposeController?) {
         guard case .success(let files) = picked, let controller else {
@@ -25,22 +26,57 @@ final class ComposePicks: ObservableObject {
         guard !files.isEmpty, !isBusy else { return }
         isBusy = true
         hasFailed = false
+        // each has its row before the first is copied, so that the message never
+        // goes without one unsaid
+        let expected = files.map { file in
+            (id: controller.expectCopy(file.lastPathComponent), file: PickedFile(file, maxByteCount: maxByteCount))
+        }
+        copies = Dictionary(expected.map { ($0.id, $0.file) }) { $1 }
         Task {
-            var hasFailed = false
-            for file in files {
-                let copy = await Task.detached { Self.copy(file, maxByteCount: maxByteCount) }.value
-                if let copy {
-                    controller.attachCopy(file.lastPathComponent, at: copy.path)
-                } else {
-                    hasFailed = true
-                }
+            for (id, file) in expected {
+                let copy = await Task.detached { file.copy() }.value
+                controller.attachExpected(id, at: copy?.path ?? "")
             }
-            self.hasFailed = hasFailed
+            copies = [:]
             isBusy = false
         }
     }
 
-    nonisolated private static func copy(_ file: URL, maxByteCount: Int64) -> URL? {
+    /// The person took its row off.
+    func stop(_ id: String) { copies[id]?.stop() }
+}
+
+/// One file that the person picked. It is copied on one thread, and stopped from
+/// any.
+private final class PickedFile: @unchecked Sendable {
+    private let file: URL
+    private let maxByteCount: Int64
+    private let coordinator = NSFileCoordinator()
+    private let lock = NSLock()
+    private var hasStopped = false
+
+    init(_ file: URL, maxByteCount: Int64) {
+        self.file = file
+        self.maxByteCount = maxByteCount
+    }
+
+    func stop() {
+        lock.lock()
+        hasStopped = true
+        lock.unlock()
+        // one that is still coming from the cloud
+        coordinator.cancel()
+    }
+
+    private var isStopped: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return hasStopped
+    }
+
+    /// nil where it couldn't be read, or was stopped.
+    func copy() -> URL? {
+        guard !isStopped else { return nil }
         // it can be read only inside the scope
         let isScoped = file.startAccessingSecurityScopedResource()
         defer {
@@ -51,8 +87,13 @@ final class ComposePicks: ObservableObject {
         var copy: URL?
         var refusal: NSError?
         // one that is in the cloud comes here first
-        NSFileCoordinator().coordinate(readingItemAt: file, options: .withoutChanges, error: &refusal) { file in
-            copy = try? MailFiles.copy(file, into: MailFiles.picked, maxByteCount: maxByteCount)
+        coordinator.coordinate(readingItemAt: file, options: .withoutChanges, error: &refusal) { file in
+            copy = try? MailFiles.copy(
+                file,
+                into: MailFiles.picked,
+                maxByteCount: maxByteCount,
+                isStopped: { self.isStopped }
+            )
         }
         return copy
     }
@@ -91,6 +132,7 @@ struct ComposeAttachButton: View {
 /// among them, for the person to take off.
 struct ComposeFileRows: View {
     let screen: ComposeScreen
+    let picks: ComposePicks
     let controller: ComposeController?
 
     var body: some View {
@@ -121,13 +163,13 @@ struct ComposeFileRows: View {
     }
 
     private func end(_ file: ComposeScreen.File) -> KitEnd {
-        if file.isReading {
-            return .busy
-        }
         if screen.isLocked {
             return .none
         }
-        return .act(KitAction(label: String(localized: "Remove")) { controller?.removeFile(file.id) })
+        return .act(KitAction(label: String(localized: "Remove")) {
+            controller?.removeFile(file.id)
+            picks.stop(file.id)
+        })
     }
 }
 

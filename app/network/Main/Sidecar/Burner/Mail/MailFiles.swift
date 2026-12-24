@@ -27,8 +27,13 @@ enum MailFiles {
 
     /// Copies a file the person picked into `folder` and gives where. Of one
     /// longer than `maxByteCount` it takes no more than a byte past that: the
-    /// sdk refuses it for its size, by its name.
-    static func copy(_ file: URL, into folder: URL, maxByteCount: Int64) throws -> URL {
+    /// sdk refuses it for its size, by its name. One that is stopped leaves nothing.
+    static func copy(
+        _ file: URL,
+        into folder: URL,
+        maxByteCount: Int64,
+        isStopped: () -> Bool = { false }
+    ) throws -> URL {
         let input = try FileHandle(forReadingFrom: file)
         defer { try? input.close() }
         try FileManager.default.createDirectory(
@@ -45,6 +50,7 @@ enum MailFiles {
             defer { try? output.close() }
             var left = max(0, maxByteCount) + 1
             while 0 < left, let part = try input.read(upToCount: Int(min(left, 1 << 20))), !part.isEmpty {
+                guard !isStopped() else { throw CancellationError() }
                 try output.write(contentsOf: part)
                 left -= Int64(part.count)
             }

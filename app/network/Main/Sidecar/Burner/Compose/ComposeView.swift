@@ -224,8 +224,7 @@ private struct ComposeFoot: View {
                 action: KitAction(
                     label: screen.isWaiting || screen.isMaybeSent
                         ? sidecarText("burner_send_again") : sidecarText("burner_send"),
-                    // a file the person picked goes along
-                    isEnabled: screen.canSend && !picks.isBusy
+                    isEnabled: screen.canSend
                 ) {
                     controller?.sendMail()
                 },

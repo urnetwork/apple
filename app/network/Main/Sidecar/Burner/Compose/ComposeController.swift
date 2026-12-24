@@ -357,8 +357,11 @@ final class ComposeController: SidecarScreenController {
     func removeRecipient(_ address: String, from field: String) { compose.removeRecipient(field, address: address) }
     func setSubject(_ text: String, number: Int64) { compose.setSubject(text, number: number) }
     func setText(_ text: String, number: Int64) { compose.setText(text, number: number) }
-    /// The app's own copy of a file, which the sdk removes.
-    func attachCopy(_ name: String, at path: String) { compose.attachCopy(name, path: path) }
+    /// Names a file that the app is about to copy, and answers its row's id.
+    func expectCopy(_ name: String) -> String { compose.expectCopy(name) }
+    /// The app's own copy for that row, which the sdk removes; "" where there is
+    /// none.
+    func attachExpected(_ id: String, at path: String) { compose.attachExpected(id, path: path) }
     func removeFile(_ id: String) { compose.removeFile(id) }
     func checkAgain() { compose.checkAgain() }
     func setSendWhenApproved(_ isOn: Bool) { compose.setSendWhenApproved(isOn) }

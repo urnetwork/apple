@@ -192,7 +192,7 @@ struct BotProgramsTests {
         ]
         let stays: [SidecarHostState] = [
             .unenrolled(reason: SidecarPhoneName.unenrolledExpired),
-            .unavailable(code: SidecarPhoneName.unavailableOpenFailed), .locked, .starting,
+            .unavailable(code: SidecarPhoneName.unavailableOpenFailed), .locked(), .starting,
         ]
         #expect(gone.allSatisfy(BotNoticeOwner.forgets))
         #expect(!stays.contains(where: BotNoticeOwner.forgets))

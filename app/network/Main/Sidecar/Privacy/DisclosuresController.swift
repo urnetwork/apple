@@ -14,7 +14,6 @@ struct DisclosuresScreen: SidecarScreenValue {
         let version: Int64
         /// an SdkSidecarDisclosureGroup*
         let groupId: String
-        let disclosureId: String
         let label: String
         let summary: String
         /// an SdkSidecarDisclosure*
@@ -89,7 +88,6 @@ final class DisclosuresController: SidecarScreenController {
                         id: $0.key,
                         version: $0.version,
                         groupId: $0.groupId,
-                        disclosureId: $0.disclosureId,
                         label: $0.labelText,
                         summary: $0.summary,
                         standingId: $0.standingId,

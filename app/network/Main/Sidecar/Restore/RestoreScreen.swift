@@ -80,6 +80,8 @@ struct RestoreScreen {
     /// holds a storage already.
     var isOver: Bool { stateId == SdkSidecarStorageRestoreNone && errorId.isEmpty && actId.isEmpty }
 
+    /// It takes a while, and stops with the app.
+    var isBusy: Bool { !actId.isEmpty && !isGivingUp }
     var isGoingOn: Bool { actId == SdkSidecarStorageRestoreActGoOn }
     var isGivingUp: Bool { actId == SdkSidecarStorageRestoreActGiveUp }
 

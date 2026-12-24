@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"runtime"
 	"strconv"
@@ -91,6 +92,7 @@ const (
 	keychainIoNetworkApp    = "app/network/NetworkApp.swift"
 	keychainIoBittensor     = "app/network/Main/Account/Earnings/BittensorKey/BittensorLocalKeyStore.swift"
 	keychainIoSidecar       = "app/network/Shared/Sidecar/Core/SidecarKeychainStore.swift"
+	keychainIoPresence      = "app/network/Shared/Sidecar/Core/SidecarPresenceKeys.swift"
 )
 
 // The code of a swift source: comments and the text of string literals are
@@ -371,6 +373,11 @@ const keychainIoWalletKeychain = "struct SystemBittensorKeychain: BittensorKeych
 // its own (test-sidecar-foundation_test.go holds the app to that).
 const keychainIoSidecarKeychain = "struct SystemSidecarKeychain: SidecarKeychain {"
 
+// The device's approval keys, the same: the sdk's to make, find, use and drop,
+// on goroutines of its own, and a signature waits there for the person
+// (TestTheApprovalKeysAreTheSdksToCall).
+const keychainIoPresenceChip = "struct SecureEnclavePresenceChip: SidecarPresenceChip {"
+
 // No app code calls the keychain outside the keychain queue: every keychain
 // call is in a store, and every call of a store's keychain functions is in a
 // closure the keychain queue runs, so none runs on the main actor.
@@ -400,6 +407,9 @@ func TestNoKeychainCallOutsideTheKeychainQueue(t *testing.T) {
 		}
 		if rel == keychainIoSidecar {
 			layers = append(layers, keychainIoBody(t, rel, code, keychainIoSidecarKeychain))
+		}
+		if rel == keychainIoPresence {
+			layers = append(layers, keychainIoBody(t, rel, code, keychainIoPresenceChip))
 		}
 		exempt := [][2]int{}
 		if rel == keychainIoNetworkApp {
@@ -444,6 +454,31 @@ func TestNoKeychainCallOutsideTheKeychainQueue(t *testing.T) {
 	if 0 < len(offQueue) {
 		t.Fatalf("the keychain is called outside the keychain queue, where it waits on securityd on the main actor or out of order:\n%s",
 			strings.Join(offQueue, "\n"))
+	}
+}
+
+// The app hands the approval keys to the sdk and calls none of them itself: a
+// call of its own would wait for the keychain, or for the person, on the main
+// actor.
+func TestTheApprovalKeysAreTheSdksToCall(t *testing.T) {
+	uses := map[string][]string{}
+	for _, rel := range keychainIoAppSources(t) {
+		code := keychainIoCode(keychainIoRead(t, rel))
+		if rel != keychainIoPresence {
+			for _, use := range regexp.MustCompile(`SidecarPresenceKeys\b[.\w]*|SecureEnclavePresenceChip\b|\b(create|find|remove)PresenceKey\(|\bsign\(withPresenceKey`).FindAllString(code, -1) {
+				uses[rel] = append(uses[rel], use)
+			}
+		}
+	}
+	want := map[string][]string{
+		"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift": {"SidecarPresenceKeys.signers"},
+		"app/network/Main/Sidecar/Privacy/PrivacyView.swift":         {"SidecarPresenceKeys.isSupported"},
+	}
+	if !reflect.DeepEqual(uses, want) {
+		t.Errorf("the app uses the approval keys as %q, want %q", uses, want)
+	}
+	if !strings.Contains(keychainIoRead(t, keychainIoPresence), "SdkNewSidecarPresenceKeySigners(SidecarPresenceKeys(") {
+		t.Error("the approval keys don't go to the sdk")
 	}
 }
 

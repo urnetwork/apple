@@ -101,7 +101,7 @@ final class SupportFormController: SidecarScreenController, SupportWriter {
     }
 
     func setDraft(_ text: String) { form.setDraft(text) }
-    func send() { form.send() }
+    func sendForm() { form.send() }
 
     func setHelp(_ help: SidecarHelp) {
         if !help.reasonId.isEmpty {
@@ -180,7 +180,7 @@ private struct SupportFormPage: View {
                 isSending: screen.isSending,
                 canSend: screen.canSend,
                 isLive: controller != nil,
-                onSend: { controller?.send() }
+                onSend: { controller?.sendForm() }
             )
         }
     }

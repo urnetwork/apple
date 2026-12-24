@@ -66,11 +66,26 @@ struct DeleteAccountResultTests {
 
         let result = await viewModel.deleteAccount()
 
-        guard case .success = result else {
+        guard case .success(let networkId) = result else {
             Issue.record("a completed deletion was reported as failed")
             return
         }
+        // the server didn't name it, and no other network is taken for it
+        #expect(networkId == "")
         #expect(viewModel.isDeletingNetwork == false)
+    }
+
+    /// It may be another network than the one signed in to, whose data stays.
+    @Test func aDeletionSaysWhichNetworkIsGone() async {
+        let gone = SdkNetworkDeleteResult()
+        gone.deletedNetworkId = "0190a1b2-0000-7000-8000-000000000001"
+        let viewModel = SettingsView.ViewModel(api: DeleteResultUrApiService(result: gone))
+
+        guard case .success(let networkId) = await viewModel.deleteAccount() else {
+            Issue.record("a completed deletion was reported as failed")
+            return
+        }
+        #expect(networkId == gone.deletedNetworkId)
     }
 
     @Test func theFailureMessageShowsTheServerReasonAfterTheGenericError() {

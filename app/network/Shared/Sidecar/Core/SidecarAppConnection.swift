@@ -108,7 +108,9 @@ final class SidecarAppConnection {
     /// The sign-in, nil signed out, and the sdk's shell, which says whether
     /// its sidecar may run.
     func setAccount(_ next: Account?, isGateOpen: Bool, shell nextShell: SdkSidecarShellViewController?) {
-        guard let host = host ?? (isGateOpen ? open() : nil) else {
+        // with something of an earlier run here also while the gate is closed:
+        // a sign-out or the end of the account takes that too
+        guard let host = host ?? (isGateOpen || next != nil && Self.hasState ? open() : nil) else {
             if isGateOpen {
                 // no folder of the app's own to keep its state in
                 publish(
@@ -186,10 +188,38 @@ final class SidecarAppConnection {
         host?.retry()
     }
 
-    /// Asks what a sign-out of this phone takes. Nil where the app never had a
-    /// sidecar since it started.
+    /// Asks what a sign-out of this device takes. Nil where it has no sidecar
+    /// and nothing of one.
     func openSignOut() -> SignOutController? {
         host?.openSignOutViewController().map(SignOutController.init)
+    }
+
+    // MARK: a network that was deleted
+
+    /// The server deleted `networkId`, as the person confirmed on this device,
+    /// so what the device keeps of it goes too. `noted` runs once that is on
+    /// file: from there it goes on by itself, at the app's next start too.
+    /// Before the app signs out, since the sdk reads there whose it is.
+    func eraseDeletedNetwork(_ networkId: String, noted: @escaping @MainActor () -> Void) {
+        guard let host else {
+            noted()
+            return
+        }
+        queue.async {
+            host.eraseDeletedNetwork(networkId, callback: nil)
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    noted()
+                }
+            }
+        }
+    }
+
+    /// Opens what asks for a network that was deleted elsewhere, or whose erase
+    /// left something. Nil where this device has nothing of a sidecar.
+    func openDeletedNetwork() -> (() -> DeletedNetworkController?)? {
+        guard let host = host ?? (Self.hasState ? open() : nil) else { return nil }
+        return { host.openDeletedNetworkViewController().map(DeletedNetworkController.init) }
     }
 
     // MARK: the host
@@ -332,9 +362,7 @@ final class SidecarAppConnection {
     /// key in this device's Keychain.
     private static func stateRoot() -> URL? {
         do {
-            var root = try FileManager.default
-                .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-                .appendingPathComponent("Sidecar", isDirectory: true)
+            var root = try stateFolder(create: true)
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
@@ -343,6 +371,19 @@ final class SidecarAppConnection {
         } catch {
             return nil
         }
+    }
+
+    /// An earlier run of the app left something of a sidecar here.
+    private static var hasState: Bool {
+        guard let root = try? stateFolder(create: false) else { return false }
+        return (try? FileManager.default.contentsOfDirectory(atPath: root.path))?.isEmpty == false
+    }
+
+    /// `create` makes the folder it stands in.
+    private static func stateFolder(create: Bool) throws -> URL {
+        try FileManager.default
+            .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: create)
+            .appendingPathComponent("Sidecar", isDirectory: true)
     }
 
     // MARK: where it stands

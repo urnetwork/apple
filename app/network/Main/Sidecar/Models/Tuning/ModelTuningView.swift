@@ -135,7 +135,7 @@ private struct ModelTuningPage: View {
             KitPageNote(sidecarText("tuning_busy", sidecarName(screen.busyName)))
         }
         if screen.stateId != SdkSidecarTuningBetter {
-            startButton(weight: .primary)
+            startButton(.primary)
         }
     }
 
@@ -147,7 +147,7 @@ private struct ModelTuningPage: View {
     /// The way to the form. The page's one filled button, unless something
     /// found stands above it.
     @ViewBuilder
-    private func startButton(weight: KitWeight) -> some View {
+    private func startButton(_ weight: KitWeight) -> some View {
         if screen.canOpenStart {
             let isAgain = !screen.tuningId.isEmpty || screen.inUse != nil
             button(
@@ -202,7 +202,7 @@ private struct ModelTuningPage: View {
                         act: SdkSidecarTuningActUse, weight: .primary
                     )
                 }
-                startButton(weight: .secondary)
+                startButton(.secondary)
             }
             if !result.sentDay.isEmpty {
                 KitPageNote(sidecarText("tuning_sent", TuningWords.day(result.sentDay)))

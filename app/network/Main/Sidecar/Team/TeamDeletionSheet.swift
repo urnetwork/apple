@@ -13,6 +13,7 @@ import URnetworkSdk
 struct TeamDeletionSheet: View {
     @EnvironmentObject private var deviceManager: DeviceManager
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    @EnvironmentObject private var sidecarHost: SidecarHost
 
     let deletion: TeamScreen.Deletion
     let controller: TeamController?
@@ -99,12 +100,12 @@ struct TeamDeletionSheet: View {
     /// page still shows, but never another one made since.
     private func send() {
         let deviceManager = deviceManager
-        guard let device = deviceManager.device else { return }
-        controller?.confirm(deletion) { [weak device] networkId in
+        let host = sidecarHost
+        let signIn = deviceManager.deletingSignIn
+        controller?.confirm(deletion) { networkId in
             DispatchQueue.main.async {
-                guard let device, deviceManager.device === device,
-                      deviceManager.parsedJwt?.networkId?.idStr == networkId else { return }
-                deviceManager.leaveDeletedNetwork(id: networkId)
+                guard signIn.isOf(networkId) else { return }
+                deviceManager.leaveDeletedNetwork(id: networkId, signIn, on: host)
             }
         }
     }

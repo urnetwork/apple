@@ -85,12 +85,16 @@ struct ContentView: View {
                     ProgressView(sidecarText("team_network_switch"))
                         .opacity(opacity)
                 case .authenticate:
-                    LoginNavigationView(
-                        api: api,
-                        loginOrigin: deviceManager.networkLoginOrigin,
-                        handleSuccess: handleSuccessWithJwt
-                    )
-                    .id(deviceManager.networkLoginOrigin.id)
+                    // an account or a Team that is gone, with something of it
+                    // still here, comes before the next sign-in
+                    DeletedNetworkFirst {
+                        LoginNavigationView(
+                            api: api,
+                            loginOrigin: deviceManager.networkLoginOrigin,
+                            handleSuccess: handleSuccessWithJwt
+                        )
+                        .id(deviceManager.networkLoginOrigin.id)
+                    }
                     .opacity(opacity)
 
                 case .main:

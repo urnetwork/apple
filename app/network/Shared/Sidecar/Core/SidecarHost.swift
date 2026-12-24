@@ -95,6 +95,19 @@ final class SidecarHost: ObservableObject {
         connection.retry()
     }
 
+    /// The network `id` is deleted, as the person confirmed on this device: what
+    /// the device keeps of it goes (owner decisions 1170, 1181). `noted` runs
+    /// once that can no longer be missed, and then the app may sign out.
+    func eraseDeletedNetwork(_ id: String, noted: @escaping @MainActor () -> Void) {
+        connection.eraseDeletedNetwork(id, noted: noted)
+    }
+
+    /// For the signed-out app: what asks about a network that is gone, nil
+    /// where this device has nothing of a sidecar.
+    func openDeletedNetwork() -> (() -> DeletedNetworkController?)? {
+        connection.openDeletedNetwork()
+    }
+
     #if os(macOS)
     /// The app quits. `closed` is called once the sidecar has closed and its
     /// folder is free, on any thread; at once where none was open.

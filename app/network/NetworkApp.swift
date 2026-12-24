@@ -1120,12 +1120,17 @@ struct NetworkApp: App {
             // no sdk call while the menu draws
             SlowInternetMenuBarRow(state: menuBarTransportDelayStore.state)
 
-            // this device, the network's devices and its listeners: a click
-            // copies, "Review in app" opens the window (sidecar DESIGN-UI D1)
+            // this device, the network's devices, listeners and programs, and
+            // what is left open: a click copies, or opens the window at the
+            // row's page (sidecar DESIGN-UI D1)
             NetworkMenuSection(
                 state: networkMenuStore.state,
                 copy: { networkMenuStore.copy($0) },
-                openApp: { showWindow() }
+                open: {
+                    // the link waits for the window
+                    deepLinkRouter.open(.place($0))
+                    showWindow()
+                }
             )
             
             Divider()

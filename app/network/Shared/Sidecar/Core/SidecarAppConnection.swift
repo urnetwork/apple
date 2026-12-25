@@ -272,7 +272,14 @@ final class SidecarAppConnection {
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
+        #if UR_PHONE_GO_APPS_OFF
+        // an iPhone and iPad app without Go apps (the build setting
+        // UR_PHONE_GO_APPS): the sdk shows nothing of them, and without an
+        // engine none is built or run
+        host.setGoAppsHidden(true)
+        #else
         host.setGoAppEngine(SidecarGoAppEngineHost())
+        #endif
         #if os(macOS)
         host.setPersonUnlock(SidecarPersonUnlock(
             chip: SidecarKeychainStore.bundleAccessGroup().map(SecureEnclavePresenceChip.init)

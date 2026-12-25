@@ -13,9 +13,11 @@
 //  the page's own policy, which lets nothing connect. All it can ask the app
 //  for is a file of the Go toolchain, by name, in an engine opened to build.
 //
-//  Never in the tunnel extension, which has no web engine and little memory.
+//  Never in the tunnel extension, which has no web engine and little memory,
+//  nor in an iPhone and iPad app that is built without Go apps.
 //
 
+#if !UR_PHONE_GO_APPS_OFF
 import Compression
 import WebKit
 #if os(iOS)
@@ -413,3 +415,4 @@ private struct SidecarGoAppToolchain: Sendable {
         hand(Data(), true)
     }
 }
+#endif

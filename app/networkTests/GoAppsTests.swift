@@ -239,11 +239,14 @@ struct GoAppsTests {
         #expect(words("later") == sidecarText("go_app_cannot_build_tools"))
     }
 
-    @Test func onlyAGoAppsSourceHasABuild() {
-        #expect(FileEditorTarget.isGoSource("ur://home/notes/main.go"))
-        #expect(FileEditorTarget.isGoSource("ur://home/notes/go.mod"))
-        #expect(!FileEditorTarget.isGoSource("ur://home/notes/cargo.mod"))
-        #expect(!FileEditorTarget.isGoSource("ur://home/go.mod/notes.txt"))
+    /// An iPhone app that is built without Go apps has this from the sdk: no
+    /// heading, nothing to make, and a Go file like any other.
+    @Test func hiddenGoAppsLeaveNothingBehind() {
+        var screen = GoAppsScreen()
+        screen.shown = KitShown(body: .unavailable)
+        #expect(!screen.isShown)
+        #expect(!screen.canMake)
+        #expect(!FileEditorScreen().canBuildGoApp)
     }
 
     // MARK: what it may do

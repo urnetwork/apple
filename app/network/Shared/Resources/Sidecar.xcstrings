@@ -369589,6 +369589,901 @@
         }
       }
     },
+    "delete_account_effect" : {
+      "comment" : "Android Account and Team deletion, A3. You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستفقد تسجيل الدخول وعضويتك في كل الفرق وشبكتك الشخصية إن وجدت. ستبقى الفرق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přijdete o přihlášení, členství ve všech týmech a případnou osobní síť. Týmy zůstanou zachovány."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du verlierst deinen Zugang, alle Teammitgliedschaften und dein persönliches Netzwerk, falls vorhanden. Die Teams bleiben bestehen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Θα χάσετε τη σύνδεσή σας, τη συμμετοχή σας σε όλες τις ομάδες και το προσωπικό σας δίκτυο, αν έχετε. Οι ομάδες θα παραμείνουν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll lose your sign-in, your membership in every Team and your personal network if you have one. The Teams will remain."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perderás el acceso a tu cuenta, la pertenencia a todos los equipos y tu red personal si la tienes. Los equipos seguirán existiendo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perderás el acceso a tu cuenta, la pertenencia a todos los equipos y tu red personal si la tienes. Los equipos seguirán existiendo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perderás el acceso a tu cuenta, la pertenencia a todos los equipos y tu red personal si la tienes. Los equipos seguirán existiendo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دسترسی به حساب، عضویت در همهٔ تیم‌ها و شبکهٔ شخصی خود را در صورت وجود از دست می‌دهید. تیم‌ها باقی می‌مانند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous perdrez votre accès, votre appartenance à toutes les équipes et votre éventuel réseau personnel. Les équipes resteront en place."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכניסה שלך, החברות בכל הצוותים והרשת האישית שלך אם יש כזו יאבדו. הצוותים יישארו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका साइन-इन, सभी टीमों की सदस्यता और आपका निजी नेटवर्क, अगर है, हट जाएँगे। टीमें बनी रहेंगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda akan kehilangan akses masuk, keanggotaan di semua tim, dan jaringan pribadi jika ada. Tim akan tetap ada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perderai l’accesso, l’appartenenza a tutti i team e la tua eventuale rete personale. I team rimarranno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインできなくなり、すべてのチームから退会し、個人ネットワークがあれば削除されます。チームは残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로그인할 수 없게 되고 모든 팀에서 탈퇴하며 개인 네트워크가 있다면 삭제됩니다. 팀은 유지됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je verliest je toegang, je lidmaatschap van alle teams en je persoonlijke netwerk als je dat hebt. De teams blijven bestaan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utracisz możliwość logowania, członkostwo we wszystkich zespołach i własną sieć, jeśli ją masz. Zespoły pozostaną."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você perderá o acesso à conta, a participação em todas as equipes e sua rede pessoal, se houver. As equipes permanecerão."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você perderá o acesso à conta, a participação em todas as equipes e sua rede pessoal, se houver. As equipes permanecerão."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perderá o acesso à conta, a participação em todas as equipas e a sua rede pessoal, caso exista. As equipas permanecem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы потеряете вход в аккаунт, членство во всех командах и личную сеть, если она есть. Команды останутся."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du förlorar din inloggning, medlemskapet i alla team och ditt personliga nätverk om du har ett. Teamen finns kvar."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คุณจะสูญเสียสิทธิ์เข้าสู่ระบบ สมาชิกภาพในทุกทีม และเครือข่ายส่วนตัวหากมี ทีมจะยังคงอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturum açma hakkınızı, tüm ekip üyeliklerinizi ve varsa kişisel ağınızı kaybedersiniz. Ekipler kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви втратите вхід, членство в усіх командах і особисту мережу, якщо вона є. Команди залишаться."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn sẽ mất quyền đăng nhập, tư cách thành viên trong mọi nhóm và mạng cá nhân nếu có. Các nhóm vẫn tồn tại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你将无法登录，并失去所有团队成员资格和个人网络（如有）。各团队将保留。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你將無法登入，並失去所有團隊成員資格及個人網絡（如有）。各團隊將保留。"
+          }
+        }
+      }
+    },
+    "delete_account_save_first" : {
+      "comment" : "The same page, right after each of the three sentences delete_account_storage_*. A copy exported from the app opens only with keys that go with the account, so the person has to save what they want to keep in another way, before they delete.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "احفظ أولًا ما تريد الاحتفاظ به. تبقى النسخة المُصدَّرة مشفّرة، ولا يمكن لأي شيء فتحها بعد حذف الحساب."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nejdřív si uložte, co si chcete nechat. Exportovaná kopie zůstává zašifrovaná a po smazání účtu ji už nic neotevře."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichere zuerst, was du behalten möchtest. Eine exportierte Kopie bleibt verschlüsselt, und nichts kann sie öffnen, wenn das Konto gelöscht ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθηκεύστε πρώτα ό,τι θέλετε να κρατήσετε. Ένα εξαγόμενο αντίγραφο μένει κρυπτογραφημένο και τίποτα δεν μπορεί να το ανοίξει αφού διαγραφεί ο λογαριασμός."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save what you want to keep first. An exported copy stays encrypted, and nothing can open it once the account is gone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda primero lo que quieras conservar. Una copia exportada sigue cifrada, y nada puede abrirla cuando la cuenta ya no existe."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda primero lo que quieras conservar. Una copia exportada sigue cifrada, y nada puede abrirla cuando la cuenta ya no existe."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda primero lo que quieras conservar. Una copia exportada sigue cifrada, y nada puede abrirla cuando la cuenta ya no existe."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اول آنچه را می‌خواهید نگه دارید ذخیره کنید. نسخهٔ برون‌بری‌شده رمزگذاری‌شده می‌ماند و پس از حذف حساب هیچ‌چیز نمی‌تواند آن را باز کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrez d’abord ce que vous voulez garder. Une copie exportée reste chiffrée, et rien ne peut l’ouvrir une fois le compte supprimé."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כדאי לשמור קודם את מה שרוצים להשאיר. עותק מיוצא נשאר מוצפן, ושום דבר לא יוכל לפתוח אותו אחרי מחיקת החשבון."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जो रखना चाहते हैं, उसे पहले सहेज लें। निर्यात की गई प्रति एन्क्रिप्टेड रहती है, और खाता मिट जाने के बाद उसे कुछ भी नहीं खोल सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simpan dulu yang ingin Anda pertahankan. Salinan yang diekspor tetap terenkripsi, dan tidak ada yang bisa membukanya setelah akun dihapus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva prima ciò che vuoi conservare. Una copia esportata resta cifrata e niente può aprirla dopo che l’account è stato eliminato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残しておきたいものを先に保存してください。エクスポートしたコピーは暗号化されたままで、アカウントを削除した後は何を使っても開けません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관하고 싶은 것을 먼저 저장하세요. 내보낸 사본은 암호화된 상태로 유지되며, 계정을 삭제한 뒤에는 무엇으로도 열 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar eerst wat je wilt houden. Een geëxporteerde kopie blijft versleuteld, en niets kan die openen als het account weg is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw zapisz to, co chcesz zachować. Wyeksportowana kopia pozostaje zaszyfrowana i po usunięciu konta nic jej nie otworzy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde primeiro o que quer manter. Uma cópia exportada continua cifrada, e nada a pode abrir depois de a conta ser apagada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salve primeiro o que você quer manter. Uma cópia exportada continua criptografada, e nada pode abri-la depois que a conta for excluída."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarde primeiro o que quer manter. Uma cópia exportada continua cifrada, e nada a pode abrir depois de a conta ser apagada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала сохраните то, что хотите оставить. Экспортированная копия остаётся зашифрованной, и после удаления аккаунта её ничем не открыть."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara först det du vill behålla. En exporterad kopia förblir krypterad, och inget kan öppna den när kontot är borta."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกสิ่งที่คุณต้องการเก็บไว้ก่อน สำเนาที่ส่งออกจะยังเข้ารหัสอยู่ และไม่มีสิ่งใดเปิดได้เมื่อบัญชีถูกลบแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önce saklamak istediklerinizi kaydedin. Dışa aktarılan kopya şifreli kalır ve hesap silindikten sonra onu hiçbir şey açamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спершу збережіть те, що хочете залишити. Експортована копія лишається зашифрованою, і після видалення облікового запису її нічим не відкрити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy lưu trước những gì bạn muốn giữ. Bản sao đã xuất vẫn được mã hóa, và không gì mở được nó sau khi tài khoản bị xóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先保存你想保留的内容。导出的副本仍是加密的，账户删除后任何方式都无法打开它。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先儲存你想保留的內容。匯出的副本仍是加密的，帳戶刪除後任何方式都無法開啟它。"
+          }
+        }
+      }
+    },
+    "delete_account_storage_either" : {
+      "comment" : "The page that deletes the person's account, under the question and before the delete button. One sentence for both places: it isn't known where these things are, or whether there are any, or a part is in each place. “Personal network” is the person's own, not a Team's.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا كان في شبكتك الشخصية بريد أو بيانات تسجيل دخول محفوظة أو جلسات بوت أو ملفات، فستفقدها نهائيًا: يُحذف ما تخزّنه URnetwork وما هو على هذا الجهاز، ولن يستطيع التطبيق فتح ما هو على أجهزتك الأخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud je ve vaší osobní síti pošta, uložené přihlašovací údaje, relace bota nebo soubory, nadobro o ně přijdete: co ukládá URnetwork a co je na tomto zařízení, se smaže, a co je na vašich ostatních zařízeních, už aplikace neotevře."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn dein persönliches Netzwerk E-Mails, gespeicherte Anmeldedaten, Bot-Sitzungen oder Dateien enthält, verlierst du sie endgültig: Was URnetwork speichert und was auf diesem Gerät ist, wird gelöscht, und was auf deinen anderen Geräten ist, kann die App nicht mehr öffnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν το προσωπικό σας δίκτυο έχει μηνύματα, αποθηκευμένα στοιχεία σύνδεσης, συνεδρίες bot ή αρχεία, τα χάνετε οριστικά: ό,τι αποθηκεύει το URnetwork και ό,τι βρίσκεται σε αυτή τη συσκευή διαγράφεται, και ό,τι βρίσκεται στις άλλες συσκευές σας δεν θα μπορεί πια να το ανοίξει η εφαρμογή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If your personal network has mail, saved logins, bot sessions or files, you lose them for good: what URnetwork stores and what is on this device is deleted, and the app can’t open what is on your other devices any more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu red personal tiene correo, inicios de sesión guardados, sesiones de bot o archivos, los pierdes para siempre: se elimina lo que guarda URnetwork y lo que está en este dispositivo, y la aplicación ya no podrá abrir lo que está en tus otros dispositivos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu red personal tiene correo, inicios de sesión guardados, sesiones de bot o archivos, los pierdes para siempre: se elimina lo que guarda URnetwork y lo que está en este dispositivo, y la aplicación ya no podrá abrir lo que está en tus otros dispositivos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu red personal tiene correo, inicios de sesión guardados, sesiones de bot o archivos, los pierdes para siempre: se elimina lo que guarda URnetwork y lo que está en este dispositivo, y la aplicación ya no podrá abrir lo que está en tus otros dispositivos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر شبکهٔ شخصی شما ایمیل، اطلاعات ورود ذخیره‌شده، نشست ربات یا فایل دارد، آن‌ها را برای همیشه از دست می‌دهید: آنچه URnetwork ذخیره کرده و آنچه روی این دستگاه است حذف می‌شود و برنامه دیگر نمی‌تواند آنچه را روی دستگاه‌های دیگرتان است باز کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si votre réseau personnel contient des e-mails, des identifiants enregistrés, des sessions de bot ou des fichiers, vous les perdez définitivement : ce que URnetwork stocke et ce qui est sur cet appareil est supprimé, et l’application ne pourra plus ouvrir ce qui est sur vos autres appareils."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם יש ברשת האישית שלך דואר, פרטי כניסה שמורים, שיחות בוט או קבצים, הם יאבדו לתמיד: מה ש־URnetwork מאחסנת ומה שנמצא במכשיר הזה יימחק, ואת מה שנמצא במכשירים האחרים שלך האפליקציה כבר לא תוכל לפתוח."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आपके निजी नेटवर्क में मेल, सहेजे गए लॉगिन, बॉट सत्र या फ़ाइलें हैं, तो आप उन्हें हमेशा के लिए खो देंगे: जो URnetwork रखता है और जो इस डिवाइस पर है वह मिटा दिया जाता है, और जो आपके दूसरे डिवाइस पर है उसे ऐप अब नहीं खोल पाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika jaringan pribadi Anda berisi email, info masuk tersimpan, sesi bot, atau file, semuanya hilang selamanya: yang disimpan URnetwork dan yang ada di perangkat ini dihapus, dan aplikasi tidak bisa lagi membuka yang ada di perangkat Anda yang lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se la tua rete personale contiene posta, accessi salvati, sessioni bot o file, li perdi per sempre: ciò che URnetwork conserva e ciò che è su questo dispositivo viene eliminato, e l’app non potrà più aprire ciò che è sugli altri tuoi dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人ネットワークにメール、保存したログイン情報、ボットのセッション、ファイルがある場合は、完全に失われます。URnetwork が保存しているものとこのデバイスにあるものは削除され、他のデバイスにあるものはアプリで開けなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인 네트워크에 메일, 저장된 로그인 정보, 봇 세션, 파일이 있으면 영구히 잃게 됩니다. URnetwork가 저장한 것과 이 기기에 있는 것은 삭제되고, 다른 기기에 있는 것은 앱에서 더 이상 열 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je persoonlijke netwerk mail, opgeslagen inloggegevens, botsessies of bestanden heeft, ben je die definitief kwijt: wat URnetwork bewaart en wat op dit apparaat staat wordt verwijderd, en wat op je andere apparaten staat kan de app niet meer openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli w twojej sieci osobistej są poczta, zapisane loginy, sesje bota lub pliki, stracisz je na zawsze: to, co przechowuje URnetwork, i to, co jest na tym urządzeniu, zostanie usunięte, a tego, co jest na innych twoich urządzeniach, aplikacja nie będzie już mogła otworzyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua rede pessoal tiver correio, inícios de sessão guardados, sessões de bot ou ficheiros, perde-os para sempre: o que a URnetwork guarda e o que está neste dispositivo é apagado, e a aplicação já não poderá abrir o que está nos seus outros dispositivos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua rede pessoal tiver e-mails, logins salvos, sessões de bot ou arquivos, você os perde para sempre: o que a URnetwork armazena e o que está neste dispositivo é excluído, e o aplicativo não poderá mais abrir o que está nos seus outros dispositivos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se a sua rede pessoal tiver correio, inícios de sessão guardados, sessões de bot ou ficheiros, perde-os para sempre: o que a URnetwork guarda e o que está neste dispositivo é apagado, e a aplicação já não poderá abrir o que está nos seus outros dispositivos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если в вашей личной сети есть почта, сохранённые логины, сеансы бота или файлы, вы потеряете их навсегда: то, что хранит URnetwork, и то, что есть на этом устройстве, удаляется, а то, что есть на других ваших устройствах, приложение больше не сможет открыть."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om ditt personliga nätverk har e-post, sparade inloggningar, botsessioner eller filer förlorar du dem för gott: det som URnetwork lagrar och det som finns på den här enheten tas bort, och det som finns på dina andra enheter kan appen inte öppna längre."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากเครือข่ายส่วนตัวของคุณมีอีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต หรือไฟล์ คุณจะเสียข้อมูลเหล่านั้นถาวร สิ่งที่ URnetwork เก็บไว้และสิ่งที่อยู่ในอุปกรณ์นี้จะถูกลบ และแอปจะเปิดสิ่งที่อยู่ในอุปกรณ์อื่นของคุณไม่ได้อีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kişisel ağınızda e-posta, kayıtlı oturum açma bilgisi, bot oturumu veya dosya varsa bunları kalıcı olarak kaybedersiniz: URnetwork’ün sakladıkları ve bu cihazdakiler silinir, diğer cihazlarınızdakileri de uygulama artık açamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо у вашій особистій мережі є пошта, збережені дані для входу, сеанси бота або файли, ви втратите їх назавжди: те, що зберігає URnetwork, і те, що є на цьому пристрої, видаляється, а те, що є на інших ваших пристроях, застосунок більше не зможе відкрити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu mạng cá nhân của bạn có thư, thông tin đăng nhập đã lưu, phiên bot hoặc tệp, bạn sẽ mất vĩnh viễn: những gì URnetwork lưu trữ và những gì trên thiết bị này bị xóa, và ứng dụng không mở được những gì trên các thiết bị khác của bạn nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你的个人网络中有邮件、已保存的登录信息、机器人会话或文件，你将永久失去它们：URnetwork 存储的内容和此设备上的内容会被删除，你其他设备上的内容应用也无法再打开。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你的個人網絡中有郵件、已儲存的登入資料、機械人工作階段或檔案，你將永久失去它們：URnetwork 儲存的內容和此裝置上的內容會被刪除，你其他裝置上的內容應用程式亦無法再開啟。"
+          }
+        }
+      }
+    },
+    "delete_account_storage_hosted" : {
+      "comment" : "The page that deletes the person's account, under the question and before the delete button. Their mail, saved logins, bot sessions and files are stored by URnetwork, which deletes them with the account, with no way back.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحذف بريدك وبيانات تسجيل دخولك المحفوظة وجلسات البوت وملفاتك على URnetwork نهائيًا. ولا يمكن لأحد استعادتها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše pošta, uložené přihlašovací údaje, relace bota a soubory na URnetwork se nadobro smažou. Nikdo je nedokáže obnovit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine E-Mails, gespeicherten Anmeldedaten, Bot-Sitzungen und Dateien bei URnetwork werden endgültig gelöscht. Niemand kann sie zurückholen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα, τα αποθηκευμένα στοιχεία σύνδεσης, οι συνεδρίες bot και τα αρχεία σας στο URnetwork διαγράφονται οριστικά. Κανείς δεν μπορεί να τα επαναφέρει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo, tus inicios de sesión guardados, tus sesiones de bot y tus archivos en URnetwork se eliminan para siempre. Nadie puede recuperarlos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo, tus inicios de sesión guardados, tus sesiones de bot y tus archivos en URnetwork se eliminan para siempre. Nadie puede recuperarlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo, tus inicios de sesión guardados, tus sesiones de bot y tus archivos en URnetwork se eliminan para siempre. Nadie puede recuperarlos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های شما در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos e-mails, vos identifiants enregistrés, vos sessions de bot et vos fichiers sur URnetwork sont supprimés définitivement. Personne ne peut les récupérer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים שלך ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork पर आपकी मेल, सहेजे गए लॉगिन, बॉट सत्र और फ़ाइलें हमेशा के लिए मिटा दी जाती हैं। कोई उन्हें वापस नहीं ला सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email, info masuk tersimpan, sesi bot, dan file Anda di URnetwork dihapus selamanya. Tidak ada yang bisa mengembalikannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua posta, i tuoi accessi salvati, le tue sessioni bot e i tuoi file su URnetwork vengono eliminati per sempre. Nessuno può recuperarli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 上のメール、保存したログイン情報、ボットのセッション、ファイルは完全に削除されます。誰にも元に戻せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork에 있는 메일, 저장된 로그인 정보, 봇 세션, 파일이 영구히 삭제됩니다. 아무도 되돌릴 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je mail, opgeslagen inloggegevens, botsessies en bestanden bij URnetwork worden definitief verwijderd. Niemand kan ze terughalen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja poczta, zapisane loginy, sesje bota i pliki w URnetwork zostaną trwale usunięte. Nikt nie może ich przywrócić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu correio, os seus inícios de sessão guardados, as suas sessões de bot e os seus ficheiros na URnetwork são apagados para sempre. Ninguém os pode recuperar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus e-mails, logins salvos, sessões de bot e arquivos na URnetwork são excluídos para sempre. Ninguém pode recuperá-los."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu correio, os seus inícios de sessão guardados, as suas sessões de bot e os seus ficheiros na URnetwork são apagados para sempre. Ninguém os pode recuperar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша почта, сохранённые логины, сеансы бота и файлы в URnetwork удаляются навсегда. Вернуть их не сможет никто."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din e-post, dina sparade inloggningar, dina botsessioner och dina filer hos URnetwork tas bort för gott. Ingen kan få tillbaka dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต และไฟล์ของคุณบน URnetwork จะถูกลบถาวร ไม่มีใครกู้คืนได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork’teki e-postalarınız, kayıtlı oturum açma bilgileriniz, bot oturumlarınız ve dosyalarınız kalıcı olarak silinir. Bunları kimse geri getiremez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша пошта, збережені дані для входу, сеанси бота та файли в URnetwork видаляються назавжди. Повернути їх не зможе ніхто."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư, thông tin đăng nhập đã lưu, phiên bot và tệp của bạn trên URnetwork sẽ bị xóa vĩnh viễn. Không ai có thể khôi phục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 URnetwork 上的邮件、已保存的登录信息、机器人会话和文件将被永久删除。任何人都无法恢复。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在 URnetwork 上的郵件、已儲存的登入資料、機械人工作階段和檔案將被永久刪除。任何人都無法恢復。"
+          }
+        }
+      }
+    },
+    "delete_account_storage_own_devices" : {
+      "comment" : "The page that deletes the person's account, under the question and before the delete button. The same things are stored on the person's own devices alone. Never say that removing the app erases them.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بريدك وبيانات تسجيل دخولك المحفوظة وجلسات البوت وملفاتك موجودة على أجهزتك أنت، ولا توجد نسخة منها لدى URnetwork. حذف الحساب يمحوها من هذا الجهاز نهائيًا. وتبقى على أجهزتك الأخرى حتى تمحوها هناك، لكن التطبيق لن يستطيع فتحها بعد ذلك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše pošta, uložené přihlašovací údaje, relace bota a soubory jsou na vašich vlastních zařízeních a URnetwork nemá žádnou kopii. Smazání účtu je z tohoto zařízení nadobro vymaže. Na ostatních zařízeních zůstanou, dokud je tam nevymažete, ale aplikace už je neotevře."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine E-Mails, gespeicherten Anmeldedaten, Bot-Sitzungen und Dateien sind auf deinen eigenen Geräten, und URnetwork hat keine Kopie. Mit dem Konto werden sie auf diesem Gerät endgültig gelöscht. Auf deinen anderen Geräten bleiben sie, bis du sie dort löschst, aber die App kann sie nicht mehr öffnen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα, τα αποθηκευμένα στοιχεία σύνδεσης, οι συνεδρίες bot και τα αρχεία σας βρίσκονται στις δικές σας συσκευές και το URnetwork δεν έχει αντίγραφο. Η διαγραφή του λογαριασμού τα σβήνει οριστικά από αυτή τη συσκευή. Στις άλλες συσκευές σας μένουν μέχρι να τα σβήσετε εκεί, αλλά η εφαρμογή δεν θα μπορεί πια να τα ανοίξει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail, saved logins, bot sessions and files are on your own devices, and URnetwork has no copy. Deleting the account erases them on this device for good. Your other devices keep theirs until you erase them there, but the app can’t open them any more."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo, tus inicios de sesión guardados, tus sesiones de bot y tus archivos están en tus propios dispositivos, y URnetwork no tiene ninguna copia. Al eliminar la cuenta se borran de este dispositivo para siempre. En tus otros dispositivos siguen hasta que los borres allí, pero la aplicación ya no podrá abrirlos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo, tus inicios de sesión guardados, tus sesiones de bot y tus archivos están en tus propios dispositivos, y URnetwork no tiene ninguna copia. Al eliminar la cuenta se borran de este dispositivo para siempre. En tus otros dispositivos siguen hasta que los borres allí, pero la aplicación ya no podrá abrirlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu correo, tus inicios de sesión guardados, tus sesiones de bot y tus archivos están en tus propios dispositivos, y URnetwork no tiene ninguna copia. Al eliminar la cuenta se borran de este dispositivo para siempre. En tus otros dispositivos siguen hasta que los borres allí, pero la aplicación ya no podrá abrirlos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های شما روی دستگاه‌های خودتان است و URnetwork نسخه‌ای از آن‌ها ندارد. حذف حساب آن‌ها را برای همیشه از این دستگاه پاک می‌کند. روی دستگاه‌های دیگرتان می‌مانند تا آنجا پاکشان کنید، اما برنامه دیگر نمی‌تواند بازشان کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos e-mails, vos identifiants enregistrés, vos sessions de bot et vos fichiers sont sur vos propres appareils, et URnetwork n’en a aucune copie. La suppression du compte les efface définitivement de cet appareil. Vos autres appareils les gardent jusqu’à ce que vous les y effaciez, mais l’application ne pourra plus les ouvrir."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים שלך נמצאים במכשירים שלך, ול־URnetwork אין עותק. מחיקת החשבון מוחקת אותם מהמכשיר הזה לתמיד. במכשירים האחרים שלך הם יישארו עד שיימחקו שם, אבל האפליקציה כבר לא תוכל לפתוח אותם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी मेल, सहेजे गए लॉगिन, बॉट सत्र और फ़ाइलें आपके अपने डिवाइस पर हैं, और URnetwork के पास कोई प्रति नहीं है। खाता मिटाने से वे इस डिवाइस से हमेशा के लिए मिट जाती हैं। आपके दूसरे डिवाइस पर वे तब तक रहती हैं जब तक आप उन्हें वहाँ नहीं मिटाते, पर ऐप उन्हें अब नहीं खोल पाएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email, info masuk tersimpan, sesi bot, dan file Anda ada di perangkat Anda sendiri, dan URnetwork tidak punya salinannya. Menghapus akun menghapusnya dari perangkat ini selamanya. Di perangkat Anda yang lain semuanya tetap ada sampai Anda menghapusnya di sana, tetapi aplikasi tidak bisa membukanya lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua posta, i tuoi accessi salvati, le tue sessioni bot e i tuoi file sono sui tuoi dispositivi, e URnetwork non ne ha copia. Eliminando l’account vengono cancellati per sempre da questo dispositivo. Sugli altri tuoi dispositivi restano finché non li cancelli lì, ma l’app non potrà più aprirli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メール、保存したログイン情報、ボットのセッション、ファイルはあなた自身のデバイスにあり、URnetwork にコピーはありません。アカウントを削除すると、このデバイスからは完全に消去されます。他のデバイスでは、そこで消去するまで残りますが、アプリでは開けなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메일, 저장된 로그인 정보, 봇 세션, 파일은 내 기기에 있으며 URnetwork에는 사본이 없습니다. 계정을 삭제하면 이 기기에서 영구히 지워집니다. 다른 기기에는 그곳에서 지울 때까지 남아 있지만, 앱에서 더 이상 열 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je mail, opgeslagen inloggegevens, botsessies en bestanden staan op je eigen apparaten, en URnetwork heeft geen kopie. Als je het account verwijdert, worden ze definitief van dit apparaat gewist. Op je andere apparaten blijven ze staan tot je ze daar wist, maar de app kan ze niet meer openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja poczta, zapisane loginy, sesje bota i pliki są na twoich własnych urządzeniach, a URnetwork nie ma ich kopii. Usunięcie konta trwale kasuje je z tego urządzenia. Na innych twoich urządzeniach zostaną, dopóki ich tam nie skasujesz, ale aplikacja nie będzie już mogła ich otworzyć."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu correio, os seus inícios de sessão guardados, as suas sessões de bot e os seus ficheiros estão nos seus próprios dispositivos, e a URnetwork não tem nenhuma cópia. Apagar a conta elimina-os deste dispositivo para sempre. Nos seus outros dispositivos ficam até os apagar lá, mas a aplicação já não os poderá abrir."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus e-mails, logins salvos, sessões de bot e arquivos estão nos seus próprios dispositivos, e a URnetwork não tem nenhuma cópia. Excluir a conta os apaga deste dispositivo para sempre. Nos seus outros dispositivos eles ficam até você apagá-los lá, mas o aplicativo não poderá mais abri-los."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O seu correio, os seus inícios de sessão guardados, as suas sessões de bot e os seus ficheiros estão nos seus próprios dispositivos, e a URnetwork não tem nenhuma cópia. Apagar a conta elimina-os deste dispositivo para sempre. Nos seus outros dispositivos ficam até os apagar lá, mas a aplicação já não os poderá abrir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша почта, сохранённые логины, сеансы бота и файлы находятся на ваших собственных устройствах, и у URnetwork нет их копии. Удаление аккаунта навсегда стирает их с этого устройства. На других ваших устройствах они останутся, пока вы не сотрёте их там, но приложение больше не сможет их открыть."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din e-post, dina sparade inloggningar, dina botsessioner och dina filer finns på dina egna enheter, och URnetwork har ingen kopia. När du tar bort kontot raderas de från den här enheten för gott. På dina andra enheter finns de kvar tills du raderar dem där, men appen kan inte öppna dem längre."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต และไฟล์ของคุณอยู่ในอุปกรณ์ของคุณเอง และ URnetwork ไม่มีสำเนา การลบบัญชีจะลบข้อมูลเหล่านี้ออกจากอุปกรณ์นี้ถาวร ในอุปกรณ์อื่นของคุณข้อมูลจะยังอยู่จนกว่าคุณจะลบที่นั่น แต่แอปจะเปิดไม่ได้อีก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postalarınız, kayıtlı oturum açma bilgileriniz, bot oturumlarınız ve dosyalarınız kendi cihazlarınızda ve URnetwork’te kopyası yok. Hesabı silmek bunları bu cihazdan kalıcı olarak siler. Diğer cihazlarınızda siz silene kadar kalırlar, ancak uygulama artık bunları açamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша пошта, збережені дані для входу, сеанси бота та файли є на ваших власних пристроях, і URnetwork не має їхньої копії. Видалення облікового запису назавжди стирає їх із цього пристрою. На інших ваших пристроях вони лишаться, доки ви не зітрете їх там, але застосунок більше не зможе їх відкрити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư, thông tin đăng nhập đã lưu, phiên bot và tệp của bạn nằm trên thiết bị của chính bạn, và URnetwork không có bản sao. Xóa tài khoản sẽ xóa vĩnh viễn chúng khỏi thiết bị này. Trên các thiết bị khác của bạn, chúng vẫn còn cho đến khi bạn xóa ở đó, nhưng ứng dụng sẽ không mở được chúng nữa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的邮件、已保存的登录信息、机器人会话和文件都在你自己的设备上，URnetwork 没有副本。删除账户会将它们从此设备上永久清除。你的其他设备上的内容会保留，直到你在那里清除，但应用将无法再打开它们。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的郵件、已儲存的登入資料、機械人工作階段和檔案都在你自己的裝置上，URnetwork 沒有副本。刪除帳戶會將它們從此裝置永久清除。你的其他裝置上的內容會保留，直到你在那裡清除，但應用程式將無法再開啟它們。"
+          }
+        }
+      }
+    },
     "delete_account_type_network_name" : {
       "comment" : "Delete account dialog: asks the user to type the network name back before the delete button enables. {network} is the account's network name.",
       "localizations" : {
@@ -680626,6 +681521,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刪除團隊會從此裝置移除其未備份的 Bittensor 密鑰。URnetwork 無法還原此密鑰。"
+          }
+        }
+      }
+    },
+    "team_delete_storage" : {
+      "comment" : "The question before a whole Team is deleted (A3, TM1). The Team's own mail, saved logins, bot sessions and files are deleted with it, with no way back.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحذف بريد الفريق وبيانات تسجيل دخوله المحفوظة وجلسات البوت وملفاته على URnetwork نهائيًا. ولا يمكن لأحد استعادتها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošta týmu, uložené přihlašovací údaje, relace bota a soubory na URnetwork se nadobro smažou. Nikdo je nedokáže obnovit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die E-Mails, gespeicherten Anmeldedaten, Bot-Sitzungen und Dateien des Teams bei URnetwork werden endgültig gelöscht. Niemand kann sie zurückholen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μηνύματα, τα αποθηκευμένα στοιχεία σύνδεσης, οι συνεδρίες bot και τα αρχεία της ομάδας στο URnetwork διαγράφονται οριστικά. Κανείς δεν μπορεί να τα επαναφέρει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Team’s mail, saved logins, bot sessions and files on URnetwork are deleted for good. Nobody can bring them back."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo, los inicios de sesión guardados, las sesiones de bot y los archivos del equipo en URnetwork se eliminan para siempre. Nadie puede recuperarlos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo, los inicios de sesión guardados, las sesiones de bot y los archivos del equipo en URnetwork se eliminan para siempre. Nadie puede recuperarlos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo, los inicios de sesión guardados, las sesiones de bot y los archivos del equipo en URnetwork se eliminan para siempre. Nadie puede recuperarlos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل، اطلاعات ورود ذخیره‌شده، نشست‌های ربات و فایل‌های تیم در URnetwork برای همیشه حذف می‌شوند. هیچ‌کس نمی‌تواند آن‌ها را برگرداند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les e-mails, les identifiants enregistrés, les sessions de bot et les fichiers de l’équipe sur URnetwork sont supprimés définitivement. Personne ne peut les récupérer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדואר, פרטי הכניסה השמורים, שיחות הבוט והקבצים של הצוות ב־URnetwork יימחקו לתמיד. אף אחד לא יוכל לשחזר אותם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork पर टीम की मेल, सहेजे गए लॉगिन, बॉट सत्र और फ़ाइलें हमेशा के लिए मिटा दी जाती हैं। कोई उन्हें वापस नहीं ला सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email, info masuk tersimpan, sesi bot, dan file tim di URnetwork dihapus selamanya. Tidak ada yang bisa mengembalikannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La posta, gli accessi salvati, le sessioni bot e i file del team su URnetwork vengono eliminati per sempre. Nessuno può recuperarli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 上のチームのメール、保存したログイン情報、ボットのセッション、ファイルは完全に削除されます。誰にも元に戻せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork에 있는 팀의 메일, 저장된 로그인 정보, 봇 세션, 파일이 영구히 삭제됩니다. 아무도 되돌릴 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De mail, opgeslagen inloggegevens, botsessies en bestanden van het team bij URnetwork worden definitief verwijderd. Niemand kan ze terughalen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poczta, zapisane loginy, sesje bota i pliki zespołu w URnetwork zostaną trwale usunięte. Nikt nie może ich przywrócić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O correio, os inícios de sessão guardados, as sessões de bot e os ficheiros da equipa na URnetwork são apagados para sempre. Ninguém os pode recuperar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os e-mails, logins salvos, sessões de bot e arquivos da equipe na URnetwork são excluídos para sempre. Ninguém pode recuperá-los."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O correio, os inícios de sessão guardados, as sessões de bot e os ficheiros da equipa na URnetwork são apagados para sempre. Ninguém os pode recuperar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почта, сохранённые логины, сеансы бота и файлы команды в URnetwork удаляются навсегда. Вернуть их не сможет никто."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teamets e-post, sparade inloggningar, botsessioner och filer hos URnetwork tas bort för gott. Ingen kan få tillbaka dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อีเมล ข้อมูลเข้าสู่ระบบที่บันทึกไว้ เซสชันบอต และไฟล์ของทีมบน URnetwork จะถูกลบถาวร ไม่มีใครกู้คืนได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibin URnetwork’teki e-postaları, kayıtlı oturum açma bilgileri, bot oturumları ve dosyaları kalıcı olarak silinir. Bunları kimse geri getiremez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошта, збережені дані для входу, сеанси бота та файли команди в URnetwork видаляються назавжди. Повернути їх не зможе ніхто."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư, thông tin đăng nhập đã lưu, phiên bot và tệp của nhóm trên URnetwork sẽ bị xóa vĩnh viễn. Không ai có thể khôi phục."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "团队在 URnetwork 上的邮件、已保存的登录信息、机器人会话和文件将被永久删除。任何人都无法恢复。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "團隊在 URnetwork 上的郵件、已儲存的登入資料、機械人工作階段和檔案將被永久刪除。任何人都無法恢復。"
           }
         }
       }

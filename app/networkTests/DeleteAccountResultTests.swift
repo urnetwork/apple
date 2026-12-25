@@ -97,3 +97,31 @@ struct DeleteAccountResultTests {
         #expect(deleteAccountFailureMessage(NetworkDeleteError.resultInvalid) == generic)
     }
 }
+
+/// What the deletion takes for good stands in its question, by where the sdk
+/// says that it is (owner decisions 1167 and 1172).
+struct DeleteAccountStorageTests {
+
+    private func lines(_ storage: String, checking: Bool = false) -> [String] {
+        DeleteAccountWarning(checking: checking, storage: storage).storageLines
+    }
+
+    @Test(arguments: [
+        (SdkAccountDeletionStorageHosted, "delete_account_storage_hosted"),
+        (SdkAccountDeletionStorageOwnDevices, "delete_account_storage_own_devices"),
+        (SdkAccountDeletionStorageEither, "delete_account_storage_either"),
+        // a place that only a later sdk names claims neither
+        ("a later one", "delete_account_storage_either"),
+    ])
+    func eachPlaceHasItsSentenceAndSaysToSaveFirst(storage: String, words: String) {
+        #expect(lines(storage) == [
+            sidecarText("delete_account_effect"), sidecarText(words), sidecarText("delete_account_save_first"),
+        ])
+    }
+
+    @Test func aNetworkWithNoneOfItIsAskedAsBefore() {
+        #expect(lines(SdkAccountDeletionStorageNone).isEmpty)
+        #expect(lines(SdkAccountDeletionStorageHosted, checking: true).isEmpty)
+        #expect(DeleteAccountWarning().storageLines.isEmpty)
+    }
+}

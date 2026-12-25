@@ -2830,13 +2830,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ใช้เมื่อไม่มีเส้นตายของงานเอง ตัวแทนอาจเสนอเวลาที่สั้นกว่าจากการประเมิน"
+            "value" : "ใช้เมื่อไม่มีเส้นตายของงานเอง เอเจนต์อาจเสนอเวลาที่สั้นกว่าจากการประเมิน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kendi süresi olmayan çalıştırmalarda geçerlidir. Aracı tahminine göre daha kısa bir süre önerebilir."
+            "value" : "Kendi süresi olmayan çalıştırmalarda geçerlidir. Ajan, tahminine göre daha kısa bir süre önerebilir."
           }
         },
         "uk" : {
@@ -2860,7 +2860,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有指定期限的執行會使用此期限。代理可根據估算建議較短期限。"
+            "value" : "沒有指定期限的執行會使用此期限。智能體可根據估算建議較短期限。"
           }
         }
       }
@@ -3725,13 +3725,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ทุกครั้งจะเริ่มด้วยคำสั่งของคุณ คำสั่งและค่ากำหนดจะส่งให้โมเดลที่ระบุไว้ ตัวแทนยังอ่าน AGENTS.md ของคลังโค้ดและเชื่อถือเฉพาะที่มาจากอุปกรณ์ของคุณหรือการทำงานที่ปลอดการปนเปื้อน"
+            "value" : "ทุกครั้งจะเริ่มด้วยคำสั่งของคุณ คำสั่งและค่ากำหนดจะส่งให้โมเดลที่ระบุไว้ เอเจนต์ยังอ่าน AGENTS.md ของคลังโค้ดและเชื่อถือเฉพาะที่มาจากอุปกรณ์ของคุณหรือการทำงานที่ปลอดการปนเปื้อน"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her çalıştırma talimatlarınızla başlar. Bunlar ve tercihleriniz belirtilen modele gönderilir. Aracı deponun AGENTS.md dosyasını da okur ve yalnızca kendi cihazlarınızdan veya temiz çalıştırmalardan geliyorsa güvenir."
+            "value" : "Her çalıştırma talimatlarınızla başlar. Bunlar ve tercihleriniz belirtilen modele gönderilir. Ajan, deponun AGENTS.md dosyasını da okur ve yalnızca kendi cihazlarınızdan veya temiz çalıştırmalardan geliyorsa güvenir."
           }
         },
         "uk" : {
@@ -3755,7 +3755,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次執行都由你的指示開始。指示和偏好設定會傳送至該次執行標示的模型。代理亦會讀取儲存庫的 AGENTS.md，但只信任來自你自己裝置或無污染執行的版本。"
+            "value" : "每次執行都由你的指示開始。指示和偏好設定會傳送至該次執行標示的模型。智能體亦會讀取儲存庫的 AGENTS.md，但只信任來自你自己裝置或無污染執行的版本。"
           }
         }
       }
@@ -11249,7 +11249,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daha güçlü bir modelle eşleştirin. Küçük bir ücretle takılan aracıya yardım eder ve işi teslimden önce denetler."
+            "value" : "Daha güçlü bir modelle eşleştirin. Küçük bir ücretle takılan ajana yardım eder ve işi teslimden önce denetler."
           }
         },
         "uk" : {
@@ -11273,7 +11273,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配搭更強大的模型。它會在代理程式遇到困難時提供協助，並在交付前檢查工作，費用不高。"
+            "value" : "配搭更強大的模型。它會在智能體遇到困難時提供協助，並在交付前檢查工作，費用不高。"
           }
         }
       }
@@ -18892,7 +18892,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "프로그램 예약"
+            "value" : "프로그램 일정 설정"
           }
         },
         "nl" : {
@@ -43827,7 +43827,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yanıtını bekler (dakika)"
+            "value" : "Yanıtınızı bekler (dakika)"
           }
         },
         "uk" : {
@@ -46106,7 +46106,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aanbieder"
+            "value" : "Provider"
           }
         },
         "pl" : {
@@ -59805,7 +59805,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Freigabeschlüssel ist nicht mehr auf diesem Gerät, darum kann es nichts freigeben. Entferne ihn auf einem anderen deiner Geräte mit Freigabeschlüssel und füge hier dann einen neuen hinzu."
+            "value" : "Der Freigabeschlüssel ist nicht mehr auf diesem Gerät, darum kann es nichts genehmigen. Entferne ihn auf einem anderen deiner Geräte mit Freigabeschlüssel und füge hier dann einen neuen hinzu."
           }
         },
         "el" : {
@@ -60163,7 +60163,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit einem Schlüssel kann dieses Gerät Änderungen selbst freigeben, nachdem es dich per Gesicht, Finger oder Code erkannt hat."
+            "value" : "Mit einem Schlüssel kann dieses Gerät Änderungen selbst genehmigen, nachdem es dich per Gesicht, Finger oder Code erkannt hat."
           }
         },
         "el" : {
@@ -60342,7 +60342,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit einem Schlüssel kann dieser Computer Änderungen selbst freigeben, nachdem er dich per Finger oder Passwort erkannt hat."
+            "value" : "Mit einem Schlüssel kann dieser Computer Änderungen selbst genehmigen, nachdem er dich per Finger oder Passwort erkannt hat."
           }
         },
         "el" : {
@@ -61595,7 +61595,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Gerät kann damit nichts mehr freigeben. Du kannst später einen neuen hinzufügen."
+            "value" : "Das Gerät kann damit nichts mehr genehmigen. Du kannst später einen neuen hinzufügen."
           }
         },
         "el" : {
@@ -71082,7 +71082,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die ganze Aufgabe geht an eine Sitzung auf diesem Gerät. Sie läuft über deinen Tarif und mit den Berechtigungen des Geräts."
+            "value" : "Die ganze Aufgabe geht an eine Sitzung auf diesem Gerät. Sie läuft über dein Abo und mit den Berechtigungen des Geräts."
           }
         },
         "el" : {
@@ -71202,7 +71202,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hela uppgiften går till en session på den enheten. Den körs på ditt abonnemang, med den enhetens behörigheter."
+            "value" : "Hela uppgiften går till en session på den enheten. Den körs på din plan, med den enhetens behörigheter."
           }
         },
         "th" : {
@@ -71220,7 +71220,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Усе завдання потрапить у сеанс на тому пристрої. Воно виконується за вашим тарифом і з дозволами того пристрою."
+            "value" : "Усе завдання потрапить у сеанс на тому пристрої. Воно виконується за вашим планом і з дозволами того пристрою."
           }
         },
         "vi" : {
@@ -72646,7 +72646,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bulut bilgisayarlarındaki ajanlar bundan sonra bu depoyu okuyabilir. Orada okudukları internete ulaşabilir."
+            "value" : "Bulut bilgisayarlarınızdaki ajanlar bundan sonra bu depoyu okuyabilir. Orada okudukları internete ulaşabilir."
           }
         },
         "uk" : {
@@ -72890,19 +72890,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia el horario del programa."
+            "value" : "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia la programación del programa."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia el horario del programa."
+            "value" : "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia la programación del programa."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia el horario del programa."
+            "value" : "Este repositorio está en tu lista, pero no lo elegiste para este programa programado. Al aprobar, lo permites para esta ejecución. Para permitirlo siempre, cambia la programación del programa."
           }
         },
         "fa" : {
@@ -75868,7 +75868,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücreti kendi bulut hesabından alınır."
+            "value" : "Ücreti kendi bulut hesabınızdan alınır."
           }
         },
         "uk" : {
@@ -77526,7 +77526,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Gerät hat mit demselben Wiederherstellungscode Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Administrators. Ein anderer Inhaber kann sie stoppen."
+            "value" : "Dieses Gerät hat mit demselben Wiederherstellungscode Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Admins. Ein anderer Inhaber kann sie stoppen."
           }
         },
         "el" : {
@@ -78248,7 +78248,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το πρόγραμμα εκτέλεσης ζητά εδώ την έγκρισή σας."
+            "value" : "Το χρονοδιάγραμμα του προγράμματος ζητά εδώ την έγκρισή σας."
           }
         },
         "en" : {
@@ -78374,7 +78374,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programın takvimi burada onayını istiyor."
+            "value" : "Programın zamanlaması burada onayınızı istiyor."
           }
         },
         "uk" : {
@@ -78392,7 +78392,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "程序的计划在此需要你批准。"
+            "value" : "程序的日程在此需要你批准。"
           }
         },
         "zh-HK" : {
@@ -79806,7 +79806,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bundan sonra cihazın başka bir ağa erişebilir."
+            "value" : "Bundan sonra cihazınız başka bir ağa erişebilir."
           }
         },
         "uk" : {
@@ -79985,7 +79985,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bağlantıya sahip olanlar programı şimdiki hâliyle görür, sonraki değişikliklerini görmez."
+            "value" : "Bağlantıya sahip olanlar programı şimdiki hâliyle görür, sonraki değişikliklerinizi görmez."
           }
         },
         "uk" : {
@@ -80116,7 +80116,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Het verkeer gaat rechtstreeks van de aanbieder naar internet. Die kan zien welke adressen worden bereikt."
+            "value" : "Het verkeer gaat rechtstreeks van de provider naar internet. Die kan zien welke adressen worden bereikt."
           }
         },
         "pl" : {
@@ -82717,7 +82717,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Besitzer könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
+            "value" : "Der Halter könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
           }
         },
         "el" : {
@@ -82831,7 +82831,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Владелец машины мог бы прочитать почту, которую она получает для каждого участника."
+            "value" : "Держатель машины мог бы прочитать почту, которую она получает для каждого участника."
           }
         },
         "sv" : {
@@ -87312,7 +87312,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen bevakar de här körningarna. Villkoren för ditt abonnemang gäller, och det är du som ska följa dem."
+            "value" : "Ingen bevakar de här körningarna. Villkoren för din plan gäller, och det är du som ska följa dem."
           }
         },
         "th" : {
@@ -87330,7 +87330,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За цими запусками ніхто не стежить. Діють умови вашого тарифу, і дотримуватися їх маєте ви."
+            "value" : "За цими запусками ніхто не стежить. Діють умови вашого плану, і дотримуватися їх маєте ви."
           }
         },
         "vi" : {
@@ -87992,7 +87992,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Iemand van het supportteam van URnetwork, de AI-agent en de aanbieder van zijn model lezen dit bericht."
+            "value" : "Iemand van het supportteam van URnetwork, de AI-agent en de provider van zijn model lezen dit bericht."
           }
         },
         "pl" : {
@@ -93475,19 +93475,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo cambian los ajustes de los borradores. Tu horario se mantiene y no se ejecuta nada ahora."
+            "value" : "Solo cambian los ajustes de los borradores. Tu programación se mantiene y no se ejecuta nada ahora."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo cambia la configuración de borradores. Tu horario se mantiene y no se ejecuta nada ahora."
+            "value" : "Solo cambia la configuración de borradores. Tu programación se mantiene y no se ejecuta nada ahora."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo cambia la configuración de borradores. Tu horario se mantiene y no se ejecuta nada ahora."
+            "value" : "Solo cambia la configuración de borradores. Tu programación se mantiene y no se ejecuta nada ahora."
           }
         },
         "fa" : {
@@ -93607,7 +93607,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只更改草稿设置。计划保持不变，现在不会运行任何任务。"
+            "value" : "只更改草稿设置。日程保持不变，现在不会运行任何任务。"
           }
         },
         "zh-HK" : {
@@ -96226,7 +96226,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechtstreeks van de aanbieder"
+            "value" : "Rechtstreeks van de provider"
           }
         },
         "pl" : {
@@ -98422,7 +98422,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ağının üyeleri"
+            "value" : "Ağınızın üyeleri"
           }
         },
         "uk" : {
@@ -105940,7 +105940,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir kopyasını tuttuğu ağ verilerinde arama"
+            "value" : "Bir kopyasını tuttuğu ağınızın verilerinde arama"
           }
         },
         "uk" : {
@@ -106656,7 +106656,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programın takvimi burada onayını istiyor"
+            "value" : "Programın zamanlaması burada onayınızı istiyor"
           }
         },
         "uk" : {
@@ -106674,7 +106674,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "程序的计划在此需要你批准"
+            "value" : "程序的日程在此需要你批准"
           }
         },
         "zh-HK" : {
@@ -110755,7 +110755,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось загрузить подтверждения."
+            "value" : "Не удалось загрузить одобрения."
           }
         },
         "sv" : {
@@ -110779,7 +110779,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося завантажити підтвердження."
+            "value" : "Не вдалося завантажити схвалення."
           }
         },
         "vi" : {
@@ -112026,7 +112026,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bulut bilgisayarlarındaki ajanlar da kullanabilir"
+            "value" : "Bulut bilgisayarlarınızdaki ajanlar da kullanabilir"
           }
         },
         "uk" : {
@@ -112205,7 +112205,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burada gösterilmeyen daha eski onayların var."
+            "value" : "Burada gösterilmeyen daha eski onaylarınız var."
           }
         },
         "uk" : {
@@ -114532,7 +114532,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anahtarın bunu onaylamadı, bu yüzden hiçbir şey geri alınmadı."
+            "value" : "Anahtarınız bunu onaylamadı, bu yüzden hiçbir şey geri alınmadı."
           }
         },
         "uk" : {
@@ -117491,7 +117491,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא ניתן לאשר את הבקשה. יש לבדוק את ההפעלה לפני ניסיון נוסף."
+            "value" : "לא ניתן לאשר את הבקשה. יש לבדוק את הסשן לפני ניסיון נוסף."
           }
         },
         "hi" : {
@@ -117670,7 +117670,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אין הפעלה פתוחה לדגם הזה."
+            "value" : "אין סשן פתוח למודל הזה."
           }
         },
         "hi" : {
@@ -118923,7 +118923,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הפעלות מחוברות"
+            "value" : "סשנים מחוברים"
           }
         },
         "hi" : {
@@ -122420,7 +122420,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử này không còn khả dụng"
+            "value" : "Tác nhân này không còn khả dụng"
           }
         },
         "zh-Hans" : {
@@ -123858,13 +123858,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "计划"
+            "value" : "程序"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計劃"
+            "value" : "程式"
           }
         }
       }
@@ -128781,7 +128781,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tất cả tác tử"
+            "value" : "Tất cả tác nhân"
           }
         },
         "zh-Hans" : {
@@ -129139,7 +129139,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhắn cho tất cả tác tử, hoặc @ để nhắc một tác tử"
+            "value" : "Nhắn cho tất cả tác nhân, hoặc @ để nhắc một tác nhân"
           }
         },
         "zh-Hans" : {
@@ -129318,7 +129318,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chưa có gì từ các tác tử của bạn"
+            "value" : "Chưa có gì từ các tác nhân của bạn"
           }
         },
         "zh-Hans" : {
@@ -130961,7 +130961,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không có tác tử nào đang hoạt động"
+            "value" : "Không có tác nhân nào đang hoạt động"
           }
         },
         "zh-Hans" : {
@@ -132393,7 +132393,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử"
+            "value" : "Tác nhân"
           }
         },
         "zh-Hans" : {
@@ -132572,7 +132572,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không có tác tử này: %@"
+            "value" : "Không có tác nhân này: %@"
           }
         },
         "zh-Hans" : {
@@ -135066,7 +135066,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aracının önerebileceği en uzun süre"
+            "value" : "Ajanın önerebileceği en uzun süre"
           }
         },
         "uk" : {
@@ -135090,7 +135090,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "代理可建議的最長期限"
+            "value" : "智能體可建議的最長期限"
           }
         }
       }
@@ -144227,7 +144227,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir aracı bu dosyayı değiştirmek istiyor"
+            "value" : "Bir ajan bu dosyayı değiştirmek istiyor"
           }
         },
         "uk" : {
@@ -144251,7 +144251,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "有個代理程式想要更改此檔案"
+            "value" : "有個智能體想要更改此檔案"
           }
         }
       }
@@ -146225,7 +146225,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld tác tử"
+                "value" : "%lld tác nhân"
               }
             }
             }
@@ -149110,13 +149110,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "计划"
+            "value" : "程序"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "計劃"
+            "value" : "程式"
           }
         }
       }
@@ -149462,7 +149462,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử đang hoạt động: %lld"
+            "value" : "Tác nhân đang hoạt động: %lld"
           }
         },
         "zh-Hans" : {
@@ -149641,7 +149641,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử đang hoạt động: %lld. Một tác tử đang chờ bạn."
+            "value" : "Tác nhân đang hoạt động: %lld. Một tác nhân đang chờ bạn."
           }
         },
         "zh-Hans" : {
@@ -149939,7 +149939,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een andere aanbieder"
+            "value" : "Een andere provider"
           }
         },
         "pl" : {
@@ -151645,7 +151645,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freigabe erforderlich"
+            "value" : "Genehmigung erforderlich"
           }
         },
         "el" : {
@@ -151824,7 +151824,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freigeben"
+            "value" : "Genehmigen"
           }
         },
         "el" : {
@@ -152003,7 +152003,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Freigegeben"
+            "value" : "Genehmigt"
           }
         },
         "el" : {
@@ -152182,7 +152182,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Automatisch freigegeben durch die Prüfung dieses Geräts"
+            "value" : "Automatisch genehmigt durch die Prüfung dieses Geräts"
           }
         },
         "el" : {
@@ -158447,7 +158447,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Tarif bei der Firma des Modells ist aufgebraucht, bis sein Limit zurückgesetzt wird."
+            "value" : "Dein Abo bei der Firma des Modells ist aufgebraucht, bis sein Limit zurückgesetzt wird."
           }
         },
         "el" : {
@@ -158561,7 +158561,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш план у компании этой модели исчерпан, пока его лимит не обновится."
+            "value" : "Ваш тариф у компании этой модели исчерпан, пока его лимит не обновится."
           }
         },
         "sv" : {
@@ -163961,7 +163961,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thể chuẩn bị thiết bị này để chạy tác tử"
+            "value" : "Không thể chuẩn bị thiết bị này để chạy tác nhân"
           }
         },
         "zh-Hans" : {
@@ -164677,7 +164677,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nhắn cho tác tử"
+            "value" : "Nhắn cho tác nhân"
           }
         },
         "zh-Hans" : {
@@ -166467,7 +166467,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử hỏi"
+            "value" : "Tác nhân hỏi"
           }
         },
         "zh-Hans" : {
@@ -174152,7 +174152,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mesajları izleyin ve talimat gönderin. Aracı meşgulse talimatınız bekler."
+            "value" : "Mesajları izleyin ve talimat gönderin. Ajan meşgulse talimatınız bekler."
           }
         },
         "uk" : {
@@ -177744,7 +177744,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác tử của phiên vẫn đang làm việc, nên chưa thể chuyển sang cho đến khi nó dừng."
+            "value" : "Tác nhân của phiên vẫn đang làm việc, nên chưa thể chuyển sang cho đến khi nó dừng."
           }
         },
         "zh-Hans" : {
@@ -178102,7 +178102,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không đọc được tác tử của phiên còn đang làm việc hay không, nên hiện chưa thể chuyển sang."
+            "value" : "Không đọc được tác nhân của phiên còn đang làm việc hay không, nên hiện chưa thể chuyển sang."
           }
         },
         "zh-Hans" : {
@@ -198930,7 +198930,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הפעלה"
+            "value" : "סשן"
           }
         },
         "hi" : {
@@ -211182,7 +211182,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wartet auf deine Freigabe auf einem anderen deiner Geräte."
+            "value" : "Wartet auf deine Genehmigung auf einem anderen deiner Geräte."
           }
         },
         "el" : {
@@ -220892,7 +220892,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prüfe und speichere die Anmeldung, um die Freigabe der neuen Routen zu beantragen."
+            "value" : "Prüfe und speichere die Anmeldung, um die Genehmigung der neuen Routen zu beantragen."
           }
         },
         "el" : {
@@ -225009,7 +225009,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit der Freigabe wird diese Adresse erstellt."
+            "value" : "Mit der Genehmigung wird diese Adresse erstellt."
           }
         },
         "el" : {
@@ -225188,7 +225188,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit der Freigabe wird diese Nachricht gesendet."
+            "value" : "Mit der Genehmigung wird diese Nachricht gesendet."
           }
         },
         "el" : {
@@ -263050,7 +263050,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Một trong các tác tử của bạn"
+            "value" : "Một trong các tác nhân của bạn"
           }
         },
         "zh-Hans" : {
@@ -265675,7 +265675,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lees en accepteer eerst de verklaring van deze aanbieder in Instellingen."
+            "value" : "Lees en accepteer eerst de verklaring van deze provider in Instellingen."
           }
         },
         "pl" : {
@@ -320704,7 +320704,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach Freigabe senden"
+            "value" : "Nach Genehmigung senden"
           }
         },
         "el" : {
@@ -329929,7 +329929,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wartet auf Freigabe auf einem anderen Gerät"
+            "value" : "Wartet auf Genehmigung auf einem anderen Gerät"
           }
         },
         "el" : {
@@ -330108,7 +330108,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Adresse ist noch nicht erstellt. Versuch es erneut, sobald du sie dort freigegeben hast."
+            "value" : "Die Adresse ist noch nicht erstellt. Versuch es erneut, sobald du sie dort genehmigt hast."
           }
         },
         "el" : {
@@ -330287,7 +330287,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es wurde noch nichts gesendet. Sende erneut, sobald du es dort freigegeben hast."
+            "value" : "Es wurde noch nichts gesendet. Sende erneut, sobald du es dort genehmigt hast."
           }
         },
         "el" : {
@@ -332328,7 +332328,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave-nya hanya berjalan di US East (Ohio) dan Europe (Ireland)."
+            "value" : "Enklave-nya hanya berjalan di US East (Ohio) dan Europe (Ireland)."
           }
         },
         "it" : {
@@ -332424,7 +332424,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "其飛地僅在 US East (Ohio) 和 Europe (Ireland) 運行。"
+            "value" : "其安全飛地僅在 US East (Ohio) 和 Europe (Ireland) 運行。"
           }
         }
       }
@@ -334416,7 +334416,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das beigetretene Gerät ist nicht die erstellte Maschine und wurde daher nicht freigegeben."
+            "value" : "Das beigetretene Gerät ist nicht die erstellte Maschine und wurde daher nicht genehmigt."
           }
         },
         "el" : {
@@ -334953,7 +334953,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Maschine hat die Prüfung dieses Geräts nicht bestanden und wird nicht freigegeben."
+            "value" : "Die Maschine hat die Prüfung dieses Geräts nicht bestanden und wird nicht genehmigt."
           }
         },
         "el" : {
@@ -336815,7 +336815,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave agen untuk Anda"
+            "value" : "Enklave agen untuk Anda"
           }
         },
         "it" : {
@@ -336911,7 +336911,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "供你使用的智能體飛地"
+            "value" : "供你使用的智能體安全飛地"
           }
         }
       }
@@ -337173,7 +337173,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave pengindeks jaringan"
+            "value" : "Enklave pengindeks jaringan"
           }
         },
         "it" : {
@@ -337269,7 +337269,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "網絡的索引器飛地"
+            "value" : "網絡的索引器安全飛地"
           }
         }
       }
@@ -338187,7 +338187,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Freigabe"
+            "value" : "Deine Genehmigung"
           }
         },
         "el" : {
@@ -339679,7 +339679,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Biarkan aplikasi terbuka sampai enclave siap. Jika aplikasi tertutup, enclave tidak bisa diselesaikan."
+            "value" : "Biarkan aplikasi terbuka sampai enklave siap. Jika aplikasi tertutup, enklave tidak bisa diselesaikan."
           }
         },
         "it" : {
@@ -339775,7 +339775,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請保持應用程式開啟，直到飛地準備就緒。如果應用程式關閉，飛地將無法完成。"
+            "value" : "請保持應用程式開啟，直到安全飛地準備就緒。如果應用程式關閉，安全飛地將無法完成。"
           }
         }
       }
@@ -344691,7 +344691,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengindeks atau enclave di akun Google Cloud atau AWS Anda, ditagih di sana."
+            "value" : "Pengindeks atau enklave di akun Google Cloud atau AWS Anda, ditagih di sana."
           }
         },
         "it" : {
@@ -344787,7 +344787,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的 Google Cloud 或 AWS 帳戶中運行的索引器或飛地，費用由其直接收取。"
+            "value" : "在你的 Google Cloud 或 AWS 帳戶中運行的索引器或安全飛地，費用由其直接收取。"
           }
         }
       }
@@ -347913,7 +347913,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun %@ Anda."
+            "value" : "Enklave ini tidak bisa diselesaikan. Selama belum dihapus, biayanya mungkin tetap berjalan di akun %@ Anda."
           }
         },
         "it" : {
@@ -347997,7 +347997,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Không thể hoàn tất enclave này. Nó có thể tốn tiền trong tài khoản %@ của bạn cho đến khi bạn xóa."
+            "value" : "Không thể hoàn tất vùng bảo mật này. Nó có thể tốn tiền trong tài khoản %@ của bạn cho đến khi bạn xóa."
           }
         },
         "zh-Hans" : {
@@ -348271,7 +348271,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ada enclave yang belum selesai"
+            "value" : "Ada enklave yang belum selesai"
           }
         },
         "it" : {
@@ -348367,7 +348367,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "還留有一個未完成的飛地"
+            "value" : "還留有一個未完成的安全飛地"
           }
         }
       }
@@ -348390,7 +348390,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Maschine wartet auf deine Freigabe."
+            "value" : "Die Maschine wartet auf deine Genehmigung."
           }
         },
         "el" : {
@@ -349166,7 +349166,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI pribadi yang menjalankan model lokal atau model di enclave aman, dengan pekerjaan setiap agen terlihat jelas."
+            "value" : "AI pribadi yang menjalankan model lokal atau model di enklave aman, dengan pekerjaan setiap agen terlihat jelas."
           }
         },
         "it" : {
@@ -349232,7 +349232,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "AI ส่วนตัวที่รันโมเดลในเครื่องหรือโมเดลใน enclave ที่ปลอดภัย พร้อมเห็นงานของเอเจนต์ทุกตัว"
+            "value" : "AI ส่วนตัวที่รันโมเดลในเครื่องหรือโมเดลในเอนเคลฟที่ปลอดภัย พร้อมเห็นงานของเอเจนต์ทุกตัว"
           }
         },
         "tr" : {
@@ -349250,7 +349250,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Một AI riêng tư chạy mô hình cục bộ hoặc mô hình trong enclave bảo mật, với công việc của mọi tác tử luôn hiển thị rõ."
+            "value" : "Một AI riêng tư chạy mô hình cục bộ hoặc mô hình trong vùng bảo mật, với công việc của mọi tác nhân luôn hiển thị rõ."
           }
         },
         "zh-Hans" : {
@@ -349602,7 +349602,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваші власні тарифи ChatGPT і Grok: увійдіть один раз і користуйтеся їхніми моделями в Bot на всіх своїх пристроях."
+            "value" : "Ваші власні плани ChatGPT і Grok: увійдіть один раз і користуйтеся їхніми моделями в Bot на всіх своїх пристроях."
           }
         },
         "vi" : {
@@ -350171,37 +350171,37 @@
             "zero" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "سيتوقف %lld إنكليف إذا نفد الرصيد"
+                "value" : "ستتوقف %lld بيئة معزولة إذا نفد الرصيد"
               }
             },
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "سيتوقف إنكليف واحد إذا نفد الرصيد"
+                "value" : "ستتوقف بيئة معزولة واحدة إذا نفد الرصيد"
               }
             },
             "two" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "سيتوقف إنكليفان إذا نفد الرصيد"
+                "value" : "ستتوقف بيئتان معزولتان إذا نفد الرصيد"
               }
             },
             "few" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "ستتوقف %lld إنكليفات إذا نفد الرصيد"
+                "value" : "ستتوقف %lld بيئات معزولة إذا نفد الرصيد"
               }
             },
             "many" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "سيتوقف %lld إنكليفًا إذا نفد الرصيد"
+                "value" : "ستتوقف %lld بيئة معزولة إذا نفد الرصيد"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "سيتوقف %lld إنكليف إذا نفد الرصيد"
+                "value" : "ستتوقف %lld بيئة معزولة إذا نفد الرصيد"
               }
             }
             }
@@ -350261,13 +350261,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld enclave θα σταματούσε αν εξαντληθεί το υπόλοιπο"
+                "value" : "%lld θύλακας θα σταματούσε αν εξαντληθεί το υπόλοιπο"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld enclaves θα σταματούσαν αν εξαντληθεί το υπόλοιπο"
+                "value" : "%lld θύλακες θα σταματούσαν αν εξαντληθεί το υπόλοιπο"
               }
             }
             }
@@ -350435,7 +350435,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld enclave akan berhenti jika saldo habis"
+                "value" : "%lld enklave akan berhenti jika saldo habis"
               }
             }
             }
@@ -350639,7 +350639,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "enclave %lld รายการจะหยุดทำงานหากยอดคงเหลือหมด"
+                "value" : "เอนเคลฟ %lld รายการจะหยุดทำงานหากยอดคงเหลือหมด"
               }
             }
             }
@@ -350651,13 +350651,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Bakiye biterse %lld enclave durur"
+                "value" : "Bakiye biterse %lld enklav durur"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "Bakiye biterse %lld enclave durur"
+                "value" : "Bakiye biterse %lld enklav durur"
               }
             }
             }
@@ -350699,7 +350699,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld enclave sẽ dừng nếu hết số dư"
+                "value" : "%lld vùng bảo mật sẽ dừng nếu hết số dư"
               }
             }
             }
@@ -350711,7 +350711,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "余额用尽时将停止 %lld 个隔离区"
+                "value" : "余额用尽时将停止 %lld 个飞地"
               }
             }
             }
@@ -350723,7 +350723,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "餘額用盡時將停止 %lld 個隔離區"
+                "value" : "餘額用盡時將停止 %lld 個安全飛地"
               }
             }
             }
@@ -351609,7 +351609,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Theo tác tử"
+            "value" : "Theo tác nhân"
           }
         },
         "zh-Hans" : {
@@ -351621,7 +351621,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按代理"
+            "value" : "按智能體"
           }
         }
       }
@@ -353315,7 +353315,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Untuk enclave"
+            "value" : "Untuk enklave"
           }
         },
         "it" : {
@@ -354687,7 +354687,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Besitzer könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
+            "value" : "Der Halter könnte die Post lesen, die der Rechner für alle Mitglieder empfängt."
           }
         },
         "el" : {
@@ -354801,7 +354801,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Владелец машины мог бы прочитать почту, которую она получает для каждого участника."
+            "value" : "Держатель машины мог бы прочитать почту, которую она получает для каждого участника."
           }
         },
         "sv" : {
@@ -355016,7 +355016,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "持有这台机器的人可能通过任何检查都无法发现的攻击，读取您设备上的全部内容。"
+            "value" : "持有这台机器的人可能通过任何检查都无法发现的攻击，读取你设备上的全部内容。"
           }
         },
         "zh-HK" : {
@@ -356032,7 +356032,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Itu belum berhasil. Periksa enclave Anda, lalu coba lagi."
+            "value" : "Itu belum berhasil. Periksa enklave Anda, lalu coba lagi."
           }
         },
         "it" : {
@@ -356128,7 +356128,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "未能完成。請先查看你的飛地，再重試。"
+            "value" : "未能完成。請先查看你的安全飛地，再重試。"
           }
         }
       }
@@ -356390,7 +356390,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nama enclave"
+            "value" : "Nama enklave"
           }
         },
         "it" : {
@@ -356486,7 +356486,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "飛地名稱"
+            "value" : "安全飛地名稱"
           }
         }
       }
@@ -356569,7 +356569,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beri nama enclave dulu."
+            "value" : "Beri nama enklave dulu."
           }
         },
         "it" : {
@@ -356665,7 +356665,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請先為飛地命名。"
+            "value" : "請先為安全飛地命名。"
           }
         }
       }
@@ -356724,13 +356724,13 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظه‌ای اجاره کنید، اما می‌توانید از محفظه‌ای در ابر خودتان استفاده کنید."
+            "value" : "تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظهٔ امن اجاره کنید، اما می‌توانید از محفظهٔ امنی در ابر خودتان استفاده کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les réglages et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud."
+            "value" : "Les paramètres et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud."
           }
         },
         "he" : {
@@ -356748,7 +356748,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enclave di sini, tetapi bisa memakai enclave di cloud Anda sendiri."
+            "value" : "Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enklave di sini, tetapi bisa memakai enklave di cloud Anda sendiri."
           }
         },
         "it" : {
@@ -356778,7 +356778,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustawienia i pliki tej sieci są na twoich własnych urządzeniach. Dlatego nie możesz tu wynająć enklawy, ale możesz użyć enklawy we własnej chmurze."
+            "value" : "Ustawienia i pliki tej sieci są na Twoich własnych urządzeniach. Dlatego nie możesz tu wynająć enklawy, ale możesz użyć enklawy we własnej chmurze."
           }
         },
         "pt" : {
@@ -356844,7 +356844,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用飛地，但可以使用你自己雲端中的飛地。"
+            "value" : "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用安全飛地，但可以使用你自己雲端中的安全飛地。"
           }
         }
       }
@@ -364021,13 +364021,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cena nebo plán se změnily. Zkontrolujte je a pokračujte."
+            "value" : "Cena nebo tarif se změnily. Zkontrolujte je a pokračujte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Preis oder der Plan hat sich geändert. Prüfe ihn und fahre dann fort."
+            "value" : "Der Preis oder der Tarif hat sich geändert. Prüfe ihn und fahre dann fort."
           }
         },
         "el" : {
@@ -364141,7 +364141,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Цена или план изменились. Проверьте и продолжайте."
+            "value" : "Цена или тариф изменились. Проверьте и продолжайте."
           }
         },
         "sv" : {
@@ -365453,13 +365453,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obchod tento plán vašemu účtu nenabízí."
+            "value" : "Obchod tento tarif vašemu účtu nenabízí."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Store bietet deinem Konto diesen Plan nicht an."
+            "value" : "Der Store bietet deinem Konto diesen Tarif nicht an."
           }
         },
         "el" : {
@@ -365573,7 +365573,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Магазин не предлагает этот план вашему аккаунту."
+            "value" : "Магазин не предлагает этот тариф вашему аккаунту."
           }
         },
         "sv" : {
@@ -365632,13 +365632,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Váš plán byl koupen z jiného účtu v obchodě. Chcete-li ho změnit, přepněte v obchodě na ten účet."
+            "value" : "Váš tarif byl koupen z jiného účtu v obchodě. Chcete-li ho změnit, přepněte v obchodě na ten účet."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan wurde mit einem anderen Store-Konto gekauft. Wechsle im Store zu diesem Konto, um ihn zu ändern."
+            "value" : "Dein Tarif wurde mit einem anderen Store-Konto gekauft. Wechsle im Store zu diesem Konto, um ihn zu ändern."
           }
         },
         "el" : {
@@ -365752,7 +365752,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш план куплен с другого аккаунта магазина. Чтобы изменить его, перейдите в магазине на тот аккаунт."
+            "value" : "Ваш тариф куплен с другого аккаунта магазина. Чтобы изменить его, перейдите в магазине на тот аккаунт."
           }
         },
         "sv" : {
@@ -365811,13 +365811,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento účet v obchodě už platí plán jiné sítě. Přepněte účet, nebo nejdřív ukončete tamten plán."
+            "value" : "Tento účet v obchodě už platí tarif jiné sítě. Přepněte účet, nebo nejdřív ukončete tamten tarif."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Store-Konto bezahlt bereits den Plan eines anderen Netzwerks. Wechsle das Store-Konto oder beende zuerst jenen Plan."
+            "value" : "Dieses Store-Konto bezahlt bereits den Tarif eines anderen Netzwerks. Wechsle das Store-Konto oder beende zuerst jenen Tarif."
           }
         },
         "el" : {
@@ -365931,7 +365931,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот аккаунт магазина уже оплачивает план другой сети. Смените аккаунт или сначала отмените тот план."
+            "value" : "Этот аккаунт магазина уже оплачивает тариф другой сети. Смените аккаунт или сначала отмените тот тариф."
           }
         },
         "sv" : {
@@ -365990,13 +365990,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento účet v obchodě platí dva plány této sítě. Jeden v obchodě ukončete a pokračujte."
+            "value" : "Tento účet v obchodě platí dva tarify této sítě. Jeden v obchodě ukončete a pokračujte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Store-Konto bezahlt zwei Pläne dieses Netzwerks. Beende einen im Store und fahre dann fort."
+            "value" : "Dieses Store-Konto bezahlt zwei Tarife dieses Netzwerks. Beende einen im Store und fahre dann fort."
           }
         },
         "el" : {
@@ -366110,7 +366110,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Этот аккаунт магазина оплачивает два плана этой сети. Отмените один в магазине и продолжайте."
+            "value" : "Этот аккаунт магазина оплачивает два тарифа этой сети. Отмените один в магазине и продолжайте."
           }
         },
         "sv" : {
@@ -367064,13 +367064,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Váš plán se účtuje jinde, proto ho změňte tam."
+            "value" : "Váš tarif se účtuje jinde, proto ho změňte tam."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan wird woanders abgerechnet. Ändere ihn dort."
+            "value" : "Dein Tarif wird woanders abgerechnet. Ändere ihn dort."
           }
         },
         "el" : {
@@ -367184,7 +367184,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш план оплачивается в другом месте. Измените его там."
+            "value" : "Ваш тариф оплачивается в другом месте. Измените его там."
           }
         },
         "sv" : {
@@ -367601,13 +367601,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teď může začít jen větší plán."
+            "value" : "Teď může začít jen větší tarif."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jetzt kann nur ein größerer Plan starten."
+            "value" : "Jetzt kann nur ein größerer Tarif starten."
           }
         },
         "el" : {
@@ -367721,7 +367721,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сейчас можно начать только план побольше."
+            "value" : "Сейчас можно начать только тариф побольше."
           }
         },
         "sv" : {
@@ -368138,13 +368138,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento plán se na tomto zařízení neprodává."
+            "value" : "Tento tarif se na tomto zařízení neprodává."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieser Plan wird auf diesem Gerät nicht verkauft."
+            "value" : "Dieser Tarif wird auf diesem Gerät nicht verkauft."
           }
         },
         "el" : {
@@ -368258,7 +368258,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На этом устройстве этот план не продаётся."
+            "value" : "На этом устройстве этот тариф не продаётся."
           }
         },
         "sv" : {
@@ -368317,13 +368317,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tato testovací verze nemůže plány prodávat."
+            "value" : "Tato testovací verze nemůže tarify prodávat."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Testversion kann keine Pläne verkaufen."
+            "value" : "Diese Testversion kann keine Tarife verkaufen."
           }
         },
         "el" : {
@@ -368437,7 +368437,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта тестовая сборка не продаёт планы."
+            "value" : "Эта тестовая сборка не продаёт тарифы."
           }
         },
         "sv" : {
@@ -368496,13 +368496,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Váš plán"
+            "value" : "Váš tarif"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Plan"
+            "value" : "Dein Tarif"
           }
         },
         "el" : {
@@ -368616,7 +368616,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш план"
+            "value" : "Ваш тариф"
           }
         },
         "sv" : {
@@ -368675,13 +368675,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tento plán už máte."
+            "value" : "Tento tarif už máte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du hast diesen Plan bereits."
+            "value" : "Du hast diesen Tarif bereits."
           }
         },
         "el" : {
@@ -368795,7 +368795,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У вас уже есть этот план."
+            "value" : "У вас уже есть этот тариф."
           }
         },
         "sv" : {
@@ -368854,13 +368854,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plány se nepodařilo načíst."
+            "value" : "Tarify se nepodařilo načíst."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Pläne konnten nicht gelesen werden."
+            "value" : "Die Tarife konnten nicht gelesen werden."
           }
         },
         "el" : {
@@ -368974,7 +368974,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось прочитать планы."
+            "value" : "Не удалось прочитать тарифы."
           }
         },
         "sv" : {
@@ -369212,13 +369212,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výpočetní plány"
+            "value" : "Výpočetní tarify"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechenpläne"
+            "value" : "Rechentarife"
           }
         },
         "el" : {
@@ -369332,7 +369332,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Планы вычислений"
+            "value" : "Тарифы вычислений"
           }
         },
         "sv" : {
@@ -371897,13 +371897,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O výpočetním výkonu rozhodují vlastníci a správci fakturace vaší sítě. Vidí vaše jméno, k čemu je potřeba, a plán."
+            "value" : "O výpočetním výkonu rozhodují vlastníci a správci fakturace vaší sítě. Vidí vaše jméno, k čemu je potřeba, a tarif."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inhaber und Abrechnungsadmins deines Netzwerks entscheiden über Rechenleistung. Sie sehen deinen Namen, wofür sie gebraucht wird und den Plan."
+            "value" : "Inhaber und Abrechnungsadmins deines Netzwerks entscheiden über Rechenleistung. Sie sehen deinen Namen, wofür sie gebraucht wird und den Tarif."
           }
         },
         "el" : {
@@ -372017,7 +372017,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "О вычислениях решают владельцы и администраторы оплаты вашей сети. Они видят ваше имя, для чего это нужно и план."
+            "value" : "О вычислениях решают владельцы и администраторы оплаты вашей сети. Они видят ваше имя, для чего это нужно и тариф."
           }
         },
         "sv" : {
@@ -372804,7 +372804,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Στάλθηκε στους Κατόχους και τους Διαχειριστές χρεώσεων του δικτύου σας."
+            "value" : "Στάλθηκε στους Ιδιοκτήτες και τους Διαχειριστές χρεώσεων του δικτύου σας."
           }
         },
         "en" : {
@@ -376040,7 +376040,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الإنكليفات"
+            "value" : "البيئات المعزولة"
           }
         },
         "cs" : {
@@ -376058,7 +376058,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclaves"
+            "value" : "Θύλακες"
           }
         },
         "en" : {
@@ -376112,7 +376112,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave"
+            "value" : "Enklave"
           }
         },
         "it" : {
@@ -376178,13 +376178,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave"
+            "value" : "เอนเคลฟ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave'ler"
+            "value" : "Enklavlar"
           }
         },
         "uk" : {
@@ -376196,19 +376196,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave"
+            "value" : "Vùng bảo mật"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隔离区"
+            "value" : "飞地"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隔離區"
+            "value" : "安全飛地"
           }
         }
       }
@@ -377472,7 +377472,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "نفد الرصيد: تُرفض الطلبات الجديدة للنماذج وعمليات البحث، وتتوقف الإنكليفات العاملة تدريجيًا."
+            "value" : "نفد الرصيد: تُرفض الطلبات الجديدة للنماذج وعمليات البحث، وتتوقف البيئات المعزولة العاملة تدريجيًا."
           }
         },
         "cs" : {
@@ -377490,7 +377490,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το υπόλοιπο εξαντλήθηκε: νέες κλήσεις μοντέλων και αναζητήσεις απορρίπτονται και τα ενεργά enclaves σταματούν σταδιακά."
+            "value" : "Το υπόλοιπο εξαντλήθηκε: νέες κλήσεις μοντέλων και αναζητήσεις απορρίπτονται και οι ενεργοί θύλακες σταματούν σταδιακά."
           }
         },
         "en" : {
@@ -377544,7 +377544,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saldo habis: panggilan model dan penelusuran baru ditolak, dan enclave yang berjalan perlahan berhenti."
+            "value" : "Saldo habis: panggilan model dan penelusuran baru ditolak, dan enklave yang berjalan perlahan berhenti."
           }
         },
         "it" : {
@@ -377610,13 +377610,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ยอดคงเหลือหมดแล้ว: ระบบปฏิเสธการเรียกโมเดลและการค้นหาใหม่ และ enclave ที่ทำงานอยู่จะค่อย ๆ หยุด"
+            "value" : "ยอดคงเหลือหมดแล้ว: ระบบปฏิเสธการเรียกโมเดลและการค้นหาใหม่ และเอนเคลฟที่ทำงานอยู่จะค่อย ๆ หยุด"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bakiye bitti: yeni model çağrıları ve aramalar reddediliyor, çalışan enclave'ler yavaşça duruyor."
+            "value" : "Bakiye bitti: yeni model çağrıları ve aramalar reddediliyor, çalışan enklavlar kademeli olarak duruyor."
           }
         },
         "uk" : {
@@ -377628,19 +377628,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đã hết số dư: các lệnh gọi mô hình và tìm kiếm mới bị từ chối, các enclave đang chạy sẽ dần dừng."
+            "value" : "Đã hết số dư: các lệnh gọi mô hình và tìm kiếm mới bị từ chối, các vùng bảo mật đang chạy sẽ dần dừng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "余额已用完：新的模型调用和搜索会被拒绝，运行中的隔离区将逐步停止。"
+            "value" : "余额已用完：新的模型调用和搜索会被拒绝，运行中的飞地将逐步停止。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "餘額已用完：新的模型呼叫和搜尋會被拒絕，運行中的隔離區將逐步停止。"
+            "value" : "餘額已用完：新的模型呼叫和搜尋會被拒絕，運行中的安全飛地將逐步停止。"
           }
         }
       }
@@ -377830,7 +377830,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الحوسبة معلّقة: تُرفض النماذج البعيدة وتتوقف الإنكليفات حتى يُضاف رصيد."
+            "value" : "الحوسبة معلّقة: تُرفض النماذج البعيدة وتتوقف البيئات المعزولة حتى يُضاف رصيد."
           }
         },
         "cs" : {
@@ -377848,7 +377848,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η υπολογιστική ισχύς έχει ανασταλεί: τα απομακρυσμένα μοντέλα απορρίπτονται και τα enclaves σταματούν μέχρι να προστεθεί πίστωση."
+            "value" : "Η υπολογιστική ισχύς έχει ανασταλεί: τα απομακρυσμένα μοντέλα απορρίπτονται και οι θύλακες σταματούν μέχρι να προστεθεί πίστωση."
           }
         },
         "en" : {
@@ -377902,7 +377902,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Komputasi ditangguhkan: model jarak jauh ditolak dan enclave dihentikan sampai kredit ditambahkan."
+            "value" : "Komputasi ditangguhkan: model jarak jauh ditolak dan enklave dihentikan sampai kredit ditambahkan."
           }
         },
         "it" : {
@@ -377968,13 +377968,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "การประมวลผลถูกระงับ: ระบบปฏิเสธโมเดลระยะไกลและหยุด enclave จนกว่าจะเพิ่มเครดิต"
+            "value" : "การประมวลผลถูกระงับ: ระบบปฏิเสธโมเดลระยะไกลและหยุดเอนเคลฟจนกว่าจะเพิ่มเครดิต"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hesaplama askıya alındı: kredi eklenene kadar uzak modeller reddedilir ve enclave'ler durdurulur."
+            "value" : "Hesaplama askıya alındı: kredi eklenene kadar uzak modeller reddedilir ve enklavlar durdurulur."
           }
         },
         "uk" : {
@@ -377986,19 +377986,19 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Điện toán đang bị tạm ngưng: các mô hình từ xa bị từ chối và enclave bị dừng cho đến khi nạp thêm tín dụng."
+            "value" : "Điện toán đang bị tạm ngưng: các mô hình từ xa bị từ chối và vùng bảo mật bị dừng cho đến khi nạp thêm tín dụng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "计算已暂停：在充值之前，远程模型会被拒绝，隔离区也会停止。"
+            "value" : "计算已暂停：在充值之前，远程模型会被拒绝，飞地也会停止。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "運算已暫停：在增值之前，遠端模型會被拒絕，隔離區亦會停止。"
+            "value" : "運算已暫停：在增值之前，遠端模型會被拒絕，安全飛地亦會停止。"
           }
         }
       }
@@ -378942,13 +378942,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dny plánu %1$@ do %2$@ se přičtou k tomuto plánu. Po nákupu ukončete jeho obnovování v App Storu."
+            "value" : "Dny tarifu %1$@ do %2$@ se přičtou k tomuto tarifu. Po nákupu ukončete jeho obnovování v App Storu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Tage von %1$@ bis %2$@ werden diesem Plan gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store."
+            "value" : "Die Tage von %1$@ bis %2$@ werden diesem Tarif gutgeschrieben. Beende nach dem Kauf die Verlängerung im App Store."
           }
         },
         "el" : {
@@ -379062,7 +379062,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дни %1$@ до %2$@ добавятся к этому плану. После покупки отключите его продление в App Store."
+            "value" : "Дни %1$@ до %2$@ добавятся к этому тарифу. После покупки отключите его продление в App Store."
           }
         },
         "sv" : {
@@ -379121,13 +379121,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dny plánu %1$@ do %2$@ se přičtou k tomuto plánu."
+            "value" : "Dny tarifu %1$@ do %2$@ se přičtou k tomuto tarifu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Tage von %1$@ bis %2$@ werden diesem Plan gutgeschrieben."
+            "value" : "Die Tage von %1$@ bis %2$@ werden diesem Tarif gutgeschrieben."
           }
         },
         "el" : {
@@ -379241,7 +379241,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дни %1$@ до %2$@ добавятся к этому плану."
+            "value" : "Дни %1$@ до %2$@ добавятся к этому тарифу."
           }
         },
         "sv" : {
@@ -379300,13 +379300,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ v Google Play se neobnoví a jeho dny do %2$@ se přičtou k tomuto plánu."
+            "value" : "%1$@ v Google Play se neobnoví a jeho dny do %2$@ se přičtou k tomuto tarifu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ in Google Play verlängert sich nicht, und seine Tage bis %2$@ werden diesem Plan gutgeschrieben."
+            "value" : "%1$@ in Google Play verlängert sich nicht, und seine Tage bis %2$@ werden diesem Tarif gutgeschrieben."
           }
         },
         "el" : {
@@ -379420,7 +379420,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ в Google Play не продлится, а его дни до %2$@ добавятся к этому плану."
+            "value" : "%1$@ в Google Play не продлится, а его дни до %2$@ добавятся к этому тарифу."
           }
         },
         "sv" : {
@@ -379479,13 +379479,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ placený kartou na ur.io se neobnoví a jeho dny do %2$@ se přičtou k tomuto plánu."
+            "value" : "%1$@ placený kartou na ur.io se neobnoví a jeho dny do %2$@ se přičtou k tomuto tarifu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis %2$@ werden diesem Plan gutgeschrieben."
+            "value" : "%1$@, per Karte auf ur.io bezahlt, verlängert sich nicht, und seine Tage bis %2$@ werden diesem Tarif gutgeschrieben."
           }
         },
         "el" : {
@@ -379599,7 +379599,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ с оплатой картой на ur.io не продлится, а его дни до %2$@ добавятся к этому плану."
+            "value" : "%1$@ с оплатой картой на ur.io не продлится, а его дни до %2$@ добавятся к этому тарифу."
           }
         },
         "sv" : {
@@ -380565,13 +380565,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Porovnat plány a využití kreditů"
+            "value" : "Porovnat tarify a využití kreditů"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pläne vergleichen und sehen, wofür Rechenpunkte reichen"
+            "value" : "Tarife vergleichen und sehen, wofür Rechenpunkte reichen"
           }
         },
         "el" : {
@@ -380685,7 +380685,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сравнить планы и узнать, на что хватит кредитов"
+            "value" : "Сравнить тарифы и узнать, на что хватит кредитов"
           }
         },
         "sv" : {
@@ -381323,7 +381323,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شامل Pro و محیط ایزولهٔ ایمیل برای کل ماه"
+            "value" : "شامل Pro و محفظهٔ امن ایمیل برای کل ماه"
           }
         },
         "fr" : {
@@ -381437,13 +381437,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包含 Pro 和整月邮件安全区"
+            "value" : "包含 Pro 和整月邮件飞地"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "包括 Pro 和整月郵件安全區"
+            "value" : "包括 Pro 和整月郵件安全飛地"
           }
         }
       }
@@ -382892,13 +382892,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zobrazit plány"
+            "value" : "Zobrazit tarify"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pläne ansehen"
+            "value" : "Tarife ansehen"
           }
         },
         "el" : {
@@ -383012,7 +383012,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Посмотреть планы"
+            "value" : "Посмотреть тарифы"
           }
         },
         "sv" : {
@@ -384187,7 +384187,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تنها این محیط از رزرو استفاده می‌کند. اگر زودتر متوقف شود باقیمانده برمی‌گردد."
+            "value" : "تنها این محفظهٔ امن از مبلغ رزروشده استفاده می‌کند. اگر زودتر متوقف شود، باقیمانده به شما برمی‌گردد."
           }
         },
         "fr" : {
@@ -384301,13 +384301,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "预留费用仅供此安全区使用。提前停止时会退回余额。"
+            "value" : "预留费用仅供此飞地使用。提前停止时会退回余额。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "預留費用只供此安全區使用。提早停止時會退回餘額。"
+            "value" : "預留費用只供此安全飛地使用。提早停止時會退回餘額。"
           }
         }
       }
@@ -384324,13 +384324,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Všechny plány obsahují směrování IP, TLS edge, vlastní domény, poštu a připojená prostředí."
+            "value" : "Všechny tarify obsahují směrování IP, TLS edge, vlastní domény, poštu a připojená prostředí."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle Pläne enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen."
+            "value" : "Alle Tarife enthalten IP-Routing, TLS-Edge, eigene Domains, E-Mail und verbundene Laufzeitumgebungen."
           }
         },
         "el" : {
@@ -384444,7 +384444,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Все планы включают IP-маршрутизацию, TLS на границе сети, свои домены, почту и подключённые среды."
+            "value" : "Все тарифы включают IP-маршрутизацию, TLS на границе сети, свои домены, почту и подключённые среды."
           }
         },
         "sv" : {
@@ -385082,7 +385082,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مدل‌های راه دور و محیط ایمیل به پردازش نیاز دارند."
+            "value" : "مدل‌های راه دور و محفظهٔ امن ایمیل شما به پردازش نیاز دارند."
           }
         },
         "fr" : {
@@ -385196,13 +385196,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "远程模型和邮件安全区需要计算资源。"
+            "value" : "远程模型和邮件飞地需要计算资源。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "遠端模型和郵件安全區需要運算資源。"
+            "value" : "遠端模型和郵件安全飛地需要運算資源。"
           }
         }
       }
@@ -394802,7 +394802,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli w twojej sieci osobistej są poczta, zapisane loginy, sesje bota lub pliki, stracisz je na zawsze: to, co przechowuje URnetwork, i to, co jest na tym urządzeniu, zostanie usunięte, a tego, co jest na innych twoich urządzeniach, aplikacja nie będzie już mogła otworzyć."
+            "value" : "Jeśli w Twojej sieci osobistej są poczta, zapisane loginy, sesje bota lub pliki, stracisz je na zawsze: to, co przechowuje URnetwork, i to, co jest na tym urządzeniu, zostanie usunięte, a tego, co jest na innych Twoich urządzeniach, aplikacja nie będzie już mogła otworzyć."
           }
         },
         "pt" : {
@@ -395160,7 +395160,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoja poczta, zapisane loginy, sesje bota i pliki są na twoich własnych urządzeniach, a URnetwork nie ma ich kopii. Usunięcie konta trwale kasuje je z tego urządzenia. Na innych twoich urządzeniach zostaną, dopóki ich tam nie skasujesz, ale aplikacja nie będzie już mogła ich otworzyć."
+            "value" : "Twoja poczta, zapisane loginy, sesje bota i pliki są na Twoich własnych urządzeniach, a URnetwork nie ma ich kopii. Usunięcie konta trwale kasuje je z tego urządzenia. Na innych Twoich urządzeniach zostaną, dopóki ich tam nie skasujesz, ale aplikacja nie będzie już mogła ich otworzyć."
           }
         },
         "pt" : {
@@ -409586,7 +409586,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dosya veya kopyalanmış metin olarak kendi özel anahtarın."
+            "value" : "Dosya veya kopyalanmış metin olarak kendi özel anahtarınız."
           }
         },
         "uk" : {
@@ -410481,7 +410481,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ bir SSH anahtarıyla açılır ve henüz bir anahtarın yok."
+            "value" : "%@ bir SSH anahtarıyla açılır ve henüz bir anahtarınız yok."
           }
         },
         "uk" : {
@@ -416030,7 +416030,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajanlarının commit’leri bu adı ve adresi taşır. Bir depoyu okuyabilen herkes bunları görür."
+            "value" : "Ajanlarınızın commit’leri bu adı ve adresi taşır. Bir depoyu okuyabilen herkes bunları görür."
           }
         },
         "uk" : {
@@ -416519,7 +416519,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sleutels van aanbieders"
+            "value" : "Sleutels van providers"
           }
         },
         "pl" : {
@@ -448071,7 +448071,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ورود طرح از محیط امن حذف می‌شود."
+            "value" : "ورود طرح از محفظهٔ امن حذف می‌شود."
           }
         },
         "fr" : {
@@ -448167,7 +448167,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plan oturumunu güvenli alandan siler."
+            "value" : "Plan oturumunu enklavdan siler."
           }
         },
         "uk" : {
@@ -448185,13 +448185,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这将移除安全区中该方案的登录信息。"
+            "value" : "这将移除飞地中该方案的登录信息。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這將移除安全區內該計劃的登入資料。"
+            "value" : "這將移除安全飛地內該計劃的登入資料。"
           }
         }
       }
@@ -448787,7 +448787,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "رایانه یا محیط امن واجد شرایط موجود نیست."
+            "value" : "رایانه یا محفظهٔ امن واجد شرایطی موجود نیست."
           }
         },
         "fr" : {
@@ -448883,7 +448883,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uygun bilgisayar veya güvenli alan yok."
+            "value" : "Uygun bilgisayar veya enklav yok."
           }
         },
         "uk" : {
@@ -448901,13 +448901,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有可用的合格电脑或安全区。"
+            "value" : "没有可用的合格电脑或飞地。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "沒有可用的合資格電腦或安全區。"
+            "value" : "沒有可用的合資格電腦或安全飛地。"
           }
         }
       }
@@ -449861,7 +449861,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "پس از راه‌اندازی دوبارهٔ محیط امن وارد شوید."
+            "value" : "محفظهٔ امن شما دوباره راه‌اندازی شده است؛ دوباره وارد شوید."
           }
         },
         "fr" : {
@@ -449957,7 +449957,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güvenli alanınız yeniden başlatıldığı için tekrar oturum açın."
+            "value" : "Enklavınız yeniden başlatıldığı için tekrar oturum açın."
           }
         },
         "uk" : {
@@ -449975,13 +449975,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安全区已重启，请重新登录。"
+            "value" : "飞地已重启，请重新登录。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "安全區已重新啟動，請再次登入。"
+            "value" : "安全飛地已重新啟動，請再次登入。"
           }
         }
       }
@@ -450398,7 +450398,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فرمان نصب Google را در محیط امن شما اجرا می‌کند."
+            "value" : "فرمان نصب Google را در محفظهٔ امن شما اجرا می‌کند."
           }
         },
         "fr" : {
@@ -450494,7 +450494,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Google kurulum komutunu güvenli alanınızda çalıştırır."
+            "value" : "Google kurulum komutunu enklavınızda çalıştırır."
           }
         },
         "uk" : {
@@ -450512,13 +450512,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你的安全区中运行 Google 的安装命令。"
+            "value" : "在你的飞地中运行 Google 的安装命令。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在安全區中執行 Google 的安裝指令。"
+            "value" : "在安全飛地中執行 Google 的安裝指令。"
           }
         }
       }
@@ -464003,7 +464003,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anslut ditt eget abonnemang eller din leverantörsnyckel"
+            "value" : "Anslut din egen plan eller leverantörsnyckel"
           }
         },
         "th" : {
@@ -464021,7 +464021,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підключити власний тариф або ключ провайдера"
+            "value" : "Підключити власний план або ключ провайдера"
           }
         },
         "vi" : {
@@ -466503,7 +466503,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш план %@"
+            "value" : "Ваш тариф %@"
           }
         },
         "sv" : {
@@ -474433,7 +474433,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, enclave Anda"
+            "value" : "%@, enklave Anda"
           }
         },
         "it" : {
@@ -475865,7 +475865,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perusahaan melihat alamat enclave Anda"
+            "value" : "Perusahaan melihat alamat enklave Anda"
           }
         },
         "it" : {
@@ -476247,7 +476247,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De aanbieder ziet je adres nooit: de broker van URnetwork roept hem aan"
+            "value" : "De provider ziet je adres nooit: de broker van URnetwork roept hem aan"
           }
         },
         "pl" : {
@@ -481259,7 +481259,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Beperkingen sluiten anonieme houders en aanbieders zonder TEE uit. De eigen opgave van de verkoper over de locatie van zijn machines geldt nooit als bewijs."
+            "value" : "Beperkingen sluiten anonieme houders en providers zonder TEE uit. De eigen opgave van de verkoper over de locatie van zijn machines geldt nooit als bewijs."
           }
         },
         "pl" : {
@@ -483865,7 +483865,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bara modeller på dina enheter och i verifierad maskinvara läser ditt arbete via URnetwork. Dina abonnemang används inte. Dina programmeringsverktyg får inga uppgifter och får bara filer och e-post via ur om de anropar modellerna via ur. Dina agenter ber om lov innan de skriver till supporten."
+            "value" : "Bara modeller på dina enheter och i verifierad maskinvara läser ditt arbete via URnetwork. Dina planer används inte. Dina programmeringsverktyg får inga uppgifter och får bara filer och e-post via ur om de anropar modellerna via ur. Dina agenter ber om lov innan de skriver till supporten."
           }
         },
         "th" : {
@@ -495148,13 +495148,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตัวแทน"
+            "value" : "เอเจนต์"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aracı"
+            "value" : "Ajan"
           }
         },
         "uk" : {
@@ -495178,7 +495178,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "代理"
+            "value" : "智能體"
           }
         }
       }
@@ -495547,7 +495547,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لم تتجاوز أي مكالمة ميزانيتها في آخر ثلاثين يومًا."
+            "value" : "لم يتجاوز أي استدعاء الميزانية في آخر ثلاثين يومًا."
           }
         },
         "cs" : {
@@ -495726,7 +495726,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تعذّرت قراءة المكالمات."
+            "value" : "تعذّرت قراءة الاستدعاءات."
           }
         },
         "cs" : {
@@ -495774,7 +495774,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فراخوان‌ها خوانده نشدند."
+            "value" : "فراخوانی‌ها خوانده نشدند."
           }
         },
         "fr" : {
@@ -497158,7 +497158,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يمكن أن تذهب مكالمات شبكتك إلى %@. وإذا تجاوزت إحداها الميزانية مجددًا فسيتم إعلامك."
+            "value" : "يمكن أن تذهب استدعاءات شبكتك إلى %@. وإذا تجاوز أحدها الميزانية مجددًا فسيتم إعلامك."
           }
         },
         "cs" : {
@@ -497206,7 +497206,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "فراخوان‌های شبکهٔ شما می‌توانند به %@ بروند. اگر یکی دوباره از بودجه بگذرد، به شما گفته می‌شود."
+            "value" : "فراخوانی‌های شبکهٔ شما می‌توانند به %@ بروند. اگر یکی دوباره از بودجه بگذرد، به شما گفته می‌شود."
           }
         },
         "fr" : {
@@ -498149,7 +498149,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geen gestopte of gepauzeerde aanbieders."
+            "value" : "Geen gestopte of gepauzeerde providers."
           }
         },
         "pl" : {
@@ -498328,7 +498328,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ voor een oproep · %2$@ had nog %3$@."
+            "value" : "%1$@ voor een aanroep · %2$@ had nog %3$@."
           }
         },
         "pl" : {
@@ -501729,7 +501729,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De aanbieders konden niet worden gelezen."
+            "value" : "De providers konden niet worden gelezen."
           }
         },
         "pl" : {
@@ -502087,7 +502087,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Andere aanbieders van dit model"
+            "value" : "Andere providers van dit model"
           }
         },
         "pl" : {
@@ -503227,13 +503227,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "N× 将每单位费用和时间完成的工作量与单独运行的 Opus 5.5 比较。估算采用公开结果和本版本价格。实测对 8 项任务各运行 3 次。低价可能提高分数，运行较慢会降低分数。本地模型把数据保留在本设备上，不收取令牌费用，只计算电费。"
+            "value" : "N× 将每单位费用和时间完成的工作量与单独运行的 Opus 5.5 比较。估算采用公开结果和本版本价格。实测对 8 项任务各运行 3 次。低价可能提高分数，运行较慢会降低分数。本地模型把数据保留在本设备上，不收取词元费用，只计算电费。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "N× 將每單位費用和時間完成的工作量與獨立運作的 Opus 5.5 比較。估算採用公開結果和本版本價格。實測對 8 項工作各執行 3 次。低價可能提高分數，運作較慢會降低分數。本機模型把資料保留在裝置上，不收取權杖費用，只計算電費。"
+            "value" : "N× 將每單位費用和時間完成的工作量與獨立運作的 Opus 5.5 比較。估算採用公開結果和本版本價格。實測對 8 項工作各執行 3 次。低價可能提高分數，運作較慢會降低分數。本機模型把資料保留在裝置上，不收取詞元費用，只計算電費。"
           }
         }
       }
@@ -504151,7 +504151,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In deinen Tarifen"
+            "value" : "In deinen Abos"
           }
         },
         "el" : {
@@ -504271,7 +504271,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I dina abonnemang"
+            "value" : "I dina planer"
           }
         },
         "th" : {
@@ -504289,7 +504289,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У ваших тарифах"
+            "value" : "У ваших планах"
           }
         },
         "vi" : {
@@ -504414,7 +504414,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Van aanbieders"
+            "value" : "Van providers"
           }
         },
         "pl" : {
@@ -509553,7 +509553,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von einem deiner Tarife bezahlt"
+            "value" : "Von einem deiner Abos bezahlt"
           }
         },
         "el" : {
@@ -509673,7 +509673,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Betalas av ett abonnemang du har"
+            "value" : "Betalas av en plan du har"
           }
         },
         "th" : {
@@ -509691,7 +509691,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Оплачується вашим тарифом"
+            "value" : "Оплачується вашим планом"
           }
         },
         "vi" : {
@@ -510043,7 +510043,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aracının önerisi"
+            "value" : "Ajanın önerisi"
           }
         },
         "uk" : {
@@ -510067,7 +510067,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "代理程式的建議"
+            "value" : "智能體的建議"
           }
         }
       }
@@ -512018,7 +512018,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш тариф %@ вичерпав ліміт"
+            "value" : "Ваш план %@ вичерпав ліміт"
           }
         },
         "vi" : {
@@ -512590,13 +512590,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Tento plán je potřebuje mít u URnetwork a přesunout je zatím nejde."
+            "value" : "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Tento tarif je potřebuje mít u URnetwork a přesunout je zatím nejde."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Dieser Plan braucht sie bei URnetwork, und verschieben lassen sie sich noch nicht."
+            "value" : "Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Dieser Tarif braucht sie bei URnetwork, und verschieben lassen sie sich noch nicht."
           }
         },
         "el" : {
@@ -512686,7 +512686,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ustawienia i pliki tej sieci są na twoich własnych urządzeniach. Ten plan wymaga, żeby były w URnetwork, a przenieść ich jeszcze nie można."
+            "value" : "Ustawienia i pliki tej sieci są na Twoich własnych urządzeniach. Ten plan wymaga, żeby były w URnetwork, a przenieść ich jeszcze nie można."
           }
         },
         "pt" : {
@@ -512710,7 +512710,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Настройки и файлы этой сети находятся на ваших собственных устройствах. Для этого плана они нужны в URnetwork, а перенести их пока нельзя."
+            "value" : "Настройки и файлы этой сети находятся на ваших собственных устройствах. Для этого тарифа они нужны в URnetwork, а перенести их пока нельзя."
           }
         },
         "sv" : {
@@ -513939,7 +513939,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ miejsca na dane w URnetwork, gdy przeniesiesz tam swoje dane. Na twoich własnych urządzeniach jest bezpłatne i bez limitu."
+            "value" : "%@ miejsca na dane w URnetwork, gdy przeniesiesz tam swoje dane. Na Twoich własnych urządzeniach jest bezpłatne i bez limitu."
           }
         },
         "pt" : {
@@ -518104,7 +518104,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося прочитати ваші тарифи."
+            "value" : "Не вдалося прочитати ваші плани."
           }
         },
         "vi" : {
@@ -519536,7 +519536,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Політика вашої мережі вимкнула цей тариф."
+            "value" : "Політика вашої мережі вимкнула цей план."
           }
         },
         "vi" : {
@@ -521188,7 +521188,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schlüssel für Freigaben hinzufügen"
+            "value" : "Freigabeschlüssel hinzufügen"
           }
         },
         "el" : {
@@ -527406,7 +527406,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aracınız özel bilgi istiyor"
+            "value" : "Ajanınız özel bilgi istiyor"
           }
         },
         "uk" : {
@@ -527430,7 +527430,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的代理程式要求輸入私人資料"
+            "value" : "你的智能體要求輸入私人資料"
           }
         }
       }
@@ -532431,13 +532431,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld aracı çalışıyor"
+                "value" : "%lld ajan çalışıyor"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld aracı çalışıyor"
+                "value" : "%lld ajan çalışıyor"
               }
             }
             }
@@ -532491,7 +532491,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld 个代理正在运行"
+                "value" : "%lld 个智能体正在运行"
               }
             }
             }
@@ -532503,7 +532503,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%lld 個代理程式正在執行"
+                "value" : "%lld 個智能體正在執行"
               }
             }
             }
@@ -547825,7 +547825,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Harici aracılar"
+            "value" : "Harici ajanlar"
           }
         },
         "uk" : {
@@ -547849,7 +547849,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "外部代理"
+            "value" : "外部智能體"
           }
         }
       }
@@ -552916,7 +552916,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ würde über einen persönlichen Tarif laufen"
+            "value" : "%@ würde über ein persönliches Abo laufen"
           }
         },
         "el" : {
@@ -553036,7 +553036,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ skulle köras på ett personligt abonnemang"
+            "value" : "%@ skulle köras på en personlig plan"
           }
         },
         "th" : {
@@ -553811,7 +553811,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dies schränkt die bestehende Freigabe ein."
+            "value" : "Dies schränkt die bestehende Genehmigung ein."
           }
         },
         "el" : {
@@ -556317,7 +556317,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf Freigabe warten"
+            "value" : "Auf Genehmigung warten"
           }
         },
         "el" : {
@@ -556681,7 +556681,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave"
+            "value" : "Θύλακας"
           }
         },
         "en" : {
@@ -556807,7 +556807,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enclave"
+            "value" : "Enklav"
           }
         },
         "uk" : {
@@ -559366,7 +559366,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Δεν ήταν δυνατή η ανάγνωση όσων μπορεί να χρησιμοποιεί και να ξοδεύει τώρα αυτός ο προγραμματισμός. Ό,τι δεν καταχωρίσετε ξανά δεν θα επιτρέπεται πλέον."
+            "value" : "Δεν ήταν δυνατή η ανάγνωση όσων μπορεί να χρησιμοποιεί και να ξοδεύει τώρα αυτό το χρονοδιάγραμμα. Ό,τι δεν καταχωρίσετε ξανά δεν θα επιτρέπεται πλέον."
           }
         },
         "en" : {
@@ -559438,7 +559438,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 예약이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다."
+            "value" : "이 일정이 지금 사용하고 지출할 수 있는 범위를 읽을 수 없었습니다. 다시 입력하지 않은 항목은 더 이상 허용되지 않습니다."
           }
         },
         "nl" : {
@@ -560226,7 +560226,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "令牌用量约为 6 到 8 倍，等待时间约为 3 倍。此模型尚未实测。"
+            "value" : "词元用量约为 6 到 8 倍，等待时间约为 3 倍。此模型尚未实测。"
           }
         },
         "zh-HK" : {
@@ -560971,7 +560971,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein geplanter Lauf wartet auf deine Freigabe."
+            "value" : "Ein geplanter Lauf wartet auf deine Genehmigung."
           }
         },
         "el" : {
@@ -563232,13 +563232,13 @@
             "one" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%2$lld aracıdan %1$lld tanesi çalışıyor"
+                "value" : "%2$lld ajandan %1$lld tanesi çalışıyor"
               }
             },
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%2$lld aracıdan %1$lld tanesi çalışıyor"
+                "value" : "%2$lld ajandan %1$lld tanesi çalışıyor"
               }
             }
             }
@@ -563292,7 +563292,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%2$lld 个代理中有 %1$lld 个正在运行"
+                "value" : "%2$lld 个智能体中有 %1$lld 个正在运行"
               }
             }
             }
@@ -563304,7 +563304,7 @@
             "other" : {
               "stringUnit" : {
                 "state" : "translated",
-                "value" : "%2$lld 個代理程式中有 %1$lld 個正在執行"
+                "value" : "%2$lld 個智能體中有 %1$lld 個正在執行"
               }
             }
             }
@@ -565651,13 +565651,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spuštění plánované na %@ selhalo: váš plán AI dosáhl svého limitu."
+            "value" : "Spuštění plánované na %@ selhalo: váš tarif AI dosáhl svého limitu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der für %@ geplante Lauf ist fehlgeschlagen: Dein KI-Tarif hatte sein Limit erreicht."
+            "value" : "Der für %@ geplante Lauf ist fehlgeschlagen: Dein KI-Abo hatte sein Limit erreicht."
           }
         },
         "el" : {
@@ -565777,7 +565777,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Körningen som var planerad till %@ misslyckades: ditt AI-abonnemang hade nått sin gräns."
+            "value" : "Körningen som var planerad till %@ misslyckades: din AI-plan hade nått sin gräns."
           }
         },
         "th" : {
@@ -565795,7 +565795,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запуск, призначений на %@, не вдався: ваш тариф ШІ вичерпав свій ліміт."
+            "value" : "Запуск, призначений на %@, не вдався: ваш план ШІ вичерпав свій ліміт."
           }
         },
         "vi" : {
@@ -566147,7 +566147,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ için planlanan çalıştırma başarısız oldu: Harcama sınırını aşacaktı."
+            "value" : "%@ için planlanan çalıştırma başarısız oldu: Harcama sınırınızı aşacaktı."
           }
         },
         "uk" : {
@@ -566326,7 +566326,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ için planlanan çalıştırma durduruldu: Yanıtını çok uzun süre bekledi."
+            "value" : "%@ için planlanan çalıştırma durduruldu: Yanıtınızı çok uzun süre bekledi."
           }
         },
         "uk" : {
@@ -566910,7 +566910,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktionen außerhalb der Freigabe oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich."
+            "value" : "Aktionen außerhalb der Genehmigung oder nach nicht vertrauenswürdigen Eingaben halten den Lauf an und benachrichtigen dich."
           }
         },
         "el" : {
@@ -567107,19 +567107,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falló una ejecución programada. El horario continúa."
+            "value" : "Falló una ejecución programada. La programación continúa."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falló una ejecución programada. El horario continúa."
+            "value" : "Falló una ejecución programada. La programación continúa."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falló una ejecución programada. El horario continúa."
+            "value" : "Falló una ejecución programada. La programación continúa."
           }
         },
         "fa" : {
@@ -567239,7 +567239,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一次定时运行失败了。排程会继续。"
+            "value" : "一次定时运行失败了。日程会继续。"
           }
         },
         "zh-HK" : {
@@ -567286,19 +567286,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El horario está en pausa. Abre el programa para ver qué hacer."
+            "value" : "La programación está en pausa. Abre el programa para ver qué hacer."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El horario está en pausa. Abre el programa para ver qué hacer."
+            "value" : "La programación está en pausa. Abre el programa para ver qué hacer."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El horario está en pausa. Abre el programa para ver qué hacer."
+            "value" : "La programación está en pausa. Abre el programa para ver qué hacer."
           }
         },
         "fa" : {
@@ -567418,7 +567418,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "排程已暂停。打开程序查看需要做什么。"
+            "value" : "日程已暂停。打开程序查看需要做什么。"
           }
         },
         "zh-HK" : {
@@ -567447,7 +567447,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausiert: Deine Freigabe deckt dieses Programm nicht mehr ab, zum Beispiel weil sich das Programm geändert hat. Öffne den Zeitplan und bestätige ihn erneut."
+            "value" : "Pausiert: Deine Genehmigung deckt dieses Programm nicht mehr ab, zum Beispiel weil sich das Programm geändert hat. Öffne den Zeitplan und bestätige ihn erneut."
           }
         },
         "el" : {
@@ -567465,19 +567465,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre la programación y confírmala de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre la programación y confírmala de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: tu autorización ya no cubre este programa, por ejemplo, porque el programa ha cambiado. Abre la programación y confírmala de nuevo."
           }
         },
         "fa" : {
@@ -567579,7 +567579,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duraklatıldı: Onayın artık bu programı kapsamıyor, örneğin program değiştiği için. Zamanlamayı aç ve yeniden onayla."
+            "value" : "Duraklatıldı: Onayınız artık bu programı kapsamıyor, örneğin program değiştiği için. Zamanlamayı açın ve yeniden onaylayın."
           }
         },
         "uk" : {
@@ -567597,7 +567597,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已暂停：你的批准不再适用于此程序，例如因为程序已更改。请打开排程并重新确认。"
+            "value" : "已暂停：你的批准不再适用于此程序，例如因为程序已更改。请打开日程并重新确认。"
           }
         },
         "zh-HK" : {
@@ -567644,19 +567644,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre la programación y confírmala de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre la programación y confírmala de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: no queda saldo de cómputo. Añade saldo y, después, abre la programación y confírmala de nuevo."
           }
         },
         "fa" : {
@@ -567776,7 +567776,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已暂停：算力余额已用完。请充值，然后打开排程并重新确认。"
+            "value" : "已暂停：算力余额已用完。请充值，然后打开日程并重新确认。"
           }
         },
         "zh-HK" : {
@@ -567823,19 +567823,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo."
+            "value" : "En pausa: el presupuesto de esta programación se ha agotado. Abre la programación, aumenta el presupuesto y confírmala de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo."
+            "value" : "En pausa: el presupuesto de esta programación se ha agotado. Abre la programación, aumenta el presupuesto y confírmala de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: el presupuesto de este horario se ha agotado. Abre el horario, aumenta el presupuesto y confírmalo de nuevo."
+            "value" : "En pausa: el presupuesto de esta programación se ha agotado. Abre la programación, aumenta el presupuesto y confírmala de nuevo."
           }
         },
         "fa" : {
@@ -567955,7 +567955,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已暂停：此排程的预算已用完。请打开排程，提高预算并重新确认。"
+            "value" : "已暂停：此日程的预算已用完。请打开日程，提高预算并重新确认。"
           }
         },
         "zh-HK" : {
@@ -567978,13 +567978,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozastaveno: model AI tohoto programu nelze použít. Zkontrolujte svůj přístup, klíč nebo plán, nebo vyberte jiný model. Potom otevřete plán a znovu ho potvrďte."
+            "value" : "Pozastaveno: model AI tohoto programu nelze použít. Zkontrolujte svůj přístup, klíč nebo tarif, nebo vyberte jiný model. Potom otevřete plán a znovu ho potvrďte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausiert: Das KI-Modell dieses Programms kann nicht verwendet werden. Prüfe deinen Zugang, deinen Schlüssel oder deinen Tarif, oder wähle ein anderes Modell. Öffne dann den Zeitplan und bestätige ihn erneut."
+            "value" : "Pausiert: Das KI-Modell dieses Programms kann nicht verwendet werden. Prüfe deinen Zugang, deinen Schlüssel oder dein Abo, oder wähle ein anderes Modell. Öffne dann den Zeitplan und bestätige ihn erneut."
           }
         },
         "el" : {
@@ -568002,19 +568002,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre la programación y confírmala de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre la programación y confírmala de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: no se puede usar el modelo de IA de este programa. Revisa tu acceso, tu clave o tu plan, o elige otro modelo. Después, abre la programación y confírmala de nuevo."
           }
         },
         "fa" : {
@@ -568104,7 +568104,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausat: det går inte att använda programmets AI-modell. Kontrollera din åtkomst, din nyckel eller ditt abonnemang, eller välj en annan modell. Öppna sedan schemat och bekräfta det igen."
+            "value" : "Pausat: det går inte att använda programmets AI-modell. Kontrollera din åtkomst, din nyckel eller din plan, eller välj en annan modell. Öppna sedan schemat och bekräfta det igen."
           }
         },
         "th" : {
@@ -568122,7 +568122,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Призупинено: ШІ-модель цієї програми не можна використовувати. Перевірте доступ, ключ або тариф чи виберіть іншу модель. Потім відкрийте розклад і підтвердьте його ще раз."
+            "value" : "Призупинено: ШІ-модель цієї програми не можна використовувати. Перевірте доступ, ключ або план чи виберіть іншу модель. Потім відкрийте розклад і підтвердьте його ще раз."
           }
         },
         "vi" : {
@@ -568134,7 +568134,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已暂停：无法使用此程序的 AI 模型。请检查你的访问权限、密钥或套餐，或选择其他模型。然后打开排程并重新确认。"
+            "value" : "已暂停：无法使用此程序的 AI 模型。请检查你的访问权限、密钥或套餐，或选择其他模型。然后打开日程并重新确认。"
           }
         },
         "zh-HK" : {
@@ -568181,19 +568181,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre la programación y confírmala de nuevo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre la programación y confírmala de nuevo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre el horario y confírmalo de nuevo."
+            "value" : "En pausa: este programa no puede iniciarse tal como está. Revisa sus herramientas y lo que pide y, después, abre la programación y confírmala de nuevo."
           }
         },
         "fa" : {
@@ -568313,7 +568313,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已暂停：此程序在当前状态下无法启动。请检查它的工具和所需的输入，然后打开排程并重新确认。"
+            "value" : "已暂停：此程序在当前状态下无法启动。请检查它的工具和所需的输入，然后打开日程并重新确认。"
           }
         },
         "zh-HK" : {
@@ -573307,7 +573307,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yalnız bu cihazda çalışan aracıları durdur."
+            "value" : "Yalnız bu cihazda çalışan ajanları durdur."
           }
         },
         "uk" : {
@@ -573331,7 +573331,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只停止在此裝置上執行的代理。"
+            "value" : "只停止在此裝置上執行的智能體。"
           }
         }
       }
@@ -575508,7 +575508,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Κατάργηση του προγραμματισμού του %@;"
+            "value" : "Κατάργηση του χρονοδιαγράμματος του %@;"
           }
         },
         "en" : {
@@ -575580,7 +575580,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@의 예약을 삭제할까요?"
+            "value" : "%@의 일정을 삭제할까요?"
           }
         },
         "nl" : {
@@ -591672,7 +591672,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jika Anda keluar, enclave ini tidak bisa diselesaikan nanti. Anda harus menghapusnya, dan sampai saat itu biayanya mungkin berjalan di akun cloud Anda."
+            "value" : "Jika Anda keluar, enklave ini tidak bisa diselesaikan nanti. Anda harus menghapusnya, dan sampai saat itu biayanya mungkin berjalan di akun cloud Anda."
           }
         },
         "it" : {
@@ -591756,7 +591756,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nếu thoát, bạn không thể hoàn tất enclave này sau. Bạn sẽ phải xóa nó, và cho đến lúc đó nó có thể tốn tiền trong tài khoản đám mây của bạn."
+            "value" : "Nếu thoát, bạn không thể hoàn tất vùng bảo mật này sau. Bạn sẽ phải xóa nó, và cho đến lúc đó nó có thể tốn tiền trong tài khoản đám mây của bạn."
           }
         },
         "zh-Hans" : {
@@ -591851,7 +591851,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keluar sekarang? Enclave sedang dibuat"
+            "value" : "Keluar sekarang? Enklave sedang dibuat"
           }
         },
         "it" : {
@@ -591947,7 +591947,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "現在結束嗎？正在建立一個飛地"
+            "value" : "現在結束嗎？正在建立一個安全飛地"
           }
         }
       }
@@ -596672,7 +596672,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כדי להצטרף להפעלה פעילה, יש לפתוח את דף ההפעלות."
+            "value" : "כדי להצטרף לסשן פעיל, יש לפתוח את דף הסשנים."
           }
         },
         "hi" : {
@@ -599661,13 +599661,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ve vašem plánu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud toto zařízení ztratíte nebo aplikaci smažete, přijdete o ně."
+            "value" : "Ve vašem tarifu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud toto zařízení ztratíte nebo aplikaci smažete, přijdete o ně."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die App löschst, sind sie verloren."
+            "value" : "In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du dieses Gerät verlierst oder die App löschst, sind sie verloren."
           }
         },
         "el" : {
@@ -599709,7 +599709,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou supprimez l’application, ils sont perdus."
+            "value" : "Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet appareil ou supprimez l’application, ils sont perdus."
           }
         },
         "he" : {
@@ -599781,7 +599781,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или удалите приложение, они пропадут."
+            "value" : "В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете это устройство или удалите приложение, они пропадут."
           }
         },
         "sv" : {
@@ -599805,7 +599805,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У вашому тарифі кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей пристрій або видалите застосунок, вони зникнуть."
+            "value" : "У вашому плані кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей пристрій або видалите застосунок, вони зникнуть."
           }
         },
         "vi" : {
@@ -599840,13 +599840,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ve vašem plánu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud tento počítač ztratíte, přijdete o ně."
+            "value" : "Ve vašem tarifu má každé zařízení vlastní poštu a relace. Mezi zařízeními se nesdílejí. Pokud tento počítač ztratíte, přijdete o ně."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In deinem Plan hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du diesen Computer verlierst, sind sie verloren."
+            "value" : "In deinem Tarif hat jedes Gerät seine eigenen E-Mails und Sitzungen. Sie werden nicht zwischen Geräten geteilt. Wenn du diesen Computer verlierst, sind sie verloren."
           }
         },
         "el" : {
@@ -599888,7 +599888,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avec votre offre, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet ordinateur, ils sont perdus."
+            "value" : "Avec votre forfait, chaque appareil garde ses propres e-mails et sessions. Ils ne sont pas partagés entre les appareils. Si vous perdez cet ordinateur, ils sont perdus."
           }
         },
         "he" : {
@@ -599960,7 +599960,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В вашем плане у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете этот компьютер, они пропадут."
+            "value" : "В вашем тарифе у каждого устройства своя почта и свои сеансы. Они не передаются между устройствами. Если вы потеряете этот компьютер, они пропадут."
           }
         },
         "sv" : {
@@ -599984,7 +599984,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У вашому тарифі кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей комп’ютер, вони зникнуть."
+            "value" : "У вашому плані кожен пристрій має власну пошту й сеанси. Вони не передаються між пристроями. Якщо ви втратите цей комп’ютер, вони зникнуть."
           }
         },
         "vi" : {
@@ -602466,7 +602466,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ID подтверждения"
+            "value" : "ID одобрения"
           }
         },
         "sv" : {
@@ -602490,7 +602490,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ID підтвердження"
+            "value" : "ID схвалення"
           }
         },
         "vi" : {
@@ -603182,7 +603182,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничто не ждёт вашего подтверждения."
+            "value" : "Ничто не ждёт вашего одобрения."
           }
         },
         "sv" : {
@@ -603206,7 +603206,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ніщо не чекає на ваше підтвердження."
+            "value" : "Ніщо не чекає на ваше схвалення."
           }
         },
         "vi" : {
@@ -605545,13 +605545,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "代理声称的来源"
+            "value" : "智能体声称的来源"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "代理聲稱的來源"
+            "value" : "智能體聲稱的來源"
           }
         }
       }
@@ -608910,7 +608910,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подтверждения"
+            "value" : "Одобрения"
           }
         },
         "sv" : {
@@ -608934,7 +608934,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підтвердження"
+            "value" : "Схвалення"
           }
         },
         "vi" : {
@@ -609533,19 +609533,19 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los programas con horario y el correo nuevo no esperan a que abras la app."
+            "value" : "Las ejecuciones programadas y el correo nuevo no esperan a que abras la app."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los programas con horario y el correo nuevo no esperan a que abras la app."
+            "value" : "Las ejecuciones programadas y el correo nuevo no esperan a que abras la app."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los programas con horario y el correo nuevo no esperan a que abras la app."
+            "value" : "Las ejecuciones programadas y el correo nuevo no esperan a que abras la app."
           }
         },
         "fa" : {
@@ -610167,7 +610167,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ожидающие подтверждения"
+            "value" : "Ожидающие одобрения"
           }
         },
         "sv" : {
@@ -610191,7 +610191,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запити на підтвердження"
+            "value" : "Запити на схвалення"
           }
         },
         "vi" : {
@@ -614934,7 +614934,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הצוות הזה עדיין לא שולם. אחרי שיהיה לו מסלול Team, אפשר יהיה להגדיר את המכשיר הזה."
+            "value" : "הצוות הזה עדיין לא שולם. אחרי שתהיה לו תוכנית Team, אפשר יהיה להגדיר את המכשיר הזה."
           }
         },
         "hi" : {
@@ -615006,7 +615006,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det här teamet är inte betalt än. När det har ett Team-abonnemang kan du konfigurera den här enheten."
+            "value" : "Det här teamet är inte betalt än. När det har en Team-plan kan du konfigurera den här enheten."
           }
         },
         "th" : {
@@ -629076,7 +629076,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "مهارت‌های آماده برای عامل‌های شما که هرکدام با یک لمس در محیط امن خود راه‌اندازی می‌شود"
+            "value" : "مهارت‌های آماده برای عامل‌های شما که هرکدام با یک لمس در محفظهٔ امن خود راه‌اندازی می‌شود"
           }
         },
         "fr" : {
@@ -629094,7 +629094,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके एजेंट के लिए तैयार कौशल। हर कौशल एक टैप में अपने अलग एनक्लेव में सेट होता है।"
+            "value" : "आपके एजेंट के लिए तैयार कौशल। हर कौशल एक टैप में अपने अलग एन्क्लेव में सेट होता है।"
           }
         },
         "id" : {
@@ -629172,7 +629172,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aracılarınız için hazır beceriler. Her birini tek dokunuşla kendi güvenli alanında kurun."
+            "value" : "Ajanlarınız için hazır beceriler. Her birini tek dokunuşla kendi enklavında kurun."
           }
         },
         "uk" : {
@@ -629190,13 +629190,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为智能体准备的即用技能，轻点一下即可在各自独立的安全区中设置。"
+            "value" : "为智能体准备的即用技能，轻点一下即可在各自独立的飞地中设置。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "為智能代理準備的即用技能，輕點一下即可在各自獨立的安全區內設定。"
+            "value" : "為智能體準備的即用技能，輕點一下即可在各自獨立的安全飛地內設定。"
           }
         }
       }
@@ -633909,7 +633909,7 @@
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "محیط امن و تصویر تنظیمات حذف می‌شود. سابقه برنامه، شاخه‌ها و درخواست‌های ادغام باز می‌مانند."
+            "value" : "محفظهٔ امن و تصویر تنظیمات آن حذف می‌شود. سابقهٔ برنامه، شاخه‌ها و درخواست‌های ادغامِ باز باقی می‌مانند."
           }
         },
         "fr" : {
@@ -633927,7 +633927,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसका एनक्लेव और सेटअप स्नैपशॉट हट जाएगा। प्रोग्राम का इतिहास, ब्रांच और खुले पुल अनुरोध बने रहेंगे।"
+            "value" : "इसका एन्क्लेव और सेटअप स्नैपशॉट हट जाएगा। प्रोग्राम का इतिहास, ब्रांच और खुले पुल अनुरोध बने रहेंगे।"
           }
         },
         "id" : {
@@ -634005,7 +634005,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Güvenli alan ve kurulum anlık görüntüsü kaldırılır. Program geçmişi, dallar ve açık çekme istekleri korunur."
+            "value" : "Enklavı ve kurulum anlık görüntüsü kaldırılır. Program geçmişi, dallar ve açık çekme istekleri korunur."
           }
         },
         "uk" : {
@@ -634023,13 +634023,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将移除安全区和设置快照。程序历史记录、分支和未关闭的拉取请求仍会保留。"
+            "value" : "将移除飞地和设置快照。程序历史记录、分支和未关闭的拉取请求仍会保留。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "將移除安全區和設定快照。程式記錄、分支和未關閉的提取要求仍會保留。"
+            "value" : "將移除安全飛地和設定快照。程式記錄、分支和未關閉的提取要求仍會保留。"
           }
         }
       }
@@ -643271,7 +643271,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zapieczętowana kopia całej pamięci twojej sieci w wybranym folderze. Pozostaje zaszyfrowana, więc otwierają ją tylko klucze twojej sieci. Możesz ją przywrócić tylko, dopóki pamięć twojej sieci jest na twoich własnych urządzeniach, a nie gdy jest już na naszych serwerach."
+            "value" : "Zapieczętowana kopia całej pamięci Twojej sieci w wybranym folderze. Pozostaje zaszyfrowana, więc otwierają ją tylko klucze Twojej sieci. Możesz ją przywrócić tylko, dopóki pamięć Twojej sieci jest na Twoich własnych urządzeniach, a nie gdy jest już na naszych serwerach."
           }
         },
         "pt" : {
@@ -645323,13 +645323,13 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Výpočetní plány a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení."
+            "value" : "Výpočetní tarify a Team uchovávají hostovanou kopii vašeho úložiště, šifrovanou tak, aby ji mohla číst jen vaše zařízení."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rechenpläne und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können."
+            "value" : "Rechentarife und Team behalten eine gehostete Kopie deines Speichers, so verschlüsselt, dass nur deine Geräte sie lesen können."
           }
         },
         "el" : {
@@ -645443,7 +645443,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Планы вычислений и Team хранят размещённую копию вашего хранилища, зашифрованную так, что прочитать её могут только ваши устройства."
+            "value" : "Тарифы вычислений и Team хранят размещённую копию вашего хранилища, зашифрованную так, что прочитать её могут только ваши устройства."
           }
         },
         "sv" : {
@@ -658868,7 +658868,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш план включает %@ хранилища в URnetwork."
+            "value" : "Ваш тариф включает %@ хранилища в URnetwork."
           }
         },
         "sv" : {
@@ -660300,7 +660300,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда ваш план закончится, сохранённое можно будет читать, но для новой почты и новых файлов нужны средства на балансе."
+            "value" : "Когда ваш тариф закончится, сохранённое можно будет читать, но для новой почты и новых файлов нужны средства на балансе."
           }
         },
         "sv" : {
@@ -667281,7 +667281,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ваш план не оплачен. То, что ещё не перенесено, остаётся на месте и продолжает работать. Перенос продолжится, когда вы оплатите план."
+            "value" : "Ваш тариф не оплачен. То, что ещё не перенесено, остаётся на месте и продолжает работать. Перенос продолжится, когда вы оплатите тариф."
           }
         },
         "sv" : {
@@ -670300,7 +670300,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W twojej enklawie magazynu"
+            "value" : "W Twojej enklawie magazynu"
           }
         },
         "pt" : {
@@ -671774,7 +671774,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eşleştirilen cihazlar birbirinin hizmet ve aracılarına erişebilir ve postayı alan cihazdan okuyabilir. Her cihaz kendi depolama alanını korur. Uygulamayı iki cihazda da açık tutun."
+            "value" : "Eşleştirilen cihazlar birbirinin hizmet ve ajanlarına erişebilir ve postayı alan cihazdan okuyabilir. Her cihaz kendi depolama alanını korur. Uygulamayı iki cihazda da açık tutun."
           }
         },
         "uk" : {
@@ -671798,7 +671798,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "配對裝置可互相存取服務和代理程式，並從收件裝置讀取郵件。每部裝置仍有自己的儲存空間。請在兩部裝置上保持應用程式開啟。"
+            "value" : "配對裝置可互相存取服務和智能體，並從收件裝置讀取郵件。每部裝置仍有自己的儲存空間。請在兩部裝置上保持應用程式開啟。"
           }
         }
       }
@@ -671911,7 +671911,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Odbiera twoją pocztę"
+            "value" : "Odbiera Twoją pocztę"
           }
         },
         "pt" : {
@@ -685758,7 +685758,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Twoje dane są na twoich urządzeniach."
+            "value" : "Twoje dane są na Twoich urządzeniach."
           }
         },
         "pt" : {
@@ -686170,13 +686170,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Các tác tử của bạn"
+            "value" : "Các tác nhân của bạn"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的智能体"
+            "value" : "你的智能体"
           }
         },
         "zh-HK" : {
@@ -690031,7 +690031,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "客户支持会删除其保存的消息、文件和日志副本。您保险库中的记录会保留。"
+            "value" : "客户支持会删除其保存的消息、文件和日志副本。你保险库中的记录会保留。"
           }
         },
         "zh-HK" : {
@@ -695433,7 +695433,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的消息未发送"
+            "value" : "你的消息未发送"
           }
         },
         "zh-HK" : {
@@ -695970,7 +695970,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "该条目已不在您的对话中。"
+            "value" : "该条目已不在你的对话中。"
           }
         },
         "zh-HK" : {
@@ -696149,7 +696149,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的网络已关闭发给客户支持的消息。"
+            "value" : "你的网络已关闭发给客户支持的消息。"
           }
         },
         "zh-HK" : {
@@ -696328,7 +696328,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "客户支持已暂停接收您网络的消息。"
+            "value" : "客户支持已暂停接收你网络的消息。"
           }
         },
         "zh-HK" : {
@@ -696686,7 +696686,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您发送的消息过多，请稍后再试。"
+            "value" : "你发送的消息过多，请稍后再试。"
           }
         },
         "zh-HK" : {
@@ -698150,7 +698150,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "您的消息似乎包含密码、密钥或验证码。客户支持可以读取您发送的一切内容。"
+            "value" : "你的消息似乎包含密码、密钥或验证码。客户支持可以读取你发送的一切内容。"
           }
         },
         "zh-HK" : {
@@ -698860,7 +698860,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "do tác tử gửi"
+            "value" : "do tác nhân gửi"
           }
         },
         "zh-Hans" : {
@@ -698895,7 +698895,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "vom Agenten gesendet · von dir freigegeben"
+            "value" : "vom Agenten gesendet · von dir genehmigt"
           }
         },
         "el" : {
@@ -719310,7 +719310,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İmzan bu değişiklik için sayılmıyor."
+            "value" : "İmzanız bu değişiklik için sayılmıyor."
           }
         },
         "uk" : {
@@ -721100,7 +721100,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bunu bu cihazda imzaladın."
+            "value" : "Bunu bu cihazda imzaladınız."
           }
         },
         "uk" : {
@@ -722132,7 +722132,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niektóre witryny proszą odwiedzających o płacenie za własne dane. Gdy ktoś z twojego zespołu się zgodzi, płaci zespół. Własnych witryn zespołu to nie dotyczy."
+            "value" : "Niektóre witryny proszą odwiedzających o płacenie za własne dane. Gdy ktoś z Twojego zespołu się zgodzi, płaci zespół. Własnych witryn zespołu to nie dotyczy."
           }
         },
         "pt" : {
@@ -722174,7 +722174,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinden biri kabul ettiğinde ekip öder. Ekibinin kendi siteleri etkilenmez."
+            "value" : "Bazı siteler ziyaretçilerden kendi verileri için ödeme ister. Ekibinizden biri kabul ettiğinde ekip öder. Ekibinizin kendi siteleri etkilenmez."
           }
         },
         "uk" : {
@@ -722490,7 +722490,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wyłączenie kończy też to, na co członkowie już się zgodzili. Ponowne włączenie tego nie przywraca. Witryny, które wymagają płatności od odwiedzających, nie otworzą się twojemu zespołowi. Witryna otwarta teraz może zatrzymać się dopiero po około 10 minutach."
+            "value" : "Wyłączenie kończy też to, na co członkowie już się zgodzili. Ponowne włączenie tego nie przywraca. Witryny, które wymagają płatności od odwiedzających, nie otworzą się Twojemu zespołowi. Witryna otwarta teraz może zatrzymać się dopiero po około 10 minutach."
           }
         },
         "pt" : {
@@ -722532,7 +722532,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibin için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir."
+            "value" : "Kapatmak, üyelerin daha önce kabul ettiklerini de sona erdirir. Yeniden açmak bunları geri getirmez. Ziyaretçinin ödemesini şart koşan siteler ekibiniz için açılmaz. Şu anda açık olan bir sitenin durması yaklaşık 10 dakika sürebilir."
           }
         },
         "uk" : {
@@ -722842,7 +722842,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een eigenaar, beheerder of facturatiebeheerder kan dit wijzigen."
+            "value" : "Een eigenaar, beheerder of factuurbeheerder kan dit wijzigen."
           }
         },
         "pl" : {
@@ -722860,7 +722860,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um proprietário, administrador ou administrador de cobrança pode mudar isso."
+            "value" : "Um proprietário, administrador ou administrador de faturamento pode mudar isso."
           }
         },
         "pt-PT" : {
@@ -722872,7 +722872,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это может изменить владелец, администратор или администратор платежей."
+            "value" : "Это может изменить владелец, администратор или администратор оплаты."
           }
         },
         "sv" : {
@@ -722896,7 +722896,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це може змінити власник, адміністратор або адміністратор платежів."
+            "value" : "Це може змінити власник, адміністратор або адміністратор оплати."
           }
         },
         "vi" : {
@@ -734167,7 +734167,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ad, kişiler, cihazlar ve adresler, erişim kurallarındaki diğer değişikliklerinle birlikte kaydedilir."
+            "value" : "Ad, kişiler, cihazlar ve adresler, erişim kurallarındaki diğer değişikliklerinizle birlikte kaydedilir."
           }
         },
         "uk" : {
@@ -736446,7 +736446,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facturatiebeheerder"
+            "value" : "Factuurbeheerder"
           }
         },
         "pl" : {
@@ -736464,7 +736464,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrador de cobrança"
+            "value" : "Administrador de faturamento"
           }
         },
         "pt-PT" : {
@@ -736476,7 +736476,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Администратор платежей"
+            "value" : "Администратор оплаты"
           }
         },
         "sv" : {
@@ -736500,7 +736500,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Адміністратор платежів"
+            "value" : "Адміністратор оплати"
           }
         },
         "vi" : {
@@ -738379,7 +738379,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "הרשת נשארת צוות לתמיד, גם כשהמסלול שלה מסתיים."
+            "value" : "הרשת נשארת צוות לתמיד, גם כשהתוכנית שלה מסתיימת."
           }
         },
         "hi" : {
@@ -738451,7 +738451,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nätverket förblir ett team för gott, även när abonnemanget tar slut."
+            "value" : "Nätverket förblir ett team för gott, även när planen tar slut."
           }
         },
         "th" : {
@@ -738558,7 +738558,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "רכישת מסלול Team"
+            "value" : "רכישת תוכנית Team"
           }
         },
         "hi" : {
@@ -738630,7 +738630,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Köp Team-abonnemanget"
+            "value" : "Köp Team-planen"
           }
         },
         "th" : {
@@ -738737,7 +738737,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לא היה אפשר לקרוא את מסלול Team."
+            "value" : "לא היה אפשר לקרוא את תוכנית Team."
           }
         },
         "hi" : {
@@ -738809,7 +738809,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Team-abonnemanget kunde inte läsas."
+            "value" : "Team-planen kunde inte läsas."
           }
         },
         "th" : {
@@ -739095,7 +739095,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "המסלול הזה קודם למכירת מקומות. המחיר שלו תלוי במספר האנשים בצוות."
+            "value" : "התוכנית הזו קודמת למכירת מקומות. המחיר שלה תלוי במספר האנשים בצוות."
           }
         },
         "hi" : {
@@ -739167,7 +739167,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det här abonnemanget är från innan platser såldes. Priset följer antalet personer i teamet."
+            "value" : "Den här planen är från innan platser såldes. Priset följer antalet personer i teamet."
           }
         },
         "th" : {
@@ -739811,7 +739811,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "אי אפשר להסיר עוד מקומות. השאר בשימוש או כלולים במסלול."
+            "value" : "אי אפשר להסיר עוד מקומות. השאר בשימוש או כלולים בתוכנית."
           }
         },
         "hi" : {
@@ -739883,7 +739883,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fler platser kan inte tas bort. Resten används eller ingår i abonnemanget."
+            "value" : "Fler platser kan inte tas bort. Resten används eller ingår i planen."
           }
         },
         "th" : {
@@ -739990,7 +739990,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "לצוות הזה אין מסלול. חלות עליו המגבלות של Community."
+            "value" : "לצוות הזה אין תוכנית. חלות עליו המגבלות של Community."
           }
         },
         "hi" : {
@@ -740062,7 +740062,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det här teamet har inget abonnemang. Gränserna för Community gäller."
+            "value" : "Det här teamet har ingen plan. Gränserna för Community gäller."
           }
         },
         "th" : {
@@ -740706,7 +740706,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "מנוי ה־UR Pro נמשך ואינו מקוזז. כדאי לסיים אותו אחרי שמסלול Team פעיל, אחרת משלמים על שניהם."
+            "value" : "מנוי ה־UR Pro נמשך ואינו מקוזז. כדאי לסיים אותו אחרי שתוכנית Team פעילה, אחרת משלמים על שניהם."
           }
         },
         "hi" : {
@@ -740778,7 +740778,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ditt UR Pro fortsätter och räknas inte av. Avsluta det när Team-abonnemanget är aktivt, annars betalar du för båda."
+            "value" : "Ditt UR Pro fortsätter och räknas inte av. Avsluta det när Team-planen är aktiv, annars betalar du för båda."
           }
         },
         "th" : {
@@ -740969,7 +740969,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UR Pro’n sona erer. Kullanılmayan süresi, %@, bir sonraki Team faturandan düşülür."
+            "value" : "UR Pro’nuz sona erer. Kullanılmayan süresi, %@, bir sonraki Team faturanızdan düşülür."
           }
         },
         "uk" : {
@@ -741148,7 +741148,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UR Pro’n sona erer. Kullanılmayan süresi bir sonraki Team faturandan düşülür."
+            "value" : "UR Pro’nuz sona erer. Kullanılmayan süresi bir sonraki Team faturanızdan düşülür."
           }
         },
         "uk" : {
@@ -741327,7 +741327,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "UR Pro’nun kullanılmayan süresi, %@, bir sonraki Team faturandan düşülür. Apple aboneliklerinden sonlandırana kadar Apple ücretini almaya devam eder."
+            "value" : "UR Pro’nuzun kullanılmayan süresi, %@, bir sonraki Team faturanızdan düşülür. Siz Apple aboneliklerinizden sonlandırana kadar Apple ücretini almaya devam eder."
           }
         },
         "uk" : {
@@ -741959,7 +741959,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "כשנתוני הצוות לחודש נגמרים, ההעברה נעצרת עד החודש הבא. במסלול החודשי היא נמשכת, במחיר %@ ל־TiB."
+            "value" : "כשנתוני הצוות לחודש נגמרים, ההעברה נעצרת עד החודש הבא. בתוכנית החודשית היא נמשכת, במחיר %@ ל־TiB."
           }
         },
         "hi" : {
@@ -742031,7 +742031,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "När teamets data för månaden är slut stoppas överföringen till nästa månad. Med månadsabonnemanget fortsätter den, för %@ per TiB."
+            "value" : "När teamets data för månaden är slut stoppas överföringen till nästa månad. Med månadsplanen fortsätter den, för %@ per TiB."
           }
         },
         "th" : {
@@ -746249,7 +746249,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voir et changer l’offre, les places et le paiement"
+            "value" : "Voir et changer le forfait, les places et le paiement"
           }
         },
         "he" : {
@@ -746327,13 +746327,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se och ändra abonnemang, platser och betalning"
+            "value" : "Se och ändra plan, platser och betalning"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ดูและเปลี่ยนแผน ที่นั่ง และการชำระเงิน"
+            "value" : "ดูและเปลี่ยนแพ็กเกจ ที่นั่ง และการชำระเงิน"
           }
         },
         "tr" : {
@@ -746345,7 +746345,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Переглядати й змінювати тариф, місця та оплату"
+            "value" : "Переглядати й змінювати план, місця та оплату"
           }
         },
         "vi" : {
@@ -759559,7 +759559,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’offre de l’équipe permet une approbation, pas deux."
+            "value" : "Le forfait de l’équipe permet une approbation, pas deux."
           }
         },
         "he" : {
@@ -759637,13 +759637,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teamets abonnemang tillåter ett godkännande, inte två."
+            "value" : "Teamets plan tillåter ett godkännande, inte två."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แผนของทีมอนุญาตการอนุมัติหนึ่งครั้ง ไม่ใช่สองครั้ง"
+            "value" : "แพ็กเกจของทีมอนุญาตการอนุมัติหนึ่งครั้ง ไม่ใช่สองครั้ง"
           }
         },
         "tr" : {
@@ -759655,7 +759655,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тариф команди допускає одне схвалення, а не два."
+            "value" : "План команди допускає одне схвалення, а не два."
           }
         },
         "vi" : {
@@ -759828,7 +759828,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu grubu kimlik sağlayıcın yönetiyor."
+            "value" : "Bu grubu kimlik sağlayıcınız yönetiyor."
           }
         },
         "uk" : {
@@ -760275,7 +760275,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’offre de l’équipe ne permet pas plus de règles ou de groupes."
+            "value" : "Le forfait de l’équipe ne permet pas plus de règles ou de groupes."
           }
         },
         "he" : {
@@ -760353,13 +760353,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teamets abonnemang har inte plats för fler regler eller grupper."
+            "value" : "Teamets plan har inte plats för fler regler eller grupper."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แผนของทีมไม่มีที่สำหรับกฎหรือกลุ่มเพิ่ม"
+            "value" : "แพ็กเกจของทีมไม่มีที่สำหรับกฎหรือกลุ่มเพิ่ม"
           }
         },
         "tr" : {
@@ -760371,7 +760371,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У тарифі команди немає місця для нових правил і груп."
+            "value" : "У плані команди немає місця для нових правил і груп."
           }
         },
         "vi" : {
@@ -762244,7 +762244,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’offre de l’équipe ne permet pas un accès aussi long."
+            "value" : "Le forfait de l’équipe ne permet pas un accès aussi long."
           }
         },
         "he" : {
@@ -762322,13 +762322,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teamets abonnemang tillåter inte så lång åtkomst."
+            "value" : "Teamets plan tillåter inte så lång åtkomst."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แผนของทีมไม่อนุญาตการเข้าถึงที่นานขนาดนี้"
+            "value" : "แพ็กเกจของทีมไม่อนุญาตการเข้าถึงที่นานขนาดนี้"
           }
         },
         "tr" : {
@@ -762340,7 +762340,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тариф команди не допускає такого довгого доступу."
+            "value" : "План команди не допускає такого довгого доступу."
           }
         },
         "vi" : {
@@ -763408,7 +763408,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu kuralı kaldırdın, bu arada başkası onu değiştirdi. Diğer sürüm hâlâ geçerli."
+            "value" : "Bu kuralı kaldırdınız, bu arada başkası onu değiştirdi. Diğer sürüm hâlâ geçerli."
           }
         },
         "uk" : {
@@ -772895,7 +772895,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erişim kurallarını önce başkası kaydetti, bu yüzden hiçbir şey kaydedilmedi. Değişikliklerin hâlâ burada."
+            "value" : "Erişim kurallarını önce başkası kaydetti, bu yüzden hiçbir şey kaydedilmedi. Değişiklikleriniz hâlâ burada."
           }
         },
         "uk" : {
@@ -773253,7 +773253,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir rolün, grubun, etiketin veya cihazın bir cihazdaki bağlantı noktasına erişip erişemediğini gör. Yanıt, bu cihazın en son denetlediği erişim kurallarına göredir."
+            "value" : "Bir rolün, grubun, etiketin veya cihazın bir cihazdaki bağlantı noktasına erişip erişemediğini görün. Yanıt, bu cihazın en son denetlediği erişim kurallarına göredir."
           }
         },
         "uk" : {
@@ -775401,7 +775401,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Değişikliklerinden vazgeçilsin mi?"
+            "value" : "Değişikliklerinizden vazgeçilsin mi?"
           }
         },
         "uk" : {
@@ -783098,7 +783098,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Değişikliklerini incele"
+            "value" : "Değişikliklerinizi incele"
           }
         },
         "uk" : {
@@ -791606,7 +791606,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "החל מ־%@ הם מחויבים יחד עם המסלול."
+            "value" : "החל מ־%@ הם מחויבים יחד עם התוכנית."
           }
         },
         "hi" : {
@@ -791678,7 +791678,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Från %@ debiteras de med abonnemanget."
+            "value" : "Från %@ debiteras de med planen."
           }
         },
         "th" : {
@@ -792042,7 +792042,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตั้งแต่ %1$@ แผนรวมพื้นที่เก็บข้อมูล %2$@ หากเก็บไว้มากกว่านั้น ส่วนที่เหลือจ่ายจากเครดิตประมวลผล หากไม่มีเครดิต จะไม่รับอีเมลและไฟล์ใหม่"
+            "value" : "ตั้งแต่ %1$@ แพ็กเกจรวมพื้นที่เก็บข้อมูล %2$@ หากเก็บไว้มากกว่านั้น ส่วนที่เหลือจ่ายจากเครดิตประมวลผล หากไม่มีเครดิต จะไม่รับอีเมลและไฟล์ใหม่"
           }
         },
         "tr" : {
@@ -792501,7 +792501,7 @@
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "זה יותר מקומות ממה שמסלול יכול לכלול."
+            "value" : "זה יותר מקומות ממה שתוכנית יכולה לכלול."
           }
         },
         "hi" : {
@@ -792573,7 +792573,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett abonnemang kan inte ha så många platser."
+            "value" : "En plan kan inte ha så många platser."
           }
         },
         "th" : {
@@ -794178,7 +794178,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Одобрите или отклоните это устройство в разделе «Подтверждения»."
+            "value" : "Одобрите или отклоните это устройство в разделе «Одобрения»."
           }
         },
         "sv" : {
@@ -794202,7 +794202,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Схваліть або відхиліть цей пристрій у розділі «Підтвердження»."
+            "value" : "Схваліть або відхиліть цей пристрій у розділі «Схвалення»."
           }
         },
         "vi" : {
@@ -795407,7 +795407,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zespół ma swoje ustawienia, pocztę, sesje i pliki w URnetwork. Twoje są teraz na twoich własnych urządzeniach. Najpierw zostaną przeniesione twoje ustawienia i dopóki nie dotrą, nic nie płacisz."
+            "value" : "Zespół ma swoje ustawienia, pocztę, sesje i pliki w URnetwork. Twoje są teraz na Twoich własnych urządzeniach. Najpierw zostaną przeniesione Twoje ustawienia i dopóki nie dotrą, nic nie płacisz."
           }
         },
         "pt" : {
@@ -796749,7 +796749,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Gerät ist schon freigegeben."
+            "value" : "Dieses Gerät ist schon genehmigt."
           }
         },
         "el" : {
@@ -798002,7 +798002,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie stimmt. Freigeben"
+            "value" : "Sie stimmt. Genehmigen"
           }
         },
         "el" : {
@@ -799208,7 +799208,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yeni cihazın"
+            "value" : "Yeni cihazınız"
           }
         },
         "uk" : {
@@ -799524,7 +799524,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kto ma to urządzenie, będzie mógł czytać twoją pocztę, hasła i sesje bota."
+            "value" : "Kto ma to urządzenie, będzie mógł czytać Twoją pocztę, hasła i sesje bota."
           }
         },
         "pt" : {
@@ -799566,7 +799566,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O cihaz kimdeyse e-postalarını, parolalarını ve bot oturumlarını okuyabilir."
+            "value" : "O cihaz kimdeyse e-postalarınızı, parolalarınızı ve bot oturumlarınızı okuyabilir."
           }
         },
         "uk" : {
@@ -799703,7 +799703,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kto ma to urządzenie, będzie mógł czytać twoją pocztę i hasła."
+            "value" : "Kto ma to urządzenie, będzie mógł czytać Twoją pocztę i hasła."
           }
         },
         "pt" : {
@@ -799745,7 +799745,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O cihaz kimdeyse e-postalarını ve parolalarını okuyabilir."
+            "value" : "O cihaz kimdeyse e-postalarınızı ve parolalarınızı okuyabilir."
           }
         },
         "uk" : {
@@ -800998,7 +800998,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taslak: aracıların çalışma şekli"
+            "value" : "Taslak: ajanların çalışma şekli"
           }
         },
         "uk" : {
@@ -801022,7 +801022,7 @@
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "草稿：代理的工作方式"
+            "value" : "草稿：智能體的工作方式"
           }
         }
       }
@@ -828106,7 +828106,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wartet auf das Limit deines Tarifs"
+            "value" : "Wartet auf das Limit deines Abos"
           }
         },
         "el" : {
@@ -828226,7 +828226,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Väntar på abonnemangets gräns"
+            "value" : "Väntar på planens gräns"
           }
         },
         "th" : {
@@ -828244,7 +828244,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очікування ліміту вашого тарифу"
+            "value" : "Очікування ліміту вашого плану"
           }
         },
         "vi" : {
@@ -828285,7 +828285,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wartet auf das Limit deines Tarifs bis %@"
+            "value" : "Wartet auf das Limit deines Abos bis %@"
           }
         },
         "el" : {
@@ -828405,7 +828405,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Väntar på abonnemangets gräns till %@"
+            "value" : "Väntar på planens gräns till %@"
           }
         },
         "th" : {
@@ -828423,7 +828423,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Очікування ліміту вашого тарифу до %@"
+            "value" : "Очікування ліміту вашого плану до %@"
           }
         },
         "vi" : {
@@ -828548,7 +828548,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De aanbieder weigerde het model of de sleutel"
+            "value" : "De provider weigerde het model of de sleutel"
           }
         },
         "pl" : {
@@ -829801,7 +829801,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De aanbieder brengt elke aanroep in rekening op je sleutel."
+            "value" : "De provider brengt elke aanroep in rekening op je sleutel."
           }
         },
         "pl" : {
@@ -830696,7 +830696,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hieruit kunnen betere instellingen voor iedereen komen. Je sleutel, het label ervan en het adres van je aanbieder zitten er nooit in."
+            "value" : "Hieruit kunnen betere instellingen voor iedereen komen. Je sleutel, het label ervan en het adres van je provider zitten er nooit in."
           }
         },
         "pl" : {
@@ -840416,7 +840416,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det här nätverket har så många enheter som dess abonnemang tillåter"
+            "value" : "Det här nätverket har så många enheter som dess plan tillåter"
           }
         },
         "th" : {
@@ -840434,7 +840434,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ця мережа має стільки пристроїв, скільки дозволяє її тариф"
+            "value" : "Ця мережа має стільки пристроїв, скільки дозволяє її план"
           }
         },
         "vi" : {

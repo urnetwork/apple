@@ -136,11 +136,7 @@ struct TeamRulesReviewPage: View {
         ForEach(Array(change.items.enumerated()), id: \.offset) { _, item in
             TeamRulesReviewItem(item: item)
         }
-        if !change.leftOut.isEmpty {
-            KitSection(title: sidecarText("approval_field_left_out"), note: sidecarText("team_rules_left_out")) {
-                KitGroup { KitFacts(facts: change.leftOut.map(TeamRulesWords.leftOut)) }
-            }
-        }
+        TeamRulesOthersChanges(change: change)
     }
 
     /// The hard ones first, over the one switch that is for them.
@@ -233,6 +229,7 @@ enum TeamRulesReviewWords {
             + change.items.flatMap { [$0.markId, $0.group, $0.email, $0.before, $0.after] }
             + change.warnings.map(warning)
             + change.gains.map(line) + ["-"] + change.loses.map(line)
+            + TeamRulesWords.others(change)
     }
 
     private static func line(_ effect: TeamRulesScreen.Effect) -> String {

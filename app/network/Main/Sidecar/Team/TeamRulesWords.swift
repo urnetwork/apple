@@ -187,15 +187,24 @@ enum TeamRulesWords {
         }
     }
 
-    /// Settings that the save leaves out, with who signed them.
-    static func leftOut(_ record: TeamRulesScreen.LeftOut) -> KitFact {
+    /// Settings that somebody else changed, with who signed them.
+    static func record(_ record: TeamRulesScreen.LeftOut) -> KitFact {
         let name: String
         switch record.recordId {
-        case "service_settings": name = sidecarText("team_rules_left_services")
-        case "versioning_rules": name = sidecarText("team_rules_left_versions")
+        case SdkSidecarTeamRecordServices: name = sidecarText("team_rules_left_services")
+        case SdkSidecarTeamRecordVersions: name = sidecarText("team_rules_left_versions")
+        case SdkSidecarTeamRecordPolicy: name = sidecarText("team_scope_policy")
+        case SdkSidecarTeamRecordBridge: name = sidecarText("team_rules_left_bridge")
         default: name = sidecarText("team_rules_left_other")
         }
         return KitFact(label: name, value: record.signer.map(subject) ?? "")
+    }
+
+    /// What of others Save agrees to: another change of theirs is another question.
+    static func others(_ change: TeamRulesScreen.Change) -> [String] {
+        [change.pending, change.leftOut].flatMap { records in
+            ["-"] + records.flatMap { [$0.recordId, $0.signer.map(subject) ?? ""] }
+        }
     }
 
     // MARK: a change that waits for another admin

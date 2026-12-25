@@ -85,6 +85,7 @@ struct TeamRulesScreen: SidecarScreenValue {
     }
 
     /// Settings that a save leaves out, and who signed them.
+    /// Settings of the Team that somebody else changed.
     struct LeftOut {
         let recordId: String
         let signer: Subject?
@@ -158,7 +159,10 @@ struct TeamRulesScreen: SidecarScreenValue {
         /// the rules as the policy writes them
         let added: [String]
         let removed: [String]
+        /// what others changed that the save drops
         let leftOut: [LeftOut]
+        /// and what of it, not in force yet, comes in force with the save
+        var pending: [LeftOut] = []
         let errorId: String
         var presenceId = ""
 
@@ -412,6 +416,12 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
         )
     }
 
+    private static func records(_ list: SdkSidecarTeamLeftOutList?) -> [TeamRulesScreen.LeftOut] {
+        sidecarValues(list?.len(), { list?.get($0) }) {
+            .init(recordId: $0.recordId, signer: $0.signer.map(subject))
+        }
+    }
+
     /// A group's page has the same.
     static func change(_ change: SdkSidecarTeamRulesChange) -> TeamRulesScreen.Change {
         .init(
@@ -420,9 +430,8 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             stateId: change.stateId,
             added: change.added.map(sidecarStrings) ?? [],
             removed: change.removed.map(sidecarStrings) ?? [],
-            leftOut: sidecarValues(change.leftOut?.len(), { change.leftOut?.get($0) }) {
-                .init(recordId: $0.recordId, signer: $0.signer.map(subject))
-            },
+            leftOut: records(change.leftOut),
+            pending: records(change.pending),
             errorId: change.errorId,
             presenceId: change.presenceId,
             items: sidecarValues(change.items?.len(), { change.items?.get($0) }) {

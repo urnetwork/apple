@@ -32,7 +32,11 @@ struct StorageMoveView: View {
                         screen: screen, controller: controller,
                         onPay: { pay(for: screen.move) },
                         onCredit: { open(.computeBalance(.home)) },
-                        onSupport: { screen.move.map(ask) }
+                        onSupport: {
+                            if let move = screen.move {
+                                ask(move)
+                            }
+                        }
                     )
                 }
             }
@@ -160,7 +164,7 @@ private struct StorageMovePage: View {
 
     /// What helps with what the move waits for.
     private func help(_ move: StorageMoveScreen.Move) -> (action: KitAction, actId: String?)? {
-        guard move.stepId == SdkSidecarStorageMoveStepMoving else { return nil }
+        guard [SdkSidecarStorageMoveStepAccount, SdkSidecarStorageMoveStepMoving].contains(move.stepId) else { return nil }
         switch move.waitsForId {
         case SdkSidecarStorageMoveWaitsForUnmetered where move.canUseMobileData:
             return (

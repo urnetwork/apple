@@ -59,8 +59,8 @@ struct YesWaitsTests {
 
     private func removal(_ state: String, devices: Int64 = 3) -> TeamPeopleScreen.Removal {
         .init(
-            id: 1, memberId: "m1", email: "kim@example.test", stateId: state, signaturesNeeded: 2, deviceCount: devices,
-            agentCount: 4, projectCount: 5, signatureId: "", doesKeyStillAdmit: false, refusal: nil
+            id: 1, memberId: "m1", email: "kim@example.test", stateId: state, signaturesNeeded: 2, needsOwner: false,
+            deviceCount: devices, agentCount: 4, projectCount: 5, signatureId: "", doesKeyStillAdmit: false, refusal: nil
         )
     }
 

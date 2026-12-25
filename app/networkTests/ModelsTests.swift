@@ -219,7 +219,8 @@ struct ModelsTests {
     @Test func aFigureThatNobodyMeasuredSaysSo() throws {
         func said(isProjected: Bool) throws -> String {
             try #require(MentorWords.suggestion(.init(
-                model: "Example", tag: "1.4x", isProjected: isProjected, reason: "", tests: "", price: ""
+                model: "Example", tag: "1.4x", isProjected: isProjected, reason: "", tests: "", price: "",
+                tierId: ""
             )))
         }
         #expect(try said(isProjected: false).contains("1.4x"))

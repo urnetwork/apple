@@ -241,7 +241,7 @@ enum BotSessionWords {
     static func facts(
         _ session: BotSessionsScreen.Session, now: Date, hasTime: Bool = true, isJoinDenied: Bool = false
     ) -> String? {
-        KitRules.facts([
+        let facts = KitRules.facts([
             session.isCurrent ? sidecarText("bot_sessions_current") : nil,
             session.actionId == SdkSidecarSessionActionUnavailable && !isJoinDenied
                 ? sidecarText("remote_harnesses_state_unknown") : nil,
@@ -251,6 +251,8 @@ enum BotSessionWords {
                 ? sidecarText("bot_sessions_context_used", BotRunWords.share(percent: session.contextPercent)) : nil,
             hasTime ? session.lastAt.map { when($0, periodId: session.periodId, now: now) } : nil,
         ])
+        guard session.isCutOff else { return facts }
+        return [facts, sidecarText("bot_session_cut_off")].compactMap { $0 }.joined(separator: "\n")
     }
 
     /// Under Yesterday the hour alone: the heading says the day.

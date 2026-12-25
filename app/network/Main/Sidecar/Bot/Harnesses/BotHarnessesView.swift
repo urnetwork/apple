@@ -299,14 +299,19 @@ enum BotHarnessWords {
     }
 
     static func status(_ statusId: String) -> KitEnd {
+        let now = state(statusId)
+        return .status(now.dot, now.words)
+    }
+
+    /// The same for a row whose end says something else.
+    static func state(_ statusId: String) -> (dot: KitDot, words: String) {
         switch statusId {
-        case SdkSidecarHarnessWorking: return .status(.working, sidecarText("bot_harnesses_working"))
-        case SdkSidecarHarnessReady: return .status(.good, sidecarText("remote_harnesses_state_reachable"))
-        case SdkSidecarHarnessDenied: return .status(.offline, sidecarText("bot_run_denied"))
-        case SdkSidecarHarnessNotAnswering:
-            return .status(.offline, sidecarText("remote_harnesses_state_not_answering"))
-        case SdkSidecarHarnessStopped: return .status(.idle, sidecarText("bot_harnesses_not_ready"))
-        default: return .status(.idle, sidecarText("remote_harnesses_state_unknown"))
+        case SdkSidecarHarnessWorking: return (.working, sidecarText("bot_harnesses_working"))
+        case SdkSidecarHarnessReady: return (.good, sidecarText("remote_harnesses_state_reachable"))
+        case SdkSidecarHarnessDenied: return (.offline, sidecarText("bot_run_denied"))
+        case SdkSidecarHarnessNotAnswering: return (.offline, sidecarText("remote_harnesses_state_not_answering"))
+        case SdkSidecarHarnessStopped: return (.idle, sidecarText("bot_harnesses_not_ready"))
+        default: return (.idle, sidecarText("remote_harnesses_state_unknown"))
         }
     }
 

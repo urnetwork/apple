@@ -61,6 +61,8 @@ struct SidecarShellScreen: SidecarScreenValue, Equatable {
     var bar: SidecarMigrationBar?
     /// nil without one, and while it is not known
     var warning: SidecarShellWarning?
+    /// the network uses something that this version of the app doesn't know
+    var updateRequired = false
 
     /// The shipped app: what shows until the controller first answers, and
     /// where a network has no sidecar.

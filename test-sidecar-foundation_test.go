@@ -85,13 +85,42 @@ func sidecarFoundationSources(t *testing.T) map[string]string {
 	return sources
 }
 
-func TestSidecarWordsAreInTheirTable(t *testing.T) {
+// The words of the table, each as it stands there.
+func sidecarFoundationWords(t *testing.T) map[string]json.RawMessage {
+	t.Helper()
 	catalog := struct {
 		Strings map[string]json.RawMessage `json:"strings"`
 	}{}
 	if err := json.Unmarshal([]byte(sidecarFoundationRead(t, "app/network/Shared/Resources/Sidecar.xcstrings")), &catalog); err != nil {
 		t.Fatal(err)
 	}
+	return catalog.Strings
+}
+
+// What a word fills in is a place of its format, such as %1$@. A key that doesn't declare it leaves its {name} for the
+// person to read, and one that says its value twice without naming it takes a second one, which no call gives.
+func TestSidecarWordsHaveAPlaceForWhatTheyFillIn(t *testing.T) {
+	words := sidecarFoundationWords(t)
+	if len(words) == 0 {
+		t.Fatal("the table has no words")
+	}
+	named := regexp.MustCompile(`"value"\s*:\s*"(?:[^"\\]|\\.)*\{[a-z0-9_]+\}`)
+	value := regexp.MustCompile(`"value"\s*:\s*"(?:[^"\\]|\\.)*"`)
+	place := regexp.MustCompile(`%(?:\.\d+)?(?:@|lld|ld|lf|[sdf])`)
+	for id, word := range words {
+		for _, text := range value.FindAll(word, -1) {
+			if 1 < len(place.FindAll([]byte(strings.ReplaceAll(string(text), "%%", "")), -1)) {
+				t.Errorf("%q has two places that don't say which value they are for: %s", id, text)
+			}
+		}
+		if named.Match(word) {
+			t.Errorf("%q shows a {name} as it stands: declare its placeholders in the localizations repo", id)
+		}
+	}
+}
+
+func TestSidecarWordsAreInTheirTable(t *testing.T) {
+	words := sidecarFoundationWords(t)
 	// the first argument of a call, which may choose between two ids
 	call := regexp.MustCompile(`sidecarText\(\s*([^,()]*)`)
 	id := regexp.MustCompile(`"([a-z0-9_]+)"`)
@@ -100,7 +129,7 @@ func TestSidecarWordsAreInTheirTable(t *testing.T) {
 	found := 0
 	check := func(path string, id string) {
 		found += 1
-		if _, ok := catalog.Strings[id]; !ok {
+		if _, ok := words[id]; !ok {
 			t.Errorf("%s uses %q, which Sidecar.xcstrings lacks: tag it for apple in the localizations repo", path, id)
 		}
 	}

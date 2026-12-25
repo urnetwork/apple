@@ -196,6 +196,9 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard let deviceManager = self.deviceManager else {
             return .terminateNow
         }
+        guard QuitQuestion.shared.mayTerminate() else {
+            return .terminateCancel
+        }
         let connectViewModel = self.connectViewModel
         // it starts closing at once, and the quit waits for both
         let ending = DispatchGroup()

@@ -81,6 +81,9 @@ struct BotRunView: View {
         )
         BotRunWork(plan: pages.plan, isShort: room.isLow, onOpen: openPlan)
         if !room.isLow {
+            BotUnfinishedEnclave(unfinished: pages.unfinished) {
+                open(.account(.cloud(.machines(machineId: ""))))
+            }
             BotRunSuggestion(run: pages.run) { open(.models) }
         }
     }
@@ -211,6 +214,23 @@ private struct BotRunWork: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text(verbatim: sidecarText("bot_work_open_plan")))
+        }
+    }
+}
+
+/// An enclave that was never finished may cost money until the person deletes
+/// it, so the line stands here until it is gone.
+private struct BotUnfinishedEnclave: View {
+    @ObservedObject var unfinished: BotHolder<CloudUnfinishedController>
+    let onOpen: () -> Void
+
+    var body: some View {
+        if let count = unfinished.screen?.count, 0 < count {
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("cloud_unfinished_title"), end: .go(), isWhole: true, action: onOpen)
+                }
+            }
         }
     }
 }

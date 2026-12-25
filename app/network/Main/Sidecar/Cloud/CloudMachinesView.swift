@@ -46,11 +46,16 @@ private struct CloudMachineList: View {
 
     /// the unfinished enclave whose Delete is asked about
     @State private var asked: CloudMachine?
+    /// the one that the person says they deleted themselves
+    @State private var removed: CloudMachine?
 
     var body: some View {
         KitScreen(title: sidecarText("cloud_machines_title")) {
             ForEach(screen.machines.filter(\.isUnfinished)) { machine in
-                CloudUnfinishedCard(machine: machine, screen: screen, controller: controller) { asked = machine }
+                CloudUnfinishedCard(
+                    machine: machine, screen: screen, controller: controller, onDelete: { asked = machine },
+                    onRemoved: { removed = machine }
+                )
             }
             if screen.openId.isEmpty, let notice = screen.notice {
                 CloudMachineNotice(notice: notice, cloudId: "", controller: controller)
@@ -99,6 +104,16 @@ private struct CloudMachineList: View {
                 onCancel: { asked = nil }
             )
         }
+        .sidecarSheet(removed, id: \.id, onClose: { removed = nil }) { machine in
+            CloudRemovedSheet(
+                machine: machine,
+                onRemove: {
+                    controller?.deleteRemoved(machine, withStore: $0)
+                    removed = nil
+                },
+                onCancel: { removed = nil }
+            )
+        }
     }
 
     /// One that isn't made yet goes on in its setup.
@@ -119,6 +134,7 @@ private struct CloudUnfinishedCard: View {
     let screen: CloudMachinesScreen
     let controller: CloudMachinesController?
     let onDelete: () -> Void
+    let onRemoved: () -> Void
 
     var body: some View {
         let card = CloudUnfinished(machine, in: screen)
@@ -147,6 +163,9 @@ private struct CloudUnfinishedCard: View {
                         ),
                     isBusy: card.isBusy
                 )
+                if card.canDeleteRemoved {
+                    CloudRemovedButton(isEnabled: isFree, onRemoved: onRemoved)
+                }
             }
         }
         .onChange(of: card.line) { KitAnnouncement.say($0) }
@@ -177,7 +196,7 @@ private struct CloudMachineNotice: View {
 
 private struct CloudMachinePage: View {
     private enum Sheet: String {
-        case size, disk, stop, resize, delete
+        case size, disk, stop, resize, delete, removed
     }
 
     @State private var sheet: Sheet?
@@ -209,6 +228,11 @@ private struct CloudMachinePage: View {
             if screen.needsSignIn {
                 KitSection {
                     KitMessage(text: sidecarText("cloud_error_sign_in"), isInCard: true)
+                }
+            }
+            if screen.canDeleteRemoved, machine != nil {
+                KitSection {
+                    CloudRemovedButton(isEnabled: isFree) { sheet = .removed }
                 }
             }
             if let machine, !machine.reasonText.isEmpty {
@@ -379,6 +403,69 @@ private struct CloudMachinePage: View {
                     links.moveStorage()
                 },
                 onCancel: { self.sheet = nil }
+            )
+        case .removed:
+            CloudRemovedSheet(
+                machine: machine,
+                onRemove: {
+                    controller?.deleteRemoved(machine, withStore: $0)
+                    self.sheet = nil
+                },
+                onCancel: { self.sheet = nil }
+            )
+        }
+    }
+}
+
+/// Where the cloud lets this device in no more, and so no Delete here can go
+/// through: the person's word that they did it themselves.
+private struct CloudRemovedButton: View {
+    let isEnabled: Bool
+    let onRemoved: () -> Void
+
+    var body: some View {
+        KitButton(
+            action: KitAction(label: sidecarText("cloud_deleted_in_console"), isEnabled: isEnabled, run: onRemoved),
+            weight: .text
+        )
+    }
+}
+
+/// It takes the machine off the list and deletes nothing, so it names the one
+/// that the person should have deleted: one that still runs costs money, and
+/// nothing here shows it any more.
+private struct CloudRemovedSheet: View {
+    // said anew each time the sheet opens
+    @State private var withStore = false
+
+    let machine: CloudMachine
+    let onRemove: (_ withStore: Bool) -> Void
+    let onCancel: () -> Void
+
+    var body: some View {
+        KitSheet(heading: sidecarText("cloud_deleted_in_console")) {
+            KitSection {
+                KitGroup {
+                    KitFacts(facts: CloudWords.facts(machine))
+                }
+            }
+            if machine.holdsStore {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("cloud_delete_store_too"),
+                            end: .toggle(isOn: withStore) { withStore = $0 },
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+        } foot: {
+            KitButtonPair(
+                secondary: KitAction(label: String(localized: "Cancel"), run: onCancel),
+                primary: KitAction(
+                    label: String(localized: "Remove"), isDanger: true, isEnabled: !machine.holdsStore || withStore
+                ) { onRemove(withStore) }
             )
         }
     }

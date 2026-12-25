@@ -100,6 +100,23 @@ final class PickedFoldersTests {
         #expect(grants.inside == [notes.path])
     }
 
+    /// A network that was deleted elsewhere is erased while somebody else, or
+    /// nobody, is signed in: only its own folders go.
+    @Test func aDeletedNetworksFoldersAreForgottenByItsId() throws {
+        let (work, notes) = (try folder("work"), try folder("notes"))
+        try start("gone").keep(work)
+        let folders = try start("kept")
+        folders.keep(notes)
+        folders.forget(networkId: "gone")
+        folders.forget(networkId: "")
+        #expect(grants.inside.contains(notes.path))
+        [work, notes].forEach(grants.system.stop)
+        _ = try start("gone")
+        #expect(grants.inside.isEmpty)
+        _ = try start("kept")
+        #expect(grants.inside == [notes.path])
+    }
+
     /// The list is read again before the sidecar has taken the new folder.
     @Test func aFolderJustPickedOutlivesAListWithoutIt() throws {
         let work = try folder("work")

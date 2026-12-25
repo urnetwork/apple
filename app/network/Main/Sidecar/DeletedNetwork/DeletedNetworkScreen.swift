@@ -42,6 +42,8 @@ struct DeletedNetworkScreen: Equatable {
     /// names the network for each act, so that a press never means another than
     /// the one the person read about
     var key = ""
+    /// by which this app finds what it keeps of the network itself; never shown
+    var networkId = ""
     /// as its sign-in named it, "" where this device doesn't know
     var networkName = ""
     var unsavedId = ""

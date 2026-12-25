@@ -132,7 +132,7 @@ struct TuningSendSheet: View {
             KitNote(text: words, tone: .danger)
                 .onAppear { KitAnnouncement.say(words) }
         } else if let failed = screen.failed, failed.actId == SdkSidecarTuningActSend {
-            TuningFailedLine(failed: failed, isCharged: false, controller: controller)
+            TuningFailedLine(failed: failed, isCharged: false, screen: screen, controller: controller)
         }
     }
 

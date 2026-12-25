@@ -169,13 +169,19 @@ enum GoAppWords {
         permission.thing.isEmpty ? area(permission.area) : permission.thing
     }
 
+    /// A sentence as one fact of several, without its full stop.
+    static func asFact(_ sentence: String) -> String {
+        guard let last = sentence.last, ".。।".contains(last) else { return sentence }
+        return String(sentence.dropLast())
+    }
+
     /// What it lets the Go app do with that, where, and until when.
     static func allows(_ permission: GoAppScreen.Permission) -> String? {
         let what: String?
         if [SdkSidecarGoAppAccessReadWrite, SdkSidecarGoAppAccessRead].contains(permission.accessId) {
             what = access(permission.accessId)
         } else {
-            what = permission.thing.isEmpty ? nil : area(permission.area)
+            what = permission.thing.isEmpty ? nil : asFact(area(permission.area))
         }
         return KitRules.facts([what, permission.deviceName, until(permission.expiresAt)])
     }
@@ -188,7 +194,7 @@ enum GoAppWords {
         return KitConfirmation(
             title: sidecarText("go_app_withdraw_title"),
             message: [
-                KitRules.facts([title(permission), allows(permission)]),
+                KitRules.facts([asFact(title(permission)), allows(permission)]),
                 screen.doesWithdrawStop
                     ? sidecarText("go_app_withdraw_stops", name) : sidecarText("go_app_withdraw_body", name),
             ].compactMap { $0 }.joined(separator: "\n\n"),

@@ -28,6 +28,9 @@ struct CloudMachinesScreen: SidecarScreenValue {
     var price: CloudPrice?
     var priceShown = KitShown.loading
     var canResize = false
+    /// the cloud lets this device in no more, so it can't delete the machine
+    /// that is open. The person can, in the cloud's console
+    var canDeleteRemoved = false
     /// an SdkSidecarCloudMachineAct*, "" for none
     var actId = ""
     var notice: CloudNotice?
@@ -53,6 +56,8 @@ struct CloudUnfinished {
     let note: String?
     /// its cloud wants a sign-in before the rest can be deleted
     let asksSignIn: Bool
+    /// the person may say that they deleted it themselves
+    let canDeleteRemoved: Bool
     let isBusy: Bool
 
     init(_ machine: CloudMachine, in screen: CloudMachinesScreen) {
@@ -65,6 +70,7 @@ struct CloudUnfinished {
         let isDeleting = isOpen && screen.actId == SdkSidecarCloudMachineActDelete
         let cloud = CloudWords.name(machine.cloudId)
         asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn)
+        canDeleteRemoved = isOpen && screen.canDeleteRemoved
         isBusy = isDeleting || (isOpen && screen.actId == SdkSidecarCloudMachineActSignIn)
         line = asksSignIn ? sidecarText("cloud_unfinished_signin", cloud) : sidecarText("cloud_unfinished_line", cloud)
         about = KitRules.facts([
@@ -123,6 +129,7 @@ final class CloudMachinesController: SidecarScreenController {
                 price: snapshot.price.map(CloudPrice.init),
                 priceShown: KitShown(snapshot.priceRead),
                 canResize: snapshot.canResize,
+                canDeleteRemoved: snapshot.canDeleteRemoved,
                 actId: snapshot.actId,
                 notice: CloudNotice(
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
@@ -153,6 +160,11 @@ final class CloudMachinesController: SidecarScreenController {
         machines.closeMachine()
         machines.open(machine.id)
         machines.delete(machine.id, withStore: withStore)
+    }
+    /// Takes one off the record that the person deleted in the cloud's own
+    /// console. Only where `canDeleteRemoved` offers it.
+    func deleteRemoved(_ machine: CloudMachine, withStore: Bool) {
+        machines.deleteRemoved(machine.id, withStore: withStore)
     }
     func dismissNotice() { machines.dismissNotice() }
 }

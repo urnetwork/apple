@@ -35,6 +35,7 @@ final class DeletedNetworkController: SidecarScreenController {
             stateId: snapshot.stateId,
             kindId: snapshot.kindId,
             key: snapshot.key,
+            networkId: snapshot.networkId,
             networkName: snapshot.networkName,
             unsavedId: snapshot.unsavedId,
             unsavedSessionCount: snapshot.unsavedSessionCount,
@@ -47,6 +48,10 @@ final class DeletedNetworkController: SidecarScreenController {
     func answer(_ act: DeletedNetworkScreen.Act, to shown: DeletedNetworkScreen) {
         switch act {
         case .erase, .tryAgain:
+            #if os(macOS)
+            // the folders of its agents, which only this app keeps
+            PickedFolders.shared.forget(networkId: shown.networkId)
+            #endif
             deleted.erase(shown.key)
         case .notNow, .done:
             deleted.dismiss(shown.key)

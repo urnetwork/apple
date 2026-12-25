@@ -58,7 +58,7 @@ private struct PendingApprovalsList: View {
         } head: {
             KitOutcome(PendingApprovalWords.outcome(
                 id: screen.outcomeId, text: screen.outcomeText, closedId: screen.closedId,
-                presenceId: screen.outcomePresenceId
+                presenceId: screen.outcomePresenceId, unlockId: screen.outcomeUnlockId
             ))
             ComputeRequests()
             Group {
@@ -131,7 +131,8 @@ private struct PendingApprovalPage: View {
     var body: some View {
         KitScreen(title: PendingApprovalWords.title(kindId: approval.kindId, actionId: approval.actionId)) {
             KitOutcome(PendingApprovalWords.outcome(
-                id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId
+                id: screen.outcomeId, text: screen.outcomeText, presenceId: screen.outcomePresenceId,
+                unlockId: screen.outcomeUnlockId
             ))
             notes(approval.meanings)
             // before the lines, or they stand under all of what they are about
@@ -187,6 +188,9 @@ private struct PendingApprovalPage: View {
                 ApprovalNotes(notes: approval.instead)
                 if let elsewhere {
                     KitNote(text: elsewhere)
+                }
+                if approval.offersApprove, !approval.unlockCode.isEmpty {
+                    KitNote(text: UnlockWords.code(approval.unlockCode))
                 }
                 decisions
             }

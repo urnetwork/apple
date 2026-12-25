@@ -25,6 +25,8 @@ final class BotRunPages: ObservableObject {
     /// what runs would send although their review failed (T71)
     let deliveries = BotHolder(BotDeliveriesController.init)
     let leftOpen = BotHolder(BotLeftOpenCountController.init)
+    /// enclaves that the app was closed over while it made them
+    let unfinished = BotHolder(CloudUnfinishedController.init)
     /// the runs in sessions of other harnesses (T19)
     let attached = BotHolder(BotAttachedController.init)
 
@@ -101,6 +103,7 @@ final class BotRunPages: ObservableObject {
         approvals.follow(source, id: sourceId, isShown: isShown)
         deliveries.follow(source, id: sourceId, isShown: isShown)
         leftOpen.follow(source, id: sourceId, isShown: isShown)
+        unfinished.follow(source, id: sourceId, isShown: isShown)
         attached.follow(source, id: sourceId, isShown: isShown)
         thread.follow(source, id: sourceId, isShown: isShown)
         plan.follow(source, id: sourceId, isShown: isShown)

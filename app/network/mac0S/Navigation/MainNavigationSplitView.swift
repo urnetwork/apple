@@ -140,6 +140,7 @@ struct MainNavigationSplitView: View {
             
             page
                 .migrationBar()
+                .updateRequiredBar(over: selectedTab)
         }
         // the screens' objects handed to the sheet (signedInSheet), the Pro
         // celebration's included, which this list had left out

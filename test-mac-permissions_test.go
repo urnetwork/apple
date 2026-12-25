@@ -136,6 +136,42 @@ func TestMacAppsHoldExactlyThesePermissions(t *testing.T) {
 	}
 }
 
+// Where both Mac apps keep the Sidecar's keys: the Keychain group of the app's
+// own identifier. The signature has it without an entitlement, so the list above
+// doesn't. A tunnel or a widget that named it could read the keys, and an app
+// that named it could have it come first, where every other item then lands.
+func TestMacAppsKeepSidecarKeysInAGroupOfTheirOwn(t *testing.T) {
+	const own = "$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)"
+	info := readEntitlements(t, filepath.Join(repoRoot(t), "app", "URnetwork-Info.plist"))
+	if info["URSidecarKeychainAccessGroup"] != own {
+		t.Errorf("the apps keep the Sidecar's keys in %v, not in %s", info["URSidecarKeychainAccessGroup"], own)
+	}
+	files, err := filepath.Glob(filepath.Join(repoRoot(t), "app", "*", "*.entitlements"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no entitlements file was found: %v", err)
+	}
+	for _, target := range []string{"URnetwork", "URnetworkDirect"} {
+		for _, configuration := range []string{"Debug", "Release"} {
+			set := targetBuildSettings(t, target, configuration)
+			if set["INFOPLIST_FILE"] != "URnetwork-Info.plist" {
+				t.Errorf("%s %s has the Info.plist %q", target, configuration, set["INFOPLIST_FILE"])
+			}
+			id := set["PRODUCT_BUNDLE_IDENTIFIER"]
+			if id == "" || strings.Contains(id, "$(") {
+				t.Fatalf("%s %s has the bundle id %q", target, configuration, id)
+			}
+			for _, file := range files {
+				groups, _ := readEntitlements(t, file)["keychain-access-groups"].([]any)
+				for _, group := range groups {
+					if group == own || group == "$(AppIdentifierPrefix)"+id || strings.Contains(group.(string), "*") {
+						t.Errorf("%s names %s, the group of %s's own keys", filepath.Base(file), group, target)
+					}
+				}
+			}
+		}
+	}
+}
+
 // A property list's node: its own name, its text, and what is in it.
 type plistNode struct {
 	XMLName xml.Name

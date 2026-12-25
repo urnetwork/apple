@@ -152,6 +152,54 @@ struct ApprovalNotesTests {
         #expect(words(SdkSidecarPresenceKeyRefused) == sidecarText("approval_key_refused"))
         #expect(words("") == sidecarText("settings_approvals_presence"))
     }
+
+    /// Each reason that no unlock came has words, but the ones the person knows.
+    @Test func anUnlockThatDidNotComeSaysWhy() {
+        func words(_ unlockId: String) -> String? {
+            PendingApprovalWords.outcome(id: SdkSidecarApprovalsOutcomeUnlock, text: "", unlockId: unlockId)
+        }
+        for quiet in [SdkSidecarUnlockDeclined, SdkSidecarUnlockEnded, SdkSidecarUnlockTimedOut] {
+            #expect(words(quiet) == nil)
+        }
+        #expect(words(SdkSidecarUnlockTooMany) == sidecarText("unlock_too_many"))
+        #expect(words(SdkSidecarUnlockNotSetUp) == sidecarText("unlock_not_set_up"))
+        #expect(words(SdkSidecarUnlockNeverAsks) == sidecarText("approval_unlock_never_asks"))
+        #expect(words(SdkSidecarUnlockFailed) == sidecarText("approval_unlock_failed"))
+        #expect(words("UNLOCK_A_LATER_ONE") == sidecarText("approval_unlock_failed"))
+    }
+
+    /// What the approval key approves is offered, and the page says that the
+    /// key does it: among what approving does, never as a reason against it.
+    @Test func theKeyApprovesWhatTheUnlockDoesNot() {
+        for id in [SdkSidecarApprovalNoteKeyLasting, SdkSidecarApprovalNoteKeyPolicy, SdkSidecarApprovalNoteKeyApproves] {
+            let note = SdkSidecarApprovalNote()
+            note.id_ = id
+            note.text = "English"
+            let detail = SdkSidecarApprovalDetail()
+            detail.asksUnlock = true
+            detail.asksKey = true
+            detail.offersApprove = true
+            detail.canApprove = true
+            detail.meanings = SdkNewSidecarApprovalNoteList()
+            detail.meanings?.add(note)
+            let shown = PendingApproval(detail)
+            #expect(shown.canApprove && shown.offersApprove)
+            let words = shown.meanings.map { ApprovalNoteWords.sentence($0) }
+            #expect(words == [sidecarText("approval_note_\(id)")])
+            #expect(words != ["English"])
+        }
+    }
+
+    /// The code stands where this Mac's unlock approves the request, and only
+    /// there.
+    @Test func theCodeOfThePromptIsShown() {
+        let detail = SdkSidecarApprovalDetail()
+        detail.unlockCode = "4F7K"
+        #expect(PendingApproval(detail).unlockCode == "")
+        detail.asksUnlock = true
+        #expect(PendingApproval(detail).unlockCode == "4F7K")
+        #expect(UnlockWords.code("4F7K").contains("4F7K"))
+    }
 }
 
 extension PendingApproval {

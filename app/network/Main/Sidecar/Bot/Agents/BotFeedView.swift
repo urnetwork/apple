@@ -72,7 +72,7 @@ private struct BotFeedPage: View {
         }
         .modifier(BotSessionOpening(screen: sessions.screen, controller: sessions.controller, onOpen: onSession))
         .onChange(of: query) { feed.controller?.setQuery($0) }
-        .onChange(of: feed.controller.map(ObjectIdentifier.init)) { _ in
+        .kitOnChange(of: feed.controller.map(ObjectIdentifier.init)) { _ in
             // a new controller is told again what the page holds
             if !query.isEmpty {
                 feed.controller?.setQuery(query)

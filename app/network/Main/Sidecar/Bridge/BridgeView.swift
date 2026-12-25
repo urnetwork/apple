@@ -129,9 +129,7 @@ private struct BridgeDevicesPage: View {
                 query = screen.devicesQuery
             }
         }
-        .onChange(of: query) { query in
-            controller?.searchDevices(query)
-        }
+        .sidecarSearch(query, in: controller) { controller?.searchDevices($0) }
     }
 
     /// T3 once for each time that the core asks for it, with why one tap wasn't
@@ -160,8 +158,8 @@ private struct BridgeActs: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear(perform: finishUse)
-            .onChange(of: "\(screen.use?.id ?? 0) \(screen.use?.stateId ?? "")") { _ in finishUse() }
-            .onChange(of: doneChangeId) { _ in
+            .kitOnChange(of: "\(screen.use?.id ?? 0) \(screen.use?.stateId ?? "")") { _ in finishUse() }
+            .kitOnChange(of: doneChangeId) { _ in
                 if let change = screen.change, change.stateId == SdkSidecarBridgeStepDone {
                     controller?.close(change)
                 }

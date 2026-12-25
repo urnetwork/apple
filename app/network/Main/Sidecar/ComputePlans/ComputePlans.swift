@@ -54,6 +54,9 @@ final class ComputePlans: ObservableObject {
     private var proStore = ""
     private var proRenewals: [String: Int64] = [:]
     private var hasAddedSignIn = false
+    /// how a sign-in step went that ended while no controller was open, an
+    /// SdkSidecarComputeOutcome*: a mail app with the code closes the sidecar
+    private var signInOutcomeId: String?
     private var asked = ComputeAsked()
 
     init(kept: ComputePlansKept = .shared, store: ComputeStore? = ComputePlans.buildStore) {
@@ -91,6 +94,7 @@ final class ComputePlans: ObservableObject {
             screen = nil
             isSigningIn = false
             hasAddedSignIn = false
+            signInOutcomeId = nil
             asked = ComputeAsked()
             guestId = SdkSidecarComputeGuestUnknown
             proStore = ""
@@ -168,11 +172,13 @@ final class ComputePlans: ObservableObject {
 
     func signInEnded() {
         isSigningIn = false
-        controller?.done(
-            0, kindId: SdkSidecarComputeHandoffAddSignIn,
-            outcomeId: hasAddedSignIn ? SdkSidecarComputeOutcomeDone : SdkSidecarComputeOutcomeCancelled
-        )
+        let outcomeId = hasAddedSignIn ? SdkSidecarComputeOutcomeDone : SdkSidecarComputeOutcomeCancelled
         hasAddedSignIn = false
+        if let controller {
+            controller.done(0, kindId: SdkSidecarComputeHandoffAddSignIn, outcomeId: outcomeId)
+        } else {
+            signInOutcomeId = outcomeId
+        }
     }
 
     // MARK: each snapshot
@@ -205,6 +211,10 @@ final class ComputePlans: ObservableObject {
         controller.setGuest(guestId)
         controller.setProStore(proStore)
         proRenewals.forEach { controller.setProRenewal($0.key, millis: $0.value) }
+        if let signInOutcomeId {
+            self.signInOutcomeId = nil
+            controller.done(0, kindId: SdkSidecarComputeHandoffAddSignIn, outcomeId: signInOutcomeId)
+        }
         asked.take()?(controller)
         if let store {
             Task {

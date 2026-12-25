@@ -283,16 +283,16 @@ private struct SidecarDetailPanes<
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
         .modifier(SidecarPageFollowing(state: state, open: open, host: host, holdsOnceGiven: holdsOnceGiven))
-        .onChange(of: openId) { _ in
+        .kitOnChange(of: openId) { _ in
             state.leftId = nil
         }
-        .onChange(of: asksToLeave) { _ in
+        .kitOnChange(of: asksToLeave) { _ in
             state.isLeaving = false
         }
-        .onChange(of: innerId) { _ in
+        .kitOnChange(of: innerId) { _ in
             state.leftInnerId = nil
         }
-        .onChange(of: holder.screen?.version) { _ in
+        .kitOnChange(of: holder.screen?.version) { _ in
             if let leftId = state.leftId, leftId == openId, let controller = holder.controller {
                 parts.onCloseDetail(controller)
             } else if let leftInnerId = state.leftInnerId, leftInnerId == innerId, let controller = holder.controller {

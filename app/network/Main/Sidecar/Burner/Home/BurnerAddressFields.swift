@@ -60,7 +60,7 @@ struct BurnerAddressField: View {
             result
         }
         .onAppear(perform: fill)
-        .onChange(of: form.fillNumber) { _ in
+        .kitOnChange(of: form.fillNumber) { _ in
             fill()
         }
         .onChange(of: text) { typed in

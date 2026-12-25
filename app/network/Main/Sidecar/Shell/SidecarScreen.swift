@@ -124,7 +124,7 @@ struct SidecarPageFollowing<Page: SidecarPageState>: ViewModifier {
                 state.presence.set(isActive: isActive)
                 follow()
             }
-            .onChange(of: open.now(host)?.id) { _ in
+            .kitOnChange(of: open.now(host)?.id) { _ in
                 follow()
             }
     }
@@ -160,7 +160,7 @@ struct SidecarHostStateView: View {
         }
         .kitConfirmation($confirmation)
         // the question is about a state that went
-        .onChange(of: host.state.action) { _ in confirmation = nil }
+        .kitOnChange(of: host.state.action) { _ in confirmation = nil }
     }
 
     /// Nil for a new sign-in, or a page, where nothing here leads to one.

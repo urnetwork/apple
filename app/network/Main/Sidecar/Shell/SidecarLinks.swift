@@ -110,10 +110,10 @@ private struct SidecarLinkLanding: ViewModifier {
             // a link to a section, once the tabs are known: it may have come
             // before the sign-in, or before the sdk's shell settled
             .onAppear(perform: landSection)
-            .onChange(of: deepLinkRouter.pendingSection) { _ in
+            .kitOnChange(of: deepLinkRouter.pendingSection) { _ in
                 landSection()
             }
-            .onChange(of: sidecarShell.screen) { _ in
+            .kitOnChange(of: sidecarShell.screen) { _ in
                 landSection()
             }
             .onReceive(deepLinkRouter.$pendingSidecarLink) { link in

@@ -143,7 +143,7 @@ struct SupportTyping: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onChange(of: draftVersion) { _ in
+            .kitOnChange(of: draftVersion) { _ in
                 taken = draft
                 text = draft
             }

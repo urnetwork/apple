@@ -116,15 +116,28 @@ struct BotAttachedSessionRow: View {
     }
 }
 
+/// Whether a task that was given to a controller has ended. The controller says
+/// nothing more of it once the session took it or the person cancelled it. One
+/// that closed, as while the app is away, takes the task with it: then nothing
+/// was sent, and the person has it still.
+struct BotAttachedGiven {
+    private var isGiven = false
+
+    /// `hasSend` is nil while there is no controller.
+    mutating func hasEnded(_ hasSend: Bool?) -> Bool {
+        let wasGiven = isGiven
+        isGiven = hasSend == true
+        return wasGiven && hasSend == false
+    }
+}
+
 /// A task for the one open session that a list of models (T4) offers: an open
 /// harness takes a whole task, so its row chooses no model. `offerId` is never
 /// saved. It ends when the session has the task or the person left it.
 struct BotAttachedTask: View {
     @StateObject private var runs = BotHolder(BotAttachedController.init)
     @State private var task = ""
-    /// it was given to the controller, which says nothing more of it once the
-    /// session took it
-    @State private var isGiven = false
+    @State private var given = BotAttachedGiven()
 
     let offerId: String
     let onDone: () -> Void
@@ -138,7 +151,7 @@ struct BotAttachedTask: View {
             } else {
                 KitSheet(heading: sidecarText("attached_title")) {
                     KitSection {
-                        BotAnswerField(label: sidecarText("bot_run_ask"), held: "", isEnabled: !isBusy) { task = $0 }
+                        BotAnswerField(label: sidecarText("bot_run_ask"), held: task, isEnabled: !isBusy) { task = $0 }
                     }
                 } foot: {
                     KitButtonPair(
@@ -159,10 +172,8 @@ struct BotAttachedTask: View {
         .modifier(BotPlaceFollowing { host, isShown, _ in
             runs.follow(host.source, id: host.ready.map { AnyHashable($0.id) }, isShown: isShown)
         })
-        .onChange(of: send != nil) { hasSend in
-            if hasSend {
-                isGiven = true
-            } else if isGiven {
+        .onChange(of: runs.screen.map { $0.send != nil }) { hasSend in
+            if given.hasEnded(hasSend) {
                 onDone()
             }
         }

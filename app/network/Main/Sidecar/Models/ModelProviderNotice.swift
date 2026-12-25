@@ -233,17 +233,17 @@ private struct ModelProviderTelling: ViewModifier {
                 follow()
             }
             .onChange(of: host.state) { owner.follow($0) }
-            .onChange(of: host.ready?.id) { _ in
+            .kitOnChange(of: host.ready?.id) { _ in
                 told = [:]
                 followMember()
                 follow()
             }
-            .onChange(of: sidecarShell.screen.isOpen) { _ in
+            .kitOnChange(of: sidecarShell.screen.isOpen) { _ in
                 follow()
                 openTapped()
             }
-            .onChange(of: notices.screen?.version) { _ in tell() }
-            .onChange(of: taps.tap) { _ in openTapped() }
+            .kitOnChange(of: notices.screen?.version) { _ in tell() }
+            .kitOnChange(of: taps.tap) { _ in openTapped() }
     }
 
     private func followMember() {

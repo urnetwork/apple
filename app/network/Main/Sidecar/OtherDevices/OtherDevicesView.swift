@@ -33,7 +33,7 @@ struct OtherDevicesView: View {
                     waitingController: waitingController
                 )
                 .onAppear { show(waiting, waitingController) }
-                .onChange(of: waiting?.approvalId) { _ in show(waiting, waitingController) }
+                .kitOnChange(of: waiting?.approvalId) { _ in show(waiting, waitingController) }
             }
         } detail: { screen, controller in
             if let revocation = screen.revocation {

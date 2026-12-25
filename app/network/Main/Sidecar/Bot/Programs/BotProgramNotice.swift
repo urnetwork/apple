@@ -215,16 +215,16 @@ private struct BotProgramTelling: ViewModifier {
                 follow()
             }
             .onChange(of: host.state) { owner.follow($0) }
-            .onChange(of: host.ready?.id) { _ in
+            .kitOnChange(of: host.ready?.id) { _ in
                 followMember()
                 follow()
             }
-            .onChange(of: sidecarShell.screen.isOpen) { _ in
+            .kitOnChange(of: sidecarShell.screen.isOpen) { _ in
                 follow()
                 openTapped()
             }
-            .onChange(of: notices.screen?.version) { _ in tell() }
-            .onChange(of: taps.programId) { _ in openTapped() }
+            .kitOnChange(of: notices.screen?.version) { _ in tell() }
+            .kitOnChange(of: taps.programId) { _ in openTapped() }
     }
 
     /// Those of another member go, whoever put them there.

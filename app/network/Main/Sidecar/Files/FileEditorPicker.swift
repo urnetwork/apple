@@ -236,7 +236,7 @@ private struct FileEditorPickerSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         shares(content)
-            .onChange(of: picker.request?.id) { _ in
+            .kitOnChange(of: picker.request?.id) { _ in
                 guard let request = picker.request, request.shared == nil else {
                     isSaving = false
                     return

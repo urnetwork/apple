@@ -138,7 +138,8 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
 
 final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     private let role: SdkSidecarTeamRoleEditViewController
-    /// the review that is shown, for Back from it
+    // the change that was read last, for the page's Back
+    private let lock = NSLock()
     private var changeId: Int64?
 
     /// `roleKey` is "" for a new role.
@@ -191,7 +192,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
                 edges: .init(totalCount: holders.count)
             ) { holders[$0] }
         }
-        changeId = screen?.change?.id
+        lock.withLock { changeId = screen?.change?.id }
         return screen
     }
 
@@ -265,7 +266,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
 
     /// Back from the review.
     func closeOpen() {
-        if let changeId {
+        if let changeId = lock.withLock({ changeId }) {
             role.closeChange(changeId)
         }
     }

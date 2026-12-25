@@ -109,6 +109,16 @@ struct BotRunTests {
         #expect(notice("a later one") == failed)
     }
 
+    @Test func aNoticeKeepsWhyAMessageWasNotTaken() {
+        let notice = SdkSidecarBotRunNotice()
+        notice.id_ = SdkSidecarBotNoticeSendFailed
+        notice.text = "the core's own words"
+        notice.failedId = SdkSidecarBotFailedNotReady
+        #expect(BotRunScreen.Notice(notice) == .init(
+            id: SdkSidecarBotNoticeSendFailed, text: "the core's own words", failedId: SdkSidecarBotFailedNotReady
+        ))
+    }
+
     @Test func nothingToCompactIsTheWholeOfIt() {
         #expect(
             BotRunWords.notCompacted(SdkSidecarBotFailedNothingToCompact) == sidecarText("bot_run_compact_nothing")

@@ -82,7 +82,7 @@ private struct ModelPickerAsking: ViewModifier {
             .sidecarSheet(isOpen ? screen?.review : nil, id: \.key, onClose: { controller?.cancelPick() }) { review in
                 ModelReviewSheet(review: review, taskId: screen?.taskId ?? "", controller: controller)
             }
-            .onChange(of: screen?.isDone == true) { isDone in
+            .kitOnChange(of: screen?.isDone == true) { isDone in
                 if isDone {
                     onDone(screen?.chosen ?? "")
                 }

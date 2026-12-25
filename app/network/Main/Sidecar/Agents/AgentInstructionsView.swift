@@ -132,7 +132,8 @@ private struct AgentInstructionsField: View {
             .privacySensitive()
             .modifier(BotFieldShape())
             .onChange(of: text) { onChange($0) }
-            .onChange(of: held) { held in
+            // by the draft that came with the words, not the one before
+            .kitOnChange(of: held) { held in
                 if text != held, !isFocused || !hasDraft {
                     text = held
                 }

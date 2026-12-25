@@ -47,10 +47,10 @@ private struct TakeBackPage: View {
                 }
             }
             .onAppear { leave(screen) }
-            .onChange(of: screen?.stateId) { _ in leave(screen) }
-            .onChange(of: screen?.isNothing) { _ in leave(screen) }
+            .kitOnChange(of: screen?.stateId) { _ in leave(screen) }
+            .kitOnChange(of: screen?.isNothing) { _ in leave(screen) }
             // the entry was used up. A typing mistake stays to be corrected
-            .onChange(of: screen?.tryCount) { _ in
+            .kitOnChange(of: screen?.tryCount) { _ in
                 pass = ""
                 code = ""
             }

@@ -54,6 +54,7 @@ private struct CategoryPage: View {
             }
         }
         .kitConfirmation($confirmation)
+        .sidecarSearch(query, in: controller) { controller?.searchLogins($0) }
         .modifier(CategorySheets(screen: screen, controller: controller))
         .task(id: screen?.unlock) {
             // the system's own prompt, once for each secret that is asked for
@@ -62,7 +63,7 @@ private struct CategoryPage: View {
                 .authenticate(reason: CategoryWords.unlock(unlock))
             controller.unlocked(unlock.number, isUnlocked)
         }
-        .onChange(of: screen?.canAddLogin) { canAdd in
+        .kitOnChange(of: screen?.canAddLogin) { canAdd in
             if isAddingSite, !hasOpenedForm, canAdd == true {
                 hasOpenedForm = true
                 controller?.openForm("")
@@ -193,7 +194,6 @@ private struct CategoryPage: View {
             if screen.canSearchLogins {
                 KitSearch(text: $query, label: sidecarText("burner_search_title"))
                     .padding(.bottom, KitSpace.gap(.tight))
-                    .onChange(of: query) { controller?.searchLogins($0) }
             }
             if screen.loginDays.isEmpty {
                 cards(screen.logins.rows, screen)

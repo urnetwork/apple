@@ -59,7 +59,7 @@ struct ModelSettingsView: View {
             if let page = screen.exitsPage {
                 ModelExitsPage(screen: screen, page: page, controller: controller)
             } else if let allowing = screen.allowing {
-                ModelAllowedPage(page: allowing, controller: controller)
+                ModelAllowedPage(screen: screen, page: allowing, controller: controller)
             } else if let residency = screen.residency {
                 ModelPlacesPage(screen: screen, residency: residency, controller: controller)
             }
@@ -128,7 +128,7 @@ private struct ModelSettingsList: View {
             }
         }
         .sidecarSheet(screen.reset, id: { _ in "reset" }, onClose: { controller?.cancelReset() }) {
-            ModelResetSheet(reset: $0, controller: controller)
+            ModelResetSheet(reset: $0, failure: ModelResetSheet.failure(in: screen), controller: controller)
         }
         .signedInSheet(isPresented: $isChoosingDefault) {
             BotModelChoiceSheet(pick: screen.defaultModel?.key ?? "", onCancel: { isChoosingDefault = false }) { model in
@@ -272,7 +272,15 @@ struct ModelSettingsErrors: View {
 /// it.
 struct ModelResetSheet: View {
     let reset: ModelSettingsScreen.Reset
+    /// why the last press changed nothing, as the page's own line is under
+    /// the sheet
+    var failure: String?
     let controller: ModelSettingsController?
+
+    static func failure(in screen: ModelSettingsScreen) -> String? {
+        guard screen.errorActId == SdkSidecarModelActReset, !screen.errorId.isEmpty else { return nil }
+        return ModelWords.error(actId: screen.errorActId, errorId: screen.errorId)
+    }
 
     var body: some View {
         KitSheet(heading: sidecarText("picker_reset"), request: reset.asked) {
@@ -301,6 +309,7 @@ struct ModelResetSheet: View {
                 if reset.isChanged {
                     KitOutcome(sidecarText("models_changed"))
                 }
+                KitOutcome(failure)
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel")) { controller?.cancelReset() },
                     primary: agree,

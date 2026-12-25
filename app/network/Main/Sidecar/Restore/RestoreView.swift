@@ -99,7 +99,7 @@ private struct RestorePage: View {
             .kitConfirmation($confirmation)
             .keepsAwake(.restore, screen?.isBusy == true)
             // what it asked has changed
-            .onChange(of: screen?.canGiveUp) { _ in confirmation = nil }
+            .kitOnChange(of: screen?.canGiveUp) { _ in confirmation = nil }
             .onChange(of: line) { line in
                 if let line {
                     KitAnnouncement.say(line)

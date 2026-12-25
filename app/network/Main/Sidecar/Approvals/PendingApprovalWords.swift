@@ -74,12 +74,11 @@ enum PendingApprovalWords {
                 label: sidecarText("approval_field_record_name"), value: sidecarName(claimed.deviceName)
             ))
         }
-        let whose = KitRules.facts([
-            claimed.isMine ? sidecarText("team_people_you") : nil,
-            claimed.memberEmail.isEmpty ? nil : sidecarAddress(claimed.memberEmail),
-        ])
-        if let whose {
-            facts.append(KitFact(label: sidecarText("approval_field_member"), value: whose))
+        if claimed.isMine || !claimed.memberEmail.isEmpty {
+            facts.append(KitFact(
+                label: sidecarText("approval_claims_whose"),
+                value: claimed.isMine ? sidecarText("approval_claims_yours") : sidecarAddress(claimed.memberEmail)
+            ))
         }
         return facts
     }

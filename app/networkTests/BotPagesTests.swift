@@ -314,10 +314,11 @@ struct BotPagesTests {
         #expect(secret.data.isEmpty)
     }
 
-    private func preview(isComplete: Bool) -> PrivacyScreen.Preview {
+    private func preview(isComplete: Bool, leavesCommits: Bool = true) -> PrivacyScreen.Preview {
         .init(
             version: 3, placeCount: 4, runCount: 2, exportCount: 1, isComplete: isComplete, repositories: ["ur/sidecar"],
-            copies: [.init(provider: "A provider", model: "", label: "", at: nil, isExposed: true)]
+            copies: [.init(provider: "A provider", model: "", label: "", at: nil, isExposed: true)],
+            leavesCommits: leavesCommits
         )
     }
 
@@ -330,7 +331,10 @@ struct BotPagesTests {
         for words in [whole, part] {
             #expect(words.contains(sidecarText("private_copies")))
             #expect(words.contains(sidecarText("private_sent")))
+            #expect(words.contains(sidecarText("private_commits")))
         }
+        let other = BotPrivacyWords.preview(preview(isComplete: true, leavesCommits: false), isDeviceOnly: false)
+        #expect(!other.contains(sidecarText("private_commits")))
     }
 
     // MARK: how a call leaves (T24)
@@ -389,7 +393,8 @@ struct HumanInputEntryTests {
                 provider: "Example provider", model: "Example model", label: level.label, at: nil, isExposed: false
             )
             let who = ["Example provider", "Example model"]
-            #expect(BotPrivacyWords.copy(copy) == KitRules.facts(who + [level.card]), "\(level.label) on the card")
+            let card = KitRules.facts(who + [level.card]).map { sidecarText("private_already_sent", $0) }
+            #expect(BotPrivacyWords.copy(copy) == card, "\(level.label) on the card")
             #expect(PrivacyWords.who(copy) == KitRules.facts(who + level.page), "\(level.label) on its page")
             #expect(
                 goesTo(label: level.label) == KitRules.facts(["Example provider", level.request]),

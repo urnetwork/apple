@@ -4,6 +4,7 @@
 //
 
 #if os(macOS)
+import AppKit
 import Foundation
 import ServiceManagement
 import Testing

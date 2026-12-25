@@ -19,6 +19,9 @@ struct BotRequestCard: View {
     /// opens the whole of what is accepted
     let onDisclosure: () -> Void
 
+    /// the page of who can read the work, over the card
+    @State private var isReadingTiers = false
+
     private var canAnswer: Bool { request.canAnswer && !request.isSending && controller != nil }
 
     var body: some View {
@@ -96,6 +99,14 @@ struct BotRequestCard: View {
                 KitAction(label: sidecarText("bot_run_read_notice"), isEnabled: !request.isSending, run: onDisclosure),
                 KitAction(label: sidecarText("bot_run_not_now"), isEnabled: cancel.isEnabled, run: cancel.run),
             ])
+        case SdkSidecarRunRequestModelTiers:
+            // the run goes on by itself once the page is accepted
+            KitAttention(title: sidecarText("model_tiers_waits"), actions: [
+                KitAction(label: sidecarText("model_tiers_see")) { isReadingTiers = true },
+            ] + (request.canCancel ? [cancel] : []))
+                .modelTiersSheet(isNeeded: isReadingTiers, onAccepted: { isReadingTiers = false }) {
+                    isReadingTiers = false
+                }
         default:
             // a connection is made on its own page, and one this build doesn't
             // know is answered elsewhere
@@ -106,9 +117,15 @@ struct BotRequestCard: View {
         }
     }
 
+    /// its model's tier was switched off while it ran
+    private static let tierReason = "tier"
+
     private var isLimit: Bool { request.purposeId == SdkSidecarRunPurposePlanLimit }
 
     private var title: String {
+        if request.reasonId == Self.tierReason {
+            return sidecarText("model_tiers_run_stopped")
+        }
         if isLimit {
             return sidecarText("plan_limit_title", sidecarName(request.plan))
         }
@@ -267,7 +284,8 @@ private struct BotRequestChoices: View {
                 title: BotRequestCard.words(option),
                 end: .go(),
                 isEnabled: isEnabled && (isEndSeen || !BotRequestCard.decides(option, purposeId: purposeId)),
-                isWhole: true
+                isWhole: true,
+                pill: ModelTierWords.pill(option.tierId)
             ) { onChoose(option.option) }
         }
     }

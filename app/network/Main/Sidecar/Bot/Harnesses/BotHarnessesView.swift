@@ -156,8 +156,10 @@ private struct BotHarnessesPage: View {
         KitRow(
             title: BotHarnessWords.name(harness),
             supporting: BotHarnessWords.denied(harness.deniedById)
-                ?? (harness.agents.isEmpty ? nil : sidecarText("bot_harnesses_agents", harness.agents.count)),
+                ?? (harness.isTierOff ? sidecarText("model_tiers_enclave_off")
+                    : harness.agents.isEmpty ? nil : sidecarText("bot_harnesses_agents", harness.agents.count)),
             end: BotHarnessWords.status(harness.statusId),
+            pill: ModelTierWords.pill(harness.tierId),
             action: harness.agents.isEmpty ? nil : { openId = harness.id }
         ) {
             KitRowIcon(systemImage: harness.isEnclave ? "memorychip" : "desktopcomputer")

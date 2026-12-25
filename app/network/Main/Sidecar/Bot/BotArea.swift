@@ -111,6 +111,7 @@ struct BotArea: View {
                 settings: { open(.account(.models(.models))) },
                 plans: { open(.account(.plans(.home))) },
                 google: { open(.account(.plans(.google))) },
+                tiers: { open(.account(.models(.tiers))) },
                 providers: { open(.account(.models(.providers))) },
                 key: { open(.account(.plans($0.isEmpty ? .home : .key($0)))) },
                 canSendToSessions: true

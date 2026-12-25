@@ -20,6 +20,8 @@ struct MentorScreen: SidecarScreenValue {
         let reason: String
         let tests: String
         let price: String
+        /// an SdkSidecarModelTier*
+        let tierId: String
     }
 
     /// What a choice comes to, before it is accepted.
@@ -30,6 +32,9 @@ struct MentorScreen: SidecarScreenValue {
         /// for the default
         let label: String
         let workerLabel: String
+        /// their SdkSidecarModelTier*
+        let tierId: String
+        let workerTierId: String
     }
 
     var version: Int64 = 0
@@ -86,11 +91,14 @@ final class MentorController: SidecarScreenController {
             suggestion: snapshot.suggestion.map {
                 .init(
                     model: $0.model, tag: $0.tag, isProjected: $0.projected, reason: $0.reason, tests: $0.tests,
-                    price: $0.price
+                    price: $0.price, tierId: $0.tierId
                 )
             },
             terms: snapshot.terms.map {
-                .init(model: $0.model, price: $0.price, label: $0.label, workerLabel: $0.workerLabel)
+                .init(
+                    model: $0.model, price: $0.price, label: $0.label, workerLabel: $0.workerLabel, tierId: $0.tierId,
+                    workerTierId: $0.workerTierId
+                )
             },
             review: BotReview(snapshot.review)
         )

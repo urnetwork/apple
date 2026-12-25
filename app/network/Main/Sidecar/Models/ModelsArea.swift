@@ -14,6 +14,8 @@ enum ModelsRoute: Hashable {
     /// it
     case provider(String, isStopAsked: Bool = false)
     case models
+    /// who can read the work, with a switch for each tier (T86)
+    case tiers
     /// the models for a type of task (T4)
     case picker(taskId: String)
     /// the models' settings at how the calls to a provider's models leave
@@ -39,6 +41,8 @@ struct ModelsArea: View {
             ModelProvidersView(provider: provider, isStopAsked: isStopAsked)
         case .models:
             ModelSettingsView(links: links)
+        case .tiers:
+            ModelTiersView()
         case .exits(let exits):
             ModelSettingsView(exits: exits, links: links)
         case .reviewer:
@@ -49,6 +53,7 @@ struct ModelsArea: View {
             ModelPickerView(target: ModelPickerTarget(task: taskId), links: ModelPickerLinks(
                 plans: { open(.plans(.home)) },
                 google: { open(.plans(.google)) },
+                tiers: { open(.models(.tiers)) },
                 providers: { open(.models(.providers)) },
                 key: { open(.plans($0.isEmpty ? .home : .key($0))) },
                 canSendToSessions: true
@@ -59,6 +64,7 @@ struct ModelsArea: View {
     private var links: ModelSettingsLinks {
         ModelSettingsLinks(
             picker: { open(.models(.picker(taskId: $0))) },
+            tiers: { open(.models(.tiers)) },
             plans: { open(.plans(.home)) },
             reviewer: { open(.models(.reviewer)) },
             tuning: { open(.models(.tuning)) }

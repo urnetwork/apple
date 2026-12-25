@@ -188,7 +188,7 @@ private struct IndexerPage: View {
             }
         }
         ForEach(screen.machines) { machine in
-            KitSection(note: machine.disclosure.isEmpty ? nil : machine.disclosure) {
+            KitSection {
                 KitGroup {
                     IndexerMachineRows(
                         machine: machine,
@@ -257,10 +257,12 @@ private struct IndexerMachineRows: View {
                 IndexerWords.machine(machine),
                 machine.shape,
                 machine.provider,
-                machine.label,
+                machine.tierId.isEmpty ? machine.label : nil,
+                machine.isTierOff ? sidecarText("model_tiers_enclave_off") : nil,
             ]),
             end: isBusy ? .busy : .menu(menu, label: sidecarText("burner_more")),
-            supportingLines: 3
+            isWhole: true,
+            pill: ModelTierWords.pill(machine.tierId)
         )
         if let said = IndexerWords.task(machine.task) {
             if machine.task.errorId == SdkSidecarMailErrorIndexerUnfunded {

@@ -20,6 +20,8 @@ struct ModelSettingsScreen: SidecarScreenValue {
         let mentor: String
         let isLocal: Bool
         let isUnavailable: Bool
+        /// an SdkSidecarModelTier*, the lower one of a pair
+        let tierId: String
 
         var id: String { taskId }
     }
@@ -34,6 +36,7 @@ struct ModelSettingsScreen: SidecarScreenValue {
         let effort: String
         let efforts: [String]
         let isUnavailable: Bool
+        let tierId: String
     }
 
     struct Cache {
@@ -113,6 +116,7 @@ struct ModelSettingsScreen: SidecarScreenValue {
         let label: String
         let isLocal: Bool
         let isAllowed: Bool
+        let tierId: String
     }
 
     /// The page of the allowed models, while it is open.
@@ -134,6 +138,7 @@ struct ModelSettingsScreen: SidecarScreenValue {
         let isLocal: Bool
         let isFree: Bool
         let disclosures: [String]
+        let tierId: String
 
         var id: String { taskId }
     }
@@ -163,9 +168,7 @@ struct ModelSettingsScreen: SidecarScreenValue {
     var unreadableReason = ""
     var picks: [Pick] = []
     var defaultModel: Default?
-    var isTeeOnly = false
-    /// the team keeps its work to models in a TEE or on a device
-    var isTeamTeeOnly = false
+    var tiersOffCount = 0
     /// nil where the longer cache can't be chosen
     var cache: Cache?
     var allowsEvery = true
@@ -236,17 +239,16 @@ final class ModelSettingsController: SidecarScreenController {
             next.picks = sidecarValues(snapshot.picks?.len(), { snapshot.picks?.get($0) }) {
                 .init(
                     taskId: $0.task, usesId: $0.uses, worker: $0.worker, mentor: $0.mentor, isLocal: $0.local,
-                    isUnavailable: $0.unavailable
+                    isUnavailable: $0.unavailable, tierId: $0.tierId
                 )
             }
             next.defaultModel = snapshot.defaultModel.map {
                 .init(
                     usesId: $0.uses, key: $0.key, name: $0.name, isLocal: $0.local, effort: $0.effort,
-                    efforts: $0.efforts.map(sidecarStrings) ?? [], isUnavailable: $0.unavailable
+                    efforts: $0.efforts.map(sidecarStrings) ?? [], isUnavailable: $0.unavailable, tierId: $0.tierId
                 )
             }
-            next.isTeeOnly = snapshot.teeOnly
-            next.isTeamTeeOnly = snapshot.teamTeeOnly
+            next.tiersOffCount = Int(snapshot.tiersOffCount)
             next.cache = !snapshot.canSetCache ? nil : .init(
                 modeId: snapshot.cacheLonger,
                 line: snapshot.cacheLine,
@@ -295,7 +297,8 @@ final class ModelSettingsController: SidecarScreenController {
             page.rows?.get(index).map {
                 .init(
                     id: $0.key, version: $0.version, name: $0.name, fullNames: $0.fullNames.map(sidecarStrings) ?? [],
-                    providerName: $0.providerName, label: $0.label, isLocal: $0.local, isAllowed: $0.allowed
+                    providerName: $0.providerName, label: $0.label, isLocal: $0.local, isAllowed: $0.allowed,
+                    tierId: $0.tierId
                 )
             }
         }
@@ -310,7 +313,6 @@ final class ModelSettingsController: SidecarScreenController {
     /// The model that runs where a type has no pick, at an effort, "" for its
     /// own.
     func setDefault(_ model: String, effort: String) { settings.setDefault(model, effort: effort) }
-    func setTeeOnly(_ isOn: Bool) { settings.setTeeOnly(isOn) }
     func setCacheLonger(_ modeId: String) { settings.setCacheLonger(modeId) }
 
     func setResidencyRule(_ ruleId: String) { settings.setResidencyRule(ruleId) }
@@ -390,7 +392,7 @@ private extension ModelSettingsScreen.Reset {
             rows: sidecarValues(review.rows?.len(), { review.rows?.get($0) }) {
                 .init(
                     taskId: $0.task, name: $0.name, price: $0.price, privacy: $0.privacy, isLocal: $0.local,
-                    isFree: $0.free, disclosures: $0.disclosures.map(sidecarStrings) ?? []
+                    isFree: $0.free, disclosures: $0.disclosures.map(sidecarStrings) ?? [], tierId: $0.tierId
                 )
             },
             revision: review.revision,

@@ -91,7 +91,9 @@ struct BotThreadRowView: View, Equatable {
             case .tool(let tool):
                 BotToolCard(rowId: row.id, tool: tool, output: text, disclosure: disclosure, links: links)
             case .status(let status):
-                if let words = BotRunWords.status(status) {
+                if let pill = ModelTierWords.pill(status.tierId) {
+                    BotStatusLine(status: status, pill: pill)
+                } else if let words = BotRunWords.status(status) {
                     detail(words, color: themeManager.currentTheme.textFaintColor)
                 }
             case .approval(let approval):
@@ -410,9 +412,10 @@ private struct BotToolCard: View {
             .padding(.horizontal, KitSpace.edge)
             .padding(.vertical, KitSpace.m)
             if let search = tool.search {
-                // what it found shows only under the words the person accepted
-                // it with
-                if let disclosure {
+                // what it found shows only with who saw it: its provider and
+                // its tier, or from an older core the words the person
+                // accepted it with
+                if disclosure != nil || !search.providerName.isEmpty {
                     results(search, disclosure: disclosure)
                 }
             } else if isOpen || !hasMore, tool.canReadOutput, 0 < tool.omittedLineCount {
@@ -522,7 +525,7 @@ private struct BotToolCard: View {
     }
 
     @ViewBuilder
-    private func results(_ search: BotThreadTool.Search, disclosure: String) -> some View {
+    private func results(_ search: BotThreadTool.Search, disclosure: String?) -> some View {
         ForEach(Array(search.results.enumerated()), id: \.offset) { _, found in
             KitRow(
                 title: found.title.isEmpty ? found.url : found.title,
@@ -532,10 +535,60 @@ private struct BotToolCard: View {
                 action: found.url.isEmpty ? nil : { links.page(found.url) }
             )
         }
-        KitNote(text: KitRules.facts([
-            disclosure, search.nanoUsd <= 0 ? nil : BotRunWords.price(search.nanoUsd),
-        ]) ?? "")
-            .padding(.vertical, KitSpace.s)
+        let cost = search.nanoUsd <= 0 ? nil : BotRunWords.price(search.nanoUsd)
+        Group {
+            if search.providerName.isEmpty {
+                KitNote(text: KitRules.facts([disclosure, cost]) ?? "")
+            } else {
+                KitPillLine(
+                    words: sidecarName(search.providerName), pill: ModelTierWords.pill(search.tierId), after: cost
+                )
+                .padding(.horizontal, KitSpace.edge)
+            }
+        }
+        .padding(.vertical, KitSpace.s)
+    }
+}
+
+/// After an answer: its model with the tier that the call had, and what it
+/// cost. A tap says who ran it and what was checked.
+private struct BotStatusLine: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+    @State private var isOpen = false
+
+    let status: BotThreadStatus
+    let pill: KitPill
+
+    var body: some View {
+        let more = KitRules.facts([
+            status.providerName.isEmpty ? nil : sidecarName(status.providerName), status.holder,
+            BotRunWords.seen(label: status.seenId),
+        ])
+        if let more {
+            Button { isOpen.toggle() } label: {
+                VStack(alignment: .leading, spacing: KitSpace.xs) {
+                    line
+                    if isOpen {
+                        Text(verbatim: more)
+                            .font(themeManager.currentTheme.kitDetailFont)
+                            .foregroundColor(themeManager.currentTheme.textFaintColor)
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: KitSpace.target, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text(
+                verbatim: isOpen ? sidecarText("bot_run_show_less") : sidecarText("bot_run_show_more")
+            ))
+        } else {
+            line
+        }
+    }
+
+    private var line: some View {
+        KitPillLine(words: status.model, pill: pill, after: BotRunWords.costs(status))
     }
 }
 

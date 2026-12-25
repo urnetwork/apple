@@ -72,6 +72,7 @@ struct BotAttachedRow: View {
             ]),
             end: .status(BotAttachedWords.dot(run), BotAttachedWords.state(run)),
             isSelected: isSelected,
+            pill: ModelTierWords.pill(run.tierId),
             action: onOpen
         )
     }
@@ -102,15 +103,15 @@ enum BotAttachedWords {
     }
 
     static func facts(_ run: BotAttachedScreen.Run) -> [KitFact] {
-        let facts: [(String, String?)] = [
-            (sidecarText("bot_agent_status"), KitRules.facts([state(run), run.hasEnded ? nil : run.tool])),
-            (sidecarText("bot_wait_holds_session"), KitRules.facts([run.session, run.project])),
-            (sidecarText("bot_agent_model"), KitRules.facts([run.model, run.effort])),
-            (String(localized: "Sent"), run.sentAt.map { sidecarWhen($0) }),
+        let facts: [(String, String?, KitPill?)] = [
+            (sidecarText("bot_agent_status"), KitRules.facts([state(run), run.hasEnded ? nil : run.tool]), nil),
+            (sidecarText("bot_wait_holds_session"), KitRules.facts([run.session, run.project]), nil),
+            (sidecarText("bot_agent_model"), KitRules.facts([run.model, run.effort]), ModelTierWords.pill(run.tierId)),
+            (String(localized: "Sent"), run.sentAt.map { sidecarWhen($0) }, nil),
         ]
-        return facts.compactMap { label, value in
+        return facts.compactMap { label, value, pill in
             guard let value, !value.isEmpty else { return nil }
-            return KitFact(label: label, value: value)
+            return KitFact(label: label, value: value, pill: pill)
         }
     }
 

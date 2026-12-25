@@ -131,8 +131,11 @@ enum BotRemoteWords {
         let isFailure = asked.purposeId == SdkSidecarRunPurposeModelFailure
         let choiceIds = isFailure && asked.choiceIds.count == asked.options.count
             ? asked.choiceIds : asked.options.map { _ in "" }
+        // the page of the tiers is accepted on any device, and the run goes on
+        // where it is
+        let isTiers = asked.kindId == SdkSidecarRunRequestModelTiers
         return BotRequestsScreen.Request(
-            id: asked.requestId, version: row.version, kindId: isOffered ? asked.kindId : "",
+            id: asked.requestId, version: row.version, kindId: isOffered || isTiers ? asked.kindId : "",
             purposeId: isFailure ? asked.purposeId : "",
             isUntrusted: row.isUntrusted, title: asked.title, message: asked.message,
             options: zip(asked.options, choiceIds).map { .init(option: $0, label: $0, choiceId: $1, price: nil) },

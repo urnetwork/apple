@@ -46,7 +46,7 @@ enum ModelSettingsWords {
         KitRules.facts([
             row.name,
             row.isLocal && row.isFree ? sidecarText("picker_free") : row.price,
-            row.isLocal ? nil : row.privacy,
+            row.isLocal || !row.tierId.isEmpty ? nil : row.privacy,
         ] + row.disclosures)
     }
 

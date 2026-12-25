@@ -36,6 +36,8 @@ struct ModelProvidersScreen: SidecarScreenValue {
         /// how many came since the last answer
         let sinceAnswerCount: Int64
         let latest: Overrun?
+        /// an SdkSidecarModelTier*
+        let tierId: String
     }
 
     /// A call that went past its budget.
@@ -194,7 +196,7 @@ private extension ModelProvidersScreen.Provider {
             canStop: row.canStop, canResume: row.canResume, isSending: row.sending, isStopUnknown: row.stopUnknown,
             answeredBy: row.answeredBy, answerMillis: row.answerMillis, overrunCount: row.overrunCount,
             overrunNanoUsd: row.overrunNanoUsd, sinceAnswerCount: row.sinceAnswerCount,
-            latest: row.latest.map(ModelProvidersScreen.Overrun.init)
+            latest: row.latest.map(ModelProvidersScreen.Overrun.init), tierId: row.tierId
         )
     }
 }

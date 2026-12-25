@@ -19,6 +19,8 @@ struct ModelPickerLinks {
     /// to connect a plan (A6), and a Google AI plan (T61)
     var plans: (() -> Void)?
     var google: (() -> Void)?
+    /// who can read the work, with a switch for each tier (T86)
+    var tiers: (() -> Void)?
     /// the providers (T60)
     var providers: (() -> Void)?
     /// one of the person's provider keys (A8), "" for all of them
@@ -130,8 +132,6 @@ private struct ModelPickerList: View {
             if screen.shown.body == .content {
                 models
             }
-            // what is only on once it was read: "off" says who can read a
-            // person's work
             if screen.isRunning, screen.shown.body != .skeleton {
                 options
             }
@@ -170,6 +170,13 @@ private struct ModelPickerList: View {
         BurnerMore(edges: screen.rows.edges, count: screen.rows.rows.count, failed: sidecarText("models_unread")) {
             controller?.loadOlder()
         }
+        if let off = ModelTierWords.offCount(screen.tiersOffCount) {
+            KitSection {
+                KitGroup {
+                    KitRow(title: off, end: links.tiers == nil ? .none : .go(), action: links.tiers)
+                }
+            }
+        }
         if screen.canConnectGoogle, let google = links.google {
             KitSection {
                 KitGroup {
@@ -193,7 +200,8 @@ private struct ModelPickerList: View {
                     KitRow(
                         title: search.providerName,
                         supporting: search.disclosure.isEmpty ? nil : search.disclosure,
-                        end: ModelWords.searchPrice(usd: search.usdPerSearch).map { .value($0) } ?? .none
+                        end: ModelWords.searchPrice(usd: search.usdPerSearch).map { .value($0) } ?? .none,
+                        pill: ModelTierWords.pill(search.tierId)
                     )
                 }
             }
@@ -253,14 +261,6 @@ private struct ModelPickerList: View {
                         end: .toggle(isOn: screen.showsAll) { controller?.setShowsAll($0) }
                     )
                 }
-                KitRow(
-                    title: sidecarText("models_tee_only"),
-                    supporting: screen.isTeamTeeOnly
-                        ? sidecarText("models_team_tee_floor") : sidecarText("models_tee_only_scope"),
-                    end: .toggle(isOn: screen.isTeeOnly || screen.isTeamTeeOnly) { controller?.setTeeOnly($0) },
-                    isEnabled: screen.canSetTeeOnly && !screen.isTeamTeeOnly,
-                    isWhole: true
-                )
                 KitRow(title: sidecarText("picker_method"), end: .go()) { showsMethod = true }
             }
         }
@@ -312,6 +312,7 @@ private struct ModelPickerRow: View {
             isSelected: row.id == besideId,
             isEnabled: row.canPick || fix != nil,
             isWhole: true,
+            pill: ModelTierWords.pill(row.tierId),
             action: row.canPick ? { controller?.pick(row) } : nil,
             leading: leading
         )
@@ -363,6 +364,7 @@ private struct ModelPickerRow: View {
             end: canSend ? .go() : .none,
             isEnabled: canSend,
             isWhole: true,
+            pill: ModelTierWords.pill(row.tierId),
             action: canSend ? { onOffer(session.offerId) } : nil
         )
     }
@@ -459,11 +461,20 @@ private struct ModelReviewSheet: View {
                     KitMessage(text: sidecarText("models_changed"), isInCard: true)
                 }
             }
-            KitPageNote(KitRules.facts([review.price, review.privacy]))
+            if let pill = ModelTierWords.pill(review.tierId) {
+                KitPillLine(words: review.price, pill: pill)
+                    .padding(.horizontal, KitSpace.edge)
+                    .padding(.top, KitSpace.gap(.block))
+            } else {
+                KitPageNote(KitRules.facts([review.price, review.privacy]))
+            }
             KitSection {
                 KitGroup {
                     ForEach(Array(review.members.enumerated()), id: \.offset) { _, member in
-                        KitRow(title: member.name, supporting: ModelWords.member(member), isWhole: true)
+                        KitRow(
+                            title: member.name, supporting: ModelWords.member(member), isWhole: true,
+                            pill: ModelTierWords.pill(member.tierId)
+                        )
                     }
                 }
             }

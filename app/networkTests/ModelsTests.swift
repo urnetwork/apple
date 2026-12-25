@@ -14,10 +14,10 @@ struct ModelsTests {
     private func row(
         fullNames: [String] = [], price: String = "", privacy: String = "", holder: String = "",
         isLabelSigned: Bool = true, inputNanoUsd: Int64 = -1, outputNanoUsd: Int64 = -1, isLocal: Bool = false,
-        isFree: Bool = false, whyId: String = "", reason: String = "", isAnySeller: Bool = false
+        isFree: Bool = false, whyId: String = "", reason: String = "", isAnySeller: Bool = false, tierId: String = ""
     ) -> ModelPickerScreen.Row {
         .init(
-            id: "worker", version: 1, revision: "1", groupId: SdkSidecarModelGroupTee, name: "Qwen3.8 27B",
+            id: "worker", version: 1, revision: "1", groupId: SdkSidecarModelGroupEnterprise, tierId: tierId, name: "Qwen3.8 27B",
             fullNames: fullNames, price: price, privacy: privacy, holder: holder, isLabelSigned: isLabelSigned,
             inputNanoUsd: inputNanoUsd, outputNanoUsd: outputNanoUsd, isLocal: isLocal, isFree: isFree, whyId: whyId,
             isPicked: false, efforts: [], tag: .init(), isTagOpen: false, canPick: true, reason: reason, fixId: "",
@@ -46,6 +46,15 @@ struct ModelsTests {
         let listed = try #require(ModelWords.supporting(row, saysWhy: false))
         #expect(recommended.contains(why))
         #expect(!listed.contains(why))
+    }
+
+    @Test func theLabelIsLeftOutWhereAPillSaysIt() throws {
+        let label = "TEE, attested"
+        // a daemon that is older than the tiers has only its label
+        let older = try #require(ModelWords.supporting(row(price: "$1", privacy: label), saysWhy: false))
+        #expect(older.contains(label))
+        let newer = row(price: "$1", privacy: label, tierId: SdkSidecarModelTierEnterprise)
+        #expect(ModelWords.supporting(newer, saysWhy: false)?.contains(label) != true)
     }
 
     @Test func aModelNobodyVouchesForSaysSo() throws {
@@ -134,7 +143,7 @@ struct ModelsTests {
     @Test func aTypeWithoutAnyModelSaysSo() {
         let pick = ModelSettingsScreen.Pick(
             taskId: SdkSidecarModelTaskChat, usesId: SdkSidecarModelUsesNone, worker: "", mentor: "", isLocal: false,
-            isUnavailable: false
+            isUnavailable: false, tierId: ""
         )
         #expect(ModelSettingsWords.pick(pick) == sidecarText("models_allow_none"))
     }

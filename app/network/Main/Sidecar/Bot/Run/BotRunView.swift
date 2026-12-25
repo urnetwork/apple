@@ -91,7 +91,7 @@ struct BotRunView: View {
     private var ways: BotRunWays {
         BotRunWays(
             sessions: { open(.sessions(query: "")) },
-            harnesses: { open(.harnesses) },
+            harnesses: { open(.harnesses()) },
             models: { open(.models) },
             agents: { open(.agents) },
             balance: { deepLinkRouter.open(.place(.account([.sidecar(.computeBalance(.home))]))) },
@@ -441,7 +441,9 @@ struct BotRunWaiting {
             guard case .approval(let approval) = row.part, !known.contains(approval.approvalId) else { return nil }
             return approval
         }
-        self.requests = requests?.agentId == agentId ? requests?.requests ?? [] : []
+        // the page of the tiers stands over the session itself
+        self.requests = (requests?.agentId == agentId ? requests?.requests ?? [] : [])
+            .filter { $0.kindId != SdkSidecarRunRequestModelTiers }
         self.questions = (questions?.agentId == agentId ? questions?.questions ?? [] : []).filter(\.isOpen)
     }
 
@@ -471,6 +473,7 @@ private struct BotRunOver: ViewModifier {
         case details(BotRunScreen.Session, BotDeadlineScreen?)
         case next(BotRunScreen.Next)
         case send(BotAttachedScreen.Send)
+        case tiers(requestId: String)
 
         var id: String {
             switch self {
@@ -482,6 +485,7 @@ private struct BotRunOver: ViewModifier {
             case .details(let session, _): return "details \(session.agentId)"
             case .next: return "next"
             case .send: return "send"
+            case .tiers(let requestId): return "tiers \(requestId)"
             }
         }
     }
@@ -514,6 +518,10 @@ private struct BotRunOver: ViewModifier {
         if let send = attached.screen?.send, send.needsPerson {
             return .send(send)
         }
+        if let screen = requests.screen, !pages.agentId.isEmpty, screen.agentId == pages.agentId,
+           let request = screen.requests.first(where: { $0.kindId == SdkSidecarRunRequestModelTiers }) {
+            return .tiers(requestId: request.id)
+        }
         switch opened {
         case .disclosure(let requestId):
             return requests.screen
@@ -535,6 +543,7 @@ private struct BotRunOver: ViewModifier {
         case .modelChange: run.controller?.cancelModel()
         case .output: thread.controller?.closeOutput()
         case .send: attached.controller?.cancelSend()
+        case .tiers(let requestId): requests.controller?.cancel(requestId)
         default: opened = nil
         }
     }
@@ -567,6 +576,9 @@ private struct BotRunOver: ViewModifier {
             )
         case .send(let send):
             BotAttachedSendSheet(send: send, controller: attached.controller)
+        case .tiers(let requestId):
+            // the run goes on by itself once the page is accepted
+            ModelTiersSheet { requests.controller?.cancel(requestId) }
         }
     }
 

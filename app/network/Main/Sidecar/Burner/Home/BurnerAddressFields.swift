@@ -192,6 +192,8 @@ enum BurnerAddressWords {
             return sidecarText("burner_create_no_mailbox")
         case "MAIL_UNAVAILABLE":
             return sidecarText("burner_unavailable")
+        case SdkSidecarMailErrorNotAllowed:
+            return sidecarText("burner_create_not_allowed")
         default:
             // for one that is taken the line under the name says so
             return sidecarText("burner_create_refused")

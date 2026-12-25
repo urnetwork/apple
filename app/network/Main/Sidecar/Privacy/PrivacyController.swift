@@ -13,7 +13,8 @@ struct PrivacyScreen: SidecarScreenValue {
     /// a secret that was found in a run
     struct Entry: Identifiable {
         let id: String
-        /// its place in this very reading, which a decision names
+        /// its place among all of them, which a decision names: while a search
+        /// narrows the list it isn't the place in `entries`
         let index: Int
         /// it waits for the person's decision
         let isQuestion: Bool
@@ -32,6 +33,8 @@ struct PrivacyScreen: SidecarScreenValue {
         let canRedactAll: Bool
         /// Redact is what the sdk advises
         let isRedactAdvised: Bool
+        /// a redaction leaves commits as they are
+        let leavesCommits: Bool
         let copies: [Copy]
     }
 
@@ -69,6 +72,8 @@ struct PrivacyScreen: SidecarScreenValue {
         /// those that have it in the name of a file
         let repositories: [String]
         let copies: [Copy]
+        /// a redaction leaves commits as they are
+        let leavesCommits: Bool
     }
 
     var version: Int64 = 0
@@ -84,10 +89,22 @@ struct PrivacyScreen: SidecarScreenValue {
     var isRewritePending = false
     var isRescanPending = false
     var isTeamDeliveryPending = false
-    /// questions first, then what was decided
+    /// the redaction just made left commits as they are
+    var leavesCommits = false
+    /// questions first, then what was decided; both lists as far as `narrow`
+    /// leaves them
     var entries: [Entry] = []
     var saved: [Saved] = []
+    /// one of the two is long, so each has a page of its own
+    var isSplit = false
+    /// how many there are before a search
+    var questionCount = 0
+    var decidedCount = 0
+    var keptCount = 0
+    var savedCount = 0
     var preview: Preview?
+
+    var entryCount: Int { questionCount + decidedCount + keptCount }
 }
 
 final class PrivacyController: SidecarScreenController {
@@ -130,6 +147,7 @@ final class PrivacyController: SidecarScreenController {
             isRewritePending: snapshot.rewritePending,
             isRescanPending: snapshot.rescanPending,
             isTeamDeliveryPending: snapshot.teamDeliveryPending,
+            leavesCommits: snapshot.noteId == SdkSidecarPrivacyNoteCommits,
             entries: Self.rows(snapshot.entries).map { .init($0.row, at: $0.index) },
             saved: Self.rows(snapshot.saved).map {
                 .init(
@@ -142,6 +160,11 @@ final class PrivacyController: SidecarScreenController {
                     canErase: $0.row.canErase
                 )
             },
+            isSplit: snapshot.split,
+            questionCount: snapshot.questions,
+            decidedCount: snapshot.decidedCount,
+            keptCount: snapshot.keptCount,
+            savedCount: snapshot.savedCount,
             preview: snapshot.preview.map {
                 .init(
                     version: snapshot.version,
@@ -150,20 +173,30 @@ final class PrivacyController: SidecarScreenController {
                     exportCount: $0.exportCount,
                     isComplete: $0.complete,
                     repositories: $0.fileRepositories.map(sidecarStrings) ?? [],
-                    copies: PrivacyScreen.Copy.copies($0.caveats)
+                    copies: PrivacyScreen.Copy.copies($0.caveats),
+                    leavesCommits: $0.noteId == SdkSidecarPrivacyNoteCommits
                 )
             }
         )
     }
 
-    private static func rows(_ list: SdkSidecarPrivacyRowList?) -> [(index: Int, row: SdkSidecarPrivacyRow)] {
-        (0..<(list?.len() ?? 0)).compactMap { index in list?.get(index).map { (index, $0) } }
+    /// Each row with its own place among all of them, which is not its place
+    /// here while a search narrows the list.
+    static func rows(_ list: SdkSidecarPrivacyRowList?) -> [(index: Int, row: SdkSidecarPrivacyRow)] {
+        (0..<(list?.len() ?? 0)).compactMap { place in list?.get(place).map { ($0.index, $0) } }
     }
 
     // MARK: what the person does. Each returns at once
 
     func refresh() {
         act { try $0.refresh() }
+    }
+
+    /// Shows only the rows with `text`, and of the entries only those of one
+    /// section, "" for every one. It reads nothing.
+    func narrow(text: String, sectionId: String) {
+        privacy.setSearch(text)
+        privacy.setSection(sectionId)
     }
 
     /// `version` is the reading's that showed the entry; the sdk refuses any
@@ -231,6 +264,7 @@ private extension PrivacyScreen.Entry {
         canRedact = row.canRedact
         canRedactAll = row.canRedactAll
         isRedactAdvised = row.recommended
+        leavesCommits = row.noteId == SdkSidecarPrivacyNoteCommits
         copies = PrivacyScreen.Copy.copies(row.caveats)
     }
 }

@@ -146,6 +146,27 @@ struct TeamRuleEditorTests {
         #expect(!TeamRulesReviewWords.isTold(gained))
     }
 
+    /// What somebody else changed comes in force with the save, so it is named,
+    /// and another change of theirs is asked about again.
+    @Test func whatOthersChangedIsNamedBeforeTheSave() {
+        var pending = change()
+        pending.pending = [.init(recordId: SdkSidecarTeamRecordPolicy, signer: nil)]
+        #expect(TeamRulesReviewWords.isTold(pending))
+        #expect(TeamRulesReviewWords.asked(pending) != TeamRulesReviewWords.asked(change()))
+        // dropped is not the same as put in force
+        let dropped = TeamRulesScreen.Change(
+            id: 1, changeId: SdkSidecarTeamRulesEdits, stateId: SdkSidecarTeamRulesStepConfirm, added: [], removed: [],
+            leftOut: pending.pending, errorId: ""
+        )
+        #expect(TeamRulesReviewWords.asked(pending) != TeamRulesReviewWords.asked(dropped))
+        let names = [
+            SdkSidecarTeamRecordServices, SdkSidecarTeamRecordVersions, SdkSidecarTeamRecordPolicy,
+            SdkSidecarTeamRecordBridge, "of a newer sdk",
+        ].map { TeamRulesWords.record(.init(recordId: $0, signer: nil)).label }
+        #expect(Set(names).count == names.count)
+        #expect(names.last == sidecarText("team_rules_left_other"))
+    }
+
     /// The yes to a warning is given on the page, and doesn't start it anew.
     @Test func whatSaveAgreesToIsReadAgainOnlyWhereItChanged() {
         let one = change()

@@ -26,6 +26,8 @@ enum WaitingName {
     static let codeCounts = "counts"
     static let codeCountsByHolder = "counts_by_holder"
     static let codeAdmin = "admin"
+    /// it isn't enough by itself, or no longer: an admin or another Owner signs
+    static let codeSignature = "signature"
     static let codeAgain = "again"
     static let codeStopped = "stopped"
     static let codeEnded = "ended"
@@ -155,6 +157,9 @@ extension WaitingScreen {
             return sidecarText("waiting_code_counts_holder", at, until)
         case WaitingName.codeAdmin:
             return sidecarText("waiting_code_admin")
+        case WaitingName.codeSignature:
+            // no time: it counts from one only once somebody signed
+            return sidecarText("waiting_code_signature")
         case WaitingName.codeAgain:
             return sidecarText("waiting_code_again")
         case WaitingName.codeStopped:

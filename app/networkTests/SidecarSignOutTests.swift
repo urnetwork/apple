@@ -167,6 +167,23 @@ struct SidecarSignOutTests {
         #expect(ends == 0)
     }
 
+    /// The page that asked for a switch would wait for an answer for ever.
+    @Test func aSwitchWhileAnotherQuestionIsUpStays() {
+        let asking = Asking()
+        asking.next = SignOutScreen(version: 1, stepId: "ask", isLastDevice: true)
+        var ends: [String] = []
+        var stays = 0
+        let signOut = SidecarSignOut { asking }
+        signOut.begin { ends.append("sign out") }
+        signOut.begin(onlyIfLost: true, signedOut: { ends.append("switch") }, stays: { stays += 1 })
+        #expect(stays == 1)
+        #expect(asking.calls == ["start", "ask"])
+        // the question that is up is still the first one's
+        signOut.cancel()
+        #expect(stays == 1)
+        #expect(ends.isEmpty)
+    }
+
     /// The sign-in ended by itself: nobody is signed out for it.
     @Test func anotherSignInEndsTheQuestion() async {
         let asking = Asking()

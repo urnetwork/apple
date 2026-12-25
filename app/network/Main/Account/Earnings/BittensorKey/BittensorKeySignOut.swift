@@ -34,9 +34,11 @@ final class BittensorKeySignOut: ObservableObject {
     /// Runs `signOut` once the store says the key is saved, or none is here,
     /// else after the user confirms it. The store is read on its queue, off
     /// the main actor; a request while one waits for that answer is the same
-    /// tap again, and changes nothing. `stays` runs when the user stays.
+    /// tap again, and changes nothing. `stays` runs when the user stays, and
+    /// for a request that another one takes the place of.
     func request(networkId: String?, signOut: @escaping () -> Void, stays: (() -> Void)? = nil) {
         guard !requesting else {
+            stays?()
             return
         }
         requesting = true
@@ -47,8 +49,10 @@ final class BittensorKeySignOut: ObservableObject {
             }
             self.requesting = false
             if keyNeedsBackup {
+                let replaced = self.stays
                 self.pending = signOut
                 self.stays = stays
+                replaced?()
             } else {
                 signOut()
             }

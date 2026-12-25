@@ -57,6 +57,21 @@ struct TeamPagesTests {
         #expect(screen.shownSections.first?.rows.count == 2)
     }
 
+    /// A Team that isn't paid for yet leads whoever has the row of who bills it
+    /// to the plan, and nobody while the rows aren't known.
+    @Test func whoeverSeesTheBillingMayBuyThePlan() {
+        func screen(_ rowId: String) -> TeamScreen {
+            var screen = TeamScreen()
+            screen.sections = [.init(id: SdkSidecarTeamSectionSettings, rows: [
+                .init(id: rowId, count: nil, isMore: false, isEnabled: true, reasonId: ""),
+            ])]
+            return screen
+        }
+        #expect(screen(SdkSidecarTeamRowBilling).buysPlan)
+        #expect(!screen(SdkSidecarTeamRowAuditLog).buysPlan)
+        #expect(!TeamScreen().buysPlan)
+    }
+
     /// The Team's switches stand among the rows only where there is one.
     @Test func aSwitchIsARowOnlyWhereTheTeamHasIt() {
         var screen = TeamScreen()

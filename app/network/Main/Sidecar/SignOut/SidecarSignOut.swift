@@ -54,9 +54,13 @@ final class SidecarSignOut: ObservableObject {
     /// Asks the person, unless a question is up; with `onlyIfLost` only where
     /// something would be lost or left (decision 1250). `signedOut` signs the
     /// app itself out: at once where this device is in no network. `stays`
-    /// runs instead when the person stays.
+    /// runs instead when the person stays, and at once while another question
+    /// is up: whoever waits for this one isn't left waiting.
     func begin(onlyIfLost: Bool = false, signedOut: @escaping () -> Void, stays: (() -> Void)? = nil) {
-        guard controller == nil else { return }
+        guard controller == nil else {
+            stays?()
+            return
+        }
         guard let controller = open() else {
             signedOut()
             return

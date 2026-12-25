@@ -89,6 +89,8 @@ enum OutboxWords {
             return sidecarText("burner_not_sent")
         case SdkSidecarMailOutboxProblem:
             return sidecarText("burner_state_problem")
+        case SdkSidecarMailOutboxUnconfirmed:
+            return sidecarText("burner_state_unconfirmed")
         case SdkSidecarMailOutboxWaiting:
             return sidecarText("burner_waiting")
         case SdkSidecarMailOutboxOnApproval:
@@ -99,6 +101,8 @@ enum OutboxWords {
             return sidecarText("burner_state_sending")
         case SdkSidecarMailOutboxOnWay:
             return sidecarText("burner_state_on_way")
+        case SdkSidecarMailOutboxCancelled:
+            return sidecarText("burner_state_cancelled")
         case SdkSidecarMailOutboxSent:
             return sidecarText("burner_state_sent")
         default:
@@ -111,7 +115,8 @@ enum OutboxWords {
         switch state {
         case SdkSidecarMailOutboxNotSent, SdkSidecarMailOutboxProblem:
             return .danger
-        case SdkSidecarMailOutboxDraft, SdkSidecarMailOutboxSending, SdkSidecarMailOutboxOnWay:
+        case SdkSidecarMailOutboxDraft, SdkSidecarMailOutboxSending, SdkSidecarMailOutboxOnWay,
+            SdkSidecarMailOutboxCancelled:
             return .neutral
         case SdkSidecarMailOutboxSent:
             return .good

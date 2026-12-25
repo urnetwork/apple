@@ -255,10 +255,7 @@ private struct SetUpPage: View {
         guard !isConfirming, let controller else { return }
         isConfirming = true
         Task { @MainActor in
-            let isThere = await DeviceLock.confirm(reason: sidecarText("set_up_title"))
-            // the lock's own screen counts as leaving the app, and a paused
-            // sidecar takes on no work
-            await host.waitOutPause()
+            let isThere = await DeviceLock.confirm(reason: sidecarText("set_up_title"), on: host)
             isConfirming = false
             if isThere {
                 act(controller)
@@ -282,6 +279,15 @@ enum DeviceLock {
     /// no passcode has nothing to ask for, so that counts as confirmed.
     static func confirm(reason: String) async -> Bool {
         await BittensorDeviceAuthenticator().authenticate(reason: reason)
+    }
+
+    /// The same, for something that the sidecar does then: the lock's own screen
+    /// counts as leaving the app, and a paused sidecar takes on no work.
+    @MainActor
+    static func confirm(reason: String, on host: SidecarHost) async -> Bool {
+        let isThere = await confirm(reason: reason)
+        await host.waitOutPause()
+        return isThere
     }
 }
 

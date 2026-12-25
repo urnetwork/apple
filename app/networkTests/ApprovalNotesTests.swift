@@ -46,6 +46,23 @@ struct ApprovalNotesTests {
         #expect(ApprovalNoteWords.sentence(note("event_hidden")) == "The core's English.")
     }
 
+    /// Our own values stand in the sentence, by the numbers of its words.
+    @Test func aSentenceTakesItsDeviceAndItsTime() {
+        let time = value("time", id: "time", number: 1_766_000_000_000)
+        let from = ApprovalNoteWords.sentence(note("does_recover_from", values: [time]))
+        #expect(from != "The core's English.")
+        #expect(from.contains(ApprovalNoteWords.value(time) ?? "none"))
+        let done = ApprovalNoteWords.sentence(note("act_done", values: [value("device", id: "device", text: "Desk"), time]))
+        #expect(done.contains("Desk") && done.contains(ApprovalNoteWords.value(time) ?? "none"))
+        #expect(!from.contains("%") && !done.contains("%"))
+        // one value short, or without its words: the core's sentence has them all
+        #expect(ApprovalNoteWords.sentence(note("act_done", values: [time])) == "The core's English.")
+        #expect(ApprovalNoteWords.sentence(note("act_offline", values: [value("device")])) == "The core's English.")
+        // what came from outside never stands in it
+        let outside = note("does_recover_from", values: [value("content", text: "now")])
+        #expect(ApprovalNoteWords.sentence(outside) == "The core's English.")
+    }
+
     @Test func whatTheRequestHoldsStandsBesideTheSentence() {
         let link = note("event_link", values: [value("content", id: "url", text: "https://example.com/")])
         #expect(!ApprovalNoteWords.sentence(link).contains("example.com"))

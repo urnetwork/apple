@@ -28,6 +28,8 @@ enum SidecarAppName {
     static let unavailablePersonUnknown = "person_unknown"
     static let unavailableOtherSignIn = "other_sign_in"
     static let unavailableEnrollRefused = "enroll_refused"
+    /// this would be the first device of a Team that nobody has paid for yet
+    static let unavailableTeamUnpaid = "team_unpaid"
     /// it isn't set up and the device has no network: it goes on by itself once
     /// there is one
     static let unavailableNoConnection = "no_connection"

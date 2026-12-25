@@ -3,13 +3,38 @@
 //  URnetwork
 //
 //  Settings > Privacy (DESIGN-UI T40, T41): the secrets that were found in
-//  runs, and the ones that the person saved.
+//  runs, and the ones that the person saved. Once either list is long, each has
+//  a page of its own.
 //
 
 import SwiftUI
 import URnetworkSdk
 
 struct PrivacyView: View {
+    let open: SidecarAccountOpen
+
+    var body: some View {
+        PrivacyPages { screen, controller, onOpen in
+            PrivacyList(screen: screen, controller: controller, onList: { open(.privacy($0)) }, onOpen: onOpen)
+        }
+    }
+}
+
+/// One of the two lists, long or beside a long one.
+struct PrivacyListView: View {
+    let isSaved: Bool
+
+    var body: some View {
+        PrivacyPages { screen, controller, onOpen in
+            PrivacyLongList(isSaved: isSaved, screen: screen, controller: controller, onOpen: onOpen)
+        }
+    }
+}
+
+/// A list, and the entry or the saved secret that was opened from it.
+private struct PrivacyPages<Content: View>: View {
+    @ViewBuilder let content: (PrivacyScreen, PrivacyController?, @escaping (String) -> Void) -> Content
+
     var body: some View {
         SidecarDetailScreen(
             open: PrivacyController.init,
@@ -19,7 +44,7 @@ struct PrivacyView: View {
                 return isHere ? openKey : nil
             }
         ) { screen, controller, open in
-            PrivacyList(screen: screen ?? PrivacyScreen(), controller: controller) { open($0) }
+            content(screen ?? PrivacyScreen(), controller) { open($0) }
         } detail: { screen, openKey, controller in
             if let entry = screen.entries.first(where: { $0.id == openKey }) {
                 PrivacyEntryPage(entry: entry, screen: screen, controller: controller)
@@ -31,16 +56,17 @@ struct PrivacyView: View {
 }
 
 private struct PrivacyList: View {
-    @Environment(\.sidecarBesideId) private var besideId
-
     let screen: PrivacyScreen
     let controller: PrivacyController?
+    /// opens the page of one of the two lists
+    let onList: (PrivacyRoute) -> Void
     let onOpen: (String) -> Void
 
     var body: some View {
         KitScreen(title: sidecarText("private_title")) {
             // what is still to be done, in full: an earlier copy is never said
             // to be gone
+            KitPageNote(screen.leavesCommits ? sidecarText("private_commits") : nil)
             KitPageNote(screen.isDeviceOnly ? sidecarText("private_local") : nil)
             KitPageNote(screen.isRewritePending ? sidecarText("private_copies") : nil)
             KitPageNote(screen.isRescanPending ? sidecarText("private_rescan") : nil)
@@ -52,6 +78,8 @@ private struct PrivacyList: View {
             }
             if screen.isLoading {
                 KitSection { KitSkeleton(count: 4) }
+            } else if screen.isSplit {
+                lists
             } else {
                 found
                 saved
@@ -59,22 +87,45 @@ private struct PrivacyList: View {
         }
     }
 
+    /// A list that couldn't be read says so in its row's place.
+    @ViewBuilder
+    private var lists: some View {
+        if screen.areEntriesUnavailable {
+            found
+        }
+        KitSection {
+            KitGroup {
+                if !screen.areEntriesUnavailable {
+                    KitRow(
+                        title: sidecarText("private_redacted"),
+                        supporting: screen.questionCount == 0
+                            ? nil : sidecarText("private_questions", screen.questionCount),
+                        end: .go(screen.entryCount.formatted()),
+                        action: { onList(.redacted) }
+                    )
+                }
+                if !screen.isSavedUnavailable {
+                    KitRow(
+                        title: sidecarText("private_saved"),
+                        end: .go(screen.savedCount.formatted()),
+                        action: { onList(.saved) }
+                    )
+                }
+            }
+        }
+        if screen.isSavedUnavailable {
+            saved
+        }
+    }
+
     private var found: some View {
         KitSection(title: sidecarText("private_redacted")) {
             if screen.areEntriesUnavailable {
-                unavailable
+                PrivacyUnavailable(screen: screen, controller: controller)
             } else if screen.entries.isEmpty {
                 KitMessage(text: sidecarText("private_none"), isInCard: true)
             } else {
-                KitRows(rows: screen.entries) { entry in
-                    KitRow(
-                        title: KitRules.facts([PrivacyWords.name(entry), entry.tail]) ?? "",
-                        supporting: KitRules.facts([entry.place, entry.run, entry.foundAt.map { sidecarWhen($0) }]),
-                        end: end(entry),
-                        isSelected: entry.id == besideId,
-                        action: { onOpen(entry.id) }
-                    )
-                }
+                KitRows(rows: screen.entries) { PrivacyEntryRow(entry: $0, onOpen: onOpen) }
             }
         }
     }
@@ -82,36 +133,131 @@ private struct PrivacyList: View {
     private var saved: some View {
         KitSection(title: sidecarText("private_saved")) {
             if screen.isSavedUnavailable {
-                unavailable
+                PrivacyUnavailable(screen: screen, controller: controller)
             } else if screen.saved.isEmpty {
                 KitMessage(text: sidecarText("private_saved_none"), isInCard: true)
             } else {
-                KitRows(rows: screen.saved) { secret in
-                    KitRow(
-                        title: secret.label,
-                        supporting: sidecarAddress(secret.destination),
-                        end: .go(),
-                        isSelected: secret.id == besideId,
-                        action: { onOpen(secret.id) }
-                    )
-                }
+                KitRows(rows: screen.saved) { SavedSecretRow(secret: $0, onOpen: onOpen) }
             }
         }
     }
+}
 
-    private var unavailable: some View {
+/// One list on its own page: in groups past twelve rows, and past a hundred
+/// with a search over it, and how many there are of each kind.
+private struct PrivacyLongList: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
+    let isSaved: Bool
+    let screen: PrivacyScreen
+    let controller: PrivacyController?
+    let onOpen: (String) -> Void
+
+    @State private var query = ""
+    /// the kind that the person chose to see alone, "" for none
+    @State private var chosenId = ""
+
+    private struct Narrowed: Equatable {
+        let text: String
+        let sectionId: String
+        let controller: ObjectIdentifier?
+    }
+
+    var body: some View {
+        let total = isSaved ? screen.savedCount : screen.entryCount
+        let sectionId = PrivacyWords.section(chosenId, of: screen)
+        KitScreen(title: isSaved ? sidecarText("private_saved") : sidecarText("private_redacted")) {
+            // what narrows a list never goes before what it hides is back
+            if KitRules.tier(count: total) == .large || !query.isEmpty || !sectionId.isEmpty {
+                KitSection {
+                    if !isSaved {
+                        KitCounts(counts: PrivacyWords.counts(screen), selected: sectionId.isEmpty ? [] : [sectionId]) {
+                            chosenId = $0 == sectionId ? "" : $0
+                        }
+                        .padding(.bottom, KitSpace.gap(.tight))
+                    }
+                    KitSearch(text: $query, label: sidecarText("burner_search_title"))
+                }
+            }
+            if screen.isLoading {
+                KitSection { KitSkeleton(count: 4) }
+            } else if isSaved ? screen.isSavedUnavailable : screen.areEntriesUnavailable {
+                KitSection { PrivacyUnavailable(screen: screen, controller: controller) }
+            } else if isSaved ? screen.saved.isEmpty : screen.entries.isEmpty {
+                KitSection { KitMessage(text: PrivacyWords.nothing(isSaved: isSaved, total: total), isInCard: true) }
+            } else if isSaved {
+                let isShort = KitRules.tier(count: total) == .small
+                KitFolds(
+                    groups: PrivacyWords.groups(screen.saved), totalCount: total, selectedId: besideId,
+                    isPlainWhenSmall: true
+                ) { SavedSecretRow(secret: $0, isUnderDestination: !isShort, onOpen: onOpen) }
+            } else {
+                KitFolds(
+                    groups: PrivacyWords.groups(screen.entries), totalCount: total, selectedId: besideId,
+                    isPlainWhenSmall: true
+                ) { PrivacyEntryRow(entry: $0, onOpen: onOpen) }
+            }
+        }
+        // a controller that is opened anew shows every row
+        .kitOnChange(of: Narrowed(
+            text: query, sectionId: sectionId, controller: controller.map { ObjectIdentifier($0) }
+        )) { controller?.narrow(text: $0.text, sectionId: $0.sectionId) }
+    }
+}
+
+private struct PrivacyUnavailable: View {
+    let screen: PrivacyScreen
+    let controller: PrivacyController?
+
+    var body: some View {
         KitMessage(
             text: sidecarText("sidecar_state_unavailable"),
             action: KitAction(label: String(localized: "Retry"), isEnabled: !screen.isBusy) { controller?.refresh() },
             isInCard: true
         )
     }
+}
 
-    private func end(_ entry: PrivacyScreen.Entry) -> KitEnd {
+private struct PrivacyEntryRow: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
+    let entry: PrivacyScreen.Entry
+    let onOpen: (String) -> Void
+
+    var body: some View {
+        KitRow(
+            title: KitRules.facts([PrivacyWords.name(entry), entry.tail]) ?? "",
+            supporting: KitRules.facts([entry.place, entry.run, entry.foundAt.map { sidecarWhen($0) }]),
+            end: end,
+            isSelected: entry.id == besideId,
+            action: { onOpen(entry.id) }
+        )
+    }
+
+    private var end: KitEnd {
         if entry.isQuestion {
             return .chip(sidecarText("other_device_review"), .caution)
         }
         return .go(entry.isKept ? sidecarText("private_kept") : nil)
+    }
+}
+
+private struct SavedSecretRow: View {
+    @Environment(\.sidecarBesideId) private var besideId
+
+    let secret: PrivacyScreen.Saved
+    /// its group says where it is used
+    var isUnderDestination = false
+    let onOpen: (String) -> Void
+
+    var body: some View {
+        KitRow(
+            title: secret.label,
+            supporting: isUnderDestination ? nil : sidecarAddress(secret.destination),
+            end: .go(),
+            isSelected: secret.id == besideId,
+            action: { onOpen(secret.id) }
+        )
     }
 }
 
@@ -131,6 +277,7 @@ private struct PrivacyEntryPage: View {
             if entry.isQuestion && entry.isRedactAdvised {
                 KitPageNote("\(sidecarText("private_recommended")): \(sidecarText("private_redact"))")
             }
+            KitPageNote(entry.leavesCommits ? sidecarText("private_commits") : nil)
             KitSection {
                 KitGroup { KitFacts(facts: facts) }
             }
@@ -151,15 +298,18 @@ private struct PrivacyEntryPage: View {
                 }
             }
         }
-        .kitFoot(isShown: entry.isQuestion) { foot }
+        .kitFoot(isShown: entry.isQuestion || entry.isKept) { foot }
     }
 
-    /// The sdk says which of the two there are; while it is busy, neither.
+    /// The sdk says which of the two there are; while it is busy, neither. What
+    /// was kept can still be redacted.
     @ViewBuilder
     private var foot: some View {
         let keep = KitAction(label: sidecarText("private_keep"), isEnabled: entry.canKeep) { decide(keep: true) }
         let redact = KitAction(label: sidecarText("private_redact"), isEnabled: entry.canRedact) { decide(keep: false) }
-        if screen.isBusy || entry.canKeep && entry.canRedact {
+        if entry.isKept {
+            KitButton(action: redact, isFullWidth: true, isBusy: screen.isBusy)
+        } else if screen.isBusy || entry.canKeep && entry.canRedact {
             KitButtonPair(secondary: keep, primary: redact, isBusy: screen.isBusy)
         } else if entry.canRedact {
             KitButton(action: redact, weight: .primary, isFullWidth: true)
@@ -249,6 +399,56 @@ private struct SavedSecretPage: View {
 }
 
 enum PrivacyWords {
+    /// The kinds of what was found, in the order of the list.
+    static func counts(_ screen: PrivacyScreen) -> [KitCount<String>] {
+        [
+            KitCount(
+                id: SdkSidecarPrivacySectionQuestions, label: sidecarText("programs_group_needs_you"),
+                count: screen.questionCount, tone: .caution
+            ),
+            KitCount(
+                id: SdkSidecarPrivacySectionDecided, label: sidecarText("private_redacted"),
+                count: screen.decidedCount, tone: .good
+            ),
+            KitCount(id: SdkSidecarPrivacySectionKept, label: sidecarText("private_kept"), count: screen.keptCount),
+        ]
+    }
+
+    /// The chosen kind, "" once nothing of it is left: its count is gone then,
+    /// and with it the way to see the others again.
+    static func section(_ chosenId: String, of screen: PrivacyScreen) -> String {
+        counts(screen).contains { $0.id == chosenId && 0 < $0.count } ? chosenId : ""
+    }
+
+    static func groups(_ entries: [PrivacyScreen.Entry]) -> [KitFoldGroup<PrivacyScreen.Entry>] {
+        let kinds = Dictionary(grouping: entries) { entry in
+            entry.isQuestion
+                ? SdkSidecarPrivacySectionQuestions
+                : entry.isKept ? SdkSidecarPrivacySectionKept : SdkSidecarPrivacySectionDecided
+        }
+        return counts(PrivacyScreen()).map { kind in
+            KitFoldGroup(
+                id: kind.id, title: kind.label, rows: kinds[kind.id] ?? [],
+                isUrgent: kind.id == SdkSidecarPrivacySectionQuestions
+            )
+        }
+    }
+
+    /// By where they are used, in the order in which each comes first.
+    static func groups(_ saved: [PrivacyScreen.Saved]) -> [KitFoldGroup<PrivacyScreen.Saved>] {
+        let held = Dictionary(grouping: saved, by: \.destination)
+        var named = Set<String>()
+        return saved.map(\.destination).filter { named.insert($0).inserted }.map { destination in
+            KitFoldGroup(id: destination, title: sidecarAddress(destination), rows: held[destination] ?? [])
+        }
+    }
+
+    /// Why a list is empty: a search that finds nothing is no empty list.
+    static func nothing(isSaved: Bool, total: Int) -> String {
+        guard total == 0 else { return sidecarText("bot_agents_no_match") }
+        return isSaved ? sidecarText("private_saved_none") : sidecarText("private_none")
+    }
+
     /// Who has a copy, and how they were seen: in words, and beside them the
     /// code of the evidence, which only this page has.
     static func who(_ copy: PrivacyScreen.Copy) -> String {

@@ -30,6 +30,9 @@ struct BotPrivacyCard: View {
             }
             if isOpen {
                 ForEach(asked) { question($0) }
+                if asked.contains(where: \.leavesCommits) {
+                    KitNote(text: sidecarText("private_commits"))
+                }
                 if screen.isDeviceOnly {
                     KitNote(text: sidecarText("private_local"))
                 }
@@ -89,7 +92,7 @@ enum BotPrivacyWords {
         [
             KitRules.facts([
                 copy.provider, copy.model, BotRunWords.seen(label: copy.label), copy.at.map { sidecarWhen($0) },
-            ]),
+            ]).map { sidecarText("private_already_sent", $0) },
             copy.isExposed ? sidecarText("private_sent") : nil,
         ].compactMap { $0 }.joined(separator: "\n")
     }
@@ -107,6 +110,9 @@ enum BotPrivacyWords {
             parts.append(sidecarText("private_local"))
         }
         parts.append(sidecarText("private_copies"))
+        if preview.leavesCommits {
+            parts.append(sidecarText("private_commits"))
+        }
         return parts.joined(separator: "\n\n")
     }
 }

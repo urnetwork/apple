@@ -307,7 +307,7 @@ private struct BotTemplateReport: View {
                     KitRow(
                         title: BotTemplateResultWords.percent(score.pass),
                         supporting: [
-                            wording(index, score),
+                            BotTemplateResultWords.wording(index, score, isSkill: isSkill),
                             BotTemplateResultWords.facts(score),
                             index == 1 && report.isAlwaysRead ? sidecarText("templates_always_read") : nil,
                             BotTemplateResultWords.opened(score),
@@ -317,14 +317,6 @@ private struct BotTemplateReport: View {
                 }
             }
         }
-    }
-
-    /// The first is always the runs without it.
-    private func wording(_ index: Int, _ score: BotTemplateResultsScreen.Score) -> String {
-        if index == 0 {
-            return isSkill ? sidecarText("templates_without_skill") : sidecarText("templates_without_rule")
-        }
-        return isSkill && score.text.isEmpty ? sidecarText("templates_with_skill") : score.text
     }
 
     private var measured: some View {
@@ -426,6 +418,18 @@ private struct BotTemplateWrittenSheet: View {
 }
 
 enum BotTemplateResultWords {
+    /// What the runs of a score had. The first are always those without it. A
+    /// rule goes by its own words. A skill's are its whole file, so it goes by
+    /// its place: as it is written, and then in other words.
+    static func wording(_ index: Int, _ score: BotTemplateResultsScreen.Score, isSkill: Bool) -> String {
+        guard isSkill else { return index == 0 ? sidecarText("templates_without_rule") : score.text }
+        switch index {
+        case 0: return sidecarText("templates_without_skill")
+        case 1: return sidecarText("templates_with_skill")
+        default: return sidecarText("templates_skill_reworded")
+        }
+    }
+
     static func name(_ check: BotTemplateResultsScreen.Check) -> String {
         KitRules.facts([check.tool, check.language]) ?? check.tool
     }

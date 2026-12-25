@@ -436,6 +436,29 @@ struct BittensorKeyModelTests {
         #expect(signOut.pending == nil)
     }
 
+    // a switch to another network waits for its answer: one that another sign
+    // out gets ahead of, or takes the place of, stays
+    @Test func aSwitchThatAnotherSignOutTakesThePlaceOfStays() async {
+        let signOut = BittensorKeySignOut(needsBackup: { _ in true })
+        var ran: [String] = []
+        var stayed = 0
+        signOut.request(networkId: "network") { ran.append("sign out") }
+        signOut.request(networkId: "network", signOut: { ran.append("switch") }, stays: { stayed += 1 })
+        #expect(stayed == 1)
+        await storeSettled()
+        signOut.cancel()
+        #expect(stayed == 1)
+
+        signOut.request(networkId: "network", signOut: { ran.append("switch") }, stays: { stayed += 1 })
+        await storeSettled()
+        signOut.request(networkId: "network") { ran.append("sign out") }
+        await storeSettled()
+        #expect(stayed == 2)
+        signOut.confirm()
+        #expect(ran == ["sign out"])
+        #expect(stayed == 2)
+    }
+
     // the sessions screen's own confirmation warns for this session only
     @Test func theSessionsConfirmationWarnsForThisSession() {
         let sessionId = "a-session"

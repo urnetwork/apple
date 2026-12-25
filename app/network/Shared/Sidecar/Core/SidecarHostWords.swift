@@ -22,6 +22,9 @@ extension SidecarHostState {
     /// What the sdk wrote for a person beside it, "" for nothing.
     var message: String {
         switch self {
+        case .unavailable(SidecarAppName.unavailableTeamUnpaid, _, _, _):
+            // the words say all of it
+            return ""
         case .unavailable(_, let message, _, _):
             return message
         default:
@@ -53,6 +56,15 @@ extension SidecarHostState {
         default:
             return nil
         }
+    }
+
+    /// The Team plan comes before this device can be set up. Whoever may buy
+    /// it is led there, and anybody else asks again.
+    var isTeamUnpaid: Bool {
+        if case .unavailable(SidecarAppName.unavailableTeamUnpaid, _, _, _) = self {
+            return true
+        }
+        return false
     }
 
     /// Something is on its way, so the screen shows its outline and not a
@@ -153,6 +165,8 @@ extension SidecarHostState {
             return "sidecar_state_other_sign_in"
         case SidecarAppName.unavailableEnrollRefused:
             return "sidecar_state_enroll_refused"
+        case SidecarAppName.unavailableTeamUnpaid:
+            return "sidecar_state_team_unpaid"
         case SidecarAppName.unavailableNoConnection:
             return "sidecar_state_no_connection"
         case SidecarAppName.unavailableNoAnswer:

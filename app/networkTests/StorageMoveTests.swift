@@ -184,11 +184,49 @@ struct StorageMoveTests {
     /// screen: there is no way back.
     @Test @MainActor func theOffersYesWaitsForItsEnd() {
         let offered = StorageMoveOffer(
-            move: move { $0.canStart = true }, screen: StorageMoveScreen(), controller: nil, onLeave: {}, onSupport: {}
+            move: move { $0.canStart = true }, screen: StorageMoveScreen(), controller: nil, lock: StorageMoveLock(),
+            onLeave: {}, onSupport: {}
         )
         #expect(offered.agree.needsAll)
         // no controller to tell
         #expect(!offered.agree.isEnabled)
+    }
+
+    // MARK: the second device's own yes
+
+    /// What the person loses with the yes is said before it, whatever isn't known
+    /// is left out, and nothing here speaks of a move that has begun.
+    @Test func theSecondDeviceSaysWhatItsYesCosts() {
+        func asked(_ change: @escaping (inout Facts) -> Void = { _ in }) -> StorageMoveWords.Ask {
+            StorageMoveWords.ask(move {
+                $0.stepId = SdkSidecarStorageMoveStepAsk
+                change(&$0)
+            })
+        }
+        #expect(asked().title == sidecarText("storage_move_ask_title"))
+        #expect(asked().joins == sidecarText("storage_move_ask_body", sidecarSize(4_000_000)))
+        #expect(asked().costs.isEmpty)
+        #expect(asked().stays == sidecarText("storage_move_offer_keep_on"))
+        #expect(asked { $0.keepsOpen = true }.stays == sidecarText("storage_move_offer_keep_open"))
+        let both = asked {
+            $0.trashNames = ["Old notes"]
+            $0.reconnectNames = ["Calendar"]
+        }
+        #expect(both.costs.count == 2)
+        #expect(both.costs.first?.contains("Old notes") == true)
+        #expect(both.costs.last?.contains("Calendar") == true)
+        // another name is another question
+        #expect(both != asked { $0.trashNames = ["Old notes"] })
+    }
+
+    @Test @MainActor func theSecondDevicesYesWaitsForItsEnd() {
+        let asked = StorageMoveAsk(
+            move: move { $0.canStart = true }, screen: StorageMoveScreen(), controller: nil, lock: StorageMoveLock(),
+            onLeave: {}
+        )
+        #expect(asked.agree.needsAll)
+        // no controller to tell
+        #expect(!asked.agree.isEnabled)
     }
 
     // MARK: while it moves

@@ -218,7 +218,7 @@ enum StorageMoveWords {
                 : sidecarText("storage_move_offer_here", size),
             sidecarText("storage_move_offer_settings"),
             files,
-            move.keepsOpen ? sidecarText("storage_move_offer_keep_open") : sidecarText("storage_move_offer_keep_on"),
+            keepOn(move),
             isPro ? nil : included.map { sidecarText("storage_move_offer_included", $0) },
             move.monthNanoUsd <= 0 ? nil : sidecarText(
                 "storage_move_offer_cost", KitMoney.text(nanoUsd: move.monthNanoUsd, form: .balance)
@@ -282,6 +282,32 @@ enum StorageMoveWords {
         }
     }
 
+    // MARK: the second device's own yes
+
+    struct Ask: Hashable {
+        let title: String
+        /// nil while its size isn't known
+        let joins: String?
+        /// what the person loses with the yes, or does again after it
+        let costs: [String]
+        let stays: String
+    }
+
+    static func ask(_ move: StorageMoveScreen.Move) -> Ask {
+        Ask(
+            title: sidecarText("storage_move_ask_title"),
+            joins: move.byteCount <= 0 ? nil : sidecarText("storage_move_ask_body", sidecarSize(move.byteCount)),
+            costs: [trashed(move), reconnected(move)].compactMap { $0 },
+            stays: keepOn(move)
+        )
+    }
+
+    /// The app that does the moving stays open for it, and a computer that has it
+    /// done beside the app stays on.
+    private static func keepOn(_ move: StorageMoveScreen.Move) -> String {
+        move.keepsOpen ? sidecarText("storage_move_offer_keep_open") : sidecarText("storage_move_offer_keep_on")
+    }
+
     // MARK: the devices
 
     static func deviceName(_ device: StorageMoveScreen.Move.Device) -> String {
@@ -309,15 +335,21 @@ enum StorageMoveWords {
     /// can be.
     static func trash(_ move: StorageMoveScreen.Move) -> String? {
         let phases = [SdkSidecarStorageMovePhaseWait, SdkSidecarStorageMovePhaseFiles]
-        guard move.stepId == SdkSidecarStorageMoveStepMoving, phases.contains(move.phaseId), !move.trashNames.isEmpty
-        else { return nil }
-        return sidecarText("storage_move_trash", list(move.trashNames))
+        guard move.stepId == SdkSidecarStorageMoveStepMoving, phases.contains(move.phaseId) else { return nil }
+        return trashed(move)
+    }
+
+    private static func trashed(_ move: StorageMoveScreen.Move) -> String? {
+        move.trashNames.isEmpty ? nil : sidecarText("storage_move_trash", list(move.trashNames))
+    }
+
+    private static func reconnected(_ move: StorageMoveScreen.Move) -> String? {
+        move.reconnectNames.isEmpty ? nil : sidecarText("storage_move_reconnect", list(move.reconnectNames))
     }
 
     private static func reconnect(_ move: StorageMoveScreen.Move) -> String? {
         let steps = [SdkSidecarStorageMoveStepMoving, SdkSidecarStorageMoveStepDone]
-        return steps.contains(move.stepId) && !move.reconnectNames.isEmpty
-            ? sidecarText("storage_move_reconnect", list(move.reconnectNames)) : nil
+        return steps.contains(move.stepId) ? reconnected(move) : nil
     }
 
     private static func list(_ names: [String]) -> String {

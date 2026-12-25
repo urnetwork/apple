@@ -99,15 +99,21 @@ enum ApprovalNoteWords {
     /// about stands beside it (`quoted`).
     static func sentence(_ note: ApprovalNote) -> String {
         guard !note.id.isEmpty, let sentence = words("approval_note_" + note.id) else { return note.text }
-        switch placeholders(sentence) {
-        case []:
+        let wanted = placeholders(sentence)
+        if wanted.isEmpty {
             return sentence
-        case ["%@"] where !note.fieldId.isEmpty:
+        }
+        if wanted == ["%@"], !note.fieldId.isEmpty {
             return String(format: sentence, locale: .current, PendingApprovalWords.label(note.fieldId))
-        default:
+        }
+        // our own values, such as a device and a time, in the order that the
+        // sentence numbers them. What came from outside stands beside it
+        let values = note.values.filter { !$0.isContent }.map { value($0) ?? "" }
+        guard Set(wanted).count == values.count, wanted.allSatisfy({ $0.hasSuffix("@") }), !values.contains("") else {
             // it wants more than this build knows to give it
             return note.text
         }
+        return String(format: sentence, locale: .current, arguments: values)
     }
 
     /// What of the request the sentence is about, each on a line of its own.

@@ -515,6 +515,22 @@ struct BotProgramsTests {
         )
     }
 
+    /// A skill's text is its whole file, which no label shows.
+    @Test func aScoreSaysWhatItsRunsHad() {
+        let texts = ["", "# Widgets\nUse them.", "# Widgets\nTry them.", "# Widgets\nNeed them."]
+        func labels(isSkill: Bool) -> [String] {
+            texts.enumerated().map { index, text in
+                BotTemplateResultWords.wording(
+                    index, .init(text: text, pass: 0.5, passAll: 0.5, perPass: nil, openings: nil), isSkill: isSkill
+                )
+            }
+        }
+        #expect(labels(isSkill: true) == [
+            "templates_without_skill", "templates_with_skill", "templates_skill_reworded", "templates_skill_reworded",
+        ].map { sidecarText($0) })
+        #expect(labels(isSkill: false) == [sidecarText("templates_without_rule")] + texts.dropFirst())
+    }
+
     @Test func howOftenASkillWasOpenedIsSaid() {
         func score(_ openings: BotTemplateResultsScreen.Openings?) -> BotTemplateResultsScreen.Score {
             .init(text: "", pass: 0.5, passAll: 0.5, perPass: nil, openings: openings)

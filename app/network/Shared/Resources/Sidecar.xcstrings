@@ -77508,6 +77508,185 @@
         }
       }
     },
+    "approval_note_does_recover_same_code" : {
+      "comment" : "Pending approvals, the page of a recovery that somebody started with an Owner’s recovery code, on a device that the same code let in earlier: either the Owner’s own device or that of a thief, which nobody can tell. Its Deny button doesn’t stop the recovery. It stands in place of the sentence on who can stop it. Deny is the button’s name in this app.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حصل هذا الجهاز على الوصول برمز الاسترداد نفسه، لذا لا يؤدي الرفض إلى إيقاف هذا الاسترداد. بعد الرفض يحتاج الجهاز الجديد أيضًا إلى توقيع أحد المشرفين. ويمكن لمالك آخر إيقافه."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toto zařízení získalo přístup stejným kódem pro obnovu, takže zamítnutí tuto obnovu nezastaví. Nové zařízení pak bude potřebovat i podpis správce. Zastavit ji může jiný vlastník."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Gerät hat mit demselben Wiederherstellungscode Zugang bekommen. Ablehnen stoppt diese Wiederherstellung deshalb nicht. Das neue Gerät braucht dann aber auch die Signatur eines Administrators. Ein anderer Inhaber kann sie stoppen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτή η συσκευή απέκτησε πρόσβαση με τον ίδιο κωδικό ανάκτησης, οπότε η απόρριψη δεν σταματά αυτή την ανάκτηση. Η νέα συσκευή θα χρειάζεται τότε και την υπογραφή ενός διαχειριστή. Άλλος ιδιοκτήτης μπορεί να τη σταματήσει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device got in with the same recovery code, so denying doesn’t stop this recovery. The new device then also needs an admin’s signature. Another Owner can stop it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo obtuvo acceso con el mismo código de recuperación, así que denegarla no detiene esta recuperación. El dispositivo nuevo necesitará entonces también la firma de un administrador. Otro propietario puede detenerla."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo obtuvo acceso con el mismo código de recuperación, así que denegarla no detiene esta recuperación. El dispositivo nuevo necesitará entonces también la firma de un administrador. Otro propietario puede detenerla."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo obtuvo acceso con el mismo código de recuperación, así que denegarla no detiene esta recuperación. El dispositivo nuevo necesitará entonces también la firma de un administrador. Otro propietario puede detenerla."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این دستگاه با همین کد بازیابی دسترسی پیدا کرده است، پس رد کردن این بازیابی را متوقف نمی‌کند. دستگاه جدید پس از آن به امضای یک مدیر هم نیاز دارد. مالک دیگری می‌تواند آن را متوقف کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil a obtenu l’accès avec le même code de récupération : refuser n’arrête donc pas cette récupération. Le nouvel appareil aura alors aussi besoin de la signature d’un administrateur. Un autre propriétaire peut l’arrêter."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המכשיר הזה קיבל גישה באמצעות אותו קוד שחזור, ולכן דחייה לא עוצרת את השחזור הזה. לאחר מכן המכשיר החדש יצטרך גם חתימה של מנהל. בעלים אחר יכול לעצור אותו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस को इसी रिकवरी कोड से एक्सेस मिला था, इसलिए अस्वीकार करने से यह रिकवरी नहीं रुकती। उसके बाद नए डिवाइस को किसी व्यवस्थापक के हस्ताक्षर की भी ज़रूरत होगी। कोई दूसरा मालिक इसे रोक सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat ini mendapat akses dengan kode pemulihan yang sama, jadi menolak tidak menghentikan pemulihan ini. Setelah itu perangkat baru juga memerlukan tanda tangan seorang admin. Pemilik lain dapat menghentikannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo ha avuto accesso con lo stesso codice di recupero, quindi rifiutare non ferma questo recupero. Al nuovo dispositivo servirà però anche la firma di un amministratore. Un altro proprietario può fermarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスは同じ復元コードでアクセスを得たため、拒否してもこの復元は止まりません。拒否すると、新しいデバイスには管理者の署名も必要になります。別のオーナーなら復元を止められます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기는 같은 복구 코드로 접근 권한을 얻었으므로 거부해도 이 복구가 중지되지 않습니다. 거부하면 새 기기에 관리자의 서명도 필요해집니다. 다른 소유자는 복구를 중지할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit apparaat heeft met dezelfde herstelcode toegang gekregen, dus weigeren stopt dit herstel niet. Het nieuwe apparaat heeft dan ook de handtekening van een beheerder nodig. Een andere eigenaar kan het stoppen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie dostało dostęp za pomocą tego samego kodu odzyskiwania, więc odrzucenie nie zatrzyma tego odzyskiwania. Nowe urządzenie będzie wtedy potrzebować też podpisu administratora. Inny właściciel może je zatrzymać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo obteve acesso com o mesmo código de recuperação, por isso recusar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo obteve acesso com o mesmo código de recuperação, por isso negar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo obteve acesso com o mesmo código de recuperação, por isso recusar não interrompe esta recuperação. O novo dispositivo passa então a precisar também da assinatura de um administrador. Outro proprietário pode interrompê-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство получило доступ по тому же коду восстановления, поэтому отклонение не остановит это восстановление. Новому устройству тогда понадобится ещё и подпись администратора. Остановить восстановление может другой владелец."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här enheten fick tillgång med samma återställningskod, så att neka stoppar inte den här återställningen. Den nya enheten behöver då även en administratörs signatur. En annan ägare kan stoppa den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์นี้เข้าถึงได้ด้วยรหัสกู้คืนเดียวกัน การปฏิเสธจึงไม่หยุดการกู้คืนนี้ แต่อุปกรณ์ใหม่จะต้องมีลายเซ็นของผู้ดูแลระบบด้วย เจ้าของคนอื่นหยุดการกู้คืนนี้ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz aynı kurtarma koduyla erişim kazandı, bu yüzden reddetmek bu kurtarmayı durdurmaz. Reddederseniz yeni cihaz için bir yöneticinin imzası da gerekir. Başka bir sahip kurtarmayı durdurabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей пристрій отримав доступ за тим самим кодом відновлення, тому відхилення не зупинить це відновлення. Новому пристрою тоді знадобиться ще й підпис адміністратора. Зупинити відновлення може інший власник."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết bị này có quyền truy cập nhờ cùng mã khôi phục đó, nên việc từ chối không dừng lần khôi phục này. Khi đó thiết bị mới còn cần chữ ký của một quản trị viên. Một Chủ sở hữu khác có thể dừng việc này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备是用同一个恢复码获得访问权限的，因此拒绝并不会停止这次恢复。拒绝后，新设备还需要一位管理员签名。另一位所有者可以停止恢复。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此裝置是以同一個復原碼獲得存取權的，因此拒絕並不會停止這次復原。拒絕後，新裝置還需要一位管理員簽署。另一位擁有人可以停止復原。"
+          }
+        }
+      }
+    },
     "approval_note_does_recover_signed" : {
       "comment" : "Pending approvals, the page of a recovery that somebody started with a recovery code, for a person who isn’t an Owner: what it takes until the new device gets in, a sentence under Recovery started.",
       "localizations" : {
@@ -228814,6 +228993,364 @@
         }
       }
     },
+    "burner_cancel_send" : {
+      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The button that takes the email back while it still waits for a computer to send it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء الإرسال"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušit odeslání"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden abbrechen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ακύρωση αποστολής"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel sending"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar el envío"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar el envío"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar el envío"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغو ارسال"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler l’envoi"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ביטול השליחה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भेजना रद्द करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batalkan pengiriman"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulla l’invio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "送信を取り消す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내기 취소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzenden annuleren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anuluj wysyłanie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar envio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar envio"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar envio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить отправку"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt sändningen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยกเลิกการส่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göndermeyi iptal et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати надсилання"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hủy gửi"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消发送"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消傳送"
+          }
+        }
+      }
+    },
+    "burner_cancel_send_late" : {
+      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The person pressed Cancel sending, but a computer had already taken the email to send it. The line stands under the button.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تعد في الانتظار، لذلك لا يمكن إلغاؤها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zpráva už nečeká, takže ji nejde zrušit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie wartet nicht mehr, deshalb lässt sie sich nicht abbrechen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν περιμένει πια, οπότε δεν μπορεί να ακυρωθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It isn’t waiting any more, so it can’t be canceled."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no está en espera, así que no se puede cancelar."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no está en espera, así que no se puede cancelar."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no está en espera, así que no se puede cancelar."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دیگر در انتظار نیست، پس نمی‌توان آن را لغو کرد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il n’est plus en attente, vous ne pouvez donc pas l’annuler."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היא כבר לא ממתינה, ולכן אי אפשר לבטל אותה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह अब इंतज़ार में नहीं है, इसलिए इसे रद्द नहीं किया जा सकता।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email ini tidak lagi menunggu, jadi tidak bisa dibatalkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è più in attesa, quindi non può essere annullato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう待機中ではないため、取り消せません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 대기 중이 아니어서 취소할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het wacht niet meer, dus het kan niet worden geannuleerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiadomość już nie czeka, więc nie można jej anulować."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já não está em espera, por isso não pode ser cancelada."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ela não está mais em espera, por isso não pode ser cancelada."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já não está em espera, por isso não pode ser cancelada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письмо уже не ожидает отправки, поэтому отменить её нельзя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det väntar inte längre, så det går inte att avbryta."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ได้รออยู่แล้ว จึงยกเลิกไม่ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artık beklemede değil, bu yüzden iptal edilemez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лист уже не очікує, тому скасувати його не можна."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư không còn chờ nữa nên không thể hủy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它已不在等待中，因此无法取消。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它已不在等候中，因此無法取消。"
+          }
+        }
+      }
+    },
     "burner_categories" : {
       "comment" : "The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A category is one throwaway email address made for one use, with the logins of the sites that use it. The heading over them.",
       "localizations" : {
@@ -246352,6 +246889,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你在此網絡中還沒有郵箱。"
+          }
+        }
+      }
+    },
+    "burner_create_not_allowed" : {
+      "comment" : "The Burner tab before the person has an email address of their own (B2 in DESIGN-UI.md): a card that asks them to make one. The address was not made, because the network's policy, the rules that an Owner or Admin set for it, doesn't let this device have it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تسمح سياسة شبكتك بهذا العنوان."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady vaší sítě tuto adresu nepovolují."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Richtlinie deines Netzwerks lässt diese Adresse nicht zu."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πολιτική του δικτύου σας δεν επιτρέπει αυτή τη διεύθυνση."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s policy doesn’t allow this address."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La política de tu red no permite esta dirección."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La política de tu red no permite esta dirección."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La política de tu red no permite esta dirección."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سیاست شبکه شما این نشانی را مجاز نمی‌داند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La politique de votre réseau n’autorise pas cette adresse."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מדיניות הרשת לא מאפשרת את הכתובת הזו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके नेटवर्क की नीति इस पते की अनुमति नहीं देती।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kebijakan jaringan Anda tidak mengizinkan alamat ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La politica della tua rete non consente questo indirizzo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークのポリシーにより、このアドレスは使用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 정책에서 이 주소를 허용하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het beleid van je netwerk staat dit adres niet toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zasady Twojej sieci nie pozwalają na ten adres."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A política da sua rede não permite este endereço."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A política da sua rede não permite este endereço."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A política da sua rede não permite este endereço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика вашей сети не разрешает этот адрес."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ditt nätverks policy tillåter inte den här adressen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นโยบายของเครือข่ายไม่อนุญาตที่อยู่นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağınızın ilkesi bu adrese izin vermiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Політика вашої мережі не дозволяє цю адресу."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chính sách của mạng không cho phép địa chỉ này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的网络策略不允许使用此地址。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的網絡政策不允許使用此地址。"
           }
         }
       }
@@ -287232,6 +287948,185 @@
         }
       }
     },
+    "burner_outcome_unconfirmed" : {
+      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The email was handed to the other side, which never said whether it took it, so it is not sent again by itself. The placeholder {domain} is the part of an email address after the @, such as example.com.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكننا معرفة ما إذا كان %@ قد استلم هذه الرسالة. تحقّق مع المستلم قبل إرسالها مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevíme, jestli byla tato zpráva na %@ přijata. Než ji pošlete znovu, ověřte si to u příjemce."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir wissen nicht, ob %@ diese E-Mail angenommen hat. Frag beim Empfänger nach, bevor du sie noch einmal sendest."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ξέρουμε αν το %@ παρέλαβε αυτό το μήνυμα. Ρωτήστε τον παραλήπτη πριν το στείλετε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We can’t tell whether %@ took this mail. Check with the recipient before you send it again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sabemos si %@ ha recibido este correo. Consulta al destinatario antes de volver a enviarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sabemos si %@ recibió este correo. Consulta al destinatario antes de volver a enviarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sabemos si %@ recibió este correo. Consulta al destinatario antes de volver a enviarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نمی‌دانیم %@ این ایمیل را پذیرفته است یا نه. پیش از ارسال دوباره، از گیرنده بپرسید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous ne savons pas si %@ a accepté cet e-mail. Vérifiez auprès du destinataire avant de le renvoyer."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "איננו יודעים אם %@ קיבל את ההודעה הזאת. כדאי לבדוק עם הנמען לפני ששולחים אותה שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हमें नहीं पता कि %@ ने यह ईमेल लिया या नहीं। दोबारा भेजने से पहले पाने वाले से पूछ लें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kami tidak tahu apakah %@ menerima email ini. Tanyakan kepada penerima sebelum Anda mengirimnya lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non sappiamo se %@ ha accettato questo messaggio. Chiedi al destinatario prima di inviarlo di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ がこのメールを受け取ったかどうかわかりません。もう一度送信する前に、受信者に確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 이 메일을 받았는지 알 수 없습니다. 다시 보내기 전에 받는 사람에게 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We weten niet of %@ dit bericht heeft aangenomen. Vraag het de ontvanger voordat je het opnieuw verzendt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wiemy, czy ta wiadomość została przyjęta przez %@. Zanim wyślesz ją ponownie, zapytaj odbiorcę."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não sabemos se %@ aceitou esta mensagem. Confirme com o destinatário antes de a enviar novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não sabemos se %@ aceitou esta mensagem. Confirme com o destinatário antes de enviá-la novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não sabemos se %@ aceitou esta mensagem. Confirme com o destinatário antes de a enviar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неизвестно, принято ли это письмо на %@. Прежде чем отправлять его снова, уточните у получателя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vi vet inte om %@ tog emot det här mejlet. Fråga mottagaren innan du skickar det igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เราไม่ทราบว่า %@ รับอีเมลนี้แล้วหรือไม่ โปรดถามผู้รับก่อนส่งอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bu e-postayı aldı mı bilmiyoruz. Yeniden göndermeden önce alıcıya sorun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Невідомо, чи прийнято цей лист на %@. Перш ніж надсилати його знову, запитайте в одержувача."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chúng tôi không biết %@ đã nhận thư này hay chưa. Hãy hỏi người nhận trước khi gửi lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们无法确定 %@ 是否收到了这封邮件。再次发送前，请先向收件人确认。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們無法確定 %@ 是否收到這封電郵。再次傳送前，請先向收件人確認。"
+          }
+        }
+      }
+    },
     "burner_outcome_unknown" : {
       "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The app does not know the state it was told of: the email may have arrived or not.",
       "localizations" : {
@@ -319254,6 +320149,185 @@
         }
       }
     },
+    "burner_send_again_twice" : {
+      "comment" : "Writing an email in the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The email is filled in from an earlier one that the other side may or may not have taken. The line stands over the button Send, before the person sends it a second time.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قد تصل مرتين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Může přijít dvakrát."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie könnte zweimal ankommen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μπορεί να φτάσει δύο φορές."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It could arrive twice."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podría llegar dos veces."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podría llegar dos veces."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podría llegar dos veces."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ممکن است دو بار برسد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pourrait arriver deux fois."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "היא עלולה להגיע פעמיים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह दो बार पहुँच सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email ini bisa sampai dua kali."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrebbe arrivare due volte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2回届く可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번 도착할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het kan twee keer aankomen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może dotrzeć dwa razy."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode chegar duas vezes."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ela pode chegar duas vezes."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pode chegar duas vezes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Письмо может прийти дважды."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det kan komma fram två gånger."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อาจไปถึงสองครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki kez ulaşabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лист може надійти двічі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư có thể đến hai lần."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能会送达两次。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它可能會送達兩次。"
+          }
+        }
+      }
+    },
     "burner_send_busy" : {
       "comment" : "Writing an email in the Burner tab, in the five-tab app, also once it is opened from the Outbox. Burner, a product name, is the app's private email and password manager. The person pressed Send while the app's mail was busy for a moment: the email surely did not go, nothing is wrong with it, and Send is still there.",
       "localizations" : {
@@ -321792,6 +322866,185 @@
         }
       }
     },
+    "burner_state_cancelled" : {
+      "comment" : "The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Where an email stands: the person took it back while it still waited, so nobody received it. Also the title of the screen that says so.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُلغيت"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrušeno"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgebrochen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ακυρώθηκε"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canceled"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لغو شده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בוטלה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द किया गया"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibatalkan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annullato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取り消し済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geannuleerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulowano"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbrutet"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยกเลิกแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İptal edildi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасовано"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã hủy"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已取消"
+          }
+        }
+      }
+    },
     "burner_state_draft" : {
       "comment" : "The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Where an email stands: the person has not sent it.",
       "localizations" : {
@@ -322862,6 +324115,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已傳送"
+          }
+        }
+      }
+    },
+    "burner_state_unconfirmed" : {
+      "comment" : "The Outbox of the Burner tab, in the five-tab app: emails the person wrote and that are not all gone yet. Burner, a product name, is the app's private email and password manager. Where an email stands: it was handed to the other side, which never said whether it took it. Not about an approval. Also the title of the screen that says so.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غير مؤكدة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepotvrzeno"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht bestätigt"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μη επιβεβαιωμένο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unconfirmed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin confirmar"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تأییدنشده"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non confirmé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אין אישור קבלה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुष्टि नहीं हुई"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum terkonfirmasi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non confermato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受信未確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인되지 않음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bevestigd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niepotwierdzono"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmada"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmada"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não confirmada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не подтверждено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte bekräftat"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่ยืนยัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğrulanmadı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не підтверджено"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa xác nhận"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未确认"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未確認"
           }
         }
       }
@@ -355239,180 +356671,180 @@
       }
     },
     "compute_launch_no_room" : {
-      "comment" : "The sheet that starts an enclave (T67 in DESIGN-UI.md), a private cloud computer: in place of the list of sellers, and as the reason why the button is off, for a network on the free plan. Its approvals are kept on the person's own devices, where our servers can't check them, so we rent it no machine. The person can still use an account of their own at Google Cloud or AWS.",
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يمكن لشبكة على الخطة المجانية استئجار حاسوب سحابي منّا، لأن موافقاتها تبقى على أجهزتك أنت. يمكنك إعداد واحد في حسابك على Google Cloud أو AWS."
+            "value" : "إعدادات هذه الشبكة وملفاتها موجودة على أجهزتك أنت. لذلك لا يمكنك استئجار بيئة معزولة هنا، لكن يمكنك استخدام واحدة في سحابتك الخاصة."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Síť s bezplatným plánem si od nás nemůže pronajmout cloudový počítač, protože její schválení zůstávají na vašich vlastních zařízeních. Můžete si ho nastavit ve vlastním účtu Google Cloud nebo AWS."
+            "value" : "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Enklávu si tu proto pronajmout nemůžete, ale můžete použít enklávu ve vlastním cloudu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Netzwerk mit dem kostenlosen Plan kann bei uns keinen Cloud-Computer mieten, weil seine Genehmigungen auf deinen eigenen Geräten bleiben. Du kannst einen in deinem eigenen Google-Cloud- oder AWS-Konto einrichten."
+            "value" : "Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Deshalb kannst du hier keine Enklave mieten, aber eine in deiner eigenen Cloud nutzen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ένα δίκτυο με δωρεάν πλάνο δεν μπορεί να νοικιάσει από εμάς υπολογιστή στο cloud, γιατί οι εγκρίσεις του μένουν στις δικές σας συσκευές. Μπορείτε να ρυθμίσετε έναν στον δικό σας λογαριασμό Google Cloud ή AWS."
+            "value" : "Οι ρυθμίσεις και τα αρχεία αυτού του δικτύου βρίσκονται στις δικές σας συσκευές. Γι’ αυτό δεν μπορείτε να νοικιάσετε θύλακα εδώ, αλλά μπορείτε να χρησιμοποιήσετε έναν στο δικό σας cloud."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A free network can’t rent a cloud computer from us, because its approvals stay on your own devices. You can set one up in your own Google Cloud or AWS account."
+            "value" : "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una red con el plan gratuito no puede alquilar con nosotros un ordenador en la nube, porque sus aprobaciones se quedan en tus propios dispositivos. Puedes configurar uno en tu propia cuenta de Google Cloud o AWS."
+            "value" : "Los ajustes y los archivos de esta red están en tus propios dispositivos. Por eso no puedes alquilar un enclave aquí, pero puedes usar uno en tu propia nube."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una red con el plan gratuito no puede alquilar con nosotros una computadora en la nube, porque sus aprobaciones se quedan en tus propios dispositivos. Puedes configurar una en tu propia cuenta de Google Cloud o AWS."
+            "value" : "La configuración y los archivos de esta red están en tus propios dispositivos. Por eso no puedes alquilar un enclave aquí, pero puedes usar uno en tu propia nube."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una red con el plan gratuito no puede rentar con nosotros una computadora en la nube, porque sus aprobaciones se quedan en tus propios dispositivos. Puedes configurar una en tu propia cuenta de Google Cloud o AWS."
+            "value" : "La configuración y los archivos de esta red están en tus propios dispositivos. Por eso no puedes rentar un enclave aquí, pero puedes usar uno en tu propia nube."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شبکه‌ای با طرح رایگان نمی‌تواند از ما رایانهٔ ابری اجاره کند، چون تأییدهایش روی دستگاه‌های خودتان می‌ماند. می‌توانید یکی را در حساب Google Cloud یا AWS خودتان راه‌اندازی کنید."
+            "value" : "تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظه‌ای اجاره کنید، اما می‌توانید از محفظه‌ای در ابر خودتان استفاده کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un réseau avec l’offre gratuite ne peut pas louer d’ordinateur cloud chez nous, car ses approbations restent sur vos propres appareils. Vous pouvez en configurer un dans votre propre compte Google Cloud ou AWS."
+            "value" : "Les réglages et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "רשת בתוכנית החינמית לא יכולה לשכור מאיתנו מחשב ענן, כי האישורים שלה נשארים במכשירים שלך. אפשר להגדיר מחשב כזה בחשבון Google Cloud או AWS שלך."
+            "value" : "ההגדרות והקבצים של הרשת הזו נמצאים במכשירים שלך. לכן אי אפשר לשכור כאן מובלעת, אבל אפשר להשתמש באחת בענן שלך."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "मुफ़्त प्लान वाला नेटवर्क हमसे क्लाउड कंप्यूटर किराए पर नहीं ले सकता, क्योंकि उसकी स्वीकृतियाँ आपके अपने डिवाइस पर रहती हैं। आप अपने Google Cloud या AWS खाते में एक सेट अप कर सकते हैं।"
+            "value" : "इस नेटवर्क की सेटिंग और फ़ाइलें आपके अपने डिवाइस पर हैं। इसलिए आप यहाँ एन्क्लेव किराये पर नहीं ले सकते, लेकिन अपने क्लाउड में एक इस्तेमाल कर सकते हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jaringan dengan paket gratis tidak dapat menyewa komputer cloud dari kami, karena persetujuannya tetap di perangkat Anda sendiri. Anda dapat menyiapkannya di akun Google Cloud atau AWS Anda sendiri."
+            "value" : "Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enclave di sini, tetapi bisa memakai enclave di cloud Anda sendiri."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una rete con il piano gratuito non può noleggiare da noi un computer cloud, perché le sue approvazioni restano sui tuoi dispositivi. Puoi configurarne uno nel tuo account Google Cloud o AWS."
+            "value" : "Le impostazioni e i file di questa rete sono sui tuoi dispositivi. Per questo qui non puoi noleggiare un’enclave, ma puoi usarne una nel tuo cloud."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無料プランのネットワークは、承認がご自身のデバイスに残るため、URnetwork からクラウドコンピューターを借りることはできません。ご自身の Google Cloud または AWS アカウントには設定できます。"
+            "value" : "このネットワークの設定とファイルは、あなた自身のデバイスにあります。そのため、ここではエンクレーブを借りられませんが、自分のクラウドのエンクレーブは使えます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "무료 플랜 네트워크는 승인이 내 기기에만 남아 있으므로 URnetwork에서 클라우드 컴퓨터를 빌릴 수 없습니다. 내 Google Cloud 또는 AWS 계정에는 설정할 수 있습니다."
+            "value" : "이 네트워크의 설정과 파일은 내 기기에 있습니다. 그래서 여기서는 엔클레이브를 빌릴 수 없지만, 내 클라우드의 엔클레이브는 사용할 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een netwerk met het gratis abonnement kan bij ons geen cloudcomputer huren, omdat de goedkeuringen ervan op je eigen apparaten blijven. Je kunt er een instellen in je eigen Google Cloud- of AWS-account."
+            "value" : "De instellingen en bestanden van dit netwerk staan op je eigen apparaten. Daarom kun je hier geen enclave huren, maar wel een in je eigen cloud gebruiken."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieć z bezpłatnym planem nie może wynająć od nas komputera w chmurze, bo jej zatwierdzenia zostają na twoich własnych urządzeniach. Możesz skonfigurować taki komputer na własnym koncie Google Cloud lub AWS."
+            "value" : "Ustawienia i pliki tej sieci są na twoich własnych urządzeniach. Dlatego nie możesz tu wynająć enklawy, ale możesz użyć enklawy we własnej chmurze."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma rede com o plano gratuito não pode alugar connosco um computador na nuvem, porque as aprovações dela ficam nos seus próprios dispositivos. Pode configurar um na sua própria conta Google Cloud ou AWS."
+            "value" : "As definições e os ficheiros desta rede estão nos seus próprios dispositivos. Por isso, não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma rede no plano gratuito não pode alugar conosco um computador na nuvem, porque as aprovações dela ficam nos seus próprios dispositivos. Você pode configurar um na sua própria conta do Google Cloud ou da AWS."
+            "value" : "As configurações e os arquivos desta rede estão nos seus próprios dispositivos. Por isso, você não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma rede com o plano gratuito não pode alugar connosco um computador na nuvem, porque as aprovações dela ficam nos seus próprios dispositivos. Pode configurar um na sua própria conta Google Cloud ou AWS."
+            "value" : "As definições e os ficheiros desta rede estão nos seus próprios dispositivos. Por isso, não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сеть с бесплатным планом не может арендовать у нас облачный компьютер, потому что её одобрения остаются на ваших собственных устройствах. Вы можете настроить его в собственном аккаунте Google Cloud или AWS."
+            "value" : "Настройки и файлы этой сети находятся на ваших собственных устройствах. Поэтому арендовать анклав здесь нельзя, но можно использовать анклав в вашем собственном облаке."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett nätverk med gratisplanen kan inte hyra en molndator av oss, eftersom dess godkännanden stannar på dina egna enheter. Du kan ställa in en i ditt eget Google Cloud- eller AWS-konto."
+            "value" : "Det här nätverkets inställningar och filer finns på dina egna enheter. Därför kan du inte hyra en enklav här, men du kan använda en i ditt eget moln."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เครือข่ายที่ใช้แพลนฟรีเช่าคอมพิวเตอร์คลาวด์จากเราไม่ได้ เพราะการอนุมัติของเครือข่ายอยู่ในอุปกรณ์ของคุณเอง คุณตั้งค่าเครื่องในบัญชี Google Cloud หรือ AWS ของคุณเองได้"
+            "value" : "การตั้งค่าและไฟล์ของเครือข่ายนี้อยู่ในอุปกรณ์ของคุณเอง คุณจึงเช่าเอนเคลฟที่นี่ไม่ได้ แต่ใช้เอนเคลฟในคลาวด์ของคุณเองได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretsiz plandaki bir ağ bizden bulut bilgisayarı kiralayamaz, çünkü onayları kendi cihazlarınızda kalır. Kendi Google Cloud veya AWS hesabınızda bir tane kurabilirsiniz."
+            "value" : "Bu ağın ayarları ve dosyaları kendi cihazlarınızda. Bu yüzden burada enklav kiralayamazsınız, ama kendi bulutunuzdakini kullanabilirsiniz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мережа з безкоштовним планом не може орендувати в нас хмарний комп’ютер, бо її схвалення залишаються на ваших власних пристроях. Ви можете налаштувати його у власному обліковому записі Google Cloud або AWS."
+            "value" : "Налаштування та файли цієї мережі є на ваших власних пристроях. Тому орендувати анклав тут не можна, але можна використати анклав у вашій власній хмарі."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mạng dùng gói miễn phí không thể thuê máy tính đám mây của chúng tôi, vì các phê duyệt của mạng nằm trên thiết bị của chính bạn. Bạn có thể thiết lập một máy trong tài khoản Google Cloud hoặc AWS của chính mình."
+            "value" : "Cài đặt và tệp của mạng này nằm trên thiết bị của chính bạn. Vì vậy bạn không thể thuê vùng bảo mật ở đây, nhưng có thể dùng một vùng trong đám mây của riêng bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用免费方案的网络无法向我们租用云端电脑，因为它的批准记录保留在你自己的设备上。你可以在自己的 Google Cloud 或 AWS 账号中设置一台。"
+            "value" : "此网络的设置和文件在你自己的设备上。因此你无法在这里租用飞地，但可以使用你自己云中的飞地。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "使用免費方案的網絡無法向我們租用雲端電腦，因為它的批准記錄保留在你自己的裝置上。你可以在自己的 Google Cloud 或 AWS 帳戶中設定一部。"
+            "value" : "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用飛地，但可以使用你自己雲端中的飛地。"
           }
         }
       }
@@ -776504,6 +777936,185 @@
         }
       }
     },
+    "team_rules_left_bridge" : {
+      "comment" : "Access rules (TM7): one of the settings that a save leaves out, or that it saves with its own. The range of addresses that the team’s devices, enclaves and services have on Bridge, URnetwork’s private network between a team’s devices.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عناوين Bridge الخاصة بالفريق"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresy týmu v Bridge"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bridge-Adressen des Teams"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι διευθύνσεις Bridge της ομάδας"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The team’s Bridge addresses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direcciones de Bridge del equipo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direcciones de Bridge del equipo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direcciones de Bridge del equipo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشانی‌های Bridge تیم"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresses Bridge de l’équipe"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כתובות ה-Bridge של הצוות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टीम के Bridge पते"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alamat Bridge tim"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indirizzi Bridge del team"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームの Bridge アドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀의 Bridge 주소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bridge-adressen van het team"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresy Bridge zespołu"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereços Bridge da equipa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereços do Bridge da equipe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endereços Bridge da equipa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адреса Bridge команды"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teamets Bridge-adresser"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่อยู่ Bridge ของทีม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibin Bridge adresleri"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адреси Bridge команди"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Địa chỉ Bridge của nhóm"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "团队的 Bridge 地址"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "團隊的 Bridge 地址"
+          }
+        }
+      }
+    },
     "team_rules_left_other" : {
       "comment" : "Access rules (TM7): one of the settings that a save leaves out, of a kind that this version of the app does not know.",
       "localizations" : {
@@ -780080,6 +781691,364 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "規則只允許部分人這樣做。"
+          }
+        }
+      }
+    },
+    "team_rules_pending" : {
+      "comment" : "Access rules (TM7): in the question before a change is saved, under the heading Saved with this (team_rules_pending_title). Somebody else, who may do so, changed these settings of the team on their own device, and nobody has published them yet. In force = the team’s devices follow it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غيّر شخص آخر هذه الإعدادات، وهي ليست سارية بعد. سيجعلها الحفظ سارية أيضًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato nastavení změnil někdo jiný. Zatím neplatí. Uložením začnou platit také."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Einstellungen hat jemand anderes geändert. Sie gelten noch nicht. Beim Speichern treten sie mit in Kraft."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κάποιος άλλος άλλαξε αυτές τις ρυθμίσεις. Δεν ισχύουν ακόμη. Με την αποθήκευση τίθενται κι αυτές σε ισχύ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Someone else changed these settings. They aren’t in force yet. Saving puts them in force too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra persona cambió estos ajustes. Aún no están en vigor. Al guardar, también entran en vigor."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra persona cambió estos ajustes. Aún no están en vigor. Al guardar, también entran en vigor."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra persona cambió estos ajustes. Aún no están en vigor. Al guardar, también entran en vigor."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شخص دیگری این تنظیمات را تغییر داده است. هنوز اجرا نمی‌شوند. با ذخیره کردن، آن‌ها هم اجرا می‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un d’autre a changé ces réglages. Ils ne sont pas encore en vigueur. L’enregistrement les met aussi en vigueur."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מישהו אחר שינה את ההגדרות האלה. הן עדיין לא בתוקף. השמירה מכניסה גם אותן לתוקף."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ये सेटिंग किसी और ने बदली हैं। ये अभी लागू नहीं हैं। सहेजने पर ये भी लागू हो जाएँगी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orang lain mengubah setelan ini. Setelan ini belum berlaku. Dengan menyimpan, setelan ini juga mulai berlaku."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualcun altro ha cambiato queste impostazioni. Non sono ancora in vigore. Salvando entrano in vigore anche queste."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これらの設定はほかの人が変更したもので、まだ有効になっていません。保存すると、これらも有効になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 사람이 변경한 설정이며 아직 적용되지 않았습니다. 저장하면 이 설정도 적용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iemand anders heeft deze instellingen gewijzigd. Ze gelden nog niet. Als je opslaat, gaan ze ook in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te ustawienia zmienił ktoś inny. Jeszcze nie obowiązują. Po zapisaniu też zaczną obowiązywać."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra pessoa alterou estas definições. Ainda não estão em vigor. Ao guardar, também entram em vigor."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra pessoa mudou estas configurações. Elas ainda não estão em vigor. Ao salvar, elas também entram em vigor."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outra pessoa alterou estas definições. Ainda não estão em vigor. Ao guardar, também entram em vigor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти настройки изменил кто-то другой. Они ещё не действуют. При сохранении они тоже вступят в силу."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Någon annan har ändrat de här inställningarna. De gäller inte än. När du sparar börjar de också gälla."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "มีคนอื่นเปลี่ยนการตั้งค่าเหล่านี้ และยังไม่มีผล เมื่อบันทึก การตั้งค่าเหล่านี้จะมีผลด้วย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ayarları başka biri değiştirdi. Henüz geçerli değiller. Kaydettiğinizde onlar da geçerli olur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ці налаштування змінив хтось інший. Вони ще не чинні. Після збереження вони теж наберуть чинності."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Người khác đã thay đổi các cài đặt này. Chúng chưa có hiệu lực. Khi bạn lưu, chúng cũng có hiệu lực."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些设置由其他人更改，尚未生效。保存后，它们也会生效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些設定由其他人變更，尚未生效。儲存後，它們亦會生效。"
+          }
+        }
+      }
+    },
+    "team_rules_pending_title" : {
+      "comment" : "Access rules (TM7): in the question before a change is saved, the heading over settings that somebody else changed and that come in force together with this save. Each stands with the person who signed it. The opposite section says Left out.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُحفظ مع هذا التغيير"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uloží se zároveň"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird mitgespeichert"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αποθηκεύονται μαζί"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved with this"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda también"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda también"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se guarda también"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "همراه این ذخیره می‌شود"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistré en même temps"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "נשמר יחד עם זה"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसके साथ सहेजा जाएगा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikut disimpan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvato insieme"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一緒に保存されるもの"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "함께 저장되는 항목"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt mee opgeslagen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuje się też"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado em conjunto"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salvo junto"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado em conjunto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранится вместе с этим"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparas samtidigt"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "บันทึกไปพร้อมกัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bununla birlikte kaydedilir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збережеться разом із цим"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Được lưu cùng lúc"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将一并保存"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將一併儲存"
           }
         }
       }
@@ -812157,6 +814126,185 @@
         }
       }
     },
+    "templates_skill_reworded" : {
+      "comment" : "The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the score of the runs that could open the same skill in other words, which shows how much the wording alone changes the result.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مع المهارة بصياغة أخرى"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S dovedností v jiném znění"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Fähigkeit, anders formuliert"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Με τη δεξιότητα, με άλλη διατύπωση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the skill, reworded"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la habilidad, redactada de otro modo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la habilidad, redactada de otro modo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la habilidad, redactada de otro modo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "با مهارت، با نگارشی دیگر"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec la compétence, formulée autrement"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עם המיומנות, בניסוח אחר"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कौशल के साथ, दूसरे शब्दों में"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan keahlian, redaksi lain"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la competenza, formulata diversamente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキルあり（別の表現）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스킬 있음(다른 표현)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met de vaardigheid, anders geformuleerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z umiejętnością, inaczej sformułowaną"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a competência, com outra redação"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a competência, com outra redação"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com a competência, com outra redação"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С навыком в другой формулировке"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med färdigheten, annorlunda formulerad"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เมื่อมีทักษะ ในถ้อยคำอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beceri varken, farklı ifadeyle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З навичкою в іншому формулюванні"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi có kỹ năng, diễn đạt khác"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有该技能时（另一种措辞）"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有該技能時（另一種措辭）"
+          }
+        }
+      }
+    },
     "templates_skill_wordings" : {
       "comment" : "The Bot tab’s program templates (T50 to T53 in DESIGN-UI.md), on measuring and teaching skills. A skill is a file with instructions that a coding model opens when it judges that it needs it. T53: the heading over the texts that were compared: no skill, the skill, and the same skill in other words.",
       "localizations" : {
@@ -841173,6 +843321,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置已從你的網絡中移除。請在此裝置上重新登入，然後輸入你的 12 個單字。"
+          }
+        }
+      }
+    },
+    "waiting_code_signature" : {
+      "comment" : "The page of a signed-in device of a team that is not in its network yet, after its Owner entered their recovery code there (12 words the person wrote down). The code alone isn’t enough, or no longer. To sign = that person approves the device on a device of their own. To get in = to be let into the network, not to open a door. Owner and admin are roles of a team.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يجب أن يوقّع مشرف أو مالك آخر قبل أن يحصل هذا الجهاز على الوصول. اطلب ذلك من أحدهم."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Než toto zařízení získá přístup, musí podepsat správce nebo jiný vlastník. Požádejte někoho z nich."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevor dieses Gerät Zugang bekommt, muss ein Administrator oder ein anderer Inhaber signieren. Bitte einen von ihnen darum."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Πριν αποκτήσει πρόσβαση αυτή η συσκευή, πρέπει να υπογράψει ένας διαχειριστής ή άλλος ιδιοκτήτης. Ζητήστε το από έναν από αυτούς."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An admin or another Owner has to sign before this device gets in. Ask one of them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador u otro propietario tiene que firmar antes de que este dispositivo obtenga acceso. Pídeselo a uno de ellos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador u otro propietario tiene que firmar antes de que este dispositivo obtenga acceso. Pídeselo a uno de ellos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador u otro propietario tiene que firmar antes de que este dispositivo obtenga acceso. Pídeselo a uno de ellos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیش از آنکه این دستگاه دسترسی پیدا کند، یک مدیر یا مالک دیگری باید امضا کند. از یکی از آن‌ها بخواهید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrateur ou un autre propriétaire doit signer avant que cet appareil obtienne l’accès. Demandez-le à l’un d’eux."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מנהל או בעלים אחר צריך לחתום לפני שהמכשיר הזה יקבל גישה. יש לבקש זאת מאחד מהם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस डिवाइस को एक्सेस मिलने से पहले किसी व्यवस्थापक या दूसरे मालिक को हस्ताक्षर करने होंगे। उनमें से किसी से कहें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin atau Pemilik lain harus menandatangani sebelum perangkat ini mendapat akses. Minta salah satu dari mereka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un amministratore o un altro proprietario deve firmare prima che questo dispositivo abbia accesso. Chiedilo a uno di loro."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスがアクセスを得るには、管理者または別のオーナーの署名が必要です。いずれかの人に依頼してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기가 접근 권한을 얻으려면 관리자나 다른 소유자가 서명해야 합니다. 그중 한 명에게 요청하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een beheerder of een andere eigenaar moet ondertekenen voordat dit apparaat toegang krijgt. Vraag het een van hen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zanim to urządzenie dostanie dostęp, musi podpisać administrator lub inny właściciel. Poproś o to jedną z tych osób."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador ou outro proprietário tem de assinar antes de este dispositivo obter acesso. Peça a um deles."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador ou outro proprietário precisa assinar antes que este dispositivo tenha acesso. Peça a um deles."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador ou outro proprietário tem de assinar antes de este dispositivo obter acesso. Peça a um deles."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прежде чем это устройство получит доступ, администратор или другой владелец должен поставить подпись. Попросите одного из них."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En administratör eller en annan ägare måste signera innan den här enheten får tillgång. Be någon av dem."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้ดูแลระบบหรือเจ้าของคนอื่นต้องลงนามก่อน อุปกรณ์นี้จึงจะเข้าถึงได้ ขอให้คนใดคนหนึ่งลงนาม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu cihaz erişim kazanmadan önce bir yöneticinin veya başka bir sahibin imzalaması gerekir. Bunu onlardan birinden isteyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перш ніж цей пристрій отримає доступ, адміністратор або інший власник має поставити підпис. Попросіть когось із них."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một quản trị viên hoặc Chủ sở hữu khác phải ký thì thiết bị này mới có quyền truy cập. Hãy nhờ một trong số họ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要一位管理员或另一位所有者签名，此设备才能获得访问权限。请联系其中一位。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要一位管理員或另一位擁有人簽署，此裝置才能獲得存取權。請聯絡其中一位。"
           }
         }
       }

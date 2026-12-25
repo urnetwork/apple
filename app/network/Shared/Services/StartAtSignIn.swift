@@ -40,11 +40,11 @@ final class StartAtSignIn: ObservableObject {
     private let item: StartAtSignInItem
     /// the person's own choice: the app's provider changes the login item no
     /// more
-    private let chose: () -> Void
+    private let chose: @MainActor () -> Void
 
     init(
         item: StartAtSignInItem = SMAppService.mainApp,
-        chose: @escaping () -> Void = { AppProviderHost.userChoseLoginItem() }
+        chose: @escaping @MainActor () -> Void = { AppProviderHost.userChoseLoginItem() }
     ) {
         self.item = item
         self.chose = chose

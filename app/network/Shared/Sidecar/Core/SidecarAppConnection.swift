@@ -227,9 +227,6 @@ final class SidecarAppConnection {
     private func open() -> SdkSidecarAppHost? {
         guard let settings = SdkDefaultSidecarAppHostSettings(), let root = Self.stateRoot() else { return nil }
         settings.stateRoot = root.path
-        // where the Bot's sessions keep their files, so that a sign-out and the
-        // erase of a deleted network count and take them too
-        settings.workspaceDirectory = BotWorkspace.path
         #if os(iOS)
         settings.hostClass = SdkSidecarHostClassIos
         #else
@@ -342,7 +339,7 @@ final class SidecarAppConnection {
             closed()
             return
         }
-        host.close(withCallback: SidecarAppClosed(closed))
+        host.close(with: SidecarAppClosed(closed))
     }
 
     private func holdAwake(_ isHeld: Bool) {

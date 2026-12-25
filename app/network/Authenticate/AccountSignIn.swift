@@ -41,9 +41,9 @@ enum AccountSignInEnd: Equatable {
         case .kept, .retired:
             return nil
         case .otherAccount:
-            return sidecarText("account_sign_in_other")
+            return sidecarText("account_sign_in_other_account")
         case .failed:
-            return String(localized: "There was an error logging in")
+            return sidecarText("account_sign_in_not_kept")
         }
     }
 }

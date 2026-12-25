@@ -99,6 +99,9 @@ struct MessageScreen: SidecarScreenValue, CustomStringConvertible {
     var unsubscribe = SdkSidecarMailUnsubscribeNone
     var canUnsubscribe = false
     var unsubscribeErrorId = ""
+    /// the rule that left the list with this message, an SdkSidecarMailRule*
+    /// name, "" for none
+    var unsubscribedRuleId = ""
     var notice: MailNotice?
 
     /// It is someone's mail, so it is never printed.
@@ -154,6 +157,7 @@ final class MessageController: SidecarScreenController {
         next.unsubscribe = snapshot.unsubscribe?.state ?? SdkSidecarMailUnsubscribeNone
         next.canUnsubscribe = snapshot.unsubscribe?.canSend ?? false
         next.unsubscribeErrorId = snapshot.unsubscribe?.errorId ?? ""
+        next.unsubscribedRuleId = snapshot.unsubscribedRuleId
         next.notice = snapshot.notice.map(MailNotice.init)
         let fits = next.files.apply(snapshot.fileList) { index in
             snapshot.files?.get(index).map {

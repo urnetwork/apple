@@ -186,6 +186,17 @@ struct ModelsTests {
         }
     }
 
+    @Test func aResetThatFailedSaysSoOnItsSheet() {
+        var screen = ModelSettingsScreen()
+        #expect(ModelResetSheet.failure(in: screen) == nil)
+        screen.errorActId = SdkSidecarModelActReset
+        screen.errorId = SdkSidecarModelErrorRefused
+        #expect(ModelResetSheet.failure(in: screen) == sidecarText("models_not_allowed"))
+        // another act's stands on the page
+        screen.errorActId = SdkSidecarModelActTeeOnly
+        #expect(ModelResetSheet.failure(in: screen) == nil)
+    }
+
     // MARK: a mentor (T28)
 
     @Test func aFigureThatNobodyMeasuredSaysSo() throws {

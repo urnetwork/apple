@@ -282,15 +282,13 @@ struct BotSessionsTests {
 
     @Test func aTaskThatWentWithItsControllerIsNotDone() {
         var given = BotAttachedGiven()
-        // the controller opens, and has no task yet
-        #expect(!given.hasEnded(nil) && !given.hasEnded(false))
-        #expect(!given.hasEnded(true))
-        #expect(!given.hasEnded(nil))
-        // another one has none, and was given none
-        #expect(!given.hasEnded(false))
-        #expect(!given.hasEnded(true))
-        #expect(given.hasEnded(false))
-        #expect(!given.hasEnded(false))
+        func ended(_ hasSend: Bool?) -> Bool { given.hasEnded(hasSend) }
+        // the controller opens, has no task yet, and is given one
+        #expect([nil, false, true].map(ended) == [false, false, false])
+        // its sidecar closes: another one has none, and is given the task again
+        #expect([nil, false, true].map(ended) == [false, false, false])
+        // which it is done with, once
+        #expect([false, false].map(ended) == [true, false])
     }
 
     @Test func aFileIsNamedByItsLastPart() {

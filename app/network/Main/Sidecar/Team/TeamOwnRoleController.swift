@@ -141,7 +141,8 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
 
 final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     private let role: SdkSidecarTeamRoleEditViewController
-    // the change that was read last, for the page's Back
+    // the change that was read last, for the page's Back, and what was thrown
+    // away: the page asks on the main thread, and a read is on another
     private let lock = NSLock()
     private var changeId: Int64?
     private var discards = TeamDraftDiscards()
@@ -177,8 +178,10 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
             next.editReasonId = snapshot.editReasonId
             next.errorId = snapshot.errorId
             next.draft = TeamRulesDraft(snapshot.draft)
-            discards.see(next.draft)
-            next.discardCount = discards.count
+            next.discardCount = lock.withLock {
+                discards.see(next.draft)
+                return discards.count
+            }
             next.change = snapshot.change.map(TeamRulesController.change)
             next.rights = sidecarValues(snapshot.rights?.len(), { snapshot.rights?.get($0) }) {
                 .init(id: $0.rightId, isOn: $0.on, isChosen: $0.chosen, reasonId: $0.reasonId)
@@ -261,7 +264,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     func restore() { role.restoreRole() }
 
     func discardDraft() {
-        discards.begin()
+        lock.withLock { discards.begin() }
         role.discardDraft()
     }
     func review() { role.review() }

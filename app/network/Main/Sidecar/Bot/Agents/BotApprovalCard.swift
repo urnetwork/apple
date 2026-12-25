@@ -32,9 +32,17 @@ struct BotApprovalCard: View {
                     ApprovalRequest(approval: request)
                 }
             } acts: {
-                if let reasons = approval.request?.reasons, !reasons.isEmpty {
+                if let request = approval.request, !(request.reasons + request.instead).isEmpty {
                     // the margin that they bring is the card's already
-                    VStack(alignment: .leading, spacing: KitSpace.s) { ApprovalNotes(notes: reasons, tone: .caution) }
+                    VStack(alignment: .leading, spacing: KitSpace.s) {
+                        ApprovalNotes(notes: request.reasons, tone: .caution)
+                        // what helps where this device takes no yes
+                        ApprovalNotes(notes: request.instead)
+                    }
+                    .padding(.horizontal, -KitSpace.edge)
+                }
+                if approval.canApprove, let code = approval.request?.unlockCode, !code.isEmpty {
+                    KitNote(text: UnlockWords.code(code))
                         .padding(.horizontal, -KitSpace.edge)
                 }
                 if approval.canApprove && approval.canDeny {
@@ -74,7 +82,7 @@ struct BotApprovalCard: View {
     private var line: String? {
         switch approval.outcomeId {
         case "":
-            if let request = approval.request, !request.reasons.isEmpty {
+            if let request = approval.request, !(request.reasons + request.instead).isEmpty {
                 return nil
             }
             if approval.canApprove || approval.canDeny {
@@ -87,6 +95,8 @@ struct BotApprovalCard: View {
             return sidecarText("settings_approvals_changed")
         case SdkSidecarApprovalsOutcomePresence:
             return PresenceWords.text(approval.outcomePresenceId) ?? sidecarText("settings_approvals_presence")
+        case SdkSidecarApprovalsOutcomeUnlock:
+            return UnlockWords.outcome(approval.outcomeUnlockId)
         case SdkSidecarApprovalsOutcomeNotHere:
             return elsewhere
         case SdkSidecarApprovalsOutcomeRefused:

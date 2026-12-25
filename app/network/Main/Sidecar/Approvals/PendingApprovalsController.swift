@@ -37,6 +37,8 @@ struct PendingApprovalsScreen: SidecarScreenValue {
     var outcomeText = ""
     /// why the person's check did not pass, an SdkSidecarPresenceKey*
     var outcomePresenceId = ""
+    /// why this Mac was not unlocked for it, an SdkSidecarUnlock*
+    var outcomeUnlockId = ""
 }
 
 /// One item whole, as a decision signs it.
@@ -94,6 +96,9 @@ struct PendingApproval {
     /// why this device can't sign its answer, an SdkSidecarPresenceKey*, so
     /// that another of the person's devices decides it; "" where this one does
     var elsewhereId = ""
+    /// what an agent on this Mac asks, which its unlock approves: the code that
+    /// the system's prompt shows too, "" where approving asks for no unlock
+    var unlockCode = ""
     /// what approving does
     let meanings: [ApprovalNote]
     let warnings: [ApprovalNote]
@@ -160,6 +165,7 @@ final class PendingApprovalsController: SidecarScreenController {
             next.outcomeId = snapshot.outcomeId
             next.outcomeText = snapshot.outcomeText
             next.outcomePresenceId = snapshot.outcomePresenceId
+            next.outcomeUnlockId = snapshot.outcomeUnlockId
             return next.rows.apply(snapshot.list) { index in
                 snapshot.rows?.get(index).map {
                     .init(
@@ -238,6 +244,7 @@ extension PendingApproval {
         reasons = ApprovalNote.list(detail.reasons)
         instead = detail.instead.map { [ApprovalNote($0)] } ?? []
         elsewhereId = detail.elsewhereId
+        unlockCode = detail.asksUnlock ? detail.unlockCode : ""
         meanings = ApprovalNote.list(detail.meanings)
         warnings = ApprovalNote.list(detail.warnings)
         lines = ApprovalLine.list(detail.fields)

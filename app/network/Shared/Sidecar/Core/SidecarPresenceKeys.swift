@@ -37,7 +37,8 @@ protocol SidecarPresenceChip {
     func create(_ name: String) throws -> Data
     func has(_ name: String) throws -> Bool
     /// Asks the person, for `reason`, and signs the SHA-256 of `message`.
-    func sign(_ name: String, _ message: Data, reason: String) throws -> Data
+    /// `context` is this act's own, and its end takes the prompt away.
+    func sign(_ name: String, _ message: Data, reason: String, in context: LAContext) throws -> Data
     /// `has` says whether it went.
     func remove(_ name: String)
 }
@@ -106,9 +107,7 @@ struct SecureEnclavePresenceChip: SidecarPresenceChip {
         }
     }
 
-    func sign(_ name: String, _ message: Data, reason: String) throws -> Data {
-        // a context of this act's own: no earlier yes counts for it
-        let context = LAContext()
+    func sign(_ name: String, _ message: Data, reason: String, in context: LAContext) throws -> Data {
         context.touchIDAuthenticationAllowableReuseDuration = 0
         context.localizedReason = reason
         defer { context.invalidate() }
@@ -188,7 +187,8 @@ final class SidecarPresenceKeys: NSObject, SdkSidecarPresenceKeyHostProtocol {
             return SdkNewSidecarPresenceKeyAnswer(SdkSidecarPresenceKeyFailed, nil)
         }
         let reason = reason(actId ?? "", subjectId ?? "")
-        return answer(name) { try chip.sign($0, message, reason: reason) }
+        // a context of this act's own: no earlier yes counts for it
+        return answer(name) { try chip.sign($0, message, reason: reason, in: LAContext()) }
     }
 
     /// Whether it went is findPresenceKey's to say: the sdk calls a key removed

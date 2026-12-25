@@ -108355,7 +108355,7 @@
       }
     },
     "Device name" : {
-      "comment" : "Used in Main/Account/Settings/SettingsView.swift.",
+      "comment" : "A device’s name: the label of its field in Settings, and Pending approvals, the name that a new device gave itself.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -257477,7 +257477,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teile"
+            "value" : "Teilen"
           }
         },
         "el" : {

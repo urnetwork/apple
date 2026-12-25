@@ -242,6 +242,11 @@ final class SidecarAppConnection {
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
         host.setGoAppEngine(SidecarGoAppEngineHost())
+        #if os(macOS)
+        host.setPersonUnlock(SidecarPersonUnlock(
+            chip: SidecarKeychainStore.bundleAccessGroup().map(SecureEnclavePresenceChip.init)
+        ))
+        #endif
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
@@ -328,6 +333,9 @@ final class SidecarAppConnection {
         pauseTask = .invalid
     }
     #else
+    /// An enclave is being made that can't be finished after a quit.
+    var quitLosesEnclave: Bool { host?.quitLosesEnclave() ?? false }
+
     /// The app quits: the sidecar closes and keeps its state. What it was
     /// doing goes on at the next start.
     func close(_ closed: @escaping () -> Void) {

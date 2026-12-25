@@ -701,14 +701,7 @@ tests below ran on a Mac.
   extension misses Darwin notifications.
 - **The notification (2026-10-28).** The extension posts it
   (`TransportDelayNotification` in `TransportDelayActivityController.swift`).
-  The toggle reads "Notify me when my internet is slow" (§6). The Developer
-  screen keeps the scripted episode and an on-screen log.
-- **The episode drives the pill too (2026-10-28).** While its slow part plays,
-  `TransportDelayStore` shows the episode's reading in place of the device's
-  (`TransportDelayStore.reading(device:simulationStartedAt:now:)`), stepping
-  at each change of the script. The pill therefore runs through levels 2, 4
-  and 3, then recovers at 75 s, on a phone with no slow network. It still
-  needs the device remote linked.
+  The toggle reads "Notify me when my internet is slow" (§6).
 - **One banner per slow episode (2026-12-03, §5.5).**
   - `TransportDelayActivityPolicy` opens an episode at `start`. It returns
     `resume` when the activity appears again before the level has been normal
@@ -742,12 +735,12 @@ tests below ran on a Mac.
   - Android, Windows and Linux do the same since 2026-12-04.
   - The pure files and their tests ran on a Mac that stayed awake. Not yet
     seen on a phone.
-- **For a phone test.**
-  - Extension log lines tagged `live-activity`: every post, removal and error.
-  - A Developer-screen "Slow internet episode" (`TransportDelaySimulation`).
-    It plays a scripted slow spell in the extension: level 2 from 0 s, 4 at
-    40 s, 3 at 55 s, normal at 75 s. The notice starts at 30 s, updates at
-    40 s and 55 s, shows the recovered state at 90 s and ends at 93 s.
+- **For a phone test.** The extension logs every post, removal and error under
+  the tag `live-activity`. The Developer screen's scripted episode and its log
+  were removed on 2026-12-25; the tests keep the script
+  (`TransportDelayEpisodeScript`): level 2 from 0 s, 4 at 40 s, 3 at 55 s,
+  normal at 75 s. The notice starts at 30 s, updates at 40 s and 55 s, shows
+  the recovered state at 90 s and ends at 93 s.
 - **Mac.** The toolbar shows the iOS pill; the details popover is gone. The
   amber "worse" number is the larger delay.
 - **Pill exit.** On a fade to 0 the pill waits until its last square starts
@@ -892,7 +885,7 @@ tests below ran on a Mac.
     (`scripts/fetch-deps.sh`).
 - Check on devices:
   - the pill, its motion and its recovered hold. Checked on an iPhone on
-    2026-10-28 with the Developer episode: it looks good. Android, Windows and
+    2026-10-28 with a scripted episode: it looks good. Android, Windows and
     Linux are still to check;
   - notification rendering and dwell timing;
   - Reduce Motion;

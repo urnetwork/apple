@@ -170,9 +170,9 @@ struct SlowInternetWidgetPillTests {
         var last: TransportDelaySnapshot?
         var reloads: [String] = []
         var elapsed: TimeInterval = 0
-        while elapsed <= 2 * TransportDelaySimulation.duration {
+        while elapsed <= 2 * TransportDelayEpisodeScript.duration {
             let at = now.addingTimeInterval(elapsed)
-            let reading = TransportDelaySimulation.reading(elapsed: elapsed) ?? .normal
+            let reading = TransportDelayEpisodeScript.reading(elapsed: elapsed) ?? .normal
             _ = policy.step(.reading(reading), now: at)
             let written = TransportDelaySnapshot(
                 updatedAt: at,
@@ -185,7 +185,7 @@ struct SlowInternetWidgetPillTests {
                 reloads.append("\(Int(elapsed)) \(pill.map { "level \($0.level)" } ?? "hidden")")
             }
             last = written
-            let change = TransportDelaySimulation.nextChange(after: elapsed)
+            let change = TransportDelayEpisodeScript.nextChange(after: elapsed)
             let deadline = policy.nextDeadline(now: at).map { $0.timeIntervalSince(now) }
             guard let next = [change, deadline].compactMap({ $0 }).min() else {
                 break

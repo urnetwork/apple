@@ -10,92 +10,7 @@ import SwiftUI
 import URnetworkSdk
 
 /**
- * Read-only snapshot of the reliability behavior currently in effect on the
- * extension device: the runtime override when one is set, the shipped
- * defaults otherwise. Display only -- edits never round-trip through this
- * snapshot (see `ReliabilityStore.updateSettings`), so a field added on the
- * sdk side can never be zeroed by an app that does not know about it yet.
- */
-struct ReliabilitySettings: Equatable {
-    var udpTeardownSignal: Bool = false
-    var quicRebindOnExitLoss: Bool = false
-    var dialFailureRerace: Bool = false
-    var tcpCollapseMaxHoldMillis: Int64 = 0
-    var sendStallTimeoutMillis: Int64 = 0
-    var clusterAffinityFallback: Bool = false
-    var serverNameAffinityBridge: Bool = false
-    var sequenceIdleTimeoutMillis: Int64 = 0
-    var tcpSequenceIdleTimeoutMillis: Int64 = 0
-    var blackholeReceiveTimeoutMillis: Int64 = 0
-    var maxFlowsPerExit: Int32 = 0
-    var affinityStickyPastCap: Bool = false
-    var quarantineGroupFollow: Bool = false
-    var groupFollowWindowMillis: Int64 = 0
-    var uplinkStalenessGateMillis: Int64 = 0
-    var softVerdictDemote: Bool = false
-    var removalBudgetCount: Int32 = 0
-    var removalBudgetWindowMillis: Int64 = 0
-    var standingReserve: Bool = false
-    var effectiveTierSelection: Bool = false
-    var minBlackholeDestinations: Int32 = 0
-    var blackholeLoadCorroboration: Int32 = 0
-    var providerProbe: Bool = false
-    var probeTimeoutMillis: Int64 = 0
-    var probeSampleHostCount: Int32 = 0
-    var probeSilenceWarnStreak: Int32 = 0
-    var evaluationPoolMultiple: Int32 = 0
-    var formationPollTimeoutMillis: Int64 = 0
-    var busyProbe: Bool = false
-    var busyProbeBudgetMillis: Int64 = 0
-    var schedulerPauseToleranceMillis: Int64 = 0
-    var schedulerPauseRecoveryTimeoutMillis: Int64 = 0
-    var blackholeConnectComparativeTimeoutMillis: Int64 = 0
-    var heartbeatIntervalMillis: Int64 = 0
-
-    init() {}
-
-    init(_ settings: SdkReliabilitySettings) {
-        udpTeardownSignal = settings.udpTeardownSignal
-        quicRebindOnExitLoss = settings.quicRebindOnExitLoss
-        dialFailureRerace = settings.dialFailureRerace
-        tcpCollapseMaxHoldMillis = settings.tcpCollapseMaxHoldMillis
-        sendStallTimeoutMillis = settings.sendStallTimeoutMillis
-        clusterAffinityFallback = settings.clusterAffinityFallback
-        serverNameAffinityBridge = settings.serverNameAffinityBridge
-        sequenceIdleTimeoutMillis = settings.sequenceIdleTimeoutMillis
-        tcpSequenceIdleTimeoutMillis = settings.tcpSequenceIdleTimeoutMillis
-        blackholeReceiveTimeoutMillis = settings.blackholeReceiveTimeoutMillis
-        maxFlowsPerExit = settings.maxFlowsPerExit
-        affinityStickyPastCap = settings.affinityStickyPastCap
-        quarantineGroupFollow = settings.quarantineGroupFollow
-        groupFollowWindowMillis = settings.groupFollowWindowMillis
-        uplinkStalenessGateMillis = settings.uplinkStalenessGateMillis
-        softVerdictDemote = settings.softVerdictDemote
-        removalBudgetCount = settings.removalBudgetCount
-        removalBudgetWindowMillis = settings.removalBudgetWindowMillis
-        standingReserve = settings.standingReserve
-        effectiveTierSelection = settings.effectiveTierSelection
-        minBlackholeDestinations = settings.minBlackholeDestinations
-        blackholeLoadCorroboration = settings.blackholeLoadCorroboration
-        providerProbe = settings.providerProbe
-        probeTimeoutMillis = settings.probeTimeoutMillis
-        probeSampleHostCount = settings.probeSampleHostCount
-        probeSilenceWarnStreak = settings.probeSilenceWarnStreak
-        evaluationPoolMultiple = settings.evaluationPoolMultiple
-        formationPollTimeoutMillis = settings.formationPollTimeoutMillis
-        busyProbe = settings.busyProbe
-        busyProbeBudgetMillis = settings.busyProbeBudgetMillis
-        schedulerPauseToleranceMillis = settings.schedulerPauseToleranceMillis
-        schedulerPauseRecoveryTimeoutMillis = settings.schedulerPauseRecoveryTimeoutMillis
-        blackholeConnectComparativeTimeoutMillis = settings.blackholeConnectComparativeTimeoutMillis
-        heartbeatIntervalMillis = settings.heartbeatIntervalMillis
-    }
-}
-
-/**
  * Counters snapshot: what provider failures have cost since the last reset.
- * The reliability controls are judged against these -- an A/B run is reset,
- * set the config, drive the same workload, read the numbers back.
  */
 struct ReliabilityMetrics: Equatable {
     var flowsOpened: Int64 = 0
@@ -187,10 +102,8 @@ struct ReliabilityExit: Identifiable, Equatable {
 
     /**
      * nil for an exit with no client id. The go side always populates one, so
-     * this is latent -- but an exit without an id is not addressable (migrate
-     * parses it back into an Id) and substituting a fresh uuid would mint a
-     * new ForEach identity on every 5s poll, rebuilding the row and sending
-     * garbage to the bridge.
+     * this is latent -- but substituting a fresh uuid would mint a new ForEach
+     * identity on every 5s poll, rebuilding the row.
      */
     init?(_ exit: SdkExit) {
         guard let clientId = exit.clientId?.idStr, !clientId.isEmpty else {
@@ -310,7 +223,8 @@ private func mapExits(_ list: SdkExitList?) -> [ReliabilityExit] {
 
 /**
  * Publishes the live reliability surface for the developer screen: the
- * effective settings, the counters, and the per-exit readout.
+ * counters and the per-exit readout. Read-only: the app overrides none of the
+ * connection's reliability settings.
  *
  * Every DeviceRemote call here is a synchronous rpc round trip to the packet
  * tunnel extension, so they all run off the main actor, serialized on one
@@ -319,10 +233,10 @@ private func mapExits(_ list: SdkExitList?) -> [ReliabilityExit] {
  * `device == nil` (tunnel down) and a replaced device object (extension
  * restart) mid-flight.
  *
- * `settings` is nil whenever the extension has no multi client to override --
- * which on iOS is NOT the same as "no device": the DeviceRemote is created at
- * login and outlives every tunnel session, so a non-nil device says nothing
- * about whether there is anything to configure.
+ * `connected` is false whenever the extension has no multi client -- which on
+ * iOS is NOT the same as "no device": the DeviceRemote is created at login and
+ * outlives every tunnel session, so a non-nil device says nothing about
+ * whether there is anything to measure.
  */
 @MainActor
 class ReliabilityStore: ObservableObject {
@@ -335,32 +249,22 @@ class ReliabilityStore: ObservableObject {
      */
     static let pollInterval: TimeInterval = 5
 
-    @Published private(set) var settings: ReliabilitySettings? = nil
+    /**
+     * There is a multi client behind the bridge: the device answers its
+     * effective settings, and nil while the tunnel is down, when the screen
+     * shows a connect hint. This is the ONLY honest connected signal on iOS:
+     * the device itself is created at login and exists whether or not the
+     * tunnel is up.
+     */
+    @Published private(set) var connected = false
     @Published private(set) var metrics: ReliabilityMetrics? = nil
     @Published private(set) var exits: [ReliabilityExit] = []
-    @Published private(set) var lastAction: String? = nil
-
-    /**
-     * nil settings means there is no multi client behind the bridge -- the
-     * tunnel is down, so the controls have nothing to act on and the screen
-     * shows a connect hint rather than reporting defaults that are not in
-     * force. This is the ONLY honest connected signal on iOS: the device
-     * itself is created at login and exists whether or not the tunnel is up.
-     */
-    var connected: Bool {
-        settings != nil
-    }
 
     private var device: SdkDeviceRemote?
 
     /**
-     * Every DeviceRemote call runs here: off the main thread, and serialized.
-     *
-     * Serialization is load-bearing, not hygiene. A settings mutation is a
-     * read-modify-write of the FULL struct, so two overlapping mutations lose
-     * a field -- the second reads before the first has written, then reverts
-     * it with its own full-struct write. Reads share the queue too, so a poll
-     * can never publish a snapshot it read halfway through a write.
+     * Every DeviceRemote call runs here: off the main thread, and serialized,
+     * so a read never overlaps the reset of the counters.
      */
     private let bridgeQueue = DispatchQueue(label: "com.urnetwork.ReliabilityStore.bridge")
 
@@ -391,10 +295,9 @@ class ReliabilityStore: ObservableObject {
         stopPolling()
         device = nil
 
-        settings = nil
+        connected = false
         metrics = nil
         exits = []
-        lastAction = nil
     }
 
     /**
@@ -441,15 +344,15 @@ class ReliabilityStore: ObservableObject {
         let generation = self.generation
         bridgeQueue.async { [weak self] in
             // each getter is a synchronous rpc round trip; never on the main
-            // actor, and never overlapping a write on this queue.
-            // settings is nil with no multi client behind the bridge; metrics
-            // and the exit list honestly degrade to zeros and empty
-            let settings = device.getReliabilitySettings().map { ReliabilitySettings($0) }
+            // actor. The settings are nil with no multi client behind the
+            // bridge; metrics and the exit list honestly degrade to zeros and
+            // empty
+            let connected = device.getReliabilitySettings() != nil
             let metrics = device.getReliabilityMetrics().map { ReliabilityMetrics($0) }
             let exits = mapExits(device.getExits())
             Task { @MainActor [weak self] in
                 self?.publish(
-                    settings: settings,
+                    connected: connected,
                     metrics: metrics,
                     exits: exits,
                     generation: generation
@@ -459,7 +362,7 @@ class ReliabilityStore: ObservableObject {
     }
 
     private func publish(
-        settings: ReliabilitySettings?,
+        connected: Bool,
         metrics: ReliabilityMetrics?,
         exits: [ReliabilityExit],
         generation: Int
@@ -467,8 +370,8 @@ class ReliabilityStore: ObservableObject {
         guard generation == self.generation else {
             return
         }
-        if settings != self.settings {
-            self.settings = settings
+        if connected != self.connected {
+            self.connected = connected
         }
         if metrics != self.metrics {
             self.metrics = metrics
@@ -479,140 +382,18 @@ class ReliabilityStore: ObservableObject {
     }
 
     /**
-     * Applies one settings change as a read-modify-write of the FULL settings
-     * struct against a FRESH read from the device, serialized against every
-     * other bridge call.
-     *
-     * Two traps meet here. Writing back a CACHED snapshot would apply a
-     * partly-or-wholly zero-valued struct (`setReliabilitySettings` takes the
-     * whole thing), silently turning every other reliability fix off. And a
-     * fresh read of NIL means there is no multi client to override at all --
-     * writing then would install an all-zero override that the bridge's sync
-     * state re-applies when the extension starts, disabling the entire
-     * reliability stack for the session. Neither is hypothetical on iOS,
-     * where the device exists from login onward regardless of the tunnel.
-     */
-    func updateSettings(_ mutate: @escaping (SdkReliabilitySettings) -> Void) {
-        guard let device = self.device else {
-            return
-        }
-        let generation = self.generation
-        bridgeQueue.async { [weak self] in
-            guard let sdkSettings = device.getReliabilitySettings() else {
-                // nothing to override; publish the nil so the screen falls
-                // back to the connect hint instead of showing dead controls
-                Task { @MainActor [weak self] in
-                    self?.publishSettings(nil, generation: generation)
-                }
-                return
-            }
-            mutate(sdkSettings)
-            device.setReliabilitySettings(sdkSettings)
-            // read back the now-effective values so the ui reflects what the
-            // device actually applied, not what was asked for
-            let settings = device.getReliabilitySettings().map { ReliabilitySettings($0) }
-            Task { @MainActor [weak self] in
-                self?.publishSettings(settings, generation: generation)
-            }
-        }
-    }
-
-    private func publishSettings(_ settings: ReliabilitySettings?, generation: Int) {
-        guard generation == self.generation else {
-            return
-        }
-        if settings != self.settings {
-            self.settings = settings
-        }
-    }
-
-    /**
-     * Clears the runtime override, restoring the shipped behavior -- the "put
-     * it back" that makes every experiment undoable.
-     */
-    func resetSettings() {
-        performAction("reset to shipped defaults") { device in
-            _ = device.resetReliabilitySettings()
-        }
-    }
-
-    /**
-     * Zeroes the counters so a run starts clean. The A/B cycle is: reset, set
-     * the config, drive the same workload, read the numbers back.
+     * Zeroes the counters, so a run starts clean. It changes nothing about
+     * the connection.
      */
     func resetMetrics() {
-        performAction("reset measurements") { device in
-            _ = device.resetReliabilityMetrics()
-        }
-    }
-
-    /**
-     * Hands one exit's movable (established QUIC) flows to live replacements
-     * now, while the exit stays alive -- the drain-style hand-off on demand.
-     * Nothing is killed: TCP and anything unplaceable keeps working where it
-     * is.
-     */
-    func migrateExit(_ exit: ReliabilityExit) {
-        performAction("migrate exit \(exit.label)") { device in
-            _ = device.migrateExit(exit.id)
-        }
-    }
-
-    // There is no per-exit probe: connect exposes only a full sweep
-    // (ProbeAllExits), and the android developer screen has no per-row probe
-    // either, so the sweep below is the whole probing surface.
-
-    /**
-     * Fires a qualification probe pass at every exit right now. Non-blocking;
-     * the Probes counter moves as the passes complete. No-op while provider
-     * probing is off.
-     */
-    func probeAllExits() {
-        performAction("probe all exits") { device in
-            _ = device.probeAllExits()
-        }
-    }
-
-    /**
-     * Fires the platform network-change path on demand -- the uplink epoch
-     * reset and the transport kick a real wifi-to-cellular migration triggers
-     * -- so the storm drill the uplink gate exists for is one tap instead of
-     * physically moving between networks.
-     */
-    func simulateNetworkChange() {
-        performAction("simulate network change") { device in
-            _ = device.simulateNetworkChange()
-        }
-    }
-
-    /**
-     * Runs one action on the bridge queue and records it.
-     *
-     * `description` names what was ASKED FOR, never what happened: every
-     * action on the frozen contract returns void, and each one is a silent
-     * no-op when there is no multi client behind the rpc. Reporting
-     * "Simulated network change" when nothing happened is exactly the
-     * mechanism-with-no-field-observable-signal failure this screen exists to
-     * catch. The counters and exit rows refreshed underneath are the evidence.
-     */
-    private func performAction(_ description: String, _ action: @escaping (SdkDeviceRemote) -> Void) {
         guard let device = self.device else {
             return
         }
-        let generation = self.generation
         bridgeQueue.async { [weak self] in
-            action(device)
+            _ = device.resetReliabilityMetrics()
             Task { @MainActor [weak self] in
-                self?.finishAction(description, generation: generation)
+                self?.refresh()
             }
         }
-    }
-
-    private func finishAction(_ description: String, generation: Int) {
-        guard generation == self.generation else {
-            return
-        }
-        lastAction = "Requested: \(description)"
-        refresh()
     }
 }

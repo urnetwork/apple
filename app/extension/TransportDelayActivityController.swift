@@ -13,10 +13,7 @@
 //
 //  A notification needs no app process, so it shows with the app suspended or
 //  closed. Every post, removal and error is written to the extension's
-//  diagnostics log (TunnelDiagnosticLog, tag `live-activity`). While the
-//  Developer screen's scripted episode plays (TransportDelaySimulation), it
-//  stands in for the device's readings, so a phone test needs no slow
-//  network.
+//  diagnostics log (TunnelDiagnosticLog, tag `live-activity`).
 //
 //  All work happens on one serial queue; the listener's callbacks hop onto
 //  it. No SwiftUI here.
@@ -44,8 +41,6 @@ final class TransportDelayActivityController {
     private var policy = TransportDelayActivityPolicy()
     private var phoneSleep = TransportDelaySleep()
     private var deadlineTimer: DispatchSourceTimer?
-    // steps at each change of a scripted episode's reading
-    private var simulationTimer: DispatchSourceTimer?
     private var lines = TunnelDiagnosticLineFilter(limit: TransportDelayActivityController.logLineLimit)
     // what the notification shows over the policy's episodes
     private var notice = TransportDelayNotice()
@@ -89,12 +84,10 @@ final class TransportDelayActivityController {
                 let reading = TransportDelayReading(delay)
                 self?.queue.async {
                     guard let self, self.running else { return }
-                    // a scripted episode stands in for the device while it plays
-                    self.step(.reading(self.simulatedReading() ?? reading))
+                    self.step(.reading(reading))
                 }
             })
             step(.reading(currentReading()))
-            scheduleSimulation()
 
             Self.current = self
             Self.registerSettingObserver()
@@ -119,7 +112,7 @@ final class TransportDelayActivityController {
         }
     }
 
-    /// Releases the listener and the timers and withdraws the notice (a sign
+    /// Releases the listener and the timer and withdraws the notice (a sign
     /// out, a superseded start, the session closing).
     func close() {
         queue.sync { [self] in
@@ -144,8 +137,6 @@ final class TransportDelayActivityController {
         sub = nil
         deadlineTimer?.cancel()
         deadlineTimer = nil
-        simulationTimer?.cancel()
-        simulationTimer = nil
     }
 
     // MARK: Policy
@@ -241,48 +232,8 @@ final class TransportDelayActivityController {
         deadlineTimer = timer
     }
 
-    // MARK: Simulation
-
-    /// The scripted episode's reading while one plays, else nil.
-    private func simulatedReading(now: Date = Date()) -> TransportDelayReading? {
-        guard let startedAt = TransportDelayLiveActivitySetting.simulationStartedAt() else {
-            return nil
-        }
-        return TransportDelaySimulation.reading(elapsed: now.timeIntervalSince(startedAt))
-    }
-
-    /// The reading the policy steps on: the episode's while one plays, else
-    /// the device's.
     private func currentReading() -> TransportDelayReading {
-        simulatedReading() ?? TransportDelayReading(device.getTransportDelay())
-    }
-
-    /// While an episode plays, steps at its next change, the end of its slow
-    /// part included. The device's listener does not fire for it.
-    private func scheduleSimulation() {
-        simulationTimer?.cancel()
-        simulationTimer = nil
-        guard let startedAt = TransportDelayLiveActivitySetting.simulationStartedAt() else {
-            return
-        }
-        let elapsed = Date().timeIntervalSince(startedAt)
-        guard let next = TransportDelaySimulation.nextChange(after: elapsed) else {
-            return
-        }
-        let timer = DispatchSource.makeTimerSource(queue: queue)
-        // a little past the change, so the read there lands on the new
-        // reading; on the wall clock, which the script is timed by, so a
-        // delayed start is not pushed back by the time the phone slept
-        timer.schedule(wallDeadline: .now() + max(0, next - elapsed) + 0.05, leeway: .milliseconds(250))
-        timer.setEventHandler { [weak self] in
-            guard let self, self.running else { return }
-            let reading = self.currentReading()
-            self.write("simulation level=\(reading.level)")
-            self.step(.reading(reading))
-            self.scheduleSimulation()
-        }
-        timer.resume()
-        simulationTimer = timer
+        TransportDelayReading(device.getTransportDelay())
     }
 
     /// Publishes the reading and the policy's content, when either changed
@@ -334,15 +285,7 @@ final class TransportDelayActivityController {
     private func settingChanged() {
         queue.async { [weak self] in
             guard let self, self.running else { return }
-            let simulation = TransportDelayLiveActivitySetting.simulationStartedAt().map {
-                "at \(Int(Date().timeIntervalSince($0).rounded()))s"
-            } ?? "off"
-            self.write(
-                "setting=\(TransportDelayLiveActivitySetting.isEnabled())"
-                + " simulation=\(simulation)"
-            )
-            // an episode started or stopped changes the reading, not just the toggle
-            self.scheduleSimulation()
+            self.write("setting=\(TransportDelayLiveActivitySetting.isEnabled())")
             self.step(.reading(self.currentReading()))
         }
     }
@@ -372,8 +315,6 @@ final class TransportDelayActivityController {
     private func write(_ line: String) {
         guard let admitted = lines.admit(line) else { return }
         diagnosticLog.write(tag: Self.logTag, line: admitted)
-        // the Developer screen's copy, for a phone test without a Mac
-        TransportDelayActivityLog.append(admitted, key: TransportDelayActivityLog.extensionKey, source: "ext")
     }
 }
 

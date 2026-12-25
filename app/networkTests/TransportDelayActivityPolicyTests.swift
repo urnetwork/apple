@@ -971,12 +971,11 @@ struct TransportDelaySharedStateTests {
 }
 
 /**
- * The scripted episode (TransportDelaySimulation), stepped the way the
+ * A scripted episode (TransportDelayEpisodeScript), stepped the way the
  * extension steps it: at each change of the script and at each of the
- * policy's deadlines. Within the episode the notice must start, update and
- * end, so one phone test sees each post and the removal.
+ * policy's deadlines. The notice starts, updates, recovers and ends.
  */
-struct TransportDelaySimulationTests {
+struct TransportDelayEpisodeScriptTests {
 
     typealias Policy = TransportDelayActivityPolicy
 
@@ -987,9 +986,9 @@ struct TransportDelaySimulationTests {
         _ = policy.step(.enabled(true), now: t0)
         var summary: [String] = []
         var elapsed: TimeInterval = 0
-        while elapsed <= 2 * TransportDelaySimulation.duration {
+        while elapsed <= 2 * TransportDelayEpisodeScript.duration {
             let now = t0.addingTimeInterval(elapsed)
-            let reading = TransportDelaySimulation.reading(elapsed: elapsed) ?? .normal
+            let reading = TransportDelayEpisodeScript.reading(elapsed: elapsed) ?? .normal
             switch policy.step(.reading(reading), now: now) {
             case .start(let content):
                 summary.append("\(Int(elapsed)) start \(content.level)")
@@ -1002,7 +1001,7 @@ struct TransportDelaySimulationTests {
             case nil:
                 break
             }
-            let change = TransportDelaySimulation.nextChange(after: elapsed)
+            let change = TransportDelayEpisodeScript.nextChange(after: elapsed)
             let deadline = policy.nextDeadline(now: now).map { $0.timeIntervalSince(t0) }
             guard let next = [change, deadline].compactMap({ $0 }).min() else {
                 break
@@ -1018,54 +1017,6 @@ struct TransportDelaySimulationTests {
             "90 update recovered",
             "93 end",
         ])
-        #expect(TransportDelaySimulation.duration == 93)
-    }
-
-    @Test func theEpisodeIsSlowOnlyForItsSlowPart() {
-        #expect(TransportDelaySimulation.reading(elapsed: -1) == nil)
-        #expect(TransportDelaySimulation.reading(elapsed: 0)?.level == 2)
-        #expect(TransportDelaySimulation.reading(elapsed: 74.9)?.level == 3)
-        #expect(TransportDelaySimulation.reading(elapsed: 75) == nil)
-        #expect(TransportDelaySimulation.nextChange(after: 75) == nil)
-        // a delayed episode's first change is its start
-        #expect(TransportDelaySimulation.nextChange(after: -180) == 0)
-        // down is the worse direction: its delay is the larger, drawn amber
-        let worst = TransportDelaySimulation.reading(elapsed: 40)
-        #expect(worst?.downQuality == 1)
-        #expect(TransportDelayDirection.worse(upDelayMillis: worst?.upDelayMillis ?? 0, downDelayMillis: worst?.downDelayMillis ?? 0) == .down)
-    }
-
-    @Test func theLogKeepsTheNewestAndClears() throws {
-        let suite = "network.ur.tests.transport-delay.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        typealias Log = TransportDelayActivityLog
-        Log.append("start failed", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(30), in: defaults)
-        Log.append("adopted an activity already up", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(40), in: defaults)
-        #expect(Log.entries(in: defaults).map { "\($0.source) \($0.line)" } == [
-            "ext start failed",
-            "ext adopted an activity already up",
-        ])
-        for i in 0..<(Log.limit + 5) {
-            Log.append("line \(i)", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(100 + Double(i)), in: defaults)
-        }
-        let entries = Log.entries(in: defaults)
-        #expect(entries.count == Log.limit)
-        #expect(entries.last?.line == "line \(Log.limit + 4)")
-        Log.clear(now: t0.addingTimeInterval(1_000), in: defaults)
-        #expect(Log.entries(in: defaults).isEmpty)
-        Log.append("session", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(1_001), in: defaults)
-        #expect(Log.entries(in: defaults).map(\.line) == ["session"])
-    }
-
-    @Test func theEpisodeStartIsKeptInTheGroupDefaults() throws {
-        let suite = "network.ur.tests.transport-delay.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
-        #expect(TransportDelayLiveActivitySetting.simulationStartedAt(in: defaults) == nil)
-        TransportDelayLiveActivitySetting.setSimulationStartedAt(t0, in: defaults)
-        #expect(TransportDelayLiveActivitySetting.simulationStartedAt(in: defaults) == t0)
-        TransportDelayLiveActivitySetting.setSimulationStartedAt(nil, in: defaults)
-        #expect(TransportDelayLiveActivitySetting.simulationStartedAt(in: defaults) == nil)
+        #expect(TransportDelayEpisodeScript.duration == 93)
     }
 }

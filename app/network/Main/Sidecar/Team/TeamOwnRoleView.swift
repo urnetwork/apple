@@ -205,7 +205,7 @@ private struct TeamOwnRolesTurnOnSheet: View {
     var body: some View {
         KitSheet(
             heading: sidecarText("team_own_roles_turn_on"),
-            request: AnyHashable(TeamOwnRoleWords.asked(turnOn))
+            request: TeamOwnRoleWords.asked(turnOn).map { AnyHashable($0) }
         ) {
             if isFailed {
                 KitSection { KitPlainText(text: refusal) }

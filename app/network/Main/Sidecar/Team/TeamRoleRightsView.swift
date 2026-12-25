@@ -140,7 +140,7 @@ private struct TeamRightsChangeSheet: View {
     private var refusal: String { TeamSignatureWords.refusal(change.errorId, presenceId: change.presenceId) }
 
     var body: some View {
-        KitSheet(heading: sidecarText("team_right_change"), request: AnyHashable(TeamOwnRoleWords.asked(change))) {
+        KitSheet(heading: sidecarText("team_right_change"), request: TeamOwnRoleWords.asked(change).map { AnyHashable($0) }) {
             if isDone {
                 TeamSigned(signatureId: change.signatureId, done: done, endsAt: change.endsAt)
             } else if isFailed {

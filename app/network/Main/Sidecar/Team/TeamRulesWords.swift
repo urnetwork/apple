@@ -357,7 +357,8 @@ enum TeamRulesWords {
         case SdkSidecarTeamChangeOwnerFirst: return sidecarText("team_sign_owner_needed")
         case SdkSidecarTeamChangeNoDevice:
             return sidecarText(
-                change.changeId == SdkSidecarTeamChangeRoleRights ? "team_right_no_device" : "team_role_change_no_device"
+                change.changeId == SdkSidecarTeamChangeRoleRights
+                    ? "team_right_no_device" : "team_role_change_no_device"
             )
         case SdkSidecarTeamChangeAllAdmins: return sidecarText("team_sign_all_admins")
         case SdkSidecarTeamChangeOnApprovals: return sidecarText("team_sign_on_approvals")

@@ -211,14 +211,28 @@ struct TeamOwnRoleTests {
         #expect(isApplied && screen.hasChosenRights)
     }
 
+    private func turnOn(
+        _ stateId: String = SdkSidecarTeamStepConfirm, count: Int64 = 0, hasMore: Bool = false
+    ) -> TeamOwnRoleScreen.TurnOn {
+        .init(
+            id: 1, stateId: stateId, devices: [], deviceCount: count, hasMoreDevices: hasMore, errorId: "",
+            presenceId: ""
+        )
+    }
+
+    /// The sheet is open while it looks which devices pause. Nothing of that
+    /// counts as read, also where none does.
+    @Test func nothingIsAgreedToBeforeTheDevicesAreKnown() {
+        #expect(TeamOwnRoleWords.asked(turnOn(SdkSidecarTeamStepChecking)) == nil)
+        #expect(TeamOwnRoleWords.asked(turnOn(SdkSidecarTeamStepFailed)) == nil)
+        let one = TeamOwnRoleWords.asked(turnOn())
+        #expect(one != nil && TeamOwnRoleWords.asked(turnOn(SdkSidecarTeamStepSending)) == one)
+        #expect(TeamOwnRoleWords.asked(turnOn(count: 2)) != one)
+        #expect(TeamOwnRoleWords.asked(turnOn(count: 2)) != TeamOwnRoleWords.asked(turnOn(count: 2, hasMore: true)))
+    }
+
     /// Devices that nobody lists are said, and never as an exact number.
     @Test func howManyMoreDevicesPauseIsSaid() {
-        func turnOn(count: Int64, hasMore: Bool) -> TeamOwnRoleScreen.TurnOn {
-            .init(
-                id: 1, stateId: SdkSidecarTeamStepConfirm, devices: [], deviceCount: count, hasMoreDevices: hasMore,
-                errorId: "", presenceId: ""
-            )
-        }
         #expect(TeamOwnRoleWords.more(turnOn(count: 0, hasMore: false)) == nil)
         let exact = TeamOwnRoleWords.more(turnOn(count: 7, hasMore: false))
         #expect(exact?.contains("7") == true && exact?.contains("7+") == false)

@@ -126,8 +126,14 @@ enum TeamOwnRoleWords {
     }
 
     /// All that the button agrees to: what changes in it has to be read again.
-    static func asked(_ change: TeamOwnRoleScreen.RightsChange) -> [String] {
-        ["\(change.id)"] + asked(before: change.before, after: change.after) + asked(change.people) + notes(change)
+    /// Nil while it is worked out, when nothing is said yet, and once it is over.
+    static func asked(_ change: TeamOwnRoleScreen.RightsChange) -> [String]? {
+        guard isAsked(change.stateId) else { return nil }
+        return ["\(change.id)"] + asked(before: change.before, after: change.after) + asked(change.people) + notes(change)
+    }
+
+    private static func isAsked(_ stateId: String) -> Bool {
+        stateId == SdkSidecarTeamStepConfirm || stateId == SdkSidecarTeamStepSending
     }
 
     static func asked(before: [String], after: [String]) -> [String] { before + ["-"] + after + ["-"] }
@@ -136,14 +142,16 @@ enum TeamOwnRoleWords {
         people.flatMap { [$0.memberId, TeamWords.person($0.email), lines($0)] }
     }
 
-    static func asked(_ turnOn: TeamOwnRoleScreen.TurnOn) -> [String] {
-        ["\(turnOn.id)", more(turnOn) ?? ""] + turnOn.devices.map { "\($0.deviceId) \($0.deviceName) \($0.email)" }
+    /// Nil before it is known which devices pause.
+    static func asked(_ turnOn: TeamOwnRoleScreen.TurnOn) -> [String]? {
+        guard isAsked(turnOn.stateId) else { return nil }
+        return ["\(turnOn.id)", more(turnOn) ?? ""] + turnOn.devices.map { "\($0.deviceId) \($0.deviceName) \($0.email)" }
     }
 
     /// How many devices pause beside those that are listed, nil for none.
     static func more(_ turnOn: TeamOwnRoleScreen.TurnOn) -> String? {
-        let count = max(0, turnOn.deviceCount - Int64(turnOn.devices.count))
-        guard 0 < count || turnOn.hasMoreDevices else { return nil }
+        let count = max(turnOn.hasMoreDevices ? 1 : 0, turnOn.deviceCount - Int64(turnOn.devices.count))
+        guard 0 < count else { return nil }
         // as many at least
         return sidecarText("team_rules_effects_more", count.formatted() + (turnOn.hasMoreDevices ? "+" : ""))
     }

@@ -89,8 +89,10 @@ final class SidecarAppConnection {
 
     #if os(iOS)
     private var pauseTask = UIBackgroundTaskIdentifier.invalid
-    /// how long iOS is asked to let the sidecar finish as the person leaves
-    private static let pauseSeconds: TimeInterval = 5
+    /// How long iOS is asked to let the sidecar finish as the person leaves.
+    /// The core ends a call on the device's own AI model 3 seconds after that,
+    /// gives it 2 to stop, then frees the model's memory.
+    private static let pauseSeconds: TimeInterval = 8
     /// A tuning lets the runs under way finish for up to 20 seconds. One that
     /// is cut is played again, and its calls are paid for twice.
     private static let tuningPauseSeconds: TimeInterval = 21
@@ -101,6 +103,8 @@ final class SidecarAppConnection {
     /// holds off App Nap and automatic termination while a sidecar is open;
     /// the Mac still sleeps when idle
     private var activity: NSObjectProtocol?
+    /// says that the Mac is short of memory
+    private var memoryPressure: DispatchSourceMemoryPressure?
     #endif
 
     // MARK: what the app tells it
@@ -282,6 +286,13 @@ final class SidecarAppConnection {
         ) { [queue] _ in
             queue.async { PickedFolders.shared.reopen() }
         }
+        // an AI model that no agent uses holds gigabytes
+        let pressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: queue)
+        pressure.setEventHandler {
+            host.lowMemory()
+        }
+        pressure.activate()
+        memoryPressure = pressure
         #endif
         // the first path comes at once, then each change of it
         pathMonitor.pathUpdateHandler = { path in
@@ -346,6 +357,7 @@ final class SidecarAppConnection {
         listenerSub?.close()
         listenerSub = nil
         pathMonitor.cancel()
+        memoryPressure?.cancel()
         holdAwake(false)
         guard let host else {
             closed()

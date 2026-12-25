@@ -284727,180 +284727,180 @@
       }
     },
     "burner_outcome_queued" : {
-      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. The phone cannot send mail to the internet itself: one of the person's own computers does.",
+      "comment" : "What became of an email the person sent from the Burner tab, in the five-tab app. Burner, a product name, is the app's private email and password manager. This device doesn't send it itself: another of the person's own devices, the one that keeps their mail, does, as soon as it runs.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "في انتظار أن يرسلها أحد حواسيبك."
+            "value" : "في انتظار أن يرسلها جهاز آخر من أجهزتك."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čeká, až ji odešle některý z vašich počítačů."
+            "value" : "Čeká, až ji odešle jiné z vašich zařízení."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wartet darauf, dass einer deiner Computer sie sendet."
+            "value" : "Wartet darauf, dass ein anderes deiner Geräte sie sendet."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Περιμένει έναν από τους υπολογιστές σας να το στείλει."
+            "value" : "Περιμένει άλλη συσκευή σας να το στείλει."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting for one of your computers to send it."
+            "value" : "Waiting for another of your devices to send it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A la espera de que uno de tus ordenadores lo envíe."
+            "value" : "A la espera de que otro de tus dispositivos lo envíe."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A la espera de que uno de tus ordenadores lo envíe."
+            "value" : "A la espera de que otro de tus dispositivos lo envíe."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A la espera de que uno de tus ordenadores lo envíe."
+            "value" : "A la espera de que otro de tus dispositivos lo envíe."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "در انتظار اینکه یکی از رایانه‌های شما آن را بفرستد."
+            "value" : "در انتظار اینکه یکی دیگر از دستگاه‌های شما آن را بفرستد."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En attente qu’un de vos ordinateurs l’envoie."
+            "value" : "En attente qu’un autre de vos appareils l’envoie."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ממתינה שאחד המחשבים שלכם ישלח אותה."
+            "value" : "ממתינה שמכשיר אחר שלכם ישלח אותה."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इंतज़ार है कि आपका कोई कंप्यूटर इसे भेजे।"
+            "value" : "इंतज़ार है कि आपका कोई दूसरा डिवाइस इसे भेजे।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menunggu salah satu komputer Anda mengirimnya."
+            "value" : "Menunggu perangkat Anda yang lain mengirimnya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In attesa che uno dei tuoi computer lo invii."
+            "value" : "In attesa che un altro dei tuoi dispositivi lo invii."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "お使いのコンピューターのいずれかが送信するのを待っています。"
+            "value" : "お使いのほかのデバイスが送信するのを待っています。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "내 컴퓨터 중 하나가 보내기를 기다리는 중입니다."
+            "value" : "내 다른 기기가 보내기를 기다리는 중입니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wacht tot een van je computers het verzendt."
+            "value" : "Wacht tot een ander apparaat van je het verzendt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Czeka, aż wyśle ją jeden z Twoich komputerów."
+            "value" : "Czeka, aż wyśle ją inne z Twoich urządzeń."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À espera que um dos seus computadores a envie."
+            "value" : "À espera que outro dos seus dispositivos a envie."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aguardando um dos seus computadores enviá-la."
+            "value" : "Aguardando outro dos seus dispositivos enviá-la."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À espera que um dos seus computadores a envie."
+            "value" : "À espera que outro dos seus dispositivos a envie."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ждёт, когда его отправит один из ваших компьютеров."
+            "value" : "Ждёт, когда его отправит другое ваше устройство."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Väntar på att en av dina datorer ska skicka det."
+            "value" : "Väntar på att en annan av dina enheter ska skicka det."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "กำลังรอให้คอมพิวเตอร์เครื่องหนึ่งของคุณส่ง"
+            "value" : "กำลังรอให้อุปกรณ์เครื่องอื่นของคุณส่ง"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bilgisayarlarınızdan birinin göndermesi bekleniyor."
+            "value" : "Başka bir cihazınızın göndermesi bekleniyor."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чекає, доки його надішле один із ваших комп’ютерів."
+            "value" : "Чекає, доки його надішле інший ваш пристрій."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Đang chờ một trong các máy tính của bạn gửi."
+            "value" : "Đang chờ một thiết bị khác của bạn gửi."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在等待你的一台电脑发送。"
+            "value" : "正在等待你的另一台设备发送。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "正在等待你的一部電腦傳送。"
+            "value" : "正在等待你的另一部裝置傳送。"
           }
         }
       }
@@ -354518,6 +354518,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請先為飛地命名。"
+          }
+        }
+      }
+    },
+    "compute_launch_no_room" : {
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات هذه الشبكة وملفاتها موجودة على أجهزتك أنت. لذلك لا يمكنك استئجار بيئة معزولة هنا، لكن يمكنك استخدام واحدة في سحابتك الخاصة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Enklávu si tu proto pronajmout nemůžete, ale můžete použít enklávu ve vlastním cloudu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Deshalb kannst du hier keine Enklave mieten, aber eine in deiner eigenen Cloud nutzen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ρυθμίσεις και τα αρχεία αυτού του δικτύου βρίσκονται στις δικές σας συσκευές. Γι’ αυτό δεν μπορείτε να νοικιάσετε θύλακα εδώ, αλλά μπορείτε να χρησιμοποιήσετε έναν στο δικό σας cloud."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ajustes y los archivos de esta red están en tus propios dispositivos. Por eso no puedes alquilar un enclave aquí, pero puedes usar uno en tu propia nube."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración y los archivos de esta red están en tus propios dispositivos. Por eso no puedes alquilar un enclave aquí, pero puedes usar uno en tu propia nube."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración y los archivos de esta red están en tus propios dispositivos. Por eso no puedes rentar un enclave aquí, pero puedes usar uno en tu propia nube."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظه‌ای اجاره کنید، اما می‌توانید از محفظه‌ای در ابر خودتان استفاده کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réglages et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההגדרות והקבצים של הרשת הזו נמצאים במכשירים שלך. לכן אי אפשר לשכור כאן מובלעת, אבל אפשר להשתמש באחת בענן שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नेटवर्क की सेटिंग और फ़ाइलें आपके अपने डिवाइस पर हैं। इसलिए आप यहाँ एन्क्लेव किराये पर नहीं ले सकते, लेकिन अपने क्लाउड में एक इस्तेमाल कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enclave di sini, tetapi bisa memakai enclave di cloud Anda sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le impostazioni e i file di questa rete sono sui tuoi dispositivi. Per questo qui non puoi noleggiare un’enclave, ma puoi usarne una nel tuo cloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークの設定とファイルは、あなた自身のデバイスにあります。そのため、ここではエンクレーブを借りられませんが、自分のクラウドのエンクレーブは使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네트워크의 설정과 파일은 내 기기에 있습니다. 그래서 여기서는 엔클레이브를 빌릴 수 없지만, 내 클라우드의 엔클레이브는 사용할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De instellingen en bestanden van dit netwerk staan op je eigen apparaten. Daarom kun je hier geen enclave huren, maar wel een in je eigen cloud gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia i pliki tej sieci są na twoich własnych urządzeniach. Dlatego nie możesz tu wynająć enklawy, ale możesz użyć enklawy we własnej chmurze."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As definições e os ficheiros desta rede estão nos seus próprios dispositivos. Por isso, não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As configurações e os arquivos desta rede estão nos seus próprios dispositivos. Por isso, você não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As definições e os ficheiros desta rede estão nos seus próprios dispositivos. Por isso, não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки и файлы этой сети находятся на ваших собственных устройствах. Поэтому арендовать анклав здесь нельзя, но можно использовать анклав в вашем собственном облаке."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här nätverkets inställningar och filer finns på dina egna enheter. Därför kan du inte hyra en enklav här, men du kan använda en i ditt eget moln."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การตั้งค่าและไฟล์ของเครือข่ายนี้อยู่ในอุปกรณ์ของคุณเอง คุณจึงเช่าเอนเคลฟที่นี่ไม่ได้ แต่ใช้เอนเคลฟในคลาวด์ของคุณเองได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ağın ayarları ve dosyaları kendi cihazlarınızda. Bu yüzden burada enklav kiralayamazsınız, ama kendi bulutunuzdakini kullanabilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштування та файли цієї мережі є на ваших власних пристроях. Тому орендувати анклав тут не можна, але можна використати анклав у вашій власній хмарі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt và tệp của mạng này nằm trên thiết bị của chính bạn. Vì vậy bạn không thể thuê vùng bảo mật ở đây, nhưng có thể dùng một vùng trong đám mây của riêng bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络的设置和文件在你自己的设备上。因此你无法在这里租用飞地，但可以使用你自己云中的飞地。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用飛地，但可以使用你自己雲端中的飛地。"
           }
         }
       }

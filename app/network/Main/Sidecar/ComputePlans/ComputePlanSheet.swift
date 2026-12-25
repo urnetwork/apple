@@ -59,7 +59,7 @@ struct ComputePlanSheet: View {
     var body: some View {
         if screen.launch?.needsTiers == true {
             // the enclave goes on by itself once the page is accepted
-            ModelTiersSheet { controller?.dismiss() }
+            ModelTiersSheet { controller?.cancelStart() }
         } else {
             KitSheet(heading: ComputePlanWords.title(screen), request: screen.launch.flatMap(ComputePlanWords.asked)) {
                 if let enclaveWhy, let launch = screen.launch, launch.stateId != SdkSidecarComputeLaunchStarted {
@@ -195,7 +195,8 @@ struct ComputePlanFoot: View {
         let button = screen.button
         VStack(spacing: KitSpace.s) {
             ComputeSaid(said: ComputePlanWords.said(screen), isPageOpen: screen.purchase.isPageOpen)
-            if !button.actId.isEmpty, !button.isReady, !button.isBusy,
+            // that there is no seller stands in the place of the list
+            if !button.actId.isEmpty, !button.isReady, !button.isBusy, button.reasonId != screen.launch?.sellersReasonId,
                let reason = ComputePlanWords.reason(button.reasonId) {
                 KitNote(text: reason)
             }

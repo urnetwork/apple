@@ -235,6 +235,8 @@ struct ComputePlansScreen: SidecarScreenValue {
         var isLarge = false
         var search = ""
         var sellerCount = 0
+        /// why the shape has no seller at all, "" while it has one
+        var sellersReasonId = ""
         var terms: Terms?
         /// the page of who can read the work comes first
         var needsTiers = false
@@ -350,6 +352,9 @@ final class ComputePlansController: SidecarScreenController {
     }
     func open(_ request: ComputePlansScreen.Request) { plans.openRequest(request.id) }
     func dismiss() { plans.dismiss() }
+    /// Not now, where an enclave waits for the page of the privacy tiers. What
+    /// was chosen stays.
+    func cancelStart() { plans.cancelStart() }
     func refresh() { plans.refresh() }
     /// Does what the button said as it was shown. What it stands for having
     /// moved, nothing is bought and the new offer shows.
@@ -565,6 +570,7 @@ private extension ComputePlansScreen.Launch {
         isLarge = launch.layout == SdkSidecarComputeLayoutLarge
         search = launch.search
         sellerCount = Int(launch.sellerCount)
+        sellersReasonId = launch.sellersReason
         terms = launch.terms.map {
             ComputePlansScreen.Terms(
                 name: $0.name, shape: $0.shape, provider: $0.provider, providerName: $0.providerName,

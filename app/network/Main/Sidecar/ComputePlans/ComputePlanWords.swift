@@ -225,6 +225,7 @@ enum ComputePlanWords {
         case SdkSidecarComputeReasonNameNeeded: return sidecarText("compute_launch_name_needed")
         case SdkSidecarComputeReasonChooseSeller: return sidecarText("compute_launch_seller")
         case SdkSidecarComputeReasonNoSellers: return sidecarText("compute_launch_no_sellers")
+        case SdkSidecarComputeReasonNoRoom: return sidecarText("compute_launch_no_room")
         default: return nil
         }
     }

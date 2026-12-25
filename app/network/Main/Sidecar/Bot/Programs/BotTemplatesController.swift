@@ -28,6 +28,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let installs: [String]
         /// a model can draft for it beside its agents
         let canDraft: Bool
+        /// it can write a library's first skill instead of measuring what is there
+        let canTeach: Bool
     }
 
     struct Form {
@@ -41,6 +43,10 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let hourChoices: [Int64]
         /// "" for no drafts
         let draftModel: String
+        /// it writes a first skill for this library, which needs a model
+        let isTeaching: Bool
+        let library: String
+        let needsDraftModel: Bool
         /// SdkSidecarSchedule* values: what the time still needs
         let timeProblemIds: [String]
     }
@@ -73,6 +79,27 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let reviewer: BotProgramScreen.Reviewer
 
         var id: String { name }
+    }
+
+    /// Writing a library's first skill and measuring it.
+    struct Teach {
+        let library: String
+        /// where a pull request would put it
+        let skillPaths: [String]
+        // its tasks: of merged pull requests, and the person's own
+        let minedCount: Int
+        let ownCount: Int
+        // how they are divided, and how many it takes to measure on
+        let draftedFromCount: Int
+        let measuredOnCount: Int
+        let neededCount: Int
+        /// 0 where something stops it
+        let runCount: Int
+        let costNanoUsd: Int64
+        /// it asks once before it spends more, 0 where it won't
+        let asksOverNanoUsd: Int64
+        /// the folder for tasks of the person's own
+        let ownTasksPath: String
     }
 
     /// All of what an approval will allow.
@@ -109,6 +136,8 @@ struct BotTemplatesScreen: SidecarScreenValue {
         let draftNanoUsd: Int64
         let runBudgetNanoUsd: Int64
         let monthBudgetNanoUsd: Int64
+        /// nil where it measures what the repository has
+        let teach: Teach?
     }
 
     /// One file's change, opened from the plan.
@@ -192,6 +221,9 @@ final class BotTemplatesController: SidecarScreenController {
                     time: form.when.map { BotScheduleTime($0) },
                     hourChoices: botNumbers(form.when?.hourChoices),
                     draftModel: form.draftModel,
+                    isTeaching: form.teach,
+                    library: form.library,
+                    needsDraftModel: form.needsDraftModel,
                     timeProblemIds: form.whenProblem.isEmpty ? [] : [form.whenProblem]
                 )
             },
@@ -221,6 +253,9 @@ final class BotTemplatesController: SidecarScreenController {
     /// A template's choices, "" for the list.
     func choose(_ templateId: String) { templates.choose(templateId) }
     func setRepository(_ text: String) { templates.setRepository(text) }
+    /// Writing a library's first skill, or measuring what the repository has.
+    func setTeach(_ isOn: Bool) { templates.setTeach(isOn) }
+    func setLibrary(_ text: String) { templates.setLibrary(text) }
     func setEvery(_ everyId: String) { templates.setEvery(everyId) }
     func setTime(hour: Int, minute: Int) { templates.setTime(hour, minute: minute) }
     func setDay(_ dayId: String, _ isOn: Bool) { templates.setDay(dayId, on: isOn) }
@@ -262,7 +297,8 @@ private extension BotTemplatesScreen.Template {
             id: template.key, name: template.name, release: template.version, summary: template.summary,
             languages: template.languages.map(sidecarStrings) ?? [],
             installs: template.installs.map(sidecarStrings) ?? [],
-            canDraft: template.canDraft
+            canDraft: template.canDraft,
+            canTeach: template.canTeach
         )
     }
 }
@@ -274,6 +310,18 @@ private extension BotTemplatesScreen.File {
 
     static func all(_ list: SdkSidecarTemplateFileList?) -> [Self] {
         sidecarValues(list?.len(), { list?.get($0) }) { Self($0) }
+    }
+}
+
+private extension BotTemplatesScreen.Teach {
+    init(_ teach: SdkSidecarTemplateTeachPlan) {
+        self.init(
+            library: teach.library, skillPaths: teach.skillPaths.map(sidecarStrings) ?? [],
+            minedCount: teach.minedCount, ownCount: teach.ownCount, draftedFromCount: teach.draftedFromCount,
+            measuredOnCount: teach.measuredOnCount, neededCount: teach.neededCount, runCount: teach.runCount,
+            costNanoUsd: teach.costNanoUsd, asksOverNanoUsd: teach.asksOverNanoUsd,
+            ownTasksPath: teach.ownTasksPath
+        )
     }
 }
 
@@ -315,7 +363,8 @@ private extension BotTemplatesScreen.Plan {
             draftLabel: plan.draftLabel,
             draftNanoUsd: plan.draftNanoUsd,
             runBudgetNanoUsd: plan.runBudgetNanoUsd,
-            monthBudgetNanoUsd: plan.monthBudgetNanoUsd
+            monthBudgetNanoUsd: plan.monthBudgetNanoUsd,
+            teach: plan.teach.map(BotTemplatesScreen.Teach.init)
         )
     }
 }

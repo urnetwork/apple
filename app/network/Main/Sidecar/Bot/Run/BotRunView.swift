@@ -382,6 +382,7 @@ private struct BotRunCards<Under: View>: View {
                         BotDeliveryCard(delivery: $0, controller: deliveries.controller, onOpenRun: nil)
                     }
                     ForEach(waiting.elsewhere, id: \.approvalId) { BotApprovalElsewhere(approval: $0) }
+                    BotStopAsking(stateId: thread.screen?.stopAskingId ?? "") { thread.controller?.stopAskingAway() }
                     ForEach(waiting.requests) { request in
                         BotRequestCard(request: request, controller: requests.controller, onKey: onKey) {
                             opened = .disclosure(requestId: request.id)
@@ -412,6 +413,35 @@ private struct BotRunCards<Under: View>: View {
         }
         .onAppear { isWaiting = 0 < asks }
         .onChange(of: 0 < asks) { isWaiting = $0 }
+    }
+}
+
+/// Under the cards that say a device was offline when the person went on here. It
+/// answers none of them.
+private struct BotStopAsking: View {
+    let stateId: String
+    let onStop: () -> Void
+
+    private var isFailed: Bool { stateId == SdkSidecarThreadStopAskingFailed }
+
+    var body: some View {
+        if !stateId.isEmpty, stateId != SdkSidecarThreadStopAskingStopped {
+            VStack(alignment: .leading, spacing: 0) {
+                if isFailed {
+                    KitNote(text: BotRunWords.notTaken(""))
+                }
+                KitButton(
+                    action: KitAction(label: sidecarText("bot_run_stop_asking_away"), run: onStop),
+                    weight: .text,
+                    isBusy: stateId == SdkSidecarThreadStopAskingAsking
+                )
+            }
+            .kitOnChange(of: isFailed) { isFailed in
+                if isFailed {
+                    KitAnnouncement.say(BotRunWords.notTaken(""))
+                }
+            }
+        }
     }
 }
 

@@ -130,6 +130,14 @@ struct ComputePlansTests {
         #expect(storage("other", isCompute: false, 10_000_000_000) == nil)
     }
 
+    /// A network that keeps its own storage is told what it can have, which "no
+    /// seller right now" doesn't say.
+    @Test func aNetworkThatRentsNoneIsToldWhatItCanHave() {
+        #expect(ComputePlanWords.reason(SdkSidecarComputeReasonNoRoom) == sidecarText("compute_launch_no_room"))
+        #expect(ComputePlanWords.reason(SdkSidecarComputeReasonNoSellers) == sidecarText("compute_launch_no_sellers"))
+        #expect(ComputePlanWords.reason("") == nil)
+    }
+
     // MARK: what is kept
 
     @Test func whatIsKeptIsEachPersonsOwn() throws {

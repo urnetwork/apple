@@ -141,7 +141,10 @@ private struct ComputeEnclaveChoice: View {
                 .onChange(of: search) { controller?.search($0) }
         }
         if screen.sellers.isEmpty {
-            KitMessage(text: sidecarText("compute_launch_no_sellers"), isInCard: true)
+            KitMessage(
+                text: ComputePlanWords.reason(launch.sellersReasonId) ?? sidecarText("compute_launch_no_sellers"),
+                isInCard: true
+            )
         } else {
             LazyVStack(spacing: 0) {
                 KitRows(rows: screen.sellers) { seller in

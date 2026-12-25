@@ -177,6 +177,9 @@ final class CloudSetupController: SidecarScreenController {
     func refreshPrice() { setup.refreshPrice() }
     /// Makes what `price` is of, once.
     func create(_ price: CloudPrice) { setup.create(price.version) }
+    /// Not now, where the making waits for the page of the privacy tiers. The
+    /// choices stay.
+    func cancelCreate() { setup.cancelCreate() }
     /// Goes on with the machine that failed. Nothing is made twice.
     func tryAgain() { setup.tryAgain() }
     func deleteMade() { setup.deleteMade() }

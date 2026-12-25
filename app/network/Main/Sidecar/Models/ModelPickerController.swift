@@ -215,6 +215,8 @@ struct ModelPickerScreen: SidecarScreenValue {
     var query = ""
     /// what the tags compare with
     var baseline = ""
+    /// Why this device runs no model itself, "" where it can.
+    var localNoneId = ""
     var recommended: [Row] = []
     var rows = SidecarRows<Row>()
     /// the rows that Show all would add
@@ -286,6 +288,7 @@ final class ModelPickerController: SidecarScreenController {
             next.showsAll = snapshot.showAll
             next.query = snapshot.query
             next.baseline = snapshot.baseline
+            next.localNoneId = snapshot.localNoneId
             next.recommended = sidecarValues(
                 snapshot.recommended?.len(), { snapshot.recommended?.get($0) }, ModelPickerScreen.Row.init
             )

@@ -8,7 +8,27 @@
 //  gives it back to the same person alone.
 //
 
+import Combine
 import Foundation
+
+/// A message that another page wrote for the person, who reads it in Support's
+/// field and sends it. What they had written there already stays before it.
+@MainActor
+final class SupportOffer: ObservableObject {
+    static let shared = SupportOffer()
+
+    @Published private(set) var text = ""
+
+    func write(_ text: String) { self.text = text }
+
+    /// The field's text with it, once.
+    func take(after written: String) -> String? {
+        guard !text.isEmpty else { return nil }
+        defer { text = "" }
+        guard !written.contains(text) else { return nil }
+        return written.isEmpty ? text : "\(written)\n\n\(text)"
+    }
+}
 
 /// A controller that a message is written with.
 protocol SupportWriter: AnyObject {

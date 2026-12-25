@@ -63,7 +63,7 @@ struct TeamArea: View {
         case .rights(let roleKey):
             TeamRoleRightsView(roleKey: roleKey)
         case .plan:
-            TeamPlanView()
+            TeamPlanView(open: open)
         case .networks:
             TeamNetworksView()
         case .join:

@@ -180,8 +180,24 @@ struct StorageMoveAsk: View {
     }
 }
 
-/// Going on without the device: what was only there is gone. Waiting comes
-/// first, and the other waits until all of it was on the screen.
+/// What can't be kept without the device that brought it, and why.
+struct StorageMoveLeftRows: View {
+    let move: StorageMoveScreen.Move
+
+    var body: some View {
+        KitGroup {
+            ForEach(move.left) { left in
+                KitRow(
+                    title: StorageMoveWords.name(left), supporting: StorageMoveWords.reason(left, in: move), isWhole: true
+                )
+            }
+        }
+    }
+}
+
+/// Going on without the device: what was only there is gone. Where it brought
+/// something that can't be kept, that is named and asked once more. Waiting
+/// comes first, and the other waits until all of it was on the screen.
 struct StorageMoveLostSheet: View {
     let move: StorageMoveScreen.Move
     let isBusy: Bool
@@ -191,9 +207,14 @@ struct StorageMoveLostSheet: View {
 
     var body: some View {
         let lost = StorageMoveWords.lost(move)
-        KitSheet(heading: lost.title, request: AnyHashable([lost.body, lost.gone, lost.changes ?? ""])) {
+        KitSheet(heading: lost.title, request: AnyHashable(lost)) {
             KitSection { KitPlainText(text: lost.body) }
-            KitSection { KitNote(text: lost.gone, tone: .danger) }
+            if !lost.left.isEmpty {
+                KitSection { StorageMoveLeftRows(move: move) }
+            }
+            if let gone = lost.gone {
+                KitSection { KitNote(text: gone, tone: .danger) }
+            }
             if let changes = lost.changes {
                 KitSection { KitPlainText(text: changes) }
             }

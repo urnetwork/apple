@@ -219,6 +219,18 @@ struct StorageMoveTests {
         #expect(both != asked { $0.trashNames = ["Old notes"] })
     }
 
+    /// The question can come once more after a yes, with who can read it there.
+    @Test func whoReadsAndWhoCantDeliverIsAskedToo() {
+        var known = move { $0.reconnectNames = ["Calendar"] }
+        known.depositingNames = ["Backup"]
+        var read = known
+        read.readerNames = ["Mia"]
+        #expect(StorageMoveWords.ask(known).costs.count == 2)
+        #expect(StorageMoveWords.ask(known).costs.last?.contains("Backup") == true)
+        #expect(StorageMoveWords.ask(read).costs.last?.contains("Mia") == true)
+        #expect(StorageMoveWords.ask(read) != StorageMoveWords.ask(known))
+    }
+
     @Test @MainActor func theSecondDevicesYesWaitsForItsEnd() {
         let asked = StorageMoveAsk(
             move: move { $0.canStart = true }, screen: StorageMoveScreen(), controller: nil, lock: StorageMoveLock(),
@@ -505,12 +517,29 @@ struct StorageMoveTests {
         }
         let files = lost { _ in }
         #expect(files.title.contains("Pocket"))
-        #expect(files.gone.contains("Pocket"))
+        #expect(files.gone?.contains("Pocket") == true)
         #expect(files.body.contains("Pocket"))
         #expect(files.changes == nil)
         #expect(lost { $0.hasLostChanges = true }.changes != nil)
         // one without a name is still a device
         #expect(!lost { $0.doneByName = "" }.title.contains("\u{2068}\u{2069}"))
+    }
+
+    /// What can't be kept is named, and giving it up is a question of its own.
+    @Test func whatCantBeKeptIsAskedOnceMore() {
+        let first = move {
+            $0.stepId = SdkSidecarStorageMoveStepLost
+            $0.elsewhere()
+        }
+        var second = first
+        second.left = [.init(id: "7", name: "notes", isKeyless: true), .init(id: "8", name: "", isKeyless: false)]
+        let asked = StorageMoveWords.lost(second)
+        #expect(asked != StorageMoveWords.lost(first))
+        #expect(asked.title == sidecarText("storage_move_left_ask"))
+        #expect(asked.left.count == 2 && asked.gone == nil)
+        #expect(StorageMoveWords.reason(second.left[0], in: second).contains("Pocket"))
+        #expect(StorageMoveWords.reason(second.left[1], in: second) == sidecarText("storage_move_left_broken"))
+        #expect(StorageMoveWords.name(second.left[1]).contains("8"))
     }
 
     /// What is gone stays gone: the press waits until all of it was read.

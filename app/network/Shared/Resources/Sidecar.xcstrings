@@ -652369,6 +652369,17 @@
         }
       }
     },
+    "storage_move_depositing" : {
+      "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under “Connect these again afterwards”. {names} is a list of agents and servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until you’ve connected them again, these can’t deliver into this device’s folders: %@"
+          }
+        }
+      }
+    },
     "storage_move_device_progress" : {
       "comment" : "In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.",
       "localizations" : {
@@ -655229,6 +655240,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在目標處核對之前，一切保持原位。"
+          }
+        }
+      }
+    },
+    "storage_move_left_ask" : {
+      "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. The title of the second question, about the folders of that list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without these folders too?"
+          }
+        }
+      }
+    },
+    "storage_move_left_body" : {
+      "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. The second question’s text. “The move” is the move of the storage. {device} is the name of the lost device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yours go to the trash for 7 days. If you can still turn %@ on, do that instead, and the move goes on by itself."
+          }
+        }
+      }
+    },
+    "storage_move_left_broken" : {
+      "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It didn’t arrive whole, or it’s someone else’s"
+          }
+        }
+      }
+    },
+    "storage_move_left_keyless" : {
+      "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. Under a folder of that list: nobody else has its key. {device} is the name of the lost device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ can read it"
+          }
+        }
+      }
+    },
+    "storage_move_left_title" : {
+      "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. After “Continue without it” (storage_move_lost_go_on): the title over the list of folders that can’t be kept. {device} is the name of the lost device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These folders from %@ can’t be kept"
           }
         }
       }
@@ -662210,6 +662276,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暫停"
+          }
+        }
+      }
+    },
+    "storage_move_readers" : {
+      "comment" : "DESIGN-UI.md ST7 to ST16, moving storage to our servers. On the second device, before the yes, which this makes the person say once more. {names} is a list of agents and people who get to read, by the rules of the network it joins.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By your network’s rules, these can read this device’s folders once they’re there: %@"
           }
         }
       }

@@ -458,7 +458,7 @@ enum OtherDevicesWords {
 
     static func refusal(_ revocation: OtherDevicesScreen.Revocation) -> String {
         switch revocation.refusalId {
-        case OtherDevicesScreen.Revocation.storageMovingId:
+        case SdkSidecarCodeRevokeMoving:
             return sidecarText("other_device_moving", sidecarName(name(revocation.deviceName)))
         case SdkSidecarCodeRevokeParksSelf:
             return revocation.canAnotherRevoke

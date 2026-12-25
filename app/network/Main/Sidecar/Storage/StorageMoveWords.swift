@@ -297,7 +297,10 @@ enum StorageMoveWords {
         Ask(
             title: sidecarText("storage_move_ask_title"),
             joins: move.byteCount <= 0 ? nil : sidecarText("storage_move_ask_body", sidecarSize(move.byteCount)),
-            costs: [trashed(move), reconnected(move)].compactMap { $0 },
+            costs: [
+                trashed(move), reconnected(move), deposits(move),
+                move.readerNames.isEmpty ? nil : sidecarText("storage_move_readers", list(move.readerNames)),
+            ].compactMap { $0 },
             stays: keepOn(move)
         )
     }
@@ -347,9 +350,13 @@ enum StorageMoveWords {
         move.reconnectNames.isEmpty ? nil : sidecarText("storage_move_reconnect", list(move.reconnectNames))
     }
 
-    private static func reconnect(_ move: StorageMoveScreen.Move) -> String? {
+    private static func deposits(_ move: StorageMoveScreen.Move) -> String? {
+        move.depositingNames.isEmpty ? nil : sidecarText("storage_move_depositing", list(move.depositingNames))
+    }
+
+    private static func reconnect(_ move: StorageMoveScreen.Move) -> [String?] {
         let steps = [SdkSidecarStorageMoveStepMoving, SdkSidecarStorageMoveStepDone]
-        return steps.contains(move.stepId) ? reconnected(move) : nil
+        return steps.contains(move.stepId) ? [reconnected(move), deposits(move)] : []
     }
 
     private static func list(_ names: [String]) -> String {
@@ -362,16 +369,26 @@ enum StorageMoveWords {
 
     /// What the question says before its answer, of the device and of when it
     /// was heard last.
-    struct Lost: Equatable {
+    struct Lost: Hashable {
         let title: String
         let body: String
-        let gone: String
+        /// nil for the second question, which the list of what can't be kept
+        /// stands before
+        let gone: String?
         /// nil where nothing else could be missing
         let changes: String?
+        /// what can't be kept, named in the second question
+        var left: [StorageMoveScreen.Move.Left] = []
     }
 
     static func lost(_ move: StorageMoveScreen.Move) -> Lost {
         let name = doneBy(move)
+        guard move.left.isEmpty else {
+            return Lost(
+                title: sidecarText("storage_move_left_ask"), body: sidecarText("storage_move_left_body", name),
+                gone: nil, changes: nil, left: move.left
+            )
+        }
         let when = move.heardAt?.formatted(date: .long, time: .shortened) ?? ""
         return Lost(
             title: sidecarText("storage_move_lost_title", name),
@@ -381,13 +398,27 @@ enum StorageMoveWords {
         )
     }
 
+    /// Over the folders that can't be kept.
+    static func leftTitle(_ move: StorageMoveScreen.Move) -> String {
+        sidecarText("storage_move_left_title", doneBy(move))
+    }
+
+    static func name(_ left: StorageMoveScreen.Move.Left) -> String {
+        left.name.isEmpty ? sidecarAddress(left.id) : sidecarName(left.name)
+    }
+
+    /// Why it can't.
+    static func reason(_ left: StorageMoveScreen.Move.Left, in move: StorageMoveScreen.Move) -> String {
+        left.isKeyless ? sidecarText("storage_move_left_keyless", doneBy(move)) : sidecarText("storage_move_left_broken")
+    }
+
     // MARK: notes
 
     /// What the person is to know at this step, each in its own words.
     static func notes(_ move: StorageMoveScreen.Move) -> [String] {
         let isFailed = move.stepId == SdkSidecarStorageMoveStepFailed
         let noRoom = sidecarText("storage_move_no_room")
-        return [
+        let notes = [
             move.closedName.isEmpty ? nil : sidecarText("storage_move_closed", sidecarName(move.closedName)),
             step(move),
             move.hasNoRoom && !(isFailed && failed(move) == noRoom) ? noRoom : nil,
@@ -398,8 +429,8 @@ enum StorageMoveWords {
             move.readmitCount == 0 ? nil : sidecarText("storage_move_readmit"),
             move.stepId == SdkSidecarStorageMoveStepDone && 0 < move.keptByteCount
                 ? sidecarText("storage_move_kept", sidecarSize(move.keptByteCount)) : nil,
-            reconnect(move),
-        ].compactMap { $0 }
+        ]
+        return (notes + reconnect(move)).compactMap { $0 }
     }
 
     /// The repos that can only be read while they move, said before the yes;

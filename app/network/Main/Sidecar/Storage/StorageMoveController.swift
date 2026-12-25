@@ -27,6 +27,16 @@ struct StorageMoveScreen: SidecarScreenValue {
 
     /// the move that is shown
     struct Move {
+        /// A repo that can't be kept without the device that brought it.
+        struct Left: Identifiable, Hashable {
+            let id: String
+            /// "" where this device doesn't know it
+            let name: String
+            /// only that device can read it; else its copy isn't whole, or it is
+            /// someone else's
+            let isKeyless: Bool
+        }
+
         let key: String
         /// an SdkSidecarStorageMoveStep*
         let stepId: String
@@ -83,6 +93,15 @@ struct StorageMoveScreen: SidecarScreenValue {
         /// the person connects again after it
         var trashNames: [String] = []
         var reconnectNames: [String] = []
+        /// those of them that can't deliver into this device's folders until
+        /// then
+        var depositingNames: [String] = []
+        /// who can read this device's folders once they are there, by the
+        /// network's rules
+        var readerNames: [String] = []
+        /// what the lost device brought that can't be kept, which the next yes
+        /// gives up too
+        var left: [Left] = []
         /// what stays on the device because it couldn't be read or compared
         var keptByteCount: Int64 = 0
         /// what the plan keeps without credit, what the storage above it costs
@@ -336,6 +355,11 @@ private extension StorageMoveScreen.Move {
         phaseId = move.phaseId
         trashNames = move.trashNames.map(sidecarStrings) ?? []
         reconnectNames = move.reconnectNames.map(sidecarStrings) ?? []
+        depositingNames = move.depositingNames.map(sidecarStrings) ?? []
+        readerNames = move.readerNames.map(sidecarStrings) ?? []
+        left = sidecarValues(move.left?.len(), { move.left?.get($0) }) {
+            .init(id: $0.key, name: $0.name, isKeyless: $0.keyless)
+        }
         keptByteCount = move.keptByteCount
         includedByteCount = move.includedByteCount
         supportId = move.supportId

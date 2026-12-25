@@ -101,16 +101,14 @@ struct GoAppsTests {
         #expect(GoAppWords.area(.init(id: "printer")) == sidecarText("go_app_area_other", sidecarName("printer")))
     }
 
-    /// The sdk names these by the core's words alone.
-    @Test func theNetworksAreasHaveWordsOfTheirOwn() {
-        func area(_ name: String) -> GoAppScreen.Area { .init(id: SdkSidecarGoAppAreaOther, name: name) }
-        for name in ["internet", "listen", "net"] {
-            #expect(GoAppWords.area(area(name)) == sidecarText("go_app_area_\(name)"))
+    /// To connect and to be connected to are two questions.
+    @Test func whatAGoAppConnectsToIsAskedInWordsOfItsOwn() {
+        func asks(_ id: String) -> String { GoAppWords.asks("notes", question(areaId: id, thing: "tcp/5000/web")) }
+        let (app, thing) = (sidecarName("notes"), sidecarName("tcp/5000/web"))
+        for id in [SdkSidecarGoAppAreaInternet, SdkSidecarGoAppAreaDial] {
+            #expect(asks(id) == sidecarText("go_app_ask_connect", app, thing))
         }
-        // one of a newer app that is called as an area of this one
-        #expect(GoAppWords.area(area("mail")) == sidecarText("go_app_area_other", sidecarName("mail")))
-        #expect(GoAppWords.asks("notes", question(areaId: SdkSidecarGoAppAreaDial, thing: "tcp/5000/web"))
-            == sidecarText("go_app_ask_connect", sidecarName("notes"), sidecarName("tcp/5000/web")))
+        #expect(asks(SdkSidecarGoAppAreaListen) == sidecarText("go_app_ask_listen", app, thing))
     }
 
     /// What an area allows is a sentence, and one fact of several in a line.

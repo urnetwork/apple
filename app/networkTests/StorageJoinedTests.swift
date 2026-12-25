@@ -54,7 +54,7 @@ struct StorageJoinedTests {
         var revocation = OtherDevicesScreen.Revocation()
         #expect(!revocation.isStorageMoving)
         revocation.deviceName = "nas"
-        revocation.refusalId = "REVOKE_MOVING"
+        revocation.refusalId = SdkSidecarCodeRevokeMoving
         #expect(revocation.isStorageMoving)
         #expect(OtherDevicesWords.refusal(revocation) == sidecarText("other_device_moving", sidecarName("nas")))
     }

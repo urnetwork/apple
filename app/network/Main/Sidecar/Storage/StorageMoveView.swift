@@ -251,6 +251,9 @@ private struct StorageMovePage: View {
         if let blocked = StorageMoveWords.blocked(move) {
             KitPageNote(blocked)
         } else {
+            if !move.left.isEmpty {
+                KitSection(title: StorageMoveWords.leftTitle(move)) { StorageMoveLeftRows(move: move) }
+            }
             KitSection {
                 KitButton(
                     action: KitAction(label: sidecarText("storage_move_lost_go_on"), isEnabled: isIdle) {

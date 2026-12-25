@@ -63,12 +63,9 @@ struct OtherDevicesScreen: SidecarScreenValue {
         /// another of the person's devices can take it away where this one can't
         var canAnotherRevoke = false
 
-        /// The core's code for a device that the storage still comes from,
-        /// which the sdk passes on without a name of its own.
-        static let storageMovingId = "REVOKE_MOVING"
-
-        /// It can't go the ordinary way before that ended.
-        var isStorageMoving: Bool { refusalId == Self.storageMovingId }
+        /// The storage still comes from it, and until that ended it can't go
+        /// the ordinary way.
+        var isStorageMoving: Bool { refusalId == SdkSidecarCodeRevokeMoving }
     }
 
     var version: Int64 = 0

@@ -268,6 +268,29 @@ struct TeamAccessPagesTests {
         )
     }
 
+    /// An older URnetwork program behind the app needs a newer version, which is
+    /// never said to be still to come.
+    @Test func anOlderProgramIsToldToBeUpdated() {
+        let update = sidecarText("sidecar_update_required")
+        let id = SdkSidecarViewUpdateRequired
+        #expect(TeamWords.reason(id) == update)
+        #expect(TeamGroupWords.reason(id) == update)
+        #expect(TeamOwnRoleWords.reason(id) == update)
+        #expect(TeamSignatureWords.refusal(id, presenceId: "") == update)
+        #expect(TeamRulesWords.reason(waiting(signed: 1, of: 2, reasonId: id)) == update)
+        #expect(TeamWords.reason(SdkSidecarViewNotBuilt) == sidecarText("coming_soon"))
+    }
+
+    /// Who can stop a recovery is said as it is: no admin stops an Owner's.
+    @Test func anOwnersRecoveryIsNotSaidToBeStoppedByAnAdmin() {
+        var change = waiting(signed: 1, of: 1, waitsForTime: true)
+        #expect(TeamRulesWords.notes(change) == [sidecarText("team_change_recovery_wait")])
+        let asked = TeamRulesWords.asked(change)
+        change.isOwnersRecovery = true
+        #expect(TeamRulesWords.notes(change) == [sidecarText("team_change_recovery_wait_owner")])
+        #expect(TeamRulesWords.asked(change) != asked)
+    }
+
     /// Signed is not yet in force.
     @Test func onlyASignatureThatCompletesTheChangeIsSaidToHaveDoneIt() {
         #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignatureDone, done: "done") == "done")
@@ -300,13 +323,13 @@ struct TeamAccessPagesTests {
 
     private func waiting(
         signed: Int64, of needed: Int64, reasonId: String = "", roles: [TeamRulesScreen.RoleChange] = [],
-        needsOwner: Bool = false
+        needsOwner: Bool = false, waitsForTime: Bool = false
     ) -> TeamRulesScreen.Waiting {
         .init(
             id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
             roles: roles, rightsBefore: [], rightsAfter: [], rights: [], roleName: "", needed: nil,
             signers: [], signedCount: signed, neededCount: needed, needsOwner: needsOwner,
-            endsAt: nil, waitsForTime: false, reasonId: reasonId
+            endsAt: nil, waitsForTime: waitsForTime, reasonId: reasonId
         )
     }
 

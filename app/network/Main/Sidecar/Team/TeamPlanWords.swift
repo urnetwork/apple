@@ -32,6 +32,12 @@ enum TeamPlanWords {
             .joined(separator: "\n")
     }
 
+    /// The storage that all paid seats include together, nil where they include
+    /// none.
+    static func storage(_ byteCount: Int64) -> String? {
+        0 < byteCount ? sidecarText("team_storage_included", sidecarSize(byteCount)) : nil
+    }
+
     /// Nil for a note of a newer sdk.
     static func note(_ note: TeamPlanScreen.Note) -> String? {
         let amount = ComputePlanWords.money(note.nanoUsd)
@@ -130,7 +136,7 @@ enum TeamPlanWords {
         if 0 < seats.waitingCount {
             lines.append(sidecarText("team_seats_waiting", seats.waitingCount))
         }
-        return lines
+        return lines + [storage(seats.storageByteCount)].compactMap { $0 }
     }
 
     /// Why none can be added or removed, each said once. That the button sells
@@ -173,12 +179,18 @@ enum TeamPlanWords {
             return [words ?? String(localized: "Try again")]
         default:
             let after = sidecarText("team_seats_after", change.seats)
-            guard change.isAdding else { return [after, sidecarText("team_seats_stay", renewal)] }
-            guard 0 < change.amountNow else { return [after, sidecarText("team_seats_no_charge")] }
+            guard change.isAdding else {
+                // what lies above it costs credit from then on
+                let less = 0 < change.storageByteCount
+                    ? sidecarText("team_seats_storage_less", renewal, sidecarSize(change.storageByteCount)) : nil
+                return [after, sidecarText("team_seats_stay", renewal), less].compactMap { $0 }
+            }
+            let storage = [storage(change.storageByteCount)].compactMap { $0 }
+            guard 0 < change.amountNow else { return [after, sidecarText("team_seats_no_charge")] + storage }
             guard isPriced(change) else { return [after, sidecarText("team_change_not_shown")] }
             return [
                 after, sidecarText("team_seats_charge_now", charge(change)), sidecarText("team_seats_renewal", renewal),
-            ]
+            ] + storage
         }
     }
 

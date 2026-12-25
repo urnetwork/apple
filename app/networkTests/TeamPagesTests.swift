@@ -56,4 +56,49 @@ struct TeamPagesTests {
         screen.charges = .init(isAllowed: true, reasonId: "", change: nil)
         #expect(screen.shownSections.first?.rows.count == 2)
     }
+
+    /// The Team's switches stand among the rows only where there is one.
+    @Test func aSwitchIsARowOnlyWhereTheTeamHasIt() {
+        var screen = TeamScreen()
+        screen.sections = [
+            .init(id: SdkSidecarTeamSectionSettings, rows: [
+                .init(id: SdkSidecarTeamRowOwnKeys, count: nil, isMore: false, isEnabled: true, reasonId: ""),
+            ]),
+        ]
+        #expect(screen.shownSections.isEmpty)
+        screen.ownKeys = .init(isAllowed: false, reasonId: "", change: nil)
+        #expect(screen.shownSections.first?.rows.count == 1)
+    }
+
+    /// Who may change it, on which device, and that the rules name some
+    /// providers alone: nothing of the last for one that is off or wasn't read.
+    @Test func theSwitchForOwnKeysSaysHowItStands() {
+        let some = sidecarText("team_own_keys_some")
+        func lines(_ reasonId: String, isAllowed: Bool = true) -> [String] {
+            TeamSwitchWords.ownKeys(.init(isAllowed: isAllowed, isPartly: true, reasonId: reasonId, change: nil))
+        }
+        #expect(lines("") == [sidecarText("team_own_keys_about"), some])
+        #expect(!lines("", isAllowed: false).contains(some))
+        #expect(!lines(SdkSidecarTeamNotUnread).contains(some))
+        #expect(lines(SdkSidecarTeamNotUnread).count == 2)
+        #expect(lines(SdkSidecarTeamNotRole).last == sidecarText("team_own_keys_who"))
+        #expect(lines(SdkSidecarTeamNotHere).last == sidecarText("team_own_keys_elsewhere"))
+        #expect(lines(SdkSidecarTeamNotBusy).last == some)
+    }
+
+    /// Turning it off is asked, and one that failed says so in the row.
+    @Test func aSwitchIsAskedAboutBeforeItIsOff() {
+        func own(_ stateId: String, errorId: String = "") -> TeamScreen.Switch {
+            .init(
+                isAllowed: true, reasonId: "",
+                change: .init(id: 1, stateId: stateId, refusal: TeamRefusal(id: errorId, message: ""))
+            )
+        }
+        #expect(own(SdkSidecarTeamStepConfirm).asked != nil)
+        #expect(own(SdkSidecarTeamStepSending).asked == nil)
+        let failed = own(SdkSidecarTeamStepFailed, errorId: SdkSidecarTeamErrorUnknown)
+        #expect(failed.asked == nil)
+        #expect(TeamSwitchWords.ownKeys(failed).last == failed.change?.refusal?.words)
+        #expect(TeamSwitchWords.charges(failed).last == failed.change?.refusal?.words)
+    }
 }

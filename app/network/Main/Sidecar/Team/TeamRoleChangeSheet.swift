@@ -175,6 +175,7 @@ enum TeamSignatureWords {
         // it was offered while they were in the Team
         case SdkSidecarTeamRoleNotAdmitted: return sidecarText("team_error_changed")
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
         // one whose outcome isn't known is never said to be refused
         default: return TeamRefusal(id: errorId, message: "")?.words ?? sidecarText("storage_act_refused")
         }

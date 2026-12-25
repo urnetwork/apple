@@ -301,7 +301,9 @@ enum TeamRulesWords {
     static func notes(_ change: TeamRulesScreen.Waiting) -> [String] {
         [
             change.isCompromised ? sidecarText("team_change_compromised") : nil,
-            change.waitsForTime ? sidecarText("team_change_recovery_wait") : nil,
+            change.waitsForTime
+                ? sidecarText(change.isOwnersRecovery ? "team_change_recovery_wait_owner" : "team_change_recovery_wait")
+                : nil,
             // once: over Sign it is the reason
             change.needsOwner && change.reasonId != SdkSidecarTeamChangeOwnerFirst
                 ? sidecarText("team_sign_owner_needed") : nil,

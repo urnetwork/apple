@@ -93,6 +93,43 @@ struct TeamPlanTests {
         #expect(TeamPlanWords.said(screen).why == words)
     }
 
+    // MARK: the storage that is included
+
+    @Test func theStorageIsSaidOnlyWhereSeatsIncludeSome() {
+        #expect(TeamPlanWords.storage(0) == nil)
+        let thirty = sidecarText("team_storage_included", sidecarSize(30_000_000_000))
+        #expect(TeamPlanWords.storage(30_000_000_000) == thirty)
+        #expect(TeamPlanWords.storage(30_000_000_000)?.contains("30") == true)
+        var seats = TeamPlanScreen.Seats(paid: 3, used: 1, next: 3)
+        #expect(TeamPlanWords.seats(seats, []).count == 1)
+        seats.storageByteCount = 30_000_000_000
+        #expect(TeamPlanWords.seats(seats, []).last == thirty)
+    }
+
+    /// More seats say what is included with them, and fewer from when on it is
+    /// less and what that means. Nothing of it stays once the change is made.
+    @Test func aChangeOfTheSeatsSaysWhatIsIncludedAfterIt() {
+        let size = sidecarSize(50_000_000_000)
+        var change = TeamPlanScreen.Change(
+            stateId: SdkSidecarTeamStepConfirm, seats: 5, quoteId: "q", fromSeats: 4, amountNow: 645, currency: "usd",
+            renewMillis: 1_800_000_000_000, storageByteCount: 50_000_000_000
+        )
+        let included = sidecarText("team_storage_included", size)
+        #expect(TeamPlanWords.change(change, usedSeats: 4).last == included)
+        change.amountNow = 0
+        #expect(TeamPlanWords.change(change, usedSeats: 4).last == included)
+        change.fromSeats = 6
+        let date = ComputePlanWords.date(change.renewMillis)
+        #expect(TeamPlanWords.change(change, usedSeats: 4).suffix(2) == [
+            sidecarText("team_seats_stay", date), sidecarText("team_seats_storage_less", date, size),
+        ])
+        change.storageByteCount = 0
+        #expect(TeamPlanWords.change(change, usedSeats: 4).last == sidecarText("team_seats_stay", date))
+        change.storageByteCount = 50_000_000_000
+        change.stateId = SdkSidecarTeamStepDone
+        #expect(!TeamPlanWords.change(change, usedSeats: 4).joined().contains(size))
+    }
+
     // MARK: a payment
 
     @Test func aPaymentThatTookNoMoneySaysSoFirst() {

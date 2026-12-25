@@ -96,12 +96,30 @@ private struct TeamPage: View {
                 ) { open(.team(.add)) }
             )
         }
-        .sidecarSheet(asked, id: { "\($0.id)" }, onClose: { asked.map { controller?.close($0) } }) { change in
+        .sidecarSheet(
+            screen.charges?.asked, id: { "\($0.id)" },
+            onClose: { screen.charges?.asked.map { controller?.closeCharges($0) } }
+        ) { change in
             SidecarQuestion(
                 title: sidecarText("team_charges_off_title"),
                 message: sidecarText("team_charges_off_effect"),
-                confirm: KitAction(label: sidecarText("turn_off"), isDanger: true) { controller?.confirm(change) },
-                onCancel: { controller?.close(change) }
+                confirm: KitAction(label: sidecarText("turn_off"), isDanger: true) {
+                    controller?.confirmCharges(change)
+                },
+                onCancel: { controller?.closeCharges(change) }
+            )
+        }
+        .sidecarSheet(
+            screen.ownKeys?.asked, id: { "\($0.id)" },
+            onClose: { screen.ownKeys?.asked.map { controller?.closeOwnKeys($0) } }
+        ) { change in
+            SidecarQuestion(
+                title: sidecarText("team_own_keys_off_title"),
+                message: sidecarText("team_own_keys_off_effect"),
+                confirm: KitAction(label: sidecarText("turn_off"), isDanger: true) {
+                    controller?.confirmOwnKeys(change)
+                },
+                onCancel: { controller?.closeOwnKeys(change) }
             )
         }
         .sidecarSheet(
@@ -109,11 +127,6 @@ private struct TeamPage: View {
         ) { deletion in
             TeamDeletionSheet(deletion: deletion, controller: controller)
         }
-    }
-
-    /// Turning the charges off, while it waits for the person.
-    private var asked: TeamScreen.Charges.Change? {
-        screen.charges?.change.flatMap { $0.stateId == SdkSidecarTeamStepConfirm ? $0 : nil }
     }
 
     @ViewBuilder
@@ -174,7 +187,17 @@ private struct TeamPage: View {
                     ForEach(section.rows) { row in
                         if row.id == SdkSidecarTeamRowCharges {
                             if let charges = screen.charges {
-                                TeamChargesRow(charges: charges, controller: controller)
+                                TeamSwitchRow(
+                                    title: sidecarText("team_charges"), lines: TeamSwitchWords.charges(charges),
+                                    setting: charges, isEnabled: controller != nil
+                                ) { controller?.setCharges(isAllowed: $0) }
+                            }
+                        } else if row.id == SdkSidecarTeamRowOwnKeys {
+                            if let ownKeys = screen.ownKeys {
+                                TeamSwitchRow(
+                                    title: sidecarText("team_own_keys"), lines: TeamSwitchWords.ownKeys(ownKeys),
+                                    setting: ownKeys, isEnabled: controller != nil
+                                ) { controller?.setOwnKeys(isAllowed: $0) }
                             }
                         } else if let page = TeamRowPage(row.id) {
                             KitRow(
@@ -225,49 +248,74 @@ private struct TeamPage: View {
     }
 }
 
-/// Whether the Team pays for its people's data on other people's sites. The
-/// server says who may change it: for anyone else the row shows it, and who
-/// can.
-private struct TeamChargesRow: View {
-    let charges: TeamScreen.Charges
-    let controller: TeamController?
+/// Something that the Team allows its people. The sdk says who may change it:
+/// for anyone else the row shows it, and who can.
+private struct TeamSwitchRow: View {
+    let title: String
+    let lines: [String]
+    let setting: TeamScreen.Switch
+    let isEnabled: Bool
+    let set: (Bool) -> Void
 
     var body: some View {
         KitRow(
-            title: sidecarText("team_charges"),
-            supporting: [sidecarText("team_charges_about"), now].compactMap { $0 }.joined(separator: "\n"),
-            end: end,
-            isEnabled: controller != nil,
-            isWhole: true
+            title: title, supporting: lines.joined(separator: "\n"), end: end, isEnabled: isEnabled, isWhole: true
         )
     }
 
     private var end: KitEnd {
-        switch charges.reasonId {
+        switch setting.reasonId {
         case "":
-            return .toggle(isOn: charges.isAllowed) { controller?.setCharges(isAllowed: $0) }
+            return .toggle(isOn: setting.isAllowed, onChange: set)
         case SdkSidecarTeamNotBusy:
             return .busy
         case SdkSidecarTeamNotUnread:
             // it couldn't be read: neither on nor off
             return .none
         default:
-            return .value(charges.isAllowed ? String(localized: "On") : String(localized: "Off"))
+            return .value(setting.isAllowed ? String(localized: "On") : String(localized: "Off"))
         }
     }
+}
 
-    private var now: String? {
-        if let refusal = charges.change?.refusal {
+extension TeamScreen.Switch {
+    /// Turning it off, while that waits for the person.
+    var asked: Change? {
+        change.flatMap { $0.stateId == SdkSidecarTeamStepConfirm ? $0 : nil }
+    }
+}
+
+/// What each switch is for, and how it stands.
+enum TeamSwitchWords {
+    static func charges(_ setting: TeamScreen.Switch) -> [String] {
+        let isDone = setting.change?.stateId == SdkSidecarTeamStepDone
+        return [
+            sidecarText("team_charges_about"),
+            isDone && setting.change?.refusal == nil
+                ? sidecarText("team_charges_off_done") : now(setting, who: sidecarText("team_charges_who")),
+        ].compactMap { $0 }
+    }
+
+    static func ownKeys(_ setting: TeamScreen.Switch) -> [String] {
+        let isRead = setting.reasonId != SdkSidecarTeamNotUnread
+        return [
+            sidecarText("team_own_keys_about"),
+            setting.isAllowed && setting.isPartly && isRead ? sidecarText("team_own_keys_some") : nil,
+            setting.reasonId == SdkSidecarTeamNotHere && setting.change?.refusal == nil
+                ? sidecarText("team_own_keys_elsewhere") : now(setting, who: sidecarText("team_own_keys_who")),
+        ].compactMap { $0 }
+    }
+
+    /// Why the last change failed, else why it can't be changed now.
+    private static func now(_ setting: TeamScreen.Switch, who: String) -> String? {
+        if let refusal = setting.change?.refusal {
             return refusal.words
         }
-        if charges.change?.stateId == SdkSidecarTeamStepDone {
-            return sidecarText("team_charges_off_done")
-        }
-        switch charges.reasonId {
-        case SdkSidecarTeamNotRole: return sidecarText("team_charges_who")
+        switch setting.reasonId {
+        case SdkSidecarTeamNotRole: return who
         // the row's end says that a change is on its way
         case SdkSidecarTeamNotBusy: return nil
-        default: return TeamWords.reason(charges.reasonId)
+        default: return TeamWords.reason(setting.reasonId)
         }
     }
 }

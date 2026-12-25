@@ -460286,180 +460286,180 @@
       }
     },
     "model_tiers_company_region" : {
-      "comment" : "The page \"Who can read your work\" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: the network is billed in the European Economic Area or the United Kingdom. {company} is its name.",
+      "comment" : "The page \"Who can read your work\" (entry 6 of DESIGN-THIRD-PASS.md): three privacy tiers for AI models and the companies that run them, with a switch for each. A person sees it once before the first use of anything off their own device, and again in Settings, Models. Why a company of a tier that is on isn't used: who owns its machines isn't known, and nothing shows yet that this network may use such machines (it may be billed in the European Economic Area or the United Kingdom, which the person need not be told). {company} is its name.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "أُوقف %@ في المنطقة الاقتصادية الأوروبية والمملكة المتحدة، لأننا لا نعرف من يملك أجهزته. يمكن لمالك شبكتك السماح به."
+            "value" : "%@ غير متاح لشبكتك بعد، لأننا لا نعرف من يملك أجهزته. يمكن لمالك شبكتك السماح به."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ je v EHP a ve Spojeném království vypnuto, protože nevíme, komu patří jeho stroje. Povolit to může vlastník vaší sítě."
+            "value" : "%@ zatím není pro vaši síť k dispozici, protože nevíme, komu patří jeho stroje. Povolit to může vlastník vaší sítě."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ist im EWR und im Vereinigten Königreich ausgeschaltet, weil wir nicht wissen, wem die Maschinen gehören. Der Inhaber deines Netzwerks kann es erlauben."
+            "value" : "%@ ist für dein Netzwerk noch nicht verfügbar, weil wir nicht wissen, wem die Maschinen gehören. Der Inhaber deines Netzwerks kann es erlauben."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το %@ είναι ανενεργό στον ΕΟΧ και στο Ηνωμένο Βασίλειο, γιατί δεν γνωρίζουμε σε ποιον ανήκουν τα μηχανήματά του. Ο κάτοχος του δικτύου σας μπορεί να το επιτρέψει."
+            "value" : "Το %@ δεν είναι ακόμη διαθέσιμο για το δίκτυό σας, γιατί δεν γνωρίζουμε σε ποιον ανήκουν τα μηχανήματά του. Ο κάτοχος του δικτύου σας μπορεί να το επιτρέψει."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ is off in the EEA and the UK, because we don’t know who owns its machines. Your network’s owner can allow it."
+            "value" : "%@ isn’t available for your network yet, because we don’t know who owns its machines. Your network’s owner can allow it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está desactivado en el EEE y el Reino Unido, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
+            "value" : "%@ aún no está disponible para tu red, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está desactivado en el EEE y el Reino Unido, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
+            "value" : "%@ aún no está disponible para tu red, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está desactivado en el EEE y el Reino Unido, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
+            "value" : "%@ aún no está disponible para tu red, porque no sabemos de quién son sus máquinas. El propietario de tu red puede permitirlo."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ در منطقهٔ اقتصادی اروپا و بریتانیا خاموش است، چون نمی‌دانیم دستگاه‌هایش مال چه کسی است. مالک شبکهٔ شما می‌تواند آن را مجاز کند."
+            "value" : "%@ هنوز برای شبکهٔ شما در دسترس نیست، چون نمی‌دانیم دستگاه‌هایش مال چه کسی است. مالک شبکهٔ شما می‌تواند آن را مجاز کند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est désactivé dans l’EEE et au Royaume-Uni, car nous ne savons pas à qui appartiennent ses machines. Le propriétaire de votre réseau peut l’autoriser."
+            "value" : "%@ n’est pas encore disponible pour votre réseau, car nous ne savons pas à qui appartiennent ses machines. Le propriétaire de votre réseau peut l’autoriser."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ כבוי באזור הכלכלי האירופי ובבריטניה, כי איננו יודעים למי שייכות המכונות שלו. הבעלים של הרשת שלך יכול לאפשר אותו."
+            "value" : "%@ עדיין לא זמין לרשת שלך, כי איננו יודעים למי שייכות המכונות שלו. הבעלים של הרשת שלך יכול לאפשר אותו."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ EEA और यूके में बंद है, क्योंकि हमें नहीं पता कि इसकी मशीनें किसकी हैं। आपके नेटवर्क का मालिक इसकी अनुमति दे सकता है।"
+            "value" : "%@ अभी आपके नेटवर्क के लिए उपलब्ध नहीं है, क्योंकि हमें नहीं पता कि इसकी मशीनें किसकी हैं। आपके नेटवर्क का मालिक इसकी अनुमति दे सकता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ nonaktif di EEA dan Inggris Raya, karena kami tidak tahu siapa pemilik mesinnya. Pemilik jaringan Anda dapat mengizinkannya."
+            "value" : "%@ belum tersedia untuk jaringan Anda, karena kami tidak tahu siapa pemilik mesinnya. Pemilik jaringan Anda dapat mengizinkannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ è disattivato nel SEE e nel Regno Unito, perché non sappiamo di chi siano le sue macchine. Il proprietario della tua rete può consentirlo."
+            "value" : "%@ non è ancora disponibile per la tua rete, perché non sappiamo di chi siano le sue macchine. Il proprietario della tua rete può consentirlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ は、マシンの所有者がわからないため、EEA と英国ではオフです。ネットワークのオーナーが許可できます。"
+            "value" : "%@ は、マシンの所有者がわからないため、このネットワークではまだ使えません。ネットワークのオーナーが許可できます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@은(는) 기기의 소유자를 알 수 없어 EEA와 영국에서 꺼져 있습니다. 네트워크 소유자가 허용할 수 있습니다."
+            "value" : "%@은(는) 기기의 소유자를 알 수 없어 아직 이 네트워크에서 사용할 수 없습니다. 네트워크 소유자가 허용할 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ staat uit in de EER en het VK, omdat we niet weten van wie de machines zijn. De eigenaar van je netwerk kan het toestaan."
+            "value" : "%@ is nog niet beschikbaar voor je netwerk, omdat we niet weten van wie de machines zijn. De eigenaar van je netwerk kan het toestaan."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ jest wyłączone w EOG i Wielkiej Brytanii, bo nie wiemy, do kogo należą te maszyny. Może na to zezwolić właściciel Twojej sieci."
+            "value" : "%@ nie jest jeszcze dostępne dla Twojej sieci, bo nie wiemy, do kogo należą te maszyny. Może na to zezwolić właściciel Twojej sieci."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está desativado no EEE e no Reino Unido, porque não sabemos a quem pertencem as máquinas. O proprietário da sua rede pode permiti-lo."
+            "value" : "%@ ainda não está disponível para a sua rede, porque não sabemos a quem pertencem as máquinas. O proprietário da sua rede pode permiti-lo."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está desativado no EEE e no Reino Unido, porque não sabemos de quem são as máquinas. O proprietário da sua rede pode permitir."
+            "value" : "%@ ainda não está disponível para a sua rede, porque não sabemos de quem são as máquinas. O proprietário da sua rede pode permitir."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está desativado no EEE e no Reino Unido, porque não sabemos a quem pertencem as máquinas. O proprietário da sua rede pode permiti-lo."
+            "value" : "%@ ainda não está disponível para a sua rede, porque não sabemos a quem pertencem as máquinas. O proprietário da sua rede pode permiti-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ отключено в ЕЭЗ и Великобритании: мы не знаем, кому принадлежат эти машины. Владелец вашей сети может разрешить его."
+            "value" : "%@ пока недоступно для вашей сети: мы не знаем, кому принадлежат эти машины. Владелец вашей сети может разрешить его."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ är avstängt i EES och Storbritannien, eftersom vi inte vet vem som äger maskinerna. Ditt nätverks ägare kan tillåta det."
+            "value" : "%@ är inte tillgängligt för ditt nätverk än, eftersom vi inte vet vem som äger maskinerna. Ditt nätverks ägare kan tillåta det."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ปิดอยู่ในเขต EEA และสหราชอาณาจักร เพราะเราไม่รู้ว่าใครเป็นเจ้าของเครื่อง เจ้าของเครือข่ายของคุณอนุญาตได้"
+            "value" : "%@ ยังใช้กับเครือข่ายของคุณไม่ได้ เพราะเราไม่รู้ว่าใครเป็นเจ้าของเครื่อง เจ้าของเครือข่ายของคุณอนุญาตได้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, makinelerinin kime ait olduğunu bilmediğimiz için AEA ve Birleşik Krallık’ta kapalı. Ağınızın sahibi buna izin verebilir."
+            "value" : "%@, makinelerinin kime ait olduğunu bilmediğimiz için ağınızda henüz kullanılamıyor. Ağınızın sahibi buna izin verebilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ вимкнено в ЄЕЗ і Великій Британії: ми не знаємо, кому належать ці машини. Власник вашої мережі може дозволити його."
+            "value" : "%@ поки недоступно для вашої мережі: ми не знаємо, кому належать ці машини. Власник вашої мережі може дозволити його."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ đang tắt ở EEA và Vương quốc Anh, vì chúng tôi không biết ai sở hữu các máy đó. Chủ sở hữu mạng của bạn có thể cho phép."
+            "value" : "%@ chưa dùng được cho mạng của bạn, vì chúng tôi không biết ai sở hữu các máy đó. Chủ sở hữu mạng của bạn có thể cho phép."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由于我们不知道 %@ 的机器归谁所有，它在欧洲经济区和英国已关闭。你网络的所有者可以允许使用。"
+            "value" : "由于我们不知道 %@ 的机器归谁所有，它暂时不能用于你的网络。你网络的所有者可以允许使用。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "由於我們不知道 %@ 的機器屬於誰，它在歐洲經濟區和英國已關閉。你網絡的擁有者可以允許使用。"
+            "value" : "由於我們不知道 %@ 的機器屬於誰，它暫時不能用於你的網絡。你網絡的擁有者可以允許使用。"
           }
         }
       }
@@ -709311,6 +709311,1259 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此團隊只有一位擁有人。如果該擁有人遺失了裝置，又沒有復原金鑰，就沒有人能指定新的擁有人。請將另一個人也設為擁有人。"
+          }
+        }
+      }
+    },
+    "team_own_keys" : {
+      "comment" : "Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The switch's name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفاتيح المزوّدين الخاصة بالأعضاء"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastní klíče poskytovatelů členů"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Anbieterschlüssel der Mitglieder"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κλειδιά παρόχων των ίδιων των μελών"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members’ own provider keys"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claves de proveedor propias de los miembros"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claves de proveedor propias de los miembros"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claves de proveedor propias de los miembros"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کلیدهای ارائه‌دهندهٔ خود اعضا"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clés de fournisseur personnelles des membres"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מפתחות ספקים של החברים עצמם"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यों की अपनी प्रदाता कुंजियाँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunci penyedia milik anggota sendiri"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiavi dei fornitori personali dei membri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバー自身のプロバイダーキー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성원 본인의 제공업체 키"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigen providersleutels van leden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Własne klucze dostawców członków"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaves de fornecedor próprias dos membros"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaves de provedor próprias dos membros"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaves de fornecedor próprias dos membros"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Собственные ключи провайдеров участников"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medlemmarnas egna leverantörsnycklar"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คีย์ผู้ให้บริการของสมาชิกเอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üyelerin kendi sağlayıcı anahtarları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власні ключі провайдерів учасників"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khóa nhà cung cấp riêng của thành viên"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成员自己的提供商密钥"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成員自己的供應商金鑰"
+          }
+        }
+      }
+    },
+    "team_own_keys_about" : {
+      "comment" : "Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch's name: what it allows and who is billed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن للأعضاء تشغيل الوكلاء بمفتاح من حسابهم الخاص لدى مزوّد. عندها يحاسبهم المزوّد هم، وليس الفريق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Členové můžou spouštět agenty s klíčem z vlastního účtu u poskytovatele. Poskytovatel pak účtuje jim, ne týmu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitglieder können Agenten mit einem Schlüssel aus ihrem eigenen Konto bei einem Anbieter nutzen. Der Anbieter rechnet dann mit ihnen ab, nicht mit dem Team."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα μέλη μπορούν να εκτελούν πράκτορες με κλειδί από τον δικό τους λογαριασμό σε έναν πάροχο. Ο πάροχος χρεώνει τότε εκείνα και όχι την ομάδα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members can run agents on a key from their own account at a provider. The provider then bills them, not the team."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros pueden usar agentes con una clave de su propia cuenta en un proveedor. En ese caso, el proveedor les cobra a ellos, no al equipo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros pueden usar agentes con una clave de su propia cuenta en un proveedor. En ese caso, el proveedor les cobra a ellos, no al equipo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los miembros pueden usar agentes con una clave de su propia cuenta en un proveedor. En ese caso, el proveedor les cobra a ellos, no al equipo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اعضا می‌توانند عامل‌ها را با کلیدی از حساب خودشان نزد یک ارائه‌دهنده اجرا کنند. در این صورت ارائه‌دهنده از خود آن‌ها هزینه می‌گیرد، نه از تیم."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les membres peuvent utiliser des agents avec une clé de leur propre compte chez un fournisseur. Le fournisseur les facture alors, et non l’équipe."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "חברים יכולים להפעיל סוכנים עם מפתח מהחשבון שלהם אצל ספק. במקרה כזה הספק מחייב אותם, לא את הצוות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्य किसी प्रदाता के यहाँ अपने खाते की कुंजी से एजेंट चला सकते हैं। तब प्रदाता बिल उन्हें देता है, टीम को नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anggota dapat menjalankan agen dengan kunci dari akun mereka sendiri di penyedia. Penyedia lalu menagih mereka, bukan tim."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I membri possono usare agenti con una chiave del proprio account presso un fornitore. In quel caso il fornitore addebita i costi a loro, non al team."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバーは、プロバイダーにある自分のアカウントのキーでエージェントを実行できます。その場合、請求先はチームではなくメンバー本人です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성원은 제공업체에 있는 본인 계정의 키로 에이전트를 실행할 수 있습니다. 이때 제공업체는 팀이 아니라 해당 구성원에게 요금을 청구합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leden kunnen agents gebruiken met een sleutel van hun eigen account bij een provider. De provider factureert dan aan hen, niet aan het team."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Członkowie mogą uruchamiać agentów z kluczem z własnego konta u dostawcy. Dostawca obciąża wtedy ich, a nie zespół."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os membros podem usar agentes com uma chave da sua própria conta num fornecedor. O fornecedor cobra-lhes então a eles, e não à equipa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os membros podem usar agentes com uma chave da própria conta em um provedor. Nesse caso, o provedor cobra deles, não da equipe."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os membros podem usar agentes com uma chave da sua própria conta num fornecedor. O fornecedor cobra-lhes então a eles, e não à equipa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Участники могут запускать агентов с ключом из собственного аккаунта у провайдера. Тогда провайдер выставляет счёт им, а не команде."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medlemmar kan köra agenter med en nyckel från sitt eget konto hos en leverantör. Leverantören debiterar då dem, inte teamet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "สมาชิกใช้เอเจนต์ด้วยคีย์จากบัญชีของตัวเองที่ผู้ให้บริการได้ ผู้ให้บริการจะเรียกเก็บเงินจากสมาชิก ไม่ใช่จากทีม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üyeler, bir sağlayıcıdaki kendi hesaplarının anahtarıyla ajan çalıştırabilir. Bu durumda sağlayıcı ekibi değil, onları ücretlendirir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учасники можуть запускати агентів із ключем із власного акаунта в провайдера. Тоді провайдер виставляє рахунок їм, а не команді."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thành viên có thể chạy tác tử bằng khóa từ tài khoản riêng của họ tại một nhà cung cấp. Khi đó nhà cung cấp tính phí cho họ, không phải cho nhóm."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成员可以用自己在提供商处的账户密钥运行智能体。此时提供商向成员本人收费，而不是向团队收费。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成員可以用自己在供應商的帳戶金鑰執行智能體。這時供應商會向成員本人收費，而不是向團隊收費。"
+          }
+        }
+      }
+    },
+    "team_own_keys_elsewhere" : {
+      "comment" : "Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch on a device that can't change the team's rules, though the person may.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لمشرف تغيير هذا على جهاز آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Správce to může změnit na jiném zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Admin kann das auf einem anderen Gerät ändern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας διαχειριστής μπορεί να το αλλάξει σε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An admin can change this on another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador puede cambiarlo en otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador puede cambiarlo en otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrador puede cambiarlo en otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک مدیر می‌تواند این را در دستگاه دیگری تغییر دهد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un administrateur peut modifier ce réglage sur un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מנהל יכול לשנות את זה במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई व्यवस्थापक इसे किसी दूसरे डिवाइस पर बदल सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin dapat mengubah ini di perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un amministratore può cambiarlo su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理者が別のデバイスで変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관리자가 다른 기기에서 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een beheerder kan dit op een ander apparaat wijzigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrator może to zmienić na innym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador pode alterar isto noutro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador pode mudar isso em outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um administrador pode alterar isto noutro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Администратор может изменить это на другом устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En administratör kan ändra detta på en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ผู้ดูแลเปลี่ยนการตั้งค่านี้ได้บนอุปกรณ์เครื่องอื่น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir yönetici bunu başka bir cihazda değiştirebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адміністратор може змінити це на іншому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quản trị viên có thể thay đổi mục này trên thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理员可以在其他设备上更改此设置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理員可以在其他裝置上更改此設定。"
+          }
+        }
+      }
+    },
+    "team_own_keys_off_effect" : {
+      "comment" : "Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. What turning it off does. An agent's request to a model that is already running isn't cut off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يتوقف الوكيل الذي يعمل بمفتاح عضو قبل طلبه التالي إلى نموذج. يحتفظ الأعضاء بمفاتيحهم، ويمكنهم استخدامها مجددًا عندما تشغّل هذا الإعداد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent, který běží s klíčem člena, se zastaví před dalším požadavkem na model. Klíče členům zůstanou a můžou je znovu použít, až to zapnete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Agent, der mit dem Schlüssel eines Mitglieds läuft, hält vor seiner nächsten Anfrage an ein Modell an. Die Mitglieder behalten ihre Schlüssel und können sie wieder nutzen, sobald du das einschaltest."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας πράκτορας που εκτελείται με κλειδί μέλους σταματά πριν από το επόμενο αίτημά του σε μοντέλο. Τα μέλη κρατούν τα κλειδιά τους και μπορούν να τα χρησιμοποιήσουν ξανά μόλις το ενεργοποιήσετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An agent that runs on a member’s own key stops before its next request to a model. Members keep their keys, and can use them again once you turn this on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente que funciona con la clave de un miembro se detiene antes de su siguiente solicitud a un modelo. Los miembros conservan sus claves y pueden volver a usarlas cuando actives esto."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente que funciona con la clave de un miembro se detiene antes de su siguiente solicitud a un modelo. Los miembros conservan sus claves y pueden volver a usarlas cuando actives esto."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente que funciona con la clave de un miembro se detiene antes de su siguiente solicitud a un modelo. Los miembros conservan sus claves y pueden volver a usarlas cuando actives esto."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عاملی که با کلید یک عضو اجرا می‌شود، پیش از درخواست بعدی‌اش به مدل متوقف می‌شود. کلیدها نزد اعضا می‌مانند و وقتی این را روشن کنید دوباره می‌توانند از آن‌ها استفاده کنند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agent qui utilise la clé d’un membre s’arrête avant sa prochaine requête à un modèle. Les membres gardent leurs clés et pourront les réutiliser quand vous réactiverez ce réglage."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "סוכן שפועל עם מפתח של חבר נעצר לפני הבקשה הבאה שלו למודל. המפתחות נשארים אצל החברים, ואפשר יהיה להשתמש בהם שוב אחרי הפעלת ההגדרה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी सदस्य की कुंजी से चलने वाला एजेंट मॉडल को अपने अगले अनुरोध से पहले रुक जाता है। सदस्यों की कुंजियाँ उनके पास रहती हैं और इसे चालू करने पर वे उन्हें फिर इस्तेमाल कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agen yang berjalan dengan kunci anggota berhenti sebelum permintaan berikutnya ke model. Anggota tetap memiliki kunci mereka dan dapat memakainya lagi setelah Anda mengaktifkan ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un agente che usa la chiave di un membro si ferma prima della sua prossima richiesta a un modello. I membri conservano le chiavi e potranno usarle di nuovo quando riattiverai questa opzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバーのキーで動いているエージェントは、モデルへの次のリクエストの前に停止します。キーはメンバーの手元に残り、これをオンにすればまた使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성원의 키로 실행 중인 에이전트는 모델에 다음 요청을 보내기 전에 중지됩니다. 키는 구성원에게 그대로 남으며, 이 설정을 켜면 다시 사용할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een agent die op de sleutel van een lid draait, stopt vóór zijn volgende verzoek aan een model. Leden houden hun sleutels en kunnen ze weer gebruiken zodra je dit aanzet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent działający na kluczu członka zatrzyma się przed następnym zapytaniem do modelu. Członkowie zachowują klucze i mogą ich znów używać, gdy to włączysz."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um agente que usa a chave de um membro para antes do seu próximo pedido a um modelo. Os membros mantêm as suas chaves e podem voltar a usá-las quando ativar esta opção."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um agente que usa a chave de um membro para antes da próxima solicitação a um modelo. Os membros continuam com suas chaves e podem usá-las de novo quando você ativar esta opção."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um agente que usa a chave de um membro para antes do seu próximo pedido a um modelo. Os membros mantêm as suas chaves e podem voltar a usá-las quando ativar esta opção."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент, который работает с ключом участника, остановится перед следующим запросом к модели. Ключи остаются у участников, и ими снова можно будет пользоваться, когда вы это включите."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En agent som körs med en medlems nyckel stannar före sin nästa förfrågan till en modell. Medlemmarna behåller sina nycklar och kan använda dem igen när du slår på detta."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เอเจนต์ที่ทำงานด้วยคีย์ของสมาชิกจะหยุดก่อนส่งคำขอถัดไปไปยังโมเดล สมาชิกยังมีคีย์ของตัวเองและใช้ได้อีกเมื่อคุณเปิดการตั้งค่านี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir üyenin anahtarıyla çalışan ajan, modele göndereceği bir sonraki istekten önce durur. Anahtarlar üyelerde kalır ve bunu açtığınızda yeniden kullanılabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент, який працює з ключем учасника, зупиниться перед наступним запитом до моделі. Ключі залишаються в учасників, і ними знову можна буде користуватися, коли ви це ввімкнете."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tác tử chạy bằng khóa của thành viên sẽ dừng trước yêu cầu tiếp theo tới mô hình. Thành viên vẫn giữ khóa của họ và dùng lại được khi bạn bật mục này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用成员密钥运行的智能体会在向模型发出下一次请求之前停止。成员仍保留自己的密钥，重新开启后可以继续使用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用成員金鑰執行的智能體會在向模型發出下一次請求之前停止。成員仍保留自己的金鑰，重新開啟後可以繼續使用。"
+          }
+        }
+      }
+    },
+    "team_own_keys_off_title" : {
+      "comment" : "Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. The question before the switch is turned off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هل تريد منع الأعضاء من استخدام مفاتيحهم الخاصة؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakázat členům používat vlastní klíče?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitglieder ihre eigenen Schlüssel nicht mehr nutzen lassen?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Να μην μπορούν πλέον τα μέλη να χρησιμοποιούν δικά τους κλειδιά;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop members from using their own keys?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Impedir que los miembros usen sus propias claves?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Impedir que los miembros usen sus propias claves?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Impedir que los miembros usen sus propias claves?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جلوی استفادهٔ اعضا از کلیدهای خودشان گرفته شود؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empêcher les membres d’utiliser leurs propres clés ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "למנוע מחברים להשתמש במפתחות שלהם?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सदस्यों को अपनी कुंजियाँ इस्तेमाल करने से रोकें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hentikan anggota memakai kunci mereka sendiri?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impedire ai membri di usare le proprie chiavi?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メンバーが自分のキーを使えないようにしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구성원이 본인 키를 사용하지 못하게 할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leden hun eigen sleutels niet meer laten gebruiken?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zabronić członkom używania własnych kluczy?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impedir os membros de usar as próprias chaves?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impedir que os membros usem as próprias chaves?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impedir os membros de usar as próprias chaves?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запретить участникам использовать собственные ключи?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindra medlemmar från att använda egna nycklar?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่ให้สมาชิกใช้คีย์ของตัวเองอีกไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Üyelerin kendi anahtarlarını kullanması durdurulsun mu?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заборонити учасникам використовувати власні ключі?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ngừng cho thành viên dùng khóa riêng của họ?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止让成员使用自己的密钥？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止讓成員使用自己的金鑰？"
+          }
+        }
+      }
+    },
+    "team_own_keys_some" : {
+      "comment" : "Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch while it is on: the team's access rules have a list of AI providers, and a member's key works for those on it only.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تسمح قواعد فريقك إلا بمفاتيح بعض المزوّدين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pravidla vašeho týmu povolují jen klíče některých poskytovatelů."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Regeln deines Teams erlauben nur Schlüssel von einigen Anbietern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι κανόνες της ομάδας σας επιτρέπουν κλειδιά μόνο ορισμένων παρόχων."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team’s rules allow keys of some providers only."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reglas de tu equipo solo permiten claves de algunos proveedores."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reglas de tu equipo solo permiten claves de algunos proveedores."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las reglas de tu equipo solo permiten claves de algunos proveedores."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قوانین تیم شما فقط کلیدهای برخی ارائه‌دهندگان را مجاز می‌داند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les règles de votre équipe n’autorisent que les clés de certains fournisseurs."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכללים של הצוות שלך מתירים רק מפתחות של חלק מהספקים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी टीम के नियम केवल कुछ प्रदाताओं की कुंजियों की अनुमति देते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aturan tim Anda hanya mengizinkan kunci dari beberapa penyedia."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le regole del tuo team consentono solo le chiavi di alcuni fornitori."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チームのルールで使えるのは、一部のプロバイダーのキーだけです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "팀 규칙에서 일부 제공업체의 키만 허용합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De regels van je team staan alleen sleutels van sommige providers toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reguły Twojego zespołu zezwalają tylko na klucze niektórych dostawców."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As regras da sua equipa só permitem chaves de alguns fornecedores."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As regras da sua equipe só permitem chaves de alguns provedores."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As regras da sua equipa só permitem chaves de alguns fornecedores."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила вашей команды разрешают ключи только некоторых провайдеров."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teamets regler tillåter bara nycklar från vissa leverantörer."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "กฎของทีมคุณอนุญาตเฉพาะคีย์ของผู้ให้บริการบางรายเท่านั้น"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekibinizin kuralları yalnızca bazı sağlayıcıların anahtarlarına izin veriyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Правила вашої команди дозволяють ключі лише деяких провайдерів."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quy tắc của nhóm chỉ cho phép khóa của một số nhà cung cấp."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的团队规则只允许使用部分提供商的密钥。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的團隊規則只允許使用部分供應商的金鑰。"
+          }
+        }
+      }
+    },
+    "team_own_keys_who" : {
+      "comment" : "Team (TM1), the switch that lets the people of a team run AI agents on a key from their own account at an AI provider, such as OpenAI. Under the switch, for a member who can only see it. The three are roles; use their names from the People page.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لمالك أو مشرف أو مشرف شبكة تغيير هذا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Změnit to může vlastník, správce nebo správce sítě."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Inhaber, Admin oder Netzwerkadmin kann das ändern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτό μπορεί να το αλλάξει ιδιοκτήτης, διαχειριστής ή διαχειριστής δικτύου."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Owner, Admin or Network admin can change this."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario, administrador o administrador de red puede cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario, administrador o administrador de red puede cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario, administrador o administrador de red puede cambiarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یک مالک، مدیر یا مدیر شبکه می‌تواند این را تغییر دهد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propriétaire, un administrateur ou un administrateur réseau peut modifier ce réglage."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בעלים, מנהל או מנהל רשת יכולים לשנות את זה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे कोई मालिक, व्यवस्थापक या नेटवर्क व्यवस्थापक बदल सकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemilik, Admin, atau admin jaringan dapat mengubah ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un proprietario, un amministratore o un amministratore di rete può cambiarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーナー、管理者、またはネットワーク管理者が変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소유자, 관리자 또는 네트워크 관리자가 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een eigenaar, beheerder of netwerkbeheerder kan dit wijzigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Może to zmienić właściciel, administrator lub administrator sieci."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário, administrador ou administrador de rede pode alterar isto."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário, administrador ou administrador de rede pode mudar isso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário, administrador ou administrador de rede pode alterar isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это может изменить владелец, администратор или администратор сети."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ägare, administratör eller nätverksadministratör kan ändra detta."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เจ้าของ ผู้ดูแล หรือผู้ดูแลเครือข่ายเปลี่ยนการตั้งค่านี้ได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu bir sahip, yönetici veya ağ yöneticisi değiştirebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це може змінити власник, адміністратор або адміністратор мережі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chủ sở hữu, quản trị viên hoặc quản trị viên mạng có thể thay đổi mục này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有者、管理员或网络管理员可以更改此设置。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擁有人、管理員或網絡管理員可以更改此設定。"
           }
         }
       }

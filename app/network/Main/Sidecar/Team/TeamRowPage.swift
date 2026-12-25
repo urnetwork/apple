@@ -59,7 +59,11 @@ extension TeamScreen {
     var shownSections: [Section] {
         sections.compactMap { section in
             let rows = section.rows.filter {
-                $0.id == SdkSidecarTeamRowCharges ? charges != nil : TeamRowPage($0.id) != nil
+                switch $0.id {
+                case SdkSidecarTeamRowCharges: return charges != nil
+                case SdkSidecarTeamRowOwnKeys: return ownKeys != nil
+                default: return TeamRowPage($0.id) != nil
+                }
             }
             return rows.isEmpty ? nil : Section(id: section.id, rows: rows)
         }

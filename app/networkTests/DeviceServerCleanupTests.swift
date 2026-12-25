@@ -89,7 +89,8 @@ private final class ServerCleanupFixture {
         let task = Task { @MainActor in
             await manager.authenticateNetworkClient(
                 jwt,
-                requestClient: { [self] _, _, callback in
+                requestClient: { [self] _, args, callback in
+                    XCTAssertEqual(args.adminRefused, DeviceManager.mintsAdminRefused)
                     requests.append(callback)
                     requested.fulfill()
                 },
@@ -101,8 +102,9 @@ private final class ServerCleanupFixture {
         return task
     }
 
-    func succeed(_ index: Int, client: String, clientId: SdkId?) {
+    func succeed(_ index: Int, client: String, clientId: SdkId?, adminRefused: Bool = DeviceManager.mintsAdminRefused) {
         let result = SdkAuthNetworkClientResult()
+        result.adminRefused = adminRefused
         result.byClientJwt = client
         result.clientId = clientId
         requests[index].result(result, err: nil)
@@ -166,6 +168,20 @@ final class DeviceServerCleanupTests: XCTestCase {
         // removed with the network credential, before the rollback cleared it
         XCTAssertEqual(f.removals.first?.credential, "synthetic-admin")
         XCTAssertEqual(f.manager.api?.getByJwt(), "")
+    }
+
+    /// A Mac keeps only a client that can't administer the network: one that
+    /// came without the mark goes again.
+    func testAClientWithoutTheMarkIsRemovedOnAMac() async throws {
+        try XCTSkipUnless(DeviceManager.mintsAdminRefused)
+        let f = try ServerCleanupFixture(); defer { f.close() }
+        let task = await f.beginLogin("synthetic-admin", constructionSucceeds: true)
+        let clientId = try XCTUnwrap(SdkNewId())
+        f.succeed(0, client: "synthetic-client", clientId: clientId, adminRefused: false)
+        if case .success = await task.value { XCTFail("a client that can administer the network was kept") }
+
+        XCTAssertEqual(f.removals.map(\.clientId), [clientId.string()])
+        XCTAssertEqual(f.localState.getByClientJwt(), "")
     }
 
     func testCommittedSignInRemovesNothing() async throws {

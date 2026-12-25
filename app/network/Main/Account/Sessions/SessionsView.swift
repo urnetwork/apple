@@ -152,10 +152,13 @@ struct SessionsView: View {
                 // no Try again: only a new sign-in, through the app's own
                 // sign-in flow, helps
                 stateRow {
-                    Text(verbatim: snapshot.signInRequiredMessage)
-                        .font(themeManager.currentTheme.bodyFont)
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .multilineTextAlignment(.center)
+                    VStack(spacing: 12) {
+                        Text(verbatim: snapshot.signInRequiredMessage)
+                            .font(themeManager.currentTheme.bodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .multilineTextAlignment(.center)
+                        AccountSignInButton { store.refresh() }
+                    }
                 }
             case .unsupported:
                 stateRow {

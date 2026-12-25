@@ -704,6 +704,8 @@ enum ThemePalette {
     /// A label on a fill of the action blue (#0039DE dark, #2A60FF light):
     /// white under both appearances (8.0:1 and 5.0:1).
     static let onBlueFillTextColor = Color.white
+    /// The full-width sign-in buttons, white in both themes with ink on them.
+    static let loginPillColor = Color.white
     /// The text a person types in a field: #D3D3D3 under the dark appearance,
     /// a step under the labels' white; the text color under the light one.
     static let typedTextColor = Color(

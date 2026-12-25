@@ -43,6 +43,9 @@ struct LoginInitialView: View {
     
     let navigate: (LoginInitialNavigationPath) -> Void
     let cancel: (() -> Void)?
+    // for the account this device is already in: no account is made here, and
+    // the network api stays (LoginNavigationView)
+    let signsInAgain: Bool
     let handleSuccess: NetworkLoginCredentialHandler
     let urApiService: UrApiServiceProtocol
     
@@ -50,11 +53,13 @@ struct LoginInitialView: View {
         urApiService: UrApiServiceProtocol,
         navigate: @escaping (LoginInitialNavigationPath) -> Void,
         cancel: (() -> Void)? = nil,
+        signsInAgain: Bool = false,
         handleSuccess: @escaping NetworkLoginCredentialHandler
     ) {
         _viewModel = StateObject(wrappedValue: ViewModel(urApiService: urApiService))
         self.navigate = navigate
         self.cancel = cancel
+        self.signsInAgain = signsInAgain
         self.handleSuccess = handleSuccess
         self.urApiService = urApiService
     }
@@ -127,10 +132,10 @@ struct LoginInitialView: View {
                             presentSeedphraseLogin: {
                                 navigate(.seedphrase)
                             },
-                            presentCreateInstant: {
+                            presentCreateInstant: signsInAgain ? nil : {
                                 navigate(.createInstant)
                             },
-                            presentNetworkServer: {
+                            presentNetworkServer: signsInAgain ? nil : {
                                 presentNetworkServerSheet = true
                             }
                         )
@@ -232,7 +237,7 @@ struct LoginInitialView: View {
                     #endif
                     
                     ToolbarItem(placement: .principal) {
-                        Text("Create Account")
+                        Text(signsInAgain ? "Sign in" : "Create Account")
                             .font(themeManager.currentTheme.toolbarTitleFont).fontWeight(.bold)
                     }
                 }
@@ -822,9 +827,11 @@ private struct LoginInitialFormView: View {
     let presentAuthCodeLogin: () -> Void
 
     let presentSeedphraseLogin: () -> Void
-    let presentCreateInstant: () -> Void
-    // "Change Network API": its sheet is the page's, above the layout switch
-    let presentNetworkServer: () -> Void
+    // nil where no account is made
+    let presentCreateInstant: (() -> Void)?
+    // "Change Network API": its sheet is the page's, above the layout switch.
+    // nil where the api stays
+    let presentNetworkServer: (() -> Void)?
     
     // The login stack rule shared by every app: the full-width single
     // sign-on buttons (Google, Apple, Microsoft, X: the ones the api
@@ -942,13 +949,15 @@ private struct LoginInitialFormView: View {
                 .frame(height: 8)
 
             HStack {
-                Button(action: presentNetworkServer) {
-                    Text("Change Network API")
-                        .font(themeManager.currentTheme.secondaryBodyFont)
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
+                if let presentNetworkServer {
+                    Button(action: presentNetworkServer) {
+                        Text("Change Network API")
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isLoginActionInFlight)
                 }
-                .buttonStyle(.plain)
-                .disabled(isLoginActionInFlight)
 
                 Spacer()
             }
@@ -981,7 +990,7 @@ private struct LoginFullButtons: View {
     let handleGoogleSignInButton: () async -> Void
     let handleBrowserSignIn: (BrowserSsoProvider) -> Void
     let handleApiBrowserSignIn: (ApiBrowserSignInProvider) async -> Void
-    let presentCreateInstant: () -> Void
+    let presentCreateInstant: (() -> Void)?
     let activeLoginAction: LoginInitialView.LoginAction?
     let isLoginActionInFlight: Bool
     
@@ -994,29 +1003,31 @@ private struct LoginFullButtons: View {
             }
             
             // Instant create account button
-            Button(action: presentCreateInstant) {
-                HStack {
-                    Image(systemName: "bolt.fill")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: LoginStackMetrics.pillIcon)
-                    Spacer().frame(width: 8)
-                    Text("Create Instant Account")
-                        .foregroundColor(themeManager.currentTheme.inverseTextColor)
-                        .font(
-                            Font.system(size: LoginStackMetrics.pillFont, weight: .medium)
-                        )
+            if let presentCreateInstant {
+                Button(action: presentCreateInstant) {
+                    HStack {
+                        Image(systemName: "bolt.fill")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: LoginStackMetrics.pillIcon)
+                        Spacer().frame(width: 8)
+                        Text("Create Instant Account")
+                            .foregroundColor(themeManager.currentTheme.inverseTextColor)
+                            .font(
+                                Font.system(size: LoginStackMetrics.pillFont, weight: .medium)
+                            )
+                    }
+                    .frame(maxWidth: .infinity)
                 }
+                .frame(height: LoginStackMetrics.pillHeight)
                 .frame(maxWidth: .infinity)
+                .background(ThemePalette.loginPillColor)
+                .loginPill()
+                .buttonStyle(.plain)
+                .opacity(isLoginActionInFlight ? 0.3 : 1)
+                .disabled(isLoginActionInFlight)
+                .accessibilityIdentifier("acceptance.login.instant")
             }
-            .frame(height: LoginStackMetrics.pillHeight)
-            .frame(maxWidth: .infinity)
-            .background(.white)
-            .loginPill()
-            .buttonStyle(.plain)
-            .opacity(isLoginActionInFlight ? 0.3 : 1)
-            .disabled(isLoginActionInFlight)
-            .accessibilityIdentifier("acceptance.login.instant")
             
         }
         

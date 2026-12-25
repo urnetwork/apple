@@ -638867,6 +638867,17 @@
         }
       }
     },
+    "storage_included" : {
+      "comment" : "On the Storage page: what is stored with URnetwork, and what the plan includes, such as 3.2 GB of 10 GB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ included"
+          }
+        }
+      }
+    },
     "storage_indexer" : {
       "comment" : "Account > Storage: the row for the device that keeps one storage for all the person's devices, a feature name",
       "localizations" : {
@@ -642984,6 +642995,160 @@
         }
       }
     },
+    "storage_move_account" : {
+      "comment" : "Beside the running progress, for about a minute.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moving your settings and your list of devices"
+          }
+        }
+      }
+    },
+    "storage_move_blocked_busy" : {
+      "comment" : "In place of the offer: a move of the storage still stands.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another move isn’t finished yet. Finish it first."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_device" : {
+      "comment" : "In place of the offer: another device holds the storage. “Team” is the plan.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ can move it. Open URnetwork there and choose Team again."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_device_pro" : {
+      "comment" : "As storage_move_blocked_device, for Pro. {button} is storage_move_to_urnetwork.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %1$@ can move it. Open URnetwork there and choose “%2$@” under Storage."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_let_in" : {
+      "comment" : "In place of the offer: that device signed in and waits to be let into the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let %@ into your network first, or remove it."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_owner" : {
+      "comment" : "In place of the offer. “Owner” is the role.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only an Owner of this network can move its storage."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_refused" : {
+      "comment" : "In place of the offer: URnetwork's servers refused the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_repo_admin" : {
+      "comment" : "In place of the offer: that device manages a part of the storage and this one doesn't.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has to allow this device to move some of your files first."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_room" : {
+      "comment" : "In place of the offer: this device's disk is too full.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free up %@ on this device first. The move needs the space for a short time."
+          }
+        }
+      }
+    },
+    "storage_move_blocked_update" : {
+      "comment" : "In place of the offer: that device runs a version that can't follow the move.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update URnetwork on %@ first."
+          }
+        }
+      }
+    },
+    "storage_move_device_progress" : {
+      "comment" : "In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "storage_move_device_waits" : {
+      "comment" : "In another device's row, before its part began.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts when URnetwork is open there"
+          }
+        }
+      }
+    },
+    "storage_move_device_waits_payment" : {
+      "comment" : "In a device's row, before the payment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts once you’ve paid"
+          }
+        }
+      }
+    },
+    "storage_move_devices_title" : {
+      "comment" : "Header above one row for each device of the person that brings its storage in.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your devices"
+          }
+        }
+      }
+    },
     "storage_move_done" : {
       "comment" : "Moving storage, done: {size} is how much moved, {place} is where it is now",
       "localizations" : {
@@ -643338,6 +643503,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由 %@ 執行移動。您可以關閉此頁。"
+          }
+        }
+      }
+    },
+    "storage_move_done_by_phone" : {
+      "comment" : "On another device: a phone does the moving.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ does the moving. Keep URnetwork open there."
           }
         }
       }
@@ -644416,6 +644592,28 @@
         }
       }
     },
+    "storage_move_heard" : {
+      "comment" : "Small line under the lines about another device. {when} is a time, such as 5 minutes ago.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last heard from it: %@"
+          }
+        }
+      }
+    },
+    "storage_move_kept" : {
+      "comment" : "At the end of the second device's part.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of it couldn’t be read or compared and stays on this device (%@)."
+          }
+        }
+      }
+    },
     "storage_move_kept_until" : {
       "comment" : "Moving storage, before the person agrees",
       "localizations" : {
@@ -644770,6 +644968,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先列出要移動的內容。如有需要查看的，移動前會先詢問您。"
+          }
+        }
+      }
+    },
+    "storage_move_lost_body" : {
+      "comment" : "Under storage_move_lost_title. {when} is a date and a time.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The move stopped halfway, and %1$@ hasn’t answered since %2$@. Only continue if it’s lost or won’t be used again. It will be removed from your network."
+          }
+        }
+      }
+    },
+    "storage_move_lost_changes" : {
+      "comment" : "In that question.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes made after %@ could be missing too: people or devices you added or removed, and settings. Your other devices bring back what they have seen, so keep them on until this is done. Afterwards, check your list of devices and people."
+          }
+        }
+      }
+    },
+    "storage_move_lost_go_on" : {
+      "comment" : "The question's red button, and the button that opens it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without it"
+          }
+        }
+      }
+    },
+    "storage_move_lost_gone" : {
+      "comment" : "In that question, in the danger color.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was only on %@ is gone: mail, sessions and files that no other device of yours has."
+          }
+        }
+      }
+    },
+    "storage_move_lost_title" : {
+      "comment" : "Title of the question where the device that does the moving hasn't answered for a day.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without %@?"
+          }
+        }
+      }
+    },
+    "storage_move_lost_wait" : {
+      "comment" : "The question's other button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep waiting"
           }
         }
       }
@@ -645669,6 +645933,281 @@
         }
       }
     },
+    "storage_move_offer_action" : {
+      "comment" : "Button of the offer. It starts the move, and the payment comes after.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move and continue"
+          }
+        }
+      }
+    },
+    "storage_move_offer_cost" : {
+      "comment" : "Line of the offer under storage_move_offer_included, only where the person has more. {amount} is money, such as $1.20.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s above that is paid from your credit: about %@ a month."
+          }
+        }
+      }
+    },
+    "storage_move_offer_files" : {
+      "comment" : "Line of the offer: what moves after the purchase of the Team.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail, sessions and files follow after you’ve paid. You can use everything meanwhile."
+          }
+        }
+      }
+    },
+    "storage_move_offer_files_pro" : {
+      "comment" : "As storage_move_offer_files, for Pro, where nothing is paid.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail, sessions and files follow right after. You can use everything meanwhile."
+          }
+        }
+      }
+    },
+    "storage_move_offer_files_time" : {
+      "comment" : "As storage_move_offer_files, with how long it should take, such as 20 minutes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail, sessions and files follow after you’ve paid. It takes about %@, and you can use everything meanwhile."
+          }
+        }
+      }
+    },
+    "storage_move_offer_files_time_pro" : {
+      "comment" : "As storage_move_offer_files_pro, with how long it should take.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your mail, sessions and files follow right after. It takes about %@, and you can use everything meanwhile."
+          }
+        }
+      }
+    },
+    "storage_move_offer_follows" : {
+      "comment" : "Line of the offer, one for each other device of the person that holds a storage of its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s on %1$@ follows as soon as URnetwork is open there. Until then, everything on it goes on working as before. What was deleted on %1$@ in the last 7 days can’t be restored after that."
+          }
+        }
+      }
+    },
+    "storage_move_offer_here" : {
+      "comment" : "First line of the offer. {size} is what they hold, such as 1.2 GB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now (%@)."
+          }
+        }
+      }
+    },
+    "storage_move_offer_here_pro" : {
+      "comment" : "As storage_move_offer_here, for a person on Pro. {included} is the size that the plan includes, such as 10 GB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro includes %1$@ with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on this device now (%2$@)."
+          }
+        }
+      }
+    },
+    "storage_move_offer_included" : {
+      "comment" : "Line of the offer: what the plan includes, such as 10 GB.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of storage with URnetwork is included in your plan."
+          }
+        }
+      }
+    },
+    "storage_move_offer_keep_on" : {
+      "comment" : "Line of the offer on a computer whose background service does the moving.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep this device on and online until it’s done."
+          }
+        }
+      }
+    },
+    "storage_move_offer_keep_open" : {
+      "comment" : "Line of the offer where the app itself does the moving.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep URnetwork open on this device until it’s done. If it closes, it goes on when you open it again."
+          }
+        }
+      }
+    },
+    "storage_move_offer_let_in" : {
+      "comment" : "Line of the offer, one for each device that was only paired until now and gets the keys with the person's yes.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gets full access: it can then read all your mail, sessions and files. To take that back, you remove the device."
+          }
+        }
+      }
+    },
+    "storage_move_offer_no_charge" : {
+      "comment" : "Under the offer's lines. {button} is the text of the button below it, storage_move_offer_action.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing goes to URnetwork until you choose “%@”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
+          }
+        }
+      }
+    },
+    "storage_move_offer_no_way_back" : {
+      "comment" : "Line of the offer: the storage can't be moved home.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The apps can’t move it back to your own devices yet."
+          }
+        }
+      }
+    },
+    "storage_move_offer_nothing_yet" : {
+      "comment" : "As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing goes to URnetwork until you choose “%@”."
+          }
+        }
+      }
+    },
+    "storage_move_offer_paired" : {
+      "comment" : "Small line under storage_move_offer_let_in. {when} is a date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paired on %@"
+          }
+        }
+      }
+    },
+    "storage_move_offer_plan_end" : {
+      "comment" : "Line of the offer: what happens to the storage after the plan.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When your plan ends, what you’ve stored stays readable, but new mail and files need credit."
+          }
+        }
+      }
+    },
+    "storage_move_offer_second" : {
+      "comment" : "Line of the offer, where the network's rules want a second admin.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another admin has to approve it too."
+          }
+        }
+      }
+    },
+    "storage_move_offer_settings" : {
+      "comment" : "Line of the offer: what moves at once.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings and your list of devices move now. It usually takes about a minute. URnetwork can read the list, but not your settings’ names or texts."
+          }
+        }
+      }
+    },
+    "storage_move_offer_there" : {
+      "comment" : "As storage_move_offer_here, where another device holds the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on %@ now."
+          }
+        }
+      }
+    },
+    "storage_move_offer_there_pro" : {
+      "comment" : "As storage_move_offer_here_pro, where another device holds the storage.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro includes %1$@ with URnetwork. Your mail, sessions and files are encrypted so that only your devices can read them. They’re on %2$@ now."
+          }
+        }
+      }
+    },
+    "storage_move_offer_title" : {
+      "comment" : "Title of the page that opens before the purchase of a Team, where the person's storage is still on their own device and has to move to URnetwork's servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage moves to URnetwork first"
+          }
+        }
+      }
+    },
+    "storage_move_offer_title_pro" : {
+      "comment" : "Title of the same page for a person on Pro, who opened it from the Storage page: nothing is bought.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move your storage to URnetwork"
+          }
+        }
+      }
+    },
+    "storage_move_open_there" : {
+      "comment" : "On another device: the phone that does the moving is away.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open URnetwork on %@ and keep it open until your storage has moved."
+          }
+        }
+      }
+    },
     "storage_move_pause" : {
       "comment" : "Moving storage: pauses it, to go on later",
       "localizations" : {
@@ -645848,6 +646387,17 @@
         }
       }
     },
+    "storage_move_pause_session" : {
+      "comment" : "Button under storage_move_wait_session: ends the agent's current answer; the person can go on in the session later.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause it"
+          }
+        }
+      }
+    },
     "storage_move_readmit" : {
       "comment" : "Moving storage, done: agents and servers that only the old storage let in",
       "localizations" : {
@@ -646023,6 +646573,61 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "僅由舊儲存空間准入的代理程式和伺服器需要重新准入。"
+          }
+        }
+      }
+    },
+    "storage_move_reconnect" : {
+      "comment" : "On the second device, while its part runs and at the end. {names} is a list of agents and servers that only this device knew.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect these again afterwards: %@"
+          }
+        }
+      }
+    },
+    "storage_move_removed_body" : {
+      "comment" : "Under storage_move_removed_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You removed %@ on this device, but it’s still in your network’s list. Should it leave your network too?"
+          }
+        }
+      }
+    },
+    "storage_move_removed_keep" : {
+      "comment" : "The question's other button.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep it in the network"
+          }
+        }
+      }
+    },
+    "storage_move_removed_remove" : {
+      "comment" : "Button of that question: the device leaves the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove it"
+          }
+        }
+      }
+    },
+    "storage_move_removed_title" : {
+      "comment" : "Title of a question on the second device: the person removed {device} here once, but the network's list still has it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is still in your network"
           }
         }
       }
@@ -646564,6 +647169,28 @@
         }
       }
     },
+    "storage_move_still_works" : {
+      "comment" : "Under the line that says that the move stopped.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What hasn’t moved yet stays on this device and works as before."
+          }
+        }
+      }
+    },
+    "storage_move_still_works_there" : {
+      "comment" : "As storage_move_still_works, for another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What hasn’t moved yet stays on %@ and works as before."
+          }
+        }
+      }
+    },
     "storage_move_stopped" : {
       "comment" : "Moving storage: it stopped and can go on",
       "localizations" : {
@@ -646739,6 +647366,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移動已停止。沒有任何遺失。"
+          }
+        }
+      }
+    },
+    "storage_move_stopped_there" : {
+      "comment" : "On another device: the move failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The move stopped on %@. Open URnetwork there to go on."
+          }
+        }
+      }
+    },
+    "storage_move_support" : {
+      "comment" : "Button where the person can't help the move themselves. It opens a message to Support that they read and send.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact Support"
+          }
+        }
+      }
+    },
+    "storage_move_support_text" : {
+      "comment" : "The text that the button Contact Support fills in, in the person's words. {reason} is a short code and stays as it is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The move of my storage to URnetwork stopped on %1$@. Reason: %2$@"
+          }
+        }
+      }
+    },
+    "storage_move_switch" : {
+      "comment" : "On the second device, near the end of its part.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device is changing over, which takes about a minute. You can read everything. What you write now is saved here and sent afterwards."
           }
         }
       }
@@ -647097,6 +647768,204 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從 %@ 到這部裝置"
+          }
+        }
+      }
+    },
+    "storage_move_to_urnetwork" : {
+      "comment" : "Row on the Storage page of a person on Pro whose storage is on their own device. It opens the offer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to URnetwork"
+          }
+        }
+      }
+    },
+    "storage_move_together" : {
+      "comment" : "On the second device, near the end of its part: what it had is put together with what is there already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bringing your sessions, agents and mail together"
+          }
+        }
+      }
+    },
+    "storage_move_trash" : {
+      "comment" : "On the second device, while its part runs. {names} is a list.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are still in the trash on this device and can’t be restored once it has changed over: %@. Restore now what you want to keep."
+          }
+        }
+      }
+    },
+    "storage_move_unpaid" : {
+      "comment" : "After the first part of the move, before the payment.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on this device until you’ve paid for the Team. Everything works as before."
+          }
+        }
+      }
+    },
+    "storage_move_unpaid_action" : {
+      "comment" : "Button under storage_move_unpaid. It opens the purchase of the Team.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue to payment"
+          }
+        }
+      }
+    },
+    "storage_move_unpaid_there" : {
+      "comment" : "As storage_move_unpaid, seen on another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settings and your list of devices are with URnetwork now. Your mail, sessions and files stay on %@ until you’ve paid for the Team. Everything works as before."
+          }
+        }
+      }
+    },
+    "storage_move_use_mobile_data" : {
+      "comment" : "Button under storage_move_wait_unmetered: the move goes on over mobile data.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use mobile data"
+          }
+        }
+      }
+    },
+    "storage_move_wait_approval" : {
+      "comment" : "What a running move waits for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for another admin to approve it."
+          }
+        }
+      }
+    },
+    "storage_move_wait_connection" : {
+      "comment" : "What a running move waits for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re offline. The move goes on when you’re connected again."
+          }
+        }
+      }
+    },
+    "storage_move_wait_credit" : {
+      "comment" : "What a running move waits for. {amount} is money, such as $1.20.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your credit doesn’t cover the storage yet. Add %@, and the move goes on."
+          }
+        }
+      }
+    },
+    "storage_move_wait_first" : {
+      "comment" : "On the person's second device, before its part begins.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What’s on this device follows once your first device’s storage has moved."
+          }
+        }
+      }
+    },
+    "storage_move_wait_payment" : {
+      "comment" : "What a running move waits for: the plan ended meanwhile.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan isn’t paid. What hasn’t moved yet stays where it is and goes on working. The move goes on once you’ve paid."
+          }
+        }
+      }
+    },
+    "storage_move_wait_room" : {
+      "comment" : "What a running move waits for: the device's disk is full.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device is almost full. Free up some space, and the move goes on."
+          }
+        }
+      }
+    },
+    "storage_move_wait_room_there" : {
+      "comment" : "As storage_move_wait_room, for another device.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is almost full. Free up some space there, and the move goes on."
+          }
+        }
+      }
+    },
+    "storage_move_wait_server" : {
+      "comment" : "What a running move waits for: URnetwork's servers.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork doesn’t answer right now. It tries again by itself."
+          }
+        }
+      }
+    },
+    "storage_move_wait_session" : {
+      "comment" : "On the second device. A session is a piece of work with an AI agent; {name} is its title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device changes over once this session is paused or finished: %@"
+          }
+        }
+      }
+    },
+    "storage_move_wait_session_more" : {
+      "comment" : "As storage_move_wait_session, for several. {count} is how many there are beside {name}, 1 or more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device changes over once these sessions are paused or finished: %1$@ and %2$lld more"
+          }
+        }
+      }
+    },
+    "storage_move_wait_unmetered" : {
+      "comment" : "What a running move waits for on a phone or a tablet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for Wi-Fi, so that your mobile data isn’t used. Still to send: %@."
           }
         }
       }

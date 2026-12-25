@@ -468,6 +468,8 @@ struct NetworkApp: App {
             ModelProviderNotice.withdraw()
             // and the Pro-ending notification the data and plan alerts keep
             DataPlanAlertsModel.shared.signedOut()
+            // and a message to Support that wasn't in its field yet
+            SupportOffer.shared.signedOut()
         }
         // a Mac App Store purchase, and Buy data's page, can't go through with
         // the kill switch on (ConnectViewModel.purchaseAroundConnection,

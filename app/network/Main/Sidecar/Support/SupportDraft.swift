@@ -21,6 +21,9 @@ final class SupportOffer: ObservableObject {
 
     func write(_ text: String) { self.text = text }
 
+    /// A sign-out: one that never reached the field is not the next person's.
+    func signedOut() { text = "" }
+
     /// The field's text with it, once.
     func take(after written: String) -> String? {
         guard !text.isEmpty else { return nil }

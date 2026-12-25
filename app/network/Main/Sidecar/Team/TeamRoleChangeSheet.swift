@@ -169,6 +169,8 @@ enum TeamSignatureWords {
         case SdkSidecarTeamErrorTooFewAdmins: return sidecarText("team_role_change_too_few")
         case SdkSidecarTeamErrorPresence:
             return PresenceWords.text(presenceId) ?? sidecarText("approval_key_failed")
+        // it was offered while they were in the Team
+        case SdkSidecarTeamRoleNotAdmitted: return sidecarText("team_error_changed")
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
         // one whose outcome isn't known is never said to be refused
         default: return TeamRefusal(id: errorId, message: "")?.words ?? sidecarText("storage_act_refused")

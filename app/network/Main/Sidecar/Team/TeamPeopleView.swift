@@ -165,7 +165,10 @@ private struct TeamPersonPage: View {
                     KitGroup {
                         KitRow(
                             title: sidecarText("team_role_change"),
-                            supporting: TeamWords.reason(open.roleReasonId),
+                            // nobody let them in yet, or no seat is free for them
+                            supporting: open.roleReasonId == SdkSidecarTeamRoleNotAdmitted
+                                ? person.waits ?? sidecarText("team_people_pending")
+                                : TeamWords.reason(open.roleReasonId),
                             isEnabled: open.roleReasonId.isEmpty && controller != nil,
                             action: { controller?.askRole(memberId: person.id) }
                         )

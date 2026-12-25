@@ -248,6 +248,10 @@ private struct TeamPlanFoot: View {
             if button.actId.isEmpty, !screen.isPlanOn, let reason = TeamPlanWords.reason(button.reasonId) {
                 KitNote(text: reason)
             }
+            if button.actId == SdkSidecarTeamActMove {
+                // the storage moves before anything is paid
+                KitNote(text: sidecarText("team_storage_first"))
+            }
             if button.signsInFirst {
                 // why a guest is asked for a sign-in, before the press that asks
                 KitNote(text: sidecarText("compute_pay_guest"))

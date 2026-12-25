@@ -17,7 +17,8 @@ struct TeamAccessPagesTests {
     private func role(_ id: String, kind: String) -> TeamRolesScreen.Role {
         .init(
             id: id, version: 1, kindId: kind, roleId: "", name: id, isFromDirectory: false,
-            personCount: 0, deviceCount: 0, ruleCount: 0, rangeId: ""
+            personCount: 0, deviceCount: 0, ruleCount: 0, rangeId: "", range: "", rangeSize: 0, rangeTaken: 0,
+            markId: ""
         )
     }
 
@@ -250,6 +251,7 @@ struct TeamAccessPagesTests {
         for id in [
             SdkSidecarTeamErrorChanged, SdkSidecarTeamErrorLastOwner, SdkSidecarTeamErrorMemberFirst,
             SdkSidecarTeamErrorNoDevice, SdkSidecarTeamErrorTooFewAdmins, SdkSidecarTeamErrorPresence,
+            SdkSidecarTeamRoleNotAdmitted,
             "of a newer sdk", "",
         ] {
             let words = TeamSignatureWords.refusal(id, presenceId: "")

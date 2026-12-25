@@ -66,6 +66,25 @@ struct TeamPlanTests {
         #expect(TeamPlanWords.note(.init(noteId: "of a newer sdk", nanoUsd: 0, marketId: "")) == nil)
     }
 
+    /// Storage on the person's own devices is a reason of its own, in the
+    /// button's place, and never "Coming soon". Where it can move, the button
+    /// goes there and takes no money.
+    @Test func storageOnOnesOwnDevicesIsSaidAndMovesFirst() {
+        let words = sidecarText("plan_own_storage")
+        #expect(TeamPlanWords.reason(SdkSidecarComputeReasonOwnStorage) == words)
+        #expect(ComputePlanWords.reason(SdkSidecarComputeReasonOwnStorage) == words)
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorOwnStorage) == words)
+        #expect(TeamPlanWords.reasons(.init(addReasonId: SdkSidecarComputeReasonOwnStorage)) == [words])
+        var screen = TeamPlanScreen()
+        screen.button.actId = SdkSidecarTeamActMove
+        #expect(!screen.isOffer)
+        #expect(TeamPlanWords.button(screen.button) == String(localized: "Continue"))
+        screen.purchase.stateId = SdkSidecarComputePurchaseFailed
+        screen.purchase.moneyMovedId = SdkSidecarComputeMoneyNo
+        screen.purchase.errorId = SdkSidecarComputeErrorOwnStorage
+        #expect(TeamPlanWords.said(screen).why == words)
+    }
+
     // MARK: a payment
 
     @Test func aPaymentThatTookNoMoneySaysSoFirst() {

@@ -79,6 +79,7 @@ enum TeamPlanWords {
         switch button.actId {
         case SdkSidecarComputeActPlan: act = sidecarText("team_plan_buy")
         case SdkSidecarTeamActSeats: act = sidecarText("team_seats_add")
+        case SdkSidecarTeamActMove: act = String(localized: "Continue")
         default: return ComputePlanWords.button(button, sheetId: "")
         }
         let price = !button.storePrice.isEmpty
@@ -91,6 +92,7 @@ enum TeamPlanWords {
         switch reasonId {
         case SdkSidecarTeamReasonComingSoon: return sidecarText("coming_soon")
         case SdkSidecarTeamReasonOnWeb: return sidecarText("team_plan_on_web")
+        case SdkSidecarComputeReasonOwnStorage: return sidecarText("plan_own_storage")
         case SdkSidecarComputeReasonNotSoldHere: return sidecarText("compute_plan_not_here")
         case SdkSidecarComputeReasonBetaBuild: return sidecarText("compute_plan_test_build")
         default: return nil
@@ -143,6 +145,7 @@ enum TeamPlanWords {
         case SdkSidecarTeamReasonLeast: return sidecarText("team_plan_least")
         case SdkSidecarTeamReasonComingSoon: return sidecarText("coming_soon")
         case SdkSidecarTeamReasonUnread: return sidecarText("team_plan_failed")
+        case SdkSidecarComputeReasonOwnStorage: return sidecarText("plan_own_storage")
         default: return nil
         }
     }

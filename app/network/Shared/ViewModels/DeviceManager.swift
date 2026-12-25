@@ -3611,6 +3611,7 @@ extension DeviceManager {
     // from the hardware identifier via the bundled `DeviceModelNames`
     // table; unknown (newer) identifiers fall back to the identifier
     // itself ("iPhone19,1"), which still names the device
+
     /// Whether this app's client can't administer the network or the account:
     /// a Mac's credential is where the person's other programs may reach it, an
     /// agent's too. The account's own sign-in does that work.

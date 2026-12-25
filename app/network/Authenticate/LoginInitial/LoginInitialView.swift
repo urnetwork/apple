@@ -1021,7 +1021,7 @@ private struct LoginFullButtons: View {
                 }
                 .frame(height: LoginStackMetrics.pillHeight)
                 .frame(maxWidth: .infinity)
-                .background(.white)
+                .background(ThemePalette.loginPillColor)
                 .loginPill()
                 .buttonStyle(.plain)
                 .opacity(isLoginActionInFlight ? 0.3 : 1)

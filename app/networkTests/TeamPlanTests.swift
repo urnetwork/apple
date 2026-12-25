@@ -44,6 +44,8 @@ struct TeamPlanTests {
         #expect(TeamPlanWords.button(button) == sidecarText("team_plan_buy"))
         button.nanoUsd = 34_000_000_000
         #expect(TeamPlanWords.button(button).contains(ComputePlanWords.money(34_000_000_000)))
+        // and how often it is paid
+        #expect(TeamPlanWords.button(button, termId: SdkSidecarTeamTermYear).contains(sidecarText("yearly")))
         // the store's own words come before any other price
         button.storePrice = "19,99 €"
         #expect(TeamPlanWords.button(button).contains("19,99 €"))
@@ -63,7 +65,32 @@ struct TeamPlanTests {
             let words = TeamPlanWords.note(.init(noteId: noteId, nanoUsd: 0, marketId: "")) ?? ""
             #expect(!words.contains(ComputePlanWords.money(0)), "\(noteId)")
         }
-        #expect(TeamPlanWords.note(.init(noteId: "of a newer sdk", nanoUsd: 0, marketId: "")) == nil)
+        // nobody pays beside one that the page can't say
+        let newer = TeamPlanScreen.Note(noteId: "of a newer sdk", nanoUsd: 0, marketId: "")
+        #expect(TeamPlanWords.note(newer) == nil)
+        var screen = TeamPlanScreen()
+        #expect(TeamPlanWords.isTold(screen))
+        screen.notes = [newer]
+        #expect(!TeamPlanWords.isTold(screen))
+    }
+
+    /// Storage on the person's own devices is a reason of its own, in the
+    /// button's place, and never "Coming soon". Where it can move, the button
+    /// goes there and takes no money.
+    @Test func storageOnOnesOwnDevicesIsSaidAndMovesFirst() {
+        let words = sidecarText("plan_own_storage")
+        #expect(TeamPlanWords.reason(SdkSidecarComputeReasonOwnStorage) == words)
+        #expect(ComputePlanWords.reason(SdkSidecarComputeReasonOwnStorage) == words)
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorOwnStorage) == words)
+        #expect(TeamPlanWords.reasons(.init(addReasonId: SdkSidecarComputeReasonOwnStorage)) == [words])
+        var screen = TeamPlanScreen()
+        screen.button.actId = SdkSidecarTeamActMove
+        #expect(!screen.isOffer)
+        #expect(TeamPlanWords.button(screen.button) == String(localized: "Continue"))
+        screen.purchase.stateId = SdkSidecarComputePurchaseFailed
+        screen.purchase.moneyMovedId = SdkSidecarComputeMoneyNo
+        screen.purchase.errorId = SdkSidecarComputeErrorOwnStorage
+        #expect(TeamPlanWords.said(screen).why == words)
     }
 
     // MARK: a payment
@@ -123,6 +150,18 @@ struct TeamPlanTests {
         seats.addReasonId = SdkSidecarTeamReasonCheckout
         seats.removeReasonId = ""
         #expect(TeamPlanWords.reasons(seats).isEmpty)
+    }
+
+    /// An amount without a currency that the device knows is never a number.
+    @Test func anAmountInAnUnknownCurrencyIsNotPaid() {
+        var change = TeamPlanScreen.Change(
+            stateId: SdkSidecarTeamStepConfirm, seats: 6, fromSeats: 5, amountNow: 98_765, currency: "zzq"
+        )
+        #expect(!TeamPlanWords.isPriced(change))
+        let words = TeamPlanWords.change(change, usedSeats: 5).joined() + TeamPlanWords.confirm(change)
+        #expect(!words.contains("98") && !words.contains("765"))
+        change.currency = "usd"
+        #expect(TeamPlanWords.isPriced(change))
     }
 
     @Test func seatsForEverybodyAreOfferedOnlyWhereTheyCanBeBought() {

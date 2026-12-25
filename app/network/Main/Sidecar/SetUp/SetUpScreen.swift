@@ -40,6 +40,9 @@ enum SetUpName {
     static let errorNoUnlock = "no_unlock"
     static let errorOffline = "offline"
     static let errorSignIn = "sign_in"
+    /// another URnetwork app or its browser extension on this computer keeps
+    /// the account's sign-in where other programs read it
+    static let errorHostStore = "host_store"
     static let errorFailed = "failed"
 }
 
@@ -158,6 +161,8 @@ extension SetUpScreen {
             return isOffline ? nil : sidecarText("sidecar_state_no_connection")
         case SetUpName.errorSignIn:
             return sidecarText("set_up_error_sign_in")
+        case SetUpName.errorHostStore:
+            return sidecarText("set_up_error_host_store")
         default:
             return sidecarText("set_up_error_failed")
         }

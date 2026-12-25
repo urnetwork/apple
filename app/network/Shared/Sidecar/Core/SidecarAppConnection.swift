@@ -333,8 +333,9 @@ final class SidecarAppConnection {
         pauseTask = .invalid
     }
     #else
-    /// An enclave is being made that can't be finished after a quit.
-    var quitLosesEnclave: Bool { host?.quitLosesEnclave() ?? false }
+    var quitCost: QuitCost {
+        QuitCost(losesEnclave: host?.quitLosesEnclave() ?? false, stopsMail: host?.quitStopsMail() ?? false)
+    }
 
     /// The app quits: the sidecar closes and keeps its state. What it was
     /// doing goes on at the next start.

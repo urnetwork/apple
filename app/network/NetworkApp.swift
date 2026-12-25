@@ -479,7 +479,7 @@ struct NetworkApp: App {
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel
         appDelegate.sidecarHost = sidecarShell.host
-        QuitQuestion.shared.losesEnclave = { [host = sidecarShell.host] in host.quitLosesEnclave }
+        QuitQuestion.shared.cost = { [host = sidecarShell.host] in host.quitCost }
         #endif
         // the re-engagement rules hear of every connection and its end,
         // window shown or not, and read and turn on Connect On Demand through

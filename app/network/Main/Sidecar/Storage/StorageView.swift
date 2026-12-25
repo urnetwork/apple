@@ -76,6 +76,12 @@ private struct StoragePage: View {
         KitScreen(title: sidecarText("account_storage")) {
             SidecarWarningLine(place: .storage)
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
+            // over the read, which fails meanwhile
+            if let moving = screen.moving {
+                KitSection {
+                    KitMessage(text: StorageWords.moving(moving), isInCard: true)
+                }
+            }
             KitSection {
                 KitRead(
                     shown: screen.shown,

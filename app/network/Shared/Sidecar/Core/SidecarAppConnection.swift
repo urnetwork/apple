@@ -97,6 +97,12 @@ final class SidecarAppConnection {
 
     /// A tuning ran in this app when a page last looked.
     var isTuning = false
+
+    private var sendTask = UIBackgroundTaskIdentifier.invalid
+    /// the longest a mail is given to finish while the person is away
+    private nonisolated static let sendSeconds: TimeInterval = 170
+    /// what is kept back of iOS's time to stop in
+    private nonisolated static let sendMarginSeconds: TimeInterval = 2
     #else
     /// holds off App Nap and automatic termination while a sidecar is open;
     /// the Mac still sleeps when idle
@@ -168,9 +174,15 @@ final class SidecarAppConnection {
         isForeground = foreground
         guard let host else { return }
         #if os(iOS)
+        let isSending = !foreground && host.getSnapshot()?.sendingMail == true
         tellForeground(host)
-        if !foreground {
+        if foreground {
+            endSending()
+        } else {
             finishPausing()
+            if isSending {
+                finishSending(host)
+            }
         }
         #else
         if foreground {
@@ -332,6 +344,34 @@ final class SidecarAppConnection {
         UIApplication.shared.endBackgroundTask(pauseTask)
         pauseTask = .invalid
     }
+
+    /// A mail to an address outside URnetwork is proven and sent by this
+    /// phone, and one that is cut starts over the next time the app is open.
+    /// So iOS is asked for the time to finish it, and the sidecar works on for
+    /// that long. The host has to know before that the app left the screen.
+    private func finishSending(_ host: SdkSidecarAppHost) {
+        endSending()
+        let budgetMillis = Self.sendBudgetMillis(remaining: UIApplication.shared.backgroundTimeRemaining)
+        guard 0 < budgetMillis else { return }
+        sendTask = UIApplication.shared.beginBackgroundTask(withName: "sidecar mail") { [weak self] in
+            self?.endSending()
+        }
+        // iOS gives none
+        guard sendTask != .invalid else { return }
+        host.setWindow(SdkSidecarAppWindowSend, budgetMillis: budgetMillis)
+    }
+
+    private func endSending() {
+        guard sendTask != .invalid else { return }
+        host?.setWindow(SdkSidecarAppWindowSend, budgetMillis: 0)
+        UIApplication.shared.endBackgroundTask(sendTask)
+        sendTask = .invalid
+    }
+
+    /// `remaining` is without end while iOS still counts the app as in front.
+    nonisolated static func sendBudgetMillis(remaining: TimeInterval) -> Int64 {
+        Int64(max(0, min(sendSeconds, remaining - sendMarginSeconds)) * 1000)
+    }
     #else
     var quitCost: QuitCost {
         QuitCost(losesEnclave: host?.quitLosesEnclave() ?? false, stopsMail: host?.quitStopsMail() ?? false)
@@ -400,7 +440,15 @@ final class SidecarAppConnection {
     }
 
     private func read() {
-        guard handoverCount == 0, let snapshot = host?.getSnapshot() else { return }
+        guard let snapshot = host?.getSnapshot() else { return }
+        #if os(iOS)
+        if !snapshot.sendingMail, sendTask != .invalid {
+            // the sidecar pauses now, which takes a moment too
+            finishPausing()
+            endSending()
+        }
+        #endif
+        guard handoverCount == 0 else { return }
         let reading = SidecarAppReading(
             state: snapshot.stateId,
             reason: snapshot.reasonId,

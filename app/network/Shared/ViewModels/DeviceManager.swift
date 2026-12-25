@@ -3611,16 +3611,6 @@ extension DeviceManager {
     // from the hardware identifier via the bundled `DeviceModelNames`
     // table; unknown (newer) identifiers fall back to the identifier
     // itself ("iPhone19,1"), which still names the device
-    /// The device's time zone (IANA) and locale (BCP 47) go with every
-    /// auth-client call: the server places the campaign emails in the
-    /// reader's day and writes them in their language. The locale is the
-    /// first of the user's preferred languages, not `Locale.current`, which
-    /// the app resolves from its own localizations (AppClientInfo
-    /// .preferredLanguages); the SDK adds the whole list
-    /// (AppClientInfo.applyMailLocale). The SDK's args gain the fields with
-    /// the onboarding SDK rebuild; until the linked xcframework has them they
-    /// are set through key-value coding only when the properties exist, so
-    /// the app builds and runs against either framework.
     /// Whether this app's client can't administer the network or the account:
     /// a Mac's credential is where the person's other programs may reach it, an
     /// agent's too. The account's own sign-in does that work.
@@ -3632,6 +3622,16 @@ extension DeviceManager {
         #endif
     }()
 
+    /// The device's time zone (IANA) and locale (BCP 47) go with every
+    /// auth-client call: the server places the campaign emails in the
+    /// reader's day and writes them in their language. The locale is the
+    /// first of the user's preferred languages, not `Locale.current`, which
+    /// the app resolves from its own localizations (AppClientInfo
+    /// .preferredLanguages); the SDK adds the whole list
+    /// (AppClientInfo.applyMailLocale). The SDK's args gain the fields with
+    /// the onboarding SDK rebuild; until the linked xcframework has them they
+    /// are set through key-value coding only when the properties exist, so
+    /// the app builds and runs against either framework.
     static func applyClientContext(to authArgs: SdkAuthNetworkClientArgs) {
         let locale = AppClientInfo.preferredLanguages.first ?? Locale.current.identifier(.bcp47)
         let context: [(selector: String, key: String, value: String)] = [

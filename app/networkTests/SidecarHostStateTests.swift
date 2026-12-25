@@ -45,6 +45,7 @@ struct SidecarHostStateTests {
             (.unavailable(code: "not_preview"), "sidecar_state_not_preview"),
             (.unavailable(code: "other_sign_in"), "sidecar_state_other_sign_in"),
             (.unavailable(code: "enroll_refused"), "sidecar_state_enroll_refused"),
+            (.unavailable(code: "team_unpaid"), "sidecar_state_team_unpaid"),
             (.unavailable(code: "no_connection"), "sidecar_state_no_connection"),
             (.unavailable(code: "no_answer"), "sidecar_state_no_answer"),
             (.unavailable(code: "keystore_failed"), "sidecar_state_keystore_failed"),
@@ -62,6 +63,20 @@ struct SidecarHostStateTests {
         #expect(SidecarHostState.locked(canRetry: true).action == .retry)
         #expect(SidecarHostState.locked().action == nil)
         #expect(SidecarHostState.offline(reason: "").action == nil)
+    }
+
+    /// Its words say what comes first, so the server's own are left out, and who
+    /// can't buy the plan asks again.
+    @Test func aTeamThatIsNotPaidForSaysSoOnce() {
+        let unpaid = SidecarAppReading(
+            state: "unavailable", reason: "team_unpaid", message: "refused", canRetry: true
+        ).hostState
+        #expect(unpaid.isTeamUnpaid)
+        #expect(unpaid.message.isEmpty)
+        #expect(unpaid.action == .retry)
+        let refused = SidecarHostState.unavailable(code: "enroll_refused", message: "refused", canRetry: true)
+        #expect(!refused.isTeamUnpaid)
+        #expect(refused.message == "refused")
     }
 
     /// A device that isn't in its network yet leads to the page that brings it

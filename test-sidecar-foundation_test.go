@@ -239,7 +239,11 @@ func TestSidecarHostNamesAreTheSdks(t *testing.T) {
 		declared = append(declared, match[1])
 	}
 	slices.Sort(declared)
-	if want := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_app_host.go"), "SidecarAppHost"); len(want) == 0 || !slices.Equal(declared, want) {
+	want := sidecarFoundationGoValues(sidecarFoundationBeside(t, "sdk/sidecar_app_host.go"), "SidecarAppHost")
+	// a Team that isn't paid for has its id from the core, where the server's refusals are
+	want = append(want, sidecarFoundationGoValues(sidecarFoundationBeside(t, "sidecar/api_client.go"), "SidecarApiCodeTeam")...)
+	slices.Sort(want)
+	if len(want) == 0 || !slices.Equal(declared, want) {
 		t.Errorf("the app knows the host's ids %q, and the sdk has %q", declared, want)
 	}
 }

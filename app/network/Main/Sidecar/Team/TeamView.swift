@@ -15,10 +15,11 @@ struct TeamView: View {
 
     let open: SidecarAccountOpen
 
-    /// Of a device that an admin lets in, too: its person is in the Team, and
-    /// asks from here.
+    /// Of a device that isn't in its network yet, too, where the person can do
+    /// something about it from here: ask to be let in, or buy the Team plan.
     private var opened: SidecarPageOpen<TeamController> {
-        host.state.waitsForAdmin ? .opened(TeamController.init) : .sidecar(TeamController.init)
+        host.state.waitsForAdmin || host.state.comesBeforeSetUp
+            ? .opened(TeamController.init) : .sidecar(TeamController.init)
     }
 
     var body: some View {
@@ -35,6 +36,15 @@ private extension SidecarHostState {
             return by == SidecarEntryName.byAdmin
         }
         return false
+    }
+
+    /// No device started the network yet: the Team plan can be bought before
+    /// that, and for a Team it has to be.
+    var comesBeforeSetUp: Bool {
+        if case .setUp = self {
+            return true
+        }
+        return isTeamUnpaid
     }
 }
 

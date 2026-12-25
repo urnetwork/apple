@@ -101,14 +101,18 @@ private struct TeamOwnRoleForm: View {
             KitGroup {
                 KitRow(
                     title: sidecarText("team_own_role_people"),
+                    supporting: role.isForDevices ? nil : sidecarText("team_own_role_for_one"),
                     end: .toggle(isOn: role.isForPeople) { controller?.open(toPeople: $0) },
                     // a role is for one of the two at least
-                    isEnabled: canEdit && (!role.isForPeople || role.isForDevices)
+                    isEnabled: canEdit && (!role.isForPeople || role.isForDevices),
+                    isWhole: true
                 )
                 KitRow(
                     title: sidecarText("team_own_role_devices"),
+                    supporting: role.isForPeople ? nil : sidecarText("team_own_role_for_one"),
                     end: .toggle(isOn: role.isForDevices) { controller?.open(toDevices: $0) },
-                    isEnabled: canEdit && (!role.isForDevices || role.isForPeople)
+                    isEnabled: canEdit && (!role.isForDevices || role.isForPeople),
+                    isWhole: true
                 )
             }
         }

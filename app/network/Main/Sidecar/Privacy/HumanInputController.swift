@@ -55,6 +55,9 @@ struct HumanInputScreen: SidecarScreenValue, Equatable {
     /// why the last request ended without the person's word, an
     /// SdkSidecarHumanInput*, "" for none
     var endedId = ""
+    /// why the check on this device didn't pass, an SdkSidecarPresenceKey*, ""
+    /// for no more to say
+    var endedPresenceId = ""
 
     var isAsked: Bool { !requestId.isEmpty }
     var isShown: Bool { isAsked || !endedId.isEmpty }
@@ -119,7 +122,8 @@ final class HumanInputController: SidecarScreenController {
                     canSave: $0.canSave
                 )
             },
-            endedId: snapshot.endedReason
+            endedId: snapshot.endedReason,
+            endedPresenceId: snapshot.endedPresenceId
         )
     }
 

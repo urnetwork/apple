@@ -354522,6 +354522,185 @@
         }
       }
     },
+    "compute_launch_no_room" : {
+      "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network starts an enclave: in the place of the list of sellers, for a network whose settings and files are on its own devices. We rent an enclave only to a network whose storage is with URnetwork. An enclave that the person runs in their own Google Cloud or AWS account works for it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعدادات هذه الشبكة وملفاتها موجودة على أجهزتك أنت. لذلك لا يمكنك استئجار بيئة معزولة هنا، لكن يمكنك استخدام واحدة في سحابتك الخاصة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nastavení a soubory této sítě jsou na vašich vlastních zařízeních. Enklávu si tu proto pronajmout nemůžete, ale můžete použít enklávu ve vlastním cloudu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen und Dateien dieses Netzwerks sind auf deinen eigenen Geräten. Deshalb kannst du hier keine Enklave mieten, aber eine in deiner eigenen Cloud nutzen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι ρυθμίσεις και τα αρχεία αυτού του δικτύου βρίσκονται στις δικές σας συσκευές. Γι’ αυτό δεν μπορείτε να νοικιάσετε θύλακα εδώ, αλλά μπορείτε να χρησιμοποιήσετε έναν στο δικό σας cloud."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network’s settings and files are on your own devices. So you can’t rent an enclave here, but you can use one in your own cloud."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ajustes y los archivos de esta red están en tus propios dispositivos. Por eso no puedes alquilar un enclave aquí, pero puedes usar uno en tu propia nube."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración y los archivos de esta red están en tus propios dispositivos. Por eso no puedes alquilar un enclave aquí, pero puedes usar uno en tu propia nube."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuración y los archivos de esta red están en tus propios dispositivos. Por eso no puedes rentar un enclave aquí, pero puedes usar uno en tu propia nube."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تنظیمات و فایل‌های این شبکه روی دستگاه‌های خودتان است. به همین دلیل نمی‌توانید اینجا محفظه‌ای اجاره کنید، اما می‌توانید از محفظه‌ای در ابر خودتان استفاده کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réglages et les fichiers de ce réseau sont sur vos propres appareils. Vous ne pouvez donc pas louer d’enclave ici, mais vous pouvez en utiliser une dans votre propre cloud."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ההגדרות והקבצים של הרשת הזו נמצאים במכשירים שלך. לכן אי אפשר לשכור כאן מובלעת, אבל אפשר להשתמש באחת בענן שלך."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नेटवर्क की सेटिंग और फ़ाइलें आपके अपने डिवाइस पर हैं। इसलिए आप यहाँ एन्क्लेव किराये पर नहीं ले सकते, लेकिन अपने क्लाउड में एक इस्तेमाल कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengaturan dan file jaringan ini ada di perangkat Anda sendiri. Karena itu Anda tidak bisa menyewa enclave di sini, tetapi bisa memakai enclave di cloud Anda sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le impostazioni e i file di questa rete sono sui tuoi dispositivi. Per questo qui non puoi noleggiare un’enclave, ma puoi usarne una nel tuo cloud."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークの設定とファイルは、あなた自身のデバイスにあります。そのため、ここではエンクレーブを借りられませんが、自分のクラウドのエンクレーブは使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네트워크의 설정과 파일은 내 기기에 있습니다. 그래서 여기서는 엔클레이브를 빌릴 수 없지만, 내 클라우드의 엔클레이브는 사용할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De instellingen en bestanden van dit netwerk staan op je eigen apparaten. Daarom kun je hier geen enclave huren, maar wel een in je eigen cloud gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ustawienia i pliki tej sieci są na twoich własnych urządzeniach. Dlatego nie możesz tu wynająć enklawy, ale możesz użyć enklawy we własnej chmurze."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As definições e os ficheiros desta rede estão nos seus próprios dispositivos. Por isso, não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As configurações e os arquivos desta rede estão nos seus próprios dispositivos. Por isso, você não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As definições e os ficheiros desta rede estão nos seus próprios dispositivos. Por isso, não pode alugar um enclave aqui, mas pode usar um na sua própria nuvem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки и файлы этой сети находятся на ваших собственных устройствах. Поэтому арендовать анклав здесь нельзя, но можно использовать анклав в вашем собственном облаке."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här nätverkets inställningar och filer finns på dina egna enheter. Därför kan du inte hyra en enklav här, men du kan använda en i ditt eget moln."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "การตั้งค่าและไฟล์ของเครือข่ายนี้อยู่ในอุปกรณ์ของคุณเอง คุณจึงเช่าเอนเคลฟที่นี่ไม่ได้ แต่ใช้เอนเคลฟในคลาวด์ของคุณเองได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ağın ayarları ve dosyaları kendi cihazlarınızda. Bu yüzden burada enklav kiralayamazsınız, ama kendi bulutunuzdakini kullanabilirsiniz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Налаштування та файли цієї мережі є на ваших власних пристроях. Тому орендувати анклав тут не можна, але можна використати анклав у вашій власній хмарі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt và tệp của mạng này nằm trên thiết bị của chính bạn. Vì vậy bạn không thể thuê vùng bảo mật ở đây, nhưng có thể dùng một vùng trong đám mây của riêng bạn."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络的设置和文件在你自己的设备上。因此你无法在这里租用飞地，但可以使用你自己云中的飞地。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此網絡的設定和檔案在你自己的裝置上。因此你無法在這裡租用飛地，但可以使用你自己雲端中的飛地。"
+          }
+        }
+      }
+    },
     "compute_launch_no_sellers" : {
       "comment" : "The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: no seller offers a machine of the chosen size now.",
       "localizations" : {

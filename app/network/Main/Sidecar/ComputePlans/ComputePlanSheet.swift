@@ -195,7 +195,8 @@ struct ComputePlanFoot: View {
         let button = screen.button
         VStack(spacing: KitSpace.s) {
             ComputeSaid(said: ComputePlanWords.said(screen), isPageOpen: screen.purchase.isPageOpen)
-            if !button.actId.isEmpty, !button.isReady, !button.isBusy,
+            // that there is no seller stands in the place of the list
+            if !button.actId.isEmpty, !button.isReady, !button.isBusy, button.reasonId != screen.launch?.sellersReasonId,
                let reason = ComputePlanWords.reason(button.reasonId) {
                 KitNote(text: reason)
             }

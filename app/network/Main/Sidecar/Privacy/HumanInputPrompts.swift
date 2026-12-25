@@ -134,7 +134,7 @@ private struct HumanInputPage: View {
                 .font(themeManager.currentTheme.kitHeadingFont)
                 .foregroundColor(themeManager.currentTheme.textColor)
                 .accessibilityAddTraits(.isHeader)
-            KitNote(text: Self.why(request.endedId))
+            KitNote(text: Self.why(request.endedId, presenceId: request.endedPresenceId))
             KitButton(
                 action: KitAction(label: String(localized: "Close")) { controller?.dismissEnded() },
                 weight: .primary, isFullWidth: true
@@ -142,9 +142,11 @@ private struct HumanInputPage: View {
         }
     }
 
-    static func why(_ endedId: String) -> String {
+    static func why(_ endedId: String, presenceId: String = "") -> String {
         switch endedId {
-        case SdkSidecarHumanInputNotConfirmed: return sidecarText("private_ended_check")
+        case SdkSidecarHumanInputNotConfirmed:
+            return [sidecarText("private_ended_check"), PresenceWords.text(presenceId)]
+                .compactMap { $0 }.joined(separator: " ")
         case SdkSidecarHumanInputExpired: return sidecarText("private_ended_late")
         default: return sidecarText("private_ended_run")
         }

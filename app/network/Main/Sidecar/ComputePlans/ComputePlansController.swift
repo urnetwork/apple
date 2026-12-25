@@ -235,6 +235,8 @@ struct ComputePlansScreen: SidecarScreenValue {
         var isLarge = false
         var search = ""
         var sellerCount = 0
+        /// why the shape has no seller at all, "" while it has one
+        var sellersReasonId = ""
         var terms: Terms?
         /// the page of who can read the work comes first
         var needsTiers = false
@@ -568,6 +570,7 @@ private extension ComputePlansScreen.Launch {
         isLarge = launch.layout == SdkSidecarComputeLayoutLarge
         search = launch.search
         sellerCount = Int(launch.sellerCount)
+        sellersReasonId = launch.sellersReason
         terms = launch.terms.map {
             ComputePlansScreen.Terms(
                 name: $0.name, shape: $0.shape, provider: $0.provider, providerName: $0.providerName,

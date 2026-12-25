@@ -191,7 +191,8 @@ struct TeamSeatsSheet: View {
                         controller?.closeChange()
                     },
                     primary: KitAction(
-                        label: TeamPlanWords.confirm(change), isEnabled: controller != nil, needsAll: true
+                        label: TeamPlanWords.confirm(change),
+                        isEnabled: controller != nil && TeamPlanWords.isPriced(change), needsAll: true
                     ) { controller?.confirm(change) },
                     isBusy: change.isSending
                 )

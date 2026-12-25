@@ -141,6 +141,9 @@ struct TeamPlanScreen: SidecarScreenValue {
         }
     }
 
+    /// how often what is chosen is paid, "" where nothing is sold
+    var termId: String { terms.first(where: \.isChosen)?.id ?? "" }
+
     /// The button takes money, or opens where money is taken.
     var isOffer: Bool {
         button.actId == SdkSidecarComputeActPlan || button.actId == SdkSidecarTeamActSeats

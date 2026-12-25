@@ -73,17 +73,24 @@ enum TeamPlanWords {
 
     // MARK: the button and the payment
 
-    /// Its act, with the price it charges.
-    static func button(_ button: ComputePlansScreen.Button) -> String {
+    /// Its act, with the price it charges and how often.
+    static func button(_ button: ComputePlansScreen.Button, termId: String = "") -> String {
         let act: String
         switch button.actId {
         case SdkSidecarComputeActPlan: act = sidecarText("team_plan_buy")
         case SdkSidecarTeamActSeats: act = sidecarText("team_seats_add")
+        case SdkSidecarTeamActMove: act = String(localized: "Continue")
         default: return ComputePlanWords.button(button, sheetId: "")
         }
         let price = !button.storePrice.isEmpty
             ? button.storePrice : button.nanoUsd == 0 ? "" : ComputePlanWords.money(button.nanoUsd)
-        return KitRules.facts([act, price]) ?? act
+        return KitRules.facts([act, price, price.isEmpty || termId.isEmpty ? nil : term(termId)]) ?? act
+    }
+
+    /// The page says all that the person should know before they pay. Nobody
+    /// pays beside a note of a newer sdk.
+    static func isTold(_ screen: TeamPlanScreen) -> Bool {
+        screen.notes.allSatisfy { note($0) != nil }
     }
 
     /// Why nothing can be bought, nil for what the page says already.
@@ -91,6 +98,7 @@ enum TeamPlanWords {
         switch reasonId {
         case SdkSidecarTeamReasonComingSoon: return sidecarText("coming_soon")
         case SdkSidecarTeamReasonOnWeb: return sidecarText("team_plan_on_web")
+        case SdkSidecarComputeReasonOwnStorage: return sidecarText("plan_own_storage")
         case SdkSidecarComputeReasonNotSoldHere: return sidecarText("compute_plan_not_here")
         case SdkSidecarComputeReasonBetaBuild: return sidecarText("compute_plan_test_build")
         default: return nil
@@ -143,6 +151,7 @@ enum TeamPlanWords {
         case SdkSidecarTeamReasonLeast: return sidecarText("team_plan_least")
         case SdkSidecarTeamReasonComingSoon: return sidecarText("coming_soon")
         case SdkSidecarTeamReasonUnread: return sidecarText("team_plan_failed")
+        case SdkSidecarComputeReasonOwnStorage: return sidecarText("plan_own_storage")
         default: return nil
         }
     }
@@ -166,6 +175,7 @@ enum TeamPlanWords {
             let after = sidecarText("team_seats_after", change.seats)
             guard change.isAdding else { return [after, sidecarText("team_seats_stay", renewal)] }
             guard 0 < change.amountNow else { return [after, sidecarText("team_seats_no_charge")] }
+            guard isPriced(change) else { return [after, sidecarText("team_change_not_shown")] }
             return [
                 after, sidecarText("team_seats_charge_now", charge(change)), sidecarText("team_seats_renewal", renewal),
             ]
@@ -175,8 +185,15 @@ enum TeamPlanWords {
     /// The button that makes the change.
     static func confirm(_ change: TeamPlanScreen.Change) -> String {
         guard change.isAdding else { return sidecarText("team_seats_remove") }
+        guard isPriced(change) else { return sidecarText("team_seats_add") }
         return 0 < change.amountNow
             ? sidecarText("team_seats_pay", charge(change)) : String(localized: "Continue")
+    }
+
+    /// How many digits a currency that this device doesn't know has can't be
+    /// told, so its amount is never written, and nobody pays it here.
+    static func isPriced(_ change: TeamPlanScreen.Change) -> Bool {
+        change.amountNow == 0 || Locale.isoCurrencyCodes.contains(change.currency.uppercased())
     }
 
     private static func charge(_ change: TeamPlanScreen.Change) -> String {

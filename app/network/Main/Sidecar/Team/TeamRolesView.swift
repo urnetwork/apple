@@ -4,8 +4,8 @@
 //
 //  The Team's roles with the groups and tags of its policy (DESIGN-UI TM5),
 //  and one of them beside the list (TM6): who holds it, what it can manage and
-//  what it reaches. It shows the policy that this device last verified and
-//  changes nothing.
+//  what it reaches, as the policy that this device last verified has it. What
+//  the Team made itself is changed from here, on pages of its own.
 //
 
 import SwiftUI
@@ -17,21 +17,71 @@ struct TeamRolesView: View {
     var body: some View {
         SidecarDetailScreen(
             open: TeamRolesController.init,
-            detailId: { $0.open?.id },
-            onCloseDetail: { $0.closeRole() }
+            detailId: { $0.change == nil ? $0.open?.id : TeamRulesDetail.review },
+            canClose: { $0.change?.stateId != SdkSidecarTeamRulesStepSaving },
+            onCloseDetail: { $0.closeOpen() }
         ) { screen, controller in
-            TeamRolesList(screen: screen ?? TeamRolesScreen(), controller: controller)
+            TeamRolesList(screen: screen ?? TeamRolesScreen(), controller: controller) {
+                open(.team(.ownRole(roleKey: "")))
+            }
         } detail: { screen, controller in
-            if let role = screen.open {
-                TeamRolePage(
-                    open: role, screen: screen, controller: controller,
-                    openRules: { open(.team(.rules(roleKey: role.id))) }
-                )
+            if let change = screen.change {
+                // the rules it names are on their own page
+                TeamRulesReviewPage(change: change, ruleTitle: { _ in nil }, drafting: controller)
+            } else if let role = screen.open {
+                Group {
+                    if role.role.map(TeamRolesWords.isOwn) == true {
+                        TeamOwnRolePart(roleKey: role.id) { own, ownController in
+                            page(role, screen, controller, own: own, ownController: ownController)
+                        }
+                    } else {
+                        page(role, screen, controller)
+                    }
+                }
                 // what was typed in its search is this one's
                 .id(role.id)
             }
         }
     }
+
+    private func page(
+        _ role: TeamRolesScreen.Open, _ screen: TeamRolesScreen, _ controller: TeamRolesController?,
+        own: TeamOwnRoleScreen? = nil, ownController: TeamOwnRoleController? = nil
+    ) -> some View {
+        TeamRolePage(
+            open: role, screen: screen, controller: controller, own: own, ownController: ownController,
+            links: TeamRoleLinks(
+                rules: { open(.team(.rules(roleKey: role.id))) },
+                people: { open(.team(.group(roleKey: role.id))) },
+                edit: { open(.team(.ownRole(roleKey: role.id))) },
+                rights: { open(.team(.rights(roleKey: role.id))) }
+            )
+        )
+    }
+}
+
+/// What the Team's own role can have done to it, while its page is open.
+private struct TeamOwnRolePart<Content: View>: View {
+    let roleKey: String
+    @ViewBuilder let content: (TeamOwnRoleScreen?, TeamOwnRoleController?) -> Content
+
+    var body: some View {
+        SidecarScreen(isPart: true, open: { [roleKey] in TeamOwnRoleController($0, roleKey: roleKey) }) {
+            content($0, $1)
+        }
+    }
+}
+
+/// The pages that a role's page leads to.
+private struct TeamRoleLinks {
+    /// the access rules, with this one's alone
+    let rules: () -> Void
+    /// who is in it
+    let people: () -> Void
+    /// what the Team's own role is
+    let edit: () -> Void
+    /// what its people may manage
+    let rights: () -> Void
 }
 
 private struct TeamRolesList: View {
@@ -39,6 +89,7 @@ private struct TeamRolesList: View {
 
     let screen: TeamRolesScreen
     let controller: TeamRolesController?
+    let openNew: () -> Void
 
     @State private var query = ""
 
@@ -50,11 +101,12 @@ private struct TeamRolesList: View {
         let words = TeamRolesWords.read(screen.shown)
         // a kind that this app has no word for stays out
         let roles = screen.roles.showing(TeamRolesWords.isKnown)
+        let hasOwn = roles.rows.first.map(TeamRolesWords.isOwn) == true
         KitWindowList(
             rows: roles,
             newest: .first,
             failed: words.failed,
-            group: TeamRolesWords.group,
+            group: { TeamRolesWords.group($0, hasOwn: hasOwn) },
             onOlder: { controller?.loadOlder() },
             onNewer: {}
         ) { role in
@@ -73,7 +125,16 @@ private struct TeamRolesList: View {
             KitRead(shown: screen.shown, words: words, skeletonCount: 7, onRetry: { controller?.refresh() }) {}
                 .padding(.top, KitSpace.gap(.block))
         }
-        .kitPage(title: sidecarText("team_roles"))
+        .kitPage(
+            title: sidecarText("team_roles"),
+            action: screen.shown.body == .content && screen.editReasonId.isEmpty
+                ? KitAction(
+                    label: sidecarText("team_own_role_new"), systemImage: "plus",
+                    isEnabled: screen.change == nil && controller != nil, run: openNew
+                )
+                : nil
+        )
+        .teamRulesDraft(screen.draft, isBusy: screen.change != nil, drafting: controller)
         .onAppear {
             // the page is built anew in another column, and its search stands
             if query.isEmpty {
@@ -103,7 +164,7 @@ private struct TeamRolesList: View {
                     KitGroup {
                         KitRow(
                             title: sidecarText("team_roles_block"),
-                            supporting: TeamRolesWords.taken(addresses),
+                            supporting: TeamRolesWords.taken(addresses.taken, of: addresses.limit),
                             end: .value(sidecarAddress(addresses.block))
                         )
                         if !addresses.services.isEmpty {
@@ -130,8 +191,10 @@ private struct TeamRolePage: View {
     let open: TeamRolesScreen.Open
     let screen: TeamRolesScreen
     let controller: TeamRolesController?
-    /// the page of the access rules, with this one's alone
-    let openRules: () -> Void
+    /// of the Team's own role alone
+    let own: TeamOwnRoleScreen?
+    let ownController: TeamOwnRoleController?
+    let links: TeamRoleLinks
 
     @State private var query = ""
 
@@ -144,7 +207,7 @@ private struct TeamRolePage: View {
                 newest: .first,
                 failed: sidecarText("team_failed"),
                 // over the search where there is one, which the head has
-                group: { _ in isSearchShown ? "" : TeamRolesWords.holders(role) },
+                group: { isSearchShown ? "" : TeamRolesWords.holders(role, like: $0) },
                 onOlder: { controller?.loadOlderHolders() },
                 onNewer: {}
             ) { holder in
@@ -156,7 +219,7 @@ private struct TeamRolePage: View {
             } head: {
                 head(role)
             }
-            .kitPage(title: TeamRolesWords.title(role))
+            .kitPage(title: TeamRolesWords.title(role), menu: canEdit(role) && TeamRolesWords.isOwn(role) ? menu : [])
             .privacySensitive()
             .onAppear {
                 if query.isEmpty {
@@ -175,12 +238,56 @@ private struct TeamRolePage: View {
         }
     }
 
+    /// What is taken out of the policy isn't changed on.
+    private func canEdit(_ role: TeamRolesScreen.Role) -> Bool {
+        screen.shown.body == .content && screen.editReasonId.isEmpty
+            && role.markId != SdkSidecarTeamRulesMarkRemoved
+    }
+
+    private var menu: [KitAction] {
+        [
+            KitAction(label: sidecarText("programs_edit"), run: links.edit),
+            KitAction(label: sidecarText("team_own_role_remove"), isDanger: true, isEnabled: ownController != nil) {
+                ownController?.remove()
+            },
+        ]
+    }
+
+    /// Of the Team's own role: what isn't saved of it, and why it wasn't
+    /// removed.
+    @ViewBuilder
+    private func unsaved(_ role: TeamRolesScreen.Role) -> some View {
+        if let mark = TeamRuleEditorWords.mark(role.markId) {
+            let isRemoved = role.markId == SdkSidecarTeamRulesMarkRemoved
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: mark,
+                        supporting: sidecarText("team_rule_unsaved"),
+                        end: isRemoved && screen.editReasonId.isEmpty
+                            ? .act(KitAction(label: sidecarText("burner_undo"), isEnabled: ownController != nil) {
+                                ownController?.restore()
+                            })
+                            : .none,
+                        isWhole: true
+                    )
+                }
+            }
+        }
+        if let error = TeamOwnRoleWords.error(own?.errorId ?? "") {
+            KitSection { KitMessage(text: error, isInCard: true) }
+        }
+    }
+
     @ViewBuilder
     private func head(_ role: TeamRolesScreen.Role) -> some View {
         if screen.shown.stale != .none, let signedAt = screen.signedAt {
             KitPageNote(sidecarText("go_app_last_seen", sidecarWhen(signedAt)))
         }
-        if let range = TeamRolesWords.range(role.rangeId) {
+        if TeamRolesWords.isOwn(role) {
+            unsaved(role)
+        }
+        if let range = TeamRolesWords.range(role) {
             KitSection {
                 KitGroup {
                     KitFacts(facts: [KitFact(label: sidecarText("team_roles_range"), value: range)])
@@ -191,7 +298,18 @@ private struct TeamRolePage: View {
             KitPageNote(sidecarText("team_role_directory"))
         }
         reaches(role)
-        if let manages = KitRules.facts(open.manages.map(TeamRolesWords.manages)) {
+        if TeamRolesWords.isOwn(role) {
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("team_role_manages"),
+                        supporting: TeamOwnRoleWords.rights(open.manages) ?? String(localized: "None"),
+                        end: .go(),
+                        action: links.rights
+                    )
+                }
+            }
+        } else if let manages = KitRules.facts(open.manages.map(TeamRolesWords.manages)) {
             KitSection(title: sidecarText("team_role_manages")) {
                 KitGroup { KitCardText(text: manages) }
             }
@@ -199,6 +317,19 @@ private struct TeamRolePage: View {
         if !open.owners.isEmpty {
             KitSection(title: sidecarText("team_role_tag_owners")) {
                 KitGroup { KitCardText(text: sidecarAddress(open.owners.joined(separator: ", "))) }
+            }
+        }
+        // an identity provider keeps its own groups
+        if TeamRolesWords.isOwn(role) || role.kindId == SdkSidecarTeamAccessGroup, !role.isFromDirectory,
+           canEdit(role) {
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText(TeamRolesWords.isOwn(role) ? "team_group_add" : "team_group_edit"),
+                        end: .go(),
+                        action: links.people
+                    )
+                }
             }
         }
         let isNobody = screen.holders.rows.isEmpty
@@ -234,7 +365,7 @@ private struct TeamRolePage: View {
                     ForEach(open.rules) { rule in
                         KitRow(title: rule.title, supporting: rule.lines(withFrom: false), isWhole: true)
                     }
-                    KitRow(title: sidecarText("bot_agents_show_all"), end: .go(), action: openRules)
+                    KitRow(title: sidecarText("bot_agents_show_all"), end: .go(), action: links.rules)
                 }
             }
         }

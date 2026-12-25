@@ -223,6 +223,9 @@ struct TeamAccessPagesTests {
         #expect(TeamRoleChangeWords.notes(roleChange(SdkSidecarTeamStepConfirm, needsOwner: true)) == [owner])
         #expect(TeamRulesWords.notes(waiting(signed: 2, of: 2, needsOwner: true)) == [owner])
         #expect(!TeamRulesWords.notes(waiting(signed: 1, of: 2)).contains(owner))
+        // where an Owner has to sign first it is why there is no Sign, said once
+        let first = waiting(signed: 1, of: 2, reasonId: SdkSidecarTeamChangeOwnerFirst, needsOwner: true)
+        #expect(TeamRulesWords.notes(first).isEmpty && TeamRulesWords.reason(first) == owner)
         // read again once an Owner has signed
         #expect(
             TeamRulesWords.asked(waiting(signed: 1, of: 3, needsOwner: true))

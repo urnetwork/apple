@@ -67,7 +67,7 @@ private struct TeamRoleRightsPage: View {
                 note: nil,
                 action: KitAction(
                     label: sidecarText("team_right_review"),
-                    isEnabled: screen.hasChosenRights && screen.rightsChange == nil && controller != nil
+                    isEnabled: screen.canReviewRights && screen.rightsChange == nil && controller != nil
                 ) { controller?.reviewRights() }
             )
         }

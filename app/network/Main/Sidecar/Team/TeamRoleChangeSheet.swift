@@ -169,6 +169,9 @@ enum TeamSignatureWords {
         case SdkSidecarTeamErrorTooFewAdmins: return sidecarText("team_role_change_too_few")
         case SdkSidecarTeamErrorPresence:
             return PresenceWords.text(presenceId) ?? sidecarText("approval_key_failed")
+        // this device is offline, or the server doesn't take own roles yet
+        case SdkSidecarTeamRolesOnNotYet: return sidecarText("sidecar_state_unavailable")
+        case SdkSidecarTeamAccessUpgrade: return sidecarText("team_roles_upgrade")
         // it was offered while they were in the Team
         case SdkSidecarTeamRoleNotAdmitted: return sidecarText("team_error_changed")
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")

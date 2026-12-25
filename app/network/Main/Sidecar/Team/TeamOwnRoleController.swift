@@ -106,6 +106,8 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         /// the first of those that pause until they are updated
         let devices: [TeamRulesScreen.Subject]
         let deviceCount: Int64
+        /// there are more than those, and nobody lists them
+        let hasMoreDevices: Bool
         let errorId: String
         let presenceId: String
     }
@@ -124,8 +126,14 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
     var holders = SidecarRows<Holder>()
     var rightsChange: RightsChange?
     var turnOn: TurnOn?
-    /// something of its rights isn't as it was signed
-    var hasChosenRights = false
+    /// what was chosen is a change that can be signed: at least one right, for
+    /// at least one person
+    var canReviewRights = false
+
+    /// Something of its rights isn't as it was signed, and would be lost.
+    var hasChosenRights: Bool {
+        rights.contains { $0.isOn != $0.isChosen } || holders.rows.contains { $0.isOn != $0.isChosen }
+    }
 }
 
 final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
@@ -167,7 +175,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
             next.rights = sidecarValues(snapshot.rights?.len(), { snapshot.rights?.get($0) }) {
                 .init(id: $0.rightId, isOn: $0.on, isChosen: $0.chosen, reasonId: $0.reasonId)
             }
-            next.hasChosenRights = snapshot.rightsMoved
+            next.canReviewRights = snapshot.rightsMoved
             next.rightsChange = snapshot.rightsChange.map(Self.rightsChange)
             next.turnOn = snapshot.turnOn.map(Self.turnOn)
             // the sdk gives all of them, and the page searches them itself
@@ -228,7 +236,8 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     private static func turnOn(_ turnOn: SdkSidecarTeamRolesTurnOn) -> TeamOwnRoleScreen.TurnOn {
         .init(
             id: turnOn.id_, stateId: turnOn.stateId, devices: TeamRulesController.subjects(turnOn.devices),
-            deviceCount: turnOn.deviceCount, errorId: turnOn.errorId, presenceId: turnOn.presenceId
+            deviceCount: turnOn.deviceCount, hasMoreDevices: turnOn.moreDevices, errorId: turnOn.errorId,
+            presenceId: turnOn.presenceId
         )
     }
 

@@ -245,7 +245,6 @@ private struct TeamOwnRolesTurnOnSheet: View {
 
     @ViewBuilder
     private var devices: some View {
-        let more = turnOn.deviceCount - Int64(turnOn.devices.count)
         KitSection(title: sidecarText("team_own_roles_turn_on_devices")) {
             KitGroup {
                 ForEach(Array(turnOn.devices.enumerated()), id: \.offset) { _, device in
@@ -255,7 +254,7 @@ private struct TeamOwnRolesTurnOnSheet: View {
                 }
             }
         }
-        KitPageNote(0 < more ? sidecarText("team_rules_effects_more", more.formatted()) : nil)
+        KitPageNote(TeamOwnRoleWords.more(turnOn))
         KitPageNote(sidecarText("team_own_roles_turn_on_removals"))
     }
 }

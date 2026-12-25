@@ -137,7 +137,15 @@ enum TeamOwnRoleWords {
     }
 
     static func asked(_ turnOn: TeamOwnRoleScreen.TurnOn) -> [String] {
-        ["\(turnOn.id)", "\(turnOn.deviceCount)"] + turnOn.devices.map { "\($0.deviceId) \($0.deviceName) \($0.email)" }
+        ["\(turnOn.id)", more(turnOn) ?? ""] + turnOn.devices.map { "\($0.deviceId) \($0.deviceName) \($0.email)" }
+    }
+
+    /// How many devices pause beside those that are listed, nil for none.
+    static func more(_ turnOn: TeamOwnRoleScreen.TurnOn) -> String? {
+        let count = max(0, turnOn.deviceCount - Int64(turnOn.devices.count))
+        guard 0 < count || turnOn.hasMoreDevices else { return nil }
+        // as many at least
+        return sidecarText("team_rules_effects_more", count.formatted() + (turnOn.hasMoreDevices ? "+" : ""))
     }
 
     // MARK: the role

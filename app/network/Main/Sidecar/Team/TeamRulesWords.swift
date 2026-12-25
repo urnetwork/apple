@@ -302,7 +302,9 @@ enum TeamRulesWords {
         [
             change.isCompromised ? sidecarText("team_change_compromised") : nil,
             change.waitsForTime ? sidecarText("team_change_recovery_wait") : nil,
-            change.needsOwner ? sidecarText("team_sign_owner_needed") : nil,
+            // once: over Sign it is the reason
+            change.needsOwner && change.reasonId != SdkSidecarTeamChangeOwnerFirst
+                ? sidecarText("team_sign_owner_needed") : nil,
             change.endsAt.map {
                 sidecarText("team_change_ends", $0.formatted(date: .abbreviated, time: .shortened))
             },
@@ -352,6 +354,11 @@ enum TeamRulesWords {
         case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
         case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")
         case SdkSidecarTeamChangeSuperseded: return sidecarText("team_sign_superseded")
+        case SdkSidecarTeamChangeOwnerFirst: return sidecarText("team_sign_owner_needed")
+        case SdkSidecarTeamChangeNoDevice:
+            return sidecarText(
+                change.changeId == SdkSidecarTeamChangeRoleRights ? "team_right_no_device" : "team_role_change_no_device"
+            )
         case SdkSidecarTeamChangeAllAdmins: return sidecarText("team_sign_all_admins")
         case SdkSidecarTeamChangeOnApprovals: return sidecarText("team_sign_on_approvals")
         default: return TeamWords.reason(change.reasonId)

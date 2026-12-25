@@ -195,6 +195,36 @@ struct TeamOwnRoleTests {
         #expect(!TeamOwnRoleWords.isFound(holder(), by: "member"))
     }
 
+    /// Leaving asks for whatever was chosen, also where it is no change that
+    /// can be signed yet.
+    @Test func thePageKnowsWhetherSomethingWasChosen() {
+        var screen = TeamOwnRoleScreen()
+        screen.rights = [.init(id: SdkSidecarTeamRightRead, isOn: true, isChosen: true, reasonId: "")]
+        #expect(!screen.hasChosenRights)
+        screen.rights = [.init(id: SdkSidecarTeamRightRead, isOn: false, isChosen: true, reasonId: "")]
+        #expect(screen.hasChosenRights && !screen.canReviewRights)
+        screen.rights = []
+        let rows = [holder(on: true, chosen: false)]
+        let isApplied = screen.holders.apply(
+            reset: true, edits: [.init(start: 0, removed: 0, added: 1)], count: 1, edges: .init(totalCount: 1)
+        ) { rows[$0] }
+        #expect(isApplied && screen.hasChosenRights)
+    }
+
+    /// Devices that nobody lists are said, and never as an exact number.
+    @Test func howManyMoreDevicesPauseIsSaid() {
+        func turnOn(count: Int64, hasMore: Bool) -> TeamOwnRoleScreen.TurnOn {
+            .init(
+                id: 1, stateId: SdkSidecarTeamStepConfirm, devices: [], deviceCount: count, hasMoreDevices: hasMore,
+                errorId: "", presenceId: ""
+            )
+        }
+        #expect(TeamOwnRoleWords.more(turnOn(count: 0, hasMore: false)) == nil)
+        let exact = TeamOwnRoleWords.more(turnOn(count: 7, hasMore: false))
+        #expect(exact?.contains("7") == true && exact?.contains("7+") == false)
+        #expect(TeamOwnRoleWords.more(turnOn(count: 7, hasMore: true))?.contains("7+") == true)
+    }
+
     // MARK: the role
 
     @Test func theSizesHaveNoneAndTheRolesOwn() {

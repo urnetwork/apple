@@ -53,6 +53,9 @@ struct ModelTuningScreen: SidecarScreenValue {
         let isCharged: Bool
         let used: Int64
         let limit: Int64
+        /// what the remaining runs cost, 0 where that isn't known
+        var likelyNanoUsd: Int64 = 0
+        var mostNanoUsd: Int64 = 0
     }
 
     /// The form that starts one.
@@ -137,6 +140,8 @@ struct ModelTuningScreen: SidecarScreenValue {
 
     var version: Int64 = 0
     var shown = KitShown.loading
+    /// the other computer whose tuning this is, nil for this device
+    var device: TuningDevice?
     var name = ""
     var fullName = ""
     /// an SdkSidecarTuning*
@@ -158,6 +163,8 @@ struct ModelTuningScreen: SidecarScreenValue {
     var result: Result?
     var canOpenStart = false
     var start: Start?
+    /// a tuning is removed on the computer that ran it
+    var canForget = false
     /// another model that is tuned now
     var busyName = ""
     var send: Send?
@@ -172,8 +179,10 @@ struct ModelTuningScreen: SidecarScreenValue {
 final class ModelTuningController: SidecarScreenController {
     private let tuning: SdkSidecarModelTuningViewController
 
-    init?(_ source: SidecarSource, model: String) {
-        guard let tuning = source.sidecar.openModelTuningViewController(source.api, model: model) else { return nil }
+    init?(_ source: SidecarSource, place: TuningPlace) {
+        guard let tuning = source.sidecar.openModelTuningViewController(
+            on: source.api, deviceKey: place.deviceId, model: place.model
+        ) else { return nil }
         self.tuning = tuning
     }
 
@@ -235,6 +244,7 @@ private extension ModelTuningScreen {
     init(_ snapshot: SdkSidecarModelTuningSnapshot) {
         version = snapshot.version
         shown = KitShown(snapshot.read)
+        device = .chosen(id: snapshot.deviceKey, name: snapshot.deviceName, isAway: snapshot.unreachable)
         name = snapshot.name
         fullName = snapshot.fullName
         stateId = snapshot.state
@@ -248,7 +258,7 @@ private extension ModelTuningScreen {
         progress = snapshot.progress.map {
             Progress(
                 runs: $0.runs, likelyRuns: $0.likelyRuns, likelySeconds: $0.likelySeconds, isCharged: $0.charged,
-                used: $0.used, limit: $0.limit
+                used: $0.used, limit: $0.limit, likelyNanoUsd: $0.likelyNanoUsd, mostNanoUsd: $0.mostNanoUsd
             )
         }
         pauseId = snapshot.pauseId
@@ -266,6 +276,7 @@ private extension ModelTuningScreen {
                 likelySeconds: $0.likelySeconds, limitText: $0.limitText, canStart: $0.canStart
             )
         }
+        canForget = snapshot.canForget
         busyName = snapshot.busyName
         send = snapshot.send.map(Send.init)
         actId = snapshot.act

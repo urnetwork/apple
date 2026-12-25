@@ -43,6 +43,7 @@ enum TeamRulesDetail: Equatable {
 struct TeamRulesView: View {
     /// the role whose rules are listed at first, "" for all
     let roleKey: String
+    let open: SidecarAccountOpen
 
     var body: some View {
         SidecarDetailScreen(
@@ -67,7 +68,14 @@ struct TeamRulesView: View {
             case .rule(let id):
                 TeamRulePage(rule: screen.rules.rows.first { $0.id == id })
             case .change(let id):
-                TeamWaitingChangePage(change: screen.waiting.first { $0.id == id })
+                TeamWaitingChangePage(
+                    change: screen.waiting.first { $0.id == id },
+                    sign: screen.sign.flatMap { $0.key == id ? $0 : nil },
+                    controller: controller,
+                    openApprovals: { open(.approvals(.pending)) }
+                )
+                // a signature is for one of them
+                .id(id)
             case nil:
                 EmptyView()
             }
@@ -239,37 +247,122 @@ private struct TeamRulePage: View {
     }
 }
 
-/// A change that waits for another admin: what it does, who signed it, and
-/// when it ends.
+/// A change that waits for another admin: what it does, who signed it, when it
+/// ends, and this person's signature at its foot, or why they can't give one.
+/// The page is the question, so nothing asks again.
 private struct TeamWaitingChangePage: View {
-    /// nil once it was carried out, withdrawn, or ended
+    /// nil once it was carried out, or ended
     let change: TeamRulesScreen.Waiting?
+    /// this person's signature on it
+    let sign: TeamRulesScreen.Sign?
+    let controller: TeamRulesController?
+    let openApprovals: () -> Void
+
+    private var done: String { sidecarText("team_sign_done") }
 
     var body: some View {
-        if let change {
-            KitScreen(title: TeamRulesWords.title(change)) {
-                KitPageNote(TeamRulesWords.reason(change))
-                let facts = TeamRulesWords.facts(change)
-                if !facts.isEmpty {
-                    KitSection {
-                        KitGroup { KitFacts(facts: facts) }
-                    }
-                }
-                ForEach(TeamRulesWords.notes(change), id: \.self) { KitPageNote($0) }
-                KitSection(title: TeamRulesWords.signatures(change)) {
-                    KitGroup {
-                        ForEach(Array(change.signers.enumerated()), id: \.offset) { _, signer in
-                            let words = TeamRulesWords.signer(signer)
-                            KitRow(title: words.title, supporting: words.facts, isWhole: true)
-                        }
-                    }
+        content
+            .privacySensitive()
+            .onDisappear { sign.map { controller?.close($0) } }
+            .onChange(of: sign?.isDone) { isDone in
+                if isDone == true, let sign {
+                    KitAnnouncement.say(TeamSignatureWords.outcome(sign.signatureId, done: done))
                 }
             }
-            .privacySensitive()
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if let change {
+            page(change)
+                .kitFoot(isShown: hasFoot(change), request: AnyHashable(TeamRulesWords.asked(change))) {
+                    foot(change)
+                }
+                .onAppear { ask(change) }
+                // what was read is what is signed
+                .onChange(of: TeamRulesWords.asked(change)) { _ in ask(change) }
         } else {
             KitScreen(title: sidecarText("other_device_pending")) {
-                KitSection { KitPlainText(text: sidecarText("team_change_gone")) }
+                // one that is in force now waits no more
+                if let sign, sign.isDone {
+                    TeamSigned(signatureId: sign.signatureId, done: done)
+                } else {
+                    KitSection { KitPlainText(text: sidecarText("team_change_gone")) }
+                }
             }
+        }
+    }
+
+    private func page(_ change: TeamRulesScreen.Waiting) -> some View {
+        KitScreen(title: TeamRulesWords.title(change)) {
+            if let sign, sign.isDone {
+                TeamSigned(signatureId: sign.signatureId, done: done)
+            }
+            let facts = TeamRulesWords.facts(change)
+            if !facts.isEmpty {
+                KitSection {
+                    KitGroup { KitFacts(facts: facts) }
+                }
+            }
+            ForEach(TeamRulesWords.notes(change), id: \.self) { KitPageNote($0) }
+            KitSection(title: TeamRulesWords.signatures(change)) {
+                KitGroup {
+                    ForEach(Array(change.signers.enumerated()), id: \.offset) { _, signer in
+                        let words = TeamRulesWords.signer(signer)
+                        KitRow(title: words.title, supporting: words.facts, isWhole: true)
+                    }
+                }
+            }
+            KitRequestEnd()
+        }
+    }
+
+    private func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
+        change.reasonId.isEmpty && sign?.isDone != true
+    }
+
+    private func hasFoot(_ change: TeamRulesScreen.Waiting) -> Bool {
+        canSign(change) || (sign?.isDone != true && TeamRulesWords.reason(change) != nil)
+    }
+
+    @ViewBuilder
+    private func foot(_ change: TeamRulesScreen.Waiting) -> some View {
+        if let reason = TeamRulesWords.reason(change) {
+            if change.reasonId == SdkSidecarTeamChangeOnApprovals {
+                TeamFoot(note: reason, action: KitAction(label: sidecarText("other_device_review"), run: openApprovals))
+            } else {
+                KitNote(text: reason)
+            }
+        } else if let sign, sign.isFailed {
+            TeamFoot(
+                note: TeamSignatureWords.refusal(sign.errorId, presenceId: sign.presenceId),
+                action: KitAction(label: String(localized: "Try again"), isEnabled: controller != nil) {
+                    controller?.askSign(change)
+                }
+            )
+        } else {
+            TeamFoot(
+                note: TeamRulesWords.signs(change, sign),
+                action: KitAction(
+                    label: sidecarText("team_sign"),
+                    isEnabled: sign?.stateId == SdkSidecarTeamStepConfirm,
+                    needsAll: true
+                ) {
+                    // the one that stands on the screen: a change that moved
+                    // meanwhile signs nothing
+                    if let sign {
+                        controller?.confirm(sign)
+                    }
+                },
+                isBusy: sign?.isSending == true
+            )
+        }
+    }
+
+    /// Not over a signature that is on its way.
+    private func ask(_ change: TeamRulesScreen.Waiting) {
+        if canSign(change), sign?.isSending != true {
+            controller?.askSign(change)
         }
     }
 }

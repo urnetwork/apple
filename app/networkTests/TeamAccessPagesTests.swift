@@ -154,4 +154,107 @@ struct TeamAccessPagesTests {
         ]
         #expect(screen.shownWaits.map(\.id) == [SdkSidecarTeamAttentionWaiting])
     }
+
+    // MARK: changing a role, and signing another admin's change
+
+    private func roleChange(
+        _ stateId: String, to roleId: String = SdkSidecarTeamRoleMember, signatures: Int64 = 1,
+        needed: (before: Int64, after: Int64)? = nil, replacesWaiting: Bool = false, endsInvites: Bool = false
+    ) -> TeamPeopleScreen.RoleChange {
+        .init(
+            id: 1, memberId: "m", email: "ada@example.com", stateId: stateId, choices: [roleId],
+            fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures, needed: needed,
+            replacesWaiting: replacesWaiting, endsInvites: endsInvites, endsAt: nil, signatureId: "", errorId: "",
+            presenceId: ""
+        )
+    }
+
+    /// Change role waits until its last line was on the screen, and again after
+    /// one of them changed.
+    @Test func whatAChangeOfARoleDoesIsAskedAsAWhole() {
+        #expect(roleChange(SdkSidecarTeamStepEdit, to: "").asked == nil)
+        #expect(roleChange(SdkSidecarTeamStepChecking).asked == nil)
+        #expect(roleChange(SdkSidecarTeamStepDone).asked == nil)
+        let one = roleChange(SdkSidecarTeamStepConfirm).asked
+        #expect(one != nil)
+        // the same while it is sent
+        #expect(roleChange(SdkSidecarTeamStepSending).asked == one)
+        for other in [
+            roleChange(SdkSidecarTeamStepConfirm, to: SdkSidecarTeamRoleAuditor),
+            roleChange(SdkSidecarTeamStepConfirm, signatures: 2),
+            roleChange(SdkSidecarTeamStepConfirm, needed: (2, 1)),
+            roleChange(SdkSidecarTeamStepConfirm, replacesWaiting: true),
+            roleChange(SdkSidecarTeamStepConfirm, endsInvites: true),
+        ] {
+            #expect(other.asked != one)
+        }
+    }
+
+    @Test func aChangeOfARoleSaysOnlyWhatHolds() {
+        #expect(TeamRoleChangeWords.notes(roleChange(SdkSidecarTeamStepConfirm)).isEmpty)
+        let all = roleChange(
+            SdkSidecarTeamStepConfirm, signatures: 2, needed: (2, 1), replacesWaiting: true, endsInvites: true
+        )
+        #expect(TeamRoleChangeWords.notes(all).count == 4)
+    }
+
+    /// What the core said is for its log. A reason of a newer sdk is a refusal
+    /// too, and never "done".
+    @Test func everyRefusedSignatureHasAReason() {
+        for id in [
+            SdkSidecarTeamErrorChanged, SdkSidecarTeamErrorLastOwner, SdkSidecarTeamErrorMemberFirst,
+            SdkSidecarTeamErrorNoDevice, SdkSidecarTeamErrorTooFewAdmins, SdkSidecarTeamErrorPresence,
+            "of a newer sdk", "",
+        ] {
+            let words = TeamSignatureWords.refusal(id, presenceId: "")
+            #expect(!words.isEmpty && !words.contains("newer sdk"), "\(id)")
+            #expect(words != sidecarText("team_sign_done"), "\(id)")
+        }
+    }
+
+    /// Signed is not yet in force.
+    @Test func onlyASignatureThatCompletesTheChangeIsSaidToHaveDoneIt() {
+        #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignatureDone, done: "done") == "done")
+        #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignatureProposed, done: "done") != "done")
+        #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignaturePending, done: "done") != "done")
+        let end = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(TeamSignatureWords.ends(SdkSidecarTeamSignatureProposed, at: end) != nil)
+        #expect(TeamSignatureWords.ends(SdkSidecarTeamSignatureDone, at: end) == nil)
+    }
+
+    private func waiting(signed: Int64, of needed: Int64, reasonId: String = "") -> TeamRulesScreen.Waiting {
+        .init(
+            id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
+            roles: [], needed: nil, signers: [], signedCount: signed, neededCount: needed, endsAt: nil,
+            waitsForTime: false, reasonId: reasonId
+        )
+    }
+
+    private func sign(isCompleting: Bool) -> TeamRulesScreen.Sign {
+        .init(
+            id: 1, key: "1", stateId: SdkSidecarTeamStepConfirm, isCompleting: isCompleting, signatureId: "",
+            errorId: "", presenceId: ""
+        )
+    }
+
+    /// Over Sign: nothing before the core has the question, and never that this
+    /// one is the last where others are missing.
+    @Test func whatASignatureDoesStandsOverSign() {
+        #expect(TeamRulesWords.signs(waiting(signed: 1, of: 2), nil) == nil)
+        let last = TeamRulesWords.signs(waiting(signed: 1, of: 2), sign(isCompleting: true))
+        #expect(last == sidecarText("team_sign_completes"))
+        let more = TeamRulesWords.signs(waiting(signed: 1, of: 4), sign(isCompleting: false))
+        #expect(more?.contains("2") == true)
+        #expect(TeamRulesWords.signs(waiting(signed: 1, of: 2), sign(isCompleting: false)) == nil)
+    }
+
+    /// The same change with another signature on it is read again before Sign.
+    @Test func aRowThatChangedIsAskedAboutAgain() {
+        #expect(TeamRulesWords.asked(waiting(signed: 1, of: 3)) == TeamRulesWords.asked(waiting(signed: 1, of: 3)))
+        #expect(TeamRulesWords.asked(waiting(signed: 1, of: 3)) != TeamRulesWords.asked(waiting(signed: 2, of: 3)))
+        #expect(
+            TeamRulesWords.asked(waiting(signed: 1, of: 3))
+                != TeamRulesWords.asked(waiting(signed: 1, of: 3, reasonId: SdkSidecarTeamChangeSuperseded))
+        )
+    }
 }

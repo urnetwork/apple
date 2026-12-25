@@ -134,6 +134,25 @@ struct TeamRulesScreen: SidecarScreenValue {
         let reasonId: String
     }
 
+    /// This person's signature on one of them.
+    struct Sign {
+        let id: Int64
+        /// the change's
+        let key: String
+        /// an SdkSidecarTeamStep*
+        let stateId: String
+        /// no other signature is missing with this one
+        let isCompleting: Bool
+        /// how it went, an SdkSidecarTeamSignature*
+        let signatureId: String
+        let errorId: String
+        let presenceId: String
+
+        var isSending: Bool { stateId == SdkSidecarTeamStepSending }
+        var isDone: Bool { stateId == SdkSidecarTeamStepDone }
+        var isFailed: Bool { stateId == SdkSidecarTeamStepFailed }
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// when the policy shown was signed
@@ -150,6 +169,7 @@ struct TeamRulesScreen: SidecarScreenValue {
     var isRoleGone = false
     var rules = SidecarRows<TeamRule>()
     var waiting: [Waiting] = []
+    var sign: Sign?
     /// of how many admins a change takes how many
     var neededCount: Int64 = 0
     var adminCount: Int64 = 0
@@ -192,6 +212,12 @@ final class TeamRulesController: SidecarScreenController {
             next.role = snapshot.role.map(Self.choice)
             next.isRoleGone = !self.roleKey.isEmpty && next.role == nil && next.shown.body == .content
             next.waiting = sidecarValues(snapshot.waiting?.len(), { snapshot.waiting?.get($0) }, Self.waiting)
+            next.sign = snapshot.sign.map {
+                .init(
+                    id: $0.id_, key: $0.key, stateId: $0.stateId, isCompleting: $0.completes,
+                    signatureId: $0.signatureId, errorId: $0.errorId, presenceId: $0.presenceId
+                )
+            }
             next.neededCount = snapshot.neededCount
             next.adminCount = snapshot.adminCount
             return next.rules.apply(snapshot.list) { index in
@@ -302,6 +328,11 @@ final class TeamRulesController: SidecarScreenController {
     func askOwnSessions(isOn: Bool) { rules.openOwnSessions(isOn) }
     func confirm(_ change: TeamRulesScreen.Change) { rules.confirmChange(change.id) }
     func close(_ change: TeamRulesScreen.Change) { rules.closeChange(change.id) }
+
+    /// Holds what the change says now: a signature is for that alone.
+    func askSign(_ change: TeamRulesScreen.Waiting) { rules.openSign(change.id) }
+    func confirm(_ sign: TeamRulesScreen.Sign) { rules.confirmSign(sign.id) }
+    func close(_ sign: TeamRulesScreen.Sign) { rules.cancelSign(sign.id) }
 }
 
 /// The controller's listener, on an sdk thread.

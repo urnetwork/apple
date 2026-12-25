@@ -271,12 +271,34 @@ enum TeamRulesWords {
         ].compactMap { $0 }
     }
 
+    /// All that Sign agrees to: another one, or the same one changed, has to be
+    /// seen again.
+    static func asked(_ change: TeamRulesScreen.Waiting) -> [String] {
+        [change.id, title(change), signatures(change)]
+            + facts(change).flatMap { [$0.label, $0.value] }
+            + notes(change) + [change.reasonId]
+            + change.signers.map { [signer($0).title, signer($0).facts ?? ""].joined(separator: " ") }
+    }
+
+    /// Over Sign: what this person's signature does, once the core has the
+    /// question.
+    static func signs(_ change: TeamRulesScreen.Waiting, _ sign: TeamRulesScreen.Sign?) -> String? {
+        guard let sign else { return nil }
+        if sign.isCompleting { return sidecarText("team_sign_completes") }
+        // this one's is still to come
+        let missing = change.neededCount - change.signedCount - 1
+        return 0 < missing ? sidecarText("team_sign_missing", missing.formatted()) : nil
+    }
+
     /// Why this person can't sign it here; nil where nothing is in the way.
     static func reason(_ change: TeamRulesScreen.Waiting) -> String? {
         switch change.reasonId {
         case SdkSidecarTeamChangeSigned: return sidecarText("team_change_signed")
         case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
         case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")
+        case SdkSidecarTeamChangeSuperseded: return sidecarText("team_sign_superseded")
+        case SdkSidecarTeamChangeAllAdmins: return sidecarText("team_sign_all_admins")
+        case SdkSidecarTeamChangeOnApprovals: return sidecarText("team_sign_on_approvals")
         default: return TeamWords.reason(change.reasonId)
         }
     }

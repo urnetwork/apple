@@ -32,6 +32,46 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let person: Person
         /// "" where removing them is offered
         let removeReasonId: String
+        /// "" where another role is
+        let roleReasonId: String
+    }
+
+    /// Another built-in role for a person, from choosing it to what became of
+    /// it.
+    struct RoleChange: Identifiable {
+        let id: Int64
+        let memberId: String
+        let email: String
+        /// an SdkSidecarTeamStep*
+        let stateId: String
+        /// SdkSidecarTeamRole*, without the one they have
+        let choices: [String]
+        let fromRoleId: String
+        /// "" until one was chosen
+        let toRoleId: String
+        /// how many admins, this one among them
+        let signaturesNeeded: Int64
+        /// how many every later change of the admins takes, nil where that
+        /// stays
+        let needed: (before: Int64, after: Int64)?
+        let replacesWaiting: Bool
+        let endsInvites: Bool
+        /// once it waits for other admins
+        let endsAt: Date?
+        /// how it went, an SdkSidecarTeamSignature*
+        let signatureId: String
+        let errorId: String
+        let presenceId: String
+
+        /// All that Change role decides, which has to have been on the screen.
+        /// Nil before it was worked out, and once it is over.
+        var asked: [String]? {
+            guard stateId == SdkSidecarTeamStepConfirm || stateId == SdkSidecarTeamStepSending else { return nil }
+            return [
+                "\(id)", memberId, email, fromRoleId, toRoleId, "\(signaturesNeeded)",
+                "\(needed?.before ?? 0)", "\(needed?.after ?? 0)", "\(replacesWaiting)", "\(endsInvites)",
+            ]
+        }
     }
 
     struct Removal: Identifiable {
@@ -70,6 +110,7 @@ struct TeamPeopleScreen: SidecarScreenValue {
     var owedMemberIds: [String] = []
     var open: Open?
     var removal: Removal?
+    var roleChange: RoleChange?
 }
 
 final class TeamPeopleController: SidecarScreenController {
@@ -97,7 +138,11 @@ final class TeamPeopleController: SidecarScreenController {
             next.query = snapshot.query
             next.owedMemberIds = snapshot.owedMemberIds.map(sidecarStrings) ?? []
             next.open = snapshot.person.flatMap { open in
-                open.row.map { .init(person: Self.person($0), removeReasonId: open.removeReasonId) }
+                open.row.map {
+                    .init(
+                        person: Self.person($0), removeReasonId: open.removeReasonId, roleReasonId: open.roleReasonId
+                    )
+                }
             }
             next.removal = snapshot.removal.map {
                 .init(
@@ -114,6 +159,7 @@ final class TeamPeopleController: SidecarScreenController {
                     refusal: TeamRefusal(id: $0.errorId, message: $0.errorMessage)
                 )
             }
+            next.roleChange = snapshot.roleChange.map(Self.roleChange)
             return next.people.apply(snapshot.list) { index in
                 snapshot.rows?.get(index).map(Self.person)
             }
@@ -133,6 +179,26 @@ final class TeamPeopleController: SidecarScreenController {
         )
     }
 
+    private static func roleChange(_ change: SdkSidecarTeamRoleChange) -> TeamPeopleScreen.RoleChange {
+        .init(
+            id: change.id_,
+            memberId: change.memberId,
+            email: change.email,
+            stateId: change.stateId,
+            choices: change.choices.map(sidecarStrings) ?? [],
+            fromRoleId: change.fromRoleId,
+            toRoleId: change.toRoleId,
+            signaturesNeeded: change.signaturesNeeded,
+            needed: change.neededAfter == 0 ? nil : (change.neededBefore, change.neededAfter),
+            replacesWaiting: change.replacesWaiting,
+            endsInvites: change.endsInvites,
+            endsAt: sidecarDate(millis: change.endsMillis),
+            signatureId: change.signatureId,
+            errorId: change.errorId,
+            presenceId: change.presenceId
+        )
+    }
+
     // MARK: what the person does. Each returns at once
 
     func refresh() { people.refresh() }
@@ -145,6 +211,11 @@ final class TeamPeopleController: SidecarScreenController {
     func askRemoval(memberId: String) { people.openRemoval(memberId) }
     func confirm(_ removal: TeamPeopleScreen.Removal) { people.confirmRemoval(removal.id) }
     func close(_ removal: TeamPeopleScreen.Removal) { people.cancelRemoval(removal.id) }
+    func askRole(memberId: String) { people.openRoleChange(memberId) }
+    /// Works out what it does, and signs nothing.
+    func choose(roleId: String, for change: TeamPeopleScreen.RoleChange) { people.chooseRole(change.id, roleId: roleId) }
+    func confirm(_ change: TeamPeopleScreen.RoleChange) { people.confirmRoleChange(change.id) }
+    func close(_ change: TeamPeopleScreen.RoleChange) { people.cancelRoleChange(change.id) }
 }
 
 /// The controller's listener, on an sdk thread.

@@ -148,19 +148,12 @@ private struct TeamPage: View {
             }
         }
         ForEach(screen.shownWaits) { waits in
-            let isRemovals = waits.id == SdkSidecarTeamAttentionRemovals
+            let page = Self.page(of: waits)
             KitSection {
                 KitAttention(
-                    title: KitRules.facts([
-                        isRemovals ? sidecarText("team_removals_owed") : String(localized: "Waiting for approval"),
-                        waits.count.formatted(),
-                    ]) ?? "",
-                    message: isRemovals ? sidecarText("team_removal_owed") : nil,
-                    actions: [
-                        KitAction(label: sidecarText("other_device_review")) {
-                            open(.team(isRemovals ? .people : .waiting))
-                        },
-                    ]
+                    title: KitRules.facts([page.title, waits.count.formatted()]) ?? "",
+                    message: page.message,
+                    actions: [KitAction(label: sidecarText("other_device_review")) { open(.team(page.route)) }]
                 )
             }
         }
@@ -204,6 +197,19 @@ private struct TeamPage: View {
         switch page.opens {
         case .team(let route): open(.team(route))
         case .devices: open.page(.manageDevices)
+        }
+    }
+
+    /// What waits for the person, and where they do it.
+    private static func page(of waits: TeamScreen.Waits) -> (title: String, message: String?, route: TeamRoute) {
+        switch waits.id {
+        case SdkSidecarTeamAttentionRemovals:
+            return (sidecarText("team_removals_owed"), sidecarText("team_removal_owed"), .people)
+        case SdkSidecarTeamAttentionChanges:
+            // they stand first there
+            return (sidecarText("team_sign_owed"), nil, .rules(roleKey: ""))
+        default:
+            return (String(localized: "Waiting for approval"), nil, .waiting)
         }
     }
 

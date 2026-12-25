@@ -38,53 +38,62 @@ private struct PrivacyList: View {
     let onOpen: (String) -> Void
 
     var body: some View {
-        let isReading = screen.isBusy && screen.entries.isEmpty && screen.saved.isEmpty
         KitScreen(title: sidecarText("private_title")) {
-            if isReading {
+            // what is still to be done, in full: an earlier copy is never said
+            // to be gone
+            KitPageNote(screen.isDeviceOnly ? sidecarText("private_local") : nil)
+            KitPageNote(screen.isRewritePending ? sidecarText("private_copies") : nil)
+            KitPageNote(screen.isRescanPending ? sidecarText("private_rescan") : nil)
+            KitPageNote(screen.isTeamDeliveryPending ? sidecarText("private_team_pending") : nil)
+            // the device's prompt for its key stops the page for a moment, and
+            // what is read again then leaves the key's question open
+            if SidecarPresenceKeys.isSupported {
+                ApprovalKeySection()
+            }
+            if screen.isLoading {
                 KitSection { KitSkeleton(count: 4) }
             } else {
-                // what is still to be done, in full: an earlier copy is never
-                // said to be gone
-                KitPageNote(screen.isDeviceOnly ? sidecarText("private_local") : nil)
-                KitPageNote(screen.isRewritePending ? sidecarText("private_copies") : nil)
-                KitPageNote(screen.isRescanPending ? sidecarText("private_rescan") : nil)
-                KitPageNote(screen.isTeamDeliveryPending ? sidecarText("private_team_pending") : nil)
-                if SidecarPresenceKeys.isSupported {
-                    ApprovalKeySection()
+                found
+                saved
+            }
+        }
+    }
+
+    private var found: some View {
+        KitSection(title: sidecarText("private_redacted")) {
+            if screen.areEntriesUnavailable {
+                unavailable
+            } else if screen.entries.isEmpty {
+                KitMessage(text: sidecarText("private_none"), isInCard: true)
+            } else {
+                KitRows(rows: screen.entries) { entry in
+                    KitRow(
+                        title: KitRules.facts([PrivacyWords.name(entry), entry.tail]) ?? "",
+                        supporting: KitRules.facts([entry.place, entry.run, entry.foundAt.map { sidecarWhen($0) }]),
+                        end: end(entry),
+                        isSelected: entry.id == besideId,
+                        action: { onOpen(entry.id) }
+                    )
                 }
-                KitSection(title: sidecarText("private_redacted")) {
-                    if screen.areEntriesUnavailable {
-                        unavailable
-                    } else if screen.entries.isEmpty {
-                        KitMessage(text: sidecarText("private_none"), isInCard: true)
-                    } else {
-                        KitRows(rows: screen.entries) { entry in
-                            KitRow(
-                                title: KitRules.facts([PrivacyWords.name(entry), entry.tail]) ?? "",
-                                supporting: KitRules.facts([entry.place, entry.run, entry.foundAt.map { sidecarWhen($0) }]),
-                                end: end(entry),
-                                isSelected: entry.id == besideId,
-                                action: { onOpen(entry.id) }
-                            )
-                        }
-                    }
-                }
-                KitSection(title: sidecarText("private_saved")) {
-                    if screen.isSavedUnavailable {
-                        unavailable
-                    } else if screen.saved.isEmpty {
-                        KitMessage(text: sidecarText("private_saved_none"), isInCard: true)
-                    } else {
-                        KitRows(rows: screen.saved) { secret in
-                            KitRow(
-                                title: secret.label,
-                                supporting: sidecarAddress(secret.destination),
-                                end: .go(),
-                                isSelected: secret.id == besideId,
-                                action: { onOpen(secret.id) }
-                            )
-                        }
-                    }
+            }
+        }
+    }
+
+    private var saved: some View {
+        KitSection(title: sidecarText("private_saved")) {
+            if screen.isSavedUnavailable {
+                unavailable
+            } else if screen.saved.isEmpty {
+                KitMessage(text: sidecarText("private_saved_none"), isInCard: true)
+            } else {
+                KitRows(rows: screen.saved) { secret in
+                    KitRow(
+                        title: secret.label,
+                        supporting: sidecarAddress(secret.destination),
+                        end: .go(),
+                        isSelected: secret.id == besideId,
+                        action: { onOpen(secret.id) }
+                    )
                 }
             }
         }

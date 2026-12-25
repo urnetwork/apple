@@ -74,6 +74,8 @@ struct PrivacyScreen: SidecarScreenValue {
     var version: Int64 = 0
     /// the one run it is of, "" for all of Privacy
     var run = ""
+    /// nothing was read yet, so empty lists say nothing
+    var isLoading = true
     var isBusy = true
     /// a part that couldn't be read leaves the other
     var areEntriesUnavailable = false
@@ -117,11 +119,10 @@ final class PrivacyController: SidecarScreenController {
 
     func read(after held: PrivacyScreen?) -> PrivacyScreen? {
         guard let snapshot = privacy.getSnapshot() else { return nil }
-        // before its first read it has nothing to say
-        guard snapshot.version != 0 else { return PrivacyScreen() }
         return PrivacyScreen(
             version: snapshot.version,
             run: snapshot.run,
+            isLoading: snapshot.loading,
             isBusy: snapshot.busy,
             areEntriesUnavailable: snapshot.listUnavailable,
             isSavedUnavailable: snapshot.savedUnavailable,

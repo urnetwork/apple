@@ -246,3 +246,51 @@ func grantedBySettings(settings map[string]string) map[string]string {
 	}
 	return granted
 }
+
+// A Mac's own sign-in is sealed under a key in that group: the app opens its
+// folder with the sealer, and nothing else in the app or in a part of it opens
+// one without, since an unsealing process would write the sign-in in the clear.
+// The tunnel's extension opens the folder of its own container.
+func TestMacAppsSealTheirSignIn(t *testing.T) {
+	opened := map[string]int{}
+	for _, root := range []string{"app/network", "app/widgets", "app/extension"} {
+		err := filepath.WalkDir(filepath.Join(repoRoot(t), root), func(path string, entry os.DirEntry, err error) error {
+			if err != nil || entry.IsDir() || !strings.HasSuffix(path, ".swift") {
+				return err
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			if n := strings.Count(string(data), "SdkNewNetworkSpaceManager"); 0 < n {
+				rel, err := filepath.Rel(repoRoot(t), path)
+				if err != nil {
+					return err
+				}
+				opened[filepath.ToSlash(rel)] = n
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	const manager = "app/network/Shared/ViewModels/DeviceManager.swift"
+	want := map[string]int{manager: 2, "app/extension/PacketTunnelProvider.swift": 1}
+	if !reflect.DeepEqual(opened, want) {
+		t.Errorf("space managers are opened in %v, want %v", opened, want)
+	}
+	data, err := os.ReadFile(filepath.Join(repoRoot(t), manager))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fields := strings.Join(strings.Fields(string(data)), " ")
+	for _, held := range []string{
+		"SdkNewNetworkSpaceManagerWithLocalStateSealer( storagePath, true, LocalStateKeychainSealer.app() ) #else",
+		"authArgs.adminRefused = Self.mintsAdminRefused",
+	} {
+		if !strings.Contains(fields, held) {
+			t.Errorf("%s has no %q", manager, held)
+		}
+	}
+}

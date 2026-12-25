@@ -1700,6 +1700,29 @@ extension DeviceManager {
         networkLoginOrigin = NetworkLoginOrigin()
     }
 
+    /**
+     * Keeps a sign-in to the account beside this device, which stays signed in
+     * and connected (AccountSignIn). The sdk takes it for the same person in
+     * the same network alone, and writes it off the main actor.
+     */
+    func keepAccountSignIn(
+        _ login: NetworkLogin,
+        request: NetworkLoginRequest,
+        keep: @escaping @Sendable (SdkNetworkSpace, String) -> String = { $0.keepAccountSign(in: $1) }
+    ) async -> AccountSignInEnd {
+        guard isCurrentNetworkLoginRequest(request), !request.registrationStarted else { return .retired }
+        request.registrationStarted = true
+        let space = DeviceWorkValue(value: request.networkSpace)
+        let outcome = await Task.detached(priority: .userInitiated) { keep(space.value, login.jwt) }.value
+        guard isCurrentNetworkLoginRequest(request) else { return .retired }
+        let end = AccountSignInEnd(outcome: outcome)
+        if end == .kept {
+            accountSignInNotice = nil
+            updateParsedJwt()
+        }
+        return end
+    }
+
     /// Consume the exact outer request once before any admin install or UI effect.
     func authenticateNetworkClient(
         _ login: NetworkLogin,
@@ -1838,7 +1861,15 @@ private struct NetworkSpacePreparation: @unchecked Sendable {
         // extension ever writes it (EXTENDER.md K5). Set before the manager is
         // built, since a space opens its store at construction.
         URnetworkSdk.SdkSetExtenderStoreReadOnly(true)
+        #if os(macOS)
+        // the sign-in in this folder is sealed under a key in the app's own
+        // Keychain group (LocalStateKeychainSealer)
+        let networkSpaceManager = URnetworkSdk.SdkNewNetworkSpaceManagerWithLocalStateSealer(
+            storagePath, true, LocalStateKeychainSealer.app()
+        )
+        #else
         let networkSpaceManager = URnetworkSdk.SdkNewNetworkSpaceManager(storagePath)
+        #endif
         // Migration of the legacy bundled key, creation of the bundled space and
         // the choice of which space to bind, in that order (see
         // `NetworkSpaceStartup`). No space object is held before this returns.
@@ -3294,8 +3325,9 @@ extension DeviceManager {
         var createdClientId: SdkId?
         do {
             let deviceSpecs = getDeviceSpecs()
-            let (clientJwt, clientId): (String, SdkId?) = try await withCheckedThrowingContinuation { continuation in
+            let (clientJwt, clientId, isAdminRefused): (String, SdkId?, Bool) = try await withCheckedThrowingContinuation { continuation in
                 let authArgs = SdkAuthNetworkClientArgs()
+                authArgs.adminRefused = Self.mintsAdminRefused
                 authArgs.deviceDescription = deviceDescription
                 authArgs.deviceSpec = deviceSpecs
                 Self.applyClientContext(to: authArgs)
@@ -3321,7 +3353,7 @@ extension DeviceManager {
                             }
                         }
                     } else if let clientJwt = result?.byClientJwt, !clientJwt.isEmpty {
-                        continuation.resume(returning: (clientJwt, result?.clientId))
+                        continuation.resume(returning: (clientJwt, result?.clientId, result?.adminRefused == true))
                     } else {
                         continuation.resume(throwing: NSError(domain: "DeviceManager", code: -1, userInfo: [NSLocalizedDescriptionKey: "Auth network client returned no client JWT"]))
                     }
@@ -3335,6 +3367,9 @@ extension DeviceManager {
             createdClientId = clientId
 
             guard ownsNetworkClientAuthentication(owner) else { throw CancellationError() }
+            guard isAdminRefused || !Self.mintsAdminRefused else {
+                throw NSError(domain: domain, code: -1, userInfo: [NSLocalizedDescriptionKey: "Auth network client returned a client that can administer the network"])
+            }
             // Commit on this admitted actor turn. An async storage write would
             // outlive its admission and could overwrite a later login.
             try owner.localState.setByClientJwt(clientJwt)
@@ -3576,6 +3611,18 @@ extension DeviceManager {
     // from the hardware identifier via the bundled `DeviceModelNames`
     // table; unknown (newer) identifiers fall back to the identifier
     // itself ("iPhone19,1"), which still names the device
+
+    /// Whether this app's client can't administer the network or the account:
+    /// a Mac's credential is where the person's other programs may reach it, an
+    /// agent's too. The account's own sign-in does that work.
+    static let mintsAdminRefused: Bool = {
+        #if os(macOS)
+        return true
+        #else
+        return false
+        #endif
+    }()
+
     /// The device's time zone (IANA) and locale (BCP 47) go with every
     /// auth-client call: the server places the campaign emails in the
     /// reader's day and writes them in their language. The locale is the

@@ -9,27 +9,28 @@ import AppKit
 import Testing
 @testable import URnetwork
 
-/// The Mac app asks before it quits only while an enclave would be lost, and
-/// once for each quit (owner decision 1260).
+/// The Mac app asks before it quits only while an enclave would be lost or a
+/// mail would wait, and once for each quit (owner decisions 1260 and 1319).
 @MainActor
 struct QuitQuestionTests {
 
     /// Stands in for the alert and for AppKit's quit, which asks mayTerminate.
     @MainActor
     private final class Quit {
-        var losesEnclave = false
+        var cost = QuitCost()
+        var asked: [QuitCost] = []
         var answer = false
-        var askCount = 0
+        var askCount: Int { asked.count }
         var quitCount = 0
         lazy var question: QuitQuestion = {
             let question = QuitQuestion(
                 ask: { [unowned self] in
-                    askCount += 1
+                    asked.append($0)
                     return answer
                 },
                 terminate: { [unowned self] in terminate() }
             )
-            question.losesEnclave = { [unowned self] in losesEnclave }
+            question.cost = { [unowned self] in cost }
             return question
         }()
 
@@ -50,7 +51,7 @@ struct QuitQuestionTests {
 
     @Test func keepOpenKeepsTheAppOpen() {
         let quit = Quit()
-        quit.losesEnclave = true
+        quit.cost.losesEnclave = true
         quit.terminate()
         #expect(quit.askCount == 1)
         #expect(quit.quitCount == 0)
@@ -61,7 +62,7 @@ struct QuitQuestionTests {
     /// that follows is the same quit.
     @Test func oneQuitAsksOnce() {
         let quit = Quit()
-        quit.losesEnclave = true
+        quit.cost.losesEnclave = true
         quit.answer = true
         #expect(quit.question.isAllowed())
         quit.question.quit()
@@ -72,14 +73,41 @@ struct QuitQuestionTests {
         #expect(quit.askCount == 2)
     }
 
-    /// Return keeps the app open, and the alert says what is lost.
-    @Test func theAlertNamesBoth() {
-        let alert = QuitQuestion.makeAlert()
-        #expect(alert.messageText == sidecarText("quit_enclave_title"))
-        #expect(alert.informativeText == sidecarText("quit_enclave_line"))
-        #expect(alert.buttons.map(\.title) == [sidecarText("quit_keep_open"), sidecarText("quit_anyway")])
-        #expect(alert.buttons.first?.keyEquivalent == "\r")
-        #expect(alert.buttons.last?.hasDestructiveAction == true)
+    /// A mail that is being sent is asked about too, and the question is about
+    /// what a quit costs at that moment.
+    @Test func aMailThatIsBeingSentIsAskedAbout() {
+        let quit = Quit()
+        quit.cost.stopsMail = true
+        quit.terminate()
+        #expect(quit.quitCount == 0)
+        quit.cost.losesEnclave = true
+        quit.terminate()
+        #expect(quit.asked == [
+            QuitCost(losesEnclave: false, stopsMail: true), QuitCost(losesEnclave: true, stopsMail: true),
+        ])
+        quit.cost = QuitCost()
+        quit.terminate()
+        #expect(quit.askCount == 2)
+        #expect(quit.quitCount == 1)
+    }
+
+    /// Return keeps the app open, and the alert says what a quit costs, the
+    /// enclave first.
+    @Test func theAlertSaysWhatAQuitCosts() {
+        let enclave = sidecarText("quit_enclave_line")
+        let mail = sidecarText("quit_mail_line")
+        for (cost, title, text) in [
+            (QuitCost(losesEnclave: true), sidecarText("quit_enclave_title"), enclave),
+            (QuitCost(stopsMail: true), sidecarText("quit_mail_title"), mail),
+            (QuitCost(losesEnclave: true, stopsMail: true), sidecarText("quit_enclave_title"), enclave + "\n\n" + mail),
+        ] {
+            let alert = QuitQuestion.makeAlert(cost)
+            #expect(alert.messageText == title)
+            #expect(alert.informativeText == text)
+            #expect(alert.buttons.map(\.title) == [sidecarText("quit_keep_open"), sidecarText("quit_anyway")])
+            #expect(alert.buttons.first?.keyEquivalent == "\r")
+            #expect(alert.buttons.last?.hasDestructiveAction == true)
+        }
     }
 }
 

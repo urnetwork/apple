@@ -18,6 +18,9 @@ struct LoginNavigationView: View {
 
     var api: SdkApi
     var cancel: (() -> Void)? = nil
+    // for the account this device is already in (AccountSignIn): no account
+    // is made here
+    var signsInAgain = false
     var handleSuccess: NetworkLoginHandler
 
     let loginOrigin: NetworkLoginOrigin
@@ -26,11 +29,23 @@ struct LoginNavigationView: View {
     // accepted space/session change; retained old work still uses its old API.
     private var urApiService: UrApiServiceProtocol { UrApiService(api: api) }
 
-    init(api: SdkApi, loginOrigin: NetworkLoginOrigin, cancel: (() -> Void)? = nil, handleSuccess: @escaping NetworkLoginHandler) {
+    init(api: SdkApi, loginOrigin: NetworkLoginOrigin, cancel: (() -> Void)? = nil, signsInAgain: Bool = false, handleSuccess: @escaping NetworkLoginHandler) {
         self.api = api
         self.loginOrigin = loginOrigin
         self.cancel = cancel
+        self.signsInAgain = signsInAgain
         self.handleSuccess = handleSuccess
+    }
+
+    private func navigate(_ path: LoginInitialNavigationPath) {
+        if signsInAgain, path.makesAccount {
+            // a sign-in that the server knows no account for
+            if let message = AccountSignInEnd.otherAccount.message {
+                snackbarManager.showSnackbar(message: message)
+            }
+            return
+        }
+        viewModel.navigate(path)
     }
 
     var body: some View {
@@ -39,8 +54,9 @@ struct LoginNavigationView: View {
         ) {
             LoginInitialView(
                 urApiService: urApiService,
-                navigate: viewModel.navigate,
+                navigate: navigate,
                 cancel: cancel,
+                signsInAgain: signsInAgain,
                 handleSuccess: { jwt, request in
                     await handleSuccess(.existing(jwt), request)
                 }
@@ -52,7 +68,7 @@ struct LoginNavigationView: View {
                     case .password(let userAuth):
                         LoginPasswordView(
                             userAuth: userAuth,
-                            navigate: viewModel.navigate,
+                            navigate: navigate,
                             handleSuccess: { jwt, request in
                                 await handleSuccess(.existing(jwt), request)
                             },

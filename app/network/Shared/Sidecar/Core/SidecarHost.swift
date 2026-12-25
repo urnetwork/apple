@@ -109,8 +109,8 @@ final class SidecarHost: ObservableObject {
     }
 
     #if os(macOS)
-    /// Quitting now loses an enclave that is being made (QuitQuestion).
-    var quitLosesEnclave: Bool { connection.quitLosesEnclave }
+    /// What quitting now would cost (QuitQuestion).
+    var quitCost: QuitCost { connection.quitCost }
 
     /// The app quits. `closed` is called once the sidecar has closed and its
     /// folder is free, on any thread; at once where none was open.

@@ -212,6 +212,13 @@ final class CantReachUrnetworkPrompt: ObservableObject {
 
     @Published private(set) var visible = false
 
+    /// Tells the sdk of the user's Close (sdk cant_reach.go).
+    private let noteClosed: () -> Void
+
+    init(noteClosed: @escaping () -> Void = { SdkNoteCantReachClosed() }) {
+        self.noteClosed = noteClosed
+    }
+
     private var state = CantReachPromptState() {
         didSet {
             if visible != state.visible {
@@ -248,7 +255,15 @@ final class CantReachUrnetworkPrompt: ObservableObject {
         state.noteConnection(connected: connected, unreachable: Self.isUnreachable(stallReason))
     }
 
-    /// The user closed it, or a sign-in landed.
+    /// The user closed it: failed calls don't raise it again until URnetwork
+    /// answers, or a sign-in fails. The balance is read every minute, so
+    /// without a connection it was back within a minute of a Close.
+    func close() {
+        noteClosed()
+        state.dismiss()
+    }
+
+    /// It is over: a sign-in landed, or the user opened the picker.
     func dismiss() {
         state.dismiss()
     }

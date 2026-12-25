@@ -137,7 +137,7 @@ struct ConnectionRegionLoginControl: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if prompt.visible {
-                CantReachUrnetworkBanner(open: openPicker, dismiss: prompt.dismiss)
+                CantReachUrnetworkBanner(open: openPicker, dismiss: prompt.close)
             }
             Button(action: openPicker) {
                 HStack(spacing: 4) {
@@ -218,7 +218,7 @@ struct CantReachUrnetworkOverlay: View {
                         store.setup(deviceManager.networkSpace)
                         presentPicker = true
                     },
-                    dismiss: prompt.dismiss
+                    dismiss: prompt.close
                 )
                 .padding()
             }

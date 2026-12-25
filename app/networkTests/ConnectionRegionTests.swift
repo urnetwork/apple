@@ -196,6 +196,25 @@ struct CantReachUrnetworkTests {
         #expect(!prompt.visible)
     }
 
+    // Only the user's Close is the sdk's to keep; what else takes the prompt
+    // away is no Close. The sdk is not told here: its rule is the process's,
+    // and the other tests ask it.
+    @Test func onlyTheUsersCloseIsToldToTheSdk() {
+        var closed = 0
+        let prompt = CantReachUrnetworkPrompt(noteClosed: { closed += 1 })
+
+        #expect(prompt.reportStall(previousStallReason: "", stallReason: "platform-unreachable"))
+        prompt.dismiss()
+        #expect(!prompt.visible)
+        prompt.noteConnection(connected: true, stallReason: "")
+        #expect(closed == 0)
+
+        #expect(prompt.reportStall(previousStallReason: "", stallReason: "platform-unreachable"))
+        prompt.close()
+        #expect(!prompt.visible)
+        #expect(closed == 1)
+    }
+
     @Test func thePromptShowsOnlyForCantReachAndNeverChangesTheRegion() {
         let source = FakeConnectionRegionSource(codes: ["cn"])
         source.stored = "cn"

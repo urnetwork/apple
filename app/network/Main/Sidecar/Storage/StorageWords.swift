@@ -65,6 +65,7 @@ enum StorageWords {
     static func about(_ screen: StorageScreen) -> [String] {
         guard let place = screen.place else { return [] }
         return [
+            screen.isJoinedAfterStartOver ? sidecarText("storage_start_joined", sidecarName(place.holderName)) : nil,
             meaning(of: place, backup: screen.backup),
             place.endsAt.map { sidecarText("storage_ends_on", day($0)) },
             screen.canPair ? sidecarText("storage_devices_own") : nil,

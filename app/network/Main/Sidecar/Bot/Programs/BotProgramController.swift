@@ -32,8 +32,8 @@ struct BotProgramScreen: SidecarScreenValue {
     struct Times {
         /// of what was shown: an act names it
         let key: String
-        let nextRunAt: Date?
-        let isPaused: Bool
+        var nextRunAt: Date?
+        var isPaused: Bool
         /// what running at the cheapest time saved in a month, 0 for nothing
         let monthSavingNanoUsd: Int64
         let isOnThisDevice: Bool

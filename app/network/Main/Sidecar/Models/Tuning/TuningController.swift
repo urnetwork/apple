@@ -10,6 +10,46 @@
 import Foundation
 import URnetworkSdk
 
+/// Another computer of the person, whose tunings the pages can show. It plays
+/// the runs then, and keeps its keys.
+struct TuningDevice: Identifiable, Equatable {
+    /// what opens it
+    let id: String
+    /// "" for one without a name
+    let name: String
+    /// an SdkSidecarHarness* status, "" for one that is open and answers
+    var statusId = ""
+    /// why it can't be opened from here, an SdkSidecarHarnessDeniedBy*
+    var deniedById = ""
+
+    var isAway: Bool { statusId == SdkSidecarHarnessNotAnswering }
+
+    /// The one that a page is about, nil for this device.
+    static func chosen(id: String, name: String, isAway: Bool) -> TuningDevice? {
+        id.isEmpty ? nil : TuningDevice(id: id, name: name, statusId: isAway ? SdkSidecarHarnessNotAnswering : "")
+    }
+}
+
+/// One model on one computer: what a page is open for. It names both, so that
+/// a page never turns to another computer under the person's hand.
+struct TuningPlace: Equatable {
+    /// "" for this device
+    let deviceId: String
+    let model: String
+
+    var key: String { deviceId + "\n" + model }
+
+    init(deviceId: String, model: String) {
+        self.deviceId = deviceId
+        self.model = model
+    }
+
+    init?(key: String) {
+        guard let end = key.firstIndex(of: "\n") else { return nil }
+        self.init(deviceId: String(key[..<end]), model: String(key[key.index(after: end)...]))
+    }
+}
+
 struct TuningScreen: SidecarScreenValue {
     struct Row: SidecarRow {
         /// the model's name, which opens its page
@@ -41,8 +81,14 @@ struct TuningScreen: SidecarScreenValue {
 
     var version: Int64 = 0
     var shown = KitShown.loading
-    /// a tuning runs here: in this app, or in this computer's ur
+    /// a tuning runs where the page looks: in this app, in this computer's ur,
+    /// or on the computer that was chosen
     var isRunHere = true
+    /// the person's other computers, and why none of them can be opened
+    var devices: [TuningDevice] = []
+    var devicesDeniedById = ""
+    /// the one that was chosen, nil for this device
+    var device: TuningDevice?
     var query = ""
     var groups: [Group] = []
     var rows = SidecarRows<Row>()
@@ -51,10 +97,10 @@ struct TuningScreen: SidecarScreenValue {
     /// From how many models on a search helps.
     static let searchFrom = 13
 
-    /// Nil while the list doesn't say: it isn't read, or shows what was looked
-    /// for alone.
+    /// Whether one runs on this device. Nil while the list doesn't say: it isn't
+    /// read, shows what was looked for alone, or is another computer's.
     var isAnyRunning: Bool? {
-        guard shown.body == .content, query.isEmpty else { return nil }
+        guard shown.body == .content, query.isEmpty, device == nil else { return nil }
         return isRunHere && rows.rows.contains { $0.stateId == SdkSidecarTuningRunning }
     }
 
@@ -83,6 +129,11 @@ final class TuningController: SidecarScreenController {
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.isRunHere = snapshot.runsHere
+            next.devices = sidecarValues(snapshot.devices?.len(), { snapshot.devices?.get($0) }) {
+                .init(id: $0.key, name: $0.name, statusId: $0.status, deniedById: $0.deniedBy)
+            }
+            next.devicesDeniedById = snapshot.devicesDeniedBy
+            next.device = .chosen(id: snapshot.deviceKey, name: snapshot.deviceName, isAway: snapshot.unreachable)
             next.query = snapshot.query
             next.groups = sidecarValues(snapshot.groups?.len(), { snapshot.groups?.get($0) }) {
                 .init(id: $0.key, kindId: $0.groupId, planName: $0.planName, count: $0.count)
@@ -96,6 +147,8 @@ final class TuningController: SidecarScreenController {
 
     func refresh() { tuning.refresh() }
     func search(_ words: String) { tuning.setQuery(words) }
+    /// Shows another computer's, by one of `devices`, or this device's for "".
+    func setDevice(_ deviceId: String) { tuning.setDevice(deviceId) }
     func loadOlder() { tuning.loadOlder() }
 }
 

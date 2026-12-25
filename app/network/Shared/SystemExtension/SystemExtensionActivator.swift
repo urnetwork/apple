@@ -86,6 +86,7 @@ final class SystemExtensionActivator: NSObject, ObservableObject, OSSystemExtens
     /// the user to drag it. TODO(hardware): verify on a notarized DMG build
     /// which of the two paths a sandboxed Developer ID app takes, and whether
     /// an NSOpenPanel-granted /Applications bookmark is worth adding.
+    @MainActor
     func moveToApplications() {
         guard QuitQuestion.shared.isAllowed() else { return }
         let source = URL(fileURLWithPath: Bundle.main.bundlePath)

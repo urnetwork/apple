@@ -48,7 +48,10 @@ struct TeamRowPage {
 extension TeamScreen {
     /// What waits for the person, without what this app has no page for.
     var shownWaits: [Waits] {
-        waits.filter { [SdkSidecarTeamAttentionRemovals, SdkSidecarTeamAttentionWaiting].contains($0.id) }
+        waits.filter {
+            [SdkSidecarTeamAttentionRemovals, SdkSidecarTeamAttentionWaiting, SdkSidecarTeamAttentionChanges]
+                .contains($0.id)
+        }
     }
 
     /// The sections as the page draws them: without the rows that open nothing

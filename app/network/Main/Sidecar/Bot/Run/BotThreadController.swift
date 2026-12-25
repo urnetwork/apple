@@ -162,6 +162,7 @@ struct BotThreadTool {
     /// SdkSidecarThreadNeeds*, and for a file its path
     var needsId = ""
     var needsOf = ""
+    var mail: Mail?
 }
 
 struct BotThreadStatus {
@@ -535,6 +536,7 @@ private extension BotThreadTool {
         parkedOutcomeId = tool.parkedOutcome
         needsId = tool.needs
         needsOf = tool.needsOf
+        mail = tool.mail.map { Mail(address: $0.address, sender: $0.sender, subject: $0.subject) }
     }
 }
 

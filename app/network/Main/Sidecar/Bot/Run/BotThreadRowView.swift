@@ -357,6 +357,30 @@ private struct BotThinking: View {
     }
 }
 
+/// The email that a call read: whose inbox it is in, by its address in EVS,
+/// then who sent it and its subject.
+private struct BotMailRead: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let mail: BotThreadTool.Mail
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KitSpace.xs) {
+            if !mail.address.isEmpty {
+                Text(verbatim: "ur://mail/" + mail.address)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+            if let words = KitRules.facts([mail.sender, mail.subject].map { $0.isEmpty ? nil : sidecarName($0) }) {
+                Text(verbatim: words)
+                    .foregroundColor(themeManager.currentTheme.textColor)
+            }
+        }
+        .font(themeManager.currentTheme.kitCodeFont)
+        .multilineTextAlignment(.leading)
+    }
+}
+
 /// A call: its name, what it was called with, how it stands; under that the
 /// end of its output, or what an edit changed.
 private struct BotToolCard: View {
@@ -386,6 +410,9 @@ private struct BotToolCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .environment(\.layoutDirection, .leftToRight)
                     state
+                }
+                if let mail = tool.mail {
+                    BotMailRead(mail: mail)
                 }
                 if let facts {
                     Text(verbatim: facts)
@@ -431,7 +458,8 @@ private struct BotToolCard: View {
 
     private var call: Text {
         let name = Text(verbatim: tool.name).foregroundColor(themeManager.currentTheme.accentTextColor)
-        guard !tool.summary.isEmpty else { return name }
+        // a mail's id says nothing to a person
+        guard !tool.summary.isEmpty, tool.mail == nil else { return name }
         return name + Text(verbatim: "  " + tool.summary).foregroundColor(themeManager.currentTheme.textColor)
     }
 

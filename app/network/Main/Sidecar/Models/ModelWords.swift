@@ -233,9 +233,7 @@ enum ModelWords {
         case SdkSidecarModelSessionClosed: return sidecarText("bot_agent_status_offline")
         case SdkSidecarModelSessionTeamTierOff: return sidecarText("model_tiers_model_off_team")
         case SdkSidecarModelSessionTierOff: return sidecarText("model_tiers_model_off")
-        // a daemon that is older than the tiers
         case SdkSidecarModelSessionTeamTeeOnly: return sidecarText("models_team_tee_floor")
-        case SdkSidecarModelSessionTeeOnly: return sidecarText("models_tee_only_active")
         case SdkSidecarModelSessionTeamNotAllowed:
             return sidecarText("models_team_unsupported_harness", sidecarName(session.harness))
         case SdkSidecarModelSessionNotAllowed: return sidecarText("models_not_allowed")

@@ -221,7 +221,7 @@ struct ModelsTests {
         screen.errorId = SdkSidecarModelErrorRefused
         #expect(ModelResetSheet.failure(in: screen) == sidecarText("models_not_allowed"))
         // another act's stands on the page
-        screen.errorActId = SdkSidecarModelActTeeOnly
+        screen.errorActId = SdkSidecarModelActDefault
         #expect(ModelResetSheet.failure(in: screen) == nil)
     }
 

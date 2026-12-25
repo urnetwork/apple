@@ -242,7 +242,7 @@ struct BotRunFollowing: ViewModifier {
                 pages.follow(host, isShown: false)
             }
             .onChange(of: presentationActive) { pages.follow(host, isShown: isOnScreen && $0) }
-            .onChange(of: host.ready?.id) { _ in pages.follow(host, isShown: isOnScreen && presentationActive) }
+            .kitOnChange(of: host.ready?.id) { _ in pages.follow(host, isShown: isOnScreen && presentationActive) }
             .onChange(of: scenePhase) { foreground($0) }
     }
 

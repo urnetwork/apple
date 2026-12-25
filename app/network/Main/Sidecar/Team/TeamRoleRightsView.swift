@@ -177,7 +177,7 @@ private struct TeamRightsChangeSheet: View {
         .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(isSending)
         .privacySensitive()
-        .onChange(of: change.stateId) { _ in
+        .kitOnChange(of: change.stateId) { _ in
             if isDone {
                 KitAnnouncement.say(TeamSignatureWords.outcome(change.signatureId, done: done))
             } else if isFailed {

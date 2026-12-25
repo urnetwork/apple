@@ -119,8 +119,8 @@ private struct BridgeActs: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear(perform: finishUse)
-            .onChange(of: "\(screen.use?.id ?? 0) \(screen.use?.stateId ?? "")") { _ in finishUse() }
-            .onChange(of: doneChangeId) { _ in
+            .kitOnChange(of: "\(screen.use?.id ?? 0) \(screen.use?.stateId ?? "")") { _ in finishUse() }
+            .kitOnChange(of: doneChangeId) { _ in
                 if let change = screen.change, change.stateId == SdkSidecarBridgeStepDone {
                     controller?.close(change)
                 }

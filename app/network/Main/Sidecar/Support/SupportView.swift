@@ -136,7 +136,7 @@ private struct SupportPage: View {
             goToRow: screen.goal
         ) { row in
             SupportMessage(row: row, acts: acts(on: row), isBusy: isBusy(row))
-                .onChange(of: row.isUnread) { _ in see(row) }
+                .kitOnChange(of: row.isUnread) { _ in see(row) }
         } head: {
             if screen.showsFilters {
                 KitSection {

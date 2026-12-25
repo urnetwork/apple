@@ -25,7 +25,9 @@ import (
 //   - Info.plist has the scheme a plan's sign-in comes back to the phone on;
 //   - the kit's rules are held to Android's own vectors, where android is;
 //   - the sidecar's keychain store is made in one place, which hands it to the
-//     sdk: its calls block, and the sdk makes them off the main actor.
+//     sdk: its calls block, and the sdk makes them off the main actor;
+//   - what a page does once a value changed, without the new value, reads the
+//     view that has the change.
 //
 // Run: GOWORK=off go test -count=1 -v test-sidecar-foundation_test.go
 // Without -v a test that had nothing beside it to compare with looks like one that passed.
@@ -400,5 +402,19 @@ func TestSidecarKeychainStoreIsMadeForTheSdkAlone(t *testing.T) {
 	}
 	if !slices.Equal(made, want) {
 		t.Errorf("the sidecar's keychain store is made in %q, want %q", made, want)
+	}
+}
+
+// iOS 16's own onChange runs the closure from before the change, whose view still has the screen and the controller from
+// before it. A closure that leaves out the new value has nothing else to read, so the pages use kitOnChange for it.
+func TestSidecarPagesReadTheViewThatHasTheChange(t *testing.T) {
+	old := regexp.MustCompile(`\.onChange\(of: .*\) \{\s*_ in`)
+	for path, source := range sidecarFoundationSources(t) {
+		if !strings.HasPrefix(path, "app/network/Main/Sidecar/") && !strings.HasPrefix(path, "app/network/Shared/Sidecar/") {
+			continue
+		}
+		for _, found := range old.FindAllString(source, -1) {
+			t.Errorf("%s: %s: kitOnChange runs the closure of the view that has the change", path, found)
+		}
 	}
 }

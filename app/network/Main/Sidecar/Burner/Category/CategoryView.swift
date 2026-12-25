@@ -60,7 +60,7 @@ private struct CategoryPage: View {
                 .authenticate(reason: CategoryWords.unlock(unlock))
             controller.unlocked(unlock.number, isUnlocked)
         }
-        .onChange(of: screen?.canAddLogin) { canAdd in
+        .kitOnChange(of: screen?.canAddLogin) { canAdd in
             if isAddingSite, !hasOpenedForm, canAdd == true {
                 hasOpenedForm = true
                 controller?.openForm("")

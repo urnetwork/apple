@@ -86,7 +86,7 @@ private struct BridgeSignInPage: View {
             BridgeSaveSheet(save: save, controller: controller)
         }
         // one that went through at once has nothing left to say
-        .onChange(of: doneSaveId) { _ in
+        .kitOnChange(of: doneSaveId) { _ in
             if let save = screen.save, save.stateId == SdkSidecarBridgeStepDone {
                 controller?.close(save)
             }
@@ -226,7 +226,7 @@ private struct BridgeAddField: View {
                 KitButton(action: KitAction(label: sidecarText("add"), isEnabled: !isEmpty, run: add))
             }
         }
-        .onChange(of: heldCount) { _ in text = "" }
+        .kitOnChange(of: heldCount) { _ in text = "" }
     }
 
     private func add() {

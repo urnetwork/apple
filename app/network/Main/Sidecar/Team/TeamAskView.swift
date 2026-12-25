@@ -71,7 +71,7 @@ private struct TeamAskPage: View {
             }
             .onChange(of: host.state) { leaveOnceIn($0) }
             // read in the background after a sign-in, so it can come after the page
-            .onChange(of: signIn) { _ in takeHeld() }
+            .kitOnChange(of: signIn) { _ in takeHeld() }
             .onChange(of: invite) { invite in
                 // the field that was emptied after the use says nothing
                 if !invite.isEmpty || !screen.isAsked {

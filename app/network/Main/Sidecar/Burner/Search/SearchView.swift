@@ -88,7 +88,7 @@ private struct SearchPage: View {
                 controller?.setScope(scope)
             }
         }
-        .onChange(of: ended) { ended in
+        .kitOnChange(of: ended) { ended in
             // once for each search, and not again with each page of what it found
             if ended != nil, let screen, let status = SearchWords.status(screen) {
                 KitAnnouncement.say(status)

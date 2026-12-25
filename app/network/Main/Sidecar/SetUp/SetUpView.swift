@@ -62,7 +62,7 @@ private struct SetUpPage: View {
                 guard (try? await Task.sleep(nanoseconds: Self.settleNanoseconds)) != nil else { return }
                 isSettled = true
             }
-            .onChange(of: screen?.stateId) { _ in isLeaving = false }
+            .kitOnChange(of: screen?.stateId) { _ in isLeaving = false }
             .onChange(of: isLeaving) { isLeaving in
                 if isLeaving, let screen {
                     KitAnnouncement.say(screen.leavingLines.joined(separator: " "))
@@ -77,12 +77,12 @@ private struct SetUpPage: View {
                 hasLock = DeviceLock.isSet
                 controller?.setOffline(host.help.isOffline)
             }
-            .onChange(of: controller.map { ObjectIdentifier($0) }) { _ in
+            .kitOnChange(of: controller.map { ObjectIdentifier($0) }) { _ in
                 controller?.setOffline(host.help.isOffline)
             }
             .onChange(of: host.help.isOffline) { controller?.setOffline($0) }
             // the person comes back, perhaps from setting one
-            .onChange(of: presentationActive) { _ in hasLock = DeviceLock.isSet }
+            .kitOnChange(of: presentationActive) { _ in hasLock = DeviceLock.isSet }
     }
 
     @ViewBuilder

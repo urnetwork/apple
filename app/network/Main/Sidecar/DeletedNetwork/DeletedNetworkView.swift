@@ -67,7 +67,7 @@ private struct DeletedNetworkPage: View {
             }
         }
         // each line comes in place of the last one
-        .onChange(of: screen.lines) { KitAnnouncement.say(([screen.title] + $0).joined(separator: " ")) }
+        .kitOnChange(of: screen.lines) { KitAnnouncement.say(([screen.title] + $0).joined(separator: " ")) }
     }
 
     private func action(_ act: DeletedNetworkScreen.Act) -> KitAction {

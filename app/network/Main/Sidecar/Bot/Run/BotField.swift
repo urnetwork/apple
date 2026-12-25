@@ -175,7 +175,7 @@ struct BotAnswerField: View {
                 .accessibilityLabel(Text(verbatim: label))
                 .modifier(BotFieldShape())
         }
-        .onChange(of: answer.text) { _ in
+        .kitOnChange(of: answer.text) { _ in
             if let typed = answer.typed() {
                 onChange(typed)
             }

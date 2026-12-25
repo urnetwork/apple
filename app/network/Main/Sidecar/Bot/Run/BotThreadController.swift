@@ -49,6 +49,8 @@ struct BotThreadScreen: SidecarScreenValue {
 
     var version: Int64 = 0
     var shown = KitShown.loading
+    /// its agent is followed as it works
+    var isLive = false
     /// the connection to it is lost, and comes back by itself
     var isReconnecting = false
     /// the link to its harness ended, and why, "" for no reason that is known
@@ -331,6 +333,7 @@ final class BotThreadController: SidecarScreenController {
         sidecarRead(after: held, from: BotThreadScreen(), since: thread.getSnapshotSince) { next, snapshot in
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
+            next.isLive = snapshot.follow == SdkSidecarThreadLive
             next.isReconnecting = snapshot.follow == SdkSidecarThreadReconnecting
             next.isEnded = snapshot.follow == SdkSidecarThreadEnded
             next.linkErrorId = snapshot.linkErrorId

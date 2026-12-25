@@ -205,6 +205,12 @@ private struct BotRemoteSessionPage: View {
         if let words = BotRemoteWords.failed(screen) {
             BotFailedLine(text: words)
         }
+        if screen.isLive {
+            // where a plan's progress would stand: whether there is one is only known there
+            KitNote(text: session.holderName.isEmpty
+                ? sidecarText("bot_work_on_other_device")
+                : sidecarText("bot_work_on_device", session.holder))
+        }
         // where the person writes: over a long thread nobody sees it
         if screen.can.prompt, screen.told.sentCount == 0, !hasReadBack {
             KitNote(text: sidecarText("bot_sessions_join_scope"))

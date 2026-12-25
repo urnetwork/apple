@@ -113,6 +113,7 @@ struct MainTabView: View {
             ForEach(sidecarShell.screen.tabs) { tab in
                 page(tab)
                     .migrationBar()
+                    .updateRequiredBar(over: tab.id)
                     .background(themeManager.currentTheme.backgroundColor)
                     .tabItem {
                         VStack {

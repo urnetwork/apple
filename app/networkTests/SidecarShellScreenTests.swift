@@ -19,6 +19,7 @@ struct SidecarShellScreenTests {
         #expect(!closed.isPreview)
         #expect(closed.bar == nil)
         #expect(closed.warning == nil)
+        #expect(!closed.updateRequired)
         #expect(!closed.has(.burner))
     }
 
@@ -32,6 +33,23 @@ struct SidecarShellScreenTests {
         #else
         #expect(shell.knownSettingsGroups.map { $0.rows.map(\.id) } == [["recovery_code"]])
         #endif
+    }
+
+    /// Decision 1264: the line stands over what waits for the update. The VPN
+    /// doesn't.
+    @Test func theLineToUpdateStandsOverTheSidecarsTabs() {
+        var shell = SidecarShellScreen.closed
+        #expect(!shell.isUpdateRequired(over: .burner))
+        shell.updateRequired = true
+        let tabs: [MainNavigationTab] = [.burner, .bot, .account, .support, .connect, .leaderboard]
+        #expect(tabs.filter(shell.isUpdateRequired) == [.burner, .bot, .account, .support])
+        #expect(sidecarText("sidecar_update_required") != "sidecar_update_required")
+    }
+
+    /// Its button leads to the app's page in the store, not to a review of it.
+    @Test func theUpdateIsTheAppsPageInTheStore() {
+        #expect(AccountOutsidePage.update.url?.path == "/app/id6741000606")
+        #expect(AccountOutsidePage.update.url?.query == nil)
     }
 
     @Test func aBadgeIsItsCountWithAPlusWhereThereAreMore() {

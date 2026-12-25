@@ -203,10 +203,18 @@ enum ModelWords {
         switch errorId {
         case "download_corrupt": return sidecarText("models_pull_corrupt")
         case "download_unavailable": return sidecarText("models_pull_unavailable")
+        case "download_absent": return sidecarText("models_pull_absent")
         case "download_no_space": return SidecarDeviceWords.modelNoSpace
         case "model_refused": return SidecarDeviceWords.modelRefused
         default: return sidecarText("models_pull_failed")
         }
+    }
+
+    /// Why this device runs no model itself. That it couldn't be found out is
+    /// no claim about the device.
+    static func localNone(_ localNoneId: String) -> String {
+        localNoneId == SdkSidecarModelLocalNoneUnread
+            ? sidecarText("models_local_none_unread") : sidecarText("models_local_none")
     }
 
     // MARK: open sessions and searches

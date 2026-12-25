@@ -247,6 +247,9 @@ final class SidecarAppConnection {
             chip: SidecarKeychainStore.bundleAccessGroup().map(SecureEnclavePresenceChip.init)
         ))
         #endif
+        if let localEngine = SidecarLocalEngine.open() {
+            host.setLocalInference(localEngine)
+        }
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {

@@ -452,10 +452,6 @@ struct NetworkApp: App {
             connectViewModel?.signOutStarted(device: device)
             // and ends its Top 200 claim here, with the claim's notification
             top200ClaimStore?.signedOut()
-            #if os(iOS)
-            // and ends the slow internet Live Activity at once
-            TransportDelayActivityAppDriver.shared.signedOut()
-            #endif
             // and clears the re-engagement state the app and the tunnel
             // share, with its reminders
             Reengagement.shared.signedOut()
@@ -791,9 +787,6 @@ struct NetworkApp: App {
                 }
                 .onChange(of: scenePhase) { phase in
                     setPresentationActive(phase == .active)
-                    // the slow internet Live Activity starts from the app
-                    // only in the foreground (TransportDelayActivityAppDriver)
-                    TransportDelayActivityAppDriver.shared.setForeground(phase == .active)
                     if phase == .background {
                         // pending product events go out before the system suspends the app
                         ClientEvents.shared.flush()
@@ -811,7 +804,6 @@ struct NetworkApp: App {
                 }
                 .onAppear {
                     setPresentationActive(scenePhase == .active)
-                    TransportDelayActivityAppDriver.shared.setForeground(scenePhase == .active)
                 }
                 #if DEBUG
                 .task {

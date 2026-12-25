@@ -86,7 +86,6 @@
 		D3A7E1162F10000100000016 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1042F10000100000004 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift */; };
 		D3A7E1212F10000100000021 /* network/Shared/TransportDelay/TransportDelayAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1012F10000100000001 /* network/Shared/TransportDelay/TransportDelayAttributes.swift */; };
 		D3A7E1242F10000100000024 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1042F10000100000004 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift */; };
-		D3A7E1252F10000100000025 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1052F10000100000005 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift */; };
 		D3A7E1262F10000100000026 /* network/Shared/TransportDelay/TransportDelaySharedState.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3A7E1062F10000100000006 /* network/Shared/TransportDelay/TransportDelaySharedState.swift */; };
 		E4B10A022F11000100000002 /* network/Shared/Widgets/WidgetOverview.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B10A012F11000100000001 /* network/Shared/Widgets/WidgetOverview.swift */; };
 		DA7EC0022F15000100000002 /* network/Shared/Extensions/DateComparison.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7EC0012F15000100000001 /* network/Shared/Extensions/DateComparison.swift */; };
@@ -250,7 +249,6 @@
 		D3A7E1022F10000100000002 /* network/Shared/TransportDelay/TransportDelayFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/TransportDelayFormat.swift; sourceTree = SOURCE_ROOT; };
 		D3A7E1032F10000100000003 /* network/Shared/TransportDelay/TunnelIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/TunnelIndicator.swift; sourceTree = SOURCE_ROOT; };
 		D3A7E1042F10000100000004 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/TransportDelayActivityPolicy.swift; sourceTree = SOURCE_ROOT; };
-		D3A7E1052F10000100000005 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/TransportDelayActivityPresenter.swift; sourceTree = SOURCE_ROOT; };
 		D3A7E1062F10000100000006 /* network/Shared/TransportDelay/TransportDelaySharedState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/TransportDelaySharedState.swift; sourceTree = SOURCE_ROOT; };
 		D3A7E1072F10000100000007 /* network/Shared/TransportDelay/SlowInternetPillContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/TransportDelay/SlowInternetPillContent.swift; sourceTree = SOURCE_ROOT; };
 		E4B10A012F11000100000001 /* network/Shared/Widgets/WidgetOverview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = network/Shared/Widgets/WidgetOverview.swift; sourceTree = SOURCE_ROOT; };
@@ -480,7 +478,6 @@
 				D3A7E1022F10000100000002 /* network/Shared/TransportDelay/TransportDelayFormat.swift */,
 				D3A7E1032F10000100000003 /* network/Shared/TransportDelay/TunnelIndicator.swift */,
 				D3A7E1042F10000100000004 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift */,
-				D3A7E1052F10000100000005 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift */,
 				D3A7E1062F10000100000006 /* network/Shared/TransportDelay/TransportDelaySharedState.swift */,
 				D3A7E1072F10000100000007 /* network/Shared/TransportDelay/SlowInternetPillContent.swift */,
 				E4B10A012F11000100000001 /* network/Shared/Widgets/WidgetOverview.swift */,
@@ -1077,7 +1074,6 @@
 				B17E01162F0000010000A017 /* network/Shared/Widgets/WidgetRefresh.swift in Sources */,
 				D3A7E1212F10000100000021 /* network/Shared/TransportDelay/TransportDelayAttributes.swift in Sources */,
 				D3A7E1242F10000100000024 /* network/Shared/TransportDelay/TransportDelayActivityPolicy.swift in Sources */,
-				D3A7E1252F10000100000025 /* network/Shared/TransportDelay/TransportDelayActivityPresenter.swift in Sources */,
 				D3A7E1262F10000100000026 /* network/Shared/TransportDelay/TransportDelaySharedState.swift in Sources */,
 				DA7EC0082F15000100000008 /* network/Shared/Extensions/DateComparison.swift in Sources */,
 			);

@@ -57,9 +57,7 @@ import URnetworkSdk
                 presentedStatsSheet = .providerLocations
             case .contracts:
                 presentedStatsSheet = .clientContracts
-            case .connect, .slowInternet:
-                // the slow internet Live Activity lands here too: the pill
-                // is the whole story
+            case .connect:
                 break
             }
         }

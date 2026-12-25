@@ -8,7 +8,7 @@ import Testing
 @testable import URnetwork
 
 /**
- * The slow internet Live Activity's dwell (apple/DELAY.md §5.5): it appears
+ * The slow internet notice's dwell (apple/DELAY.md §5.5): it appears
  * only once the level has been above 0 for 30 s of the last 60 s, stays at
  * least 60 s, shows the recovered state 3 s before it ends, updates at once
  * on a level change and refreshes its numbers at most every 30 s. It says slow
@@ -503,19 +503,15 @@ struct TransportDelayActivityPolicyTests {
         #expect(policy.step(.enabled(true), now: at(42)) == .start(ContentState(reading: Self.slow(2), previousLevel: 0)))
     }
 
-    // the system ends an activity at eight hours: a new one appears at once,
+    // an activity is up for at most eight hours: a new one appears at once,
     // in the same episode, if the connection is still slow
-    @Test func theSystemsEndAtItsLimitShowsANewOne() {
+    @Test func theEndAtTheLimitShowsANewOne() {
         var policy = shownPolicy(level: 3)
         let later = 30 + Policy.maximumDuration
         _ = policy.step(.tick, now: at(later - 1))
         #expect(policy.shownDuration(now: at(later)) == Policy.maximumDuration)
         #expect(policy.step(.gone(dismissedByUser: false), now: at(later)) == .resume(ContentState(reading: Self.slow(3), previousLevel: 0)))
         #expect(policy.phase == .shown(since: at(later)))
-    }
-
-    @Test func eachUpdateIsStaleAMinuteLater() {
-        #expect(Policy.staleDate(now: at(10)) == at(70))
     }
 }
 
@@ -622,8 +618,7 @@ struct TransportDelayNoticeTests {
             updatedAt: now,
             tunnelActive: true,
             reading: policy.reading,
-            activity: policy.content,
-            staleDate: nil
+            activity: policy.content
         )
         #expect(SlowInternetWidgetPill.decide(snapshot: snapshot, showsTunnelData: true, now: now)?.level == 2)
     }
@@ -928,7 +923,7 @@ struct TransportDelayEpisodeTests {
 }
 
 /**
- * What the app reads of the extension's snapshot, and the toggle's default.
+ * What the extension publishes, and the toggle's default.
  */
 struct TransportDelaySharedStateTests {
 
@@ -939,38 +934,8 @@ struct TransportDelaySharedStateTests {
             updatedAt: now.addingTimeInterval(-age),
             tunnelActive: tunnelActive,
             reading: TransportDelayReading(upQuality: 0.5),
-            activity: TransportDelayAttributes.ContentState(reading: TransportDelayReading(upQuality: 0.5), previousLevel: 0),
-            staleDate: now.addingTimeInterval(60 - age)
+            activity: TransportDelayAttributes.ContentState(reading: TransportDelayReading(upQuality: 0.5), previousLevel: 0)
         )
-    }
-
-    private func decide(_ snapshot: TransportDelaySnapshot?, enabled: Bool = true) -> TransportDelayAppActivityDecision {
-        TransportDelayAppActivityDecision.decide(snapshot: snapshot, enabled: enabled, now: now)
-    }
-
-    // the app shows a live tunnel's fresh decision, until its stale date
-    @Test func theAppShowsAFreshLiveDecision() {
-        let fresh = snapshot(age: 10)
-        #expect(decide(fresh) == .show(fresh.activity!, staleDate: now.addingTimeInterval(50)))
-        #expect(decide(snapshot(age: 89)) != .leave)
-    }
-
-    // a stale snapshot is an extension asleep or killed: the activity is
-    // left alone, never ended as if the user had dismissed it
-    @Test func theAppLeavesAStaleDecisionAlone() {
-        #expect(decide(snapshot(age: 90)) == .leave)
-        #expect(decide(snapshot(age: 3600)) == .leave)
-    }
-
-    // the toggle off, no snapshot, a stopped tunnel or a hidden policy end it
-    @Test func theAppEndsWhatShouldNotShow() {
-        #expect(decide(snapshot(age: 10), enabled: false) == .end)
-        #expect(decide(nil) == .end)
-        #expect(decide(snapshot(age: 0, tunnelActive: false)) == .end)
-        #expect(decide(snapshot(age: 3600, tunnelActive: false)) == .end)
-        var hidden = snapshot(age: 10)
-        hidden.activity = nil
-        #expect(decide(hidden) == .end)
     }
 
     @Test func theSnapshotRoundTrips() throws {
@@ -1006,10 +971,10 @@ struct TransportDelaySharedStateTests {
 }
 
 /**
- * Spike S1's scripted episode (TransportDelaySimulation), stepped the way the
+ * The scripted episode (TransportDelaySimulation), stepped the way the
  * extension steps it: at each change of the script and at each of the
- * policy's deadlines. Within the episode the activity must start, update and
- * end, so one phone test sees each ActivityKit call.
+ * policy's deadlines. Within the episode the notice must start, update and
+ * end, so one phone test sees each post and the removal.
  */
 struct TransportDelaySimulationTests {
 
@@ -1070,25 +1035,23 @@ struct TransportDelaySimulationTests {
         #expect(TransportDelayDirection.worse(upDelayMillis: worst?.upDelayMillis ?? 0, downDelayMillis: worst?.downDelayMillis ?? 0) == .down)
     }
 
-    @Test func theLogMergesBothProcessesKeepsTheNewestAndClears() throws {
+    @Test func theLogKeepsTheNewestAndClears() throws {
         let suite = "network.ur.tests.transport-delay.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         typealias Log = TransportDelayActivityLog
         Log.append("start failed", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(30), in: defaults)
-        Log.append("start ok", key: Log.appKey, source: "app", now: t0.addingTimeInterval(31), in: defaults)
         Log.append("adopted an activity already up", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(40), in: defaults)
         #expect(Log.entries(in: defaults).map { "\($0.source) \($0.line)" } == [
             "ext start failed",
-            "app start ok",
             "ext adopted an activity already up",
         ])
         for i in 0..<(Log.limit + 5) {
-            Log.append("line \(i)", key: Log.appKey, source: "app", now: t0.addingTimeInterval(100 + Double(i)), in: defaults)
+            Log.append("line \(i)", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(100 + Double(i)), in: defaults)
         }
-        let app = Log.entries(in: defaults).filter { $0.source == "app" }
-        #expect(app.count == Log.limit)
-        #expect(app.last?.line == "line \(Log.limit + 4)")
+        let entries = Log.entries(in: defaults)
+        #expect(entries.count == Log.limit)
+        #expect(entries.last?.line == "line \(Log.limit + 4)")
         Log.clear(now: t0.addingTimeInterval(1_000), in: defaults)
         #expect(Log.entries(in: defaults).isEmpty)
         Log.append("session", key: Log.extensionKey, source: "ext", now: t0.addingTimeInterval(1_001), in: defaults)

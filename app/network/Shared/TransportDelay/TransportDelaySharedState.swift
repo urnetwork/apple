@@ -2,13 +2,11 @@
 //  TransportDelaySharedState.swift
 //  URnetwork
 //
-//  What crosses between the app and the packet tunnel extension for the slow
-//  internet Live Activity (apple/DELAY.md §5.6, §6):
+//  What crosses between the app, the packet tunnel extension and the widgets
+//  for the slow internet notice (apple/DELAY.md §5.6, §6):
 //
 //    - the extension publishes `Widgets/transport-delay.json`: its latest
-//      reading and what its dwell policy has the Live Activity show, and
-//      posts a Darwin notification. The app, in the foreground, starts or
-//      updates the activity from it when the extension cannot. The dashboard
+//      reading and what its dwell policy has the notice show. The dashboard
 //      widget's pill shows the same content (§5.7).
 //    - the app keeps the "Notify me when my internet is slow" toggle in the
 //      App Group defaults, and posts a Darwin notification when it flips,
@@ -26,14 +24,12 @@ struct TransportDelaySnapshot: Codable, Equatable {
     /// false once the tunnel stopped: nothing below is live
     var tunnelActive: Bool
     var reading: TransportDelayReading
-    /// what the Live Activity shows, nil when the policy has it hidden
+    /// what the notice shows, nil when the policy has it hidden
     var activity: TransportDelayAttributes.ContentState?
-    /// when the activity's content goes stale
-    var staleDate: Date?
 
     /// A snapshot older than this is from an extension that stopped writing
     /// (killed): it no longer says what to show. The extension rewrites it at
-    /// least every refresh interval while an activity is up.
+    /// least every refresh interval while the notice is up.
     static let freshInterval: TimeInterval = 90
 
     func isFresh(now: Date = Date()) -> Bool {
@@ -62,42 +58,9 @@ struct TransportDelaySnapshot: Codable, Equatable {
     }
 }
 
-/// What the app in the foreground does to the Live Activity, from the
-/// extension's last snapshot (TransportDelayActivityAppDriver).
-enum TransportDelayAppActivityDecision: Equatable {
-    /// Nothing shows: the toggle is off, no extension has published, its
-    /// tunnel stopped, or its policy has the activity hidden.
-    case end
-    /// The extension has not written for a while (asleep, or killed): its
-    /// snapshot no longer says what to show, so the activity is left as it
-    /// is, marked stale by the system. Ending it would read to the extension
-    /// as the user's dismissal.
-    case leave
-    /// The policy's content, until its stale date.
-    case show(TransportDelayAttributes.ContentState, staleDate: Date)
-
-    static func decide(
-        snapshot: TransportDelaySnapshot?,
-        enabled: Bool,
-        now: Date
-    ) -> TransportDelayAppActivityDecision {
-        guard enabled, let snapshot, snapshot.tunnelActive else {
-            return .end
-        }
-        guard snapshot.isFresh(now: now) else {
-            return .leave
-        }
-        guard let content = snapshot.activity else {
-            return .end
-        }
-        return .show(content, staleDate: snapshot.staleDate ?? TransportDelayActivityPolicy.staleDate(now: now))
-    }
-}
-
 enum TransportDelaySnapshotStore {
 
     static let fileName = "transport-delay.json"
-    static let darwinNotificationName = "network.ur.transport-delay.changed"
 
     static func load() -> TransportDelaySnapshot? {
         guard let url = WidgetSnapshotStore.directoryURL?.appendingPathComponent(fileName),
@@ -107,7 +70,7 @@ enum TransportDelaySnapshotStore {
         return try? WidgetSnapshotStore.decoder.decode(TransportDelaySnapshot.self, from: data)
     }
 
-    /// Writes the snapshot whole and atomically, then tells the app.
+    /// Writes the snapshot whole and atomically.
     @discardableResult
     static func save(_ snapshot: TransportDelaySnapshot) -> Bool {
         guard let directory = WidgetSnapshotStore.directoryURL else {
@@ -120,19 +83,15 @@ enum TransportDelaySnapshotStore {
         } catch {
             return false
         }
-        CFNotificationCenterPostNotification(
-            CFNotificationCenterGetDarwinNotifyCenter(),
-            CFNotificationName(darwinNotificationName as CFString),
-            nil, nil, true
-        )
         return true
     }
 }
 
 /// "Notify me when my internet is slow": on by default (apple/DELAY.md §13
 /// decision 3), in the App Group defaults so the extension reads it. The
-/// name is the Live Activity's, which it gated first. In the extension it
-/// gates only the notification (TransportDelayNotice), not the dwell.
+/// key keeps the name it was first saved under, so nobody's choice is lost.
+/// In the extension it gates only the notification (TransportDelayNotice),
+/// not the dwell.
 enum TransportDelayLiveActivitySetting {
 
     static let key = "network.ur.transport-delay.live-activity"
@@ -247,24 +206,23 @@ enum TransportDelaySimulation {
     }
 }
 
-/// The live-activity log lines of the app and the extension, kept in the App
-/// Group defaults for the Developer screen, so a phone test reads spike S1's
-/// outcome without a Mac. Each process writes only its own key, so their
-/// writes never race; the screen merges them. A clear is a time, for the same
-/// reason. The lines are the ones os_log and the uploaded logs already get.
+/// The extension's log lines on the notice, kept in the App Group defaults for
+/// the Developer screen, so a phone test reads them without a Mac. Only the
+/// extension writes them; a clear is a time, so the app writes no key the
+/// extension writes. The lines are the ones os_log and the uploaded logs
+/// already get.
 enum TransportDelayActivityLog {
 
     struct Entry: Codable, Equatable {
         var at: Date
-        /// "ext" or "app"
+        /// "ext"
         var source: String
         var line: String
     }
 
     static let extensionKey = "network.ur.transport-delay.live-activity.log.extension"
-    static let appKey = "network.ur.transport-delay.live-activity.log.app"
     static let clearedKey = "network.ur.transport-delay.live-activity.log.cleared"
-    /// The newest entries kept per process.
+    /// The newest entries kept.
     static let limit = 40
 
     /// Appends to the calling process's own key.
@@ -282,13 +240,13 @@ enum TransportDelayActivityLog {
         }
     }
 
-    /// Both processes' entries since the last clear, oldest first.
+    /// The entries since the last clear, oldest first.
     static func entries(in defaults: UserDefaults? = TransportDelayLiveActivitySetting.defaults) -> [Entry] {
         guard let defaults else {
             return []
         }
         let cleared = (defaults.object(forKey: clearedKey) as? Double).map { Date(timeIntervalSince1970: $0) } ?? .distantPast
-        return (load(key: extensionKey, in: defaults) + load(key: appKey, in: defaults))
+        return load(key: extensionKey, in: defaults)
             .filter { cleared < $0.at }
             .sorted { $0.at < $1.at }
     }

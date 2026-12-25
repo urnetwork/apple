@@ -48,8 +48,7 @@ struct SlowInternetWidgetPillTests {
             updatedAt: now.addingTimeInterval(-age),
             tunnelActive: tunnelActive,
             reading: Self.slow,
-            activity: activity,
-            staleDate: activity == nil ? nil : now.addingTimeInterval(60 - age)
+            activity: activity
         )
     }
 
@@ -179,8 +178,7 @@ struct SlowInternetWidgetPillTests {
                 updatedAt: at,
                 tunnelActive: true,
                 reading: policy.reading,
-                activity: policy.content,
-                staleDate: nil
+                activity: policy.content
             )
             if TransportDelaySnapshot.dashboardChanged(from: last, to: written) {
                 let pill = Pill.decide(snapshot: written, showsTunnelData: true, now: at)

@@ -2,10 +2,9 @@
 
 Status: designed and implemented 2026-10-27 in all four apps, merged to main
 2026-10-28; §14 records what was built. The §13 decisions were accepted the same day.
-Spike S1 ran on a phone on 2026-10-28. ActivityKit refuses the tunnel
-extension, so the iPhone shows a notification posted by the extension, and
-the Live Activity is off until server pushes can drive it, the next step
-(§5.5). Mockups are on the private
+The iPhone shows a notification posted by the tunnel extension (§5.5). A Live
+Activity was built, never turned on, and removed on 2026-12-25 (§5.4). Mockups
+are on the private
 canvas "Slow internet tunnel indicator"
 (https://claude.ai/artifact/Y8owXeHeX94bFZTTqMBuYW). The data comes from the
 SDK's transport delay measurement, `connect/DELAY.md` (sdk API in its §10.4).
@@ -24,7 +23,6 @@ DownQuality)`.
 | Connect screen, top right (iOS) | Nothing. | A "Poor signal" pill with the tunnel indicator and both delays (§5.2). It is a readout: nothing opens from it. |
 | Connect screen, Mac | Nothing. | The same pill as a toolbar item, plus a "Slow internet" row in the menu bar extra. |
 | Notification (iPhone) | None. | The tunnel extension posts "Slow internet" once the level has been above 0 for 30 s of the last 60 s, replaces it with "Internet back to normal" on recovery, and removes it 3 s later. Only the first post of a slow episode shows a banner (§5.5). |
-| Live Activity (iPhone) | None. | Off for now. With server pushes, the next step (§5.5): appears with a fade, deepens with q, shows the upload and download delay numbers when expanded, and fades out when q returns to 0. |
 | Dashboard widget (iPhone, Android) | The provider count under the location. | The pill takes the provider count's place under the location, on the notice's dwell (§5.7). |
 | Android | The normal VPN notification. | The VPN notification switches to the slow presentation (§7.2). No Live Update promotion (§7.3). |
 | Windows | The normal tray icon. | The tray icon shows the tunnel, the tooltip shows the delays, one balloon per episode, and a connect-page pill (§8). |
@@ -34,10 +32,7 @@ DownQuality)`.
 The details sheet is gone (§13, decision 8). The pill shows the upload and
 download delays itself, or the throughput where a direction has no delay,
 and "Notify me when my internet is slow", the in-app way to turn the notice
-off, is in Settings only (§6). That toggle replaced "Show on Lock Screen and
-Dynamic Island" when the Live Activity was turned off; that key is kept in
-the localizations store, deprecated for apple, for the Live Activity's
-return.
+off, is in Settings only (§6).
 
 ## 2. Tunnel indicator
 
@@ -78,10 +73,6 @@ table and round.
 | Placement | Size |
 |---|---|
 | Connect-screen pill | 18 pt, in a pill 30 pt tall. The recovered check is a 16 pt square. |
-| Dynamic Island, compact leading | 20 pt, inset 3 pt from the leading edge: the island's curve cut the square corners at the edge (seen on a phone, 2026-10-28) |
-| Dynamic Island, minimal | 17 pt: a square fits a circle only up to its diameter over √2, so 20 pt would touch the 28 pt limited-width circle |
-| Dynamic Island, expanded leading | 36 pt |
-| Lock Screen | 44 pt |
 | Android status icon, notification header | 24 dp vector |
 | Android large icon | 40 dp |
 
@@ -110,13 +101,13 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
 |---|---|
 | Deeper (0 → q, or to a higher level) | New squares fade in one at a time from the outside inward: 420 ms each, ease-out, started 110 ms apart, so several overlap mid-fade. A square starts 6% larger, scaled about the vanishing point, and settles to its size as it fades in, so it seems to recede into the tunnel. 0 → 1 builds the full tunnel in 970 ms. |
 | Shallower (to a lower level, or to 0) | Squares fade out from the inside outward: 320 ms each, started 90 ms apart, easing back toward 1.06×. 1 → 0 clears in 770 ms. |
-| Pill, island and card | Appear together with the first square. On a fade to 0 they wait until the last square starts fading ((n − 1) × 90 ms, 450 ms from the full tunnel), then fade. |
+| Pill and card | Appear together with the first square. On a fade to 0 they wait until the last square starts fading ((n − 1) × 90 ms, 450 ms from the full tunnel), then fade. |
 | Apple pill, back to normal | As the squares fade out, a green check (16 pt, square) and "Internet back to normal" fade in at once. That holds 3 s, then the pill fades. A new slow level during the hold ends it and the slow content returns. The reading going away (a reset, the device remote unlinked), the device having no network, or the can't-reach banner is not a recovery: the pill leaves as in the row above. |
 | Numbers only | `.contentTransition(.numericText())`. The tunnel does not animate when only the numbers change. The Apple pill's width eases. |
 
 - **Implementation.** Keep all six squares in the view tree and animate their
   opacity and scale. Don't insert and remove views: insertion transitions are
-  less dependable in widgets and Live Activities.
+  less dependable in widgets.
   - In SwiftUI each square gets `.animation(.easeOut(duration: 0.42).delay(0.11
     * order), value: level)`, where `order` counts from the first square that
     changes.
@@ -128,16 +119,11 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
 - **Reduced Motion.** Keep the opacity fades and the stagger; drop the scale.
   The Apple pill also drops its slide and the digit roll: the digits
   cross-fade.
-- **Live Activities.** Custom animations are capped at 2 s and skipped on
-  Always-On displays with reduced luminance. The longest sequence here is
-  970 ms. Entry and exit are system animations: the island expands on start
-  and is removed on end. The fades above run on each update, and the 3 s
-  recovered update (§5.5) carries the fade to 0 before the activity ends.
 - **Android notification.** The small icon swaps between static per-level
   drawables and cannot animate. The in-app pill carries the motion.
 - **Notification dwell.** The in-app pill follows the SDK level directly. The
-  surfaces outside the app wait longer before they appear: the Live Activity,
-  the Android notification (its content and status-bar icon), the Windows and
+  surfaces outside the app wait longer before they appear: the iPhone
+  notification, the Android notification (its content and status-bar icon), the Windows and
   Linux tray icons and tooltips, the Windows balloon and the Linux
   notification.
   - The tray follows the dwell whatever the notification setting, which gates
@@ -168,26 +154,21 @@ function as its live preview (`visibilityAt` in `Tunnel.dc.html`).
 
 | Key (source) | Where |
 |---|---|
-| "Slow internet" | Pill (not Apple's), sheet title, Mac menu bar row, Live Activity title, Android title |
+| "Slow internet" | Pill (not Apple's), sheet title, Mac menu bar row, notification title, Android title |
 | "Poor signal" | Apple pill |
-| "Slow" | Dynamic Island compact trailing |
 | "Fallback connection" | Pill (not Apple's) and Mac menu bar row, when `Fallback` is set (D10 in connect/DELAY.md) |
 | "Fallback" | Apple pill, when `Fallback` is set |
-| "Using a slower fallback connection" | Sheet, Live Activity and Android title, when `Fallback` is set |
+| "Using a slower fallback connection" | Sheet, notification and Android title, when `Fallback` is set |
 | "URnetwork is using a slower fallback connection because its usual connection isn't available on this network." | Sheet body, when `Fallback` is set (not Apple: deprecated for apple) |
-| "URnetwork is still connected" | Live Activity and Android subtitle |
-| "Upload delay" / "Download delay" | Expanded island, Lock Screen, sheet, Apple pill's VoiceOver value |
+| "URnetwork is still connected" | Notification text and Android subtitle |
+| "Upload delay" / "Download delay" | Sheet, Apple pill's VoiceOver value |
 | "Internet back to normal" / "Delays cleared" | The 3 s recovered state (the Apple pill shows only the first) |
 | "Your network is delaying traffic. URnetwork is still connected." | Sheet body (not Apple: deprecated for apple) |
-| "Show on Lock Screen and Dynamic Island" | Sheet toggle and Settings |
 
 - Add one YAML file per key under `~/urnetwork/localizations/keys/`, with
   `platforms: [apple, android]` and all 28 locales, then run `npm run gen` and
   `npm run check`.
 - The `source` must equal the Swift literal exactly.
-- `CatalogLookupTests` does not scan `widgets/`, so Live Activity strings use
-  `LocalizedStringResource("…", defaultValue: "…")`, as
-  `QuickConnectControlMetadata.swift` does.
 - Delay: under 1 s show whole milliseconds ("640 ms"); from 1 s show one decimal
   ("1.2 s"); from 10 s show whole seconds.
 - Throughput: shown only when the SDK reports a limited rate (non-zero), as
@@ -224,8 +205,7 @@ the `TransportStatusListener` in `TransportSettingsStore.swift:289-297, 392-399,
 - In `ConnectView-iOS.swift`, add `.overlay(alignment: .topTrailing)` on the
   root `ZStack` (161): 16 pt from the trailing edge and 8 pt below the top safe
   area.
-- **The pill (variant A+, §13 decision 8).** It takes the compact island's
-  look: a black rectangle with square corners, like the tunnel's, in a 1 pt
+- **The pill (variant A+, §13 decision 8).** Its look: a black rectangle with square corners, like the tunnel's, in a 1 pt
   `urAmber` outline at 35%. Height 30 pt, padding 6 / 10, spacing 8.
   - The 18 pt tunnel.
   - "Poor signal" in amber, system font semibold 14 pt; "Fallback" when
@@ -264,114 +244,24 @@ the `TransportStatusListener` in `TransportSettingsStore.swift:289-297, 392-399,
   `ConnectViewModel`'s background tunnel listener does (401-461). Render cached
   values: the comment at `NetworkApp.swift:492-499` warns against synchronous
   SDK getters in the menu.
-- **No Mac Live Activity.** ActivityKit is unavailable on macOS. An iPhone's Live
-  Activity already appears in a paired Mac's menu bar on its own.
 
-### 5.4 Live Activity UI
+### 5.4 No Live Activity
 
-- **Shared definition.** `TransportDelayAttributes: ActivityAttributes` in a
-  file shared by the app, the extension and the widgets, the way
-  `WidgetRefresh.swift` is shared:
-  ```swift
-  struct TransportDelayAttributes: ActivityAttributes {
-      struct ContentState: Codable, Hashable {
-          var level: Int                 // 0...4; 0 only in the recovered end state
-          var upDelayMillis: Int64
-          var downDelayMillis: Int64
-          var upBitsPerSecond: Int64     // 0: not limited, hide the line
-          var downBitsPerSecond: Int64
-          var fallback: Bool             // title: "Using a slower fallback connection"
-      }
-  }
-  ```
-- **Widget.** An `ActivityConfiguration(for: TransportDelayAttributes.self)`
-  added to the `URnetworkWidgets` bundle (`widgets/URnetworkWidgets.swift:18-36`)
-  inside `#if os(iOS)`, like `QuickConnectControl`. The widget target is iOS
-  17+; the app's own ActivityKit calls need `#available(iOS 16.2, *)`.
-- **Presentations** (canvas: Dynamic Island and Lock Screen):
+A Live Activity for the Lock Screen and the Dynamic Island was built and tested
+on a phone on 2026-10-28, and removed on 2026-12-25. No release ever showed it.
 
-  | Presentation | Content |
-  |---|---|
-  | Compact | Leading: the 20 pt tunnel. Trailing: "Slow" in amber, semibold. |
-  | Minimal | The tunnel alone, fitting the 28 pt limited-width circle. |
-  | Expanded | Leading: the 36 pt tunnel with "Slow internet" and the subtitle. Bottom: two inset rounded containers for upload and download, each with the delay (title3, tabular) and the rate when limited. The worse direction's number is amber. |
-  | Lock Screen | The same content as expanded, 14 pt margins, 84–160 pt tall. The recovered state is one line. |
+- iOS lets only the app start, update and end an activity, and only while the
+  app runs. The tunnel extension is refused
+  (`ActivityAuthorizationError.unsupportedTarget`), and an activity the app
+  started is invisible to it.
+- The app is suspended in the background, so an activity would freeze there:
+  nothing could update or end it until the app returns.
+- Only server pushes could keep it right, and a push about a slow connection
+  crosses that same connection.
 
-- **Look.** System font, medium weight or heavier: the widget target bundles no
-  fonts, and the HIG asks for heavier weights. Set
-  `.keylineTint(Color(urAmber))`. Add the amber to `WidgetTheme.swift`, since
-  the widget target can't see the app's asset catalog.
-- **Tap.** Deep-link to the connect screen, via `widgetURL`. The pill there
-  shows the numbers.
-- **Info.plist.** Add `NSSupportsLiveActivities = YES` to
-  `URnetwork-Info.plist`. Add `NSSupportsLiveActivitiesFrequentUpdates` only if
-  push updates (§5.6) need the budget.
+The notification (§5.5) needs no app process, and says the same.
 
-### 5.5 Live Activity lifecycle: the constraint
-
-The app process is suspended in the background (`UIBackgroundModes` is only
-`fetch`), so the app hears no SDK events while the user is in other apps. The
-network extension owns DeviceLocal and keeps running, but iOS limits who can
-start an activity:
-
-| Who | Start | Update and end |
-|---|---|---|
-| App in the foreground | Yes | Yes |
-| App in the background or suspended | No: `ActivityAuthorizationError.visibility` | Only while it has run time, which it doesn't have here |
-| Packet tunnel extension | Compiles: not marked unavailable for app extensions in the iOS 27.1 SDK. Runtime unverified, expected to fail the same visibility check. | Unverified |
-| APNs push | Yes, via push-to-start (iOS 17.2+, `pushToStartTokenUpdates`) | Yes, via the activity's push token |
-
-So the user's design, "appears on its own when slow", needs one of:
-
-1. **Extension-driven.** This works only if the spike shows the packet tunnel
-   can start activities.
-2. **Push-to-start from the platform.** There is no APNs code anywhere today:
-   the app has only `aps-environment` development entitlements, there is no
-   token registration, and the server has no APNs client. The tunnel already
-   sets `excludeAPNs = true`, so pushes don't ride the tunnel.
-
-**Spike S1 (a phone test of the initial build).** The initial version builds
-the extension-driven path first:
-
-- `PacketTunnelProvider` calls `Activity.request`, `update` and `end` itself.
-- It logs every `ActivityAuthorizationError` to the extension's diagnostics log.
-- Behind a debug setting it can also try `ActivityStyle.transient` (iOS 18+).
-
-The spike is then a run on a phone: degrade the network until quality goes
-non-zero, with the app backgrounded and with it terminated, and read the log.
-Until the servers stamp the header, the Developer screen's scripted episode
-stands in for the slow network (§14).
-Record the iOS version. Until the result is in, the app-process start path
-(foreground) stays in place too, so the build is useful either way.
-
-**Plan by outcome:**
-
-| S1 shows | Plan |
-|---|---|
-| The extension can start, update and end | Fully local. The extension's delay listener drives the activity. This is the best outcome and needs no server work. |
-| The extension can update and end, but not start | Phase 1: the app starts an activity whenever q > 0 while it is in the foreground, and the extension keeps it updated and ends it. Phase 2 adds push-to-start for the background case. |
-| The extension can do none of these | Phase 1 is the in-app pill only (plus the Mac surfaces). The Live Activity waits for Phase 2. |
-
-**S1 result (2026-10-28, scripted episode, read from the Developer screen's
-log): the extension can do none of these, the table's third row.**
-
-- **Start.** `Activity.request` in the extension fails with
-  `ActivityAuthorizationError.unsupportedTarget`, reason "Target does not
-  include NSSupportsLiveActivities plist key". It still failed with that key
-  in the extension's own Info.plist, checked in the installed build, so
-  ActivityKit accepts only the app as the requester. The key was removed
-  again.
-- **Update and end.** When the app started the activity in the foreground
-  (`app start ok`), the extension could not see it: `Activity.activities`
-  was empty there, so its updates at 40 s and 55 s changed nothing.
-- **An earlier misread.** A first run seemed to show the extension starting
-  the activity in the background. It was the app, still in the foreground at
-  the 30 s mark.
-- **Consequence.** An activity the app starts freezes once the app is
-  suspended: nothing can update or end it until the app returns. It is marked
-  stale after 60 s.
-
-**Decision (2026-10-28): a notification now, push notifications next.**
+### 5.5 The iPhone notification
 
 - **The iPhone notice is a local notification posted by the tunnel
   extension.** It needs no app process, so it shows with the app suspended
@@ -405,72 +295,6 @@ log): the extension can do none of these, the table's third row.**
     refresh. While it waits out its minimum on a normal reading, it keeps what
     it says.
   - The dwell's times are as before.
-- **The Live Activity is off.** `TransportDelayActivityAppDriver.showsActivity`
-  is false, and the app no longer declares `NSSupportsLiveActivities`. An
-  activity the app started would freeze once the app is suspended. The
-  widget views, the attributes, the presenter and the policy stay for the
-  next step.
-- **No push notifications yet.** A push crosses the same slow link as the
-  report that triggers it, so on a bad link it arrives late, and on a dead
-  one not at all. Even so, a local notification is easy to miss, and only a
-  push can start and keep up a Live Activity with the app suspended.
-
-**Next step: push notifications for the Live Activity.**
-
-- **Setup.**
-  - An APNs auth key (`.p8`) from Certificates, Identifiers & Profiles ›
-    Keys, with APNs enabled for Sandbox & Production, team scoped. Note its
-    Key ID. The team is `6BGU69Q742`, which signs `network.ur`.
-  - Push Notifications on the `network.ur` App ID. The app's entitlements
-    already carry `aps-environment`.
-  - An `apns` block in the server vault's `apple.yml`: `team_id`, `key_id`,
-    `bundle_id: network.ur` and `private_key`.
-  - Xcode builds get sandbox tokens; TestFlight and App Store builds get
-    production tokens. The server sends each token to its own environment.
-- **Design.**
-  - The app registers its push-to-start token (iOS 17.2+,
-    `pushToStartTokenUpdates`) and each activity's update token
-    (`activityUpdates`, `pushTokenUpdates`) with the API, per client.
-  - The extension reports the dwell policy's start, update and end to the
-    API instead of posting the notification. Level changes are already rare
-    (connect/DELAY.md D7, hysteresis).
-  - The server holds a token-based APNs client and relays the reports.
-    - Headers: `apns-push-type: liveactivity` and topic
-      `network.ur.push-type.liveactivity`.
-    - Payload: `attributes-type: TransportDelayAttributes`, and the content
-      state in the `ContentState` coding keys.
-    - `start` carries an alert, which lights the screen and shows the
-      expanded activity, more visible than a notification.
-    - `end` carries the recovered content and a `dismissal-date` 3 s out.
-  - Then the app declares `NSSupportsLiveActivities` again, and
-    `showsActivity` turns back on.
-- **Known limits.**
-  - Push-to-start needs iOS 17.2.
-  - Pushes cross the slow link.
-  - After a force-quit, iOS may not wake the app to hand over a push-started
-    activity's update token. The server then cannot update or end that
-    activity, and it goes stale until the app runs.
-- **First step.** A phone check with no server deploy: the Developer screen
-  shows the push-to-start token, and a command on a Mac sends start, update
-  and end pushes to it with the key. It shows how visible the alert is, and
-  how pushes behave under the Network Link Conditioner.
-
-**Rules, whoever drives the activity:**
-
-- **Start** when q goes from 0 to above 0, the toggle is on, and the tunnel is
-  connected. No alert sound: the HIG reserves alerts for essential updates.
-  Start silently.
-- **Update** on a level change, and refresh the numbers at most every 30 s while
-  slow. The extension's `WidgetSnapshotWriter` already runs a 30 s tick. Set
-  `staleDate = now + 60 s`, so if updates stop (for example the extension is
-  killed), the system marks the activity stale and the view shows the numbers
-  muted.
-- **Fade out:** update to the recovered state, then 3 s later call
-  `end(dismissalPolicy: .immediate)`. Ending removes the activity from the island
-  at once, so the recovered state must arrive as an update first.
-- **End immediately** when the tunnel stops, the toggle goes off, or the user
-  signs out. At the 8 h limit, start a new activity if the connection is still
-  slow.
 
 ### 5.6 Extension wiring
 
@@ -481,11 +305,9 @@ log): the extension can do none of these, the table's third row.**
   `PacketTunnelProvider.swift:1592`.
   - It writes `Widgets/transport-delay.json` (the level and the numbers) for the
     app and widgets.
-  - It drives ActivityKit if S1 allows.
-  - It enforces the rules in §5.5.
+  - It posts and removes the notification (§5.5).
 - **Memory.** The extension has a 32 MiB Go soft limit and is killed below 50 MiB
-  (`TunnelMemoryBounds.swift:124-140`). ActivityKit calls are small; keep SwiftUI
-  out of the extension.
+  (`TunnelMemoryBounds.swift:124-140`). Keep SwiftUI out of the extension.
 - **SDK build tags.** The extension links `URnetworkExtensionSdk`, built with
   tags `sdk_mobile_bind,ios_extension` (sdk/build/Makefile:149-158). The
   `TransportDelay` API must not sit behind `!ios_extension`.
@@ -770,7 +592,7 @@ indicator has nothing of the user's to measure.
 
 | Repo | Files |
 |---|---|
-| apple | `Shared/ViewModels/TransportDelayStore.swift` (new), `DeviceStores.swift`; `Main/Connect/ConnectView-iOS.swift`, `ConnectView-macOS.swift`; `NetworkApp.swift` (menu bar row); a shared `TunnelIndicator.swift` and `TransportDelayAttributes.swift` (app, extension, widgets); `widgets/URnetworkWidgets.swift` plus a new `TransportDelayLiveActivity.swift`; `Shared/Widgets/WidgetTheme.swift` (amber); `extension/WidgetSnapshotWriter.swift` or a new `TransportDelayActivityController.swift`; `URnetwork-Info.plist` (`NSSupportsLiveActivities`); Settings forms (toggle). |
+| apple | `Shared/ViewModels/TransportDelayStore.swift` (new), `DeviceStores.swift`; `Main/Connect/ConnectView-iOS.swift`, `ConnectView-macOS.swift`; `NetworkApp.swift` (menu bar row); a shared `TunnelIndicator.swift` and `TransportDelayAttributes.swift` (app, extension, widgets); `Shared/Widgets/WidgetTheme.swift` (amber); `extension/WidgetSnapshotWriter.swift` or a new `TransportDelayActivityController.swift`; Settings forms (toggle). |
 | android | `ui/connect/ConnectScreen.kt`, `ConnectViewModel.kt`, `ConnectSdk.kt`; a new `ui/components/TunnelIndicator.kt`; `MainService.kt`, `VpnNotificationPolicy.kt`; `res/drawable/ic_tunnel_1..4.xml`; tests. |
 | localizations | `keys/*.yaml` for the §4 copy. |
 | sdk | Rebuild the AAR and xcframeworks once the `TransportDelay` API lands. Hosted devices set `EnableTransportDelay = false` (server/proxy/proxy_device.go). |
@@ -783,9 +605,6 @@ indicator has nothing of the user's to measure.
   (strokes and offsets at 24 pt), checked against the canvas reference.
 - **`TransportDelayStore`.** The generation guard drops late events. Remote
   disconnected means unavailable and hidden. The value is read again on resume.
-- **Live Activity previews.** `#Preview(as: .dynamicIsland(.compact), using:
-  attributes) { states }` for each level, plus expanded, minimal, Lock Screen and
-  recovered.
 - **Lifecycle policy as a pure function.** `(previous level, new level, toggle,
   tunnel, now) → start, resume, update, end or nothing`, with tests for the
   3 s recovered end and the 30 s number refresh. The episode, its words and
@@ -797,22 +616,18 @@ indicator has nothing of the user's to measure.
 
 Accepted 2026-10-27:
 
-1. **iOS Live Activity:** run spike S1 first, then follow the plan for its
-   outcome (§5.5). If the extension cannot start activities, the choice between
-   shipping the Phase 1 limits and building push-to-start is made with the
-   spike's results.
+1. **iOS Live Activity:** test it on a phone first, then decide. Closed by
+   decision 12.
 2. **Android:** the §7.2 content swap on the VPN notification. No Live Update
    promotion (§7.3).
-3. **Live Activity default:** on and silent, with the toggle one tap away in
-   the details sheet and in Settings. Apple warns that unexpected activities
-   can feel unwanted.
+3. **The iPhone notice's default:** on and silent, with its toggle in
+   Settings.
 
-Accepted 2026-10-28, after spike S1 (§5.5):
+Accepted 2026-10-28, after the phone test (§5.4):
 
 6. **iPhone notice:** a local notification posted by the tunnel extension,
-   gated by "Notify me when my internet is slow". The Live Activity is off.
-7. **Next step:** push notifications, so the Live Activity can start and stay
-   up to date with the app suspended (§5.5).
+   gated by "Notify me when my internet is slow".
+7. **Server pushes for the Live Activity:** not built. Closed by decision 12.
 
 Accepted 2026-10-28:
 
@@ -831,6 +646,11 @@ Accepted 2026-12-03:
 11. **The iPhone notice:** one banner per slow episode. It says slow or
     fallback by the whole window, not by the last reading (§5.5). The other apps
     follow it (2026-12-04, §14).
+
+Accepted 2026-12-25:
+
+12. **The Live Activity is removed** (§5.4). The notification and both pills
+    stay.
 
 Still open:
 
@@ -875,29 +695,14 @@ tests below ran on a Mac.
 - **Content state.** It carries `previousLevel`. Widget views keep no state
   between updates, so this field is how each square fades in its order.
 - **Snapshot file.** The extension writes `Widgets/transport-delay.json`, with
-  its reading and what its policy wants shown. In the foreground the app
-  follows that file:
-  - it starts the activity when the extension could not;
-  - it attaches to an activity that is already up;
-  - it ends the activity on toggle off, policy hidden, tunnel stopped or
-    sign-out;
-  - it leaves a stale snapshot alone, so the extension does not mistake it for
-    the user's dismissal.
-- **Lifecycle additions.**
-  - A user dismissal keeps the activity away until the level has been normal
-    for 60 s.
-  - At the 8 h limit it restarts if still slow.
-  - A new session ends activities left over from a killed one.
-  - Each step re-reads the toggle, because a suspended extension misses Darwin
-    notifications.
-- **After S1 (2026-10-28).** The extension posts the notification
-  (`TransportDelayNotification` in `TransportDelayActivityController.swift`)
-  and no longer calls ActivityKit. The app's Live Activity path is off
-  (`showsActivity`), and `NSSupportsLiveActivities` is out of
-  `URnetwork-Info.plist`. The toggle reads "Notify me when my internet is
-  slow" (§6). The Developer screen keeps the scripted episode and an
-  on-screen log, and the transient-style switch is gone. The bullets below
-  describe the Live Activity build that S1 tested.
+  its reading and what its policy wants shown. The dashboard widget's pill
+  reads it (§5.7).
+- **Lifecycle additions.** Each step re-reads the toggle, because a suspended
+  extension misses Darwin notifications.
+- **The notification (2026-10-28).** The extension posts it
+  (`TransportDelayNotification` in `TransportDelayActivityController.swift`).
+  The toggle reads "Notify me when my internet is slow" (§6). The Developer
+  screen keeps the scripted episode and an on-screen log.
 - **The episode drives the pill too (2026-10-28).** While its slow part plays,
   `TransportDelayStore` shows the episode's reading in place of the device's
   (`TransportDelayStore.reading(device:simulationStartedAt:now:)`), stepping
@@ -937,17 +742,12 @@ tests below ran on a Mac.
   - Android, Windows and Linux do the same since 2026-12-04.
   - The pure files and their tests ran on a Mac that stayed awake. Not yet
     seen on a phone.
-- **Spike S1 instrumentation.**
-  - Extension log lines tagged `live-activity`: the iOS version, every start
-    attempt and outcome, and every ActivityKit error. App-side lines are
-    prefixed `app`.
-  - A Developer-screen switch for the transient style.
+- **For a phone test.**
+  - Extension log lines tagged `live-activity`: every post, removal and error.
   - A Developer-screen "Slow internet episode" (`TransportDelaySimulation`).
     It plays a scripted slow spell in the extension: level 2 from 0 s, 4 at
-    40 s, 3 at 55 s, normal at 75 s. The activity starts at 30 s, updates at
-    40 s and 55 s, shows the recovered state at 90 s and ends at 93 s. Until
-    the servers stamp the header (connect/DELAY.md §11, rollout), a real slow
-    network reads quality 0, so this is how S1 runs today.
+    40 s, 3 at 55 s, normal at 75 s. The notice starts at 30 s, updates at
+    40 s and 55 s, shows the recovered state at 90 s and ends at 93 s.
 - **Mac.** The toolbar shows the iOS pill; the details popover is gone. The
   amber "worse" number is the larger delay.
 - **Pill exit.** On a fade to 0 the pill waits until its last square starts
@@ -962,20 +762,17 @@ tests below ran on a Mac.
   - `TransportDelayStore.setPillVisible` replaced `setDetailsVisible`. The
     host sets it while the slow content shows, so the 10 s re-read runs only
     then, and only while the store has a device: the app active.
-  - The `slow-internet` deep link (the Live Activity's) now lands on the
-    connect screen, like `connect`.
   - Copy: `slow_internet_poor_signal` ("Poor signal") and
     `slow_internet_fallback_short` ("Fallback"), apple only, in 28 locales.
     The two sheet bodies are deprecated for apple. "Fallback connection"
     stays live: the Mac menu bar row, left as it was, still shows it.
-  - VoiceOver reads a rate after "Upload delay" or "Download delay", as the
-    Live Activity's cards label it, so no new keys were needed.
+  - VoiceOver reads a rate after "Upload delay" or "Download delay", so no new
+    keys were needed.
   - The text sizes follow Dynamic Type (`@ScaledMetric`), so at the largest
     sizes the pill grows past 30 pt. The tunnel and the check stay fixed.
   - Verified: the iOS and macOS builds pass, and so do the simulator suites,
     `SlowInternetPillContentTests` (9) with the transport delay, tunnel,
     connect and catalog suites, 100 tests in all. Not yet seen on a device.
-- **Info.plist.** `URnetwork-Info.plist` sets `NSSupportsLiveActivities`.
 
 **Android.**
 
@@ -1093,26 +890,17 @@ tests below ran on a Mac.
     `sdk/build`;
   - the cgo zip for Windows (`tools/fetch-deps.ps1`) and Linux
     (`scripts/fetch-deps.sh`).
-- Run spike S1 on a phone (§5.5).
 - Check on devices:
   - the pill, its motion and its recovered hold. Checked on an iPhone on
     2026-10-28 with the Developer episode: it looks good. Android, Windows and
     Linux are still to check;
   - notification rendering and dwell timing;
   - Reduce Motion;
-  - Live Activity previews and layouts, once push brings it back;
   - the Windows pill and tray;
   - GNOME and KDE notifications, and the SNI icon swap.
 
 ## 15. References
 
-- Apple HIG, Live Activities (updated 2026-10-13): best practices; iPhone sizes
-  (compact 52.33 × 36.67 pt, minimal 36.67–45 × 36.67 pt, expanded and Lock
-  Screen 371 × 84–160 pt, limited width 28 pt); 2 s animation cap; 14 pt Lock
-  Screen margins; immediate removal from the island on end.
-- ActivityKit swiftinterface, iOS 27.1 SDK: `request` (16.2+, `style:` 18.0+,
-  `alertConfiguration:start:` 26.0+); `pushToStartToken` (17.2+);
-  `ActivityAuthorizationError.visibility`.
 - Android Live Updates (developer.android.com, notifications/live-update):
   requirements and use criteria.
 - androidx.core 1.18.0 `NotificationCompat` Live Update APIs.

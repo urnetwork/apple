@@ -9,21 +9,17 @@
 //  toggle allows (TransportDelayNotice), which gates nothing else. Only an
 //  episode's first post alerts; later ones replace it in place, quietly.
 //  Each step also publishes Widgets/transport-delay.json, which the
-//  dashboard widget's pill shows (apple/DELAY.md §5.7) and the app's Live
-//  Activity path follows in the foreground (off until server pushes can keep
-//  an activity up to date, the next step).
+//  dashboard widget's pill shows (apple/DELAY.md §5.7).
 //
-//  Spike S1 showed ActivityKit refuses this process: a start fails with
-//  ActivityAuthorizationError.unsupportedTarget, and an activity the app
-//  started is invisible here. A notification needs no app process, so it
-//  shows with the app suspended or closed. Every post, removal and error is
-//  written to the extension's diagnostics log (TunnelDiagnosticLog, tag
-//  `live-activity`). While the Developer screen's scripted episode plays
-//  (TransportDelaySimulation), it stands in for the device's readings, so a
-//  phone test needs no slow network.
+//  A notification needs no app process, so it shows with the app suspended or
+//  closed. Every post, removal and error is written to the extension's
+//  diagnostics log (TunnelDiagnosticLog, tag `live-activity`). While the
+//  Developer screen's scripted episode plays (TransportDelaySimulation), it
+//  stands in for the device's readings, so a phone test needs no slow
+//  network.
 //
 //  All work happens on one serial queue; the listener's callbacks hop onto
-//  it. No SwiftUI and no ActivityKit here.
+//  it. No SwiftUI here.
 //
 
 #if os(iOS)
@@ -48,7 +44,7 @@ final class TransportDelayActivityController {
     private var policy = TransportDelayActivityPolicy()
     private var phoneSleep = TransportDelaySleep()
     private var deadlineTimer: DispatchSourceTimer?
-    // steps at each change of a scripted episode's reading (spike S1)
+    // steps at each change of a scripted episode's reading
     private var simulationTimer: DispatchSourceTimer?
     private var lines = TunnelDiagnosticLineFilter(limit: TransportDelayActivityController.logLineLimit)
     // what the notification shows over the policy's episodes
@@ -290,19 +286,17 @@ final class TransportDelayActivityController {
     }
 
     /// Publishes the reading and the policy's content, when either changed
-    /// or an action was taken (which keeps the snapshot fresh for the app
-    /// while the notice shows).
+    /// or an action was taken (which keeps the snapshot fresh while the
+    /// notice shows).
     private func publish(now: Date, force: Bool) {
         let snapshot = TransportDelaySnapshot(
             updatedAt: now,
             tunnelActive: running && tunnelConnected,
             reading: policy.reading,
-            activity: policy.content,
-            staleDate: policy.content == nil ? nil : TransportDelayActivityPolicy.staleDate(now: now)
+            activity: policy.content
         )
         var comparable = snapshot
         comparable.updatedAt = lastSnapshot?.updatedAt ?? now
-        comparable.staleDate = lastSnapshot?.staleDate
         guard force || comparable != lastSnapshot else {
             return
         }

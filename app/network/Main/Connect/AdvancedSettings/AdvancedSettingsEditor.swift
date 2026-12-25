@@ -632,7 +632,7 @@ struct AdvancedSpeedCheckRowView: View {
     /// "42 ms · 24 Mbps" in the app's language, a value not yet measured "—"
     /// with its unit kept, "Speed test not supported" in place of a legacy
     /// provider's speed, and "· Slow" after a slow provider's (the Advanced
-    /// table's: the Dynamic Island's "Slow" is the internet's).
+    /// table's).
     static func metricsText(latencyMillis: Int?, speedMbps: Int?, slow: Bool, legacy: Bool) -> String {
         let latency = latencyMillis.map { String(localized: "\($0) ms") } ?? pendingText("%lld ms")
         let speed = legacy

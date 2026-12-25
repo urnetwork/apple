@@ -89,7 +89,9 @@ private struct ConnectedSitePage: View {
     let change: ConnectedAppsScreen.Change?
     let controller: ConnectedAppsController?
 
-    private var isIdle: Bool { change == nil && controller != nil }
+    /// One that was done after the person left its page is still there, and
+    /// stands in nobody's way.
+    private var isIdle: Bool { openChange == nil && controller != nil }
 
     var body: some View {
         KitScreen(title: sidecarAddress(site.address)) {

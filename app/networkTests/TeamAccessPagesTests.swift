@@ -179,8 +179,8 @@ struct TeamAccessPagesTests {
             id: 1, memberId: "m", email: "ada@example.com", devices: [], addressId: addressId, stateId: stateId,
             choices: [roleId],
             fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures,
-            needsOwner: needsOwner, needed: needed, replacesWaiting: replacesWaiting, endsInvites: endsInvites, endsAt: nil,
-            signatureId: "", errorId: "", presenceId: ""
+            needsOwner: needsOwner, needed: needed, replacesWaiting: replacesWaiting, endsInvites: endsInvites,
+            endsAt: nil, signatureId: "", errorId: "", presenceId: ""
         )
     }
 
@@ -300,7 +300,8 @@ struct TeamAccessPagesTests {
         .init(
             id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
             roles: roles, rightsBefore: [], rightsAfter: [], rights: [], roleName: "", needed: nil,
-            signers: [], signedCount: signed, neededCount: needed, needsOwner: needsOwner, endsAt: nil, waitsForTime: false, reasonId: reasonId
+            signers: [], signedCount: signed, neededCount: needed, needsOwner: needsOwner,
+            endsAt: nil, waitsForTime: false, reasonId: reasonId
         )
     }
 

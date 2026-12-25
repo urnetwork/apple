@@ -106,7 +106,8 @@ struct TeamOwnRoleTests {
         .init(
             id: "c", changeId: changeId, subject: nil, roleId: "", tags: [], isCompromised: false, roles: [],
             rightsBefore: [], rightsAfter: after, rights: rights, roleName: "Support", needed: nil,
-            signers: [], signedCount: 1, neededCount: 2, needsOwner: false, endsAt: nil, waitsForTime: false, reasonId: ""
+            signers: [], signedCount: 1, neededCount: 2, needsOwner: false,
+            endsAt: nil, waitsForTime: false, reasonId: ""
         )
     }
 

@@ -13,6 +13,7 @@ import URnetworkSdk
 
 struct StorageMoveView: View {
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+    @StateObject private var lock = StorageMoveLock()
 
     /// what the page was opened for. A Team's is over the page of the purchase
     let plan: StorageMovePlan?
@@ -25,11 +26,15 @@ struct StorageMoveView: View {
                 if screen.shown.body == .content, let move = screen.move,
                    move.stepId == SdkSidecarStorageMoveStepOffer {
                     StorageMoveOffer(
-                        move: move, screen: screen, controller: controller, onLeave: open.back, onSupport: { ask(move) }
+                        move: move, screen: screen, controller: controller, lock: lock, onLeave: open.back,
+                        onSupport: { ask(move) }
                     )
+                } else if screen.shown.body == .content, let move = screen.move,
+                          move.stepId == SdkSidecarStorageMoveStepAsk {
+                    StorageMoveAsk(move: move, screen: screen, controller: controller, lock: lock, onLeave: open.back)
                 } else {
                     StorageMovePage(
-                        screen: screen, controller: controller,
+                        screen: screen, controller: controller, lock: lock,
                         onPay: { pay(for: screen.move) },
                         onCredit: { open(.computeBalance(.home)) },
                         onSupport: {
@@ -66,8 +71,11 @@ struct StorageMoveView: View {
 }
 
 private struct StorageMovePage: View {
+    @EnvironmentObject private var host: SidecarHost
+
     let screen: StorageMoveScreen
     let controller: StorageMoveController?
+    @ObservedObject var lock: StorageMoveLock
     let onPay: () -> Void
     let onCredit: () -> Void
     let onSupport: () -> Void
@@ -145,8 +153,11 @@ private struct StorageMovePage: View {
             onClose: { isLostAsked = false }
         ) { move in
             StorageMoveLostSheet(
-                move: move, isBusy: screen.actId == SdkSidecarStorageMoveActGoOnWithout, isEnabled: isIdle,
-                onWait: { isLostAsked = false }, onGoOn: { controller?.goOnWithoutDevice(move) }
+                move: move, isBusy: screen.actId == SdkSidecarStorageMoveActGoOnWithout,
+                isEnabled: isIdle && !lock.isAsking, onWait: { isLostAsked = false },
+                onGoOn: {
+                    lock.ask(StorageMoveWords.lost(move).title, on: host) { controller?.goOnWithoutDevice(move) }
+                }
             )
         }
         .onChange(of: screen.actId) { [actId = screen.actId] _ in

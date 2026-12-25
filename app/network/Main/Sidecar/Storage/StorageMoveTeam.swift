@@ -2,43 +2,57 @@
 //  StorageMoveTeam.swift
 //  URnetwork
 //
-//  What a move to our servers asks of the person (decisions 1292, 1322 and
-//  1341): the offer, before a Team is paid for or on Pro, with all that it
-//  means, and going on without the device that did the moving.
+//  What a move to our servers asks of the person (decisions 1292, 1322, 1341
+//  and 1357): the offer, before a Team is paid for or on Pro, with all that it
+//  means, the yes of the person's second device, and going on without the
+//  device that did the moving. Each asks the device's own lock first.
 //
 
 import SwiftUI
 import URnetworkSdk
+
+/// Asks the device's own lock who is there before a yes that can't be taken
+/// back, one question at a time. A prompt that was closed changes nothing.
+@MainActor
+final class StorageMoveLock: ObservableObject {
+    @Published private(set) var isAsking = false
+
+    func ask(_ reason: String, on host: SidecarHost, then act: @escaping @MainActor () -> Void) {
+        guard !isAsking else { return }
+        isAsking = true
+        Task {
+            let isThere = await DeviceLock.confirm(reason: reason, on: host)
+            isAsking = false
+            if isThere {
+                act()
+            }
+        }
+    }
+}
 
 /// The storage is on the person's own devices, and a plan keeps it with us.
 /// Nothing has moved yet, it can't be moved back, and the yes gives each device
 /// that stands here full access, so the press waits until all of it was on the
 /// screen.
 struct StorageMoveOffer: View {
-    @EnvironmentObject private var themeManager: ThemeManager
+    @EnvironmentObject private var host: SidecarHost
 
     let move: StorageMoveScreen.Move
     let screen: StorageMoveScreen
     let controller: StorageMoveController?
+    @ObservedObject var lock: StorageMoveLock
     /// Not now: back to where the person came from
     let onLeave: () -> Void
     let onSupport: () -> Void
 
-    private var isIdle: Bool { screen.actId.isEmpty && controller != nil }
+    private var isIdle: Bool { screen.actId.isEmpty && controller != nil && !lock.isAsking }
 
     var body: some View {
         let blocked = StorageMoveWords.blocked(move)
         let lines = StorageMoveWords.offer(move)
         KitScreen(title: sidecarText("storage_move_title")) {
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
-            // over the text and not in the bar, which would cut it on a phone
-            KitSection {
-                Text(verbatim: StorageMoveWords.offerTitle(move))
-                    .font(themeManager.currentTheme.kitHeadingFont)
-                    .foregroundColor(themeManager.currentTheme.textColor)
-                    .accessibilityAddTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            StorageMoveHeading(text: StorageMoveWords.offerTitle(move))
             if let blocked {
                 if let there = StorageMoveWords.offerThere(move) {
                     KitSection { KitPlainText(text: there) }
@@ -82,9 +96,77 @@ struct StorageMoveOffer: View {
 
     /// Of what was shown: with another plan by then nothing moves.
     var agree: KitAction {
+        KitAction(label: StorageMoveWords.offerAction(move), isEnabled: move.canStart && isIdle, needsAll: true) {
+            lock.ask(StorageMoveWords.offerTitle(move), on: host) { controller?.start(move, to: "") }
+        }
+    }
+}
+
+/// A question's title over its text and not in the bar, which would cut it on a
+/// phone.
+private struct StorageMoveHeading: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let text: String
+
+    var body: some View {
+        KitSection {
+            Text(verbatim: text)
+                .font(themeManager.currentTheme.kitHeadingFont)
+                .foregroundColor(themeManager.currentTheme.textColor)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// The person's second device has a storage of its own, which joins the one that
+/// is with us once they say yes here. Until then nothing of it goes anywhere, and
+/// Not now leaves the question for later. The press waits until all of it was on
+/// the screen, since some of it is lost with the yes.
+struct StorageMoveAsk: View {
+    @EnvironmentObject private var host: SidecarHost
+
+    let move: StorageMoveScreen.Move
+    let screen: StorageMoveScreen
+    let controller: StorageMoveController?
+    @ObservedObject var lock: StorageMoveLock
+    let onLeave: () -> Void
+
+    private var isIdle: Bool { screen.actId.isEmpty && controller != nil && !lock.isAsking }
+
+    var body: some View {
+        let asked = StorageMoveWords.ask(move)
+        KitScreen(title: sidecarText("storage_move_title")) {
+            StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
+            StorageMoveHeading(text: asked.title)
+            if let joins = asked.joins {
+                KitSection { KitPlainText(text: joins) }
+            }
+            ForEach(asked.costs, id: \.self) { cost in
+                KitSection { KitMessage(text: cost, isInCard: true) }
+            }
+            KitSection { KitPlainText(text: asked.stays) }
+            KitRequestEnd()
+        }
+        .kitFoot(isShown: true, request: AnyHashable(asked)) {
+            if move.canStart || !screen.actId.isEmpty {
+                KitButtonPair(secondary: notNow, primary: agree, isBusy: screen.actId == SdkSidecarStorageMoveActStart)
+            } else {
+                KitButton(action: notNow, isFullWidth: true)
+            }
+        }
+    }
+
+    private var notNow: KitAction { KitAction(label: String(localized: "Not now"), run: onLeave) }
+
+    /// Of what was shown: once another name stands there, it is asked again.
+    var agree: KitAction {
         KitAction(
-            label: StorageMoveWords.offerAction(move), isEnabled: move.canStart && isIdle, needsAll: true
-        ) { controller?.start(move, to: "") }
+            label: sidecarText("storage_move_ask_action"), isEnabled: move.canStart && isIdle, needsAll: true
+        ) {
+            lock.ask(StorageMoveWords.ask(move).title, on: host) { controller?.start(move, to: "") }
+        }
     }
 }
 

@@ -47,8 +47,12 @@ enum ComposeWords {
         case SdkSidecarMailOutcomeQueued:
             return (sidecarText("burner_outcome_queued"), .caution)
         case SdkSidecarMailOutcomeQueuedHere:
-            guard let size = row.size else { return (sidecarText("burner_outcome_queued_here"), .neutral) }
-            return (sidecarText("burner_outcome_queued_here_size", Self.size(size)), .neutral)
+            // what this device uploads for it, where that is much more than the message
+            return (
+                row.size.map { sidecarText("burner_outcome_queued_here_size", size($0)) }
+                    ?? sidecarText("burner_outcome_queued_here"),
+                .neutral
+            )
         case SdkSidecarMailOutcomeQueuedNeedsComputer:
             return (sidecarText("burner_outcome_queued_needs_computer"), .caution)
         case SdkSidecarMailOutcomeQueuedUnknown:

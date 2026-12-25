@@ -3,8 +3,8 @@
 //  URnetwork
 //
 //  A template's checks: how each does, what it found and what waits on it
-//  (DESIGN-UI T52), and the report on a rule for its agents, its verdict first
-//  and then how it was measured (T53).
+//  (DESIGN-UI T52), and the report on a rule or a skill for its agents, its
+//  verdict first and then how it was measured (T53).
 //
 
 import SwiftUI
@@ -24,8 +24,8 @@ struct BotTemplateResultsView: View {
 }
 
 private struct BotTemplateResultsPage: View {
-    /// the draft whose change is open
-    @State private var draftId: Bool?
+    /// the draft whose change is open, or the new skill
+    @State private var writtenId: String?
 
     let screen: BotTemplateResultsScreen?
     let isReport: Bool
@@ -48,18 +48,19 @@ private struct BotTemplateResultsPage: View {
                     self.checks(checks, screen)
                 }
                 if let report = screen?.report {
-                    BotTemplateReport(report: report) { draftId = $0.id }
+                    BotTemplateReport(report: report) { writtenId = $0 }
                 }
             }
             .padding(.top, screen?.shown.body == .content ? 0 : KitSpace.gap(.block))
         }
-        .sidecarSheet(draft, id: { "\($0.id)" }, onClose: { draftId = nil }) { draft in
-            BotTemplateDraftSheet(draft: draft) { draftId = nil }
+        .sidecarSheet(written, id: \.id, onClose: { writtenId = nil }) { written in
+            BotTemplateWrittenSheet(written: written) { writtenId = nil }
         }
     }
 
-    private var draft: BotTemplateResultsScreen.Draft? {
-        draftId.flatMap { id in screen?.report?.drafts.first { $0.id == id } }
+    private var written: BotTemplateWritten? {
+        guard let id = writtenId, let report = screen?.report else { return nil }
+        return BotTemplateWritten(id: id, in: report)
     }
 
     @ViewBuilder
@@ -204,27 +205,101 @@ private struct BotFastTests: View {
     }
 }
 
-// MARK: a rule's report
+// MARK: the report on a rule or a skill
 
-/// The verdict in words first, then with and without the rule, then how it was
+/// The verdict in words first, then with and without it, then how it was
 /// measured.
 private struct BotTemplateReport: View {
     let report: BotTemplateResultsScreen.Report
-    let onDraft: (BotTemplateResultsScreen.Draft) -> Void
+    let onWritten: (_ id: String) -> Void
+
+    private var isSkill: Bool { !report.skill.isEmpty }
 
     var body: some View {
-        KitSection {
-            KitGroup {
-                KitRow(
-                    title: BotTemplateResultWords.verdict(report.effect), supporting: sidecarAddress(report.path),
-                    isWhole: true
-                )
-                if let removal = report.removal {
-                    BotPullRow(pull: removal, supporting: sidecarText("templates_removes_rule"))
+        verdict
+        scores
+        ForEach(report.drafts) { draft in
+            KitSection(title: BotTemplateResultWords.draft(draft.kindId)) {
+                KitGroup {
+                    KitRow(
+                        title: BotTemplateResultWords.verdict(draft.effect), supporting: draft.model, isWhole: true
+                    )
+                    KitRow(
+                        title: sidecarText("templates_pass_rate"),
+                        supporting: BotTemplateResultWords.opened(before: draft.before, after: draft.after),
+                        end: .value(BotTemplateWords.change(
+                            from: BotTemplateResultWords.percent(draft.before.pass),
+                            to: BotTemplateResultWords.percent(draft.after.pass)
+                        )),
+                        isWhole: true
+                    )
+                    KitRow(title: sidecarText("templates_changed_rule"), end: .go()) { onWritten(draft.id) }
+                    if let pull = draft.pull {
+                        BotPullRow(pull: pull)
+                    }
                 }
             }
         }
-        KitSection(title: sidecarText("templates_wordings")) {
+        // where nothing was measured the verdict says it
+        if report.droppedDraftCount > 0, report.effect != nil {
+            KitPageNote(sidecarText("templates_draft_dropped"))
+        }
+        measured
+    }
+
+    private var verdict: some View {
+        KitSection {
+            KitGroup {
+                KitRow(
+                    title: BotTemplateResultWords.verdict(report),
+                    // where nothing was measured no file was written
+                    supporting: sidecarAddress(report.effect == nil ? report.taught?.library ?? "" : report.path),
+                    isWhole: true
+                )
+                if report.effect?.needsClearerDescription == true {
+                    KitRow(title: sidecarText("templates_opened_clearer"), isWhole: true)
+                }
+                if let removal = report.removal {
+                    BotPullRow(
+                        pull: removal,
+                        supporting: isSkill
+                            ? sidecarText("templates_removes_skill") : sidecarText("templates_removes_rule")
+                    )
+                }
+                if report.effect != nil, let taught = report.taught {
+                    self.taught(taught)
+                }
+            }
+        }
+    }
+
+    /// The skill that was written for a library: its text whole, how many tasks
+    /// it learned from, and the pull request that adds it.
+    @ViewBuilder
+    private func taught(_ taught: BotTemplateResultsScreen.Taught) -> some View {
+        KitRow(
+            title: report.skill,
+            supporting: [
+                sidecarAddress(taught.library),
+                sidecarText("templates_teach_split", taught.draftedFrom.count, report.tasks.count),
+            ].joined(separator: "\n"),
+            end: .go(),
+            isWhole: true
+        ) { onWritten(BotTemplateWritten.skillId) }
+        if let addition = taught.addition {
+            BotPullRow(
+                pull: addition,
+                supporting: KitRules.facts([
+                    sidecarText("templates_adds_skill"), sidecarText("templates_draft_pull"),
+                ])
+            )
+        }
+    }
+
+    private var scores: some View {
+        KitSection(
+            title: isSkill ? sidecarText("templates_skill_wordings") : sidecarText("templates_wordings")
+        ) {
             KitGroup {
                 ForEach(Array(report.scores.enumerated()), id: \.offset) { index, score in
                     // the rule's own words are a sentence or more: the figure is
@@ -232,60 +307,32 @@ private struct BotTemplateReport: View {
                     KitRow(
                         title: BotTemplateResultWords.percent(score.pass),
                         supporting: [
-                            index == 0 ? sidecarText("templates_without_rule") : score.text,
-                            BotTemplateResultWords.facts(score) ?? "",
-                        ].filter { !$0.isEmpty }.joined(separator: "\n"),
+                            wording(index, score),
+                            BotTemplateResultWords.facts(score),
+                            index == 1 && report.isAlwaysRead ? sidecarText("templates_always_read") : nil,
+                            BotTemplateResultWords.opened(score),
+                        ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n"),
                         isWhole: true
                     )
                 }
             }
         }
-        ForEach(report.drafts) { draft in
-            KitSection(
-                title: draft.isForAgents ? sidecarText("templates_agents") : sidecarText("templates_repo_draft")
-            ) {
-                KitGroup {
-                    KitRow(
-                        title: BotTemplateResultWords.verdict(draft.effect), supporting: draft.model, isWhole: true
-                    )
-                    KitRow(
-                        title: sidecarText("templates_pass_rate"),
-                        end: .value(BotTemplateWords.change(
-                            from: BotTemplateResultWords.percent(draft.before.pass),
-                            to: BotTemplateResultWords.percent(draft.after.pass)
-                        ))
-                    )
-                    KitRow(title: sidecarText("templates_changed_rule"), end: .go()) { onDraft(draft) }
-                    if let pull = draft.pull {
-                        BotPullRow(pull: pull)
-                    }
-                }
-            }
+    }
+
+    /// The first is always the runs without it.
+    private func wording(_ index: Int, _ score: BotTemplateResultsScreen.Score) -> String {
+        if index == 0 {
+            return isSkill ? sidecarText("templates_without_skill") : sidecarText("templates_without_rule")
         }
-        measured
+        return isSkill && score.text.isEmpty ? sidecarText("templates_with_skill") : score.text
     }
 
     private var measured: some View {
-        let effect = report.effect
-        return KitSection(title: sidecarText("templates_how_measured")) {
+        KitSection(title: sidecarText("templates_how_measured")) {
             KitGroup {
-                KitRow(
-                    title: sidecarText("templates_interval"),
-                    end: .value([effect.low, effect.high].map(BotTemplateResultWords.percent).joined(separator: " – ")),
-                    isWhole: true
-                )
-                KitRow(
-                    title: sidecarText("templates_margin"),
-                    end: .value(BotTemplateResultWords.percent(effect.margin)), isWhole: true
-                )
-                KitRow(
-                    title: sidecarText("templates_minimum"),
-                    end: .value(BotTemplateResultWords.percent(Double(effect.minimumPoints) / 100)), isWhole: true
-                )
-                KitRow(
-                    title: sidecarText("templates_spread"),
-                    end: .value(BotTemplateResultWords.percent(effect.wordingSpread)), isWhole: true
-                )
+                if let effect = report.effect {
+                    figures(effect)
+                }
                 KitRow(
                     title: sidecarText("templates_runs"), end: .value(report.totalRunCount.formatted()), isWhole: true
                 )
@@ -294,31 +341,84 @@ private struct BotTemplateReport: View {
                     supporting: report.cli.isEmpty ? nil : report.cli, end: .value(report.model), isWhole: true
                 )
                 KitRow(title: sidecarText("templates_tasks"), supporting: BotScheduleWords.list(report.tasks))
-                VStack(alignment: .leading, spacing: 0) {
-                    KitRow(title: sidecarText("programs_file_digest"))
-                    KitCardText(text: report.sha256, isCode: true)
+                if !report.sha256.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        KitRow(title: sidecarText("programs_file_digest"))
+                        KitCardText(text: report.sha256, isCode: true)
+                    }
                 }
             }
         }
     }
+
+    @ViewBuilder
+    private func figures(_ effect: BotTemplateResultsScreen.Effect) -> some View {
+        KitRow(
+            title: sidecarText("templates_interval"),
+            end: .value([effect.low, effect.high].map(BotTemplateResultWords.percent).joined(separator: " – ")),
+            isWhole: true
+        )
+        KitRow(
+            title: sidecarText("templates_margin"),
+            end: .value(BotTemplateResultWords.percent(effect.margin)), isWhole: true
+        )
+        KitRow(
+            title: sidecarText("templates_minimum"),
+            end: .value(BotTemplateResultWords.percent(Double(effect.minimumPoints) / 100)), isWhole: true
+        )
+        KitRow(
+            title: sidecarText("templates_spread"),
+            end: .value(BotTemplateResultWords.percent(effect.wordingSpread)), isWhole: true
+        )
+    }
 }
 
-/// The change a model drafted, what it was drafted from and what it was
-/// measured on.
-private struct BotTemplateDraftSheet: View {
-    let draft: BotTemplateResultsScreen.Draft
+/// What a model wrote, opened from the report: a draft's change, or the whole of
+/// a library's new skill.
+private struct BotTemplateWritten: Identifiable {
+    /// beside the kinds of drafts
+    static let skillId = "skill"
+
+    let id: String
+    let heading: String
+    let lines: [BotDiffLine]
+    let draftedFrom: [String]
+    let measuredOn: [String]
+
+    /// Nil once the report no longer has it.
+    init?(id: String, in report: BotTemplateResultsScreen.Report) {
+        self.id = id
+        if id == Self.skillId {
+            guard let taught = report.taught else { return nil }
+            heading = report.skill
+            lines = taught.lines
+            draftedFrom = taught.draftedFrom
+            measuredOn = report.tasks
+        } else {
+            guard let draft = report.drafts.first(where: { $0.id == id }) else { return nil }
+            heading = sidecarText("templates_changed_rule")
+            lines = draft.lines
+            draftedFrom = draft.draftedFrom
+            measuredOn = draft.measuredOn
+        }
+    }
+}
+
+/// Its lines, what it was drafted from and what it was measured on.
+private struct BotTemplateWrittenSheet: View {
+    let written: BotTemplateWritten
     let onDone: () -> Void
 
     var body: some View {
-        KitSheet(heading: sidecarText("templates_changed_rule")) {
+        KitSheet(heading: written.heading) {
             KitSection {
                 KitGroup {
-                    BotDiffText(lines: draft.lines)
+                    BotDiffText(lines: written.lines)
                         .padding(.top, KitSpace.m)
                 }
             }
-            KitPageNote(BotTemplateWords.named(sidecarText("templates_drafted"), draft.draftedFrom))
-            KitPageNote(BotTemplateWords.named(sidecarText("templates_measured"), draft.measuredOn))
+            KitPageNote(BotTemplateWords.named(sidecarText("templates_drafted"), written.draftedFrom))
+            KitPageNote(BotTemplateWords.named(sidecarText("templates_measured"), written.measuredOn))
         } foot: {
             KitButton(action: KitAction(label: String(localized: "Done"), run: onDone), isFullWidth: true)
         }
@@ -363,6 +463,51 @@ enum BotTemplateResultWords {
         ])
     }
 
+    /// "Opened in 31 of 36 runs", the runs that left no record beside it, and how
+    /// the ones that opened it did, which decides nothing. Nil for a rule.
+    static func opened(_ score: BotTemplateResultsScreen.Score) -> String? {
+        guard let openings = score.openings else { return nil }
+        let lines = [
+            opened(openings),
+            openings.gainPoints.map { sidecarText("templates_opened_gain", points($0)) },
+            openings.gainPoints.map { _ in sidecarText("templates_opened_gain_note") },
+        ].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    /// How often a skill was opened before a draft of it, and after.
+    static func opened(
+        before: BotTemplateResultsScreen.Score, after: BotTemplateResultsScreen.Score
+    ) -> String? {
+        let sides = [before, after].compactMap { $0.openings.flatMap { opened($0) } }
+        return sides.isEmpty ? nil : sides.joined(separator: KitRules.isRightToLeft ? " ← " : " → ")
+    }
+
+    private static func opened(_ openings: BotTemplateResultsScreen.Openings) -> String? {
+        KitRules.facts([
+            openings.known == 0 ? nil : sidecarText("templates_opened", openings.opened, openings.known),
+            openings.notKnown == 0 ? nil : sidecarText("templates_opened_not_known", openings.notKnown),
+        ])
+    }
+
+    /// What a draft is for.
+    static func draft(_ kindId: String) -> String {
+        switch kindId {
+        case SdkSidecarTemplateDraftAgents: return sidecarText("templates_agents")
+        case SdkSidecarTemplateDraftDescription: return sidecarText("templates_draft_description")
+        default: return sidecarText("templates_repo_draft")
+        }
+    }
+
+    /// The verdict, or why a library's first skill has none.
+    static func verdict(_ report: BotTemplateResultsScreen.Report) -> String {
+        if let effect = report.effect {
+            return verdict(effect)
+        }
+        return report.taught?.stateId == SdkSidecarTemplateTeachNotNeeded
+            ? sidecarText("templates_teach_not_needed") : sidecarText("templates_draft_dropped")
+    }
+
     /// "Helps: +14 points", or how far it may help or hurt where nothing was
     /// found.
     static func verdict(_ effect: BotTemplateResultsScreen.Effect) -> String {
@@ -372,6 +517,7 @@ enum BotTemplateResultWords {
         case SdkSidecarTemplateHurts:
             return sidecarText("templates_verdict_points", sidecarText("templates_hurts"), points(effect.gainPoints))
         case SdkSidecarTemplateCostsMore: return sidecarText("templates_costs")
+        case SdkSidecarTemplateRarelyOpened: return sidecarText("templates_rarely_opened")
         default: return sidecarText("templates_verdict_none", effect.upToPoints)
         }
     }

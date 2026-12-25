@@ -72,6 +72,11 @@ struct StorageScreen: SidecarScreenValue {
     var canPair = false
     var pairedCount: Int64 = 0
     var canExport = false
+    /// the plan keeps the storage with us too, and it isn't there yet
+    var canMoveToHosted = false
+    /// what is with us, and what of it the plan includes, 0 for not known
+    var hostedByteCount: Int64 = 0
+    var includedByteCount: Int64 = 0
     var exportWaitsForName = ""
     var export: Export?
     /// some of it couldn't be read
@@ -139,6 +144,9 @@ final class StorageController: SidecarScreenController {
                 canPair: snapshot.canPair,
                 pairedCount: snapshot.pairedCount,
                 canExport: snapshot.canExport,
+                canMoveToHosted: snapshot.canMoveToHosted,
+                hostedByteCount: snapshot.hostedByteCount,
+                includedByteCount: snapshot.includedByteCount,
                 exportWaitsForName: snapshot.exportWaitsForName,
                 export: snapshot.export.map {
                     .init(stateId: $0.stateId, byteCount: $0.byteCount, errorText: $0.errorText)

@@ -29,7 +29,7 @@ struct TeamPlanView: View {
             TeamPlanPage(screen: screen ?? TeamPlanScreen(), controller: controller)
                 .modifier(TeamPlanHandoffs(
                     handoffs: screen?.handoffs ?? [], isPlanOn: screen?.isPlanOn == true, guestId: guestId,
-                    controller: controller, openMove: { open(.storage(.moveForTeam)) }
+                    controller: controller, openMove: { open(.storage(.moveTo(.team))) }
                 ))
         }
         .id(isBeta)

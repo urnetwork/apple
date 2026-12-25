@@ -15,6 +15,7 @@ enum StorageWords {
     static func notice(_ id: String, _ text: String) -> String? {
         switch id {
         case SdkSidecarStorageNoticeNone: return nil
+        case SdkSidecarStorageNoticeNoUnlock: return sidecarText("set_up_error_no_unlock")
         case SdkSidecarStorageNoticeRefused: return text.isEmpty ? sidecarText("storage_act_refused") : text
         default: return sidecarText("storage_act_check")
         }
@@ -38,6 +39,13 @@ enum StorageWords {
         return place.cloudId == SdkSidecarStorageCloudAws
             ? sidecarText("storage_on_cloud_vm_aws", holder, account)
             : sidecarText("storage_on_cloud_vm_gcp", holder, account)
+    }
+
+    /// How much of what the plan includes is used, nil while it isn't known.
+    static func included(_ screen: StorageScreen) -> String? {
+        screen.includedByteCount <= 0 ? nil : sidecarText(
+            "storage_included", sidecarSize(screen.hostedByteCount), sidecarSize(screen.includedByteCount)
+        )
     }
 
     /// ST2: "12 changes waiting for nas", or that nas is away.

@@ -99,6 +99,12 @@ enum StorageMoveWords {
             return sidecarText("storage_export_waits", doneBy(move))
         }
         if let waits = waits(move) { return waits }
+        switch move.phaseId {
+        case SdkSidecarStorageMovePhaseWait: return sidecarText("storage_move_wait_first")
+        case SdkSidecarStorageMovePhaseSwitch: return sidecarText("storage_move_switch")
+        case SdkSidecarStorageMovePhaseTogether: return sidecarText("storage_move_together")
+        default: break
+        }
         guard !move.nowRepoName.isEmpty else { return nil }
         let name = sidecarName(move.nowRepoName)
         guard move.isNowFreeing else { return sidecarText("storage_move_now", name) }
@@ -108,34 +114,60 @@ enum StorageMoveWords {
     }
 
     /// What is lacking for the move to go on, nil for nothing. The device that
-    /// does the moving being away is said apart.
+    /// does the moving being away is said apart, and a removed device is a
+    /// question of its own.
     static func waits(_ move: StorageMoveScreen.Move) -> String? {
         switch move.waitsForId {
-        case SdkSidecarStorageMoveWaitsForConnection where move.isElsewhere,
-             SdkSidecarStorageMoveWaitsForRoom where move.isElsewhere:
-            // the words for these are of "this device", which isn't the one
-            return sidecarText("storage_export_waits", doneBy(move))
         case SdkSidecarStorageMoveWaitsForConnection: return sidecarText("storage_move_wait_connection")
         case SdkSidecarStorageMoveWaitsForUnmetered:
             return sidecarText("storage_move_wait_unmetered", sidecarSize(max(0, move.byteCount - move.movedByteCount)))
-        case SdkSidecarStorageMoveWaitsForRoom: return sidecarText("storage_move_wait_room")
+        case SdkSidecarStorageMoveWaitsForRoom:
+            return move.isElsewhere
+                ? sidecarText("storage_move_wait_room_there", doneBy(move)) : sidecarText("storage_move_wait_room")
         case SdkSidecarStorageMoveWaitsForServer: return sidecarText("storage_move_wait_server")
         case SdkSidecarStorageMoveWaitsForCredit:
-            return sidecarText("storage_move_wait_credit", KitMoney.text(nanoUsd: move.needNanoUsd, form: .balance))
+            return sidecarText("storage_move_wait_credit", missing(nanoUsd: move.needNanoUsd))
+        case SdkSidecarStorageMoveWaitsForPayment: return sidecarText("storage_move_wait_payment")
+        case SdkSidecarStorageMoveWaitsForApproval: return sidecarText("storage_move_wait_approval")
+        case SdkSidecarStorageMoveWaitsForSession:
+            let name = sidecarName(move.waitsForName)
+            return 1 < move.waitsForCount
+                ? sidecarText("storage_move_wait_session_more", name, Int(move.waitsForCount - 1))
+                : sidecarText("storage_move_wait_session", name)
         default: return nil
         }
+    }
+
+    /// Up to the next cent: with less than this it would go on waiting.
+    static func missing(nanoUsd: Int64) -> String {
+        let cent: Int64 = 10_000_000
+        return KitMoney.text(nanoUsd: (nanoUsd + cent - 1) / cent * cent, form: .balance)
     }
 
     /// Why it stopped. The core's own words are English, so a move to our
     /// servers says only what is written here.
     static func failed(_ move: StorageMoveScreen.Move) -> String {
+        guard move.isToPlan else {
+            return move.errorId == "STORAGE_NO_ROOM"
+                ? sidecarText("storage_move_no_room")
+                : move.errorText.isEmpty ? sidecarText("storage_move_stopped") : move.errorText
+        }
+        if move.isElsewhere {
+            return sidecarText("storage_move_stopped_there", doneBy(move))
+        }
         switch move.errorId {
         case "STORAGE_NO_ROOM": return sidecarText("storage_move_no_room")
-        case "STORAGE_REFUSED" where move.reasonId == "upgrade": return sidecarText("storage_move_blocked_refused")
-        default:
-            return move.errorText.isEmpty || move.reasonId == "upgrade"
-                ? sidecarText("storage_move_stopped") : move.errorText
+        case "STORAGE_REFUSED": return sidecarText("storage_move_blocked_refused")
+        default: return sidecarText("storage_move_stopped")
         }
+    }
+
+    /// The message to Support that the person reads and sends.
+    static func toSupport(_ move: StorageMoveScreen.Move) -> String {
+        sidecarText(
+            "storage_move_support_text",
+            move.doneByName.isEmpty ? String(localized: "This device") : move.doneByName, move.supportId
+        )
     }
 
     /// The settings and the devices are with us, and the rest waits for the
@@ -145,45 +177,154 @@ enum StorageMoveWords {
             ? sidecarText("storage_move_unpaid_there", doneBy(move)) : sidecarText("storage_move_unpaid")
     }
 
-    // MARK: the offer, before a Team is paid for
+    // MARK: the offer
 
-    /// Where the storage is now, and why it moves.
-    static func whereItIs(_ move: StorageMoveScreen.Move) -> String {
-        move.blockedId == SdkSidecarStorageMoveBlockedDevice
-            ? sidecarText("storage_move_offer_there", device(move.blockedName))
-            : sidecarText("storage_move_offer_here", sidecarSize(move.byteCount))
+    /// What the page is about: a Team needs the storage with us, and Pro has
+    /// room for it there.
+    static func offerTitle(_ move: StorageMoveScreen.Move) -> String {
+        isForPro(move) ? sidecarText("storage_move_offer_title_pro") : sidecarText("storage_move_offer_title")
     }
 
-    /// What the yes means, a line each. What isn't known isn't said.
-    static func offer(_ move: StorageMoveScreen.Move) -> [String] {
-        [
+    static func offerAction(_ move: StorageMoveScreen.Move) -> String {
+        isForPro(move) ? sidecarText("storage_move_title") : sidecarText("storage_move_offer_action")
+    }
+
+    private static func isForPro(_ move: StorageMoveScreen.Move) -> Bool {
+        move.planId == SdkSidecarStorageMovePlanPro
+    }
+
+    struct OfferLine: Hashable {
+        let text: String
+        var note: String?
+    }
+
+    /// What the yes means, a line each. What isn't known isn't said, but every
+    /// device that it lets in is.
+    static func offer(_ move: StorageMoveScreen.Move) -> [OfferLine] {
+        let isPro = isForPro(move)
+        let size = sidecarSize(move.byteCount)
+        let included = 0 < move.includedByteCount ? sidecarSize(move.includedByteCount) : nil
+        let time = StorageTimeLeft(millis: move.remainingMillis)?.words
+        let files: String
+        if isPro {
+            files = time.map { sidecarText("storage_move_offer_files_time_pro", $0) }
+                ?? sidecarText("storage_move_offer_files_pro")
+        } else {
+            files = time.map { sidecarText("storage_move_offer_files_time", $0) } ?? sidecarText("storage_move_offer_files")
+        }
+        let first: [String?] = [
+            isPro
+                ? included.map { sidecarText("storage_move_offer_here_pro", $0, size) }
+                : sidecarText("storage_move_offer_here", size),
             sidecarText("storage_move_offer_settings"),
-            StorageTimeLeft(millis: move.remainingMillis).map { sidecarText("storage_move_offer_files_time", $0.words) }
-                ?? sidecarText("storage_move_offer_files"),
+            files,
             move.keepsOpen ? sidecarText("storage_move_offer_keep_open") : sidecarText("storage_move_offer_keep_on"),
+            isPro ? nil : included.map { sidecarText("storage_move_offer_included", $0) },
             move.monthNanoUsd <= 0 ? nil : sidecarText(
-                "storage_move_offer_cost", KitMoney.text(nanoUsd: move.monthNanoUsd, form: .balance),
-                sidecarSize(move.byteCount)
+                "storage_move_offer_cost", KitMoney.text(nanoUsd: move.monthNanoUsd, form: .balance)
             ),
+            sidecarText("storage_move_offer_plan_end"),
+        ]
+        let follows = move.devices
+            .filter { !$0.isThisDevice && $0.stateId == SdkSidecarStorageMoveDeviceWaiting }
+            .map { OfferLine(text: sidecarText("storage_move_offer_follows", device($0.name))) }
+        let letIn = move.devices.filter(\.isLetIn).map { device in
+            OfferLine(
+                text: sidecarText("storage_move_offer_let_in", self.device(device.name)),
+                note: device.pairedAt.map { sidecarText("storage_move_offer_paired", day($0)) }
+            )
+        }
+        let last = [
+            move.needsSecond ? sidecarText("storage_move_offer_second") : nil,
             sidecarText("storage_move_offer_no_way_back"),
-        ].compactMap { $0 }
+        ]
+        return first.compactMap { $0 }.map { OfferLine(text: $0) } + follows + letIn
+            + last.compactMap { $0 }.map { OfferLine(text: $0) }
+    }
+
+    /// That nothing goes out before the press, by the button's own name.
+    static func offerEnd(_ move: StorageMoveScreen.Move) -> String {
+        isForPro(move)
+            ? sidecarText("storage_move_offer_nothing_yet", offerAction(move))
+            : sidecarText("storage_move_offer_no_charge", offerAction(move))
+    }
+
+    /// Where the storage is, over a block that sends the person there.
+    static func offerThere(_ move: StorageMoveScreen.Move) -> String? {
+        guard move.blockedId == SdkSidecarStorageMoveBlockedDevice else { return nil }
+        let name = device(move.blockedName)
+        guard isForPro(move) else { return sidecarText("storage_move_offer_there", name) }
+        return move.includedByteCount <= 0
+            ? nil : sidecarText("storage_move_offer_there_pro", sidecarSize(move.includedByteCount), name)
     }
 
     /// Why nothing can be moved now, nil for no reason.
     static func blocked(_ move: StorageMoveScreen.Move) -> String? {
+        let name = device(move.blockedName)
         switch move.blockedId {
         case "": return nil
         case SdkSidecarStorageMoveBlockedDevice:
-            return sidecarText("storage_move_blocked_device", device(move.blockedName))
+            return isForPro(move)
+                ? sidecarText("storage_move_blocked_device_pro", name, sidecarText("storage_move_to_urnetwork"))
+                : sidecarText("storage_move_blocked_device", name)
         case SdkSidecarStorageMoveBlockedOwner: return sidecarText("storage_move_blocked_owner")
-        case SdkSidecarStorageMoveBlockedUpdate:
-            return sidecarText("storage_move_blocked_update", device(move.blockedName))
+        case SdkSidecarStorageMoveBlockedUpdate: return sidecarText("storage_move_blocked_update", name)
+        case SdkSidecarStorageMoveBlockedLetIn: return sidecarText("storage_move_blocked_let_in", name)
+        case SdkSidecarStorageMoveBlockedRepoAdmin: return sidecarText("storage_move_blocked_repo_admin", name)
+        case SdkSidecarStorageMoveBlockedRoom:
+            return move.needByteCount <= 0
+                ? sidecarText("storage_move_wait_room")
+                : sidecarText("storage_move_blocked_room", sidecarSize(move.needByteCount))
         case SdkSidecarStorageMoveBlockedBusy: return sidecarText("storage_move_blocked_busy")
         case SdkSidecarStorageMoveBlockedConnection: return sidecarText("storage_move_wait_connection")
         case SdkSidecarStorageMoveBlockedServer: return sidecarText("storage_move_wait_server")
         default: return sidecarText("storage_move_blocked_refused")
         }
     }
+
+    // MARK: the devices
+
+    static func deviceName(_ device: StorageMoveScreen.Move.Device) -> String {
+        device.isThisDevice ? String(localized: "This device") : self.device(device.name)
+    }
+
+    /// How far a device's part is, nil for one that has none.
+    static func deviceState(_ device: StorageMoveScreen.Move.Device) -> String? {
+        switch device.stateId {
+        case SdkSidecarStorageMoveDeviceMoving:
+            return sidecarText(
+                "storage_move_device_progress", sidecarSize(device.movedByteCount), sidecarSize(device.byteCount)
+            )
+        case SdkSidecarStorageMoveDeviceWaiting:
+            return device.waitsForId == SdkSidecarStorageMoveWaitsForDevice
+                ? sidecarText("storage_move_device_waits") : sidecarText("storage_move_device_waits_payment")
+        case SdkSidecarStorageMoveDevicePaused: return sidecarText("burner_paused")
+        case SdkSidecarStorageMoveDeviceFailed: return sidecarText("storage_move_stopped")
+        case SdkSidecarStorageMoveDeviceMoved: return sidecarText("storage_repo_moved")
+        default: return nil
+        }
+    }
+
+    /// What can't be restored once this device has changed over, while it still
+    /// can be.
+    static func trash(_ move: StorageMoveScreen.Move) -> String? {
+        let phases = [SdkSidecarStorageMovePhaseWait, SdkSidecarStorageMovePhaseFiles]
+        guard move.stepId == SdkSidecarStorageMoveStepMoving, phases.contains(move.phaseId), !move.trashNames.isEmpty
+        else { return nil }
+        return sidecarText("storage_move_trash", list(move.trashNames))
+    }
+
+    private static func reconnect(_ move: StorageMoveScreen.Move) -> String? {
+        let steps = [SdkSidecarStorageMoveStepMoving, SdkSidecarStorageMoveStepDone]
+        return steps.contains(move.stepId) && !move.reconnectNames.isEmpty
+            ? sidecarText("storage_move_reconnect", list(move.reconnectNames)) : nil
+    }
+
+    private static func list(_ names: [String]) -> String {
+        names.map(sidecarName).formatted(.list(type: .and, width: .narrow))
+    }
+
+    private static func day(_ at: Date) -> String { at.formatted(date: .abbreviated, time: .omitted) }
 
     // MARK: going on without the device that did the moving
 
@@ -212,16 +353,25 @@ enum StorageMoveWords {
 
     /// What the person is to know at this step, each in its own words.
     static func notes(_ move: StorageMoveScreen.Move) -> [String] {
+        let isFailed = move.stepId == SdkSidecarStorageMoveStepFailed
         let noRoom = sidecarText("storage_move_no_room")
-        let isSaid = move.stepId == SdkSidecarStorageMoveStepFailed && failed(move) == noRoom
         return [
             step(move),
-            move.hasNoRoom && !isSaid ? noRoom : nil,
+            move.hasNoRoom && !(isFailed && failed(move) == noRoom) ? noRoom : nil,
+            isFailed && move.isToPlan ? stillWorks(move) : nil,
             whose(move),
             move.isElsewhere ? move.heardAt.map { sidecarText("storage_move_heard", sidecarWhen($0)) } : nil,
             move.graceEndsAt.map { sidecarText("storage_ends_on", StorageWords.day($0)) },
             move.readmitCount == 0 ? nil : sidecarText("storage_move_readmit"),
+            move.stepId == SdkSidecarStorageMoveStepDone && 0 < move.keptByteCount
+                ? sidecarText("storage_move_kept", sidecarSize(move.keptByteCount)) : nil,
+            reconnect(move),
         ].compactMap { $0 }
+    }
+
+    private static func stillWorks(_ move: StorageMoveScreen.Move) -> String {
+        move.isElsewhere
+            ? sidecarText("storage_move_still_works_there", doneBy(move)) : sidecarText("storage_move_still_works")
     }
 
     private static func step(_ move: StorageMoveScreen.Move) -> String? {
@@ -238,8 +388,13 @@ enum StorageMoveWords {
         // a move begins there is none
         if !move.doneByName.isEmpty || move.isElsewhere && (move.isAway || move.heardAt != nil) {
             // the steps that it runs in no more say themselves whose they are
-            guard ![SdkSidecarStorageMoveStepUnpaid, SdkSidecarStorageMoveStepDone].contains(move.stepId) else { return nil }
+            let isSaid = [SdkSidecarStorageMoveStepUnpaid, SdkSidecarStorageMoveStepDone].contains(move.stepId)
+                || move.stepId == SdkSidecarStorageMoveStepFailed && move.isToPlan
+            guard !isSaid else { return nil }
             let name = doneBy(move)
+            if move.isToPlan, move.isElsewhere, move.stepId == SdkSidecarStorageMoveStepPaused {
+                return sidecarText("storage_move_open_there", name)
+            }
             if move.isAway {
                 return move.isDoneByPhone
                     ? sidecarText("storage_move_open_there", name) : sidecarText("storage_moving_waits", name)

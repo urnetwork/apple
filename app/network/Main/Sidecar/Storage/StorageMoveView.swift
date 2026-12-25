@@ -12,22 +12,27 @@ import SwiftUI
 import URnetworkSdk
 
 struct StorageMoveView: View {
-    /// the page of the purchase is under this one
-    let isForTeam: Bool
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
+
+    /// what the page was opened for. A Team's is over the page of the purchase
+    let plan: StorageMovePlan?
     let open: SidecarAccountOpen
 
     var body: some View {
-        SidecarScreen(open: { StorageMoveController($0, isForTeam: isForTeam) }) { screen, controller in
+        SidecarScreen(open: { StorageMoveController($0, to: plan) }) { screen, controller in
             let screen = screen ?? StorageMoveScreen()
             Group {
                 if screen.shown.body == .content, let move = screen.move,
                    move.stepId == SdkSidecarStorageMoveStepOffer {
-                    StorageMoveOffer(move: move, screen: screen, controller: controller, onLeave: open.back)
+                    StorageMoveOffer(
+                        move: move, screen: screen, controller: controller, onLeave: open.back, onSupport: { ask(move) }
+                    )
                 } else {
                     StorageMovePage(
                         screen: screen, controller: controller,
-                        onPay: { if isForTeam { open.back() } else { open(.team(.plan)) } },
-                        onCredit: { open(.computeBalance(.home)) }
+                        onPay: { pay(for: screen.move) },
+                        onCredit: { open(.computeBalance(.home)) },
+                        onSupport: { screen.move.map(ask) }
                     )
                 }
             }
@@ -36,6 +41,24 @@ struct StorageMoveView: View {
             .keepsAwake(.move, screen.move?.needsScreen == true)
         }
     }
+
+    private func pay(for move: StorageMoveScreen.Move?) {
+        if plan == .team {
+            open.back()
+        } else if move?.planId == SdkSidecarStorageMovePlanPro {
+            // Account's first page has the plan and its purchase
+            deepLinkRouter.open(.place(.account([])))
+        } else {
+            open(.team(.plan))
+        }
+    }
+
+    /// Support opens with the message in its field, for the person to read and
+    /// send.
+    private func ask(_ move: StorageMoveScreen.Move) {
+        SupportOffer.shared.write(StorageMoveWords.toSupport(move))
+        deepLinkRouter.open(.place(.support([])))
+    }
 }
 
 private struct StorageMovePage: View {
@@ -43,6 +66,7 @@ private struct StorageMovePage: View {
     let controller: StorageMoveController?
     let onPay: () -> Void
     let onCredit: () -> Void
+    let onSupport: () -> Void
 
     @State private var isLostAsked = false
 
@@ -71,6 +95,9 @@ private struct StorageMovePage: View {
             )
         } head: {
             StorageNotice(id: screen.noticeId, text: screen.noticeText) { controller?.dismissNotice() }
+            if screen.shown.body == .content, let move = screen.move {
+                before(move)
+            }
             KitSection {
                 KitRead(shown: screen.shown, words: words, onRetry: { controller?.refresh() }) {
                     if let move = screen.move {
@@ -87,11 +114,19 @@ private struct StorageMovePage: View {
                         KitButton(action: help.action, weight: .text, isBusy: screen.actId == help.actId)
                     }
                 }
+                devices(move)
                 ForEach(Array(StorageMoveWords.notes(move).enumerated()), id: \.offset) { _, note in
                     KitPageNote(note)
                 }
                 if move.stepId == SdkSidecarStorageMoveStepLost {
                     lost(move)
+                }
+                if !move.supportId.isEmpty {
+                    KitSection {
+                        KitButton(
+                            action: KitAction(label: sidecarText("storage_move_support"), run: onSupport), weight: .text
+                        )
+                    }
                 }
             }
         }
@@ -136,8 +171,61 @@ private struct StorageMovePage: View {
             )
         case SdkSidecarStorageMoveWaitsForCredit:
             return (KitAction(label: sidecarText("compute_add_credit"), run: onCredit), nil)
+        case SdkSidecarStorageMoveWaitsForPayment:
+            return (KitAction(label: sidecarText("storage_move_unpaid_action"), run: onPay), nil)
+        case SdkSidecarStorageMoveWaitsForSession where !move.isElsewhere:
+            return (
+                KitAction(label: sidecarText("storage_move_pause_session"), isEnabled: isIdle) {
+                    controller?.pauseSession(move)
+                },
+                SdkSidecarStorageMoveActPauseSession
+            )
         default:
             return nil
+        }
+    }
+
+    /// What the person decides or still can do before this device goes on.
+    @ViewBuilder
+    private func before(_ move: StorageMoveScreen.Move) -> some View {
+        if move.waitsForId == SdkSidecarStorageMoveWaitsForRemovedDevice, !move.isElsewhere {
+            let name = sidecarName(move.waitsForName)
+            KitSection {
+                KitAttention(
+                    title: sidecarText("storage_move_removed_title", name),
+                    message: sidecarText("storage_move_removed_body", name),
+                    actions: [
+                        KitAction(
+                            label: sidecarText("storage_move_removed_remove"), isDanger: true, isEnabled: isIdle,
+                            needsAll: true
+                        ) { controller?.answerRemovedDevice(move, isRemoved: true) },
+                    ],
+                    refuse: KitAction(label: sidecarText("storage_move_removed_keep"), isEnabled: isIdle) {
+                        controller?.answerRemovedDevice(move, isRemoved: false)
+                    }
+                )
+            }
+        }
+        if let trash = StorageMoveWords.trash(move) {
+            KitSection { KitMessage(text: trash, isInCard: true) }
+        }
+    }
+
+    /// Each device's own part of a move to a plan, which it brings in itself.
+    @ViewBuilder
+    private func devices(_ move: StorageMoveScreen.Move) -> some View {
+        let steps = [SdkSidecarStorageMoveStepMoving, SdkSidecarStorageMoveStepDone]
+        if steps.contains(move.stepId), 1 < move.devices.count {
+            KitSection(title: sidecarText("storage_move_devices_title")) {
+                KitGroup {
+                    ForEach(move.devices) { device in
+                        KitRow(
+                            title: StorageMoveWords.deviceName(device),
+                            supporting: StorageMoveWords.deviceState(device), isWhole: true
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -200,7 +288,7 @@ private struct StorageMovePage: View {
     private func state(_ move: StorageMoveScreen.Move) -> some View {
         let progress = KitRules.progress(done: move.movedByteCount, failed: 0, total: move.byteCount)
         let moved = StorageMoveWords.moved(move)
-        let isWaiting = move.isAway || !move.waitsForId.isEmpty
+        let isWaiting = move.isAway || !move.waitsForId.isEmpty || move.phaseId == SdkSidecarStorageMovePhaseWait
         switch move.stepId {
         case SdkSidecarStorageMoveStepNew, SdkSidecarStorageMoveStepReview, SdkSidecarStorageMoveStepClash,
              SdkSidecarStorageMoveStepSettings:

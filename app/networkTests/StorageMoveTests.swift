@@ -3,8 +3,8 @@
 //  networkTests
 //
 //  What the page of a move says, above all of one to our servers: the offer,
-//  what it waits for, whose move it is, and the device that is lost
-//  (decisions 1292 and 1322).
+//  what it waits for, whose move it is, each device's part, and the device that
+//  is lost (decisions 1292, 1322 and 1341).
 //
 
 import Foundation
@@ -23,8 +23,13 @@ struct StorageMoveTests {
             remainingMillis: facts.remainingMillis, movedByteCount: 1_000_000, nowRepoName: "", isNowFreeing: false,
             readmitCount: 0, doneByName: facts.doneByName, isWaiting: false, isDoneByPhone: facts.isDoneByPhone,
             heardAt: facts.heardAt, waitsForId: facts.waitsForId, canUseMobileData: false, keepsOpen: facts.keepsOpen,
-            blockedId: facts.blockedId, blockedName: "Desk", monthNanoUsd: facts.monthNanoUsd,
-            needNanoUsd: 2_500_000_000, hasLostChanges: facts.hasLostChanges, graceEndsAt: nil,
+            blockedId: facts.blockedId, blockedName: "Desk", needByteCount: facts.needByteCount, planId: facts.planId,
+            needsSecond: facts.needsSecond, devices: facts.devices, waitsForName: "Fix the login",
+            waitsForCount: facts.waitsForCount, phaseId: facts.phaseId, trashNames: facts.trashNames,
+            reconnectNames: facts.reconnectNames, keptByteCount: facts.keptByteCount,
+            includedByteCount: facts.includedByteCount, monthNanoUsd: facts.monthNanoUsd,
+            needNanoUsd: 2_500_000_001, supportId: facts.supportId, hasLostChanges: facts.hasLostChanges,
+            graceEndsAt: nil,
             canStart: facts.canStart, canPause: false, canResume: false, notHereId: facts.notHereId,
             reasonId: facts.reasonId, errorId: facts.errorId, errorText: facts.errorText
         )
@@ -40,7 +45,18 @@ struct StorageMoveTests {
         var waitsForId = ""
         var keepsOpen = false
         var blockedId = ""
+        var needByteCount: Int64 = 0
+        var planId = SdkSidecarStorageMovePlanTeam
+        var needsSecond = false
+        var devices: [StorageMoveScreen.Move.Device] = []
+        var waitsForCount: Int64 = 1
+        var phaseId = ""
+        var trashNames: [String] = []
+        var reconnectNames: [String] = []
+        var keptByteCount: Int64 = 0
+        var includedByteCount: Int64 = 0
         var monthNanoUsd: Int64 = 0
+        var supportId = ""
         var hasLostChanges = false
         var canStart = false
         var notHereId = ""
@@ -56,35 +72,93 @@ struct StorageMoveTests {
         }
     }
 
+    private func device(
+        _ name: String, _ stateId: String, waitsForId: String = "", isLetIn: Bool = false, pairedAt: Date? = nil
+    ) -> StorageMoveScreen.Move.Device {
+        .init(
+            id: name, name: name, isThisDevice: name.isEmpty, stateId: stateId, waitsForId: waitsForId,
+            byteCount: 8_000_000, movedByteCount: 2_000_000, isLetIn: isLetIn, pairedAt: pairedAt
+        )
+    }
+
     // MARK: the offer
+
+    private func offer(_ change: (inout Facts) -> Void = { _ in }) -> [String] {
+        StorageMoveWords.offer(move(change)).map(\.text)
+    }
 
     /// What isn't known isn't said, and that there is no way back always is.
     @Test func theOfferSaysAllThatTheYesMeans() {
-        let least = StorageMoveWords.offer(move())
-        #expect(least.count == 4)
-        #expect(least.contains(sidecarText("storage_move_offer_no_way_back")))
+        let least = offer()
+        #expect(least.count == 6)
+        #expect(least.last == sidecarText("storage_move_offer_no_way_back"))
         #expect(least.contains(sidecarText("storage_move_offer_files")))
-        let whole = StorageMoveWords.offer(move {
+        #expect(least.contains(sidecarText("storage_move_offer_plan_end")))
+        let whole = offer {
             $0.remainingMillis = 20 * 60_000
+            $0.includedByteCount = 10_000_000_000
             $0.monthNanoUsd = 1_250_000_000
-        })
-        #expect(whole.count == 5)
+            $0.needsSecond = true
+        }
+        #expect(whole.count == 9)
         #expect(whole.contains { $0.contains("20") })
         #expect(whole.contains { $0.contains("1.25") })
+        #expect(whole.contains(sidecarText("storage_move_offer_included", sidecarSize(10_000_000_000))))
         #expect(!whole.contains(sidecarText("storage_move_offer_files")))
+    }
+
+    /// On Pro nothing is paid for: the files follow at once, and no line and no
+    /// button speaks of a payment.
+    @Test func proIsOfferedWithoutAPayment() {
+        let pro = move { $0.planId = SdkSidecarStorageMovePlanPro }
+        let team = move()
+        #expect(StorageMoveWords.offerTitle(pro) != StorageMoveWords.offerTitle(team))
+        #expect(StorageMoveWords.offerAction(pro) != StorageMoveWords.offerAction(team))
+        #expect(StorageMoveWords.offerEnd(pro).contains(StorageMoveWords.offerAction(pro)))
+        #expect(StorageMoveWords.offerEnd(team).contains(StorageMoveWords.offerAction(team)))
+        #expect(offer { $0.planId = SdkSidecarStorageMovePlanPro }.contains(sidecarText("storage_move_offer_files_pro")))
+        // what the plan includes stands in the first line, or no such line does
+        let first = offer {
+            $0.planId = SdkSidecarStorageMovePlanPro
+            $0.includedByteCount = 10_000_000_000
+        }.first
+        #expect(first?.contains(sidecarSize(10_000_000_000)) == true)
+        #expect(first?.contains(sidecarSize(4_000_000)) == true)
+        #expect(offer { $0.planId = SdkSidecarStorageMovePlanPro }.first == sidecarText("storage_move_offer_settings"))
     }
 
     /// Where the app does the moving, it has to stay open: on a Mac too.
     @Test func theOfferSaysToKeepTheAppOpenWhereItDoesTheMoving() {
-        let app = StorageMoveWords.offer(move { $0.keepsOpen = true })
+        let app = offer { $0.keepsOpen = true }
         #expect(app.contains(sidecarText("storage_move_offer_keep_open")))
         #expect(!app.contains(sidecarText("storage_move_offer_keep_on")))
-        #expect(StorageMoveWords.offer(move()).contains(sidecarText("storage_move_offer_keep_on")))
+        #expect(offer().contains(sidecarText("storage_move_offer_keep_on")))
+    }
+
+    /// The yes gives just the devices that stand there full access.
+    @Test func theOfferNamesEachDeviceThatItLetsIn() {
+        let paired = Date(timeIntervalSince1970: 1_766_600_000)
+        let lines = StorageMoveWords.offer(move {
+            $0.devices = [
+                device("", SdkSidecarStorageMoveDeviceWaiting),
+                device("Laptop", SdkSidecarStorageMoveDeviceWaiting, isLetIn: true, pairedAt: paired),
+                device("Tablet", SdkSidecarStorageMoveDeviceNone, isLetIn: true),
+            ]
+        })
+        let letIn = ["Laptop", "Tablet"].map { sidecarText("storage_move_offer_let_in", sidecarName($0)) }
+        #expect(lines.filter { letIn.contains($0.text) }.count == 2)
+        #expect(lines.first { $0.text == letIn[0] }?.note != nil)
+        #expect(lines.first { $0.text == letIn[1] }?.note == nil)
+        // only one with a storage of its own follows, and this device doesn't
+        let follows = lines.filter { $0.text == sidecarText("storage_move_offer_follows", sidecarName("Laptop")) }
+        #expect(follows.count == 1)
+        #expect(lines.count == offer().count + 3)
     }
 
     @Test func eachBlockSaysWhy() {
         let ids = [
             SdkSidecarStorageMoveBlockedDevice, SdkSidecarStorageMoveBlockedOwner, SdkSidecarStorageMoveBlockedUpdate,
+            SdkSidecarStorageMoveBlockedLetIn, SdkSidecarStorageMoveBlockedRepoAdmin, SdkSidecarStorageMoveBlockedRoom,
             SdkSidecarStorageMoveBlockedBusy, SdkSidecarStorageMoveBlockedConnection,
             SdkSidecarStorageMoveBlockedServer, SdkSidecarStorageMoveBlockedRefused,
         ]
@@ -95,24 +169,26 @@ struct StorageMoveTests {
         #expect(
             StorageMoveWords.blocked(move { $0.blockedId = "new" }) == sidecarText("storage_move_blocked_refused")
         )
+        let room = StorageMoveWords.blocked(move {
+            $0.blockedId = SdkSidecarStorageMoveBlockedRoom
+            $0.needByteCount = 3_000_000
+        })
+        #expect(room?.contains(sidecarSize(3_000_000)) == true)
         // the storage is on the device that can move it, and not on this one
-        #expect(
-            StorageMoveWords.whereItIs(move { $0.blockedId = SdkSidecarStorageMoveBlockedDevice }).contains("Desk")
-        )
-        #expect(!StorageMoveWords.whereItIs(move()).contains("Desk"))
+        let there = StorageMoveWords.offerThere(move { $0.blockedId = SdkSidecarStorageMoveBlockedDevice })
+        #expect(there?.contains("Desk") == true)
+        #expect(StorageMoveWords.offerThere(move { $0.blockedId = SdkSidecarStorageMoveBlockedBusy }) == nil)
     }
 
     /// The yes names what was shown, and waits until all of it was on the
     /// screen: there is no way back.
     @Test @MainActor func theOffersYesWaitsForItsEnd() {
-        func agree(_ move: StorageMoveScreen.Move, actId: String = "") -> KitAction {
-            var screen = StorageMoveScreen()
-            screen.actId = actId
-            return StorageMoveOffer(move: move, screen: screen, controller: nil, onLeave: {}).agree
-        }
-        #expect(agree(move { $0.canStart = true }).needsAll)
+        let offered = StorageMoveOffer(
+            move: move { $0.canStart = true }, screen: StorageMoveScreen(), controller: nil, onLeave: {}, onSupport: {}
+        )
+        #expect(offered.agree.needsAll)
         // no controller to tell
-        #expect(!agree(move { $0.canStart = true }).isEnabled)
+        #expect(!offered.agree.isEnabled)
     }
 
     // MARK: while it moves
@@ -121,32 +197,85 @@ struct StorageMoveTests {
         let ids = [
             SdkSidecarStorageMoveWaitsForConnection, SdkSidecarStorageMoveWaitsForUnmetered,
             SdkSidecarStorageMoveWaitsForRoom, SdkSidecarStorageMoveWaitsForServer, SdkSidecarStorageMoveWaitsForCredit,
+            SdkSidecarStorageMoveWaitsForPayment, SdkSidecarStorageMoveWaitsForApproval,
+            SdkSidecarStorageMoveWaitsForSession,
         ]
         let words = ids.compactMap { id in StorageMoveWords.activity(move { $0.waitsForId = id }) }
         #expect(Set(words).count == ids.count)
         #expect(StorageMoveWords.activity(move()) == nil)
-        // what is left to send, and what is missing
+        // what is left to send
         #expect(words[1].contains(sidecarSize(3_000_000)))
-        #expect(words[4].contains("2.5"))
+        // up to the cent: with less it would go on waiting
+        #expect(words[4].contains("2.51"))
+        #expect(StorageMoveWords.missing(nanoUsd: 2_500_000_000) == StorageMoveWords.missing(nanoUsd: 2_490_000_001))
+        // the sessions beside the first are counted
+        let sessions = StorageMoveWords.activity(move {
+            $0.waitsForId = SdkSidecarStorageMoveWaitsForSession
+            $0.waitsForCount = 3
+        })
+        #expect(sessions?.contains("Fix the login") == true)
+        #expect(sessions?.contains("2") == true)
+    }
+
+    /// The person's second device says what happens on it, once nothing is
+    /// waited for.
+    @Test func theSecondDeviceSaysWhatHappensOnIt() {
+        let ids = [
+            SdkSidecarStorageMovePhaseWait, SdkSidecarStorageMovePhaseSwitch, SdkSidecarStorageMovePhaseTogether,
+        ]
+        let words = ids.compactMap { id in StorageMoveWords.activity(move { $0.phaseId = id }) }
+        #expect(Set(words).count == ids.count)
+        #expect(StorageMoveWords.activity(move { $0.phaseId = SdkSidecarStorageMovePhaseFiles }) == nil)
+        #expect(
+            StorageMoveWords.activity(move {
+                $0.phaseId = SdkSidecarStorageMovePhaseSwitch
+                $0.waitsForId = SdkSidecarStorageMoveWaitsForServer
+            }) == sidecarText("storage_move_wait_server")
+        )
+    }
+
+    /// What is in the trash is said while it can still be restored.
+    @Test func theTrashIsSaidWhileItCanBeRestored() {
+        func trash(_ phaseId: String) -> String? {
+            StorageMoveWords.trash(move {
+                $0.phaseId = phaseId
+                $0.trashNames = ["Notes", "Photos"]
+            })
+        }
+        for phaseId in [SdkSidecarStorageMovePhaseWait, SdkSidecarStorageMovePhaseFiles] {
+            #expect(trash(phaseId)?.contains("Notes") == true)
+            #expect(trash(phaseId)?.contains("Photos") == true)
+        }
+        #expect(trash(SdkSidecarStorageMovePhaseSwitch) == nil)
+        #expect(StorageMoveWords.trash(move { $0.phaseId = SdkSidecarStorageMovePhaseWait }) == nil)
+    }
+
+    @Test func eachDevicesPartIsSaid() {
+        let states = [
+            device("a", SdkSidecarStorageMoveDeviceMoving),
+            device("a", SdkSidecarStorageMoveDeviceWaiting, waitsForId: SdkSidecarStorageMoveWaitsForDevice),
+            device("a", SdkSidecarStorageMoveDeviceWaiting), device("a", SdkSidecarStorageMoveDevicePaused),
+            device("a", SdkSidecarStorageMoveDeviceFailed), device("a", SdkSidecarStorageMoveDeviceMoved),
+        ]
+        let words = states.compactMap(StorageMoveWords.deviceState)
+        #expect(Set(words).count == states.count)
+        #expect(words[0].contains(sidecarSize(2_000_000)))
+        #expect(words[0].contains(sidecarSize(8_000_000)))
+        #expect(StorageMoveWords.deviceState(device("a", SdkSidecarStorageMoveDeviceNone)) == nil)
+        #expect(StorageMoveWords.deviceName(device("", SdkSidecarStorageMoveDeviceMoving)) == String(localized: "This device"))
     }
 
     /// "This device is almost full" is of the device that does the moving, and
     /// the person may read it on another.
     @Test func anotherDevicesNeedIsNotSaidOfThisOne() {
-        for id in [SdkSidecarStorageMoveWaitsForConnection, SdkSidecarStorageMoveWaitsForRoom] {
-            let here = StorageMoveWords.activity(move { $0.waitsForId = id })
-            let there = StorageMoveWords.activity(move {
-                $0.waitsForId = id
-                $0.elsewhere()
-            })
-            #expect(there != here)
-            #expect(there?.contains("Pocket") == true)
-            // what a screen reader is told as it changes says the same
-            #expect(StorageMoveWords.waits(move {
-                $0.waitsForId = id
-                $0.elsewhere()
-            }) == there)
-        }
+        let id = SdkSidecarStorageMoveWaitsForRoom
+        let here = StorageMoveWords.activity(move { $0.waitsForId = id })
+        let there = StorageMoveWords.activity(move {
+            $0.waitsForId = id
+            $0.elsewhere()
+        })
+        #expect(there != here)
+        #expect(there?.contains("Pocket") == true)
     }
 
     /// The screen stays on only while this app moves something, and may go off
@@ -186,6 +315,11 @@ struct StorageMoveTests {
         #expect(
             notes { $0.elsewhere(isPhone: true); $0.waitsForId = away } == [sidecarText("storage_move_open_there", name)]
         )
+        // one that is paused goes on only there
+        #expect(
+            notes { $0.elsewhere(); $0.stepId = SdkSidecarStorageMoveStepPaused }
+                == [sidecarText("storage_move_open_there", name)]
+        )
         let heard = notes { $0.elsewhere(); $0.waitsForId = away; $0.heardAt = Date(timeIntervalSinceNow: -7200) }
         #expect(heard.count == 2)
         // on the device itself: that the app has to stay open
@@ -221,6 +355,34 @@ struct StorageMoveTests {
         #expect(words("STORAGE_REFUSED") == sidecarText("storage_move_blocked_refused"))
         #expect(words("new") == sidecarText("storage_move_stopped"))
         #expect(words("new", reasonId: "designated") == "the core's own")
+        let there = StorageMoveWords.failed(move {
+            $0.stepId = SdkSidecarStorageMoveStepFailed
+            $0.errorId = "STORAGE_NO_ROOM"
+            $0.elsewhere()
+        })
+        #expect(there == sidecarText("storage_move_stopped_there", sidecarName("Pocket")))
+    }
+
+    /// The person reads it before it goes out: which device, and a reason that
+    /// holds no name of a file.
+    @Test @MainActor func aMessageToSupportNamesTheDeviceAndTheReason() {
+        let here = StorageMoveWords.toSupport(move { $0.supportId = SdkSidecarStorageMoveStepFailed })
+        #expect(here.contains(String(localized: "This device")))
+        #expect(here.contains(SdkSidecarStorageMoveStepFailed))
+        let there = StorageMoveWords.toSupport(move {
+            $0.supportId = SdkSidecarStorageMoveStepFailed
+            $0.elsewhere()
+        })
+        #expect(there.contains("Pocket"))
+
+        let offer = SupportOffer()
+        #expect(offer.take(after: "") == nil)
+        offer.write(here)
+        #expect(offer.take(after: "Hello") == "Hello\n\n\(here)")
+        // once, and never twice in the field
+        #expect(offer.take(after: "") == nil)
+        offer.write(here)
+        #expect(offer.take(after: here) == nil)
     }
 
     @Test func noRoomIsSaidOnce() {
@@ -231,8 +393,22 @@ struct StorageMoveTests {
                 $0.errorId = errorId
             })
         }
-        #expect(notes("STORAGE_NO_ROOM").isEmpty)
-        #expect(notes("") == [sidecarText("storage_move_no_room")])
+        let works = sidecarText("storage_move_still_works")
+        #expect(notes("STORAGE_NO_ROOM") == [works])
+        #expect(notes("") == [sidecarText("storage_move_no_room"), works])
+    }
+
+    /// What stayed on the device, and what the person connects again.
+    @Test func aFinishedMoveSaysWhatIsLeftToDo() {
+        let notes = StorageMoveWords.notes(move {
+            $0.stepId = SdkSidecarStorageMoveStepDone
+            $0.keptByteCount = 3_000_000
+            $0.reconnectNames = ["GitHub"]
+        })
+        #expect(notes.count == 2)
+        #expect(notes[0].contains(sidecarSize(3_000_000)))
+        #expect(notes[1].contains("GitHub"))
+        #expect(StorageMoveWords.notes(move { $0.stepId = SdkSidecarStorageMoveStepDone }).isEmpty)
     }
 
     // MARK: a device that is lost

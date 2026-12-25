@@ -61,10 +61,36 @@ struct StorageMoveScreen: SidecarScreenValue {
         /// device that it is about
         var blockedId = ""
         var blockedName = ""
-        /// what the storage costs a month from the person's credit, and how
-        /// much credit is missing, 0 for not known
+        /// the room that is missing on this device, 0 for not known
+        var needByteCount: Int64 = 0
+        /// what the storage is offered a place in, an SdkSidecarStorageMovePlan*
+        var planId = ""
+        /// another admin has to approve it too
+        var needsSecond = false
+        /// each device that brings a storage in, this one first, and at the
+        /// offer each that gets full access
+        var devices: [Device] = []
+        /// the session or the removed device that it waits for, and how many
+        /// sessions there are
+        var waitsForName = ""
+        var waitsForCount: Int64 = 0
+        /// an SdkSidecarStorageMovePhase*
+        var phaseId = ""
+        /// what can't be restored once this device has changed over, and what
+        /// the person connects again after it
+        var trashNames: [String] = []
+        var reconnectNames: [String] = []
+        /// what stays on the device because it couldn't be read or compared
+        var keptByteCount: Int64 = 0
+        /// what the plan keeps without credit, what the storage above it costs
+        /// a month from the person's credit, and how much credit is missing; 0
+        /// for not known
+        var includedByteCount: Int64 = 0
         var monthNanoUsd: Int64 = 0
         var needNanoUsd: Int64 = 0
+        /// the reason for a message to Support, "" while the person or time can
+        /// help it
+        var supportId = ""
         /// without the device that is lost, changes to the network could be
         /// missing too
         var hasLostChanges = false
@@ -79,6 +105,27 @@ struct StorageMoveScreen: SidecarScreenValue {
         var reasonId = ""
         var errorId = ""
         let errorText: String
+
+        /// One device's part of a move to a plan's storage.
+        struct Device: Identifiable {
+            let id: String
+            /// "" for this one
+            let name: String
+            let isThisDevice: Bool
+            /// an SdkSidecarStorageMoveDevice*
+            let stateId: String
+            /// an SdkSidecarStorageMoveWaitsFor*
+            let waitsForId: String
+            let byteCount: Int64
+            let movedByteCount: Int64
+            /// the yes gives it full access, and when it was paired
+            let isLetIn: Bool
+            let pairedAt: Date?
+        }
+
+        /// It goes to our servers for a plan, and not from one device to
+        /// another.
+        var isToPlan: Bool { reasonId == "upgrade" }
 
         /// Another device does it, or this one can't.
         var isElsewhere: Bool { !notHereId.isEmpty }
@@ -136,14 +183,16 @@ struct StorageMoveScreen: SidecarScreenValue {
 
 final class StorageMoveController: SidecarScreenController {
     private let moving: SdkSidecarStorageMoveViewController
-    /// the person came from the purchase of a Team, which needs the storage on
-    /// our servers, and the controller wasn't told yet
-    private var looksForTeam: Bool
 
-    init?(_ source: SidecarSource, isForTeam: Bool) {
+    init?(_ source: SidecarSource, to plan: StorageMovePlan?) {
         guard let moving = source.sidecar.openStorageMoveViewController(source.api) else { return nil }
         self.moving = moving
-        looksForTeam = isForTeam
+        // it may be asked before the start, and once for each controller
+        switch plan {
+        case .team: moving.lookForTeam()
+        case .pro: moving.lookForPro()
+        case nil: break
+        }
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -151,14 +200,7 @@ final class StorageMoveController: SidecarScreenController {
         return { sub?.close() }
     }
 
-    func start() {
-        moving.start()
-        if looksForTeam {
-            looksForTeam = false
-            moving.lookForTeam()
-        }
-    }
-
+    func start() { moving.start() }
     func stop() { moving.stop() }
     func close() { moving.close() }
 
@@ -217,6 +259,12 @@ final class StorageMoveController: SidecarScreenController {
     func resume(_ move: StorageMoveScreen.Move) { moving.resume(move.key) }
     /// Holds for this move alone.
     func useMobileData(_ move: StorageMoveScreen.Move) { moving.useMobileData(move.key) }
+    /// Pauses the session that this device's change waits for.
+    func pauseSession(_ move: StorageMoveScreen.Move) { moving.pauseSession(move.key) }
+    /// A device that was removed here alone leaves the network, or stays in it.
+    func answerRemovedDevice(_ move: StorageMoveScreen.Move, isRemoved: Bool) {
+        moving.answerRemovedDevice(move.key, remove: isRemoved)
+    }
     /// The person says that the device that does the moving is lost.
     func goOnWithoutDevice(_ move: StorageMoveScreen.Move) { moving.goOnWithout(move.planVersion) }
     func dismissNotice() { moving.dismissNotice() }
@@ -266,6 +314,24 @@ private extension StorageMoveScreen.Move {
         keepsOpen = move.keepOpen
         blockedId = move.blockedId
         blockedName = move.blockedName
+        needByteCount = move.needByteCount
+        planId = move.planId
+        needsSecond = move.needsSecond
+        devices = sidecarValues(move.devices?.len(), { move.devices?.get($0) }) {
+            .init(
+                id: $0.key, name: $0.name, isThisDevice: $0.thisDevice, stateId: $0.stateId,
+                waitsForId: $0.waitsForId, byteCount: $0.byteCount, movedByteCount: $0.movedByteCount,
+                isLetIn: $0.letsIn, pairedAt: sidecarDate(millis: $0.pairedAtMillis)
+            )
+        }
+        waitsForName = move.waitsForName
+        waitsForCount = move.waitsForCount
+        phaseId = move.phaseId
+        trashNames = move.trashNames.map(sidecarStrings) ?? []
+        reconnectNames = move.reconnectNames.map(sidecarStrings) ?? []
+        keptByteCount = move.keptByteCount
+        includedByteCount = move.includedByteCount
+        supportId = move.supportId
         monthNanoUsd = move.monthNanoUsd
         needNanoUsd = move.needNanoUsd
         hasLostChanges = move.lostChanges

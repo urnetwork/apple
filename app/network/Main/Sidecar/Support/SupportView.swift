@@ -69,6 +69,7 @@ private struct SupportPage: View {
     @State private var query = ""
     @State private var text: String
     @State private var inView = SupportInView()
+    @ObservedObject private var offer = SupportOffer.shared
 
     init(screen: SupportScreen, controller: SupportController?) {
         self.screen = screen
@@ -96,11 +97,24 @@ private struct SupportPage: View {
         .modifier(SupportTyping(text: $text, draft: screen.draft, draftVersion: screen.draftVersion) {
             controller?.setDraft($0)
         })
+        .onAppear { takeOffer() }
+        .onChange(of: offer.text) { _ in takeOffer() }
+        .onChange(of: hasComposer) { _ in takeOffer() }
         .onChange(of: query) { controller?.search($0) }
         .sidecarSheet(sheet, id: \.id, onClose: closeSheet) { sheet in
             content(of: sheet)
         }
         .kitConfirmation($confirmation)
+    }
+
+    /// After this update: a draft of before may come into the field with it.
+    private func takeOffer() {
+        guard hasComposer else { return }
+        Task { @MainActor in
+            if let offered = offer.take(after: text) {
+                text = offered
+            }
+        }
     }
 
     private var hasComposer: Bool {

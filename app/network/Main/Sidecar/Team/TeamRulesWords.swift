@@ -1,0 +1,283 @@
+//
+//  TeamRulesWords.swift
+//  URnetwork
+//
+//  What the page of the Team's access rules says (DESIGN-UI TM7). An answer
+//  that can't be given is never said to be a no, and a thing that a newer sdk
+//  names is said to be unknown, never guessed.
+//
+
+import Foundation
+import URnetworkSdk
+
+enum TeamRulesWords {
+    static func read(_ screen: TeamRulesScreen) -> KitReadWords {
+        TeamRolesWords.read(screen.shown)
+    }
+
+    /// The list's place where it has no rule.
+    static func none(_ screen: TeamRulesScreen) -> String {
+        if screen.isRoleGone {
+            return sidecarText("team_role_gone")
+        }
+        return !screen.query.isEmpty
+            ? sidecarText("bot_agents_no_match")
+            : sidecarText(screen.role == nil ? "team_rules_empty" : "team_role_no_rules")
+    }
+
+    // MARK: whom to choose
+
+    static func title(_ choice: TeamRulesScreen.Choice) -> String {
+        switch choice.kindId {
+        case SdkSidecarTeamAccessBuiltIn:
+            return TeamWords.role(choice.roleId)
+        case SdkSidecarTeamAccessDevice:
+            return choice.name.isEmpty ? sidecarText("approval_field_device") : sidecarName(choice.name)
+        default:
+            return sidecarName(choice.name)
+        }
+    }
+
+    /// What it is, which tells two of one name apart.
+    static func facts(_ choice: TeamRulesScreen.Choice) -> String? {
+        switch choice.kindId {
+        case SdkSidecarTeamAccessGroup: return sidecarText("approval_field_group")
+        case SdkSidecarTeamAccessTag: return sidecarText("team_role_tag")
+        case SdkSidecarTeamAccessDevice:
+            return KitRules.facts([
+                choice.email.isEmpty ? nil : sidecarAddress(choice.email),
+                choice.address.isEmpty ? nil : sidecarAddress(choice.address),
+                choice.name.isEmpty ? TeamWords.shortId(choice.id) : nil,
+            ])
+        default: return nil
+        }
+    }
+
+    // MARK: the check
+
+    /// nil for one that isn't a port.
+    static func port(_ typed: String) -> Int64? {
+        let typed = typed.trimmingCharacters(in: .whitespaces)
+        // Int64 reads "+443" too, and a keyboard may write its own digits
+        guard !typed.isEmpty, typed.allSatisfy(\.isWholeNumber),
+              let port = Int64(typed.compactMap(\.wholeNumberValue).map(String.init).joined()),
+              (1...65535).contains(port)
+        else { return nil }
+        return port
+    }
+
+    static func answer(_ answer: TeamRulesScreen.Answer) -> String {
+        switch answer.id {
+        case SdkSidecarTeamAccessAllowed: return sidecarText("team_rules_allowed")
+        case SdkSidecarTeamAccessDenied: return sidecarText("team_rules_denied")
+        default: return sidecarText("team_rules_unknown")
+        }
+    }
+
+    /// Why; nil where the answer stands alone, as with a reason of a newer sdk.
+    static func reason(_ answer: TeamRulesScreen.Answer) -> String? {
+        switch answer.reasonId {
+        case SdkSidecarTeamAccessReasonRule:
+            return sidecarText(answer.isGranted ? "team_rules_why_approved" : "team_rules_why_rule")
+        case SdkSidecarTeamAccessReasonNoRule: return sidecarText("team_rules_why_none")
+        case SdkSidecarTeamAccessReasonOwnDevices: return sidecarText("team_rules_why_own_devices")
+        case SdkSidecarTeamAccessReasonShared: return sidecarText("team_rules_why_shared")
+        case SdkSidecarTeamAccessReasonSealed: return sidecarText("team_rules_why_sealed")
+        default:
+            return device(answer.reasonId) == nil
+                ? TeamRolesWords.unread(answer.reasonId) : sidecarText("team_rules_why_device")
+        }
+    }
+
+    /// What keeps one of the two devices out, beside its name; nil for another
+    /// reason.
+    static func device(_ reasonId: String) -> String? {
+        switch reasonId {
+        case SdkSidecarTeamAccessReasonUnadmitted: return sidecarText("team_rules_not_let_in")
+        case SdkSidecarTeamAccessReasonRevoked: return sidecarText("other_device_revoked")
+        case SdkSidecarTeamAccessReasonExpired: return String(localized: "Expired")
+        case SdkSidecarTeamAccessReasonParked: return String(localized: "Waiting for approval")
+        case SdkSidecarTeamAccessReasonSuspended: return sidecarText("bridge_device_suspended")
+        default: return nil
+        }
+    }
+
+    /// An answer for a role is about somebody who has that alone.
+    static func about(_ asker: TeamRulesScreen.Choice?) -> String? {
+        guard let asker, asker.kindId != SdkSidecarTeamAccessDevice else { return nil }
+        return sidecarText("team_rules_about_role")
+    }
+
+    // MARK: the switch for people's own Bot sessions
+
+    static func isOn(_ own: TeamRulesScreen.OwnSessions) -> Bool? {
+        switch own.stateId {
+        case SdkSidecarTeamOwnSessionsOn: return true
+        case SdkSidecarTeamOwnSessionsOff, SdkSidecarTeamOwnSessionsEnclavesOff: return false
+        default: return nil
+        }
+    }
+
+    /// Under the switch: what being off means, and why it can't be changed.
+    static func notes(_ own: TeamRulesScreen.OwnSessions) -> [String] {
+        [
+            own.stateId == SdkSidecarTeamOwnSessionsSome ? sidecarText("team_rules_own_sessions_some") : nil,
+            sidecarText("team_rules_own_sessions_off"),
+            reason(own),
+        ].compactMap { $0 }
+    }
+
+    private static func reason(_ own: TeamRulesScreen.OwnSessions) -> String? {
+        switch own.reasonId {
+        case SdkSidecarTeamOwnSessionsEnclavesOff: return sidecarText("team_rules_enclaves_off")
+        case SdkSidecarTeamRulesNoPolicy: return sidecarText("team_rules_no_policy")
+        default: return TeamWords.reason(own.reasonId)
+        }
+    }
+
+    // MARK: a change of the rules
+
+    /// What it does; nil for one that this app has no word for, which nobody
+    /// may confirm here.
+    static func effect(_ change: TeamRulesScreen.Change) -> String? {
+        switch change.changeId {
+        case SdkSidecarTeamRulesOwnSessionsOn: return sidecarText("team_rules_own_sessions")
+        case SdkSidecarTeamRulesOwnSessionsOff: return sidecarText("team_rules_own_sessions_off")
+        default: return nil
+        }
+    }
+
+    /// Why nothing was saved.
+    static func refusal(_ change: TeamRulesScreen.Change) -> String {
+        switch change.errorId {
+        case SdkSidecarTeamRulesErrorDevice: return sidecarText("team_rules_not_here")
+        case SdkSidecarTeamErrorRole: return sidecarText("team_reason_role")
+        case SdkSidecarTeamOwnSessionsEnclavesOff: return sidecarText("team_rules_enclaves_off")
+        case SdkSidecarTeamRulesNoPolicy: return sidecarText("team_rules_no_policy")
+        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        default: return sidecarText("storage_act_refused")
+        }
+    }
+
+    /// Settings that the save leaves out, with who signed them.
+    static func leftOut(_ record: TeamRulesScreen.LeftOut) -> KitFact {
+        let name: String
+        switch record.recordId {
+        case "service_settings": name = sidecarText("team_rules_left_services")
+        case "versioning_rules": name = sidecarText("team_rules_left_versions")
+        default: name = sidecarText("team_rules_left_other")
+        }
+        return KitFact(label: name, value: record.signer.map(subject) ?? "")
+    }
+
+    // MARK: a change that waits for another admin
+
+    /// Whom or what it is about: a person by their address, a device by its
+    /// name.
+    static func subject(_ subject: TeamRulesScreen.Subject) -> String {
+        guard !subject.deviceId.isEmpty else { return TeamWords.person(subject.email) }
+        return subject.deviceName.isEmpty ? sidecarText("approval_field_device") : sidecarName(subject.deviceName)
+    }
+
+    /// Beside it: whose device, and an id where nothing else names it.
+    static func facts(_ subject: TeamRulesScreen.Subject) -> String? {
+        KitRules.facts([
+            subject.isMe ? sidecarText("team_people_you") : nil,
+            subject.deviceId.isEmpty || subject.isMe || subject.email.isEmpty ? nil : sidecarAddress(subject.email),
+            subject.deviceId.isEmpty
+                ? TeamWords.personId(subject.email, id: subject.memberId)
+                : subject.deviceName.isEmpty ? TeamWords.shortId(subject.deviceId) : nil,
+        ])
+    }
+
+    static func title(_ change: TeamRulesScreen.Waiting) -> String {
+        switch change.changeId {
+        case SdkSidecarTeamChangeRoles: return sidecarText("team_change_roles")
+        case SdkSidecarTeamChangeMemberAdmit: return sidecarText("team_change_member_admit")
+        case SdkSidecarTeamChangeMemberRemove: return sidecarText("team_remove")
+        case SdkSidecarTeamChangeDeviceAdmit: return sidecarText("team_change_device_admit")
+        case SdkSidecarTeamChangeDeviceRevoke: return sidecarText("team_change_device_revoke")
+        case SdkSidecarTeamChangeSuspend: return sidecarText("team_change_suspend")
+        case SdkSidecarTeamChangeUnsuspend: return sidecarText("team_change_unsuspend")
+        default: return sidecarText("team_change_other")
+        }
+    }
+
+    /// In the list: whom it is about, and how far it is.
+    static func line(_ change: TeamRulesScreen.Waiting) -> String? {
+        let whom = change.subject.map(subject)
+            // of several people the page names each
+            ?? (change.roles.count == 1 ? change.roles[0].person.map(subject) : nil)
+        return KitRules.facts([whom, signatures(change)])
+    }
+
+    static func signatures(_ change: TeamRulesScreen.Waiting) -> String {
+        sidecarText("team_change_signatures", change.signedCount.formatted(), change.neededCount.formatted())
+    }
+
+    /// What it changes, all of it.
+    static func facts(_ change: TeamRulesScreen.Waiting) -> [KitFact] {
+        var facts: [KitFact] = []
+        if let subject = change.subject {
+            facts.append(KitFact(
+                label: sidecarText(subject.deviceId.isEmpty ? "approval_field_member" : "approval_field_device"),
+                value: KitRules.facts([Self.subject(subject), Self.facts(subject)]) ?? ""
+            ))
+        }
+        if !change.roleId.isEmpty {
+            facts.append(KitFact(label: sidecarText("team_change_role"), value: TeamWords.role(change.roleId)))
+        }
+        if !change.tags.isEmpty {
+            facts.append(KitFact(
+                label: sidecarText("team_change_tags"), value: sidecarAddress(change.tags.joined(separator: ", "))
+            ))
+        }
+        for role in change.roles {
+            facts.append(KitFact(
+                label: role.person.map(subject) ?? sidecarText("approval_field_member"),
+                value: sidecarText("team_change_from_to", TeamWords.role(role.before), TeamWords.role(role.after))
+            ))
+        }
+        if let needed = change.needed {
+            facts.append(KitFact(
+                label: sidecarText("team_change_needed"),
+                value: sidecarText("team_change_from_to", needed.before.formatted(), needed.after.formatted())
+            ))
+        }
+        return facts
+    }
+
+    /// Who signed one of its signatures.
+    static func signer(_ signer: TeamRulesScreen.Subject) -> (title: String, facts: String?) {
+        (
+            // the person is who signed, and the device says where
+            signer.email.isEmpty && !signer.deviceId.isEmpty ? subject(signer) : TeamWords.person(signer.email),
+            KitRules.facts([
+                signer.isMe ? sidecarText("team_people_you") : nil,
+                signer.email.isEmpty || signer.deviceName.isEmpty ? nil : sidecarName(signer.deviceName),
+                signer.isRecovery ? sidecarText("team_change_recovery") : nil,
+            ])
+        )
+    }
+
+    /// When it ends, and what it waits for beside signatures.
+    static func notes(_ change: TeamRulesScreen.Waiting) -> [String] {
+        [
+            change.isCompromised ? sidecarText("team_change_compromised") : nil,
+            change.waitsForTime ? sidecarText("team_change_recovery_wait") : nil,
+            change.endsAt.map {
+                sidecarText("team_change_ends", $0.formatted(date: .abbreviated, time: .shortened))
+            },
+        ].compactMap { $0 }
+    }
+
+    /// Why this person can't sign it here; nil where nothing is in the way.
+    static func reason(_ change: TeamRulesScreen.Waiting) -> String? {
+        switch change.reasonId {
+        case SdkSidecarTeamChangeSigned: return sidecarText("team_change_signed")
+        case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
+        case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")
+        default: return TeamWords.reason(change.reasonId)
+        }
+    }
+}

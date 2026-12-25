@@ -1,0 +1,141 @@
+//
+//  TeamRulesChangeView.swift
+//  URnetwork
+//
+//  The switch for people's own Bot sessions (DESIGN-UI TM7), and the one
+//  confirmation of every change of the access rules: what it adds and takes
+//  out, as the policy writes it, and then what became of it.
+//
+
+import SwiftUI
+import URnetworkSdk
+
+struct TeamOwnSessionsSection: View {
+    let own: TeamRulesScreen.OwnSessions
+    /// a change is shown already
+    let isBusy: Bool
+    let controller: TeamRulesController?
+
+    var body: some View {
+        KitSection {
+            KitGroup {
+                KitRow(
+                    title: sidecarText("team_rules_own_sessions"),
+                    end: end,
+                    isEnabled: own.reasonId.isEmpty && !isBusy && controller != nil,
+                    isWhole: true
+                )
+            }
+            ForEach(TeamRulesWords.notes(own), id: \.self) { KitNote(text: $0).padding(.top, KitSpace.s) }
+        }
+    }
+
+    /// Where rules let some people alone it is neither on nor off, and each
+    /// way is offered.
+    private var end: KitEnd {
+        if let isOn = TeamRulesWords.isOn(own) {
+            return .toggle(isOn: isOn) { controller?.askOwnSessions(isOn: $0) }
+        }
+        return .menu(
+            [
+                KitAction(label: sidecarText("team_rules_own_sessions_everyone"), isEnabled: own.reasonId.isEmpty) {
+                    controller?.askOwnSessions(isOn: true)
+                },
+                KitAction(label: sidecarText("team_rules_own_sessions_nobody"), isEnabled: own.reasonId.isEmpty) {
+                    controller?.askOwnSessions(isOn: false)
+                },
+            ],
+            label: sidecarText("team_rules_own_sessions")
+        )
+    }
+}
+
+extension View {
+    /// The change over the page while there is one.
+    func teamRulesChange(_ change: TeamRulesScreen.Change?, controller: TeamRulesController?) -> some View {
+        sidecarSheet(change, id: { "\($0.id)" }, onClose: { change.map { controller?.close($0) } }) { change in
+            TeamRulesChangeSheet(change: change, controller: controller)
+        }
+    }
+}
+
+private struct TeamRulesChangeSheet: View {
+    let change: TeamRulesScreen.Change
+    let controller: TeamRulesController?
+
+    private var isSaving: Bool { change.stateId == SdkSidecarTeamRulesStepSaving }
+    private var isAsked: Bool { change.stateId == SdkSidecarTeamRulesStepConfirm || isSaving }
+    private var isRead: Bool { change.stateId == SdkSidecarTeamRulesStepReading }
+
+    var body: some View {
+        KitSheet(heading: sidecarText("team_rules_change"), request: isAsked ? AnyHashable(asked) : nil) {
+            content
+        } foot: {
+            if isAsked || isRead {
+                KitButtonPair(
+                    secondary: KitAction(label: String(localized: "Cancel"), isEnabled: !isSaving) {
+                        controller?.close(change)
+                    },
+                    primary: KitAction(
+                        label: String(localized: "Save"),
+                        // nobody agrees to what this app can't say
+                        isEnabled: change.stateId == SdkSidecarTeamRulesStepConfirm
+                            && TeamRulesWords.effect(change) != nil,
+                        needsAll: true
+                    ) { controller?.confirm(change) },
+                    isBusy: isSaving
+                )
+            } else {
+                TeamDone { controller?.close(change) }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(isSaving)
+        .privacySensitive()
+    }
+
+    /// All that Save agrees to.
+    private var asked: [String] {
+        ["\(change.id)", change.changeId] + change.added + ["-"] + change.removed
+            + change.leftOut.map(\.recordId)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch change.stateId {
+        case SdkSidecarTeamRulesStepReading:
+            KitSection { KitSkeleton(count: 2) }
+        case SdkSidecarTeamRulesStepDone:
+            KitSection { KitPlainText(text: sidecarText("team_rules_saved")) }
+        case SdkSidecarTeamRulesStepChanged:
+            KitSection { KitPlainText(text: sidecarText("team_rules_changed")) }
+        case SdkSidecarTeamRulesStepConfirm, SdkSidecarTeamRulesStepSaving:
+            KitSection {
+                KitPlainText(text: TeamRulesWords.effect(change) ?? sidecarText("team_change_not_shown"))
+            }
+            rules("team_rules_added", change.added)
+            rules("team_rules_removed", change.removed)
+            if !change.leftOut.isEmpty {
+                KitSection(title: sidecarText("approval_field_left_out"), note: sidecarText("team_rules_left_out")) {
+                    KitGroup { KitFacts(facts: change.leftOut.map(TeamRulesWords.leftOut)) }
+                }
+            }
+        default:
+            KitSection { KitPlainText(text: TeamRulesWords.refusal(change)) }
+        }
+    }
+
+    /// Exactly as the policy has them.
+    @ViewBuilder
+    private func rules(_ title: String, _ rules: [String]) -> some View {
+        if !rules.isEmpty {
+            KitSection(title: sidecarText(title)) {
+                KitGroup {
+                    ForEach(Array(rules.enumerated()), id: \.offset) { _, rule in
+                        KitCardText(text: rule, isCode: true)
+                    }
+                }
+            }
+        }
+    }
+}

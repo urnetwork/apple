@@ -22,7 +22,8 @@ enum TeamRolesWords {
         )
     }
 
-    private static func unread(_ errorId: String) -> String? {
+    /// Nil where the policy can be read.
+    static func unread(_ errorId: String) -> String? {
         switch errorId {
         case SdkSidecarTeamAccessNotHeld: return sidecarText("team_roles_not_held")
         case SdkSidecarTeamAccessUpgrade: return sidecarText("team_roles_upgrade")
@@ -33,6 +34,10 @@ enum TeamRolesWords {
     }
 
     static func isBuiltIn(_ role: TeamRolesScreen.Role) -> Bool { role.kindId == SdkSidecarTeamAccessBuiltIn }
+
+    static func isKnown(_ role: TeamRolesScreen.Role) -> Bool {
+        [SdkSidecarTeamAccessBuiltIn, SdkSidecarTeamAccessGroup, SdkSidecarTeamAccessTag].contains(role.kindId)
+    }
 
     /// A built-in role by the app's word for it, a group or a tag by its own
     /// name.
@@ -45,23 +50,18 @@ enum TeamRolesWords {
         isBuiltIn(role) ? "" : sidecarText("team_roles_policy_groups")
     }
 
-    /// Under its name: what it is, who keeps it, and how many hold it.
+    /// Under its name: how many hold it, a tag's devices, what it reaches, and
+    /// who keeps it.
     static func facts(_ role: TeamRolesScreen.Role) -> String? {
-        KitRules.facts([
-            kind(role),
-            role.isFromDirectory ? sidecarText("team_role_directory") : nil,
-            role.kindId == SdkSidecarTeamAccessTag ? nil : sidecarText("burner_group_people", role.personCount),
-            sidecarText("team_roles_devices", role.deviceCount),
+        let isTag = role.kindId == SdkSidecarTeamAccessTag
+        return KitRules.facts([
+            isTag ? sidecarText("team_role_tag") : nil,
+            isTag
+                ? sidecarText("team_roles_devices", role.deviceCount)
+                : sidecarText("burner_group_people", role.personCount),
             sidecarText("team_roles_rule_count", role.ruleCount),
+            role.isFromDirectory ? sidecarText("team_role_directory") : nil,
         ])
-    }
-
-    private static func kind(_ role: TeamRolesScreen.Role) -> String? {
-        switch role.kindId {
-        case SdkSidecarTeamAccessGroup: return sidecarText("approval_field_group")
-        case SdkSidecarTeamAccessTag: return sidecarText("team_role_tag")
-        default: return nil
-        }
     }
 
     /// No role has a range of its own yet, and one of a newer sdk isn't guessed.
@@ -69,24 +69,15 @@ enum TeamRolesWords {
         rangeId == SdkSidecarTeamRangeNone ? sidecarText("team_roles_range_none") : nil
     }
 
-    /// The Team's block, with the part that stays with its services apart.
-    static func addresses(_ addresses: TeamRolesScreen.Addresses) -> [KitFact] {
-        [
-            KitFact(label: sidecarText("team_roles_block"), value: sidecarAddress(addresses.block)),
-            addresses.services.isEmpty ? nil : KitFact(
-                label: sidecarText("team_roles_block_services"), value: sidecarAddress(addresses.services)
-            ),
-        ].compactMap { $0 }
-    }
-
     static func taken(_ addresses: TeamRolesScreen.Addresses) -> String {
         sidecarText("team_roles_block_taken", addresses.taken.formatted(), addresses.limit.formatted())
     }
 
-    /// A search is there once the list is longer than what a person sees whole,
-    /// and as long as it narrows the list.
+    /// A large list has a search, and it stays as long as it narrows the list.
     static func hasSearch<Row: SidecarRow>(_ rows: SidecarRows<Row>, query: String) -> Bool {
-        !query.isEmpty || ![.empty, .small].contains(KitRules.tier(count: rows.edges.totalCount ?? rows.rows.count))
+        guard query.isEmpty else { return true }
+        // the sdk doesn't count one that has no end yet
+        return rows.edges.totalCount.map { KitRules.tier(count: $0) == .large } ?? rows.edges.hasOlder
     }
 
     // MARK: one role
@@ -129,37 +120,6 @@ enum TeamRolesWords {
         }
     }
 
-    static func title(_ rule: TeamRolesScreen.Rule) -> String {
-        rule.name.isEmpty ? sidecarText("team_role_rule_number", rule.number.formatted()) : rule.name
-    }
-
-    /// What the rule lets its holders do. Everything that narrows it is said.
-    static func facts(_ rule: TeamRolesScreen.Rule) -> [KitFact] {
-        let reaches = KitRules.facts([
-            rule.to.joined(separator: ", "),
-            rule.allow.joined(separator: ", "),
-            // the policy's own word for the way there
-            rule.via.isEmpty ? nil : "via " + rule.via.joined(separator: ", "),
-        ])
-        return [
-            reaches.map { KitFact(label: sidecarText("approval_field_reaches"), value: sidecarAddress($0)) },
-            rule.ports.isEmpty ? nil : KitFact(
-                label: sidecarText("approval_field_ports"), value: sidecarAddress(rule.ports.joined(separator: ", "))
-            ),
-        ].compactMap { $0 }
-    }
-
-    /// When it counts, and what its writer noted.
-    static func notes(_ rule: TeamRolesScreen.Rule) -> [String] {
-        [
-            rule.kindId == SdkSidecarTeamAccessRuleRequest ? sidecarText("team_role_rule_request") : nil,
-            rule.isExpired
-                ? String(localized: "Expired")
-                : rule.until.map { sidecarText("bot_thr_until", $0.formatted(date: .abbreviated, time: .shortened)) },
-            rule.note.isEmpty ? nil : rule.note,
-        ].compactMap { $0 }
-    }
-
     /// Where the page has only the first of them.
     static func more(shown: Int, of total: Int64) -> String? {
         shown < total
@@ -168,35 +128,38 @@ enum TeamRolesWords {
 
     // MARK: who holds it
 
-    /// A person by their address, a device by its name.
+    /// A person by their address, a device by its name, else by its id.
     static func title(_ holder: TeamRolesScreen.Holder) -> String {
-        holder.isPerson || holder.deviceName.isEmpty ? TeamWords.person(holder.email) : holder.deviceName
+        guard !holder.isPerson else { return TeamWords.person(holder.email) }
+        guard holder.deviceName.isEmpty else { return sidecarName(holder.deviceName) }
+        return TeamWords.shortId(holder.deviceId) ?? sidecarText("approval_field_device")
     }
 
     static func facts(_ holder: TeamRolesScreen.Holder) -> String? {
-        let me = holder.isMe ? sidecarText("team_people_you") : nil
         guard holder.isPerson else {
             return KitRules.facts([
-                holder.deviceName.isEmpty ? TeamWords.shortId(holder.id) : nil,
                 holder.address.isEmpty ? nil : sidecarAddress(holder.address),
-                me ?? (holder.email.isEmpty || holder.deviceName.isEmpty ? nil : sidecarAddress(holder.email)),
-                holder.isTemporary ? sidecarText("team_key_ephemeral") : nil,
+                holder.email.isEmpty ? nil : sidecarAddress(holder.email),
+                holder.isTemporary ? sidecarText("team_role_temporary_device") : nil,
                 state(holder.stateId),
             ])
         }
         return KitRules.facts([
-            me,
+            holder.isMe ? sidecarText("team_people_you") : nil,
             TeamWords.personId(holder.email, id: holder.memberId),
-            holder.isInTeam ? sidecarText("team_roles_devices", holder.deviceCount) : sidecarText("team_role_not_in_team"),
-            holder.isInTeam && !holder.isInForce ? sidecarText("team_role_not_in_force") : nil,
+            0 < holder.deviceCount ? sidecarText("team_roles_devices", holder.deviceCount) : nil,
+            !holder.isInTeam
+                ? sidecarText("team_role_not_in_team")
+                : holder.isInForce ? nil : sidecarText("team_role_not_in_force"),
         ])
     }
 
     private static func state(_ id: String) -> String? {
         switch id {
         case "": return nil
-        case SdkSidecarTeamAccessDeviceSuspended: return sidecarText("connections_suspended")
-        case SdkSidecarTeamAccessDeviceParked: return sidecarText("bot_wait_parked")
+        case SdkSidecarTeamAccessDeviceSuspended: return sidecarText("bridge_device_suspended")
+        // somebody has to let it in anew
+        case SdkSidecarTeamAccessDeviceParked: return String(localized: "Waiting for approval")
         case SdkSidecarTeamAccessDeviceExpired: return String(localized: "Expired")
         // it may not be used, and this app can't say why
         default: return sidecarText("sidecar_state_unavailable")

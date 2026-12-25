@@ -4,16 +4,17 @@
 //
 //  Ask to be let in (DESIGN-UI TM2), for the first device of a person who
 //  joined a Team: their invitation, and then this device's safety number, which
-//  the person who invited them compares. It opens from the page of a device that
-//  waits.
+//  the person who invited them compares. It opens by itself once they went to
+//  the Team they joined, from the Team's page, and from the page of a device
+//  that waits.
 //
 
 import SwiftUI
 import URnetworkSdk
 
 struct TeamAskView: View {
-    /// to the page that led here
-    let back: () -> Void
+    /// to the page that led here, nil for none under this one
+    let back: (() -> Void)?
     /// leaves both
     let close: () -> Void
 
@@ -32,7 +33,7 @@ private struct TeamAskPage: View {
 
     let screen: TeamAskScreen
     let controller: TeamAskController?
-    let back: () -> Void
+    let back: (() -> Void)?
     let close: () -> Void
 
     /// a secret: it is in this field alone, and gone once it was used
@@ -48,13 +49,20 @@ private struct TeamAskPage: View {
             .kitFoot(isShown: host.opened != nil && screen.shown.body == .content && isFormShown) {
                 TeamFoot(
                     note: screen.refusal?.words,
-                    action: KitAction(label: sidecarText("team_ask"), isEnabled: screen.canAsk, run: ask),
+                    action: KitAction(
+                        label: sidecarText(screen.isWaiting ? "team_ask_again" : "team_ask"),
+                        isEnabled: screen.canAsk, run: ask
+                    ),
                     isBusy: screen.isAsking
                 )
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Back", action: back)
+                    if let back {
+                        Button("Back", action: back)
+                    } else {
+                        Button("Close", action: close)
+                    }
                 }
             }
             .onAppear {
@@ -62,14 +70,16 @@ private struct TeamAskPage: View {
                 leaveOnceIn(host.state)
             }
             .onChange(of: host.state) { leaveOnceIn($0) }
+            // read in the background after a sign-in, so it can come after the page
+            .onChange(of: signIn) { _ in takeHeld() }
             .onChange(of: invite) { invite in
                 // the field that was emptied after the use says nothing
                 if !invite.isEmpty || !screen.isAsked {
                     controller?.set(invite: invite)
                 }
             }
-            .onChange(of: screen.isAsked) { isAsked in
-                if isAsked {
+            .onChange(of: screen.isSpent) { isSpent in
+                if isSpent {
                     TeamInvitationHeld.shared.forget()
                     invite = ""
                     isAskingAgain = false
@@ -136,10 +146,14 @@ private struct TeamAskPage: View {
         if screen.safetyNumber.isEmpty {
             KitPageNote(sidecarText("waiting_no_number"))
         } else {
-            KitSection(title: sidecarText("team_wait_number"), note: sidecarText("team_ask_compare")) {
+            KitPageNote(sidecarText("team_ask_compare"))
+            KitSection {
                 KitGroup {
                     KitCardText(text: TeamSafetyNumber.lines(of: screen.safetyNumber), isCode: true)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: sidecarText("team_wait_number")))
+                .accessibilityValue(Text(verbatim: TeamSafetyNumber.lines(of: screen.safetyNumber)))
             }
         }
     }
@@ -168,11 +182,15 @@ private struct TeamAskPage: View {
         }
     }
 
+    /// Who is signed in, and to which network; nil until it was read.
+    private var signIn: TeamInvitationHeld.SignIn? {
+        let jwt = deviceManager.parsedJwt
+        return TeamInvitationHeld.SignIn(networkId: jwt?.networkId?.idStr, userId: jwt?.userId?.idStr)
+    }
+
     /// The invitation they joined with a moment ago, where this is that sign-in.
     private func takeHeld() {
-        guard let controller, invite.isEmpty else { return }
-        let jwt = deviceManager.parsedJwt
-        let signIn = TeamInvitationHeld.SignIn(networkId: jwt?.networkId?.idStr, userId: jwt?.userId?.idStr)
+        guard let controller, invite.isEmpty, !screen.isSpent else { return }
         if let held = TeamInvitationHeld.shared.invitation(for: signIn) {
             invite = held.text
             controller.set(invite: held.text)

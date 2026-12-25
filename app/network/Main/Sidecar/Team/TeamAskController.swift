@@ -28,8 +28,11 @@ struct TeamAskScreen: SidecarScreenValue {
     var isAsking: Bool { stateId == SdkSidecarTeamStepSending }
     /// The invitation was used, and the sdk needs it no more.
     var isAsked: Bool { stateId == SdkSidecarTeamStepDone }
-    var isWaiting: Bool { deviceId == SdkSidecarTeamAskWaits }
+    /// It asked, also where the read after it isn't here yet.
+    var isWaiting: Bool { !isIn && (deviceId == SdkSidecarTeamAskWaits || isAsked) }
     var isIn: Bool { deviceId == SdkSidecarTeamAskIn }
+    /// The invitation has done its part.
+    var isSpent: Bool { isAsked || isIn }
 
     /// What is wrong with the invitation that was typed, nil for nothing.
     var inviteError: String? {

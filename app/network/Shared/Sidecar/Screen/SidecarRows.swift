@@ -120,6 +120,17 @@ struct SidecarRows<Row: SidecarRow> {
     }
 }
 
+extension SidecarRows {
+    /// The same window without the rows that the app can't draw, such as a kind
+    /// that a newer sdk names. For the drawing alone: the next read's edits
+    /// count from every row.
+    func showing(_ isShown: (Row) -> Bool) -> SidecarRows {
+        var next = self
+        next.rows = rows.filter(isShown)
+        return next
+    }
+}
+
 extension SidecarRows: Equatable {
     /// By the rows' keys and versions, never their content.
     static func == (left: SidecarRows, right: SidecarRows) -> Bool {

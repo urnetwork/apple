@@ -42,7 +42,10 @@ extension EnvironmentValues {
 /// sign-in (SidecarSignIn).
 struct SidecarEntryHost: ViewModifier {
     @Environment(\.sidecarSignIn) private var signIn
+    @EnvironmentObject private var deviceManager: DeviceManager
     @State private var isShown = false
+    /// another of these pages led to the one that shows
+    @State private var isFromPage = false
     /// stays while the sheet slides away
     @State private var page = SidecarEntryPage.setUp
     /// what waits for the sheet to be gone: the window can't ask over it
@@ -51,11 +54,13 @@ struct SidecarEntryHost: ViewModifier {
     func body(content: Content) -> some View {
         // read here, for the sheet to be drawn again with it
         let page = self.page
+        let isFromPage = self.isFromPage
         content
-            .environment(\.sidecarEnter) { page in
-                self.page = page
-                isShown = true
-            }
+            .environment(\.sidecarEnter, enter)
+            // whoever joined a Team and went to it asks to be let in there, with
+            // the invitation they joined with
+            .onAppear(perform: askOnceJoined)
+            .onChange(of: networkSignIn) { _ in askOnceJoined() }
             .signedInSheet(isPresented: $isShown, onDismiss: {
                 let run = next
                 next = nil
@@ -77,11 +82,14 @@ struct SidecarEntryHost: ViewModifier {
                             close: close
                         )
                     case .askTeam:
-                        TeamAskView(back: { self.page = .waiting }, close: close)
+                        TeamAskView(back: isFromPage ? { self.page = .waiting } : nil, close: close)
                     }
                 }
                 // from the one to the other, in the sheet that is open
-                .environment(\.sidecarEnter) { self.page = $0 }
+                .environment(\.sidecarEnter) { page in
+                    self.isFromPage = true
+                    self.page = page
+                }
                 .environment(\.sidecarSignIn, signIn.map { signIn in
                     SidecarSignIn(
                         addSignIn: { leave(for: signIn.addSignIn) },
@@ -92,6 +100,25 @@ struct SidecarEntryHost: ViewModifier {
                 .frame(minWidth: 400, idealWidth: TabletLayout.contentWidth, minHeight: 480)
                 #endif
             }
+    }
+
+    private func enter(_ page: SidecarEntryPage) {
+        isFromPage = false
+        self.page = page
+        isShown = true
+    }
+
+    /// Who is signed in, and to which network; nil until it was read, in the
+    /// background after a sign-in.
+    private var networkSignIn: TeamInvitationHeld.SignIn? {
+        let jwt = deviceManager.parsedJwt
+        return TeamInvitationHeld.SignIn(networkId: jwt?.networkId?.idStr, userId: jwt?.userId?.idStr)
+    }
+
+    private func askOnceJoined() {
+        if !isShown, TeamInvitationHeld.shared.shows(for: networkSignIn) {
+            enter(.askTeam)
+        }
     }
 
     private func close() {

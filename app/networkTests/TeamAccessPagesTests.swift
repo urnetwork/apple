@@ -1,0 +1,157 @@
+//
+//  TeamAccessPagesTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+/// What the pages of a Team's roles, of its access rules and of a device that
+/// asks to be let in say, where the sdk leaves it to the app (TM2, TM5 to TM7).
+struct TeamAccessPagesTests {
+
+    // MARK: roles
+
+    private func role(_ id: String, kind: String) -> TeamRolesScreen.Role {
+        .init(
+            id: id, version: 1, kindId: kind, roleId: "", name: id, isFromDirectory: false,
+            personCount: 0, deviceCount: 0, ruleCount: 0, rangeId: ""
+        )
+    }
+
+    /// A newer sdk names other kinds, and none may stand under a heading that
+    /// isn't its own. The next read's edits still count from every row.
+    @Test func aKindThatTheAppDoesNotKnowStaysOutOfTheList() {
+        var held = SidecarRows<TeamRolesScreen.Role>()
+        let rows = [
+            role("own", kind: "of a newer sdk"), role("owner", kind: SdkSidecarTeamAccessBuiltIn),
+            role("design", kind: SdkSidecarTeamAccessGroup), role("db", kind: SdkSidecarTeamAccessTag),
+        ]
+        let isFitting = held.apply(
+            reset: true, edits: [SidecarRowEdit(start: 0, removed: 0, added: 4)], count: 4, edges: .init()
+        ) { rows[$0] }
+        #expect(isFitting)
+        #expect(held.showing(TeamRolesWords.isKnown).rows.map(\.id) == ["owner", "design", "db"])
+        #expect(held.rows.count == 4)
+    }
+
+    /// A field over a short list only stands in the way.
+    @Test func onlyALargeListHasASearch() {
+        func rows(_ count: Int) -> SidecarRows<TeamRolesScreen.Role> {
+            var rows = SidecarRows<TeamRolesScreen.Role>()
+            _ = rows.apply(reset: true, edits: [], count: 0, edges: .init(totalCount: count)) { _ in nil }
+            return rows
+        }
+        #expect(!TeamRolesWords.hasSearch(rows(7), query: ""))
+        #expect(!TeamRolesWords.hasSearch(rows(100), query: ""))
+        #expect(TeamRolesWords.hasSearch(rows(101), query: ""))
+        // it narrowed the list, and it is the way back
+        #expect(TeamRolesWords.hasSearch(rows(1), query: "design"))
+    }
+
+    // MARK: access rules
+
+    private func rule(_ change: (SdkSidecarTeamAccessRuleRow) -> Void) -> TeamRule {
+        let row = SdkSidecarTeamAccessRuleRow()
+        row.number = 3
+        row.kindId = SdkSidecarTeamAccessRuleGrant
+        change(row)
+        return TeamRule(row)
+    }
+
+    /// People speak of a rule by its number, so a name never hides it.
+    @Test func aRuleSaysItsNumberBesideItsName() {
+        let named = rule { $0.name = "On call" }
+        #expect(named.title.contains("3"))
+        #expect(named.title.contains("On call"))
+        #expect(rule { _ in }.title.contains("3"))
+    }
+
+    @Test func aRuleSaysThatSomebodyApprovesFirstAndThatItEnded() {
+        let request = rule {
+            $0.kindId = SdkSidecarTeamAccessRuleRequest
+            $0.expired = true
+            $0.note = "until the move is over"
+        }
+        #expect(request.notes == [
+            sidecarText("team_role_rule_request"), String(localized: "Expired"), "until the move is over",
+        ])
+        #expect(rule { _ in }.notes.isEmpty)
+    }
+
+    @Test func aPortIsReadInEveryScriptAndNothingElseIsOne() {
+        #expect(TeamRulesWords.port("443") == 443)
+        #expect(TeamRulesWords.port(" 22 ") == 22)
+        #expect(TeamRulesWords.port("٤٤٣") == 443)
+        for typed in ["", " ", "0", "65536", "+443", "-1", "4 43", "22,80", "ssh", "99999999999999999999"] {
+            #expect(TeamRulesWords.port(typed) == nil, "\(typed)")
+        }
+    }
+
+    private func answer(_ id: String, _ reasonId: String) -> TeamRulesScreen.Answer {
+        .init(id: id, reasonId: reasonId, isOfHost: false, rule: nil, isGranted: false, signedAt: nil)
+    }
+
+    /// "This device can't tell" is never said as a no.
+    @Test func whatIsNotKnownIsNoRefusal() {
+        let denied = TeamRulesWords.answer(answer(SdkSidecarTeamAccessDenied, SdkSidecarTeamAccessReasonNoRule))
+        for id in [SdkSidecarTeamAccessUnknown, "", "of a newer sdk"] {
+            #expect(TeamRulesWords.answer(answer(id, "")) != denied, "\(id)")
+        }
+        #expect(TeamRulesWords.reason(answer(SdkSidecarTeamAccessUnknown, "of a newer sdk")) == nil)
+    }
+
+    /// An answer for a role says that it is about somebody with that alone.
+    @Test func anAnswerForARoleSaysWhomItIsAbout() {
+        func choice(_ kind: String) -> TeamRulesScreen.Choice {
+            .init(id: "1", kindId: kind, roleId: "", name: "design", email: "", address: "")
+        }
+        #expect(TeamRulesWords.about(choice(SdkSidecarTeamAccessGroup)) != nil)
+        #expect(TeamRulesWords.about(choice(SdkSidecarTeamAccessDevice)) == nil)
+        #expect(TeamRulesWords.about(nil) == nil)
+    }
+
+    /// Nobody may agree to a change that this app can't put in words.
+    @Test func aChangeOfTheRulesThatHasNoWordsHasNoEffect() {
+        func change(_ id: String) -> TeamRulesScreen.Change {
+            .init(id: 1, changeId: id, stateId: "", added: [], removed: [], leftOut: [], errorId: "")
+        }
+        #expect(TeamRulesWords.effect(change(SdkSidecarTeamRulesOwnSessionsOn)) != nil)
+        #expect(TeamRulesWords.effect(change(SdkSidecarTeamRulesOwnSessionsOff)) != nil)
+        #expect(TeamRulesWords.effect(change("of a newer sdk")) == nil)
+    }
+
+    /// A key of the policy may look like one of the page's own.
+    @Test func whatIsOpenBesideTheRulesIsFoundAgain() {
+        for detail in [
+            TeamRulesDetail.check, .rule("grant 3"), .rule("check"), .rule("change 1"), .change("rule 1"), .change(""),
+        ] {
+            #expect(TeamRulesDetail(detail.key) == detail, "\(detail.key)")
+        }
+        #expect(TeamRulesDetail("of an older app") == nil)
+    }
+
+    // MARK: asking to be let in
+
+    @Test func aDeviceThatAskedWaitsBeforeTheNextReadSaysSo() {
+        var screen = TeamAskScreen()
+        #expect(!screen.isWaiting && !screen.isSpent)
+        screen.stateId = SdkSidecarTeamStepDone
+        #expect(screen.isWaiting && screen.isSpent)
+        // let in meanwhile: nothing waits, and the invitation is of no use
+        screen.deviceId = SdkSidecarTeamAskIn
+        #expect(!screen.isWaiting && screen.isSpent)
+        screen.stateId = SdkSidecarTeamStepEdit
+        #expect(!screen.isWaiting && screen.isSpent)
+    }
+
+    @Test func whatWaitsWithoutAPageIsNotDrawn() {
+        var screen = TeamScreen()
+        screen.waits = [
+            .init(id: SdkSidecarTeamAttentionWaiting, count: 2), .init(id: "of a newer sdk", count: 1),
+        ]
+        #expect(screen.shownWaits.map(\.id) == [SdkSidecarTeamAttentionWaiting])
+    }
+}

@@ -37,21 +37,6 @@ struct TeamRefusal: Equatable {
     }
 }
 
-/// A thing the sdk gives once, such as a new auth key or the sign-in of
-/// another network. It is copied, drawn as a code or handed on, and never in a
-/// description of what holds it.
-struct TeamSecret: Equatable, CustomStringConvertible, CustomReflectable {
-    let text: String
-
-    init?(_ text: String) {
-        guard !text.isEmpty else { return nil }
-        self.text = text
-    }
-
-    var description: String { "secret" }
-    var customMirror: Mirror { Mirror(self, children: [:]) }
-}
-
 extension TeamJoinScreen {
     /// Where every seat was taken, the person is in the Team and has no access
     /// yet.

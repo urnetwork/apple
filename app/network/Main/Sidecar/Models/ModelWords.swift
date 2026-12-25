@@ -44,6 +44,10 @@ enum ModelWords {
 
     static func group(_ groupId: String) -> String {
         switch groupId {
+        case SdkSidecarModelGroupEnterprise: return sidecarText("model_tier_enterprise")
+        case SdkSidecarModelGroupLight: return sidecarText("model_tier_light")
+        case SdkSidecarModelGroupNotPrivate: return sidecarText("model_tier_not_private")
+        // the groups of a daemon that is older than the tiers
         case SdkSidecarModelGroupDevice: return sidecarText("picker_group_device")
         case SdkSidecarModelGroupTee: return sidecarText("picker_group_tee")
         case SdkSidecarModelGroupPlans: return sidecarText("picker_group_plans")
@@ -122,7 +126,9 @@ enum ModelWords {
             saysWhy ? why(row.whyId) : nil,
             KitRules.facts([
                 price(row),
-                row.isLocal ? nil : row.privacy,
+                // the pill says who can read it; a daemon that has none says it
+                // in its own words
+                row.isLocal || !row.tierId.isEmpty ? nil : row.privacy,
                 row.holder,
                 row.isAnySeller ? sidecarText("models_any_seller") : nil,
                 row.isLabelSigned ? nil : sidecarText("models_unsigned"),
@@ -203,10 +209,18 @@ enum ModelWords {
         switch errorId {
         case "download_corrupt": return sidecarText("models_pull_corrupt")
         case "download_unavailable": return sidecarText("models_pull_unavailable")
+        case "download_absent": return sidecarText("models_pull_absent")
         case "download_no_space": return SidecarDeviceWords.modelNoSpace
         case "model_refused": return SidecarDeviceWords.modelRefused
         default: return sidecarText("models_pull_failed")
         }
+    }
+
+    /// Why this device runs no model itself. That it couldn't be found out is
+    /// no claim about the device.
+    static func localNone(_ localNoneId: String) -> String {
+        localNoneId == SdkSidecarModelLocalNoneUnread
+            ? sidecarText("models_local_none_unread") : sidecarText("models_local_none")
     }
 
     // MARK: open sessions and searches
@@ -217,6 +231,9 @@ enum ModelWords {
         case SdkSidecarModelSessionIdle: return sidecarText("bot_agent_status_idle")
         case SdkSidecarModelSessionBusy: return sidecarText("attached_busy")
         case SdkSidecarModelSessionClosed: return sidecarText("bot_agent_status_offline")
+        case SdkSidecarModelSessionTeamTierOff: return sidecarText("model_tiers_model_off_team")
+        case SdkSidecarModelSessionTierOff: return sidecarText("model_tiers_model_off")
+        // a daemon that is older than the tiers
         case SdkSidecarModelSessionTeamTeeOnly: return sidecarText("models_team_tee_floor")
         case SdkSidecarModelSessionTeeOnly: return sidecarText("models_tee_only_active")
         case SdkSidecarModelSessionTeamNotAllowed:

@@ -112,11 +112,22 @@ private struct BurnerHomePage: View {
     /// logins the person saved, which stay theirs without any mail.
     @ViewBuilder
     private func mailOff(_ screen: BurnerHomeScreen) -> some View {
-        let turnOn = records?.canTurnOn == true
-            ? KitAction(label: sidecarText("burner_records_enable")) { open(.records) } : nil
+        let turnOnLabel = sidecarText(screen.isTurnedOff ? "burner_mail_turn_on_again" : "burner_records_enable")
+        let turnOn = records?.canTurnOn == true ? KitAction(label: turnOnLabel) { open(.records) } : nil
         let isAlone = screen.loginCount == 0 && screen.addLoginKey.isEmpty && screen.loginsErrorId.isEmpty
         KitSection {
-            if screen.loginsNeedMail {
+            if let rules = screen.rules {
+                BurnerNetworkRulesCard(rules: rules) { controller?.turnOnRules() }
+            } else if screen.isTurnedOff {
+                let isOff = sidecarText("burner_mail_turned_off")
+                if let turnOn {
+                    KitAttention(title: isOff, actions: [turnOn])
+                } else {
+                    // nothing is said of who may until the records say it
+                    let more = records.flatMap { RecordsWords.turnedOffMore(true, canTurnOn: $0.isTurningOn) }
+                    KitMessage(text: [isOff, more].compactMap { $0 }.joined(separator: " "), isInCard: !isAlone)
+                }
+            } else if screen.loginsNeedMail {
                 KitAttention(
                     title: sidecarText("burner_mail_off"),
                     message: sidecarText("burner_mail_off_gives"),
@@ -198,6 +209,15 @@ private struct BurnerHomePage: View {
             BurnerReceiverLine(receiver: receiver)
                 .padding(.top, KitSpace.gap(.tight))
         }
+        if let startsAt = screen.startsAt {
+            KitNote(text: RecordsWords.starts(startsAt))
+                .padding(.top, KitSpace.gap(.tight))
+        }
+        if let rules = screen.rules {
+            KitSection {
+                BurnerNetworkRulesCard(rules: rules) { controller?.turnOnRules() }
+            }
+        }
         if let create = screen.create {
             KitSection {
                 BurnerCreateAddress(form: create, sendWhenApproved: screen.sendWhenApproved, controller: controller)
@@ -229,7 +249,7 @@ private struct BurnerHomePage: View {
     private func top(_ screen: BurnerHomeScreen) -> some View {
         KitGroup {
             // before the first address there is nothing to search
-            if screen.create == nil {
+            if screen.create == nil, screen.rules == nil || 0 < screen.inboxCount {
                 KitRow(
                     title: sidecarText("burner_search_hint"),
                     action: { open(.search()) },
@@ -443,6 +463,38 @@ private struct BurnerHomePage: View {
     }
 }
 
+/// In the place of Create your address, and of turning mail on: why nobody in
+/// this network has one yet, and who changes that.
+private struct BurnerNetworkRulesCard: View {
+    let rules: BurnerNetworkRules
+    let onTurnOn: () -> Void
+
+    var body: some View {
+        KitGroup {
+            VStack(alignment: .leading, spacing: KitSpace.s) {
+                BurnerLine(text: BurnerHomeWords.rules(rules))
+                if rules.stateId == SdkSidecarMailRulesTurnOn {
+                    if rules.isPausingDevices {
+                        BurnerLine(text: sidecarText("burner_rules_older_devices"))
+                    }
+                    if let error = BurnerHomeWords.rulesError(rules.errorId) {
+                        BurnerLine(text: error, tone: .caution)
+                    }
+                    KitButton(
+                        action: KitAction(
+                            label: sidecarText("burner_rules_turn_on_button"), isEnabled: rules.canTurnOn, run: onTurnOn
+                        ),
+                        weight: .primary,
+                        isFullWidth: true,
+                        isBusy: rules.isTurningOn
+                    )
+                }
+            }
+            .padding(KitSpace.edge)
+        }
+    }
+}
+
 /// B2: the person's first address.
 private struct BurnerCreateAddress: View {
     @EnvironmentObject private var themeManager: ThemeManager
@@ -586,6 +638,25 @@ struct BurnerReceiverLine: View {
 }
 
 enum BurnerHomeWords {
+    static func rules(_ rules: BurnerNetworkRules) -> String {
+        switch rules.stateId {
+        case SdkSidecarMailRulesTurnOn: return sidecarText("burner_rules_turn_on")
+        case SdkSidecarMailRulesAskAdmin: return sidecarText("burner_rules_ask_admin")
+        case SdkSidecarMailRulesWait: return sidecarText("burner_rules_wait")
+        case SdkSidecarMailRulesPolicy: return sidecarText("burner_rules_policy")
+        // one this build doesn't know
+        default: return sidecarText("burner_unavailable")
+        }
+    }
+
+    static func rulesError(_ errorId: String) -> String? {
+        switch errorId {
+        case SdkSidecarMailRulesErrorNone: return nil
+        case SdkSidecarMailRulesErrorOffline: return sidecarText("compute_pay_offline")
+        default: return sidecarText("burner_rules_failed")
+        }
+    }
+
     static func title(_ row: BurnerHomeScreen.Inbox) -> String {
         if row.kind == SdkSidecarMailInboxAll {
             return sidecarText("burner_all_inboxes")

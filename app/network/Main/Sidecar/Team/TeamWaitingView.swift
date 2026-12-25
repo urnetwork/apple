@@ -58,7 +58,7 @@ struct DeviceApprovalView: View {
                     }
                 }
             }
-            .onChange(of: screen?.approvedId.isEmpty == false) { isApproved in
+            .kitOnChange(of: screen?.approvedId.isEmpty == false) { isApproved in
                 if isApproved {
                     KitAnnouncement.say(TeamWaitingWords.approved(screen?.approvedId ?? "")?.title ?? "")
                     open.back()

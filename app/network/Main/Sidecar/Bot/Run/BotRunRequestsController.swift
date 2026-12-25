@@ -50,6 +50,8 @@ struct BotRequestsScreen: SidecarScreenValue {
         var provider = ""
         /// why the call to the model failed, an SdkSidecarThreadFailed*
         var codeId = ""
+        /// why it is asked, "tier" once its model's tier was switched off
+        var reasonId = ""
         /// who can add credit where the person can't, "" for nobody to name
         var buyer = ""
     }
@@ -75,6 +77,8 @@ struct BotRequestsScreen: SidecarScreenValue {
         let choiceId: String
         /// of a paid model, for a million tokens of each kind; nil for none
         let price: Price?
+        /// of an answer that is a model, an SdkSidecarModelTier*
+        var tierId = ""
     }
 
     struct Price {
@@ -184,7 +188,8 @@ private extension BotRequestsScreen.Request {
                         model: $0.modelName, inputNanoUsd: $0.inputNanoUsdPerMillion,
                         outputNanoUsd: $0.outputNanoUsdPerMillion
                     )
-                    : nil
+                    : nil,
+                tierId: $0.tierId
             )
         }
         placeholder = request.placeholder
@@ -211,6 +216,7 @@ private extension BotRequestsScreen.Request {
         model = request.modelName.isEmpty ? request.model : request.modelName
         provider = request.provider
         codeId = request.code
+        reasonId = request.reason
         buyer = request.buyer
     }
 }

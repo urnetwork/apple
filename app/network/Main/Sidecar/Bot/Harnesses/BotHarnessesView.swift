@@ -14,11 +14,13 @@ struct BotHarnessesView: View {
     /// T3: the plan sheets have its flow, for the network's own enclaves too
     @Environment(\.computePlans) private var plans
 
+    /// the harness whose agents open over the list, "" for none
+    let openId: String
     let onSkills: () -> Void
 
     var body: some View {
         SidecarScreen(open: BotHarnessesController.init) { screen, controller in
-            BotHarnessesPage(screen: screen, controller: controller, onSkills: onSkills) {
+            BotHarnessesPage(screen: screen, controller: controller, openId: openId, onSkills: onSkills) {
                 plans?.openEnclave(isIndexer: false)
             }
         }
@@ -29,12 +31,23 @@ private struct BotHarnessesPage: View {
     @Environment(\.botOpenRemote) private var openRemote
     @State private var query = ""
     /// the harness whose agents are open, "" for none
-    @State private var openId = ""
+    @State private var openId: String
 
     let screen: BotHarnessesScreen?
     let controller: BotHarnessesController?
     let onSkills: () -> Void
     let onCreate: () -> Void
+
+    init(
+        screen: BotHarnessesScreen?, controller: BotHarnessesController?, openId: String,
+        onSkills: @escaping () -> Void, onCreate: @escaping () -> Void
+    ) {
+        self.screen = screen
+        self.controller = controller
+        self.onSkills = onSkills
+        self.onCreate = onCreate
+        _openId = State(initialValue: openId)
+    }
 
     /// a list of this many has no search and no filters
     private static let smallCount = 12
@@ -65,7 +78,7 @@ private struct BotHarnessesPage: View {
                 }
             ) { BotHarnessKeySheet(key: $0, controller: controller) }
             .onChange(of: query) { controller?.search(filterId: screen?.filterId ?? "", text: $0) }
-            .onChange(of: controller.map(ObjectIdentifier.init)) { _ in
+            .kitOnChange(of: controller.map(ObjectIdentifier.init)) { _ in
                 // a new controller is told again what the page holds
                 if !query.isEmpty {
                     controller?.search(filterId: "", text: query)
@@ -156,8 +169,10 @@ private struct BotHarnessesPage: View {
         KitRow(
             title: BotHarnessWords.name(harness),
             supporting: BotHarnessWords.denied(harness.deniedById)
-                ?? (harness.agents.isEmpty ? nil : sidecarText("bot_harnesses_agents", harness.agents.count)),
+                ?? (harness.isTierOff ? sidecarText("model_tiers_enclave_off")
+                    : harness.agents.isEmpty ? nil : sidecarText("bot_harnesses_agents", harness.agents.count)),
             end: BotHarnessWords.status(harness.statusId),
+            pill: ModelTierWords.pill(harness.tierId),
             action: harness.agents.isEmpty ? nil : { openId = harness.id }
         ) {
             KitRowIcon(systemImage: harness.isEnclave ? "memorychip" : "desktopcomputer")

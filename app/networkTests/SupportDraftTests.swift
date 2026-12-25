@@ -79,3 +79,22 @@ struct SupportDraftTests {
         #expect(draft.take(by: Writer(isForm: false)) == "hello")
     }
 }
+
+/** A message that another page wrote for Support's field. */
+@MainActor
+struct SupportOfferTests {
+
+    @Test func itIsTakenOnceAfterWhatIsWritten() {
+        let offer = SupportOffer()
+        offer.write("the move stopped")
+        #expect(offer.take(after: "hello") == "hello\n\nthe move stopped")
+        #expect(offer.take(after: "") == nil)
+    }
+
+    @Test func aSignOutTakesItAway() {
+        let offer = SupportOffer()
+        offer.write("the move stopped")
+        offer.signedOut()
+        #expect(offer.take(after: "") == nil)
+    }
+}

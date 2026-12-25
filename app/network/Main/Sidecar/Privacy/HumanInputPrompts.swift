@@ -43,9 +43,9 @@ private struct HumanInputPrompts: ViewModifier {
             // a password app over this one, or the system's own check, makes it
             // inactive: what was typed stays
             .onChange(of: scenePhase) { follow($0) }
-            .onChange(of: host.ready?.id) { _ in follow(scenePhase) }
-            .onChange(of: sidecarShell.screen.isOpen) { _ in follow(scenePhase) }
-            .onChange(of: requests.screen?.version) { _ in show() }
+            .kitOnChange(of: host.ready?.id) { _ in follow(scenePhase) }
+            .kitOnChange(of: sidecarShell.screen.isOpen) { _ in follow(scenePhase) }
+            .kitOnChange(of: requests.screen?.version) { _ in show() }
     }
 
     private func follow(_ phase: ScenePhase) {

@@ -112,6 +112,33 @@ struct BotSentDraft {
     }
 }
 
+/// What stands in an answer's field, and what was told of it last: each change
+/// is told once, and an emptied field is one too.
+struct BotAnswerText {
+    var text: String
+    private var told: String
+
+    init(_ held: String) {
+        text = held
+        told = held
+    }
+
+    /// What is typed now, nil where that was told already.
+    mutating func typed() -> String? {
+        guard text != told else { return nil }
+        told = text
+        return text
+    }
+
+    /// Only a text that didn't come from here, cleared or restored, takes the
+    /// place of what is typed.
+    mutating func follow(_ held: String) {
+        guard text != held, held.isEmpty || text.isEmpty else { return }
+        text = held
+        told = held
+    }
+}
+
 /// An answer in the person's own words. `held` is the controller's, which
 /// follows what is typed: only a text that didn't come from here, cleared or
 /// restored, replaces it.
@@ -123,14 +150,14 @@ struct BotAnswerField: View {
     let isEnabled: Bool
     let onChange: (String) -> Void
 
-    @State private var text: String
+    @State private var answer: BotAnswerText
 
     init(label: String, held: String, isEnabled: Bool = true, onChange: @escaping (String) -> Void) {
         self.label = label
         self.held = held
         self.isEnabled = isEnabled
         self.onChange = onChange
-        _text = State(initialValue: held)
+        _answer = State(initialValue: BotAnswerText(held))
     }
 
     var body: some View {
@@ -139,7 +166,7 @@ struct BotAnswerField: View {
                 .font(themeManager.currentTheme.kitDetailFont)
                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                 .accessibilityHidden(true)
-            TextField("", text: $text, axis: .vertical)
+            TextField("", text: $answer.text, axis: .vertical)
                 .textFieldStyle(.plain)
                 .lineLimit(1...6)
                 .font(themeManager.currentTheme.kitBodyFont)
@@ -148,16 +175,12 @@ struct BotAnswerField: View {
                 .accessibilityLabel(Text(verbatim: label))
                 .modifier(BotFieldShape())
         }
-        .onChange(of: text) { typed in
-            if typed != held {
+        .kitOnChange(of: answer.text) { _ in
+            if let typed = answer.typed() {
                 onChange(typed)
             }
         }
-        .onChange(of: held) { held in
-            if text != held, held.isEmpty || text.isEmpty {
-                text = held
-            }
-        }
+        .onChange(of: held) { answer.follow($0) }
     }
 }
 

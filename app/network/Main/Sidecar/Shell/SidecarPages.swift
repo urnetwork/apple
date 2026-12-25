@@ -162,6 +162,8 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
     /// what the person went back from, until the controller lets go of it
     @Published var leftId: String?
     @Published var leftInnerId: String?
+    /// the person wants to go back, and the page that is open asks first
+    @Published var isLeaving = false
     /// the detail has room beside the list. Written while the page is drawn
     var isBeside = false
 
@@ -179,6 +181,7 @@ final class SidecarDetailState<Controller: SidecarScreenController>: ObservableO
             openKey = nil
             leftId = nil
             leftInnerId = nil
+            isLeaving = false
             last.forget()
             lastInner.forget()
             fields.forget()

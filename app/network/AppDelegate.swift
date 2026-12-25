@@ -135,6 +135,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     var window: UIWindow?
     var deviceManager: DeviceManager?
+    /// whose search iOS gives time in the background
+    var sidecarHost: SidecarHost?
     
     override init() {
         SdkSetMemoryLimit(48 * 1024 * 1024)
@@ -156,6 +158,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 return
             }
             deviceManager.handleBackgroundUpdate(task: task)
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: SidecarSearchSchedule.taskId, using: .main) { task in
+            MainActor.assumeIsolated {
+                guard let sidecarHost = self.sidecarHost else {
+                    task.setTaskCompleted(success: false)
+                    return
+                }
+                task.expirationHandler = {
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated { sidecarHost.stopSearchWindow() }
+                    }
+                }
+                sidecarHost.runSearchWindow { task.setTaskCompleted(success: true) }
+            }
         }
         #endif
         UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared
@@ -192,6 +208,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared
         StartAtSignIn.shared.launched(atSignIn: StartAtSignIn.isOpenedAtSignIn)
+    }
+
+    /// Opened again from the Finder or the Dock: the person wants the window of
+    /// an app that macOS started without one.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        StartAtSignIn.shared.windowAskedFor()
+        return true
     }
 
     func applicationDidReceiveMemoryWarning(_ notification: Notification) {

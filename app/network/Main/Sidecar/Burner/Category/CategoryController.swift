@@ -33,6 +33,8 @@ struct CategoryScreen: SidecarScreenValue {
         let hasCode: Bool
         let hasPasskey: Bool
         let canRotate: Bool
+        /// the person can be done with it, in one act
+        let canEnd: Bool
         /// what opens it on a page of its own, "" in a category's list
         let pageKey: String
 
@@ -58,8 +60,8 @@ struct CategoryScreen: SidecarScreenValue {
         let logins: [Login]
     }
 
-    /// The device is to be unlocked once, for one look at one secret, and
-    /// `number` answered (UI-90).
+    /// The device is to be unlocked once, for one look at one secret or for
+    /// the whole of "Done with this login", and `number` answered (UI-90).
     struct Unlock: Equatable {
         let number: Int64
         /// the login's site
@@ -146,6 +148,11 @@ struct CategoryScreen: SidecarScreenValue {
     var uses: KitShown?
     var usedLoginId = ""
     var usedDomains: [String] = []
+    /// "Done with this login", nil while not open
+    var end: LoginEnd?
+    /// the logins deleted in the last days, the last one first
+    var trash: [TrashedLogin] = []
+    var trashTask = BurnerTask()
     var mail = SidecarRows<MailRow>()
     var mailShown = KitShown.loading
     var mailUnread: BurnerCount?
@@ -236,6 +243,9 @@ final class CategoryController: SidecarScreenController {
         next.uses = snapshot.usedRead.map { KitShown($0) }
         next.usedLoginId = snapshot.usedEntryId
         next.usedDomains = burnerValues(snapshot.used?.len()) { snapshot.used?.get($0)?.domain }
+        next.end = snapshot.end.map(LoginEnd.init)
+        next.trash = burnerValues(snapshot.trash?.len()) { snapshot.trash?.get($0).map(TrashedLogin.init) }
+        next.trashTask = BurnerTask(snapshot.trashTask)
         next.mailShown = KitShown(snapshot.mailRead)
         next.mailUnread = snapshot.mailUnread.map(BurnerCount.init)
         let fits = next.logins.apply(snapshot.loginList) { snapshot.logins?.get($0).map(login) }
@@ -274,6 +284,7 @@ final class CategoryController: SidecarScreenController {
             hasCode: login.hasCode,
             hasPasskey: login.hasPasskey,
             canRotate: login.canRotate,
+            canEnd: login.canEnd,
             pageKey: login.pageKey
         )
     }
@@ -330,6 +341,14 @@ final class CategoryController: SidecarScreenController {
     func saveLogin() { category.saveLogin() }
     /// The person changed the address at the login's site.
     func moveLogin(_ loginId: String) { category.moveLogin(loginId) }
+
+    /// Reads what being done with a login does, before the person says so.
+    func reviewEnd(_ loginId: String) { category.reviewEnd(loginId) }
+    /// Does all of it, or what is left. For an older review it only reads anew.
+    func endLogin(_ end: LoginEnd) { category.endLogin(end.loginId, version: end.version) }
+    /// One that runs goes on.
+    func closeEnd() { category.closeEnd() }
+    func putBack(_ loginId: String) { category.putBack(loginId) }
 
     func openAddressRotation() { category.openAddressRotation() }
     func closeAddressRotation() { category.closeAddressRotation() }

@@ -24,6 +24,12 @@ struct TeamPeopleView: View {
             if let open = screen.open {
                 TeamPersonPage(open: open, controller: controller)
                     .teamRemoval(screen.removal, controller: controller)
+                    .sidecarSheet(
+                        screen.roleChange, id: { "\($0.id)" },
+                        onClose: { screen.roleChange.map { controller?.close($0) } }
+                    ) { change in
+                        TeamRoleChangeSheet(change: change, controller: controller)
+                    }
             }
         }
     }
@@ -72,6 +78,8 @@ private struct TeamPeopleList: View {
                     controller: controller
                 )
             }
+            // nobody but an Owner makes another one
+            KitPageNote(screen.hasOneOwner ? sidecarText("team_one_owner_advice") : nil)
             if screen.hasSearch {
                 KitSection {
                     KitSearch(text: $query, label: sidecarText("team_people_search"))
@@ -87,7 +95,7 @@ private struct TeamPeopleList: View {
                 query = screen.query
             }
         }
-        .onChange(of: query) { query in
+        .sidecarSearch(query, in: controller) { query in
             if query != screen.query {
                 controller?.search(query)
             }
@@ -131,6 +139,9 @@ private struct TeamPersonPage: View {
     private var isRemovalShown: Bool {
         open.removeReasonId != SdkSidecarTeamNotRole && open.removeReasonId != SdkSidecarTeamNotMe
     }
+    private var isRoleChangeShown: Bool {
+        open.roleReasonId != SdkSidecarTeamNotRole && open.roleReasonId != SdkSidecarTeamNotMe
+    }
 
     var body: some View {
         KitScreen(title: TeamWords.person(person.email)) {
@@ -147,6 +158,21 @@ private struct TeamPersonPage: View {
                     KitFacts(facts: [
                         KitFact(label: sidecarText("team_people_member_id"), value: sidecarAddress(person.id)),
                     ])
+                }
+            }
+            if isRoleChangeShown {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("team_role_change"),
+                            // nobody let them in yet, or no seat is free for them
+                            supporting: open.roleReasonId == SdkSidecarTeamRoleNotAdmitted
+                                ? person.waits ?? sidecarText("team_people_pending")
+                                : TeamWords.reason(open.roleReasonId),
+                            isEnabled: open.roleReasonId.isEmpty && controller != nil,
+                            action: { controller?.askRole(memberId: person.id) }
+                        )
+                    }
                 }
             }
             if isRemovalShown {
@@ -243,6 +269,7 @@ private struct TeamRemovalSheet: View {
             KitSection {
                 KitGroup { KitFacts(facts: facts) }
             }
+            KitPageNote(removal.needsOwner ? sidecarText("team_sign_owner_needed") : nil)
         }
     }
 

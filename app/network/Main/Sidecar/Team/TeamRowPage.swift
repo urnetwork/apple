@@ -48,7 +48,10 @@ struct TeamRowPage {
 extension TeamScreen {
     /// What waits for the person, without what this app has no page for.
     var shownWaits: [Waits] {
-        waits.filter { [SdkSidecarTeamAttentionRemovals, SdkSidecarTeamAttentionWaiting].contains($0.id) }
+        waits.filter {
+            [SdkSidecarTeamAttentionRemovals, SdkSidecarTeamAttentionWaiting, SdkSidecarTeamAttentionChanges]
+                .contains($0.id)
+        }
     }
 
     /// The sections as the page draws them: without the rows that open nothing
@@ -56,7 +59,11 @@ extension TeamScreen {
     var shownSections: [Section] {
         sections.compactMap { section in
             let rows = section.rows.filter {
-                $0.id == SdkSidecarTeamRowCharges ? charges != nil : TeamRowPage($0.id) != nil
+                switch $0.id {
+                case SdkSidecarTeamRowCharges: return charges != nil
+                case SdkSidecarTeamRowOwnKeys: return ownKeys != nil
+                default: return TeamRowPage($0.id) != nil
+                }
             }
             return rows.isEmpty ? nil : Section(id: section.id, rows: rows)
         }

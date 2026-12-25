@@ -24,11 +24,36 @@ struct FileEditorTarget: Hashable {
     /// from 1, 0 for none. A file with a draft is a choice first, and opens
     /// there then
     var line = 0
+}
 
-    /// A file of a Go app's source, which has a build.
-    static func isGoSource(_ path: String) -> Bool {
-        path.hasSuffix(".go") || path.split(separator: "/").last == "go.mod"
-    }
+/// Who changed a file, and where. The names are someone else's.
+struct FileEditorLastChange: Equatable {
+    /// an SdkFileEditorBy*, "" where it isn't known
+    var byId = ""
+    /// the agent's or the person's name, "" for this person
+    var writer = ""
+    /// the device's name, "" for this one and where it isn't known
+    var device = ""
+    var atMillis: Int64 = 0
+    /// it was less than a minute ago
+    var isNow = false
+}
+
+/// What a mail says of a file, in its sender's own words. It is someone's
+/// mail, so it is never printed.
+struct FileEditorMail: CustomStringConvertible, CustomReflectable {
+    /// as the mail list has it, "" where it can't be opened
+    let messageId: String
+    /// the person wrote it
+    let isOwn: Bool
+    let from: String
+    let words: String
+    /// what of the words was looked for, in UTF-16
+    let marks: [NSRange]
+    let atMillis: Int64
+
+    var description: String { "FileEditorMail" }
+    var customMirror: Mirror { Mirror(self, children: [:]) }
 }
 
 /// A file found. It is no permission to open or change it, and its words are
@@ -44,11 +69,12 @@ struct FileEditorCard: Identifiable {
     /// why it was found, and why it can only be read, "" for neither
     let why: String
     let readOnly: String
-    let writer: String
-    let changedAtMillis: Int64
+    let change: FileEditorLastChange
     let byteCount: Int64
     /// the person's drafts of it that wait on this device
     let draftIds: [String]
+    /// the mail that it was found by, nil for another reason
+    var mail: FileEditorMail?
 }
 
 struct FileEditorScreen: SidecarScreenValue {
@@ -58,8 +84,7 @@ struct FileEditorScreen: SidecarScreenValue {
         let readOnly: String
         /// opened, draft, waiting, saved, merged, copied or draft_kept
         let stateId: String
-        let writer: String
-        let changedAtMillis: Int64
+        let change: FileEditorLastChange
 
         var name: String { path.split(separator: "/").last.map(String.init) ?? path }
         var folder: String { path.lastIndex(of: "/").map { String(path[..<$0]) } ?? "" }
@@ -68,8 +93,7 @@ struct FileEditorScreen: SidecarScreenValue {
     /// Someone else's change to the same file: a line removed is the person's,
     /// one added is the other's.
     struct Conflict {
-        let writer: String
-        let changedAtMillis: Int64
+        let change: FileEditorLastChange
         let lines: [BotDiffLine]
     }
 
@@ -91,6 +115,12 @@ struct FileEditorScreen: SidecarScreenValue {
     /// nil until they are read
     var cards: [FileEditorCard]?
     var moreCount = 0
+    /// the names stand, and the sessions, the contents and the mail are still
+    /// looked in
+    var isReading = false
+    /// found by a mail that the person deleted: they stand apart
+    var deletedCards: [FileEditorCard] = []
+    var deletedCount = 0
     /// where was looked, or could not be
     var coverage: [String] = []
     var file: File?
@@ -113,6 +143,8 @@ struct FileEditorScreen: SidecarScreenValue {
     var canSave = false
     var canDiscard = false
     var canExport = false
+    /// it is source of a Go app, which can be built from this app
+    var canBuildGoApp = false
     var canSearch = false
     var canAdvance = false
 }
@@ -182,6 +214,11 @@ final class FileEditorController: SidecarScreenController {
             sidecarValues(cards.len(), { cards.get($0) }, FileEditorCard.init)
         }
         next.moreCount = view.moreCount
+        next.isReading = view.reading
+        next.deletedCards = sidecarValues(
+            view.deletedCards?.len(), { view.deletedCards?.get($0) }, FileEditorCard.init
+        )
+        next.deletedCount = Int(view.deletedCount)
         next.coverage = view.coverage.map(sidecarStrings) ?? []
         next.file = view.file.map(FileEditorScreen.File.init)
         next.conflict = view.conflict.map(FileEditorScreen.Conflict.init)
@@ -207,6 +244,7 @@ final class FileEditorController: SidecarScreenController {
         next.canSave = view.canSave
         next.canDiscard = view.canDiscard
         next.canExport = view.canExport
+        next.canBuildGoApp = view.canBuildGoApp
         next.canSearch = view.canSearch
         next.canAdvance = view.canAdvance
         return next
@@ -214,6 +252,8 @@ final class FileEditorController: SidecarScreenController {
 
     // MARK: what the person does. Each returns at once
 
+    /// At each letter. Names answer at once, and the rest once the typing rests.
+    func type(_ words: String) { editor.type(words) }
     /// Looks again: with "" for what was looked for before.
     func search(_ words: String, isNamesOnly: Bool) { editor.search(words, namesOnly: isNamesOnly) }
     /// Opens a file that is listed, or one of the person's drafts of it.
@@ -254,8 +294,29 @@ extension FileEditorCard {
     init(_ card: SdkFileEditorCard) {
         self.init(
             id: card.key, name: card.name, path: card.path, location: card.location, preview: card.preview,
-            why: card.why, readOnly: card.readOnly, writer: card.writer, changedAtMillis: card.changedAtMillis,
-            byteCount: card.byteCount, draftIds: card.draftIds.map(sidecarStrings) ?? []
+            why: card.why, readOnly: card.readOnly,
+            change: FileEditorLastChange(
+                byId: card.changedById, writer: card.writer, device: card.writerDevice,
+                atMillis: card.changedAtMillis, isNow: card.changedNow
+            ),
+            byteCount: card.byteCount, draftIds: card.draftIds.map(sidecarStrings) ?? [], mail: FileEditorMail(card)
+        )
+    }
+}
+
+private extension FileEditorMail {
+    /// Nil for a file that was found by something else.
+    init?(_ card: SdkFileEditorCard) {
+        guard card.whyKindId == SdkFileEditorWhyMail || card.whyKindId == SdkFileEditorWhyMailYou else { return nil }
+        let ends = (0..<(card.whyMarks?.len() ?? 0)).map { Int(card.whyMarks?.get($0) ?? 0) }
+        self.init(
+            messageId: card.whyMessageId, isOwn: card.whyKindId == SdkFileEditorWhyMailYou, from: card.whyFrom,
+            words: card.whyWords,
+            // a start and an end each
+            marks: stride(from: 0, to: ends.count - 1, by: 2).map {
+                NSRange(location: ends[$0], length: ends[$0 + 1] - ends[$0])
+            },
+            atMillis: card.whyMillis
         )
     }
 }
@@ -263,8 +324,11 @@ extension FileEditorCard {
 private extension FileEditorScreen.File {
     init(_ file: SdkFileEditorFile) {
         self.init(
-            path: file.path, readOnly: file.readOnly, stateId: file.state, writer: file.writer,
-            changedAtMillis: file.changedAtMillis
+            path: file.path, readOnly: file.readOnly, stateId: file.state,
+            change: FileEditorLastChange(
+                byId: file.changedById, writer: file.writer, device: file.writerDevice,
+                atMillis: file.changedAtMillis, isNow: file.changedNow
+            )
         )
     }
 }
@@ -272,7 +336,10 @@ private extension FileEditorScreen.File {
 private extension FileEditorScreen.Conflict {
     init(_ conflict: SdkFileEditorConflict) {
         self.init(
-            writer: conflict.writer, changedAtMillis: conflict.changedAtMillis,
+            change: FileEditorLastChange(
+                byId: conflict.changedById, writer: conflict.writer, device: conflict.writerDevice,
+                atMillis: conflict.changedAtMillis
+            ),
             lines: conflict.changes.map(BotDiffLine.all) ?? []
         )
     }

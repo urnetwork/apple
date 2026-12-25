@@ -40,6 +40,8 @@ struct BotRunScreen: SidecarScreenValue {
         let holdId: String
         /// the model on this device that can be used instead, "" for none
         let localModel: String
+        /// after Stop it may still finish its answer, which is paid for
+        let isStopCharged: Bool
     }
 
     /// What the next session starts with.
@@ -106,6 +108,8 @@ struct BotRunScreen: SidecarScreenValue {
     var session: Session?
     /// nil while it isn't known
     var model: Model?
+    /// of a person who has no model, while no session is open
+    var noModel: ModelNone?
     var next = Next()
     /// nil while they aren't read
     var agentCount: Int?
@@ -158,6 +162,7 @@ final class BotRunController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.session = snapshot.session.map(BotRunScreen.Session.init)
         next.model = snapshot.model.map(BotRunScreen.Model.init)
+        next.noModel = snapshot.noModel.map(ModelNone.init)
         next.next = snapshot.next.map { .init(fallback: $0.fallback, isSingleAttempt: $0.singleAttempt) } ?? .init()
         next.agentCount = snapshot.hasAgentCount ? Int(snapshot.agentCount) : nil
         next.agentsWait = snapshot.agentsWait
@@ -171,7 +176,7 @@ final class BotRunController: SidecarScreenController {
         next.canStop = snapshot.canStop
         next.canGoOn = snapshot.canGoOn
         next.isSending = !snapshot.sendingMode.isEmpty
-        next.notice = snapshot.notice.map { .init(id: $0.id_, text: $0.text) }
+        next.notice = snapshot.notice.map(BotRunScreen.Notice.init)
         next.modelChange = snapshot.modelChange.map(BotRunScreen.ModelChange.init)
         next.compact = snapshot.compact.map(BotRunScreen.Compact.init)
         next.open = snapshot.open.map { .init(id: $0.id_, text: $0.text) }
@@ -272,6 +277,13 @@ private extension BotRunScreen.Model {
         seenId = model.seen
         holdId = model.holdReason
         localModel = model.localModel
+        isStopCharged = model.stopCharged
+    }
+}
+
+extension BotRunScreen.Notice {
+    init(_ notice: SdkSidecarBotRunNotice) {
+        self.init(id: notice.id_, text: notice.text, failedId: notice.failedId)
     }
 }
 

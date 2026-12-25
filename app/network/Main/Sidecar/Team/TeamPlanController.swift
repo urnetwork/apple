@@ -66,6 +66,8 @@ struct TeamPlanScreen: SidecarScreenValue {
         var removeReasonId = ""
         var least: Int64 = 0
         var most: Int64 = 0
+        /// included now with URnetwork without credit, 0 for none
+        var storageByteCount: Int64 = 0
     }
 
     /// A change of the seats, from the question what it costs to its end.
@@ -83,6 +85,9 @@ struct TeamPlanScreen: SidecarScreenValue {
         var refusal: TeamRefusal?
         /// the fewest seats that a refusal says have to stay
         var minSeats: Int64 = 0
+        /// included with `seats`: at once for one added, from the renewal on for
+        /// one removed
+        var storageByteCount: Int64 = 0
 
         var isAdding: Bool { fromSeats < seats }
         var isSending: Bool { stateId == SdkSidecarTeamStepSending }
@@ -114,6 +119,10 @@ struct TeamPlanScreen: SidecarScreenValue {
     var buySeats: Int64 = 0
     var buySeatsLeast: Int64 = 0
     var buySeatsMost: Int64 = 0
+    /// the storage with URnetwork that each seat adds without credit, and that
+    /// of all the seats to buy, 0 where seats add none
+    var seatStorageByteCount: Int64 = 0
+    var storageByteCount: Int64 = 0
     var button = ComputePlansScreen.Button()
     var purchase = ComputePlansScreen.Purchase()
     /// the service's own words for why the last payment didn't go through
@@ -140,6 +149,9 @@ struct TeamPlanScreen: SidecarScreenValue {
             return isUnsettled
         }
     }
+
+    /// how often what is chosen is paid, "" where nothing is sold
+    var termId: String { terms.first(where: \.isChosen)?.id ?? "" }
 
     /// The button takes money, or opens where money is taken.
     var isOffer: Bool {
@@ -279,7 +291,8 @@ private extension TeamPlanScreen {
         seats = snapshot.seats.map {
             Seats(
                 paid: $0.paid, used: $0.used, next: $0.next, waitingCount: $0.waitingCount, neededSeats: $0.neededSeats,
-                addReasonId: $0.addReasonId, removeReasonId: $0.removeReasonId, least: $0.least, most: $0.most
+                addReasonId: $0.addReasonId, removeReasonId: $0.removeReasonId, least: $0.least, most: $0.most,
+                storageByteCount: $0.storageByteCount
             )
         }
         terms = sidecarValues(snapshot.terms?.len(), { snapshot.terms?.get($0) }) {
@@ -294,6 +307,8 @@ private extension TeamPlanScreen {
         buySeats = snapshot.buySeats
         buySeatsLeast = snapshot.buySeatsLeast
         buySeatsMost = snapshot.buySeatsMost
+        seatStorageByteCount = snapshot.seatStorageByteCount
+        storageByteCount = snapshot.storageByteCount
         button = snapshot.button.map(ComputePlansScreen.Button.init) ?? .init()
         if let bought = snapshot.purchase {
             purchase = .init(
@@ -306,7 +321,8 @@ private extension TeamPlanScreen {
             change = Change(
                 stateId: asked.stateId, seats: asked.seats, quoteId: asked.quoteId, fromSeats: asked.fromSeats,
                 amountNow: asked.amountNow, currency: asked.currency, renewMillis: asked.renewMillis,
-                refusal: TeamRefusal(id: asked.errorId, message: asked.errorMessage), minSeats: asked.minSeats
+                refusal: TeamRefusal(id: asked.errorId, message: asked.errorMessage), minSeats: asked.minSeats,
+                storageByteCount: asked.storageByteCount
             )
         }
         manageStateId = snapshot.manageState

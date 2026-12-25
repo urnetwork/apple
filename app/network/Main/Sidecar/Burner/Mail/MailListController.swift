@@ -47,6 +47,9 @@ struct MailRow: SidecarRow, CustomStringConvertible {
     let spamPercent: Int
     /// Not spam is offered: the person didn't say themselves that it is
     let canNotSpam: Bool
+    /// the rule that left its list with it, an SdkSidecarMailRule* name, ""
+    /// for none
+    let unsubscribedRuleId: String
 
     init(_ row: SdkSidecarMailRow) {
         id = row.key
@@ -68,6 +71,7 @@ struct MailRow: SidecarRow, CustomStringConvertible {
         spamReason = row.spamReason
         spamPercent = row.spamPercent
         canNotSpam = row.canNotSpam
+        unsubscribedRuleId = row.unsubscribedRuleId
     }
 
     var description: String { "MailRow" }

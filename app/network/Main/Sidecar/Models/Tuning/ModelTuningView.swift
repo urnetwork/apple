@@ -90,7 +90,7 @@ private struct ModelTuningPage: View {
             }
         }
         // another suggestion is another field
-        .onChange(of: screen.tuningId + "\n" + screen.goOnLimitText) { _ in limit = nil }
+        .kitOnChange(of: screen.tuningId + "\n" + screen.goOnLimitText) { _ in limit = nil }
     }
 
     /// Nil while the page doesn't say: it isn't read, or is about another
@@ -512,7 +512,7 @@ struct TuningStartSheet: View {
         }
         if 0 < start.likelySeconds {
             facts.append(KitFact(
-                label: sidecarText("programs_time"),
+                label: sidecarText("tuning_duration"),
                 value: sidecarText("tuning_about", BotWorkWords.duration(seconds: start.likelySeconds))
             ))
         }

@@ -14,6 +14,8 @@ import SwiftUI
 enum SidecarPlace: Hashable {
     case burner([BurnerRoute])
     case bot([BotRoute])
+    /// one of this device's sessions, on the Bot's first page
+    case session(agentId: String)
     case support([SupportRoute])
     case account([AccountNavigationPath])
 }
@@ -108,10 +110,10 @@ private struct SidecarLinkLanding: ViewModifier {
             // a link to a section, once the tabs are known: it may have come
             // before the sign-in, or before the sdk's shell settled
             .onAppear(perform: landSection)
-            .onChange(of: deepLinkRouter.pendingSection) { _ in
+            .kitOnChange(of: deepLinkRouter.pendingSection) { _ in
                 landSection()
             }
-            .onChange(of: sidecarShell.screen) { _ in
+            .kitOnChange(of: sidecarShell.screen) { _ in
                 landSection()
             }
             .onReceive(deepLinkRouter.$pendingSidecarLink) { link in
@@ -170,6 +172,9 @@ private struct SidecarLinkLanding: ViewModifier {
         case .bot(let path):
             select(.bot, false)
             navigators.bot.set(path)
+        case .session(let agentId):
+            navigators.botRun.ask(agentId: agentId)
+            select(.bot, false)
         case .support(let path):
             select(.support, false)
             navigators.support.set(path)

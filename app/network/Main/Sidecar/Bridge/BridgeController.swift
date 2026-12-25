@@ -11,8 +11,17 @@ import Foundation
 import URnetworkSdk
 
 struct BridgeScreen: SidecarScreenValue {
+    /// One thing on a device, as its row names it.
+    struct Hold {
+        /// an SdkSidecarBridgeHold*
+        let kindId: String
+        /// "" for an enclave and for the device's own harness
+        let text: String
+    }
+
     struct Device: SidecarRow {
-        /// the device's sidecar id
+        /// the device's sidecar id, or an enclave's own from its first second
+        /// on. It is only handed back
         let id: String
         let version: Int64
         let name: String
@@ -25,6 +34,78 @@ struct BridgeScreen: SidecarScreenValue {
         /// it offers more than is listed
         let isTruncated: Bool
         let offerCount: Int64
+        /// what is on it, the most used first, and how much more there is
+        let holds: [Hold]
+        let holdsMoreCount: Int
+        /// the names of the Go apps that run on it
+        let goApps: [String]
+        let goAppsMoreCount: Int
+        /// an SdkSidecarBridgeEnclave*, "" where it is no enclave of the
+        /// person's
+        let enclaveStateId: String
+        let tierId: String
+        let isTierOff: Bool
+    }
+
+    /// A harness on the open device. Its words are other people's.
+    struct Harness: Identifiable {
+        let id: String
+        /// "" for the device's own
+        let name: String
+        /// its session's name or its project
+        let text: String
+        /// an SdkSidecarHarness*, or SdkSidecarBridgeHarnessWaiting
+        let statusId: String
+        let agentCount: Int
+        let tierId: String
+        /// what a tap opens, an SdkSidecarBridgeOpen*, "" for nothing
+        let openId: String
+        let harnessKey: String
+        let agentId: String
+        let runId: String
+        let attachedRunId: String
+    }
+
+    /// The enclave that the open device is.
+    struct Enclave: Identifiable {
+        let id: String
+        /// what Stop names
+        let version: Int64
+        /// an SdkSidecarBridgeEnclave*
+        let stateId: String
+        let machine: String
+        let sellerName: String
+        let tierId: String
+        let isTierOff: Bool
+        let holderId: String
+        /// 0 where it isn't known
+        let hourNanoUsd: Int64
+        let canStop: Bool
+        /// an SdkSidecarBridgeStep*
+        let stopStepId: String
+    }
+
+    /// New enclave: what one tap would make, where one tap is enough.
+    struct NewEnclave {
+        /// what the tap names
+        let version: Int64
+        let isOneTap: Bool
+        let machine: String
+        let sellerName: String
+        let tierId: String
+        let holderId: String
+        let hourNanoUsd: Int64
+        /// a month that is set aside, 0 for none
+        let monthNanoUsd: Int64
+        let needsTiers: Bool
+        /// an SdkSidecarBridgeMake*, "" while it is ready
+        let stateId: String
+        /// why its form opens, an SdkSidecarBridgeForm*, and how often it was
+        /// asked for
+        let whyFormId: String
+        let formCount: Int64
+        /// the row that the last tap made
+        let madeId: String
     }
 
     struct Entry: SidecarRow {
@@ -160,6 +241,11 @@ struct BridgeScreen: SidecarScreenValue {
     var isEndpointsEmpty = false
     var endpoints = SidecarRows<Entry>()
     var device: Device?
+    /// what is on the open device
+    var harnesses: [Harness] = []
+    var enclave: Enclave?
+    /// nil where none can be made here
+    var newEnclave: NewEnclave?
     var local: Local?
     var entry: Entry?
     var rule: Rule?
@@ -179,6 +265,10 @@ final class BridgeController: SidecarScreenController {
 
     /// the last copy or open that this app has done. The page's alone
     private var takenUseId: Int64?
+    /// the form that opened last, and the last row that a tap made and that
+    /// was brought into view
+    private var takenFormCount: Int64 = 0
+    private var takenMadeId = ""
 
     init?(_ source: SidecarSource) {
         guard let bridge = source.sidecar.openBridgeViewController(source.api) else { return nil }
@@ -216,6 +306,11 @@ final class BridgeController: SidecarScreenController {
             }
             next.isEndpointsEmpty = snapshot.endpointsEmpty
             next.device = snapshot.device.map(BridgeScreen.Device.init)
+            next.harnesses = sidecarValues(snapshot.harnesses?.len(), { snapshot.harnesses?.get($0) }) {
+                BridgeScreen.Harness($0)
+            }
+            next.enclave = snapshot.enclave.map(BridgeScreen.Enclave.init)
+            next.newEnclave = snapshot.newEnclave.map(BridgeScreen.NewEnclave.init)
             next.local = snapshot.local.map(BridgeScreen.Local.init)
             next.entry = snapshot.entry.map(BridgeScreen.Entry.init)
             next.rule = snapshot.rule.map(BridgeScreen.Rule.init)
@@ -278,6 +373,34 @@ final class BridgeController: SidecarScreenController {
         return true
     }
 
+    /// Makes what stood there. The core checks all of it again, and either makes
+    /// it or asks for the form.
+    func make(_ new: BridgeScreen.NewEnclave) { bridge.makeEnclave(new.version) }
+    /// Gives up one that waits: for the tiers' page, or for another device's
+    /// approval.
+    func cancelEnclave() { bridge.cancelEnclave() }
+    /// It asks first: what isn't pushed is lost with it.
+    func stop(_ enclave: BridgeScreen.Enclave) { bridge.stopEnclave(enclave.id, version: enclave.version) }
+    func confirmStop(_ enclave: BridgeScreen.Enclave) { bridge.confirmStopEnclave(enclave.id) }
+    func cancelStop(_ enclave: BridgeScreen.Enclave) { bridge.cancelStopEnclave(enclave.id) }
+
+    /// Whether the form is still to open: a page that comes back doesn't open
+    /// it again.
+    @MainActor
+    func takesForm(_ new: BridgeScreen.NewEnclave) -> Bool {
+        guard takenFormCount < new.formCount else { return false }
+        takenFormCount = new.formCount
+        return true
+    }
+
+    /// Whether the row that a tap made is still to be brought into view.
+    @MainActor
+    func takesMade(_ id: String) -> Bool {
+        guard id != takenMadeId else { return false }
+        takenMadeId = id
+        return true
+    }
+
     func setDevice(isHidden: Bool) { bridge.setDeviceHidden(isHidden) }
     func confirmPorts() { bridge.confirmDevice() }
 
@@ -337,6 +460,63 @@ private extension BridgeScreen.Device {
         updatedAt = sidecarDate(millis: row.updatedMillis)
         isTruncated = row.truncated
         offerCount = row.publicCount + row.portCount + row.subnetCount + row.lanDeviceCount
+        holds = sidecarValues(row.holds?.len(), { row.holds?.get($0) }) { .init(kindId: $0.kindId, text: $0.text) }
+        holdsMoreCount = Int(row.holdsMoreCount)
+        goApps = row.goApps.map(sidecarStrings) ?? []
+        goAppsMoreCount = Int(row.goAppsMoreCount)
+        enclaveStateId = row.enclaveStateId
+        tierId = row.tierId
+        isTierOff = row.tierOff
+    }
+}
+
+private extension BridgeScreen.Harness {
+    init(_ row: SdkSidecarBridgeHarness) {
+        id = row.key
+        name = row.name
+        text = row.text
+        statusId = row.statusId
+        agentCount = Int(row.agentCount)
+        tierId = row.tierId
+        openId = row.openId
+        harnessKey = row.harnessKey
+        agentId = row.agentId
+        runId = row.runId
+        attachedRunId = row.attachedRunId
+    }
+}
+
+private extension BridgeScreen.Enclave {
+    init(_ enclave: SdkSidecarBridgeEnclave) {
+        id = enclave.id_
+        version = enclave.version
+        stateId = enclave.stateId
+        machine = enclave.machine
+        sellerName = enclave.sellerName
+        tierId = enclave.tierId
+        isTierOff = enclave.tierOff
+        holderId = enclave.holderId
+        hourNanoUsd = enclave.hourNanoUsd
+        canStop = enclave.canStop
+        stopStepId = enclave.stopStepId
+    }
+}
+
+private extension BridgeScreen.NewEnclave {
+    init(_ new: SdkSidecarBridgeNewEnclave) {
+        version = new.version
+        isOneTap = new.oneTap
+        machine = new.machine
+        sellerName = new.sellerName
+        tierId = new.tierId
+        holderId = new.holderId
+        hourNanoUsd = new.hourNanoUsd
+        monthNanoUsd = new.monthNanoUsd
+        needsTiers = new.needsTiers
+        stateId = new.stateId
+        whyFormId = new.whyFormId
+        formCount = new.openForm
+        madeId = new.madeKey
     }
 }
 

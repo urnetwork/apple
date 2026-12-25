@@ -65,6 +65,7 @@ enum TeamWords {
         switch errorId {
         case SdkSidecarTeamErrorSignedOut: return sidecarText("sidecar_state_not_signed_in")
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
         default: return nil
         }
     }
@@ -77,6 +78,7 @@ enum TeamWords {
         case SdkSidecarTeamNotUnsigned: return sidecarText("team_reason_unsigned")
         case SdkSidecarTeamNotOffline: return sidecarText("bot_agent_status_offline")
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
         default: return sidecarText("sidecar_state_unavailable")
         }
     }
@@ -91,6 +93,13 @@ enum TeamWords {
     /// them apart; nil for one with an address.
     static func personId(_ email: String, id: String) -> String? {
         email.isEmpty ? shortId(id) : nil
+    }
+
+    /// Whose they are said beside an address, which alone could be somebody
+    /// else's. Nil for none that has a name.
+    static func devices(_ names: [String]) -> String? {
+        let names = names.filter { !$0.isEmpty }.map(sidecarName)
+        return names.isEmpty ? nil : "\(String(localized: "Devices")): \(names.joined(separator: ", "))"
     }
 
     /// An id as a line of facts has room for it; nil for none.

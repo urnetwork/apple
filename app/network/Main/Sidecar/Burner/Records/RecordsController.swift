@@ -157,11 +157,35 @@ struct RecordsScreen: SidecarScreenValue {
         let records: [Record]
     }
 
+    /// What another device began of turning the mail on and never finished.
+    struct Unfinished: Equatable {
+        /// what `startAgain` is given
+        var id = ""
+        /// "" where its name isn't known
+        var device = ""
+        var canStartAgain = false
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// an SdkSidecarNetworkMail* value
     var mailState = ""
     var canTurnOn = false
+    /// an Owner or Admin turned it off for the whole network, and `canTurnOn` is
+    /// theirs alone
+    var isTurnedOff = false
+    var canTurnOff = false
+    /// the network's own domains, whose MX records are in the person's DNS
+    var ownDomains: [String] = []
+    var unfinished: Unfinished?
+    /// mail on this device alone, an SdkSidecarMailHere* value, and whether
+    /// another device receives, an SdkSidecarMailOthers* one
+    var hereState = ""
+    var others = ""
+    var canTurnOffHere = false
+    var canTurnOnHere = false
+    /// when mail starts to come in here, nil for nothing to wait for
+    var startsAt: Date?
     var receiverName = ""
     var isChecking = false
     var canCheck = false
@@ -176,6 +200,15 @@ struct RecordsScreen: SidecarScreenValue {
 
     var isBusy: Bool { task.isRunning }
     func isRunning(_ act: String) -> Bool { self.act == act && task.isRunning }
+    var isTurningHere: Bool {
+        isRunning(SdkSidecarMailRecordsActHereOff) || isRunning(SdkSidecarMailRecordsActHereOn)
+    }
+
+    /// All that a question about the mail says. One that was asked before any
+    /// of it changed isn't answered any more.
+    var asked: [String] {
+        [mailState, "\(isTurnedOff)", hereState, others, unfinished?.id ?? "", unfinished?.device ?? ""] + ownDomains
+    }
 }
 
 final class RecordsController: SidecarScreenController {
@@ -211,6 +244,17 @@ final class RecordsController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.mailState = snapshot.mailState
         next.canTurnOn = snapshot.canTurnOn
+        next.isTurnedOff = snapshot.turnedOff
+        next.canTurnOff = snapshot.canTurnOff
+        next.ownDomains = snapshot.ownDomains.map(sidecarStrings) ?? []
+        next.unfinished = snapshot.unfinished.map {
+            .init(id: $0.id_, device: $0.device, canStartAgain: $0.canStartAgain)
+        }
+        next.hereState = snapshot.hereState
+        next.others = snapshot.others
+        next.canTurnOffHere = snapshot.canTurnOffHere
+        next.canTurnOnHere = snapshot.canTurnOnHere
+        next.startsAt = sidecarDate(millis: snapshot.startsAtMillis)
         next.receiverName = snapshot.receiver?.name ?? ""
         next.isChecking = snapshot.checking
         next.canCheck = snapshot.canCheck
@@ -306,7 +350,14 @@ final class RecordsController: SidecarScreenController {
 
     func retry() { records.refresh() }
     func checkNow() { records.checkNow() }
+    /// For the whole network, for the first time or again.
     func turnOn() { records.turnOnMail() }
+    func turnOff() { records.turnOffMail() }
+    /// On this device alone.
+    func turnOnHere() { records.turnOnHere() }
+    func turnOffHere() { records.turnOffHere() }
+    /// This device in the place of the one that `id` is of.
+    func startAgain(_ id: String) { records.startAgain(id) }
     func searchDomains(_ query: String) { records.searchDomains(query) }
     func loadMoreDomains() { records.loadMoreDomains() }
     func loadMoreRecords() { records.loadMoreRecords() }

@@ -149,6 +149,7 @@ enum ComputePlanWords {
         case SdkSidecarComputeErrorBusy: return sidecarText("compute_redeem_rate_limited")
         case SdkSidecarComputeErrorMayNotBuy: return sidecarText("compute_may_not_buy")
         case SdkSidecarComputeErrorSalesClosed: return sidecarText("compute_sales_closed")
+        case SdkSidecarComputeErrorOwnStorage: return sidecarText("plan_own_storage")
         case SdkSidecarComputeErrorOtherStore: return sidecarText("compute_plan_change_there")
         case SdkSidecarComputeErrorCurrentPlan: return sidecarText("compute_plan_yours_already")
         case SdkSidecarComputeErrorBalanceCap: return sidecarText("compute_redeem_balance_cap")
@@ -194,7 +195,6 @@ enum ComputePlanWords {
         case SdkSidecarComputeActSignIn: return String(localized: "Add sign-in method")
         case SdkSidecarComputeActPage: return sidecarText("compute_pay_open_page")
         case SdkSidecarComputeActRetry: return String(localized: "Retry")
-        case SdkSidecarComputeActAcknowledge: return sidecarText("bot_run_understand")
         case SdkSidecarComputeActStart: return sidecarText("compute_launch_start")
         default: return String(localized: "Continue")
         }
@@ -215,6 +215,7 @@ enum ComputePlanWords {
         case SdkSidecarComputeReasonMayNotBuy: return sidecarText("compute_may_not_buy")
         case SdkSidecarComputeReasonSalesClosed, SdkSidecarComputeReasonNoCredits:
             return sidecarText("compute_sales_closed")
+        case SdkSidecarComputeReasonOwnStorage: return sidecarText("plan_own_storage")
         case SdkSidecarComputeReasonCurrentPlan: return sidecarText("compute_plan_yours_already")
         case SdkSidecarComputeReasonSmallerPlan: return sidecarText("compute_plan_larger_only")
         case SdkSidecarComputeReasonBetaBuild: return sidecarText("compute_plan_test_build")
@@ -224,7 +225,6 @@ enum ComputePlanWords {
         case SdkSidecarComputeReasonNameNeeded: return sidecarText("compute_launch_name_needed")
         case SdkSidecarComputeReasonChooseSeller: return sidecarText("compute_launch_seller")
         case SdkSidecarComputeReasonNoSellers: return sidecarText("compute_launch_no_sellers")
-        case SdkSidecarComputeReasonDisclosure: return sidecarText("compute_launch_read_first")
         default: return nil
         }
     }
@@ -264,6 +264,18 @@ enum ComputePlanWords {
 
     static func monthly(_ plan: ComputePlansScreen.Plan) -> String {
         sidecarText("compute_tier_monthly", plan.credits.formatted())
+    }
+
+    /// The storage with URnetwork that it includes, nil for none. Pro's counts
+    /// only once the person moved theirs there, and a Team's is for each seat.
+    static func storage(_ plan: ComputePlansScreen.Plan) -> String? {
+        guard 0 < plan.storageByteCount else { return nil }
+        let size = sidecarSize(plan.storageByteCount)
+        switch plan.id {
+        case "network_pro": return sidecarText("plan_storage_pro", size)
+        case "team": return sidecarText("plan_storage_seat", size)
+        default: return plan.isCompute ? sidecarText("plan_storage_included", size) : nil
+        }
     }
 
     /// Where a plan is changed or ended, nil for a market without words.
@@ -308,6 +320,7 @@ enum ComputePlanWords {
 
     static func seller(_ seller: ComputePlansScreen.Seller) -> String? {
         KitRules.facts([
+            seller.isTierOff ? sidecarText("model_tiers_model_off") : nil,
             hour(seller.hourNanoUsd),
             seller.moreNanoUsd == 0 ? nil : sidecarText("compute_tier_more", money(seller.moreNanoUsd)),
             seller.regionClaim.isEmpty ? nil : sidecarText("compute_holder_claim", seller.regionClaim),
@@ -334,8 +347,9 @@ enum ComputePlanWords {
             KitFact(label: sidecarText("compute_launch_name"), value: terms.name),
             KitFact(label: sidecarText("compute_launch_machine"), value: terms.shape),
             KitFact(label: sidecarText("compute_launch_sellers"), value: KitRules.facts([
-                terms.providerName, terms.label, terms.provider == cathedral ? nil : sidecarText("models_holder"),
-            ]) ?? ""),
+                terms.providerName, terms.tierId.isEmpty ? terms.label : nil,
+                terms.provider == cathedral ? nil : sidecarText("models_holder"),
+            ]) ?? "", pill: ModelTierWords.pill(terms.tierId)),
             KitFact(label: sidecarText("compute_launch_price"), value: hour(terms.hourNanoUsd)),
         ]
         if terms.isReserved {
@@ -344,12 +358,11 @@ enum ComputePlanWords {
         return facts
     }
 
-    /// All that starting this enclave, or accepting its notice, agrees to. Nil
-    /// until the device answered the terms.
+    /// All that starting this enclave agrees to. Nil until the device answered
+    /// the terms.
     static func asked(_ launch: ComputePlansScreen.Launch) -> AnyHashable? {
         guard let terms = launch.terms else { return nil }
-        let notice = launch.disclosure.map { [$0.asks, $0.summary] + $0.exposed + $0.privateLines } ?? []
-        return AnyHashable(facts(terms).map(\.value) + [terms.regionClaim] + holds(terms) + notice)
+        return AnyHashable(facts(terms).map(\.value) + [terms.tierId, terms.regionClaim] + holds(terms))
     }
 
     /// What the person agrees to beside the numbers, which is no quiet note.

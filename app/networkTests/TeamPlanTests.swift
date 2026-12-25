@@ -44,6 +44,8 @@ struct TeamPlanTests {
         #expect(TeamPlanWords.button(button) == sidecarText("team_plan_buy"))
         button.nanoUsd = 34_000_000_000
         #expect(TeamPlanWords.button(button).contains(ComputePlanWords.money(34_000_000_000)))
+        // and how often it is paid
+        #expect(TeamPlanWords.button(button, termId: SdkSidecarTeamTermYear).contains(sidecarText("yearly")))
         // the store's own words come before any other price
         button.storePrice = "19,99 €"
         #expect(TeamPlanWords.button(button).contains("19,99 €"))
@@ -63,7 +65,69 @@ struct TeamPlanTests {
             let words = TeamPlanWords.note(.init(noteId: noteId, nanoUsd: 0, marketId: "")) ?? ""
             #expect(!words.contains(ComputePlanWords.money(0)), "\(noteId)")
         }
-        #expect(TeamPlanWords.note(.init(noteId: "of a newer sdk", nanoUsd: 0, marketId: "")) == nil)
+        // nobody pays beside one that the page can't say
+        let newer = TeamPlanScreen.Note(noteId: "of a newer sdk", nanoUsd: 0, marketId: "")
+        #expect(TeamPlanWords.note(newer) == nil)
+        var screen = TeamPlanScreen()
+        #expect(TeamPlanWords.isTold(screen))
+        screen.notes = [newer]
+        #expect(!TeamPlanWords.isTold(screen))
+    }
+
+    /// Storage on the person's own devices is a reason of its own, in the
+    /// button's place, and never "Coming soon". Where it can move, the button
+    /// goes there and takes no money.
+    @Test func storageOnOnesOwnDevicesIsSaidAndMovesFirst() {
+        let words = sidecarText("plan_own_storage")
+        #expect(TeamPlanWords.reason(SdkSidecarComputeReasonOwnStorage) == words)
+        #expect(ComputePlanWords.reason(SdkSidecarComputeReasonOwnStorage) == words)
+        #expect(ComputePlanWords.error(SdkSidecarComputeErrorOwnStorage) == words)
+        #expect(TeamPlanWords.reasons(.init(addReasonId: SdkSidecarComputeReasonOwnStorage)) == [words])
+        var screen = TeamPlanScreen()
+        screen.button.actId = SdkSidecarTeamActMove
+        #expect(!screen.isOffer)
+        #expect(TeamPlanWords.button(screen.button) == String(localized: "Continue"))
+        screen.purchase.stateId = SdkSidecarComputePurchaseFailed
+        screen.purchase.moneyMovedId = SdkSidecarComputeMoneyNo
+        screen.purchase.errorId = SdkSidecarComputeErrorOwnStorage
+        #expect(TeamPlanWords.said(screen).why == words)
+    }
+
+    // MARK: the storage that is included
+
+    @Test func theStorageIsSaidOnlyWhereSeatsIncludeSome() {
+        #expect(TeamPlanWords.storage(0) == nil)
+        let thirty = sidecarText("team_storage_included", sidecarSize(30_000_000_000))
+        #expect(TeamPlanWords.storage(30_000_000_000) == thirty)
+        #expect(TeamPlanWords.storage(30_000_000_000)?.contains("30") == true)
+        var seats = TeamPlanScreen.Seats(paid: 3, used: 1, next: 3)
+        #expect(TeamPlanWords.seats(seats, []).count == 1)
+        seats.storageByteCount = 30_000_000_000
+        #expect(TeamPlanWords.seats(seats, []).last == thirty)
+    }
+
+    /// More seats say what is included with them, and fewer from when on it is
+    /// less and what that means. Nothing of it stays once the change is made.
+    @Test func aChangeOfTheSeatsSaysWhatIsIncludedAfterIt() {
+        let size = sidecarSize(50_000_000_000)
+        var change = TeamPlanScreen.Change(
+            stateId: SdkSidecarTeamStepConfirm, seats: 5, quoteId: "q", fromSeats: 4, amountNow: 645, currency: "usd",
+            renewMillis: 1_800_000_000_000, storageByteCount: 50_000_000_000
+        )
+        let included = sidecarText("team_storage_included", size)
+        #expect(TeamPlanWords.change(change, usedSeats: 4).last == included)
+        change.amountNow = 0
+        #expect(TeamPlanWords.change(change, usedSeats: 4).last == included)
+        change.fromSeats = 6
+        let date = ComputePlanWords.date(change.renewMillis)
+        #expect(TeamPlanWords.change(change, usedSeats: 4).suffix(2) == [
+            sidecarText("team_seats_stay", date), sidecarText("team_seats_storage_less", date, size),
+        ])
+        change.storageByteCount = 0
+        #expect(TeamPlanWords.change(change, usedSeats: 4).last == sidecarText("team_seats_stay", date))
+        change.storageByteCount = 50_000_000_000
+        change.stateId = SdkSidecarTeamStepDone
+        #expect(!TeamPlanWords.change(change, usedSeats: 4).joined().contains(size))
     }
 
     // MARK: a payment
@@ -123,6 +187,18 @@ struct TeamPlanTests {
         seats.addReasonId = SdkSidecarTeamReasonCheckout
         seats.removeReasonId = ""
         #expect(TeamPlanWords.reasons(seats).isEmpty)
+    }
+
+    /// An amount without a currency that the device knows is never a number.
+    @Test func anAmountInAnUnknownCurrencyIsNotPaid() {
+        var change = TeamPlanScreen.Change(
+            stateId: SdkSidecarTeamStepConfirm, seats: 6, fromSeats: 5, amountNow: 98_765, currency: "zzq"
+        )
+        #expect(!TeamPlanWords.isPriced(change))
+        let words = TeamPlanWords.change(change, usedSeats: 5).joined() + TeamPlanWords.confirm(change)
+        #expect(!words.contains("98") && !words.contains("765"))
+        change.currency = "usd"
+        #expect(TeamPlanWords.isPriced(change))
     }
 
     @Test func seatsForEverybodyAreOfferedOnlyWhereTheyCanBeBought() {

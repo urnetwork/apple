@@ -475,7 +475,9 @@ func TestTheApprovalKeysAreTheSdksToCall(t *testing.T) {
 		}
 	}
 	want := map[string][]string{
-		"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift": {"SidecarPresenceKeys.signers"},
+		// the Mac's unlock has the chip too: the sdk calls it, and it asks on a queue of its own
+		"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift": {"SidecarPresenceKeys.signers", "SecureEnclavePresenceChip"},
+		"app/network/Shared/Sidecar/Core/SidecarPersonUnlock.swift":  {"SidecarPresenceKeys.statusId"},
 		"app/network/Main/Sidecar/Privacy/PrivacyView.swift":         {"SidecarPresenceKeys.isSupported"},
 	}
 	if !reflect.DeepEqual(uses, want) {

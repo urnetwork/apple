@@ -28,7 +28,7 @@ struct BotCompactSheet: View {
         let isBusy = compact.stateId == SdkSidecarBotCompactCompacting
         KitSheet(heading: sidecarText("bot_run_compact_title")) {
             KitPageNote(context)
-            BotAnswerField(label: sidecarText("bot_run_compact_focus"), held: compact.focus, isEnabled: !isBusy) {
+            BotAnswerField(label: sidecarText("bot_run_compact_focus"), held: focus, isEnabled: !isBusy) {
                 focus = $0
             }
             .padding(.top, KitSpace.gap(.block))

@@ -54,6 +54,11 @@ struct BurnerArea: View {
         deepLinkRouter.open(.place(.account([.sidecar(.approvals(.automatic))])))
     }
 
+    /// Settings, Models, where a model for this device is got.
+    private func openModels() {
+        deepLinkRouter.open(.place(.account([.sidecar(.models(.models))])))
+    }
+
     /// Storage, whose wizard moves the mail with it (ST7).
     private func openStorage() {
         deepLinkRouter.open(.place(.account([.sidecar(.storage(.home))])))
@@ -109,8 +114,10 @@ struct BurnerArea: View {
             CleanupView(place: .sender(messageId: messageId), open: open)
         case .changeSender(let key, let choice):
             CleanupView(place: .change(key: key, choice: choice), open: open)
-        case .blocked:
-            BlockedView(open: open)
+        case .blocked(let filter):
+            BlockedView(filter: filter, open: open)
+        case .rules:
+            RulesView(open: open, onModels: openModels)
         case .records:
             RecordsView(open: open)
         case .recordsDomain(let domain):

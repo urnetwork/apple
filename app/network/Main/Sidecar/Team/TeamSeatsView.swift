@@ -39,7 +39,7 @@ struct TeamSeatsView: View {
                 }
                 acts(seats)
             }
-            .onChange(of: seats.next) { _ in chosen = nil }
+            .kitOnChange(of: seats.next) { _ in chosen = nil }
         }
         bills
     }
@@ -157,7 +157,7 @@ struct TeamSeatsStepper: View {
                 ahead = nil
             }
         }
-        .onChange(of: isEnabled) { _ in ahead = nil }
+        .kitOnChange(of: isEnabled) { _ in ahead = nil }
     }
 }
 
@@ -191,7 +191,8 @@ struct TeamSeatsSheet: View {
                         controller?.closeChange()
                     },
                     primary: KitAction(
-                        label: TeamPlanWords.confirm(change), isEnabled: controller != nil, needsAll: true
+                        label: TeamPlanWords.confirm(change),
+                        isEnabled: controller != nil && TeamPlanWords.isPriced(change), needsAll: true
                     ) { controller?.confirm(change) },
                     isBusy: change.isSending
                 )

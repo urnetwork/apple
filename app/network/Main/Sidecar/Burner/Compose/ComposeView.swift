@@ -38,7 +38,7 @@ private struct ComposePage: View {
     var body: some View {
         page
             .onAppear(perform: take)
-            .onChange(of: screen?.version) { _ in take() }
+            .kitOnChange(of: screen?.version) { _ in take() }
             .kitConfirmation($confirmation)
             .burnerSheet(isChoosingFrom ? screen : nil, onClose: { isChoosingFrom = false }) { screen in
                 ComposeFromSheet(froms: screen.froms, from: screen.from) { controller?.setFrom($0) }
@@ -350,6 +350,13 @@ private struct ComposeSentLines: View {
                         isReadable: row.isReadable
                     )
                 }
+                // the Mac goes on in its menu bar, and asks before it quits
+                #if os(iOS)
+                if sent.keepsOpen {
+                    KitNote(text: sidecarText("burner_send_keep_open"))
+                        .padding(.top, KitSpace.s)
+                }
+                #endif
             case .skeleton:
                 KitSkeleton(count: 2)
             default:

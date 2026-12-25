@@ -11,6 +11,8 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamPlanView: View {
+    let open: SidecarAccountOpen
+
     @EnvironmentObject private var deviceManager: DeviceManager
     @EnvironmentObject private var balance: SubscriptionBalanceViewModel
     @ObservedObject private var beta = BetaChannelGate.shared
@@ -27,7 +29,7 @@ struct TeamPlanView: View {
             TeamPlanPage(screen: screen ?? TeamPlanScreen(), controller: controller)
                 .modifier(TeamPlanHandoffs(
                     handoffs: screen?.handoffs ?? [], isPlanOn: screen?.isPlanOn == true, guestId: guestId,
-                    controller: controller
+                    controller: controller, openMove: { open(.storage(.moveTo(.team))) }
                 ))
         }
         .id(isBeta)
@@ -45,14 +47,24 @@ private struct TeamPlanHandoffs: ViewModifier {
     let isPlanOn: Bool
     let guestId: String
     let controller: TeamPlanController?
+    /// a Team's storage lies with us: the page that moves the person's there
+    let openMove: () -> Void
+
+    /// that page is open over this one
+    @State private var isAtMove = false
 
     func body(content: Content) -> some View {
         content
             .onAppear {
                 controller?.setGuest(guestId)
+                if isAtMove {
+                    // back from it, where the settings may have moved
+                    isAtMove = false
+                    controller?.refresh()
+                }
                 run(handoffs)
             }
-            .onChange(of: handoffs.map(\.id)) { _ in run(handoffs) }
+            .kitOnChange(of: handoffs.map(\.id)) { _ in run(handoffs) }
             // a guest who added a sign-in can go on
             .onChange(of: guestId) { controller?.setGuest($0) }
             .onChange(of: isPlanOn) { isOn in
@@ -69,6 +81,12 @@ private struct TeamPlanHandoffs: ViewModifier {
             if handoff.kindId == SdkSidecarComputeHandoffAddSignIn {
                 // answered by who the person is after it
                 signIn?.addSignIn()
+                continue
+            }
+            if handoff.kindId == SdkSidecarTeamHandoffOpenMove {
+                // answered by where the storage is after it
+                isAtMove = true
+                openMove()
                 continue
             }
             let work = ComputeHandoffs(
@@ -96,7 +114,7 @@ private struct TeamPlanPage: View {
                 if screen.isPlanOn {
                     TeamSeatsView(screen: screen, controller: controller)
                 } else {
-                    TeamPlanAbout(isTeam: screen.isTeam, isComing: isComing)
+                    TeamPlanAbout(isTeam: screen.isTeam, isComing: isComing, isStorageOwn: isStorageOwn)
                 }
                 if screen.isUnsettled {
                     TeamPlanUnsettled(screen: screen, controller: controller)
@@ -122,16 +140,22 @@ private struct TeamPlanPage: View {
     /// No store sells it yet: there is no price and no button.
     private var isComing: Bool { screen.button.reasonId == SdkSidecarTeamReasonComingSoon }
 
+    /// The person's storage is on their own devices, and can't be moved yet.
+    private var isStorageOwn: Bool {
+        screen.button.actId.isEmpty && screen.button.reasonId == SdkSidecarComputeReasonOwnStorage
+    }
+
     private var isFootShown: Bool {
         !screen.button.actId.isEmpty || !screen.purchase.stateId.isEmpty
-            || (!screen.isPlanOn && !isComing && TeamPlanWords.reason(screen.button.reasonId) != nil)
+            || (!screen.isPlanOn && !isComing && !isStorageOwn && TeamPlanWords.reason(screen.button.reasonId) != nil)
     }
 
     /// All that the press agrees to, which has to have been on the screen.
     private var asked: AnyHashable? {
         guard screen.isOffer else { return nil }
         return AnyHashable(
-            [screen.button.offerId, TeamPlanWords.button(screen.button)] + screen.notes.compactMap(TeamPlanWords.note)
+            [screen.button.offerId, TeamPlanWords.button(screen.button, termId: screen.termId)]
+                + screen.notes.compactMap(TeamPlanWords.note)
         )
     }
 }
@@ -140,18 +164,21 @@ private struct TeamPlanPage: View {
 private struct TeamPlanAbout: View {
     let isTeam: Bool
     let isComing: Bool
+    /// it says why nothing is sold, and nothing of making a Team
+    let isStorageOwn: Bool
 
     var body: some View {
         KitSection(title: isComing ? sidecarText("coming_soon") : nil) {
             VStack(alignment: .leading, spacing: KitSpace.m) {
+                if isStorageOwn {
+                    KitPlainText(text: sidecarText("plan_own_storage"))
+                }
                 if isTeam {
                     KitPlainText(text: sidecarText("team_plan_none"))
-                }
-                KitPlainText(text: sidecarText("team_create_features"))
-                if !isTeam {
+                } else if !isStorageOwn {
+                    KitPlainText(text: sidecarText("team_create_features"))
                     KitPlainText(text: sidecarText("team_create_continuity"))
                 }
-                KitPlainText(text: sidecarText("team_create_storage"))
             }
         }
     }
@@ -181,6 +208,19 @@ private struct TeamPlanOffer: View {
                             seats: screen.buySeats, range: screen.buySeatsLeast...screen.buySeatsMost,
                             isEnabled: !screen.isBuying && controller != nil
                         ) { controller?.setSeats($0) }
+                    }
+                }
+            }
+            if 0 < screen.seatStorageByteCount {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("plan_storage_seat", sidecarSize(screen.seatStorageByteCount)),
+                            supporting: [
+                                TeamPlanWords.storage(screen.storageByteCount), sidecarText("plan_storage_beyond"),
+                            ].compactMap { $0 }.joined(separator: "\n"),
+                            isWhole: true
+                        )
                     }
                 }
             }
@@ -245,8 +285,15 @@ private struct TeamPlanFoot: View {
         let button = screen.button
         VStack(spacing: KitSpace.s) {
             ComputeSaid(said: TeamPlanWords.said(screen), isPageOpen: false)
+            if screen.isOffer, !TeamPlanWords.isTold(screen) {
+                KitNote(text: sidecarText("team_change_not_shown"))
+            }
             if button.actId.isEmpty, !screen.isPlanOn, let reason = TeamPlanWords.reason(button.reasonId) {
                 KitNote(text: reason)
+            }
+            if button.actId == SdkSidecarTeamActMove {
+                // the storage moves before anything is paid
+                KitNote(text: sidecarText("team_storage_first"))
             }
             if button.signsInFirst {
                 // why a guest is asked for a sign-in, before the press that asks
@@ -258,7 +305,9 @@ private struct TeamPlanFoot: View {
             if !button.actId.isEmpty {
                 KitButton(
                     action: KitAction(
-                        label: TeamPlanWords.button(button), isEnabled: button.isReady && controller != nil,
+                        label: TeamPlanWords.button(button, termId: screen.termId),
+                        isEnabled: button.isReady && controller != nil
+                            && (!screen.isOffer || TeamPlanWords.isTold(screen)),
                         // the notes say what the payment ends and what can't be undone
                         needsAll: screen.isOffer
                     ) { controller?.proceed(button) },
@@ -281,6 +330,6 @@ private struct TeamPlanFoot: View {
                 )
             }
         }
-        .onChange(of: screen.purchase.url) { _ in isCopied = false }
+        .kitOnChange(of: screen.purchase.url) { _ in isCopied = false }
     }
 }

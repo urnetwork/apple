@@ -14,6 +14,8 @@ import URnetworkSdk
 struct ModelSettingsLinks {
     /// T4 for a type of task
     let picker: (_ taskId: String) -> Void
+    /// who can read the work, with a switch for each tier (T86)
+    let tiers: () -> Void
     /// the person's own plans (A6)
     var plans: (() -> Void)?
     /// who reviews what every agent sends (T69)
@@ -57,7 +59,7 @@ struct ModelSettingsView: View {
             if let page = screen.exitsPage {
                 ModelExitsPage(screen: screen, page: page, controller: controller)
             } else if let allowing = screen.allowing {
-                ModelAllowedPage(page: allowing, controller: controller)
+                ModelAllowedPage(screen: screen, page: allowing, controller: controller)
             } else if let residency = screen.residency {
                 ModelPlacesPage(screen: screen, residency: residency, controller: controller)
             }
@@ -96,7 +98,8 @@ private struct ModelSettingsList: View {
                         KitRow(
                             title: ModelWords.task(pick.taskId),
                             supporting: ModelSettingsWords.pick(pick),
-                            end: .go()
+                            end: .go(),
+                            pill: ModelTierWords.pill(pick.tierId)
                         ) { links.picker(pick.taskId) }
                     }
                 }
@@ -125,7 +128,7 @@ private struct ModelSettingsList: View {
             }
         }
         .sidecarSheet(screen.reset, id: { _ in "reset" }, onClose: { controller?.cancelReset() }) {
-            ModelResetSheet(reset: $0, controller: controller)
+            ModelResetSheet(reset: $0, failure: ModelResetSheet.failure(in: screen), controller: controller)
         }
         .signedInSheet(isPresented: $isChoosingDefault) {
             BotModelChoiceSheet(pick: screen.defaultModel?.key ?? "", onCancel: { isChoosingDefault = false }) { model in
@@ -142,7 +145,8 @@ private struct ModelSettingsList: View {
             title: sidecarText("models_default"),
             supporting: ModelSettingsWords.defaultModel(model),
             end: .go(),
-            isEnabled: screen.canChange
+            isEnabled: screen.canChange,
+            pill: ModelTierWords.pill(model.tierId)
         ) { isChoosingDefault = true }
         if model.usesId == SdkSidecarModelUsesDefault, !model.efforts.isEmpty {
             KitRow(
@@ -166,11 +170,10 @@ private struct ModelSettingsList: View {
     @ViewBuilder
     private var rules: some View {
         KitRow(
-            title: sidecarText("models_tee_only"),
-            supporting: screen.isTeamTeeOnly
-                ? sidecarText("models_team_tee_floor") : sidecarText("models_tee_only_scope"),
-            end: .toggle(isOn: screen.isTeeOnly || screen.isTeamTeeOnly) { controller?.setTeeOnly($0) },
-            isEnabled: screen.canChange && !screen.isTeamTeeOnly
+            title: sidecarText("model_tiers_page"),
+            supporting: ModelTierWords.offCount(screen.tiersOffCount),
+            end: .go(),
+            action: links.tiers
         )
         if let every = screen.exits.first {
             let ownCount = screen.exits.dropFirst().filter(\.isOwn).count
@@ -269,7 +272,15 @@ struct ModelSettingsErrors: View {
 /// it.
 struct ModelResetSheet: View {
     let reset: ModelSettingsScreen.Reset
+    /// why the last press changed nothing, as the page's own line is under
+    /// the sheet
+    var failure: String?
     let controller: ModelSettingsController?
+
+    static func failure(in screen: ModelSettingsScreen) -> String? {
+        guard screen.errorActId == SdkSidecarModelActReset, !screen.errorId.isEmpty else { return nil }
+        return ModelWords.error(actId: screen.errorActId, errorId: screen.errorId)
+    }
 
     var body: some View {
         KitSheet(heading: sidecarText("picker_reset"), request: reset.asked) {
@@ -287,7 +298,8 @@ struct ModelResetSheet: View {
                         KitRow(
                             title: ModelWords.task(row.taskId),
                             supporting: ModelSettingsWords.resetRow(row),
-                            isWhole: true
+                            isWhole: true,
+                            pill: ModelTierWords.pill(row.tierId)
                         )
                     }
                 }
@@ -297,6 +309,7 @@ struct ModelResetSheet: View {
                 if reset.isChanged {
                     KitOutcome(sidecarText("models_changed"))
                 }
+                KitOutcome(failure)
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel")) { controller?.cancelReset() },
                     primary: agree,

@@ -37,6 +37,8 @@ final class ComputePlans: ObservableObject {
     @Published private(set) var screen: ComputePlansScreen?
     /// the sign-in that a guest adds before they pay, in the sheet's place
     @Published var isSigningIn = false
+    /// why the enclave's sheet opened, where a tap elsewhere wasn't enough
+    @Published private(set) var enclaveWhy: String?
 
     private let holder: SidecarScreenHolder<Source, ComputePlansController>
     private let kept: ComputePlansKept
@@ -52,6 +54,9 @@ final class ComputePlans: ObservableObject {
     private var proStore = ""
     private var proRenewals: [String: Int64] = [:]
     private var hasAddedSignIn = false
+    /// how a sign-in step went that ended while no controller was open, an
+    /// SdkSidecarComputeOutcome*: a mail app with the code closes the sidecar
+    private var signInOutcomeId: String?
     private var asked = ComputeAsked()
 
     init(kept: ComputePlansKept = .shared, store: ComputeStore? = ComputePlans.buildStore) {
@@ -89,6 +94,7 @@ final class ComputePlans: ObservableObject {
             screen = nil
             isSigningIn = false
             hasAddedSignIn = false
+            signInOutcomeId = nil
             asked = ComputeAsked()
             guestId = SdkSidecarComputeGuestUnknown
             proStore = ""
@@ -140,9 +146,10 @@ final class ComputePlans: ObservableObject {
     }
 
     /// Starts an enclave, for the network's mail and search or for the
-    /// person's agents (T67).
-    func openEnclave(isIndexer: Bool) {
+    /// person's agents (T67). `why` stands at the sheet's top.
+    func openEnclave(isIndexer: Bool, why: String? = nil) {
         ask { $0.openEnclave(isIndexer: isIndexer) }
+        enclaveWhy = why
     }
 
     func open(_ request: ComputePlansScreen.Request) {
@@ -151,6 +158,7 @@ final class ComputePlans: ObservableObject {
 
     // a press that comes while the sidecar opens is not lost
     private func ask(_ open: @escaping (ComputePlansController) -> Void) {
+        enclaveWhy = nil
         if let controller {
             open(controller)
         } else {
@@ -164,11 +172,13 @@ final class ComputePlans: ObservableObject {
 
     func signInEnded() {
         isSigningIn = false
-        controller?.done(
-            0, kindId: SdkSidecarComputeHandoffAddSignIn,
-            outcomeId: hasAddedSignIn ? SdkSidecarComputeOutcomeDone : SdkSidecarComputeOutcomeCancelled
-        )
+        let outcomeId = hasAddedSignIn ? SdkSidecarComputeOutcomeDone : SdkSidecarComputeOutcomeCancelled
         hasAddedSignIn = false
+        if let controller {
+            controller.done(0, kindId: SdkSidecarComputeHandoffAddSignIn, outcomeId: outcomeId)
+        } else {
+            signInOutcomeId = outcomeId
+        }
     }
 
     // MARK: each snapshot
@@ -201,6 +211,10 @@ final class ComputePlans: ObservableObject {
         controller.setGuest(guestId)
         controller.setProStore(proStore)
         proRenewals.forEach { controller.setProRenewal($0.key, millis: $0.value) }
+        if let signInOutcomeId {
+            self.signInOutcomeId = nil
+            controller.done(0, kindId: SdkSidecarComputeHandoffAddSignIn, outcomeId: signInOutcomeId)
+        }
         asked.take()?(controller)
         if let store {
             Task {

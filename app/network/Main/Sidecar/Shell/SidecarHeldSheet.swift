@@ -54,7 +54,7 @@ private struct SidecarHeldSheet<Item, Sheet: View>: ViewModifier {
                         .onDisappear { presence?.leave(viewId) }
                 }
             }
-            .onChange(of: itemId) { _ in
+            .kitOnChange(of: itemId) { _ in
                 leftId = nil
             }
             .onAppear { closing.set(isOnScreen: true) }

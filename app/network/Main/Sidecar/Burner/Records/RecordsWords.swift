@@ -38,6 +38,104 @@ enum RecordsWords {
         domain.checkedAt.map { sidecarText("burner_records_checked", burnerMoment($0)) }
     }
 
+    /// Whether the network's mail is on.
+    static func mail(_ screen: RecordsScreen?) -> String {
+        switch screen?.mailState {
+        case SdkSidecarNetworkMailOn:
+            return sidecarText("burner_records_on")
+        case SdkSidecarNetworkMailOff:
+            return sidecarText(screen?.isTurnedOff == true ? "burner_mail_turned_off" : "burner_mail_off")
+        case SdkSidecarNetworkMailUnknown:
+            return sidecarText("burner_unavailable")
+        default:
+            return sidecarText("burner_records_checking")
+        }
+    }
+
+    /// What stands under it: who turns it on again, or which device began to.
+    static func mailMore(_ screen: RecordsScreen) -> String? {
+        let isTurningOn = screen.isRunning(SdkSidecarMailRecordsActTurnOn)
+            || screen.isRunning(SdkSidecarMailRecordsActStartAgain)
+        if let unfinished = screen.unfinished {
+            let isElsewhere = !unfinished.canStartAgain && !isTurningOn
+            return [
+                Self.unfinished(unfinished),
+                isElsewhere ? sidecarText("burner_records_unfinished_elsewhere") : nil,
+            ].compactMap { $0 }.joined(separator: "\n")
+        }
+        return turnedOffMore(screen.isTurnedOff, canTurnOn: screen.canTurnOn || isTurningOn)
+    }
+
+    /// Who can turn mail on again, for the person who can't.
+    static func turnedOffMore(_ isTurnedOff: Bool, canTurnOn: Bool) -> String? {
+        isTurnedOff && !canTurnOn ? sidecarText("burner_mail_turned_off_ask") : nil
+    }
+
+    static func unfinished(_ unfinished: RecordsScreen.Unfinished) -> String {
+        unfinished.device.isEmpty
+            ? sidecarText("burner_records_unfinished_unnamed")
+            : sidecarText("burner_records_unfinished", sidecarName(unfinished.device))
+    }
+
+    /// From when mail comes in, as its senders try again until then.
+    static func starts(_ date: Date) -> String {
+        sidecarText("burner_mail_starts_at", date.formatted(date: .omitted, time: .shortened))
+    }
+
+    /// Mail on this device alone. Whether another device receives is never a
+    /// guess: where it isn't known, only what is here is said.
+    static func here(_ screen: RecordsScreen) -> String? {
+        if screen.hereState == SdkSidecarMailHereOn {
+            if let startsAt = screen.startsAt { return starts(startsAt) }
+            #if os(iOS)
+            return sidecarText("burner_mail_pauses_locked")
+            #else
+            return nil
+            #endif
+        }
+        switch screen.others {
+        case SdkSidecarMailOthersNone:
+            return sidecarText("burner_mail_off_here_nobody_receives")
+        case SdkSidecarMailOthersReceive:
+            return sidecarText("burner_mail_off_here_other_receives")
+        default:
+            return sidecarText("burner_mail_off_here")
+        }
+    }
+
+    /// What turning it off on this device does, "" where that isn't known.
+    static func turnOffHereNote(_ others: String) -> String {
+        switch others {
+        case SdkSidecarMailOthersNone:
+            return sidecarText("burner_mail_turn_off_here_nobody_receives")
+        case SdkSidecarMailOthersReceive:
+            return sidecarText("burner_mail_turn_off_here_other_receives")
+        default:
+            return ""
+        }
+    }
+
+    /// What turning it off for the whole network does, with what is left to do
+    /// at the DNS host of the network's own domains.
+    static func turnOffNote(_ ownDomains: [String]) -> String {
+        [
+            sidecarText("burner_mail_turn_off_network_note"),
+            named(ownDomains).map { sidecarText("burner_mail_turn_off_network_domains", $0) },
+        ].compactMap { $0 }.joined(separator: "\n\n")
+    }
+
+    static func turnOnAgainNote(_ ownDomains: [String]) -> String {
+        [
+            sidecarText("burner_mail_turn_on_again_note"),
+            named(ownDomains).map { sidecarText("burner_mail_turn_on_again_domains", $0) },
+        ].compactMap { $0 }.joined(separator: "\n\n")
+    }
+
+    // all of them, however many: each has a record that the person takes out
+    private static func named(_ ownDomains: [String]) -> String? {
+        ownDomains.isEmpty ? nil : ownDomains.map(burnerAddress).formatted(.list(type: .and))
+    }
+
     /// What the last act came to, nil for nothing to say.
     static func task(_ task: BurnerTask) -> String? {
         task.words(unknown: sidecarText("burner_group_write_unknown")) { errorId in
@@ -46,11 +144,19 @@ enum RecordsWords {
                 return sidecarText("burner_records_changed")
             case SdkSidecarMailErrorRecordsRole:
                 return sidecarText("burner_records_admin")
+            case SdkSidecarMailErrorBegunElsewhere:
+                return sidecarText("burner_records_unfinished_unnamed")
+            case turnedOffCode:
+                return sidecarText("burner_mail_turned_off")
             default:
                 return sidecarText("burner_unavailable")
             }
         }
     }
+
+    /// The core's own code, which the sdk hands on: mail was turned off for the
+    /// whole network, so no device turns it on by itself.
+    static let turnedOffCode = "MAIL_TURNED_OFF"
 
     /// A record's short name, and what it does: the words hold both, "DKIM ·
     /// verifies the sender's signature".

@@ -90,12 +90,38 @@ struct KitFolds<Row: Identifiable, Content: View>: View {
     }
 }
 
+/// One group under a list that is folded away until the person opens it, at
+/// every size: what was deleted, say. Put it in a KitColumn, as KitRows.
+struct KitFold<Content: View>: View {
+    private let title: String
+    private let count: Int?
+    @Binding private var isOpen: Bool
+    private let content: Content
+
+    /// No `count` where the title says it.
+    init(title: String, count: Int? = nil, isOpen: Binding<Bool>, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.count = count
+        _isOpen = isOpen
+        self.content = content()
+    }
+
+    var body: some View {
+        KitFoldHead(title: title, count: count, isOpen: isOpen, onToggle: { isOpen.toggle() })
+            .padding(.top, KitSpace.gap(.tight))
+        if isOpen {
+            content
+        }
+    }
+}
+
 /// A group's name and count, and in a narrow pane what opens and closes it.
 private struct KitFoldHead: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
     let title: String
-    let count: Int
+    /// nil where the title says it
+    let count: Int?
     let isOpen: Bool
     /// nil where the group is always open
     let onToggle: (() -> Void)?
@@ -131,8 +157,10 @@ private struct KitFoldHead: View {
         HStack(spacing: KitSpace.s) {
             Text(verbatim: title)
             Spacer(minLength: 0)
-            Text(verbatim: count.formatted())
-                .monospacedDigit()
+            if let count {
+                Text(verbatim: count.formatted())
+                    .monospacedDigit()
+            }
         }
         .font(themeManager.currentTheme.kitDetailFont)
         .foregroundColor(themeManager.currentTheme.textMutedColor)

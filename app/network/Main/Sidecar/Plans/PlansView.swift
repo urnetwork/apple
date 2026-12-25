@@ -71,7 +71,7 @@ struct GooglePlanView: View {
                         controller?.connect(SdkSidecarPersonalPlanGoogle)
                     }
                 }
-                .onChange(of: screen?.isMachinesOpen == true) { isOpen in
+                .kitOnChange(of: screen?.isMachinesOpen == true) { isOpen in
                     if isOpen {
                         wasOpen = true
                     } else if wasOpen, screen != nil {
@@ -126,7 +126,8 @@ private struct PlanSection: View {
                     supporting: KitRules.facts([
                         plan.account.isEmpty ? nil : sidecarAddress(plan.account), PlansWords.state(plan),
                     ]),
-                    end: end
+                    end: end,
+                    pill: ModelTierWords.pill(plan.tierId)
                 )
                 ForEach(plan.machines) { machine in
                     PlanMachineRows(machine: machine, isOfPlan: true, isFree: isFree, controller: controller)
@@ -241,7 +242,6 @@ private struct PlanMachines: View {
                 if Self.searchCount <= screen.machineCount || !search.isEmpty {
                     KitSearch(text: $search, label: sidecarText("burner_search_title"))
                         .padding(.top, KitSpace.gap(.tight))
-                        .onChange(of: search) { controller?.searchMachines($0) }
                 }
             }
             KitRead(
@@ -276,6 +276,7 @@ private struct PlanMachines: View {
             }
             KitPageNote(sidecarText("google_plan_footer"))
         }
+        .sidecarSearch(search, in: controller) { controller?.searchMachines($0) }
     }
 
     /// A computer that Antigravity isn't on, or is too old on, and which the

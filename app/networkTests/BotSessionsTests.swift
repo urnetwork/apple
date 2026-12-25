@@ -254,6 +254,43 @@ struct BotSessionsTests {
         #expect(draft.text.isEmpty)
     }
 
+    @Test func anAnswerThatIsEmptiedAgainIsToldToo() {
+        // of a field whose holder starts with nothing
+        var answer = BotAnswerText("")
+        answer.text = "Keep the plan"
+        #expect(answer.typed() == "Keep the plan")
+        #expect(answer.typed() == nil)
+        answer.text = ""
+        #expect(answer.typed() == "")
+        #expect(answer.typed() == nil)
+    }
+
+    @Test func onlyAClearedOrARestoredTextTakesThePlaceOfWhatIsTyped() {
+        var answer = BotAnswerText("")
+        answer.text = "Keep the plan"
+        _ = answer.typed()
+        // the holder is a letter behind
+        answer.follow("Keep the pla")
+        #expect(answer.text == "Keep the plan")
+        answer.follow("")
+        #expect(answer.text.isEmpty)
+        answer.follow("Keep the plan")
+        #expect(answer.text == "Keep the plan")
+        // which is the holder's own, and nothing to tell it
+        #expect(answer.typed() == nil)
+    }
+
+    @Test func aTaskThatWentWithItsControllerIsNotDone() {
+        var given = BotAttachedGiven()
+        func ended(_ hasSend: Bool?) -> Bool { given.hasEnded(hasSend) }
+        // the controller opens, has no task yet, and is given one
+        #expect([nil, false, true].map(ended) == [false, false, false])
+        // its sidecar closes: another one has none, and is given the task again
+        #expect([nil, false, true].map(ended) == [false, false, false])
+        // which it is done with, once
+        #expect([false, false].map(ended) == [true, false])
+    }
+
     @Test func aFileIsNamedByItsLastPart() {
         #expect(BotSessionWords.fileName("src/app/main.go") == "main.go")
         #expect(BotSessionWords.fileName("main.go") == "main.go")

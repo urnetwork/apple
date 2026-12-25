@@ -61,6 +61,7 @@ private struct MailToolsPage: View {
                 .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
             }
         }
+        .sidecarSearch(query, in: controller) { controller?.search($0) }
     }
 
     private var title: String {
@@ -76,7 +77,6 @@ private struct MailToolsPage: View {
             if screen.canSearch {
                 KitSearch(text: $query, label: sidecarText("burner_search_title"))
                     .padding(.bottom, KitSpace.gap(.tight))
-                    .onChange(of: query) { controller?.search($0) }
             }
             KitRows(rows: screen.inboxes.rows) { inbox in
                 KitRow(
@@ -128,14 +128,24 @@ private struct MailToolsPage: View {
                 KitRow(
                     title: sidecarText("burner_cleanup_history"),
                     end: .go(),
-                    action: { open(.blocked) }
+                    action: { open(.blocked()) }
                 )
+                if screen.canRule {
+                    KitRow(
+                        title: sidecarText("burner_rules"),
+                        supporting: screen.rulesOnCount == 0
+                            ? nil : sidecarText("burner_rules_on", screen.rulesOnCount),
+                        end: .go(),
+                        action: { open(.rules) }
+                    )
+                }
                 KitRow(
                     title: sidecarText("burner_mail_tools_unsubscribe"),
                     supporting: sidecarText("burner_cleanup_from_list")
                 )
             }
         }
+        .onAppear { controller?.countRules() }
     }
 
     @ViewBuilder

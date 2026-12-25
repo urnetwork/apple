@@ -323,7 +323,7 @@ private struct GoAppBudgetSheet: View {
             }
         }
         // each answer, also the same amount again or the same reason
-        .onChange(of: screen.version) { _ in
+        .kitOnChange(of: screen.version) { _ in
             guard isSent, !isBusy else { return }
             if screen.problem(of: SdkSidecarGoAppDoBudget) != nil {
                 isSent = false

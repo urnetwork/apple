@@ -201,6 +201,7 @@ struct ModelPlacesPage: View {
 
 /// The models that may run, all or those checked.
 struct ModelAllowedPage: View {
+    let screen: ModelSettingsScreen
     let page: ModelSettingsScreen.Allowing
     let controller: ModelSettingsController?
 
@@ -208,6 +209,8 @@ struct ModelAllowedPage: View {
 
     var body: some View {
         KitScreen(title: sidecarText("models_allow")) {
+            // a save that was refused leaves the page open
+            ModelSettingsErrors(screen: screen, controller: controller)
             KitPageNote(sidecarText("models_allow_line"))
             if 12 < (page.rows.edges.totalCount ?? 0) || !query.isEmpty {
                 KitSection {
@@ -224,7 +227,8 @@ struct ModelAllowedPage: View {
                             supporting: ModelWords.lines(
                                 row.fullNames,
                                 KitRules.facts([
-                                    row.providerName, row.isLocal ? sidecarText("picker_free") : row.label,
+                                    row.providerName,
+                                    row.isLocal ? sidecarText("picker_free") : row.tierId.isEmpty ? row.label : nil,
                                 ])
                             ),
                             end: .choice(isChosen: row.isAllowed),

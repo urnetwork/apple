@@ -62,7 +62,7 @@ struct SidecarEntryHost: ViewModifier {
             // whoever joined a Team and went to it asks to be let in there, with
             // the invitation they joined with
             .onAppear(perform: askOnceJoined)
-            .onChange(of: networkSignIn) { _ in askOnceJoined() }
+            .kitOnChange(of: networkSignIn) { _ in askOnceJoined() }
             .signedInSheet(isPresented: $isShown, onDismiss: {
                 let run = next
                 next = nil

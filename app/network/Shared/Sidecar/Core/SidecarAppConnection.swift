@@ -74,11 +74,16 @@ final class SidecarAppConnection {
     private var listenerSub: SdkSubProtocol?
 
     private var account: Account?
+    private var isGateOpen = false
     private var shell: SdkSidecarShellViewController?
     private var isForeground = false
     /// the device's own interfaces: a tunnel over none of them reaches nothing
     private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
     private var use: SidecarUse?
+    /// what the search of the open sidecar has to know of this device
+    private lazy var search = SidecarSearchHost { [weak self] in self?.askForSearch(millis: $0) }
+    /// how long iOS's window asks for a sidecar, 0 without one
+    private var searchMillis: Int64 = 0
 
     /// The host reads the sign-in from the device, whose calls may wait on the
     /// tunnel, so it is told of one here, in order.
@@ -89,18 +94,28 @@ final class SidecarAppConnection {
 
     #if os(iOS)
     private var pauseTask = UIBackgroundTaskIdentifier.invalid
-    /// how long iOS is asked to let the sidecar finish as the person leaves
-    private static let pauseSeconds: TimeInterval = 5
+    /// How long iOS is asked to let the sidecar finish as the person leaves.
+    /// The core ends a call on the device's own AI model 3 seconds after that,
+    /// gives it 2 to stop, then frees the model's memory.
+    private static let pauseSeconds: TimeInterval = 8
     /// A tuning lets the runs under way finish for up to 20 seconds. One that
     /// is cut is played again, and its calls are paid for twice.
     private static let tuningPauseSeconds: TimeInterval = 21
 
     /// A tuning ran in this app when a page last looked.
     var isTuning = false
+
+    private var sendTask = UIBackgroundTaskIdentifier.invalid
+    /// the longest a mail is given to finish while the person is away
+    private nonisolated static let sendSeconds: TimeInterval = 170
+    /// what is kept back of iOS's time to stop in
+    private nonisolated static let sendMarginSeconds: TimeInterval = 2
     #else
     /// holds off App Nap and automatic termination while a sidecar is open;
     /// the Mac still sleeps when idle
     private var activity: NSObjectProtocol?
+    /// says that the Mac is short of memory
+    private var memoryPressure: DispatchSourceMemoryPressure?
     #endif
 
     // MARK: what the app tells it
@@ -122,7 +137,14 @@ final class SidecarAppConnection {
         }
         let isOther = next?.device !== account?.device
         account = next
+        self.isGateOpen = isGateOpen
         if isOther {
+            search.follow(nil)
+            #if os(iOS)
+            if next == nil {
+                SidecarSearchSchedule()?.cancel()
+            }
+            #endif
             // nothing of the sign-in before is shown from here on
             handoverCount += 1
             publish(!isGateOpen ? .off : next == nil ? .notSignedIn : .starting, ready: nil, help: SidecarHelp())
@@ -168,9 +190,18 @@ final class SidecarAppConnection {
         isForeground = foreground
         guard let host else { return }
         #if os(iOS)
+        if !foreground, ready != nil {
+            SidecarSearchSchedule()?.submit()
+        }
+        let isSending = !foreground && host.getSnapshot()?.sendingMail == true
         tellForeground(host)
-        if !foreground {
+        if foreground {
+            endSending()
+        } else {
             finishPausing()
+            if isSending {
+                finishSending(host)
+            }
         }
         #else
         if foreground {
@@ -241,12 +272,22 @@ final class SidecarAppConnection {
         host.setLocale(SidecarHost.languageTag)
         host.setConnect(SidecarConnectBrowser())
         host.setCloudKey(SidecarCloudKeys())
+        #if UR_PHONE_GO_APPS_OFF
+        // an iPhone and iPad app without Go apps (the build setting
+        // UR_PHONE_GO_APPS): the sdk shows nothing of them, and without an
+        // engine none is built or run
+        host.setGoAppsHidden(true)
+        #else
         host.setGoAppEngine(SidecarGoAppEngineHost())
+        #endif
         #if os(macOS)
         host.setPersonUnlock(SidecarPersonUnlock(
             chip: SidecarKeychainStore.bundleAccessGroup().map(SecureEnclavePresenceChip.init)
         ))
         #endif
+        if let localEngine = SidecarLocalEngine.open() {
+            host.setLocalInference(localEngine)
+        }
         listenerSub = host.add(SidecarAppChanges { [weak self] in
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
@@ -279,15 +320,37 @@ final class SidecarAppConnection {
         ) { [queue] _ in
             queue.async { PickedFolders.shared.reopen() }
         }
+        // an AI model that no agent uses holds gigabytes
+        let pressure = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: queue)
+        pressure.setEventHandler {
+            host.lowMemory()
+        }
+        pressure.activate()
+        memoryPressure = pressure
         #endif
         // the first path comes at once, then each change of it
-        pathMonitor.pathUpdateHandler = { path in
+        pathMonitor.pathUpdateHandler = { [weak self] path in
             host.setOffline(path.status == .unsatisfied)
+            // mobile data, a hotspot or Low Data Mode: a storage that moves
+            // waits for another one, unless the person says to use it
+            let isMetered = path.isExpensive || path.isConstrained
+            host.setMetered(isMetered)
+            // without a connection there is nothing to fetch either way
+            let isUnmetered = !isMetered && path.status == .satisfied
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.search.setMetered(!isUnmetered)
+                }
+            }
         }
         pathMonitor.start(queue: queue)
         use = SidecarUse { host.used() }
         #if os(iOS)
         tellForeground(host)
+        if 0 < searchMillis {
+            // iOS started the app for it
+            askForSearch(millis: searchMillis)
+        }
         #else
         // an app that runs means that the person signed in to the Mac. It is
         // in front for the host as long as it runs, so nothing pauses
@@ -332,6 +395,34 @@ final class SidecarAppConnection {
         UIApplication.shared.endBackgroundTask(pauseTask)
         pauseTask = .invalid
     }
+
+    /// A mail to an address outside URnetwork is proven and sent by this
+    /// phone, and one that is cut starts over the next time the app is open.
+    /// So iOS is asked for the time to finish it, and the sidecar works on for
+    /// that long. The host has to know before that the app left the screen.
+    private func finishSending(_ host: SdkSidecarAppHost) {
+        endSending()
+        let budgetMillis = Self.sendBudgetMillis(remaining: UIApplication.shared.backgroundTimeRemaining)
+        guard 0 < budgetMillis else { return }
+        sendTask = UIApplication.shared.beginBackgroundTask(withName: "sidecar mail") { [weak self] in
+            self?.endSending()
+        }
+        // iOS gives none
+        guard sendTask != .invalid else { return }
+        host.setWindow(SdkSidecarAppWindowSend, budgetMillis: budgetMillis)
+    }
+
+    private func endSending() {
+        guard sendTask != .invalid else { return }
+        host?.setWindow(SdkSidecarAppWindowSend, budgetMillis: 0)
+        UIApplication.shared.endBackgroundTask(sendTask)
+        sendTask = .invalid
+    }
+
+    /// `remaining` is without end while iOS still counts the app as in front.
+    nonisolated static func sendBudgetMillis(remaining: TimeInterval) -> Int64 {
+        Int64(max(0, min(sendSeconds, remaining - sendMarginSeconds)) * 1000)
+    }
     #else
     var quitCost: QuitCost {
         QuitCost(losesEnclave: host?.quitLosesEnclave() ?? false, stopsMail: host?.quitStopsMail() ?? false)
@@ -343,6 +434,8 @@ final class SidecarAppConnection {
         listenerSub?.close()
         listenerSub = nil
         pathMonitor.cancel()
+        search.follow(nil)
+        memoryPressure?.cancel()
         holdAwake(false)
         guard let host else {
             closed()
@@ -360,6 +453,47 @@ final class SidecarAppConnection {
             ProcessInfo.processInfo.endActivity(activity)
             self.activity = nil
         }
+    }
+    #endif
+
+    // MARK: the search's time in the background
+
+    /// `millis` is 0 once the window has ended.
+    private func askForSearch(millis: Int64) {
+        searchMillis = millis
+        guard let host else { return }
+        if 0 < millis {
+            // it was asked for only once the device's files could be read
+            host.setUserUnlocked(true)
+        }
+        host.setWindow(SdkSidecarAppWindowSearch, budgetMillis: millis)
+    }
+
+    #if os(iOS)
+    /// iOS gives the app some minutes. `ended` runs once it may sleep again.
+    func runSearchWindow(_ ended: @escaping @MainActor () -> Void) {
+        // nil too while the device waits for its first unlock
+        guard let schedule = SidecarSearchSchedule(), schedule.next != nil else {
+            ended()
+            return
+        }
+        search.runWindow { [weak self] _ in
+            if let self, account != nil, isGateOpen {
+                schedule.setNext(Date().addingTimeInterval(SidecarSearchWindow.Settings.default().intervalSeconds))
+                schedule.submit()
+            } else {
+                schedule.cancel()
+            }
+            if let self, !isForeground {
+                // its sidecar closes now, which takes a moment
+                finishPausing()
+            }
+            ended()
+        }
+    }
+
+    func stopSearchWindow() {
+        search.stopWindow()
     }
     #endif
 
@@ -400,7 +534,19 @@ final class SidecarAppConnection {
     }
 
     private func read() {
-        guard handoverCount == 0, let snapshot = host?.getSnapshot() else { return }
+        guard let snapshot = host?.getSnapshot() else { return }
+        #if os(iOS)
+        if !snapshot.sendingMail, sendTask != .invalid {
+            // the sidecar pauses now, which takes a moment too
+            finishPausing()
+            endSending()
+        }
+        #endif
+        guard handoverCount == 0 else {
+            // the one that is open is the sign-in's before
+            search.follow(nil)
+            return
+        }
         let reading = SidecarAppReading(
             state: snapshot.stateId,
             reason: snapshot.reasonId,
@@ -420,6 +566,13 @@ final class SidecarAppConnection {
             reading.hostState, ready: reading.isShown(heldId: ready?.id) ? next : nil, opened: next,
             help: SidecarHelp(reasonId: snapshot.helpReasonId, isOffline: snapshot.offline)
         )
+        if let next {
+            search.follow(SidecarSearchSource(id: next.id, sidecar: next.sidecar))
+        } else if account != nil, let sidecar = host?.getSidecar(snapshot.searchSessionId) {
+            search.follow(SidecarSearchSource(id: snapshot.searchSessionId, sidecar: sidecar))
+        } else {
+            search.follow(nil)
+        }
     }
 
     private func publish(

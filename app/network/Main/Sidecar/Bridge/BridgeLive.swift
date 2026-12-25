@@ -88,6 +88,6 @@ private struct BridgeDisclosureSheet: View {
             )
         }
         .onAppear { controller?.openWhole(text) }
-        .onChange(of: text.version) { _ in controller?.openWhole(text) }
+        .kitOnChange(of: text.version) { _ in controller?.openWhole(text) }
     }
 }

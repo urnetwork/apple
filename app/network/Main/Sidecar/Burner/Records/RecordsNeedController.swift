@@ -14,6 +14,7 @@ struct RecordsNeed: SidecarScreenValue {
     let version: Int64
     let needCount: Int
     let canTurnOn: Bool
+    let isTurningOn: Bool
 }
 
 final class RecordsNeedController: SidecarScreenController {
@@ -35,7 +36,12 @@ final class RecordsNeedController: SidecarScreenController {
 
     func read(after held: RecordsNeed?) -> RecordsNeed? {
         records.getSnapshotSince(held?.version ?? 0).map {
-            RecordsNeed(version: $0.version, needCount: $0.needCount, canTurnOn: $0.canTurnOn)
+            RecordsNeed(
+                version: $0.version,
+                needCount: $0.needCount,
+                canTurnOn: $0.canTurnOn,
+                isTurningOn: $0.act == SdkSidecarMailRecordsActTurnOn && BurnerTask($0.task).isRunning
+            )
         }
     }
 }

@@ -18,7 +18,11 @@ struct ModelPickerLinks {
     var settings: (() -> Void)?
     /// to connect a plan (A6), and a Google AI plan (T61)
     var plans: (() -> Void)?
+    /// the person's computers, one of which can run the work (T2)
+    var computers: (() -> Void)?
     var google: (() -> Void)?
+    /// who can read the work, with a switch for each tier (T86)
+    var tiers: (() -> Void)?
     /// the providers (T60)
     var providers: (() -> Void)?
     /// one of the person's provider keys (A8), "" for all of them
@@ -78,7 +82,7 @@ private struct ModelPickerAsking: ViewModifier {
             .sidecarSheet(isOpen ? screen?.review : nil, id: \.key, onClose: { controller?.cancelPick() }) { review in
                 ModelReviewSheet(review: review, taskId: screen?.taskId ?? "", controller: controller)
             }
-            .onChange(of: screen?.isDone == true) { isDone in
+            .kitOnChange(of: screen?.isDone == true) { isDone in
                 if isDone {
                     onDone(screen?.chosen ?? "")
                 }
@@ -107,33 +111,11 @@ private struct ModelPickerList: View {
                 KitAction(label: String(localized: "Settings"), systemImage: "gearshape", run: $0)
             }
         ) {
-            if screen.isRunning {
-                KitSection {
-                    KitFilters(
-                        options: ModelWords.tasks.map { KitOption(id: $0, label: ModelWords.task($0)) },
-                        selected: [screen.taskId],
-                        onToggle: { controller?.setTask($0) }
-                    )
-                }
-            }
-            ModelPickerErrors(screen: screen, controller: controller)
-            KitRead(
-                shown: screen.shown,
-                words: .page(
-                    empty: sidecarText("bot_run_models_empty"),
-                    failed: sidecarText("models_unread")
-                ),
-                skeletonCount: 6,
-                onRetry: { controller?.refresh() }
-            ) {}
-                .padding(.top, KitSpace.gap(.block))
-            if screen.shown.body == .content {
-                models
-            }
-            // what is only on once it was read: "off" says who can read a
-            // person's work
-            if screen.isRunning, screen.shown.body != .skeleton {
-                options
+            if let none = screen.none {
+                ModelPickerErrors(screen: screen, controller: controller)
+                self.none(none)
+            } else {
+                listed
             }
         }
         .modifier(ModelTagsPresenting(isShown: $showsMethod, screen: screen))
@@ -148,6 +130,79 @@ private struct ModelPickerList: View {
             if !query.isEmpty {
                 controller?.setQuery(query)
             }
+        }
+    }
+
+    /// In the list's place: why the person has no model, and what gives them
+    /// one.
+    @ViewBuilder
+    private func none(_ none: ModelNone) -> some View {
+        KitSection {
+            KitMessage(text: ModelNoneWords.why(none.whyId), isInCard: true)
+        }
+        let ways = none.ways.filter { $0.id == SdkSidecarNoModelWayDownload || page(of: $0) != nil }
+        if !ways.isEmpty {
+            KitSection(title: sidecarText("model_none_ways")) {
+                KitRows(rows: ways) { way in
+                    if let page = page(of: way) {
+                        ModelNoneRow(way: way, onOpen: page)
+                    } else if let row = row(of: way), let file = row.file, Self.working.contains(file.stateId) {
+                        // under way, or it failed: its file says which
+                        ModelFileRow(row: row, file: file, controller: controller)
+                    } else {
+                        ModelNoneRow(way: way, act: KitAction(
+                            label: way.isStarted ? sidecarText("models_pull_resume") : sidecarText("models_pull")
+                        ) { controller?.download(way) })
+                    }
+                }
+            }
+        }
+    }
+
+    private static let working = [
+        SdkSidecarModelFileDownloading, SdkSidecarModelFileRemoving, SdkSidecarModelFileFailed,
+    ]
+
+    private func row(of way: ModelNone.Way) -> ModelPickerScreen.Row? {
+        (screen.recommended + screen.rows.rows).first { $0.id == way.modelId }
+    }
+
+    /// The page a way leads to, nil for one that is done here or isn't here.
+    private func page(of way: ModelNone.Way) -> (() -> Void)? {
+        switch way.id {
+        case SdkSidecarNoModelWayPlans: return links.plans
+        case SdkSidecarNoModelWayComputer: return links.computers
+        default: return nil
+        }
+    }
+
+    @ViewBuilder
+    private var listed: some View {
+        if screen.isRunning {
+            KitSection {
+                KitFilters(
+                    options: ModelWords.tasks.map { KitOption(id: $0, label: ModelWords.task($0)) },
+                    selected: [screen.taskId],
+                    onToggle: { controller?.setTask($0) }
+                )
+            }
+        }
+        ModelPickerErrors(screen: screen, controller: controller)
+        KitRead(
+            shown: screen.shown,
+            words: .page(
+                empty: sidecarText("bot_run_models_empty"),
+                failed: sidecarText("models_unread")
+            ),
+            skeletonCount: 6,
+            onRetry: { controller?.refresh() }
+        ) {}
+            .padding(.top, KitSpace.gap(.block))
+        if screen.shown.body == .content {
+            models
+        }
+        if screen.isRunning, screen.shown.body != .skeleton {
+            options
         }
     }
 
@@ -169,6 +224,16 @@ private struct ModelPickerList: View {
         list
         BurnerMore(edges: screen.rows.edges, count: screen.rows.rows.count, failed: sidecarText("models_unread")) {
             controller?.loadOlder()
+        }
+        if !screen.localNoneId.isEmpty, query.isEmpty {
+            KitNote(text: ModelWords.localNone(screen.localNoneId))
+        }
+        if let off = ModelTierWords.offCount(screen.tiersOffCount) {
+            KitSection {
+                KitGroup {
+                    KitRow(title: off, end: links.tiers == nil ? .none : .go(), action: links.tiers)
+                }
+            }
         }
         if screen.canConnectGoogle, let google = links.google {
             KitSection {
@@ -193,7 +258,8 @@ private struct ModelPickerList: View {
                     KitRow(
                         title: search.providerName,
                         supporting: search.disclosure.isEmpty ? nil : search.disclosure,
-                        end: ModelWords.searchPrice(usd: search.usdPerSearch).map { .value($0) } ?? .none
+                        end: ModelWords.searchPrice(usd: search.usdPerSearch).map { .value($0) } ?? .none,
+                        pill: ModelTierWords.pill(search.tierId)
                     )
                 }
             }
@@ -253,14 +319,6 @@ private struct ModelPickerList: View {
                         end: .toggle(isOn: screen.showsAll) { controller?.setShowsAll($0) }
                     )
                 }
-                KitRow(
-                    title: sidecarText("models_tee_only"),
-                    supporting: screen.isTeamTeeOnly
-                        ? sidecarText("models_team_tee_floor") : sidecarText("models_tee_only_scope"),
-                    end: .toggle(isOn: screen.isTeeOnly || screen.isTeamTeeOnly) { controller?.setTeeOnly($0) },
-                    isEnabled: screen.canSetTeeOnly && !screen.isTeamTeeOnly,
-                    isWhole: true
-                )
                 KitRow(title: sidecarText("picker_method"), end: .go()) { showsMethod = true }
             }
         }
@@ -312,6 +370,7 @@ private struct ModelPickerRow: View {
             isSelected: row.id == besideId,
             isEnabled: row.canPick || fix != nil,
             isWhole: true,
+            pill: ModelTierWords.pill(row.tierId),
             action: row.canPick ? { controller?.pick(row) } : nil,
             leading: leading
         )
@@ -363,6 +422,7 @@ private struct ModelPickerRow: View {
             end: canSend ? .go() : .none,
             isEnabled: canSend,
             isWhole: true,
+            pill: ModelTierWords.pill(row.tierId),
             action: canSend ? { onOffer(session.offerId) } : nil
         )
     }
@@ -459,11 +519,20 @@ private struct ModelReviewSheet: View {
                     KitMessage(text: sidecarText("models_changed"), isInCard: true)
                 }
             }
-            KitPageNote(KitRules.facts([review.price, review.privacy]))
+            if let pill = ModelTierWords.pill(review.tierId) {
+                KitPillLine(words: review.price, pill: pill)
+                    .padding(.horizontal, KitSpace.edge)
+                    .padding(.top, KitSpace.gap(.block))
+            } else {
+                KitPageNote(KitRules.facts([review.price, review.privacy]))
+            }
             KitSection {
                 KitGroup {
                     ForEach(Array(review.members.enumerated()), id: \.offset) { _, member in
-                        KitRow(title: member.name, supporting: ModelWords.member(member), isWhole: true)
+                        KitRow(
+                            title: member.name, supporting: ModelWords.member(member), isWhole: true,
+                            pill: ModelTierWords.pill(member.tierId)
+                        )
                     }
                 }
             }

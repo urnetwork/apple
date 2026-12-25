@@ -48,9 +48,9 @@ private struct LostKeysPage: View {
             .onChange(of: host.help.isOffline) { controller?.setOffline($0) }
             .onChange(of: screen?.isOver) { leaveOnceOver($0) }
             // what it asked has changed
-            .onChange(of: screen?.question) { _ in confirmation = nil }
+            .kitOnChange(of: screen?.question) { _ in confirmation = nil }
             // the entry was used up. A typing mistake stays to be corrected
-            .onChange(of: screen?.tryCount) { _ in
+            .kitOnChange(of: screen?.tryCount) { _ in
                 pass = ""
                 code = ""
             }

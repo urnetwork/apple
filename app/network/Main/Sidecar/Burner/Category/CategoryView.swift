@@ -31,6 +31,8 @@ private struct CategoryPage: View {
     @State private var confirmation: KitConfirmation?
     @State private var query = ""
     @State private var hasOpenedForm = false
+    /// the login that was put back last
+    @State private var returnedId = ""
 
     private var shown: KitShown { screen?.shown ?? .loading }
 
@@ -52,6 +54,7 @@ private struct CategoryPage: View {
             }
         }
         .kitConfirmation($confirmation)
+        .sidecarSearch(query, in: controller) { controller?.searchLogins($0) }
         .modifier(CategorySheets(screen: screen, controller: controller))
         .task(id: screen?.unlock) {
             // the system's own prompt, once for each secret that is asked for
@@ -60,7 +63,7 @@ private struct CategoryPage: View {
                 .authenticate(reason: CategoryWords.unlock(unlock))
             controller.unlocked(unlock.number, isUnlocked)
         }
-        .onChange(of: screen?.canAddLogin) { canAdd in
+        .kitOnChange(of: screen?.canAddLogin) { canAdd in
             if isAddingSite, !hasOpenedForm, canAdd == true {
                 hasOpenedForm = true
                 controller?.openForm("")
@@ -103,7 +106,7 @@ private struct CategoryPage: View {
             KitAction(label: burn.label, isDanger: true) {
                 confirmation = KitConfirmation(
                     title: burn.label,
-                    message: sidecarText("burner_category_burn_line"),
+                    message: sidecarText("burner_category_burn_line") + "\n" + sidecarText("burner_address_bounces"),
                     action: burn
                 )
             },
@@ -133,12 +136,33 @@ private struct CategoryPage: View {
             BurnerMore(edges: screen.logins.edges, count: screen.logins.rows.count) {
                 controller?.loadMoreLogins()
             }
+            if let returned = returned(screen) {
+                KitNote(text: returned)
+                    .padding(.top, KitSpace.gap(.tight))
+            }
+            LoginTrash(logins: screen.trash, task: screen.trashTask) { login in
+                returnedId = login.id
+                controller?.putBack(login.id)
+            }
         }
         if !isLogins {
             KitSection(title: sidecarText("burner_folder_inbox")) {
                 mail(screen)
             }
         }
+    }
+
+    /// What the last Put back came to, where the list doesn't say it: it wasn't
+    /// done, or the login is back among the archived ones and gets no mail.
+    private func returned(_ screen: CategoryScreen) -> String? {
+        let said = screen.trashTask.words(unknown: sidecarText("burner_category_write_unknown")) { _ in
+            sidecarText("burner_unavailable")
+        }
+        if let said {
+            return said
+        }
+        return screen.logins.rows.contains { $0.id == returnedId && $0.state == SdkSidecarMailLoginArchived }
+            ? sidecarText("burner_login_back_burned") : nil
     }
 
     private func addresses(_ screen: CategoryScreen) -> some View {
@@ -170,7 +194,6 @@ private struct CategoryPage: View {
             if screen.canSearchLogins {
                 KitSearch(text: $query, label: sidecarText("burner_search_title"))
                     .padding(.bottom, KitSpace.gap(.tight))
-                    .onChange(of: query) { controller?.searchLogins($0) }
             }
             if screen.loginDays.isEmpty {
                 cards(screen.logins.rows, screen)
@@ -246,6 +269,9 @@ private struct CategoryLoginCard: View {
             if reveal?.secret == SdkSidecarMailSecretNotes {
                 secret(SdkSidecarMailSecretNotes)
             }
+            if login.canEnd {
+                KitRow(title: sidecarText("burner_login_done"), end: .go()) { controller?.reviewEnd(login.id) }
+            }
         }
     }
 
@@ -320,9 +346,13 @@ enum CategoryWords {
         date.formatted(date: .abbreviated, time: .omitted)
     }
 
-    /// Which secret of which site the system's prompt is for.
+    /// Which secret of which site the system's prompt is for, or that it is for
+    /// the whole of "Done with this login", which shows nothing.
     static func unlock(_ unlock: CategoryScreen.Unlock) -> String {
-        KitRules.facts([unlock.name, secret(unlock.secret)]) ?? ""
+        if unlock.secret == SdkSidecarMailSecretEnd {
+            return sidecarText("burner_end_unlock", sidecarName(unlock.name))
+        }
+        return KitRules.facts([unlock.name, secret(unlock.secret)]) ?? ""
     }
 
     static func secret(_ secret: String) -> String {

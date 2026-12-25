@@ -22,7 +22,7 @@ struct ComputePlansPresenting: ViewModifier {
             id: { $0.sheetId },
             onClose: { plans.controller?.dismiss() }
         ) { screen in
-            ComputePlanSheet(screen: screen, controller: plans.controller)
+            ComputePlanSheet(screen: screen, enclaveWhy: plans.enclaveWhy, controller: plans.controller)
                 .environment(\.computePlans, plans)
                 .interactiveDismissDisabled(!screen.canDismiss)
                 .modifier(ComputeSigningIn(plans: plans, urApiService: urApiService))
@@ -52,13 +52,23 @@ struct ComputePlanSheet: View {
     @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
 
     let screen: ComputePlansScreen
+    /// why it opened for an enclave, where a tap elsewhere wasn't enough
+    var enclaveWhy: String?
     let controller: ComputePlansController?
 
     var body: some View {
-        KitSheet(heading: ComputePlanWords.title(screen), request: screen.launch.flatMap(ComputePlanWords.asked)) {
-            ComputePlanBody(screen: screen, controller: controller, onCloud: openCloud)
-        } foot: {
-            ComputePlanFoot(screen: screen, controller: controller)
+        if screen.launch?.needsTiers == true {
+            // the enclave goes on by itself once the page is accepted
+            ModelTiersSheet { controller?.dismiss() }
+        } else {
+            KitSheet(heading: ComputePlanWords.title(screen), request: screen.launch.flatMap(ComputePlanWords.asked)) {
+                if let enclaveWhy, let launch = screen.launch, launch.stateId != SdkSidecarComputeLaunchStarted {
+                    KitPageNote(enclaveWhy)
+                }
+                ComputePlanBody(screen: screen, controller: controller, onCloud: openCloud)
+            } foot: {
+                ComputePlanFoot(screen: screen, controller: controller)
+            }
         }
     }
 

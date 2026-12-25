@@ -52,6 +52,8 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
     let goToNewest: Int
     /// goes to one of the rows here each time it changes
     let goToRow: KitWindowGoal?
+    /// said under the last row, once there are no more
+    let notes: [String]
     let head: Head
     let content: (Row) -> RowContent
 
@@ -69,6 +71,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         onInView: ((KitWindowInView) -> Void)? = nil,
         goToNewest: Int = 0,
         goToRow: KitWindowGoal? = nil,
+        notes: [String] = [],
         @ViewBuilder content: @escaping (Row) -> RowContent,
         @ViewBuilder head: () -> Head
     ) {
@@ -83,6 +86,7 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
         self.onInView = onInView
         self.goToNewest = goToNewest
         self.goToRow = goToRow
+        self.notes = notes
         self.content = content
         self.head = head()
     }
@@ -138,6 +142,9 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                             }
                         }
                         endLine(lastEnd)
+                        if !lastEnd.hasMore {
+                            ForEach(notes, id: \.self) { KitPageNote($0) }
+                        }
                         KitRequestEnd(isLast: !lastEnd.hasMore)
                         mark(.last)
                     }
@@ -154,12 +161,12 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                         scrollToNewest(scroll)
                     }
                 }
-                .onChange(of: token) { _ in
+                .kitOnChange(of: token) { _ in
                     keepPlace(viewportHeight: viewport.size.height, scroll: scroll)
                     askNearEnds()
                     look(viewportHeight: viewport.size.height)
                 }
-                .onChange(of: goToNewest) { _ in
+                .kitOnChange(of: goToNewest) { _ in
                     place.isFollowing = true
                     onAtNewest(true)
                     scrollToNewest(scroll)

@@ -10,10 +10,12 @@ import SwiftUI
 import URnetworkSdk
 
 struct BlockedView: View {
+    /// what it opens at, "" for everything
+    let filter: String
     let open: SidecarOpen<BurnerRoute>
 
     var body: some View {
-        SidecarScreen(open: BlockedController.init) { screen, controller in
+        SidecarScreen(open: { [filter] in BlockedController($0, filter: filter) }) { screen, controller in
             BlockedPage(screen: screen, controller: controller, open: open)
         }
     }
@@ -59,12 +61,15 @@ private struct BlockedPage: View {
             }
         }
         .burnerSheet(link, onClose: { link = nil }) { BurnerLinkSheet(link: $0) }
+        .sidecarSearch(query, in: controller) { controller?.search($0) }
     }
 
     private func take(_ step: BlockedStep, _ sender: BlockedScreen.Sender) {
         switch step {
         case .unblock:
             controller?.unblock(sender.id)
+        case .keep(let isKept):
+            controller?.setKept(sender.id, isKept)
         case .page(let url):
             link = BurnerLink(url: url, host: "")
         case .change:
@@ -90,7 +95,6 @@ private struct BlockedPage: View {
             if screen.canSearch {
                 VStack(alignment: .leading, spacing: KitSpace.s) {
                     KitSearch(text: $query, label: sidecarText("burner_search_title"))
-                        .onChange(of: query) { controller?.search($0) }
                     filters(screen)
                 }
                 .padding(.bottom, KitSpace.gap(.tight))
@@ -118,7 +122,12 @@ private struct BlockedPage: View {
                     id: SdkSidecarMailBlockedFilterUnblocked,
                     label: sidecarText("burner_cleanup_unblocked") + " " + screen.unblockedCount.formatted()
                 ),
-            ],
+            ] + (screen.ruleCount == 0 ? [] : [
+                KitOption(
+                    id: SdkSidecarMailBlockedFilterRule,
+                    label: sidecarText("burner_rule_filter") + " " + screen.ruleCount.formatted()
+                ),
+            ]),
             selected: [screen.filter],
             onToggle: { controller?.setFilter($0) }
         )
@@ -129,6 +138,7 @@ private struct BlockedPage: View {
             title: sender.name,
             supporting: KitRules.facts([
                 SenderWords.state(sender.state),
+                RuleWords.by(sender.ruleId),
                 sender.failureId.isEmpty ? nil : SenderWords.failure(sender.failureId),
                 SenderWords.task(sender.task),
             ]),
@@ -141,6 +151,7 @@ private struct BlockedPage: View {
 /// What the sheet of one sender leads to.
 private enum BlockedStep {
     case unblock
+    case keep(Bool)
     case page(url: String)
     case change
 }
@@ -162,6 +173,12 @@ private struct BlockedSheet: View {
                         SenderWords.state(sender.state),
                         sender.decidedAt.map(burnerMoment),
                     ]) ?? "")
+                    if let rule = RuleWords.by(sender.ruleId) {
+                        KitNote(text: rule)
+                    }
+                    if sender.isKept {
+                        KitNote(text: sidecarText("burner_rule_kept"))
+                    }
                     if !sender.failureId.isEmpty {
                         KitNote(text: SenderWords.failure(sender.failureId))
                     }
@@ -171,7 +188,7 @@ private struct BlockedSheet: View {
                     if !sender.unsubscribeUrl.isEmpty {
                         page(sidecarText("burner_cleanup_website"), sender.unsubscribeUrl)
                     }
-                    if !sender.subscribeUrl.isEmpty, sender.canUnblock {
+                    if !sender.subscribeUrl.isEmpty, sender.canUnblock || sender.canSubscribe {
                         page(sidecarText("burner_cleanup_subscribe"), sender.subscribeUrl)
                     }
                 }
@@ -183,6 +200,17 @@ private struct BlockedSheet: View {
                         action: KitAction(label: SenderWords.choice(sender.changeTo), isEnabled: canChange) {
                             onClose(.change)
                         },
+                        isFullWidth: true
+                    )
+                }
+                if sender.canKeep || sender.isKept {
+                    KitButton(
+                        action: KitAction(
+                            label: sender.isKept
+                                ? sidecarText("burner_rule_let") : sidecarText("burner_rule_keep"),
+                            isEnabled: canChange && !sender.task.isRunning
+                        ) { onClose(.keep(!sender.isKept)) },
+                        weight: .primary,
                         isFullWidth: true
                     )
                 }

@@ -17,7 +17,8 @@ struct TeamAccessPagesTests {
     private func role(_ id: String, kind: String) -> TeamRolesScreen.Role {
         .init(
             id: id, version: 1, kindId: kind, roleId: "", name: id, isFromDirectory: false,
-            personCount: 0, deviceCount: 0, ruleCount: 0, rangeId: ""
+            personCount: 0, deviceCount: 0, ruleCount: 0, rangeId: "", range: "", rangeSize: 0, rangeTaken: 0,
+            markId: ""
         )
     }
 
@@ -153,5 +154,210 @@ struct TeamAccessPagesTests {
             .init(id: SdkSidecarTeamAttentionWaiting, count: 2), .init(id: "of a newer sdk", count: 1),
         ]
         #expect(screen.shownWaits.map(\.id) == [SdkSidecarTeamAttentionWaiting])
+    }
+
+    // MARK: changing a role, and signing another admin's change
+
+    /// An address that the server doesn't confirm is given no role, and can be
+    /// made a Member.
+    @Test func anUnconfirmedAddressIsGivenNoRole() {
+        let step = SdkSidecarTeamStepConfirm, unconfirmed = SdkSidecarTeamAddressUnconfirmed
+        #expect(!roleChange(step, to: SdkSidecarTeamRoleAdmin).isRefusedForAddress)
+        #expect(roleChange(step, to: SdkSidecarTeamRoleAdmin, addressId: unconfirmed).isRefusedForAddress)
+        #expect(!roleChange(step, to: SdkSidecarTeamRoleMember, addressId: unconfirmed).isRefusedForAddress)
+        #expect(
+            roleChange(step, to: SdkSidecarTeamRoleAdmin).asked
+                != roleChange(step, to: SdkSidecarTeamRoleAdmin, addressId: unconfirmed).asked
+        )
+    }
+
+    private func roleChange(
+        _ stateId: String, to roleId: String = SdkSidecarTeamRoleMember, signatures: Int64 = 1,
+        needed: (before: Int64, after: Int64)? = nil, replacesWaiting: Bool = false, endsInvites: Bool = false,
+        addressId: String = "", needsOwner: Bool = false
+    ) -> TeamPeopleScreen.RoleChange {
+        .init(
+            id: 1, memberId: "m", email: "ada@example.com", devices: [], addressId: addressId, stateId: stateId,
+            choices: [roleId],
+            fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures,
+            needsOwner: needsOwner, needed: needed, replacesWaiting: replacesWaiting, endsInvites: endsInvites,
+            endsAt: nil, signatureId: "", errorId: "", presenceId: ""
+        )
+    }
+
+    /// Change role waits until its last line was on the screen, and again after
+    /// one of them changed.
+    @Test func whatAChangeOfARoleDoesIsAskedAsAWhole() {
+        #expect(roleChange(SdkSidecarTeamStepEdit, to: "").asked == nil)
+        #expect(roleChange(SdkSidecarTeamStepChecking).asked == nil)
+        #expect(roleChange(SdkSidecarTeamStepDone).asked == nil)
+        let one = roleChange(SdkSidecarTeamStepConfirm).asked
+        #expect(one != nil)
+        // the same while it is sent
+        #expect(roleChange(SdkSidecarTeamStepSending).asked == one)
+        for other in [
+            roleChange(SdkSidecarTeamStepConfirm, to: SdkSidecarTeamRoleAuditor),
+            roleChange(SdkSidecarTeamStepConfirm, signatures: 2),
+            roleChange(SdkSidecarTeamStepConfirm, needed: (2, 1)),
+            roleChange(SdkSidecarTeamStepConfirm, replacesWaiting: true),
+            roleChange(SdkSidecarTeamStepConfirm, endsInvites: true),
+            roleChange(SdkSidecarTeamStepConfirm, needsOwner: true),
+        ] {
+            #expect(other.asked != one)
+        }
+    }
+
+    @Test func aChangeOfARoleSaysOnlyWhatHolds() {
+        #expect(TeamRoleChangeWords.notes(roleChange(SdkSidecarTeamStepConfirm)).isEmpty)
+        let all = roleChange(
+            SdkSidecarTeamStepConfirm, signatures: 2, needed: (2, 1), replacesWaiting: true, endsInvites: true,
+            needsOwner: true
+        )
+        #expect(TeamRoleChangeWords.notes(all).count == 5)
+    }
+
+    /// Admins alone don't make or remove an Owner, and the page says so before
+    /// they sign: in the question, and on a change that waits.
+    @Test func aChangeThatAnOwnerHasToSignSaysSo() {
+        let owner = sidecarText("team_sign_owner_needed")
+        #expect(TeamRoleChangeWords.notes(roleChange(SdkSidecarTeamStepConfirm, needsOwner: true)) == [owner])
+        #expect(TeamRulesWords.notes(waiting(signed: 2, of: 2, needsOwner: true)) == [owner])
+        #expect(!TeamRulesWords.notes(waiting(signed: 1, of: 2)).contains(owner))
+        // where an Owner has to sign first it is why there is no Sign, said once
+        let first = waiting(signed: 1, of: 2, reasonId: SdkSidecarTeamChangeOwnerFirst, needsOwner: true)
+        #expect(TeamRulesWords.notes(first).isEmpty && TeamRulesWords.reason(first) == owner)
+        // read again once an Owner has signed
+        #expect(
+            TeamRulesWords.asked(waiting(signed: 1, of: 3, needsOwner: true))
+                != TeamRulesWords.asked(waiting(signed: 1, of: 3))
+        )
+        // and Sign isn't said to be the last while one is missing
+        let sign = TeamRulesWords.signs(waiting(signed: 1, of: 2, needsOwner: true), sign(isCompleting: false))
+        #expect(sign == nil)
+    }
+
+    private func removal(needsOwner: Bool) -> TeamPeopleScreen.Removal {
+        .init(
+            id: 1, memberId: "m", email: "ada@example.com", stateId: SdkSidecarTeamStepConfirm, signaturesNeeded: 2,
+            needsOwner: needsOwner, deviceCount: 1, agentCount: 0, projectCount: 0, signatureId: "",
+            doesKeyStillAdmit: false, refusal: nil
+        )
+    }
+
+    @Test func removingAnOwnerIsAskedWithTheOwnersSignature() {
+        #expect(removal(needsOwner: true).asked != removal(needsOwner: false).asked)
+    }
+
+    /// What the core said is for its log. A reason of a newer sdk is a refusal
+    /// too, and never "done".
+    @Test func everyRefusedSignatureHasAReason() {
+        for id in [
+            SdkSidecarTeamErrorChanged, SdkSidecarTeamErrorLastOwner, SdkSidecarTeamErrorMemberFirst,
+            SdkSidecarTeamErrorNoDevice, SdkSidecarTeamErrorTooFewAdmins, SdkSidecarTeamErrorPresence,
+            SdkSidecarTeamRoleNotAdmitted,
+            "of a newer sdk", "",
+        ] {
+            let words = TeamSignatureWords.refusal(id, presenceId: "")
+            #expect(!words.isEmpty && !words.contains("newer sdk"), "\(id)")
+            #expect(words != sidecarText("team_sign_done"), "\(id)")
+        }
+        // whether it was signed isn't known, so it isn't said to be refused
+        #expect(
+            TeamSignatureWords.refusal(SdkSidecarTeamErrorUnknown, presenceId: "")
+                != TeamSignatureWords.refusal("of a newer sdk", presenceId: "")
+        )
+    }
+
+    /// An older URnetwork program behind the app needs a newer version, which is
+    /// never said to be still to come.
+    @Test func anOlderProgramIsToldToBeUpdated() {
+        let update = sidecarText("sidecar_update_required")
+        let id = SdkSidecarViewUpdateRequired
+        #expect(TeamWords.reason(id) == update)
+        #expect(TeamGroupWords.reason(id) == update)
+        #expect(TeamOwnRoleWords.reason(id) == update)
+        #expect(TeamSignatureWords.refusal(id, presenceId: "") == update)
+        #expect(TeamRulesWords.reason(waiting(signed: 1, of: 2, reasonId: id)) == update)
+        #expect(TeamWords.reason(SdkSidecarViewNotBuilt) == sidecarText("coming_soon"))
+    }
+
+    /// Who can stop a recovery is said as it is: no admin stops an Owner's.
+    @Test func anOwnersRecoveryIsNotSaidToBeStoppedByAnAdmin() {
+        var change = waiting(signed: 1, of: 1, waitsForTime: true)
+        #expect(TeamRulesWords.notes(change) == [sidecarText("team_change_recovery_wait")])
+        let asked = TeamRulesWords.asked(change)
+        change.isOwnersRecovery = true
+        #expect(TeamRulesWords.notes(change) == [sidecarText("team_change_recovery_wait_owner")])
+        #expect(TeamRulesWords.asked(change) != asked)
+    }
+
+    /// Signed is not yet in force.
+    @Test func onlyASignatureThatCompletesTheChangeIsSaidToHaveDoneIt() {
+        #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignatureDone, done: "done") == "done")
+        #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignatureProposed, done: "done") != "done")
+        #expect(TeamSignatureWords.outcome(SdkSidecarTeamSignaturePending, done: "done") != "done")
+        let end = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(TeamSignatureWords.ends(SdkSidecarTeamSignatureProposed, at: end) != nil)
+        #expect(TeamSignatureWords.ends(SdkSidecarTeamSignatureDone, at: end) == nil)
+    }
+
+    /// The second admin is told whose address isn't confirmed, and signs nothing
+    /// that gives them a role.
+    @Test func aWaitingRoleForAnUnconfirmedAddressIsNotSigned() {
+        func change(after: String, addressId: String) -> TeamRulesScreen.Waiting {
+            waiting(signed: 1, of: 2, roles: [
+                .init(
+                    person: nil, before: SdkSidecarTeamRoleAuditor, after: after, devices: ["Ada's laptop"],
+                    addressId: addressId
+                ),
+            ])
+        }
+        let unconfirmed = SdkSidecarTeamAddressUnconfirmed
+        #expect(TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleAdmin, addressId: "")))
+        #expect(!TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleAdmin, addressId: unconfirmed)))
+        #expect(TeamRulesWords.reason(change(after: SdkSidecarTeamRoleAdmin, addressId: unconfirmed)) != nil)
+        #expect(TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleMember, addressId: unconfirmed)))
+        let facts = TeamRulesWords.facts(change(after: SdkSidecarTeamRoleAdmin, addressId: ""))
+        #expect(facts.contains { $0.value.contains("Ada's laptop") })
+    }
+
+    private func waiting(
+        signed: Int64, of needed: Int64, reasonId: String = "", roles: [TeamRulesScreen.RoleChange] = [],
+        needsOwner: Bool = false, waitsForTime: Bool = false
+    ) -> TeamRulesScreen.Waiting {
+        .init(
+            id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
+            roles: roles, rightsBefore: [], rightsAfter: [], rights: [], roleName: "", needed: nil,
+            signers: [], signedCount: signed, neededCount: needed, needsOwner: needsOwner,
+            endsAt: nil, waitsForTime: waitsForTime, reasonId: reasonId
+        )
+    }
+
+    private func sign(isCompleting: Bool) -> TeamRulesScreen.Sign {
+        .init(
+            id: 1, key: "1", stateId: SdkSidecarTeamStepConfirm, isCompleting: isCompleting, signatureId: "",
+            errorId: "", presenceId: ""
+        )
+    }
+
+    /// Over Sign: nothing before the core has the question, and never that this
+    /// one is the last where others are missing.
+    @Test func whatASignatureDoesStandsOverSign() {
+        #expect(TeamRulesWords.signs(waiting(signed: 1, of: 2), nil) == nil)
+        let last = TeamRulesWords.signs(waiting(signed: 1, of: 2), sign(isCompleting: true))
+        #expect(last == sidecarText("team_sign_completes"))
+        let more = TeamRulesWords.signs(waiting(signed: 1, of: 4), sign(isCompleting: false))
+        #expect(more?.contains("2") == true)
+        #expect(TeamRulesWords.signs(waiting(signed: 1, of: 2), sign(isCompleting: false)) == nil)
+    }
+
+    /// The same change with another signature on it is read again before Sign.
+    @Test func aRowThatChangedIsAskedAboutAgain() {
+        #expect(TeamRulesWords.asked(waiting(signed: 1, of: 3)) == TeamRulesWords.asked(waiting(signed: 1, of: 3)))
+        #expect(TeamRulesWords.asked(waiting(signed: 1, of: 3)) != TeamRulesWords.asked(waiting(signed: 2, of: 3)))
+        #expect(
+            TeamRulesWords.asked(waiting(signed: 1, of: 3))
+                != TeamRulesWords.asked(waiting(signed: 1, of: 3, reasonId: SdkSidecarTeamChangeSuperseded))
+        )
     }
 }

@@ -463,6 +463,7 @@ struct NetworkApp: App {
         _top200ClaimStore = StateObject(wrappedValue: top200ClaimStore)
         top200ClaimStore.follow(deviceManager.$device)
         appDelegate.deviceManager = deviceManager
+        appDelegate.sidecarHost = sidecarShell.host
         // every logout, the server's included, stops the account connecting
         deviceManager.logoutStarted = { [weak connectViewModel, weak top200ClaimStore] device in
             connectViewModel?.signOutStarted(device: device)
@@ -482,6 +483,8 @@ struct NetworkApp: App {
             ModelProviderNotice.withdraw()
             // and the Pro-ending notification the data and plan alerts keep
             DataPlanAlertsModel.shared.signedOut()
+            // and a message to Support that wasn't in its field yet
+            SupportOffer.shared.signedOut()
         }
         // a Mac App Store purchase, and Buy data's page, can't go through with
         // the kill switch on (ConnectViewModel.purchaseAroundConnection,
@@ -498,7 +501,6 @@ struct NetworkApp: App {
         #if os(macOS)
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel
-        appDelegate.sidecarHost = sidecarShell.host
         QuitQuestion.shared.cost = { [host = sidecarShell.host] in host.quitCost }
         #endif
         // the re-engagement rules hear of every connection and its end,

@@ -55,6 +55,7 @@ struct ProviderKeysSection: View {
                 : ProviderKeysWords.needsPerson(key) ? .goStatus(.caution, "") : .go(),
             isSelected: key.id == besideId,
             isEnabled: isFree,
+            pill: ModelTierWords.pill(key.tierId),
             action: key.canConnect ? nil : { onOpen(key.id) }
         )
     }
@@ -112,12 +113,6 @@ struct ProviderKeyView: View {
                 keyId: keyId, screen: screen ?? ProviderKeysScreen(), controller: controller, onExits: onExits
             )
             .modifier(ProviderKeyStepping(screen: screen, controller: controller))
-            // the controller opens only a key that it has read
-            .task(id: screen?.shown.body == .content) {
-                if screen?.shown.body == .content, screen?.page?.key.id != keyId {
-                    controller?.openKey(keyId)
-                }
-            }
         }
         // its controller has this key open, and another page's another
         .environment(\.sidecarPages, nil)
@@ -131,6 +126,12 @@ struct ProviderKeyPage: View {
     let screen: ProviderKeysScreen
     let controller: ProviderKeysController?
     let onExits: (_ keyId: String) -> Void
+
+    /// The controller that is to open the key: it opens one that it has read,
+    /// and one that opened after a time away has none open.
+    private var opening: ObjectIdentifier? {
+        screen.shown.body == .content && listed != nil ? controller.map { ObjectIdentifier($0) } : nil
+    }
 
     private var isFree: Bool { controller != nil && screen.step == nil }
     private var page: ProviderKeysScreen.Page? { screen.page?.key.id == keyId ? screen.page : nil }
@@ -168,6 +169,11 @@ struct ProviderKeyPage: View {
                 } else if listed == nil, screen.removed == nil {
                     KitSection { KitMessage(text: sidecarText("picker_group_gone"), isInCard: true) }
                 }
+            }
+        }
+        .task(id: opening) {
+            if opening != nil, page == nil {
+                controller?.openKey(keyId)
             }
         }
     }

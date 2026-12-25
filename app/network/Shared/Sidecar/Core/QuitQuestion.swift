@@ -58,8 +58,8 @@ final class QuitQuestion {
     /// Whether the app may quit. Asked before anything of the quit is done, so
     /// that "Keep open" keeps the connection too.
     func isAllowed() -> Bool {
-        let cost = cost()
-        return cost.isNothing || ask(cost)
+        let now = cost()
+        return now.isNothing || ask(now)
     }
 
     /// Quits after `isAllowed`, without asking a second time.

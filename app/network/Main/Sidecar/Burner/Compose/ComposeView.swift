@@ -350,6 +350,10 @@ private struct ComposeSentLines: View {
                         isReadable: row.isReadable
                     )
                 }
+                if sent.keepsOpen {
+                    KitNote(text: sidecarText("burner_send_keep_open"))
+                        .padding(.top, KitSpace.s)
+                }
             case .skeleton:
                 KitSkeleton(count: 2)
             default:

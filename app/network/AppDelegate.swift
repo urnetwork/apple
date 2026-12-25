@@ -186,6 +186,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         StartAtSignIn.shared.launched(atSignIn: StartAtSignIn.isOpenedAtSignIn)
     }
 
+    /// Opened again from the Finder or the Dock: the person wants the window of
+    /// an app that macOS started without one.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        StartAtSignIn.shared.windowAskedFor()
+        return true
+    }
+
     func applicationDidReceiveMemoryWarning(_ notification: Notification) {
         SdkFreeMemory()
     }

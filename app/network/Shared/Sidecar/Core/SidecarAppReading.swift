@@ -60,6 +60,10 @@ enum SidecarEntryName {
     static let byNobody = "nobody"
     /// it was let in, and another device removed it since
     static let removed = "removed"
+    /// a restore from an export runs, or its days do
+    static let restore = "restore"
+    /// a restore needs the person: it stopped, or the 12 words are missing
+    static let restoreWords = "restore_words"
 }
 
 struct SidecarAppReading: Equatable {

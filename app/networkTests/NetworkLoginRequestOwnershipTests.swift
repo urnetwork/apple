@@ -49,6 +49,7 @@ final class OuterLoginFixture {
                 XCTAssertEqual(api.getByJwt(), jwt)
                 let result = SdkAuthNetworkClientResult()
                 result.byClientJwt = "synthetic-client-" + jwt
+                result.adminRefused = DeviceManager.mintsAdminRefused
                 callback.result(result, err: nil)
             },
             initializeDevice: { [self] client, _ in initialized.append(client); return true },

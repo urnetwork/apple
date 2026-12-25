@@ -73,7 +73,8 @@ final class SidecarPersonUnlock: NSObject, SdkSidecarPersonUnlockProtocol {
         let context = Self.ownContext()
         queue.async {
             do {
-                answer.signed(try chip.sign(name, message, reason: words, in: context))
+                // gobind writes `signed`, a word of C, with a line after it
+                answer.signed_(try chip.sign(name, message, reason: words, in: context))
             } catch {
                 answer.notSigned(SidecarPresenceKeys.statusId(error))
             }

@@ -55,6 +55,12 @@ struct ContentView: View {
     @State private var signInManageDevices: SignInDeviceLimit? = nil
     // why the last retry of that sign-in failed, above the list
     @State private var signInRetryMessage: String? = nil
+    #if os(macOS)
+    // the sign-in to the account beside the device that stays signed in
+    @State private var accountSignIn: AccountSignInAttempt? = nil
+    // the sign-in pages in that sheet read it
+    @EnvironmentObject var deepLinkRouter: DeepLinkRouter
+    #endif
     // the way to another of the person's networks, from the sign-out of this
     // one to the sign-in there
     @State private var isSwitchingNetwork = false
@@ -132,6 +138,9 @@ struct ContentView: View {
                         .opacity(opacity)
                         .environment(\.switchNetwork, SwitchNetworkAction { switchNetwork(to: $0, stays: $1) })
                         .environment(\.signOutHere, SignOutHereAction { signOut(.signOut, isKeyWarned: $0) })
+                        #if os(macOS)
+                        .environment(\.signInToAccount, AccountSignInAction { accountSignIn = AccountSignInAttempt(kept: $0) })
+                        #endif
 
                     } else {
                         ProgressView("Loading...")
@@ -214,10 +223,32 @@ struct ContentView: View {
             ),
             presenting: deviceManager.accountSignInNotice
         ) { _ in
+            #if os(macOS)
+            Button("Sign in") {
+                deviceManager.dismissAccountSignInNotice()
+                accountSignIn = AccountSignInAttempt(kept: {})
+            }
+            #endif
             Button(String(localized: "Got it")) {
                 deviceManager.dismissAccountSignInNotice()
             }
         }
+        #if os(macOS)
+        .sheetOffTheFold(item: Binding(
+            // a sign-out ends it: the sign-in is then the window's own
+            get: { viewModel.contentViewPath == .main ? accountSignIn : nil },
+            set: { accountSignIn = $0 }
+        )) { attempt in
+            if let api = deviceManager.api {
+                AccountSignInSheet(api: api, kept: attempt.kept, dismiss: { accountSignIn = nil })
+                    .environmentObject(ThemeManager.sheet)
+                    .environmentObject(deviceManager)
+                    .environmentObject(deepLinkRouter)
+                    .environmentObject(snackbarManager)
+                    .environmentObject(connectWalletProviderViewModel)
+            }
+        }
+        #endif
         // the client limit refused the sign-in: what to do, and the device
         // list. No Get Pro here: the purchase needs a signed-in device, and
         // the server signs the apps in and holds a free plan at connect,

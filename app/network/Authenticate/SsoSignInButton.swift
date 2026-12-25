@@ -104,7 +104,7 @@ struct SsoSignInButton: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: LoginStackMetrics.pillHeight)
-            .background(Color.white)
+            .background(ThemePalette.loginPillColor)
             .overlay(alignment: .trailing) {
                 if isProcessing {
                     ProgressView()

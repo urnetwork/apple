@@ -13,6 +13,9 @@ enum StorageRoute: Hashable {
     case pairing
     /// moving stores, which the migration bar opens
     case move
+    /// the same from the purchase of a Team, whose storage has to be with us
+    /// first
+    case moveForTeam
 }
 
 struct StorageArea: View {
@@ -26,7 +29,9 @@ struct StorageArea: View {
         case .pairing:
             StoragePairingView()
         case .move:
-            StorageMoveView()
+            StorageMoveView(isForTeam: false, open: open)
+        case .moveForTeam:
+            StorageMoveView(isForTeam: true, open: open)
         }
     }
 }

@@ -300120,6 +300120,364 @@
         }
       }
     },
+    "burner_records_start_again" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The button that has this device start again, and turn mail on for the network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البدء من جديد هنا"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Začít znovu zde"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier neu beginnen"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Νέα αρχή εδώ"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start again here"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo aquí"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo aquí"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo aquí"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شروع دوباره در اینجا"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommencer ici"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "להתחיל מחדש כאן"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ फिर से शुरू करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai lagi di sini"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricomincia qui"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここでやり直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기서 다시 시작"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier opnieuw beginnen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij od nowa tutaj"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar de novo aqui"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar de novo aqui"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar de novo aqui"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать заново здесь"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja om här"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มใหม่ที่นี่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada yeniden başla"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почати заново тут"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu lại tại đây"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此重新开始"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此重新開始"
+          }
+        }
+      }
+    },
+    "burner_records_start_again_note" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. In the question whether to start again on this device, under the line that names the other one. That device never held any mail, so nothing is lost, and it needs nothing done to it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُحفظ أي بريد هناك، لذا لن تفقد شيئًا إذا بدأت من جديد على هذا الجهاز."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná pošta se tam neuložila, takže když začnete znovu na tomto zařízení, o nic nepřijdete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dort wurden keine E-Mails gespeichert. Es geht also nichts verloren, wenn du auf diesem Gerät neu beginnst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν αποθηκεύτηκε αλληλογραφία εκεί, οπότε δεν θα χαθεί τίποτα αν ξεκινήσετε ξανά σε αυτή τη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No mail was kept there, so nothing is lost if you start again on this device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allí no se guardó ningún correo, así que no se pierde nada si empiezas de nuevo en este dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allí no se guardó ningún correo, así que no se pierde nada si empiezas de nuevo en este dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allí no se guardó ningún correo, así que no se pierde nada si empiezas de nuevo en este dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هیچ ایمیلی آنجا ذخیره نشده است، پس اگر در این دستگاه از نو شروع کنید چیزی از دست نمی‌رود."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun e-mail n’y a été conservé : vous ne perdez donc rien en recommençant sur cet appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא נשמר שם דואר, ולכן דבר לא יאבד אם מתחילים מחדש במכשיר הזה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वहाँ कोई मेल नहीं रखा गया, इसलिए इस डिवाइस पर फिर से शुरू करने से कुछ नहीं खोएगा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada email yang disimpan di sana, jadi tidak ada yang hilang jika Anda memulai lagi di perangkat ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lì non è stata conservata alcuna email, quindi non perdi nulla se ricominci su questo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そこにはメールは保存されていないため、このデバイスでやり直しても失われるものはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 기기에는 저장된 메일이 없으므로 이 기기에서 다시 시작해도 잃는 것이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daar is geen e-mail bewaard, dus er gaat niets verloren als je op dit apparaat opnieuw begint."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano tam żadnej poczty, więc nic nie stracisz, jeśli zaczniesz od nowa na tym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi guardado lá nenhum correio, por isso nada se perde se começar de novo neste dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum e-mail foi guardado lá, então nada se perde se você começar de novo neste dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi guardado lá nenhum correio, por isso nada se perde se começar de novo neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Писем там не сохранилось, поэтому, если начать заново на этом устройстве, ничего не потеряется."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen e-post sparades där, så inget går förlorat om du börjar om på den här enheten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ไม่มีอีเมลเก็บไว้ที่นั่น คุณจึงไม่เสียอะไรหากเริ่มใหม่บนอุปกรณ์นี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orada hiç posta saklanmadı; bu cihazda yeniden başlarsanız hiçbir şey kaybolmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там не збереглося жодного листа, тож, якщо почати заново на цьому пристрої, нічого не втратиться."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có thư nào được lưu ở đó, nên bạn không mất gì nếu bắt đầu lại trên thiết bị này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那里没有保存任何邮件，因此在此设备上重新开始不会丢失任何内容。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "那裡沒有保存任何電郵，因此在此裝置上重新開始不會遺失任何內容。"
+          }
+        }
+      }
+    },
     "burner_records_stop" : {
       "comment" : "Draft Android Burner records text for email owners. Preserve all placeholders.",
       "localizations" : {
@@ -300832,6 +301190,543 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TLS 報告 · 找出加密問題"
+          }
+        }
+      }
+    },
+    "burner_records_unfinished" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. {device} is the name of that device. Said on the page, and at the top of the question whether to start again on this device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدأ تشغيل البريد على الجهاز %@ ولم يكتمل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na zařízení %@ začalo zapínání pošty, ale nedokončilo se."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ wurde begonnen, E-Mail zu aktivieren, aber nicht zu Ende geführt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Στη συσκευή %@ ξεκίνησε η ενεργοποίηση της αλληλογραφίας, αλλά δεν ολοκληρώθηκε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ started to turn on mail but didn’t finish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %@ se empezó a activar el correo, pero no se terminó."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %@ se empezó a activar el correo, pero no se terminó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %@ se empezó a activar el correo, pero no se terminó."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روشن کردن ایمیل در %@ شروع شد، اما تمام نشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’activation de la messagerie a commencé sur %@, mais n’a pas été terminée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלת הדואר התחילה במכשיר %@ ולא הסתיימה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर मेल चालू करना शुरू हुआ था, लेकिन पूरा नहीं हुआ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengaktifan email dimulai di %@, tetapi tidak selesai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attivazione della posta è iniziata su %@, ma non è stata completata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ でメールの有効化が始まりましたが、完了していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 메일 켜기를 시작했지만 끝내지 못했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op %@ is begonnen met het inschakelen van e-mail, maar dat is niet afgerond."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na urządzeniu %@ rozpoczęto włączanie poczty, ale go nie dokończono."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ativação do correio começou em %@, mas não terminou."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ativação do e-mail começou em %@, mas não terminou."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ativação do correio começou em %@, mas não terminou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На устройстве %@ начали включать почту, но не закончили."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På %@ började e-posten aktiveras, men det blev inte klart."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มเปิดอีเมลบน %@ แล้ว แต่ยังไม่เสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ cihazında postayı etkinleştirme başladı ama tamamlanmadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На пристрої %@ почали вмикати пошту, але не завершили."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Việc bật thư đã bắt đầu trên %@ nhưng chưa hoàn tất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 上开始启用邮件，但没有完成。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 上開始啟用電郵，但沒有完成。"
+          }
+        }
+      }
+    },
+    "burner_records_unfinished_elsewhere" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. Under the line that names the other device, where this one may not start again in its place. An Owner or an Admin is a member of the network who may change its mail.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شغّل البريد مرة أخرى على ذلك الجهاز، أو على جهاز المالك أو أحد المسؤولين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapněte poštu znovu na tom zařízení nebo na zařízení vlastníka či správce."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere E-Mail erneut auf diesem anderen Gerät oder auf dem Gerät eines Eigentümers oder Admins."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργοποιήστε ξανά την αλληλογραφία σε εκείνη τη συσκευή ή στη συσκευή ενός κατόχου ή διαχειριστή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on mail again on that device, or on an Owner’s or Admin’s device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a activar el correo en ese dispositivo o en el del propietario o un administrador."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a activar el correo en ese dispositivo o en el del propietario o un administrador."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a activar el correo en ese dispositivo o en el del propietario o un administrador."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل را دوباره در همان دستگاه یا در دستگاه مالک یا یک مدیر روشن کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez de nouveau la messagerie sur cet autre appareil, ou sur celui d’un propriétaire ou d’un administrateur."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "יש להפעיל את הדואר שוב במכשיר ההוא, או במכשיר של בעלים או מנהל מערכת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उसी डिवाइस पर, या मालिक या एडमिन के डिवाइस पर, मेल फिर से चालू करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan email lagi di perangkat itu, atau di perangkat Pemilik atau admin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva di nuovo la posta su quel dispositivo, o su quello del proprietario o di un amministratore."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのデバイス、または所有者か管理者のデバイスで、もう一度メールを有効にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 기기나 소유자 또는 관리자의 기기에서 메일을 다시 켜세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schakel e-mail opnieuw in op dat apparaat, of op het apparaat van een eigenaar of beheerder."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz pocztę ponownie na tamtym urządzeniu albo na urządzeniu właściciela lub administratora."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative de novo o correio nesse dispositivo ou no do proprietário ou de um administrador."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative o e-mail de novo nesse dispositivo ou no do proprietário ou de um administrador."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative de novo o correio nesse dispositivo ou no do proprietário ou de um administrador."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включите почту ещё раз на том устройстве либо на устройстве владельца или администратора."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivera e-posten igen på den enheten, eller på en ägares eller administratörs enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดอีเมลอีกครั้งบนอุปกรณ์เครื่องนั้น หรือบนอุปกรณ์ของเจ้าของหรือผู้ดูแลระบบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postayı o cihazda ya da bir sahibin veya yöneticinin cihazında yeniden etkinleştirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкніть пошту ще раз на тому пристрої або на пристрої власника чи адміністратора."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy bật lại thư trên thiết bị đó, hoặc trên thiết bị của chủ sở hữu hay quản trị viên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在那台设备上，或在所有者或管理员的设备上，再次启用邮件。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在該裝置上，或在擁有者或管理員的裝置上，再次啟用電郵。"
+          }
+        }
+      }
+    },
+    "burner_records_unfinished_unnamed" : {
+      "comment" : "Burner, a product name, is the app's private email and password manager. Burner settings, where mail is off for the network because another of the network's devices began to turn it on and never finished, and may be lost. The device's name isn't known. Said on the page, and at the top of the question whether to start again on this device.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدأ تشغيل البريد على جهاز آخر ولم يكتمل."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na jiném zařízení začalo zapínání pošty, ale nedokončilo se."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf einem anderen Gerät wurde begonnen, E-Mail zu aktivieren, aber nicht zu Ende geführt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Σε άλλη συσκευή ξεκίνησε η ενεργοποίηση της αλληλογραφίας, αλλά δεν ολοκληρώθηκε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another device started to turn on mail but didn’t finish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En otro dispositivo se empezó a activar el correo, pero no se terminó."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En otro dispositivo se empezó a activar el correo, pero no se terminó."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En otro dispositivo se empezó a activar el correo, pero no se terminó."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روشن کردن ایمیل در دستگاه دیگری شروع شد، اما تمام نشد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’activation de la messagerie a commencé sur un autre appareil, mais n’a pas été terminée."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלת הדואר התחילה במכשיר אחר ולא הסתיימה."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दूसरे डिवाइस पर मेल चालू करना शुरू हुआ था, लेकिन पूरा नहीं हुआ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengaktifan email dimulai di perangkat lain, tetapi tidak selesai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attivazione della posta è iniziata su un altro dispositivo, ma non è stata completata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のデバイスでメールの有効化が始まりましたが、完了していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 기기에서 메일 켜기를 시작했지만 끝내지 못했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op een ander apparaat is begonnen met het inschakelen van e-mail, maar dat is niet afgerond."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na innym urządzeniu rozpoczęto włączanie poczty, ale go nie dokończono."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ativação do correio começou noutro dispositivo, mas não terminou."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ativação do e-mail começou em outro dispositivo, mas não terminou."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A ativação do correio começou noutro dispositivo, mas não terminou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На другом устройстве начали включать почту, но не закончили."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På en annan enhet började e-posten aktiveras, men det blev inte klart."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มเปิดอีเมลบนอุปกรณ์อื่นแล้ว แต่ยังไม่เสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başka bir cihazda postayı etkinleştirme başladı ama tamamlanmadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На іншому пристрої почали вмикати пошту, але не завершили."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Việc bật thư đã bắt đầu trên một thiết bị khác nhưng chưa hoàn tất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一台设备上开始启用邮件，但没有完成。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一部裝置上開始啟用電郵，但沒有完成。"
           }
         }
       }

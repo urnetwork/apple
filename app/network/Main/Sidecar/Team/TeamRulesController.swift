@@ -221,6 +221,9 @@ struct TeamRulesScreen: SidecarScreenValue {
         let signers: [Subject]
         let signedCount: Int64
         let neededCount: Int64
+        /// with this person's own signature counted, no Owner has signed yet, and
+        /// one has to
+        let needsOwner: Bool
         let endsAt: Date?
         let waitsForTime: Bool
         /// why this person can't sign it here, "" where they can
@@ -478,6 +481,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             signers: sidecarValues(change.signers?.len(), { change.signers?.get($0) }, subject),
             signedCount: change.signedCount,
             neededCount: change.neededCount,
+            needsOwner: change.needsOwner,
             endsAt: sidecarDate(millis: change.endsMillis),
             waitsForTime: change.recoveryWait,
             reasonId: change.reasonId

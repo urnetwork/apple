@@ -78,6 +78,8 @@ private struct TeamPeopleList: View {
                     controller: controller
                 )
             }
+            // nobody but an Owner makes another one
+            KitPageNote(screen.hasOneOwner ? sidecarText("team_one_owner_advice") : nil)
             if screen.hasSearch {
                 KitSection {
                     KitSearch(text: $query, label: sidecarText("team_people_search"))
@@ -264,6 +266,7 @@ private struct TeamRemovalSheet: View {
             KitSection {
                 KitGroup { KitFacts(facts: facts) }
             }
+            KitPageNote(removal.needsOwner ? sidecarText("team_sign_owner_needed") : nil)
         }
     }
 

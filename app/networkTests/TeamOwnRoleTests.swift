@@ -90,8 +90,8 @@ struct TeamOwnRoleTests {
     private func waiting(_ changeId: String, rights: [TeamOwnRoleScreen.Move] = []) -> TeamRulesScreen.Waiting {
         .init(
             id: "c", changeId: changeId, subject: nil, roleId: "", tags: [], isCompromised: false, roles: [],
-            rights: rights, roleName: "Support", needed: nil, signers: [], signedCount: 1, neededCount: 2, endsAt: nil,
-            waitsForTime: false, reasonId: ""
+            rights: rights, roleName: "Support", needed: nil, signers: [], signedCount: 1, neededCount: 2,
+            needsOwner: false, endsAt: nil, waitsForTime: false, reasonId: ""
         )
     }
 
@@ -108,6 +108,24 @@ struct TeamOwnRoleTests {
         #expect(!TeamRulesWords.isTold(waiting(SdkSidecarTeamChangeRoles, rights: told.rights)))
         #expect(TeamRulesWords.isTold(waiting(SdkSidecarTeamChangeRoles)))
         #expect(TeamRulesWords.asked(told) != TeamRulesWords.asked(bare))
+    }
+
+    private func rightsChange(needsOwner: Bool) -> TeamOwnRoleScreen.RightsChange {
+        .init(
+            id: 1, stateId: SdkSidecarTeamStepConfirm, people: [move(gains: [SdkSidecarTeamRightBilling])],
+            signaturesNeeded: 1, needsOwner: needsOwner, replacesWaiting: false, endsAt: nil, signatureId: "",
+            errorId: "", presenceId: ""
+        )
+    }
+
+    /// Only an Owner gives the right to pay.
+    @Test func rightsThatAnOwnerHasToSignSaySo() {
+        #expect(TeamOwnRoleWords.notes(rightsChange(needsOwner: false)).isEmpty)
+        #expect(TeamOwnRoleWords.notes(rightsChange(needsOwner: true)) == [sidecarText("team_sign_owner_needed")])
+        #expect(
+            TeamOwnRoleWords.asked(rightsChange(needsOwner: true))
+                != TeamOwnRoleWords.asked(rightsChange(needsOwner: false))
+        )
     }
 
     @Test func aPersonsLinesSayWhatTheyGetAndLose() {

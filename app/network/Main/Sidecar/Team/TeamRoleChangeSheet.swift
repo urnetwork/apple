@@ -130,6 +130,7 @@ enum TeamRoleChangeWords {
         [
             1 < change.signaturesNeeded
                 ? sidecarText("team_role_change_signatures", change.signaturesNeeded.formatted()) : nil,
+            change.needsOwner ? sidecarText("team_sign_owner_needed") : nil,
             change.endsInvites ? sidecarText("team_role_change_invites") : nil,
             change.replacesWaiting ? sidecarText("team_role_change_replaces") : nil,
             change.needed.map {

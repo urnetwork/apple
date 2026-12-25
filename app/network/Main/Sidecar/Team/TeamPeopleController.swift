@@ -56,6 +56,9 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let toRoleId: String
         /// how many admins, this one among them
         let signaturesNeeded: Int64
+        /// with this person's own signature counted, no Owner has signed yet, and
+        /// one has to
+        let needsOwner: Bool
         /// how many every later change of the admins takes, nil where that
         /// stays
         let needed: (before: Int64, after: Int64)?
@@ -77,7 +80,7 @@ struct TeamPeopleScreen: SidecarScreenValue {
         var asked: [String]? {
             guard stateId == SdkSidecarTeamStepConfirm || stateId == SdkSidecarTeamStepSending else { return nil }
             return [
-                "\(id)", memberId, email, fromRoleId, toRoleId, "\(signaturesNeeded)",
+                "\(id)", memberId, email, fromRoleId, toRoleId, "\(signaturesNeeded)", "\(needsOwner)",
                 "\(needed?.before ?? 0)", "\(needed?.after ?? 0)", "\(replacesWaiting)", "\(endsInvites)",
                 addressId,
             ] + devices
@@ -92,6 +95,9 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let stateId: String
         /// what it does, as the network's config has it now
         let signaturesNeeded: Int64
+        /// with this person's own signature counted, no Owner has signed yet, and
+        /// one has to
+        let needsOwner: Bool
         let deviceCount: Int64
         let agentCount: Int64
         let projectCount: Int64
@@ -106,7 +112,8 @@ struct TeamPeopleScreen: SidecarScreenValue {
         var asked: [String]? {
             guard stateId == SdkSidecarTeamStepConfirm || stateId == SdkSidecarTeamStepSending else { return nil }
             return [
-                "\(id)", memberId, email, "\(signaturesNeeded)", "\(deviceCount)", "\(agentCount)", "\(projectCount)",
+                "\(id)", memberId, email, "\(signaturesNeeded)", "\(needsOwner)", "\(deviceCount)", "\(agentCount)",
+                "\(projectCount)",
             ]
         }
     }
@@ -116,6 +123,8 @@ struct TeamPeopleScreen: SidecarScreenValue {
     var people = SidecarRows<Person>()
     var hasSearch = false
     var query = ""
+    /// the Team has one Owner alone, and this person can change that
+    var hasOneOwner = false
     /// people the server removed, whose removal this person can sign
     var owedMemberIds: [String] = []
     var open: Open?
@@ -146,6 +155,7 @@ final class TeamPeopleController: SidecarScreenController {
             next.shown = KitShown(snapshot.read)
             next.hasSearch = snapshot.showSearch
             next.query = snapshot.query
+            next.hasOneOwner = snapshot.oneOwner
             next.owedMemberIds = snapshot.owedMemberIds.map(sidecarStrings) ?? []
             next.open = snapshot.person.flatMap { open in
                 open.row.map {
@@ -161,6 +171,7 @@ final class TeamPeopleController: SidecarScreenController {
                     email: $0.email,
                     stateId: $0.stateId,
                     signaturesNeeded: $0.signaturesNeeded,
+                    needsOwner: $0.needsOwner,
                     deviceCount: $0.deviceCount,
                     agentCount: $0.agentCount,
                     projectCount: $0.projectCount,
@@ -200,6 +211,7 @@ final class TeamPeopleController: SidecarScreenController {
             fromRoleId: change.fromRoleId,
             toRoleId: change.toRoleId,
             signaturesNeeded: change.signaturesNeeded,
+            needsOwner: change.needsOwner,
             needed: change.neededAfter == 0 ? nil : (change.neededBefore, change.neededAfter),
             replacesWaiting: change.replacesWaiting,
             endsInvites: change.endsInvites,

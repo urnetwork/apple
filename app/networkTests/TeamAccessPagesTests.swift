@@ -173,13 +173,13 @@ struct TeamAccessPagesTests {
     private func roleChange(
         _ stateId: String, to roleId: String = SdkSidecarTeamRoleMember, signatures: Int64 = 1,
         needed: (before: Int64, after: Int64)? = nil, replacesWaiting: Bool = false, endsInvites: Bool = false,
-        addressId: String = ""
+        addressId: String = "", needsOwner: Bool = false
     ) -> TeamPeopleScreen.RoleChange {
         .init(
             id: 1, memberId: "m", email: "ada@example.com", devices: [], addressId: addressId, stateId: stateId,
             choices: [roleId],
-            fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures, needed: needed,
-            replacesWaiting: replacesWaiting, endsInvites: endsInvites, endsAt: nil, signatureId: "", errorId: "",
+            fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures,
+            needsOwner: needsOwner, needed: needed, replacesWaiting: replacesWaiting, endsInvites: endsInvites, endsAt: nil, signatureId: "", errorId: "",
             presenceId: ""
         )
     }
@@ -200,6 +200,7 @@ struct TeamAccessPagesTests {
             roleChange(SdkSidecarTeamStepConfirm, needed: (2, 1)),
             roleChange(SdkSidecarTeamStepConfirm, replacesWaiting: true),
             roleChange(SdkSidecarTeamStepConfirm, endsInvites: true),
+            roleChange(SdkSidecarTeamStepConfirm, needsOwner: true),
         ] {
             #expect(other.asked != one)
         }
@@ -208,9 +209,39 @@ struct TeamAccessPagesTests {
     @Test func aChangeOfARoleSaysOnlyWhatHolds() {
         #expect(TeamRoleChangeWords.notes(roleChange(SdkSidecarTeamStepConfirm)).isEmpty)
         let all = roleChange(
-            SdkSidecarTeamStepConfirm, signatures: 2, needed: (2, 1), replacesWaiting: true, endsInvites: true
+            SdkSidecarTeamStepConfirm, signatures: 2, needed: (2, 1), replacesWaiting: true, endsInvites: true,
+            needsOwner: true
         )
-        #expect(TeamRoleChangeWords.notes(all).count == 4)
+        #expect(TeamRoleChangeWords.notes(all).count == 5)
+    }
+
+    /// Admins alone don't make or remove an Owner, and the page says so before
+    /// they sign: in the question, and on a change that waits.
+    @Test func aChangeThatAnOwnerHasToSignSaysSo() {
+        let owner = sidecarText("team_sign_owner_needed")
+        #expect(TeamRoleChangeWords.notes(roleChange(SdkSidecarTeamStepConfirm, needsOwner: true)) == [owner])
+        #expect(TeamRulesWords.notes(waiting(signed: 2, of: 2, needsOwner: true)) == [owner])
+        #expect(!TeamRulesWords.notes(waiting(signed: 1, of: 2)).contains(owner))
+        // read again once an Owner has signed
+        #expect(
+            TeamRulesWords.asked(waiting(signed: 1, of: 3, needsOwner: true))
+                != TeamRulesWords.asked(waiting(signed: 1, of: 3))
+        )
+        // and Sign isn't said to be the last while one is missing
+        let sign = TeamRulesWords.signs(waiting(signed: 1, of: 2, needsOwner: true), sign(isCompleting: false))
+        #expect(sign == nil)
+    }
+
+    private func removal(needsOwner: Bool) -> TeamPeopleScreen.Removal {
+        .init(
+            id: 1, memberId: "m", email: "ada@example.com", stateId: SdkSidecarTeamStepConfirm, signaturesNeeded: 2,
+            needsOwner: needsOwner, deviceCount: 1, agentCount: 0, projectCount: 0, signatureId: "",
+            doesKeyStillAdmit: false, refusal: nil
+        )
+    }
+
+    @Test func removingAnOwnerIsAskedWithTheOwnersSignature() {
+        #expect(removal(needsOwner: true).asked != removal(needsOwner: false).asked)
     }
 
     /// What the core said is for its log. A reason of a newer sdk is a refusal
@@ -258,12 +289,13 @@ struct TeamAccessPagesTests {
     }
 
     private func waiting(
-        signed: Int64, of needed: Int64, reasonId: String = "", roles: [TeamRulesScreen.RoleChange] = []
+        signed: Int64, of needed: Int64, reasonId: String = "", roles: [TeamRulesScreen.RoleChange] = [],
+        needsOwner: Bool = false
     ) -> TeamRulesScreen.Waiting {
         .init(
             id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
             roles: roles, rights: [], roleName: "", needed: nil, signers: [], signedCount: signed, neededCount: needed,
-            endsAt: nil, waitsForTime: false, reasonId: reasonId
+            needsOwner: needsOwner, endsAt: nil, waitsForTime: false, reasonId: reasonId
         )
     }
 

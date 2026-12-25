@@ -304,6 +304,7 @@ enum TeamRulesWords {
         [
             change.isCompromised ? sidecarText("team_change_compromised") : nil,
             change.waitsForTime ? sidecarText("team_change_recovery_wait") : nil,
+            change.needsOwner ? sidecarText("team_sign_owner_needed") : nil,
             change.endsAt.map {
                 sidecarText("team_change_ends", $0.formatted(date: .abbreviated, time: .shortened))
             },

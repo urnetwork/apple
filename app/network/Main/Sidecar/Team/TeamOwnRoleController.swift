@@ -82,6 +82,9 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         let stateId: String
         let people: [Move]
         let signaturesNeeded: Int64
+        /// with this person's own signature counted, no Owner has signed yet, and
+        /// one has to
+        let needsOwner: Bool
         let replacesWaiting: Bool
         let endsAt: Date?
         /// how it went, an SdkSidecarTeamSignature*
@@ -200,7 +203,8 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     private static func rightsChange(_ change: SdkSidecarTeamRightsChange) -> TeamOwnRoleScreen.RightsChange {
         .init(
             id: change.id_, stateId: change.stateId, people: moves(change.people),
-            signaturesNeeded: change.signaturesNeeded, replacesWaiting: change.replacesWaiting,
+            signaturesNeeded: change.signaturesNeeded, needsOwner: change.needsOwner,
+            replacesWaiting: change.replacesWaiting,
             endsAt: sidecarDate(millis: change.endsMillis), signatureId: change.signatureId,
             errorId: change.errorId, presenceId: change.presenceId
         )
@@ -262,8 +266,8 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
 
     // MARK: turning own roles on
 
-    func confirm(_ turnOn: TeamOwnRoleScreen.TurnOn) { role.confirmTurnOn(turnOn.id) }
-    func close(_ turnOn: TeamOwnRoleScreen.TurnOn) { role.cancelTurnOn(turnOn.id) }
+    func confirm(_ turnOn: TeamOwnRoleScreen.TurnOn) { role.confirmTurn(on: turnOn.id) }
+    func close(_ turnOn: TeamOwnRoleScreen.TurnOn) { role.cancelTurn(on: turnOn.id) }
 }
 
 /// The controller's listener, on an sdk thread.

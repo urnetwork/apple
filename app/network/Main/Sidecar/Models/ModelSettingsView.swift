@@ -14,6 +14,8 @@ import URnetworkSdk
 struct ModelSettingsLinks {
     /// T4 for a type of task
     let picker: (_ taskId: String) -> Void
+    /// who can read the work, with a switch for each tier (T86)
+    let tiers: () -> Void
     /// the person's own plans (A6)
     var plans: (() -> Void)?
     /// who reviews what every agent sends (T69)
@@ -96,7 +98,8 @@ private struct ModelSettingsList: View {
                         KitRow(
                             title: ModelWords.task(pick.taskId),
                             supporting: ModelSettingsWords.pick(pick),
-                            end: .go()
+                            end: .go(),
+                            pill: ModelTierWords.pill(pick.tierId)
                         ) { links.picker(pick.taskId) }
                     }
                 }
@@ -142,7 +145,8 @@ private struct ModelSettingsList: View {
             title: sidecarText("models_default"),
             supporting: ModelSettingsWords.defaultModel(model),
             end: .go(),
-            isEnabled: screen.canChange
+            isEnabled: screen.canChange,
+            pill: ModelTierWords.pill(model.tierId)
         ) { isChoosingDefault = true }
         if model.usesId == SdkSidecarModelUsesDefault, !model.efforts.isEmpty {
             KitRow(
@@ -166,11 +170,10 @@ private struct ModelSettingsList: View {
     @ViewBuilder
     private var rules: some View {
         KitRow(
-            title: sidecarText("models_tee_only"),
-            supporting: screen.isTeamTeeOnly
-                ? sidecarText("models_team_tee_floor") : sidecarText("models_tee_only_scope"),
-            end: .toggle(isOn: screen.isTeeOnly || screen.isTeamTeeOnly) { controller?.setTeeOnly($0) },
-            isEnabled: screen.canChange && !screen.isTeamTeeOnly
+            title: sidecarText("model_tiers_page"),
+            supporting: ModelTierWords.offCount(screen.tiersOffCount),
+            end: .go(),
+            action: links.tiers
         )
         if let every = screen.exits.first {
             let ownCount = screen.exits.dropFirst().filter(\.isOwn).count
@@ -287,7 +290,8 @@ struct ModelResetSheet: View {
                         KitRow(
                             title: ModelWords.task(row.taskId),
                             supporting: ModelSettingsWords.resetRow(row),
-                            isWhole: true
+                            isWhole: true,
+                            pill: ModelTierWords.pill(row.tierId)
                         )
                     }
                 }

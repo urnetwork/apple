@@ -11,6 +11,8 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamPlanView: View {
+    let open: SidecarAccountOpen
+
     @EnvironmentObject private var deviceManager: DeviceManager
     @EnvironmentObject private var balance: SubscriptionBalanceViewModel
     @ObservedObject private var beta = BetaChannelGate.shared
@@ -27,7 +29,7 @@ struct TeamPlanView: View {
             TeamPlanPage(screen: screen ?? TeamPlanScreen(), controller: controller)
                 .modifier(TeamPlanHandoffs(
                     handoffs: screen?.handoffs ?? [], isPlanOn: screen?.isPlanOn == true, guestId: guestId,
-                    controller: controller
+                    controller: controller, openMove: { open(.storage(.moveTo(.team))) }
                 ))
         }
         .id(isBeta)
@@ -45,11 +47,21 @@ private struct TeamPlanHandoffs: ViewModifier {
     let isPlanOn: Bool
     let guestId: String
     let controller: TeamPlanController?
+    /// a Team's storage lies with us: the page that moves the person's there
+    let openMove: () -> Void
+
+    /// that page is open over this one
+    @State private var isAtMove = false
 
     func body(content: Content) -> some View {
         content
             .onAppear {
                 controller?.setGuest(guestId)
+                if isAtMove {
+                    // back from it, where the settings may have moved
+                    isAtMove = false
+                    controller?.refresh()
+                }
                 run(handoffs)
             }
             .onChange(of: handoffs.map(\.id)) { _ in run(handoffs) }
@@ -69,6 +81,12 @@ private struct TeamPlanHandoffs: ViewModifier {
             if handoff.kindId == SdkSidecarComputeHandoffAddSignIn {
                 // answered by who the person is after it
                 signIn?.addSignIn()
+                continue
+            }
+            if handoff.kindId == SdkSidecarTeamHandoffOpenMove {
+                // answered by where the storage is after it
+                isAtMove = true
+                openMove()
                 continue
             }
             let work = ComputeHandoffs(

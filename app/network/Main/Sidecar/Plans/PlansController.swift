@@ -34,6 +34,8 @@ struct PlansScreen: SidecarScreenValue {
         /// one of them is on: say what the company may do
         let isWarnedOfApps: Bool
         let machines: [Machine]
+        /// an SdkSidecarModelTier*
+        let tierId: String
     }
 
     /// Another app on one of the person's computers, which may use a plan.
@@ -202,7 +204,8 @@ private extension PlansScreen.Plan {
                 )
             },
             isWarnedOfApps: row.appsWarn,
-            machines: PlansScreen.Machine.values(row.machines)
+            machines: PlansScreen.Machine.values(row.machines),
+            tierId: row.tierId
         )
     }
 }

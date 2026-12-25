@@ -31,8 +31,6 @@ struct IndexerScreen: SidecarScreenValue {
         let shape: String
         let provider: String
         let label: String
-        /// the provider's one line, always shown with the machine
-        let disclosure: String
         /// 0 for not known
         let monthNanoUsd: Int64
         let keeperId: String
@@ -41,6 +39,10 @@ struct IndexerScreen: SidecarScreenValue {
         let isReserveRenewed: Bool
         let isReserveKnown: Bool
         let task: BurnerTask
+        /// an SdkSidecarModelTier*, and whether it is off, so that the enclave
+        /// gets no new work
+        let tierId: String
+        let isTierOff: Bool
     }
 
     /// A device that answers searches.
@@ -172,14 +174,15 @@ final class IndexerController: SidecarScreenController {
             shape: machine.shape,
             provider: machine.provider,
             label: machine.label.isEmpty ? machine.badge : machine.label,
-            disclosure: machine.disclosure,
             monthNanoUsd: machine.monthNanoUsd,
             keeperId: machine.keeperId,
             keeperName: machine.keeperName,
             reservedUntil: sidecarDate(millis: machine.reservedUntilMillis),
             isReserveRenewed: machine.reserveRenews,
             isReserveKnown: machine.reserveKnown,
-            task: BurnerTask(machine.task)
+            task: BurnerTask(machine.task),
+            tierId: machine.tierId,
+            isTierOff: machine.tierOff
         )
     }
 

@@ -34,6 +34,7 @@ struct StorageView: View {
                 controller: controller,
                 openDetail: { openDetail($0.rawValue) },
                 openPairing: { open(.storage(.pairing)) },
+                openMove: { open(.storage(.moveTo(.pro))) },
                 openMachines: { open(.cloud(.machines(machineId: ""))) }
             )
         } detail: { screen, openKey, controller in
@@ -61,6 +62,8 @@ private struct StoragePage: View {
     let controller: StorageController?
     let openDetail: (StorageDetail) -> Void
     let openPairing: () -> Void
+    /// moving the storage to our servers
+    let openMove: () -> Void
     /// the machines in the person's own cloud (CL10)
     let openMachines: () -> Void
 
@@ -88,7 +91,8 @@ private struct StoragePage: View {
                             KitRow(
                                 title: StorageWords.place(place),
                                 supporting: KitRules.facts([
-                                    StorageWords.cloud(place), screen.sync.map(StorageWords.sync),
+                                    StorageWords.cloud(place), StorageWords.included(screen),
+                                    screen.sync.map(StorageWords.sync),
                                 ]),
                                 end: opensMachines(place) ? .go() : .none,
                                 action: opensMachines(place) ? openMachines : nil
@@ -172,9 +176,12 @@ private struct StoragePage: View {
 
     @ViewBuilder
     private var more: some View {
-        if screen.canPair || screen.canExport {
+        if screen.canPair || screen.canExport || screen.canMoveToHosted {
             KitSection {
                 KitGroup {
+                    if screen.canMoveToHosted {
+                        KitRow(title: sidecarText("storage_move_to_urnetwork"), end: .go(), action: openMove)
+                    }
                     if screen.canPair {
                         KitRow(
                             title: sidecarText("storage_pair_title"),

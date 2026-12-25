@@ -137,7 +137,11 @@ private struct BotReviewerPage: View {
             KitGroup {
                 VStack(alignment: .leading, spacing: 0) {
                     KitCardText(text: terms.summary, isLarge: true)
-                    if !terms.label.isEmpty {
+                    if let pill = ModelTierWords.pill(terms.tierId) {
+                        KitPillLine(pill: pill)
+                            .padding(.horizontal, KitSpace.edge)
+                            .padding(.bottom, KitSpace.m)
+                    } else if !terms.label.isEmpty {
                         KitCardText(text: terms.label, isMuted: true)
                     }
                 }

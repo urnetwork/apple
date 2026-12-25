@@ -131,6 +131,17 @@ struct BotThreadTool {
         let results: [Found]
         let nanoUsd: Int64
         let disclosureId: String
+        /// who was asked and an SdkSidecarModelTier*, "" of an older core
+        var providerName = ""
+        var tierId = ""
+    }
+
+    /// An email that the call read. All of it is other people's text.
+    struct Mail {
+        /// the inbox it came to
+        let address: String
+        let sender: String
+        let subject: String
     }
 
     let callId: String
@@ -151,6 +162,7 @@ struct BotThreadTool {
     /// SdkSidecarThreadNeeds*, and for a file its path
     var needsId = ""
     var needsOf = ""
+    var mail: Mail?
 }
 
 struct BotThreadStatus {
@@ -162,6 +174,11 @@ struct BotThreadStatus {
     let mentorCount: Int
     let mentorNanoUsd: Int64
     let attempt: Int
+    /// the tier that the call had, an SdkSidecarModelTier*, who ran it, and who
+    /// holds the machine
+    var tierId = ""
+    var providerName = ""
+    var holder = ""
 }
 
 struct BotThreadApproval {
@@ -450,7 +467,8 @@ private extension BotThreadPart {
         } else if let status = row.status {
             self = .status(BotThreadStatus(
                 model: status.modelName, seenId: status.label, nanoUsd: status.nanoUsd, runNanoUsd: status.runNanoUsd,
-                mentorCount: status.mentorCount, mentorNanoUsd: status.mentorNanoUsd, attempt: status.attempt
+                mentorCount: status.mentorCount, mentorNanoUsd: status.mentorNanoUsd, attempt: status.attempt,
+                tierId: status.tierId, providerName: status.providerName, holder: status.holderText
             ))
         } else if let approval = row.approval {
             self = .approval(BotThreadApproval(
@@ -511,12 +529,14 @@ private extension BotThreadTool {
                 results: sidecarValues(search.results?.len(), { search.results?.get($0) }) {
                     Found(title: $0.title, url: $0.url, site: $0.site, excerpt: $0.excerpt)
                 },
-                nanoUsd: search.nanoUsd, disclosureId: search.disclosureId
+                nanoUsd: search.nanoUsd, disclosureId: search.disclosureId, providerName: search.providerName,
+                tierId: search.tierId
             )
         }
         parkedOutcomeId = tool.parkedOutcome
         needsId = tool.needs
         needsOf = tool.needsOf
+        mail = tool.mail.map { Mail(address: $0.address, sender: $0.sender, subject: $0.subject) }
     }
 }
 

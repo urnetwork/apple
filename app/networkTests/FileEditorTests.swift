@@ -112,7 +112,7 @@ struct FileEditorTypingTests {
 
 struct FileEditorWordsTests {
     private func file(stateId: String = "opened", readOnly: String = "") -> FileEditorScreen.File {
-        .init(path: "ur://laptop/site/index.html", readOnly: readOnly, stateId: stateId, writer: "", changedAtMillis: 0)
+        .init(path: "ur://laptop/site/index.html", readOnly: readOnly, stateId: stateId, change: .init())
     }
 
     @Test func aFileIsNamedByItsNameAndStandsInItsFolder() {
@@ -146,18 +146,65 @@ struct FileEditorWordsTests {
         let now = Date(timeIntervalSince1970: 1_798_000_000)
         let millis = Int64(now.timeIntervalSince1970) * 1000
         let time = now.formatted(date: .omitted, time: .shortened)
-        #expect(FileEditorWords.changed(by: "", at: millis, now: now) == sidecarText("bot_file_changed", time))
-        let later = try #require(FileEditorWords.changed(by: "dana", at: millis, now: now.addingTimeInterval(3 * 86_400)))
+        #expect(FileEditorWords.changed(.init(atMillis: millis), now: now) == sidecarText("bot_file_changed", time))
+        let later = try #require(FileEditorWords.changed(
+            .init(byId: SdkFileEditorByPerson, writer: "dana", atMillis: millis), now: now.addingTimeInterval(3 * 86_400)
+        ))
         #expect(later.contains(now.formatted(date: .abbreviated, time: .shortened)))
         #expect(later.contains("dana"))
-        #expect(FileEditorWords.changed(by: "", at: 0) == nil)
+        #expect(FileEditorWords.changed(.init()) == nil)
+    }
+
+    @Test func whoChangedAFileAndWhereIsSaidWithWhatIsKnown() {
+        func said(_ byId: String, _ writer: String = "", _ device: String = "", isNow: Bool = true) -> String? {
+            FileEditorWords.changed(.init(byId: byId, writer: writer, device: device, isNow: isNow))
+        }
+        let codex = sidecarName("Codex")
+        let laptop = sidecarName("laptop")
+        #expect(said(SdkFileEditorByYou) == sidecarText("bot_file_changed_now_you"))
+        #expect(said(SdkFileEditorByYou, "", "laptop") == sidecarText("bot_file_changed_now_you_on", laptop))
+        #expect(said(SdkFileEditorByAgent, "Codex") == sidecarText("bot_file_changed_now_by", codex))
+        #expect(said(SdkFileEditorByAgent, "Codex", "laptop") == sidecarText("bot_file_changed_now_by_on", codex, laptop))
+        // a device alone would read as if it had changed the file
+        #expect(said("", "", "laptop") == sidecarText("bot_file_changed_now"))
+        #expect(said(SdkFileEditorByAgent, "Codex", isNow: false) == codex)
+    }
+
+    private func mail(_ words: String, from: String = "Dana", marks: [NSRange] = []) -> FileEditorMail {
+        .init(messageId: "m1", isOwn: false, from: from, words: words, marks: marks, atMillis: 1_798_000_000_000)
+    }
+
+    private func bold(_ mail: FileEditorMail) -> [String] {
+        let line = FileEditorWords.found(by: mail)
+        return line.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
+            .map { String(line[$0.range].characters) }
+    }
+
+    @Test func whatWasLookedForIsBoldInTheMailsWordsAlone() {
+        #expect(bold(mail("the hotel by the river", marks: [NSRange(location: 4, length: 5)])) == ["hotel"])
+        // the sender's name can be made of the same words
+        let same = mail("river", from: "river", marks: [NSRange(location: 0, length: 5)])
+        #expect(bold(same) == ["river"])
+        // in UTF-16, as the sdk counts
+        #expect(bold(mail("🏨 hotel", marks: [NSRange(location: 3, length: 5)])) == ["hotel"])
+    }
+
+    @Test func aMarkThatDoesntFitTheWordsIsLeftOut() {
+        let marks = [NSRange(location: 1, length: 39), NSRange(location: -3, length: 4), NSRange(location: 0, length: 0)]
+        #expect(bold(mail("hi", marks: marks)).isEmpty)
+        #expect(String(FileEditorWords.found(by: mail("hi", marks: marks)).characters).contains("hi"))
+    }
+
+    @Test func aMailIsNeverPrinted() {
+        #expect(!String(describing: mail("the hotel")).contains("hotel"))
+        #expect(!String(reflecting: mail("the hotel")).contains("hotel"))
     }
 
     @Test func namesStandUnderTheirPlacesInTheirOrder() {
         func card(_ name: String, in place: String) -> FileEditorCard {
             .init(
                 id: "\(place)/\(name)", name: name, path: "\(place)/\(name)", location: place, preview: "", why: "",
-                readOnly: "", writer: "", changedAtMillis: 0, byteCount: 0, draftIds: []
+                readOnly: "", change: .init(), byteCount: 0, draftIds: []
             )
         }
         let places = FileEditorWords.places([card("b", in: "two"), card("a", in: "one"), card("c", in: "two")])

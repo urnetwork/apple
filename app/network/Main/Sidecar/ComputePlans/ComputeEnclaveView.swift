@@ -4,9 +4,8 @@
 //
 //  An enclave of the network's own (DESIGN-UI T67), for its mail and search or
 //  for a person's agents (T3): the machine, its seller and the month set
-//  aside, then the exact terms the device answered, and the text of what its
-//  holder could do, whole, before it starts. No seller is ever chosen for the
-//  person.
+//  aside, then the exact terms the device answered, before it starts. No
+//  seller is ever chosen for the person.
 //
 
 import SwiftUI
@@ -22,7 +21,7 @@ struct ComputeEnclaveView: View {
         if launch.stateId == SdkSidecarComputeLaunchStarted {
             EmptyView()
         } else if let terms = launch.terms {
-            ComputeEnclaveReview(terms: terms, disclosure: launch.disclosure, controller: controller)
+            ComputeEnclaveReview(terms: terms)
         } else if launch.shown.body == .skeleton {
             KitSection { KitSkeleton(count: 3) }
         } else if launch.shown.body != .content, screen.sellers.isEmpty {
@@ -111,14 +110,20 @@ private struct ComputeEnclaveChoice: View {
                     ForEach(enclaves) { enclave in
                         KitRow(
                             title: enclave.name,
-                            supporting: enclave.reservedUntil.map {
-                                sidecarText(
-                                    "compute_tier_reserved", $0.formatted(date: .abbreviated, time: .omitted),
-                                    ComputePlanWords.money(enclave.reserveLeftNanoUsd)
-                                )
-                            },
+                            supporting: ModelWords.lines(
+                                [
+                                    enclave.reservedUntil.map {
+                                        sidecarText(
+                                            "compute_tier_reserved", $0.formatted(date: .abbreviated, time: .omitted),
+                                            ComputePlanWords.money(enclave.reserveLeftNanoUsd)
+                                        )
+                                    },
+                                ].compactMap { $0 },
+                                enclave.isTierOff ? sidecarText("model_tiers_enclave_off") : nil
+                            ),
                             end: enclave.isRunning ? .none : .choice(isChosen: enclave.isChosen),
                             isWhole: true,
+                            pill: ModelTierWords.pill(enclave.tierId),
                             action: enclave.isRunning ? nil : {
                                 controller?.choose(enclaveId: enclave.isChosen ? "" : enclave.id)
                             }
@@ -145,7 +150,9 @@ private struct ComputeEnclaveChoice: View {
                             ? seller.providerName : KitRules.facts([seller.label, seller.cloudHolder]) ?? "",
                         supporting: ComputePlanWords.seller(seller),
                         end: seller.cloud.isEmpty ? .choice(isChosen: seller.isChosen) : .go(),
-                        isWhole: true
+                        isEnabled: !seller.isTierOff,
+                        isWhole: true,
+                        pill: ModelTierWords.pill(seller.tierId)
                     ) {
                         if seller.cloud.isEmpty {
                             controller?.choose(seller)
@@ -183,8 +190,6 @@ private struct ComputeOwnCloudRow: View {
 /// The terms the device answered. The button starts these and nothing else.
 struct ComputeEnclaveReview: View {
     let terms: ComputePlansScreen.Terms
-    let disclosure: ComputePlansScreen.Disclosure?
-    let controller: ComputePlansController?
 
     var body: some View {
         KitSection {
@@ -200,38 +205,6 @@ struct ComputeEnclaveReview: View {
         KitSection {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 ForEach(ComputePlanWords.holds(terms), id: \.self) { KitPlainText(text: $0) }
-            }
-        }
-        if let disclosure {
-            // its question, what it says, what could be exposed and what stays
-            // private. Its edition goes to the record alone
-            KitSection {
-                lines([disclosure.asks, disclosure.summary])
-            }
-            if !disclosure.exposed.isEmpty {
-                KitSection(title: sidecarText("bot_run_exposed")) {
-                    lines(disclosure.exposed)
-                }
-            }
-            if !disclosure.privateLines.isEmpty {
-                KitSection(title: sidecarText("bot_run_private")) {
-                    lines(disclosure.privateLines)
-                }
-            }
-            Color.clear
-                .frame(height: 0)
-                .accessibilityHidden(true)
-                .task(id: "\(disclosure.id) \(disclosure.version)") { controller?.shown(disclosure) }
-        }
-    }
-
-    private func lines(_ lines: [String]) -> some View {
-        KitGroup {
-            // one text, with no line between its paragraphs
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(lines.filter { !$0.isEmpty }.enumerated()), id: \.offset) { _, line in
-                    KitCardText(text: line, isLarge: true)
-                }
             }
         }
     }

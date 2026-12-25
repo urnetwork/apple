@@ -59,6 +59,8 @@ struct BotAttachedScreen: SidecarScreenValue {
         let failedId: String
         /// words that were not taken, to stand where they were typed
         let unsentText: String
+        /// an SdkSidecarModelTier*
+        let tierId: String
 
         var hasEnded: Bool {
             [SdkSidecarAttachedFinished, SdkSidecarAttachedFailed, SdkSidecarAttachedStopped].contains(stateId)
@@ -79,6 +81,7 @@ struct BotAttachedScreen: SidecarScreenValue {
         /// what it may do without asking, the harness's name for it
         let permission: String
         let isBusy: Bool
+        let tierId: String
     }
 
     /// A task on its way to a session, and what it still needs.
@@ -95,17 +98,14 @@ struct BotAttachedScreen: SidecarScreenValue {
         let hasMore: Bool
         /// the ones that would have a session for the model
         let harnesses: [String]
-        /// the harness of the session that was picked
-        let harness: String
-        /// nil until it is read
-        let disclosure: DisclosureText?
-        let disclosureShown: KitShown
+        /// the page of who can read the work comes first
+        let needsTiers: Bool
         let failedId: String
         let canResend: Bool
 
         /// The composer shows the steps that need nothing of the person.
         var needsPerson: Bool {
-            ![SdkSidecarAttachedSendNone, SdkSidecarAttachedSendReading, SdkSidecarAttachedSendSending].contains(stepId)
+            needsTiers || ![SdkSidecarAttachedSendNone, SdkSidecarAttachedSendReading, SdkSidecarAttachedSendSending].contains(stepId)
         }
     }
 
@@ -199,9 +199,7 @@ final class BotAttachedController: SidecarScreenController {
     func choose(_ session: BotAttachedScreen.Session, of send: BotAttachedScreen.Send) {
         runs.chooseSession(send.version, key: session.id)
     }
-    func understand(_ send: BotAttachedScreen.Send) { runs.understand(send.version) }
     func resend(_ send: BotAttachedScreen.Send) { runs.resend(send.version) }
-    func retryDisclosure() { runs.retryDisclosure() }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -251,6 +249,7 @@ private extension BotAttachedScreen.Run {
         sendingId = run.sending
         failedId = run.failedReason
         unsentText = run.unsentText
+        tierId = run.tierId
     }
 }
 
@@ -265,6 +264,7 @@ private extension BotAttachedScreen.Session {
         effort = session.effort
         permission = session.permission
         isBusy = session.busy
+        tierId = session.tierId
     }
 }
 
@@ -281,9 +281,7 @@ private extension BotAttachedScreen.Send {
         query = send.query
         hasMore = send.hasMore
         harnesses = send.harnesses.map(sidecarStrings) ?? []
-        harness = send.session?.harness ?? ""
-        disclosure = send.disclosure.map(DisclosureText.init)
-        disclosureShown = KitShown(send.disclosureRead)
+        needsTiers = send.needsTiers
         failedId = send.failedReason
         canResend = send.canResend
     }

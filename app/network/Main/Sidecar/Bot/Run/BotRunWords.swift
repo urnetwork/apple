@@ -80,7 +80,8 @@ enum BotRunWords {
         switch holdId {
         case SdkSidecarBotHoldReview: return sidecarText("attached_title")
         case SdkSidecarBotHoldTeam: return sidecarText("models_team_tee_floor")
-        case SdkSidecarBotHoldTeeOnly: return sidecarText("models_tee_only_active")
+        case SdkSidecarBotHoldTeamTierOff: return sidecarText("model_tiers_model_off_team")
+        case SdkSidecarBotHoldTierOff: return sidecarText("model_tiers_model_off")
         case SdkSidecarBotHoldRefused: return sidecarText("models_not_allowed")
         default: return nil
         }
@@ -291,9 +292,12 @@ enum BotRunWords {
 
     /// After each answer: its model, what it cost and what the run did.
     static func status(_ status: BotThreadStatus) -> String? {
+        KitRules.facts([status.model, seen(label: status.seenId), costs(status)])
+    }
+
+    /// What it cost and what the run did, beside the model.
+    static func costs(_ status: BotThreadStatus) -> String? {
         KitRules.facts([
-            status.model,
-            seen(label: status.seenId),
             status.nanoUsd <= 0 ? nil : sidecarText("bot_run_cost_answer", price(status.nanoUsd)),
             status.runNanoUsd <= 0 ? nil : sidecarText("bot_run_cost_run", price(status.runNanoUsd)),
             status.mentorCount <= 0 ? nil : sidecarText("amp_mentor_count", status.mentorCount),

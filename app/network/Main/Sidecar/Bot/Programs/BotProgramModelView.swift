@@ -28,6 +28,7 @@ struct BotProgramModelView: View {
                     settings: { links.open(.account(.models(.models))) },
                     plans: { links.open(.account(.plans(.home))) },
                     google: { links.open(.account(.plans(.google))) },
+                    tiers: { links.open(.account(.models(.tiers))) },
                     providers: { links.open(.account(.models(.providers))) },
                     key: { links.open(.account(.plans($0.isEmpty ? .home : .key($0)))) }
                 ),

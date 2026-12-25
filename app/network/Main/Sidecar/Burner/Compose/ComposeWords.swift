@@ -44,6 +44,8 @@ enum ComposeWords {
             return (sidecarText("burner_state_sent"), .good)
         case SdkSidecarMailOutcomeQueued:
             return (sidecarText("burner_outcome_queued"), .caution)
+        case SdkSidecarMailOutcomeQueuedHere:
+            return (sidecarText("burner_outcome_queued_here"), .neutral)
         case SdkSidecarMailOutcomeDeferred:
             guard let retryAt = row.retryAt else { return (sidecarText("burner_state_on_way"), .caution) }
             return (sidecarText("burner_outcome_deferred", retry(retryAt)), .caution)

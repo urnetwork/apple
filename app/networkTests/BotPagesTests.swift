@@ -124,7 +124,8 @@ struct BotPagesTests {
     @Test func aMachinesPriceIsExact() {
         let seller = ComputePlansScreen.Seller(
             id: "akash", provider: "akash", providerName: "Akash", label: "", regionClaim: "", hourNanoUsd: 23_456_789,
-            moreNanoUsd: 0, isChosen: false, cloud: "", cloudHolder: "", cloudLineId: ""
+            moreNanoUsd: 0, isChosen: false, cloud: "", cloudHolder: "", cloudLineId: "", tierId: "",
+            isTierOff: false
         )
         let exact = KitMoney.text(nanoUsd: 23_456_789, form: .exact)
         #expect(ComputePlanWords.seller(seller)?.contains(exact) == true)
@@ -135,10 +136,13 @@ struct BotPagesTests {
     @Test func theTermsAreThoseTheDeviceAnswered() {
         let terms = ComputePlansScreen.Terms(
             name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "a1", regionClaim: "",
-            hourNanoUsd: 23_456_789, isReserved: true, reserveNanoUsd: 16_888_888_080, isIndexer: false
+            hourNanoUsd: 23_456_789, isReserved: true, reserveNanoUsd: 16_888_888_080, isIndexer: false,
+            tierId: SdkSidecarModelTierNotPrivate
         )
         let values = ComputePlanWords.facts(terms).map(\.value)
-        #expect(values.contains { $0.contains("Akash") && $0.contains("a1") })
+        #expect(values.contains { $0.contains("Akash") })
+        // who could read what runs there is said by the pill
+        #expect(ComputePlanWords.facts(terms).contains { $0.pill == ModelTierWords.pill(SdkSidecarModelTierNotPrivate) })
         #expect(values.last == KitMoney.text(nanoUsd: 16_888_888_080, form: .exact))
         #expect(values.contains { $0.contains(KitMoney.text(nanoUsd: 23_456_789, form: .exact)) })
     }
@@ -157,7 +161,8 @@ struct BotPagesTests {
             prompt: promptId.map {
                 .init(id: "prompt", text: "Run npm test?", deviceName: "dana-laptop", stateId: $0, canAnswer: true)
             },
-            canStop: canStop, canSteer: false, switchId: "", sendingId: "", failedId: failedId, unsentText: ""
+            canStop: canStop, canSteer: false, switchId: "", sendingId: "", failedId: failedId, unsentText: "",
+            tierId: ""
         )
     }
 

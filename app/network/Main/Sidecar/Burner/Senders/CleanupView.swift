@@ -32,7 +32,7 @@ private struct CleanupPage: View {
     private var shown: KitShown { screen?.shown ?? .loading }
 
     private var history: KitAction {
-        KitAction(label: sidecarText("burner_cleanup_history")) { open(.blocked) }
+        KitAction(label: sidecarText("burner_cleanup_history")) { open(.blocked()) }
     }
 
     var body: some View {

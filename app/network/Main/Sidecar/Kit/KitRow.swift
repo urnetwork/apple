@@ -56,7 +56,8 @@ enum KitEnd {
 /// it wraps, `supportingShort` is what is left; a screen reader hears all of it.
 /// A title that a person decides by, such as
 /// an answer to choose or a price, is `isWhole`: it takes the lines it needs.
-/// So does the title of a switch, which the person agrees to with it.
+/// So does the title of a switch, which the person agrees to with it. A `pill`
+/// says after the title who can read what the row's thing is given.
 struct KitRow<Leading: View>: View {
     @EnvironmentObject private var themeManager: ThemeManager
     /// 100 at the person's own text size, for KitRules.titleLines
@@ -73,6 +74,7 @@ struct KitRow<Leading: View>: View {
     let isWhole: Bool
     /// more than one for a sentence that the row stands for, such as a question
     let titleLines: Int
+    let pill: KitPill?
     let action: (() -> Void)?
     let leading: Leading
 
@@ -86,6 +88,7 @@ struct KitRow<Leading: View>: View {
         supportingLines: Int? = nil,
         isWhole: Bool = false,
         titleLines: Int = 1,
+        pill: KitPill? = nil,
         action: (() -> Void)? = nil,
         @ViewBuilder leading: () -> Leading
     ) {
@@ -98,6 +101,7 @@ struct KitRow<Leading: View>: View {
         self.supportingLines = supportingLines
         self.isWhole = isWhole
         self.titleLines = titleLines
+        self.pill = pill
         self.action = action
         self.leading = leading()
     }
@@ -183,13 +187,14 @@ struct KitRow<Leading: View>: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: title)
-                .font(themeManager.currentTheme.kitBodyFont)
-                // the supporting line, which says why, keeps its contrast
-                .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
-                .lineLimit(
-                    isWhole || end.isToggle ? nil : max(titleLines, KitRules.titleLines(fontScale: fontPercent / 100))
-                )
+            if let pill {
+                KitPillTitleLayout {
+                    titleText
+                    KitPillMark(pill: pill)
+                }
+            } else {
+                titleText
+            }
             if let supporting {
                 if let supportingShort {
                     ViewThatFits(in: .horizontal) {
@@ -206,6 +211,16 @@ struct KitRow<Leading: View>: View {
             }
         }
         .multilineTextAlignment(.leading)
+    }
+
+    private var titleText: some View {
+        Text(verbatim: title)
+            .font(themeManager.currentTheme.kitBodyFont)
+            // the supporting line, which says why, keeps its contrast
+            .foregroundColor(isEnabled ? themeManager.currentTheme.textColor : themeManager.currentTheme.textMutedColor)
+            .lineLimit(
+                isWhole || end.isToggle ? nil : max(titleLines, KitRules.titleLines(fontScale: fontPercent / 100))
+            )
     }
 
     private func supportingText(_ text: String) -> some View {
@@ -280,6 +295,7 @@ extension KitRow where Leading == EmptyView {
         supportingLines: Int? = nil,
         isWhole: Bool = false,
         titleLines: Int = 1,
+        pill: KitPill? = nil,
         action: (() -> Void)? = nil
     ) {
         self.init(
@@ -292,6 +308,7 @@ extension KitRow where Leading == EmptyView {
             supportingLines: supportingLines,
             isWhole: isWhole,
             titleLines: titleLines,
+            pill: pill,
             action: action,
             leading: { EmptyView() }
         )
@@ -569,6 +586,8 @@ struct KitFact {
     let value: String
     /// what the value says by its color too, beside its words
     var tone: KitTone?
+    /// after the value
+    var pill: KitPill?
 }
 
 /// Labels in the secondary text and values in the primary, the values at the
@@ -584,9 +603,14 @@ struct KitFacts: View {
                 KitSplitLayout(gap: KitSpace.m) {
                     Text(verbatim: fact.label)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
-                    Text(verbatim: fact.value)
-                        .foregroundColor(fact.tone?.textColor ?? themeManager.currentTheme.textColor)
-                        .textSelection(.enabled)
+                    if let pill = fact.pill {
+                        KitPillTitleLayout {
+                            value(fact)
+                            KitPillMark(pill: pill)
+                        }
+                    } else {
+                        value(fact)
+                    }
                 }
                 .font(themeManager.currentTheme.kitDetailFont)
                 .accessibilityElement(children: .combine)
@@ -595,5 +619,11 @@ struct KitFacts: View {
         .padding(.horizontal, KitSpace.edge)
         .padding(.vertical, KitSpace.m)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func value(_ fact: KitFact) -> some View {
+        Text(verbatim: fact.value)
+            .foregroundColor(fact.tone?.textColor ?? themeManager.currentTheme.textColor)
+            .textSelection(.enabled)
     }
 }

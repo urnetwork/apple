@@ -22,7 +22,7 @@ enum FileEditorWords {
         }
         if file.stateId == "waiting" { return sidecarText("bot_file_waiting") }
         if screen.isDirty { return sidecarText("bot_file_draft") }
-        let changed = changed(by: file.writer, at: file.changedAtMillis)
+        let changed = changed(file.change)
         if file.stateId == "merged" {
             return KitRules.facts([sidecarText("bot_file_merged"), changed]) ?? ""
         }
@@ -42,15 +42,64 @@ enum FileEditorWords {
         }
     }
 
-    /// "Changed 14:02 by build-helper", with what is known of it; nil for
-    /// nothing.
-    static func changed(by writer: String, at millis: Int64, now: Date = Date()) -> String? {
-        guard let at = sidecarDate(millis: millis) else { return writer.isEmpty ? nil : sidecarName(writer) }
+    /// "Changed 14:02 by build-helper on laptop", "Changed just now by you":
+    /// with what is known of it; nil for nothing.
+    static func changed(_ change: FileEditorLastChange, now: Date = Date()) -> String? {
+        let isYou = change.byId == SdkFileEditorByYou
+        let writer = change.writer.isEmpty ? nil : sidecarName(change.writer)
+        // a device is said with who used it
+        let device = change.device.isEmpty || (!isYou && writer == nil) ? nil : sidecarName(change.device)
+        if change.isNow {
+            switch (isYou, writer, device) {
+            case (true, _, let device?): return sidecarText("bot_file_changed_now_you_on", device)
+            case (true, _, nil): return sidecarText("bot_file_changed_now_you")
+            case (false, let writer?, let device?): return sidecarText("bot_file_changed_now_by_on", writer, device)
+            case (false, let writer?, nil): return sidecarText("bot_file_changed_now_by", writer)
+            default: return sidecarText("bot_file_changed_now")
+            }
+        }
+        guard let at = sidecarDate(millis: change.atMillis) else { return isYou ? nil : writer }
         let time = at.formatted(
             date: Calendar.current.isDate(at, inSameDayAs: now) ? .omitted : .abbreviated, time: .shortened
         )
-        return writer.isEmpty
-            ? sidecarText("bot_file_changed", time) : sidecarText("bot_file_changed_by", time, sidecarName(writer))
+        switch (isYou, writer, device) {
+        case (true, _, let device?): return sidecarText("bot_file_changed_you_on", time, device)
+        case (true, _, nil): return sidecarText("bot_file_changed_you", time)
+        case (false, let writer?, let device?): return sidecarText("bot_file_changed_by_on", time, writer, device)
+        case (false, let writer?, nil): return sidecarText("bot_file_changed_by", time, writer)
+        default: return sidecarText("bot_file_changed", time)
+        }
+    }
+
+    /// "Dana wrote “the hotel by the river” on Dec 14", with what was looked for
+    /// in bold, wherever the language puts the words.
+    static func found(by mail: FileEditorMail) -> AttributedString {
+        // stands for the words until the line is made: a sender's name can hold
+        // the same ones
+        let slot = "\u{FFFC}"
+        let date = sidecarDate(millis: mail.atMillis)?.formatted(date: .abbreviated, time: .omitted) ?? ""
+        let line = mail.isOwn
+            ? sidecarText("bot_file_why_mail_you", sidecarName(slot), date)
+            : sidecarText(
+                "bot_file_why_mail", sidecarName(mail.from.replacingOccurrences(of: slot, with: "")),
+                sidecarName(slot), date
+            )
+        var words = AttributedString(mail.words)
+        for mark in mark(mail) {
+            words[mark].inlinePresentationIntent = .stronglyEmphasized
+        }
+        guard let place = line.range(of: slot) else { return AttributedString(line) }
+        return AttributedString(line[..<place.lowerBound]) + words + AttributedString(line[place.upperBound...])
+    }
+
+    /// What of the mail's words was looked for. One that doesn't fit them is
+    /// left out.
+    private static func mark(_ mail: FileEditorMail) -> [Range<AttributedString.Index>] {
+        let words = AttributedString(mail.words)
+        return mail.marks.compactMap { mark in
+            guard 0 < mark.length, 0 <= mark.location, let range = Range(mark, in: mail.words) else { return nil }
+            return Range(range, in: words)
+        }
     }
 
     /// Which lines are whose, by the sign that each has.

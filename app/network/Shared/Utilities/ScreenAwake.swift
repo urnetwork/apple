@@ -15,6 +15,8 @@ enum ScreenAwake {
         case tunnel
         /// a storage is written from an export, which stops with the app
         case restore
+        /// a storage moves from this device, which stops with the app
+        case move
     }
 
     private static var reasons: Set<Reason> = []
@@ -33,7 +35,7 @@ enum ScreenAwake {
         UIApplication.shared.isIdleTimerDisabled = !reasons.isEmpty
         #elseif os(macOS)
         if !reasons.isEmpty, activity == nil {
-            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Restoring storage")
+            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Moving or restoring storage")
         } else if reasons.isEmpty, let held = activity {
             ProcessInfo.processInfo.endActivity(held)
             activity = nil

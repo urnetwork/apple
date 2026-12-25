@@ -69,7 +69,11 @@ struct MailRowView: View {
                         .foregroundColor(KitTone.caution.markColor)
                         .accessibilityLabel(Text(verbatim: sidecarText("burner_flagged")))
                 }
-                if let date = row.date {
+                if !row.unsubscribedRuleId.isEmpty {
+                    // a rule left its list with it: that is what there is to
+                    // know of it now
+                    KitChip(text: sidecarText("burner_cleanup_unsubscribed"), tone: .good)
+                } else if let date = row.date {
                     Text(verbatim: BurnerDay.time(date, day: day))
                         .font(themeManager.currentTheme.kitCaptionFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -94,6 +98,12 @@ struct MailRowView: View {
                 Text(verbatim: facts.words)
                     .font(themeManager.currentTheme.kitCaptionFont)
                     .foregroundColor(facts.tone.textColor)
+                    .multilineTextAlignment(.leading)
+            }
+            if let rule = RuleWords.by(row.unsubscribedRuleId) {
+                Text(verbatim: rule)
+                    .font(themeManager.currentTheme.kitCaptionFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
                     .multilineTextAlignment(.leading)
             }
         }

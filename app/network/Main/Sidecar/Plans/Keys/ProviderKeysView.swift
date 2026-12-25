@@ -55,6 +55,7 @@ struct ProviderKeysSection: View {
                 : ProviderKeysWords.needsPerson(key) ? .goStatus(.caution, "") : .go(),
             isSelected: key.id == besideId,
             isEnabled: isFree,
+            pill: ModelTierWords.pill(key.tierId),
             action: key.canConnect ? nil : { onOpen(key.id) }
         )
     }

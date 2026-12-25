@@ -40,6 +40,7 @@ struct CloudSetupView: View {
             CloudSetupController(source, purposeId: purposeId, machineId: made.machineId)
         }) { screen, controller in
             CloudSetupPage(screen: screen ?? CloudSetupScreen(), controller: controller, links: links)
+                .modelTiersSheet(isNeeded: screen?.needsTiers == true) { controller?.back() }
                 .onChange(of: making(screen)) { made.machineId = $0 ?? made.machineId }
         }
     }

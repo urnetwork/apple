@@ -34,6 +34,10 @@ struct CloudMachine: Identifiable {
     /// an enclave whose making was cut off where it can't go on: it stays in
     /// the person's cloud, and may cost money there, until they delete it
     let isUnfinished: Bool
+    /// an SdkSidecarModelTier*, and whether it is off, so that the enclave
+    /// gets no new work
+    let tierId: String
+    let isTierOff: Bool
 }
 
 /// What the choices cost a month. A yes names the version it was shown with.
@@ -66,7 +70,8 @@ extension CloudMachine {
             kindId: machine.kindId, sizeId: machine.sizeId, diskGib: machine.diskByteCount >> 30,
             confidentialId: machine.confidentialId, stateId: machine.stateId, reasonText: machine.reasonText,
             holdsStore: machine.holdsStore, monthlyMicros: machine.monthlyMicros, errorId: machine.errorId,
-            errorText: machine.errorText, isUnfinished: machine.isUnfinished
+            errorText: machine.errorText, isUnfinished: machine.isUnfinished,
+            tierId: machine.tierId, isTierOff: machine.tierOff
         )
     }
 }

@@ -26,6 +26,14 @@ struct BlockedScreen: SidecarScreenValue {
         /// an SdkSidecarMailCleanup* value, "" where it can't change
         let changeTo: String
         let task: BurnerTask
+        /// the rule that left the list, an SdkSidecarMailRule* name, "" for the
+        /// person's own decision
+        let ruleId: String
+        /// the list's own page joins it again
+        let canSubscribe: Bool
+        /// the rules can be told to keep it from now on, and were
+        let canKeep: Bool
+        let isKept: Bool
 
         var description: String { "BlockedScreen.Sender" }
         var customMirror: Mirror { Mirror(self, children: [:]) }
@@ -37,6 +45,8 @@ struct BlockedScreen: SidecarScreenValue {
     var blockedCount = 0
     var keptCount = 0
     var unblockedCount = 0
+    /// what the person's rules decided
+    var ruleCount = 0
     /// no more can be blocked: `oldest` is what to unblock first
     var isFull = false
     var oldest: [Sender] = []
@@ -53,9 +63,13 @@ struct BlockedScreen: SidecarScreenValue {
 final class BlockedController: SidecarScreenController {
     private let blocked: SdkSidecarMailBlockedViewController
 
-    init?(_ source: SidecarSource) {
+    /// `filter` is the one it opens at, "" for everything.
+    init?(_ source: SidecarSource, filter: String) {
         guard let blocked = source.sidecar.openMailBlockedViewController(source.api) else { return nil }
         self.blocked = blocked
+        if !filter.isEmpty {
+            blocked.show(filter)
+        }
     }
 
     func listen(_ changed: @escaping () -> Void) -> () -> Void {
@@ -81,6 +95,7 @@ final class BlockedController: SidecarScreenController {
         next.blockedCount = snapshot.blockedCount
         next.keptCount = snapshot.keptCount
         next.unblockedCount = snapshot.unblockedCount
+        next.ruleCount = Int(snapshot.ruleCount)
         next.isFull = snapshot.full
         next.oldest = burnerValues(snapshot.oldest?.len()) { snapshot.oldest?.get($0).map(sender) }
         next.canSearch = snapshot.canSearch
@@ -102,7 +117,11 @@ final class BlockedController: SidecarScreenController {
             subscribeUrl: sender.subscribeUrl,
             canUnblock: sender.canUnblock,
             changeTo: sender.changeTo,
-            task: BurnerTask(sender.task)
+            task: BurnerTask(sender.task),
+            ruleId: sender.ruleId,
+            canSubscribe: sender.canSubscribe,
+            canKeep: sender.canKeep,
+            isKept: sender.kept
         )
     }
 
@@ -113,6 +132,8 @@ final class BlockedController: SidecarScreenController {
     func setFilter(_ filter: String) { blocked.setFilter(filter) }
     func loadMore() { blocked.loadMore() }
     func unblock(_ key: String) { blocked.unblock(key) }
+    /// Keeps a list that a rule left from every rule, or gives it back to them.
+    func setKept(_ key: String, _ isKept: Bool) { blocked.keep(key, keep: isKept) }
 }
 
 /// On an sdk thread.

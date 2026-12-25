@@ -211,8 +211,8 @@ private struct IndexerReviewSheet: View {
                     if let facts = KitRules.facts([review.name, review.shape, review.provider, review.label]) {
                         KitNote(text: facts)
                     }
-                    if let disclosure {
-                        KitNote(text: disclosure)
+                    if let tier {
+                        KitPillLine(pill: tier)
                     }
                     if 0 < review.commitmentNanoUsd {
                         KitNote(text: sidecarText(
@@ -239,10 +239,9 @@ private struct IndexerReviewSheet: View {
     }
 
     /// Whoever runs the machine could read the mail it is let into.
-    private var disclosure: String? {
+    private var tier: KitPill? {
         guard review.kind == SdkSidecarMailIndexerMailbox, review.isOn else { return nil }
-        let line = screen.machines.first { $0.provider == review.provider }?.disclosure ?? ""
-        return line.isEmpty ? nil : line
+        return screen.machines.first { $0.provider == review.provider }.flatMap { ModelTierWords.pill($0.tierId) }
     }
 
     private var words: (title: String, line: String, act: String) {

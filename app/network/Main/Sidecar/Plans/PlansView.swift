@@ -126,7 +126,8 @@ private struct PlanSection: View {
                     supporting: KitRules.facts([
                         plan.account.isEmpty ? nil : sidecarAddress(plan.account), PlansWords.state(plan),
                     ]),
-                    end: end
+                    end: end,
+                    pill: ModelTierWords.pill(plan.tierId)
                 )
                 ForEach(plan.machines) { machine in
                     PlanMachineRows(machine: machine, isOfPlan: true, isFree: isFree, controller: controller)

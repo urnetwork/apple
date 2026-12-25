@@ -40,6 +40,8 @@ struct BotRunScreen: SidecarScreenValue {
         let holdId: String
         /// the model on this device that can be used instead, "" for none
         let localModel: String
+        /// after Stop it may still finish its answer, which is paid for
+        let isStopCharged: Bool
     }
 
     /// What the next session starts with.
@@ -106,6 +108,8 @@ struct BotRunScreen: SidecarScreenValue {
     var session: Session?
     /// nil while it isn't known
     var model: Model?
+    /// of a person who has no model, while no session is open
+    var noModel: ModelNone?
     var next = Next()
     /// nil while they aren't read
     var agentCount: Int?
@@ -158,6 +162,7 @@ final class BotRunController: SidecarScreenController {
         next.shown = KitShown(snapshot.read)
         next.session = snapshot.session.map(BotRunScreen.Session.init)
         next.model = snapshot.model.map(BotRunScreen.Model.init)
+        next.noModel = snapshot.noModel.map(ModelNone.init)
         next.next = snapshot.next.map { .init(fallback: $0.fallback, isSingleAttempt: $0.singleAttempt) } ?? .init()
         next.agentCount = snapshot.hasAgentCount ? Int(snapshot.agentCount) : nil
         next.agentsWait = snapshot.agentsWait
@@ -272,6 +277,7 @@ private extension BotRunScreen.Model {
         seenId = model.seen
         holdId = model.holdReason
         localModel = model.localModel
+        isStopCharged = model.stopCharged
     }
 }
 

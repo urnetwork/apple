@@ -195,7 +195,6 @@ enum ComputePlanWords {
         case SdkSidecarComputeActSignIn: return String(localized: "Add sign-in method")
         case SdkSidecarComputeActPage: return sidecarText("compute_pay_open_page")
         case SdkSidecarComputeActRetry: return String(localized: "Retry")
-        case SdkSidecarComputeActAcknowledge: return sidecarText("bot_run_understand")
         case SdkSidecarComputeActStart: return sidecarText("compute_launch_start")
         default: return String(localized: "Continue")
         }
@@ -226,7 +225,6 @@ enum ComputePlanWords {
         case SdkSidecarComputeReasonNameNeeded: return sidecarText("compute_launch_name_needed")
         case SdkSidecarComputeReasonChooseSeller: return sidecarText("compute_launch_seller")
         case SdkSidecarComputeReasonNoSellers: return sidecarText("compute_launch_no_sellers")
-        case SdkSidecarComputeReasonDisclosure: return sidecarText("compute_launch_read_first")
         default: return nil
         }
     }
@@ -322,6 +320,7 @@ enum ComputePlanWords {
 
     static func seller(_ seller: ComputePlansScreen.Seller) -> String? {
         KitRules.facts([
+            seller.isTierOff ? sidecarText("model_tiers_model_off") : nil,
             hour(seller.hourNanoUsd),
             seller.moreNanoUsd == 0 ? nil : sidecarText("compute_tier_more", money(seller.moreNanoUsd)),
             seller.regionClaim.isEmpty ? nil : sidecarText("compute_holder_claim", seller.regionClaim),
@@ -348,8 +347,9 @@ enum ComputePlanWords {
             KitFact(label: sidecarText("compute_launch_name"), value: terms.name),
             KitFact(label: sidecarText("compute_launch_machine"), value: terms.shape),
             KitFact(label: sidecarText("compute_launch_sellers"), value: KitRules.facts([
-                terms.providerName, terms.label, terms.provider == cathedral ? nil : sidecarText("models_holder"),
-            ]) ?? ""),
+                terms.providerName, terms.tierId.isEmpty ? terms.label : nil,
+                terms.provider == cathedral ? nil : sidecarText("models_holder"),
+            ]) ?? "", pill: ModelTierWords.pill(terms.tierId)),
             KitFact(label: sidecarText("compute_launch_price"), value: hour(terms.hourNanoUsd)),
         ]
         if terms.isReserved {
@@ -358,12 +358,11 @@ enum ComputePlanWords {
         return facts
     }
 
-    /// All that starting this enclave, or accepting its notice, agrees to. Nil
-    /// until the device answered the terms.
+    /// All that starting this enclave agrees to. Nil until the device answered
+    /// the terms.
     static func asked(_ launch: ComputePlansScreen.Launch) -> AnyHashable? {
         guard let terms = launch.terms else { return nil }
-        let notice = launch.disclosure.map { [$0.asks, $0.summary] + $0.exposed + $0.privateLines } ?? []
-        return AnyHashable(facts(terms).map(\.value) + [terms.regionClaim] + holds(terms) + notice)
+        return AnyHashable(facts(terms).map(\.value) + [terms.tierId, terms.regionClaim] + holds(terms))
     }
 
     /// What the person agrees to beside the numbers, which is no quiet note.

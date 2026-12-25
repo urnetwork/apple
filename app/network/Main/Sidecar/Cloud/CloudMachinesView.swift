@@ -78,7 +78,8 @@ private struct CloudMachineList: View {
                         end: CloudWords.state(machine.stateId),
                         isSelected: machine.id == besideId,
                         // the controller has one machine at a time
-                        isEnabled: screen.actId.isEmpty || !screen.isUnfinishedOpen
+                        isEnabled: screen.actId.isEmpty || !screen.isUnfinishedOpen,
+                        pill: ModelTierWords.pill(machine.tierId)
                     ) { open(machine) }
                 }
             }
@@ -250,7 +251,13 @@ private struct CloudMachinePage: View {
             if let machine {
                 KitSection {
                     KitGroup {
-                        KitRow(title: CloudWords.name(machine.cloudId), end: CloudWords.state(machine.stateId))
+                        KitRow(
+                            title: CloudWords.name(machine.cloudId),
+                            supporting: machine.isTierOff ? sidecarText("model_tiers_enclave_off") : nil,
+                            end: CloudWords.state(machine.stateId),
+                            isWhole: true,
+                            pill: ModelTierWords.pill(machine.tierId)
+                        )
                         KitFacts(facts: CloudWords.facts(machine, hasKind: false))
                     }
                 }

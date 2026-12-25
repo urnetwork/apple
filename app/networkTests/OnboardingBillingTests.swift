@@ -153,4 +153,25 @@ struct OnboardingBillingTests {
         #expect(WelcomeOfferSurface.purchaseGetsOffer(distribution: .direct, redeemsOffer: false))
         #expect(WelcomeOfferSurface.sheetPresentation(presentation, distribution: .direct, redeemsOffer: false) == presentation)
     }
+
+    @Test func theAppStoreSheetsTakeTheOfferPathSoAnActiveOfferIsKept() {
+        // Get Pro from Connect and Account dropped an active offer on the App
+        // Store: they now pass the offer code's redeem path, as onboarding does
+        #expect(WelcomeOfferSurface.sheetRedeemsOffer(distribution: .appStore))
+        let presentation = Self.offerPresentation()
+        let shown = WelcomeOfferSurface.sheetPresentation(
+            presentation,
+            distribution: .appStore,
+            redeemsOffer: WelcomeOfferSurface.sheetRedeemsOffer(distribution: .appStore)
+        )
+        #expect(shown == presentation)
+        #expect(shown.yearlyTitle == "$29.99 for your first year")
+        #expect(shown.ctaTitle(for: .yearly) == "Start free trial with 25% off your first year")
+    }
+
+    @Test func theDirectDownloadSheetsKeepTheirPlainPurchase() {
+        // the Stripe yearly purchase carries the coupon by itself; the sheets'
+        // purchase path is unchanged there
+        #expect(!WelcomeOfferSurface.sheetRedeemsOffer(distribution: .direct))
+    }
 }

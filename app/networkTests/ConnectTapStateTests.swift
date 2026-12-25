@@ -154,7 +154,7 @@ struct ConnectTapStateTests {
             }
             end()
             pending = onAnswer
-            // the view model asks on the main actor
+            // the view model asks its gate on the main actor, where the fetch is
             MainActor.assumeIsolated {
                 fetch.fetch { [weak self] balance in
                     guard let self, let onAnswer = self.pending else {
@@ -899,6 +899,13 @@ struct ConnectTapStateTests {
             return FakeConnectViewController()
         }
 
+        // the pill stack's controller, which the view model's setup opens
+        // with the window's: none here, so nothing reaches the Go side
+        override func openConnectPillStackViewController(_ connectViewController: SdkConnectViewController?) -> SdkConnectPillStackViewController? {
+            record("openConnectPillStackViewController")
+            return nil
+        }
+
         // MARK: the device stores' calls
 
         /// The device listeners the stores add, each with what it reports.
@@ -1538,6 +1545,9 @@ struct ConnectTapStateTests {
         override func getConnectionStatus() -> String {
             ""
         }
+
+        // the app's system stop, handed over at setup (followVpnSystemStop)
+        override func setVpnSystemStopped(_ systemStopped: Bool) {}
 
         override func close() {
             stateLock.withLock { closeCountValue += 1 }

@@ -362,12 +362,16 @@ struct ContentView: View {
                 signOutOfApp(started: started, finished: finished)
             }
         }
-        if isKeyWarned {
-            leave()
-        } else {
-            // warned first while the payout key isn't saved
-            BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr, signOut: leave, stays: stays)
-        }
+        let networkId = deviceManager.parsedJwt?.networkId?.idStr
+        // asked first while it would lose what a guest paid for
+        GuestPaidSignOut.shared.request(networkId: networkId, signOut: {
+            if isKeyWarned {
+                leave()
+            } else {
+                // warned first while the payout key isn't saved
+                BittensorKeySignOut.shared.request(networkId: networkId, signOut: leave, stays: stays)
+            }
+        }, stays: stays)
     }
 
     private func signOutOfApp(started: (() -> Void)?, finished: (() -> Void)?) {

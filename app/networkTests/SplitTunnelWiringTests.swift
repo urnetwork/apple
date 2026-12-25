@@ -116,7 +116,7 @@ struct SplitTunnelWiringTests {
         let view = try Self.source("network/Shared/Views/Stats/SplitRulesView.swift")
         #expect(view.contains("""
                     #if os(macOS)
-                    if #available(macOS 15.0, *) {
+                    if #available(macOS 15.0, *), splitRulesStore.hasAppRules {
                         SplitTunnelAppsSection()
                     }
                     #endif
@@ -126,7 +126,8 @@ struct SplitTunnelWiringTests {
         for string in Self.newStrings.dropFirst() {
             #expect(section.contains("\"\(string)\""), "\(string)")
         }
-        #expect(section.contains("blockActionsStore.addAppRule(identifier: application.identifier)"))
+        // a picked app gets the sdk's bypass rule (AppSplitViewController)
+        #expect(section.contains("appSplitStore.setAppMode(appId: application.identifier, mode: SdkSplitModeBypass)"))
     }
 
     @Test func theNewStringsAreTranslatedInEveryLocale() throws {

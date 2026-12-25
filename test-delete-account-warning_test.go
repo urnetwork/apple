@@ -124,10 +124,10 @@ func TestDeleteAccountWarningIsTheControllers(t *testing.T) {
 			t.Errorf("closeAccountDeletion: missing %s", want)
 		}
 	}
-	page := deleteWarningSection(t, "SettingsViewModel.swift", model, "func cancelPage(_ store: String) async -> URL? {", "private func accountDeletionChanged() {")
+	page := deleteWarningSection(t, "SettingsViewModel.swift", model, "func cancelPage(_ store: String) async -> SubscriptionCancelPage {", "private func accountDeletionChanged() {")
 	for _, want := range []string{
 		"controller.cancelPage(store, callback: AccountDeletionCancelPageAnswer { url, errorId in",
-		"errorId == SdkAccountDeletionCancelPageErrorNone ? URL(string: url) : nil",
+		"continuation.resume(returning: SubscriptionCancelPage.of(url: url, errorId: errorId))",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("cancelPage: missing %s", want)
@@ -187,9 +187,9 @@ func TestDeleteAccountConfirmationDrawsTheWarning(t *testing.T) {
 	}
 	page := deleteWarningSection(t, "SettingsView.swift", view, "private func openCancelPage(_ store: String) {", "private func copyToPasteboard(")
 	for _, want := range []string{
-		"guard let url = await viewModel.cancelPage(store) else {",
-		`snackbarManager.showSnackbar(message: String(localized: "Couldn't open the subscription portal. Please try again."))`,
-		"openURL(url)",
+		"switch await viewModel.cancelPage(store) {",
+		"case .opened(let url): openURL(url)",
+		"case .failed(let line): snackbarManager.showSnackbar(message: line)",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("openCancelPage: missing %s", want)

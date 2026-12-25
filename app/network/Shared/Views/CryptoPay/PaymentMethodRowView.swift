@@ -51,16 +51,6 @@ enum CryptoPayCopy {
         String(localized: "We're confirming your purchase. Your plan will update automatically.")
     }
 
-    /// A start the server refused, in the surface's own words for the code
-    /// (CheckoutRefusal, as the card checkout's refusals read).
-    static func refusal(_ refusal: CryptoPurchaseRefusal) -> String {
-        CheckoutRefusal.message(
-            code: refusal.code,
-            words: refusal.message,
-            screenLine: String(localized: "Something went wrong. Please try again later.")
-        )
-    }
-
     /// A coin's or a tab's name by its string id in the localizations store
     /// (the SDK's LabelKey), or the SDK's English (`english`) for an id this
     /// app has no string for: a coin is never shown under another coin's

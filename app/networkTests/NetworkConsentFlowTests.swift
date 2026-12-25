@@ -203,6 +203,11 @@ private final class ScriptedConsentSession: BittensorWalletSessioning {
         expiresAtMillis = nowMillis + 300 * 1000
     }
 
+    func setFleetAuthorization(_ message: String, coldkeySs58: String, nowMillis: Int64) throws {
+        // a consent session signs no fleet authorization
+        throw BittensorWalletConnectorError.unsupported
+    }
+
     func setWalletConnectProjectId(_ projectId: String) {}
 
     func bridgeUrl() throws -> String {

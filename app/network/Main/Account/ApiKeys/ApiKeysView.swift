@@ -115,7 +115,7 @@ struct ApiKeysView: View {
             case .loadFailed:
                 stateRow {
                     VStack(spacing: 12) {
-                        Text(verbatim: ApiKeysFailure.load)
+                        Text(verbatim: ApiKeysFailure.load(kind: snapshot.loadFailureKind))
                             .font(themeManager.currentTheme.bodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
                             .multilineTextAlignment(.center)
@@ -215,7 +215,7 @@ struct ApiKeysView: View {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     Label {
-                        Text(verbatim: ApiKeysFailure.load)
+                        Text(verbatim: ApiKeysFailure.load(kind: snapshot.loadFailureKind))
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textColor)
                     } icon: {
@@ -304,8 +304,8 @@ private struct ApiKeyRowView: View {
                         .font(themeManager.currentTheme.secondaryBodyFont)
                         .foregroundColor(themeManager.currentTheme.textMutedColor)
 
-                    if row.deleteFailed {
-                        Text(verbatim: ApiKeysFailure.delete)
+                    if let deleteFailureText = row.deleteFailureText {
+                        Text(verbatim: deleteFailureText)
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.dangerColor)
                     }
@@ -364,10 +364,10 @@ private struct ApiKeyCreateSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     switch store.createStep {
-                    case .naming(let failed):
-                        nameForm(creating: false, failed: failed)
+                    case .naming(let failed, let failureKind):
+                        nameForm(creating: false, failureText: failed ? ApiKeysFailure.create(kind: failureKind) : nil)
                     case .creating:
-                        nameForm(creating: true, failed: false)
+                        nameForm(creating: true, failureText: nil)
                     case .created(let created):
                         createdKey(created)
                     case nil:
@@ -410,7 +410,9 @@ private struct ApiKeyCreateSheet: View {
         store.create(name: name)
     }
 
-    private func nameForm(creating: Bool, failed: Bool) -> some View {
+    /// `failureText`: the last create's failure, by the sdk's kind of its
+    /// error; nil while none failed
+    private func nameForm(creating: Bool, failureText: String?) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Create API key")
                 .font(themeManager.currentTheme.titleFont)
@@ -421,7 +423,7 @@ private struct ApiKeyCreateSheet: View {
                 label: "Key name",
                 placeholder: "For example, home server",
                 isEnabled: !creating,
-                validationState: failed ? .invalid : nil,
+                validationState: failureText != nil ? .invalid : nil,
                 onTextChange: { text in
                     // the server takes 128 characters
                     let limited = ApiKeyName.limited(text)
@@ -436,8 +438,8 @@ private struct ApiKeyCreateSheet: View {
                 disableAutocorrection: true
             )
 
-            if failed {
-                Text(verbatim: ApiKeysFailure.create)
+            if let failureText {
+                Text(verbatim: failureText)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.dangerColor)
                     .fixedSize(horizontal: false, vertical: true)
@@ -450,6 +452,10 @@ private struct ApiKeyCreateSheet: View {
                 isProcessing: creating,
                 accessibilityIdentifier: "acceptance.apikeys.submit"
             )
+
+            // a keyed call past about 10 s says so; nothing ends it but the
+            // sdk's deadline (owner decision 8)
+            StillWorkingText(active: creating)
         }
     }
 

@@ -569,7 +569,7 @@ struct LoginInitialView: View {
             await self.handleAuthLoginResult(result, request: request)
 
         case .failure(let failure):
-            print("browser sign-in: rejected return: \(failure)")
+            print("browser sign-in: rejected return: \(failure.logName)")
             // a stray or replayed return must not fail the attempt in flight
             if failure.isStray {
                 return

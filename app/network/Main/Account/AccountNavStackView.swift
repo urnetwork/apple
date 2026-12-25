@@ -39,8 +39,8 @@ struct AccountNavStackView: View {
     let networkReliabilityWindow: NetworkReliabilityReading?
     let fetchNetworkReliability: () async -> Void
     let isPro: Bool
-    // Get Pro on an Account screen (the device list's Pro features notice):
-    // the connect screen's upgrade sheet
+    // Get Pro on an Account screen (the device list's Pro features notice, and
+    // the hosted proxies row in Settings): the connect screen's upgrade sheet
     let openUpgradeSheet: () -> Void
     // the sidecar's Network page: the list it shows, and the Connect tab a
     // choice there leads to
@@ -300,6 +300,7 @@ struct AccountNavStackView: View {
                     clientId: device.getClientId(),
                     accountPreferencesViewModel: accountPreferencesViewModel,
                     navigate: viewModel.navigate,
+                    openUpgradeSheet: openUpgradeSheet,
                     networkUserViewModel: networkUserViewModel
                 )
                 .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
@@ -317,10 +318,18 @@ struct AccountNavStackView: View {
                 isGuest: isGuest,
                 makeKeyFlow: { [api, networkId = deviceManager.parsedJwt?.networkId?.idStr] in
                     SdkBittensorKeyFlow(api: api, networkId: networkId, store: .shared)
+                },
+                makeConvert: { [device] in
+                    SdkBittensorConvert(device: device, store: .shared)
                 }
             )
             .navigationTitle("Earnings")
             .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+
+        case .top200Claim:
+            Top200ClaimView()
+                .navigationTitle("Top 200")
+                .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
 
         case .top200Sign(let link):
             Top200SignView(

@@ -122,15 +122,21 @@ enum VPNProfileSystem {
         manager.removeFromPreferences(completionHandler: completionHandler)
     }
 
-    static func startVPNTunnel(_ manager: NETunnelProviderManager) throws {
+    /// `handover`: options the tunnel reads at this start only, which
+    /// NetworkExtension does not keep with the profile (the direct-download
+    /// app's secrets, TunnelProfileSecrets.startOptions).
+    static func startVPNTunnel(
+        _ manager: NETunnelProviderManager,
+        handover: [String: NSObject] = [:]
+    ) throws {
         guard accessAllowed(mode: HardwareNoVPNLaunchContract.current) else {
             throw VPNProfileSystemAccessError()
         }
         // the app names itself, so the extension's log tells its starts from
         // the system's (TunnelIntentStore.startSource)
-        try manager.connection.startVPNTunnel(
-            options: TunnelIntentStore.startOptions(source: TunnelIntentStore.sourceApp)
-        )
+        let options = TunnelIntentStore.startOptions(source: TunnelIntentStore.sourceApp)
+            .merging(handover) { source, _ in source }
+        try manager.connection.startVPNTunnel(options: options)
     }
 
     @discardableResult

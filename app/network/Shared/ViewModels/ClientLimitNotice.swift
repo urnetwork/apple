@@ -39,13 +39,23 @@ enum ClientLimitNotice {
         String(localized: "Device limit reached")
     }
 
-    /// What to do: upgrade or disconnect another device on a free plan, sign
-    /// out of an unused device on Pro. The same words answer a sign-in the
-    /// limit refused.
+    /// How many devices the free plan connects at once: config/all/pro.yml
+    /// free.concurrent_clients. The sdk's client limit status does not carry
+    /// the number, so the app keeps it here; change it with pro.yml.
+    static let freePlanDeviceLimit: Int = 2
+
+    /// What to do: upgrade or disconnect another device on a free plan, with
+    /// the free plan's device limit (client_limit_upgrade_message_count, owner
+    /// 2026-12-21); sign out of an unused device on Pro, whose limit no
+    /// upgrade raises (the sdk's prompt is remove_client), in its own words
+    /// without a count. The same words answer a sign-in the limit refused.
     static func body(offersUpgrade: Bool) -> String {
-        offersUpgrade
-            ? String(localized: "Your free plan connects a limited number of devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device.")
-            : String(localized: "Your plan's limit of devices connected at once is reached. Sign out of URnetwork on a device you no longer use, then try again.")
+        if offersUpgrade {
+            // an Int, so the catalog key reads %lld
+            let count: Int = freePlanDeviceLimit
+            return String(localized: "Your free plan connects \(count) devices at once. Upgrade to UR Pro to connect more, or disconnect URnetwork on another device.")
+        }
+        return String(localized: "Your plan's limit of devices connected at once is reached. Sign out of URnetwork on a device you no longer use, then try again.")
     }
 
     /// Applies an action of the sdk's ClientLimitNoticeTracker.

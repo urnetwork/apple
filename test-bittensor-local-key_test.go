@@ -349,6 +349,16 @@ func TestBittensorKeyCardLeadsAndBackUpFirstOpensTheKey(t *testing.T) {
 	if !bittensorKeyReminderSilent(t, delegate) {
 		t.Error("only trial, plan, hotspot, program and model provider notices may show a foreground banner and list entry")
 	}
+	// with the app in front the reminder shows nothing: willPresent shows only
+	// the notices it names (518c4241 replaced its completionHandler([]) with
+	// that list), and the key reminder is not one of them
+	willPresent := strings.Index(delegate, "willPresent notification: UNNotification,")
+	presented := strings.Index(delegate, "completionHandler(shown ? [.banner, .list] : [])")
+	if willPresent < 0 || presented < willPresent {
+		t.Error("willPresent no longer shows only the notices it names")
+	} else if strings.Contains(delegate[willPresent:presented], "BittensorKeyReminderNotice") {
+		t.Error("the key reminder shows as a banner with the app in front")
+	}
 	if got := strings.Count(delegate, "UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared"); got != 2 {
 		t.Errorf("%d platforms set the notification delegate, want 2", got)
 	}

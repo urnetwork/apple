@@ -101,7 +101,7 @@ final class ComputePlans: ObservableObject {
     /// Whether the network is a guest's, an SdkSidecarComputeGuest*: one has to
     /// add a sign-in before they pay.
     static func guestId(claim: Bool?, balance: SubscriptionBalanceViewModel) -> String {
-        guard GuestAccount.isGuestKnown(guestModeClaim: claim, serverAnswered: balance.isGuestKnown) else {
+        guard claim == true || balance.isGuestKnown else {
             return SdkSidecarComputeGuestUnknown
         }
         return GuestAccount.isGuest(guestModeClaim: claim, serverGuest: balance.isGuest)

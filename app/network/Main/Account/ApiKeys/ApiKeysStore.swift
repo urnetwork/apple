@@ -77,6 +77,9 @@ struct ApiKeyDeleteItem: Equatable {
     var deleting: Bool = false
     /// the last delete failed; the row says so and offers it again
     var failed: Bool = false
+    /// the sdk's kind of the failed delete's error (SdkApiErrorKind*), ""
+    /// for a failure without one
+    var failureKind: String = ""
 }
 
 /// One read of the list.
@@ -89,6 +92,9 @@ struct ApiKeysSnapshot: Equatable {
     var loading: Bool = false
     /// the last load failed, and none is in flight
     var loadFailed: Bool = false
+    /// the sdk's kind of the failed load's error (SdkApiErrorKind*), "" for
+    /// a failure without one
+    var loadFailureKind: String = ""
     var deletes: [ApiKeyDeleteItem] = []
 
     var content: ApiKeysContent {
@@ -118,8 +124,11 @@ struct ApiKeysSnapshot: Equatable {
 /// The create sheet's step.
 enum ApiKeyCreateStep: Equatable {
     /// the name form; `failed` once a create failed, with the name kept for
-    /// another try
-    case naming(failed: Bool)
+    /// another try. `failureKind` is the sdk's kind of the create's error
+    /// (SdkApiErrorKind*), "" for a failure without one: a create whose
+    /// outcome is unknown may have made a key, whose secret can't be shown
+    /// again (as android's AND-12)
+    case naming(failed: Bool, failureKind: String = "")
     /// the request is in flight; the sheet does not close
     case creating
     /// the new key, shown once
@@ -136,8 +145,13 @@ struct ApiKeyDeleteConfirmation: Equatable {
 // MARK: Client
 
 /// A request that failed. Its cause is never shown or kept: the screen says
-/// which action failed, in its own words.
-struct ApiKeysRequestFailed: Error, Equatable {}
+/// which action failed, in its own words, chosen by the sdk's kind of the
+/// call's error (ApiFailure).
+struct ApiKeysRequestFailed: Error, Equatable {
+    /// the sdk's kind of the call's error (SdkApiErrorKind*); "" for a
+    /// refusal or an answer without what the screen needs
+    var kind: String = ""
+}
 
 /// The account api as the store drives it. A protocol so the tests stand in
 /// for the SDK. Each request answers exactly once, on any thread.
@@ -269,6 +283,7 @@ final class ApiKeysStore: ObservableObject {
         let generation = loadGeneration
         snapshot.loading = true
         snapshot.loadFailed = false
+        snapshot.loadFailureKind = ""
         let dispatch = self.dispatch
         client.fetchApiKeys { [weak self] result in
             dispatch {
@@ -291,8 +306,9 @@ final class ApiKeysStore: ObservableObject {
             snapshot.deletes.removeAll { delete in
                 !delete.deleting && !keys.contains { $0.id == delete.keyId }
             }
-        case .failure:
+        case .failure(let failure):
             snapshot.loadFailed = true
+            snapshot.loadFailureKind = failure.kind
         }
         resumeRefreshWaiters()
     }
@@ -370,8 +386,8 @@ final class ApiKeysStore: ObservableObject {
         switch result {
         case .success(let created):
             createStep = .created(created)
-        case .failure:
-            createStep = .naming(failed: true)
+        case .failure(let failure):
+            createStep = .naming(failed: true, failureKind: failure.kind)
         }
     }
 
@@ -438,8 +454,8 @@ final class ApiKeysStore: ObservableObject {
             if snapshot.loading {
                 load()
             }
-        case .failure:
-            setDelete(ApiKeyDeleteItem(keyId: keyId, deleting: false, failed: true))
+        case .failure(let failure):
+            setDelete(ApiKeyDeleteItem(keyId: keyId, deleting: false, failed: true, failureKind: failure.kind))
         }
     }
 
@@ -463,7 +479,10 @@ enum ApiKeysAnswers {
     /// back as none at all. A key without an id cannot be deleted, so it is
     /// not listed.
     static func list(_ result: SdkListApiKeysResult?, err: Error?) -> Result<[ApiKeyItem], ApiKeysRequestFailed> {
-        guard err == nil, let result, result.error == nil else {
+        if let failed = callFailed(err) {
+            return .failure(failed)
+        }
+        guard let result, result.error == nil else {
             return .failure(ApiKeysRequestFailed())
         }
         var keys: [ApiKeyItem] = []
@@ -484,7 +503,10 @@ enum ApiKeysAnswers {
 
     /// The new key; a result without the key or its id is a failure.
     static func created(_ result: SdkCreateApiKeyResult?, err: Error?) -> Result<ApiKeyCreatedItem, ApiKeysRequestFailed> {
-        guard err == nil, let result, result.error == nil,
+        if let failed = callFailed(err) {
+            return .failure(failed)
+        }
+        guard let result, result.error == nil,
               let keyId = result.id_?.idStr, !keyId.isEmpty,
               !result.apiKey.isEmpty else {
             return .failure(ApiKeysRequestFailed())
@@ -493,10 +515,19 @@ enum ApiKeysAnswers {
     }
 
     static func deleted(_ result: SdkDeleteApiKeyResult?, err: Error?) -> Result<Void, ApiKeysRequestFailed> {
-        guard err == nil, let result, result.error == nil else {
+        if let failed = callFailed(err) {
+            return .failure(failed)
+        }
+        guard let result, result.error == nil else {
             return .failure(ApiKeysRequestFailed())
         }
         return .success(())
+    }
+
+    /// A call that failed, by the sdk's kind of its error (never its text);
+    /// nil for no error. `err` is the callback's, as the sdk handed it over.
+    static func callFailed(_ err: Error?) -> ApiKeysRequestFailed? {
+        ApiFailure.of(err).map { ApiKeysRequestFailed(kind: $0.kind) }
     }
 }
 

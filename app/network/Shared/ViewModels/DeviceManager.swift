@@ -357,7 +357,12 @@ struct DeviceLogoutEffects {
         DeviceLogoutEffects(
             // on the keychain queue, ahead of every keychain call the next
             // sign-in makes (TunnelKeychain)
-            clearTunnelCredential: { TunnelKeychain.enqueue { SharedTunnelJwtStore.clear() } },
+            clearTunnelCredential: {
+                TunnelKeychain.enqueue {
+                    SharedTunnelJwtStore.clear()
+                    TunnelProfileSecretStore.clear()
+                }
+            },
             removeProfiles: { manager, completion in
                 if let manager {
                     manager.stopVpnTunnelOnLogout(completion: completion)
@@ -1318,6 +1323,10 @@ class DeviceManager: ObservableObject {
             if !built.tunnelClientJwt.isEmpty, let instanceId = built.instanceId, !instanceId.isEmpty {
                 VPNManager.seedCurrentTunnelJwtIfMissing(built.tunnelClientJwt, instanceId: instanceId)
             }
+            // the secrets a profile of an earlier build carries in a file
+            // every local user can read, kept and taken out of it
+            // (TunnelProfileSecrets.swift)
+            VPNManager.removeProfileSecrets()
             if let vpnFollow = follow.vpnFollow, let vpnStarted = built.vpnStarted {
                 vpnManagerInitializationInvocationCount += 1
                 self.vpnManager = VPNManager(device: device, follow: vpnFollow, started: vpnStarted)
@@ -1635,12 +1644,29 @@ class DeviceManager: ObservableObject {
     /// "Send feedback with logs": the extension uploads while the device rpc
     /// reaches it, else this process does (FeedbackLogUpload). Either one
     /// reads the log files from disk before it returns, so this runs off the
-    /// main actor.
-    func uploadLogs(feedbackId: String) {
+    /// main actor. `finished` gets how the upload ended, on the main actor.
+    /// The app's log gets a line of the process that took it and one of how
+    /// it ended, beside the feedback's id (the uploads mask the id, as they
+    /// mask every id).
+    func uploadLogs(feedbackId: String, finished: @escaping @MainActor (FeedbackLogUpload.Status) -> Void = { _ in }) {
         let steps = FeedbackLogUpload.Steps.live(device: device, api: api)
         Task.detached(priority: .utility) {
-            let outcome = await FeedbackLogUpload.upload(feedbackId: feedbackId, steps: steps)
+            let outcome = await FeedbackLogUpload.upload(feedbackId: feedbackId, steps: steps) { status in
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs=\(status.logName)")
+                Task { @MainActor in
+                    finished(status)
+                }
+            }
             print("[FeedbackLogUpload]\(outcome)")
+            switch outcome {
+            case .extensionProcess:
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs upload taken by the extension")
+            case .appProcess:
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs upload taken by the app")
+            case .failed(let reason):
+                // its status line, logs=failed, is already written
+                SdkLogAppInfo("feedback", "feedback_id=\(feedbackId) logs upload not started: \(reason)")
+            }
         }
     }
     
@@ -1838,6 +1864,11 @@ private struct NetworkSpacePreparation: @unchecked Sendable {
         // extension ever writes it (EXTENDER.md K5). Set before the manager is
         // built, since a space opens its store at construction.
         URnetworkSdk.SdkSetExtenderStoreReadOnly(true)
+        // the sign-in token and device keys stay out of backups (SdkStorageBackup)
+        let backup = SdkStorageBackup.exclude(directoryPath: storagePath)
+        if 0 < backup.failedCount {
+            print("[DeviceManager]storage backup exclusion: \(backup.failedCount) items not marked, \(backup.markedCount) marked")
+        }
         let networkSpaceManager = URnetworkSdk.SdkNewNetworkSpaceManager(storagePath)
         // Migration of the legacy bundled key, creation of the bundled space and
         // the choice of which space to bind, in that order (see
@@ -2073,6 +2104,16 @@ private struct DeviceBringUp: @unchecked Sendable {
             return .failed("[DeviceManager] stage=construction result=retired")
         }
 
+        // the split rules into the sdk's one model before the device reads
+        // them (sdk split_tunnel_migration.go): idempotent, and it never
+        // changes what a rule means. Apple's rules already are the model, so
+        // there is nothing to import; a failure leaves the rules as stored
+        do {
+            try localState.migrateSplitTunnelRules(SplitTunnelPlatform.capabilities(), legacyBypassAppIds: nil)
+        } catch {
+            print("[DeviceManager] split tunnel rule migration failed: \(error.localizedDescription)")
+        }
+
         var newDeviceError: NSError?
 
         let newDevice = SdkNewDeviceRemoteWithDefaults(
@@ -2191,19 +2232,12 @@ private struct DeviceBringUp: @unchecked Sendable {
             device.setProviderTransportSettings(providerTransportSettings)
         }
 
-        // split rules ("block action overrides") cross the same way, mirrored
-        // by BlockActionsStore. One consequence beyond the transport settings
-        // above: without the seed the remote rebuilds its "full" list from
-        // nothing, so an edit made while the tunnel was down does not merely
-        // fail to save -- it replaces the extension's saved rules on the next
-        // connect. Nothing stored means never edited, and a store that cannot
-        // be read reports the same way, so both leave the extension's rules
-        // alone; an empty list is a real value -- the last rule was deleted --
-        // and is seeded as one. This must stay before the publish, which is
-        // what drives BlockActionsStore.setup.
-        if let blockActionOverrides = localState.getBlockActionOverrides() {
-            device.setBlockActionOverrides(blockActionOverrides)
-        }
+        // the split rules ("block action overrides") need no seed here: the
+        // sdk's DeviceRemote queues the app's saved copy itself at
+        // construction and saves every whole list it learns (sdk
+        // device_remote_saved_settings.go), and the split rule screens write
+        // one rule at a time, so an edit made while the tunnel is down joins
+        // the extension's rules instead of replacing them
 
         // the dns resolver settings cross the same way, mirrored by
         // DnsSettingsStore. The editor opens on whatever the device reports, so

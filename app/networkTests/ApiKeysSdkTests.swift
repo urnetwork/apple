@@ -82,8 +82,9 @@ struct ApiKeysSdkTests {
         let refused = SdkListApiKeysResult()
         refused.error = Self.apiError()
         #expect(ApiKeysAnswers.list(refused, err: nil) == .failure(ApiKeysRequestFailed()))
-        #expect(ApiKeysAnswers.list(nil, err: Self.requestError) == .failure(ApiKeysRequestFailed()))
-        #expect(ApiKeysAnswers.list(SdkListApiKeysResult(), err: Self.requestError) == .failure(ApiKeysRequestFailed()))
+        // a call that failed keeps the sdk's kind of its error, never its text
+        #expect(ApiKeysAnswers.list(nil, err: Self.requestError) == .failure(ApiKeysRequestFailed(kind: SdkApiErrorKindFailed)))
+        #expect(ApiKeysAnswers.list(SdkListApiKeysResult(), err: Self.requestError) == .failure(ApiKeysRequestFailed(kind: SdkApiErrorKindFailed)))
         #expect(ApiKeysAnswers.list(nil, err: nil) == .failure(ApiKeysRequestFailed()))
     }
 
@@ -114,7 +115,7 @@ struct ApiKeysSdkTests {
         let refused = SdkCreateApiKeyResult()
         refused.error = Self.apiError()
         #expect(ApiKeysAnswers.created(refused, err: nil) == .failure(ApiKeysRequestFailed()))
-        #expect(ApiKeysAnswers.created(nil, err: Self.requestError) == .failure(ApiKeysRequestFailed()))
+        #expect(ApiKeysAnswers.created(nil, err: Self.requestError) == .failure(ApiKeysRequestFailed(kind: SdkApiErrorKindFailed)))
         #expect(ApiKeysAnswers.created(nil, err: nil) == .failure(ApiKeysRequestFailed()))
     }
 

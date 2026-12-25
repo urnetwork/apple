@@ -35,6 +35,8 @@ struct SettingsView: View {
     
     let api: UrApiServiceProtocol
     let navigate: (AccountNavigationPath) -> Void
+    // Get Pro on the hosted proxies row: the connect screen's upgrade sheet
+    let openUpgradeSheet: () -> Void
     let networkUserViewModel: NetworkUserViewModel?
     
     init(
@@ -42,12 +44,14 @@ struct SettingsView: View {
         clientId: SdkId?,
         accountPreferencesViewModel: AccountPreferencesViewModel,
         navigate: @escaping (AccountNavigationPath) -> Void,
+        openUpgradeSheet: @escaping () -> Void,
         networkUserViewModel: NetworkUserViewModel? = nil
     ) {
         _viewModel = StateObject(wrappedValue: ViewModel(api: api, networkUserViewModel: networkUserViewModel))
         self.clientId = clientId
         self.accountPreferencesViewModel = accountPreferencesViewModel
         self.navigate = navigate
+        self.openUpgradeSheet = openUpgradeSheet
         self.api = api
         self.networkUserViewModel = networkUserViewModel
     }
@@ -65,6 +69,7 @@ struct SettingsView: View {
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
+                openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
                 deviceName: viewModel.deviceName,
@@ -100,6 +105,20 @@ struct SettingsView: View {
                 if let newValue {
                     snackbarManager.showSnackbar(message: newValue)
                     accountPreferencesViewModel.clearSaveErrorMessage()
+                }
+            }
+            // a seedphrase or a sign-in method's remove that failed says so
+            // (it said nothing before), in the app's words by the sdk's kind
+            .onChange(of: viewModel.seedphraseError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.seedphraseError = nil
+                }
+            }
+            .onChange(of: viewModel.removeAuthError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.removeAuthError = nil
                 }
             }
             .confirmationDialog(
@@ -200,6 +219,7 @@ struct SettingsView: View {
                 presentDeleteAccountConfirmation: confirmDeleteAccount,
                 isCheckingDeleteAccountSubscriptions: viewModel.isCheckingDeleteAccountSubscriptions,
                 navigate: navigate,
+                openUpgradeSheet: openUpgradeSheet,
                 provideEnabled: deviceManager.provideEnabled,
                 providePaused: deviceManager.providePaused,
                 deviceName: viewModel.deviceName,
@@ -234,6 +254,20 @@ struct SettingsView: View {
                 if let newValue {
                     snackbarManager.showSnackbar(message: newValue)
                     accountPreferencesViewModel.clearSaveErrorMessage()
+                }
+            }
+            // a seedphrase or a sign-in method's remove that failed says so
+            // (it said nothing before), in the app's words by the sdk's kind
+            .onChange(of: viewModel.seedphraseError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.seedphraseError = nil
+                }
+            }
+            .onChange(of: viewModel.removeAuthError) { newValue in
+                if let newValue {
+                    snackbarManager.showSnackbar(message: newValue)
+                    viewModel.removeAuthError = nil
                 }
             }
             .confirmationDialog(
@@ -376,14 +410,16 @@ struct SettingsView: View {
 
     /// Opens the page that cancels the store's subscription, the sdk's (the
     /// store's page, or a Stripe billing portal made now); one that could not
-    /// be made says so.
+    /// be made says why (sign in again when the network credential stops the
+    /// portal).
     private func openCancelPage(_ store: String) {
         Task {
-            guard let url = await viewModel.cancelPage(store) else {
-                snackbarManager.showSnackbar(message: String(localized: "Couldn't open the subscription portal. Please try again."))
-                return
+            switch await viewModel.cancelPage(store) {
+            case .opened(let url):
+                openURL(url)
+            case .failed(let line):
+                snackbarManager.showSnackbar(message: line)
             }
-            openURL(url)
         }
     }
 

@@ -88,7 +88,9 @@ struct SessionsView: View {
             presenting: store.confirmation
         ) { confirmation in
             Button(role: .destructive) {
-                // the dialog warned of the payout key already
+                // the dialog warned of the payout key already. This app's own
+                // session leaves by the one way out, which asks a guest that
+                // has paid first
                 store.confirm(confirmation) { signOutHere?(isKeyWarned: keyNeedsBackup) }
             } label: {
                 Text("Sign out")

@@ -74,7 +74,22 @@ struct TunnelIntentOwner: Codable, Equatable {
         )
     }
 
+    /// The profile key the app writes the owner under: the profile no longer
+    /// carries the sign-in token it is read from (TunnelProfileSecrets.swift).
+    static let providerConfigurationKey = "tunnel_owner"
+
+    /// The JSON the app writes under `providerConfigurationKey`.
+    func providerConfigurationEntry() -> String? {
+        guard let data = try? JSONEncoder().encode(self) else { return nil }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    /// The owner of a profile: the one the app wrote, else the one read from
+    /// the sign-in token a profile of an earlier build carries.
     static func fromProviderConfiguration(_ configuration: [String: Any]) -> TunnelIntentOwner? {
+        if let entry = configuration[providerConfigurationKey] as? String {
+            return try? JSONDecoder().decode(TunnelIntentOwner.self, from: Data(entry.utf8))
+        }
         guard let instanceId = configuration["instance_id"] as? String,
               let clientJwt = configuration["by_jwt"] as? String,
               let networkSpaceJson = configuration["network_space"] as? String else { return nil }
@@ -123,6 +138,14 @@ struct TunnelIntent: Codable, Equatable {
     func applies(to currentOwner: TunnelIntentOwner?) -> Bool {
         if let owner, let currentOwner { return owner.matches(currentOwner) }
         return owner == nil && !connect
+    }
+
+    /// A stop iOS or macOS made outside URnetwork (Settings, the system's
+    /// VPN control, another VPN), as the packet tunnel extension records it
+    /// (`TunnelIntentStore.sourceSystem`). System stop always wins (owner
+    /// 2026-12-17): the VPN stays stopped until the user connects again.
+    var isSystemStop: Bool {
+        !connect && source == TunnelIntentStore.sourceSystem
     }
 }
 
@@ -250,6 +273,57 @@ enum TunnelIntentStore {
             return "unknown"
         }
         return source
+    }
+
+    // MARK: Connect hold start
+
+    /**
+     * The start option of a tunnel the app starts only to hold the device's
+     * traffic while the sdk's start gate reads a stale balance for the user's
+     * connect (owner 2026-12-18, "Fix all closable"; connect CODESTYLE.md,
+     * "Capture starts at Connect"). Such a start comes up as a capture plan
+     * with no device (PacketTunnelProvider.startHeldForConnect): the traffic
+     * waits in the tunnel, nothing is signed in, provided or connected. An
+     * admitted connect starts the session in place over it
+     * (TunnelSessionRestartRequest), its routes kept; a refused one is stopped,
+     * and the device is as it was before the connect. Never set by a start the
+     * system makes (VPN On Demand), so a hold never restarts by itself.
+     */
+    static let connectHoldOptionKey = "network.ur.connect-hold"
+
+    /// The hold start's option, which the app merges into its start options.
+    static func connectHoldStartOptions() -> [String: NSObject] {
+        [connectHoldOptionKey: NSNumber(value: true)]
+    }
+
+    /// Whether a start holds for a connect (`connectHoldOptionKey`).
+    static func startHoldsForConnect(options: [String: NSObject]?) -> Bool {
+        (options?[connectHoldOptionKey] as? NSNumber)?.boolValue == true
+    }
+
+    // MARK: System stop
+
+    /**
+     * Whether a start of the packet tunnel is held by a system stop (owner
+     * 2026-12-17, "System stop always wins"; alert 243): NetworkExtension
+     * started it on its own (`startSource` is `sourceSystem`: VPN On Demand,
+     * or the switch in Settings) while the newest shared intent is a stop the
+     * system made (`TunnelIntent.isSystemStop`) for this owner. Such a start
+     * comes up carrying no traffic and running nothing, so a stopped VPN that
+     * iOS starts again before the app has turned Connect On Demand off never
+     * takes the device's traffic, kill switch or not, and never provides. A
+     * URnetwork start names its source (the app, the control, the widget) and
+     * follows a connect, which is never held.
+     */
+    static func systemStopHoldsStart(
+        startSource: String,
+        intent: TunnelIntent?,
+        owner: TunnelIntentOwner?
+    ) -> Bool {
+        guard startSource == sourceSystem, let intent else {
+            return false
+        }
+        return intent.isSystemStop && intent.applies(to: owner)
     }
 
     // MARK: Provider configuration (direct-download system extension)

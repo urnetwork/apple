@@ -97,6 +97,11 @@ enum TunnelIntentAdoption {
         }
         markApplied(intent.changedAt)
         print("[TunnelIntentAdoption] stage=adopt connect=\(intent.connect)")
+        if intent.isSystemStop {
+            // system stop always wins (VPNSystemStop): the VPN stays stopped,
+            // whatever the kill switch and provide, until the user connects
+            VPNSystemStop.shared.systemStopped()
+        }
         return intent
     }
 

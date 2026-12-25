@@ -538,7 +538,9 @@ extension UrApiService {
                 }
 
                 if let errMsg = result.error?.message {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                    // a refusal the server answered: a screen shows its words
+                    // only when a person can read them (apiFailureText)
+                    continuation.resume(throwing: ApiRefusedError(message: errMsg))
                     return
                 }
 
@@ -567,7 +569,9 @@ extension UrApiService {
                 }
 
                 if let errMsg = result.error?.message {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                    // a refusal the server answered: a screen shows its words
+                    // only when a person can read them (apiFailureText)
+                    continuation.resume(throwing: ApiRefusedError(message: errMsg))
                     return
                 }
 
@@ -584,6 +588,29 @@ extension UrApiService {
 // MARK: — Account Management: Auth Methods
 
 extension UrApiService {
+
+    func networkUser() async throws -> SdkNetworkUser {
+        let api = try requireApi()
+        return try await withCheckedThrowingContinuation { continuation in
+
+            let callback = GetNetworkUserCallback { result, err in
+
+                if let err = err {
+                    continuation.resume(throwing: reportUrnetworkReachability(err))
+                    return
+                }
+
+                guard let networkUser = result?.networkUser, result?.error == nil else {
+                    continuation.resume(throwing: FetchNetworkUserError.networkUserNotFound)
+                    return
+                }
+
+                continuation.resume(returning: networkUser)
+            }
+
+            api.getNetworkUser(callback)
+        }
+    }
 
     func addAuth(_ args: SdkAddAuthArgs) async throws -> SdkAddAuthResult {
         let api = try requireApi()
@@ -732,7 +759,9 @@ extension UrApiService {
                 }
 
                 if let errMsg = result.error?.message {
-                    continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: errMsg]))
+                    // a refusal the server answered: a screen shows its words
+                    // only when a person can read them (apiFailureText)
+                    continuation.resume(throwing: ApiRefusedError(message: errMsg))
                     return
                 }
 

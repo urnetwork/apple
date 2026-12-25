@@ -237,11 +237,34 @@ func locationDisplayName(_ location: SdkConnectLocation, locale: Locale = .curre
 
 /// Pure, for tests.
 func locationDisplayName(isCountry: Bool, countryCode: String, serverName: String, locale: Locale = .current) -> String {
-    let code = countryCode.uppercased()
-    guard isCountry, code.count == 2,
-          let name = locale.localizedString(forRegionCode: code),
-          !name.isEmpty, name.uppercased() != code else {
+    guard isCountry else {
         return serverName
     }
+    let name = shownCountryName(countryCode, locale: locale)
+    return name.isEmpty ? serverName : name
+}
+
+/// The platform's name for a two letter country code in the app's language,
+/// or "" for a code it does not name. The location list (locationDisplayName)
+/// and the sdk's location searches (LocationListCountryNamer) name a country
+/// with this one lookup.
+func shownCountryName(_ countryCode: String, locale: Locale = .current) -> String {
+    let code = countryCode.uppercased()
+    guard code.count == 2,
+          let name = locale.localizedString(forRegionCode: code),
+          !name.isEmpty, name.uppercased() != code else {
+        return ""
+    }
     return name
+}
+
+/// The app's names for countries, which the sdk's location searches match
+/// beside the server's English names (SdkSetCountryNamer): the lookup the
+/// location list names a country with, so a search finds a country by the
+/// name the list shows. It reads the current locale on each call; the sdk
+/// calls it from its own threads.
+final class LocationListCountryNamer: NSObject, SdkCountryNamerProtocol {
+    func countryName(_ countryCode: String?) -> String {
+        shownCountryName(countryCode ?? "")
+    }
 }

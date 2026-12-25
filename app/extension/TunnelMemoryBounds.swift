@@ -113,8 +113,10 @@ struct ExtensionMemoryFootprint {
 // Two constraints bind the pair, and macOS satisfies both:
 //
 //   backing    the device targets plus the message pools must fit the process
-//              budget, and the pools take 14 of 34 parts, so a target may be at
-//              most 20/34 of the budget. 128 MiB <= 20/34 * 384 MiB = 225.9.
+//              budget. The pools retain at most a sixteenth of it (24 MiB of
+//              384), but the check keeps the 14 of 34 parts it reserved when
+//              they took that much, so a target may be at most 20/34 of the
+//              budget. 128 MiB <= 20/34 * 384 MiB = 225.9.
 //   collector  SdkSetMemoryLimit is also the go soft limit, and live heap
 //              amplifies about threefold at the runtime; a target too close to
 //              its soft limit reproduces the measured mobile collection storm.
@@ -127,9 +129,11 @@ struct ExtensionMemoryFootprint {
 // keeps its 14-MiB runtime reserve inside the soft limit, so the device's
 // admission ledger holds at most 18 MiB at 32 as it did at 28. The sdk sizes
 // the app's provider bound from the same 32 MiB
-// (advanced_provider_settings.go), so the two move together. Its mobile
-// returned pools are separately capped at 0.75 MiB, and overlapping admission
-// children spend a shared root. These values do not establish total footprint:
+// (advanced_provider_settings.go), so the two move together. Its message pools'
+// free lists retain at most a sixteenth of the 32-MiB limit, 2 MiB (0.75 MiB
+// before), the rule SdkSetMemoryLimit applies on every platform (sdk
+// setMessagePoolsForMemoryLimit), and overlapping admission children spend a
+// shared root. These values do not establish total footprint:
 // a signed physical-device run must keep the extension's kernel lifetime peak
 // strictly below 50 MiB. macOS reports no packet-tunnel jetsam limit
 // (and no job object or rlimit stands in for one), so it runs the desktop
@@ -191,8 +195,11 @@ enum TunnelDeviceMemoryTarget {
     // up fails them.
     static let largeHostThresholdByteCount: Int64 = 7 * 1024 * 1024 * 1024
 
-    // The pools take 14 of 34 parts of the process budget, leaving 20 parts for
-    // the device targets it backs.
+    // The backing check reserves 14 of 34 parts of the process budget for the
+    // message pools, leaving 20 parts for the device targets it backs. The sdk
+    // now sizes the pools to at most a sixteenth of the budget on every
+    // platform (sdk setMessagePoolsForMemoryLimit), so the reservation is the
+    // earlier, larger one, and every tier it passes stays backed.
     static let poolRatioParts: Int64 = 14
     static let budgetRatioParts: Int64 = 34
 

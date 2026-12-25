@@ -35,6 +35,18 @@ struct UsageBar: View {
     // when set, an info button by the daily balance opens the "About your
     // data" sheet (DataInfoSheet)
     let openDataInfo: (() -> Void)?
+    // the figures' state (SubscriptionBalanceViewModel.balanceFiguresLoad):
+    // before a balance loaded the daily balance shows a spinner, or nothing
+    // once the read failed (the screen shows the retry), never "0 B"
+    let figuresLoad: SectionLoad
+
+    /// The screen's retry for the figures' failed read, unless the plan row
+    /// above shows one already: a Pro claim reads Pro before the server
+    /// answers and a guest's plan reads Guest, so their failed first read
+    /// shows only in the figures. One retry reads the balance for both.
+    static func figuresOfferRetry(figuresLoad: SectionLoad, planLoad: SectionLoad, planShowsGuest: Bool) -> Bool {
+        figuresLoad == .failed && (planShowsGuest || planLoad != .failed)
+    }
 
     init(
         availableByteCount: Int,
@@ -45,7 +57,8 @@ struct UsageBar: View {
         dailyBalanceByteCount: Int,
         openReferrals: (() -> Void)? = nil,
         showReferrals: Bool = true,
-        openDataInfo: (() -> Void)? = nil
+        openDataInfo: (() -> Void)? = nil,
+        figuresLoad: SectionLoad = .loaded
     ) {
         // the series names are also the legend's labels, so they localize;
         // they must match the chartForegroundStyleScale keys below exactly
@@ -64,6 +77,7 @@ struct UsageBar: View {
         self.openReferrals = openReferrals
         self.openDataInfo = openDataInfo
         self.showReferrals = showReferrals
+        self.figuresLoad = figuresLoad
     }
     
     func minNonZeroValue(_ bytes: Int) -> Int {
@@ -179,9 +193,19 @@ struct UsageBar: View {
                 
                 Spacer()
                 
-                Text(formatBalanceBytes(dailyBalanceByteCount))
-                    .font(themeManager.currentTheme.secondaryBodyFont)
-                    .foregroundStyle(themeManager.currentTheme.textMutedColor)
+                switch figuresLoad {
+                case .loaded:
+                    Text(formatBalanceBytes(dailyBalanceByteCount))
+                        .font(themeManager.currentTheme.secondaryBodyFont)
+                        .foregroundStyle(themeManager.currentTheme.textMutedColor)
+                case .loading:
+                    // the first balance read is on its way
+                    ProgressView()
+                        .controlSize(.small)
+                case .failed:
+                    // the read failed: the screen's retry is below
+                    EmptyView()
+                }
                 
             }
             

@@ -293,6 +293,8 @@ struct NetworkApp: App {
     // the per-app split tunnel (macOS 15+): the system extension and its
     // transparent proxy configuration, kept in step with the excluded apps
     @StateObject private var splitTunnelProxyController = SplitTunnelProxyController()
+    // the sdk's split tunnel plan, applied to the proxy controller
+    @StateObject private var splitTunnelEnforcementFollower = SplitTunnelEnforcementFollower()
 #endif
     
     @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
@@ -314,6 +316,8 @@ struct NetworkApp: App {
     private let windowSetup = DeferredWindowSetup()
     @StateObject var throughputStore: ThroughputStore
     @StateObject var blockActionsStore: BlockActionsStore
+    @StateObject var splitRulesStore: SplitRulesStore
+    @StateObject var appSplitStore: AppSplitStore
     @StateObject var dnsSettingsStore: DnsSettingsStore
     @StateObject var transportSettingsStore: TransportSettingsStore
     @StateObject var networkPeersStore: NetworkPeersStore
@@ -347,6 +351,9 @@ struct NetworkApp: App {
     // one session for every window (EarningsSessions), following the device
     // whatever window is up
     @StateObject var earningsSessions: EarningsSessions
+    // the signed-in device's one-tap Top 200 claim: one for the app, kept
+    // while it runs, whatever window is up (Top200ClaimStore)
+    @StateObject var top200ClaimStore: Top200ClaimStore
     // the connect drawer's advanced provider settings, from the local state
     // of the network space in use (AdvancedSettingsStore)
     @StateObject var advancedSettingsStore = AdvancedSettingsStore()
@@ -426,6 +433,8 @@ struct NetworkApp: App {
         self.deviceStores = deviceStores
         _throughputStore = StateObject(wrappedValue: deviceStores.throughputStore)
         _blockActionsStore = StateObject(wrappedValue: deviceStores.blockActionsStore)
+        _splitRulesStore = StateObject(wrappedValue: deviceStores.splitRulesStore)
+        _appSplitStore = StateObject(wrappedValue: deviceStores.appSplitStore)
         _dnsSettingsStore = StateObject(wrappedValue: deviceStores.dnsSettingsStore)
         _transportSettingsStore = StateObject(wrappedValue: deviceStores.transportSettingsStore)
         _networkPeersStore = StateObject(wrappedValue: deviceStores.networkPeersStore)
@@ -449,10 +458,16 @@ struct NetworkApp: App {
                 device: device
             ))
         }
+        // and one Top 200 claim, on the same device
+        let top200ClaimStore = Top200ClaimStore()
+        _top200ClaimStore = StateObject(wrappedValue: top200ClaimStore)
+        top200ClaimStore.follow(deviceManager.$device)
         appDelegate.deviceManager = deviceManager
         // every logout, the server's included, stops the account connecting
-        deviceManager.logoutStarted = { [weak connectViewModel] device in
+        deviceManager.logoutStarted = { [weak connectViewModel, weak top200ClaimStore] device in
             connectViewModel?.signOutStarted(device: device)
+            // and ends its Top 200 claim here, with the claim's notification
+            top200ClaimStore?.signedOut()
             #if os(iOS)
             // and ends the slow internet Live Activity at once
             TransportDelayActivityAppDriver.shared.signedOut()
@@ -474,6 +489,11 @@ struct NetworkApp: App {
         // writes
         connectViewModel.killSwitchOn = { [weak deviceManager] in
             deviceManager?.routeLocal == false
+        }
+        // a connect the start gate reads a stale balance for holds the
+        // traffic meanwhile, through the vpn manager (owner 2026-12-18)
+        connectViewModel.connectGateHold = { [weak deviceManager] event in
+            deviceManager?.vpnManager?.connectGateHold(event)
         }
         #if os(macOS)
         // every quit waits for its queued commands (QuitSequence)
@@ -636,7 +656,10 @@ struct NetworkApp: App {
             // another device), and the plan with them
             proFeaturesNoticeStore.refresh()
             sidecarShell.setForeground(true)
+            // and the claim looks where it stands
+            top200ClaimStore.setPresentationActive(true)
         case .suspend:
+            top200ClaimStore.setPresentationActive(false)
             deviceManager.applicationDidBecomeInactive()
             sidecarShell.setForeground(false)
             // inactive now: suspends, or resets with no device
@@ -700,6 +723,8 @@ struct NetworkApp: App {
                 .environmentObject(connectViewModel)
                 .environmentObject(throughputStore)
                 .environmentObject(blockActionsStore)
+                .environmentObject(splitRulesStore)
+                .environmentObject(appSplitStore)
                 .environmentObject(dnsSettingsStore)
                 .environmentObject(transportSettingsStore)
                 .environmentObject(networkPeersStore)
@@ -709,7 +734,9 @@ struct NetworkApp: App {
                 .environmentObject(providePowerStore)
                 .environmentObject(deepLinkRouter)
                 .environmentObject(proFeaturesNoticeStore)
+                .environment(\.hostedProxiesPartOfPro, proFeaturesNoticeStore.hostedProxiesPartOfPro)
                 .environmentObject(earningsSessions)
+                .environmentObject(top200ClaimStore)
                 .environmentObject(advancedSettingsStore)
                 .environmentObject(sidecarShell)
                 .environmentObject(sidecarShell.host)
@@ -768,6 +795,11 @@ struct NetworkApp: App {
                         networkPeersStore: networkPeersStore
                     )
                     #endif
+                }
+                // the connect screen's pill stack is told the plan now and at
+                // each change: its mode pill is for UR Pro only
+                .onReceive(deviceManager.$isPro) { isPro in
+                    connectViewModel.setConnectPillStackPro(isPro)
                 }
                 .onChange(of: deviceManager.isPro) { isPro in
                     // the plan is Pro now, as after a purchase from the
@@ -829,6 +861,8 @@ struct NetworkApp: App {
                 .environmentObject(connectViewModel)
                 .environmentObject(throughputStore)
                 .environmentObject(blockActionsStore)
+                .environmentObject(splitRulesStore)
+                .environmentObject(appSplitStore)
                 .environmentObject(dnsSettingsStore)
                 .environmentObject(transportSettingsStore)
                 .environmentObject(networkPeersStore)
@@ -839,7 +873,9 @@ struct NetworkApp: App {
                 .environmentObject(deepLinkRouter)
                 .environmentObject(splitTunnelProxyController)
                 .environmentObject(proFeaturesNoticeStore)
+                .environment(\.hostedProxiesPartOfPro, proFeaturesNoticeStore.hostedProxiesPartOfPro)
                 .environmentObject(earningsSessions)
+                .environmentObject(top200ClaimStore)
                 .environmentObject(advancedSettingsStore)
                 .environmentObject(sidecarShell)
                 .environmentObject(sidecarShell.host)
@@ -852,11 +888,12 @@ struct NetworkApp: App {
                     }
                 }
                 .onAppear {
-                    // follows the device and the rule store for the life of
-                    // the process, window shown or not
-                    splitTunnelProxyController.setup(
+                    // follow the device and its rules for the life of the
+                    // process, window shown or not
+                    splitTunnelProxyController.setup(deviceManager: deviceManager)
+                    splitTunnelEnforcementFollower.setup(
                         deviceManager: deviceManager,
-                        blockActionsStore: blockActionsStore
+                        proxyController: splitTunnelProxyController
                     )
                 }
                 .onOpenURL { url in
@@ -940,6 +977,11 @@ struct NetworkApp: App {
                     // sidecar is open for this sign-in
                     networkMenuStore.follow(
                         api: deviceManager.api, device: deviceManager.device, ready: ready)
+                }
+                // the connect screen's pill stack is told the plan now and at
+                // each change: its mode pill is for UR Pro only
+                .onReceive(deviceManager.$isPro) { isPro in
+                    connectViewModel.setConnectPillStackPro(isPro)
                 }
                 .onChange(of: deviceManager.isPro) { _ in
                     // the Pro features notice reads the plan again: the
@@ -1067,17 +1109,21 @@ struct NetworkApp: App {
                 CommandMenu("Account") {
                     Button("Sign out") {
                         
-                        // warned first while the payout key isn't saved
-                        BittensorKeySignOut.shared.request(networkId: deviceManager.parsedJwt?.networkId?.idStr) {
-                            // then what it takes, where this device is in the network
-                            sidecarShell.host.signOut.begin {
-                                Task {
-                                    // no connect from here; the disconnect reaches
-                                    // the sdk before the sign out, of this account only
-                                    await connectViewModel.signOut(
-                                        currentDevice: { deviceManager.device },
-                                        logout: { deviceManager.logout() }
-                                    )
+                        let networkId = deviceManager.parsedJwt?.networkId?.idStr
+                        // asked first while it would lose what a guest paid for
+                        GuestPaidSignOut.shared.request(networkId: networkId) {
+                            // warned first while the payout key isn't saved
+                            BittensorKeySignOut.shared.request(networkId: networkId) {
+                                // then what it takes, where this device is in the network
+                                sidecarShell.host.signOut.begin {
+                                    Task {
+                                        // no connect from here; the disconnect reaches
+                                        // the sdk before the sign out, of this account only
+                                        await connectViewModel.signOut(
+                                            currentDevice: { deviceManager.device },
+                                            logout: { deviceManager.logout() }
+                                        )
+                                    }
                                 }
                             }
                         }

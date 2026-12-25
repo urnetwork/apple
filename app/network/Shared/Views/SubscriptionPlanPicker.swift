@@ -48,8 +48,8 @@ func storeYearlyTrialDays(for yearly: Product?) async -> Int? {
 #endif
 
 /// The one plan picker every plan surface shows: onboarding, the upgrade sheet and anything
-/// else that sells Pro. Yearly is selected by default in the Pro-gold dress with the pill and
-/// the free trial; monthly sits below it, quiet, with no trial. The button and the terms line
+/// else that sells Pro. Yearly is selected by default in the Pro-gold dress with the free
+/// trial, and no badge; monthly sits below it, quiet, with no trial. The button and the terms line
 /// follow the selection: the trial starts on yearly, monthly just subscribes. The layout is
 /// the same before, during and after the store answers (see PlanPresentation); a tap on a plan
 /// whose product is missing is the caller's to report.
@@ -74,6 +74,10 @@ struct SubscriptionPlanPicker: View {
     var methodRow: PaymentMethodRowState = .card
     /// A pick on the method row.
     var chooseMethod: (PaymentMethod) -> Void = { _ in }
+    /// The line under the button for a plan, paid for by card or not, when it
+    /// starts only after the paid time that is left (the sdk's,
+    /// SubscriptionBalanceViewModel.planNote); nil for none.
+    var planNote: (_ plan: PaymentOption, _ card: Bool) -> String? = { _, _ in nil }
 
     /// The yearly card's lines: no renewal or trial line while a coin is the
     /// method (crypto-pay CONTRACT §6.1); the coin's fine print says it.
@@ -140,7 +144,6 @@ struct SubscriptionPlanPicker: View {
                 isSelected: selectedPaymentOption == .yearly,
                 reservedLineCount: yearlyReservedLineCount,
                 bestValue: true,
-                pill: presentation.yearlyPill,
                 deadline: presentation.availableUntilLine()
             )
 
@@ -181,6 +184,16 @@ struct SubscriptionPlanPicker: View {
                 Text(terms)
                     .font(themeManager.currentTheme.secondaryBodyFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
+            }
+
+            if let note = planNote(selectedPaymentOption, !methodRow.selected.isCoin) {
+                Spacer().frame(height: 10)
+
+                Text(verbatim: note)
+                    .font(themeManager.currentTheme.secondaryBodyFont)
+                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("acceptance.plans.note")
             }
         }
         #if DIRECT_DOWNLOAD

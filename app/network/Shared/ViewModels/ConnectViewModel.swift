@@ -138,16 +138,18 @@ private class PostQuantumUnavailableListener: NSObject, SdkPostQuantumUnavailabl
     }
 }
 
-private class KillSwitchNoticeListener: NSObject, SdkKillSwitchNoticeListenerProtocol {
+/// The pill stack's listener: each change of its snapshot, with the snapshot,
+/// on one of the controller's goroutines.
+private class ConnectPillStackListener: NSObject, SdkConnectPillStackListenerProtocol {
 
-    private let callback: () -> Void
+    private let callback: (SdkConnectPillStackSnapshot?) -> Void
 
-    init(callback: @escaping () -> Void) {
+    init(callback: @escaping (SdkConnectPillStackSnapshot?) -> Void) {
         self.callback = callback
     }
 
-    func killSwitchNoticeChanged() {
-        callback()
+    func connectPillStackChanged(_ snapshot: SdkConnectPillStackSnapshot?) {
+        callback(snapshot)
     }
 }
 
@@ -274,12 +276,15 @@ class ConnectViewModel: ObservableObject {
     @Published private(set) var postQuantumUnavailable: PostQuantumUnavailableNotice? = nil
 
     /**
-     * The kill switch is on and the network is disconnected: the connect
-     * screen shows the kill switch notice (the sdk's rule,
-     * ConnectViewController.getKillSwitchNoticeVisible). False otherwise, and
-     * with no controller.
+     * The connect screen's pill stack, top right (the sdk's
+     * ConnectPillStackViewController, opened with the window's controller):
+     * the pills that show, top to bottom, and the mode switch's toast. The
+     * kill switch notice (the kill switch is on and the network is
+     * disconnected) and the system stop notice (the system stopped the VPN,
+     * over the app's VPNSystemStop) are two of its pills, by the sdk's rules.
+     * Empty with no controller.
      */
-    @Published private(set) var killSwitchNoticeVisible: Bool = false
+    @Published private(set) var connectPillStack = ConnectPillStack()
 
     #if os(macOS)
     /**
@@ -418,13 +423,19 @@ class ConnectViewModel: ObservableObject {
     private var api: SdkApi?
     var device: SdkDeviceRemote?
     var connectViewController: SdkConnectViewController?
-    
+    // the pill stack's controller, opened with the window's controller and
+    // closed before it (openConnectPillStack), and the plan it is told, kept
+    // for the next one (setConnectPillStackPro)
+    private var connectPillStackViewController: SdkConnectPillStackViewController?
+    private var connectPillStackPro = false
+
     private var gridListenerSub: SdkSubProtocol?
     private var connectionStatusListenerSub: SdkSubProtocol?
     private var snapshotListenerSub: SdkSubProtocol?
     private var selectedLocationListenerSub: SdkSubProtocol?
     private var postQuantumUnavailableListenerSub: SdkSubProtocol?
-    private var killSwitchNoticeListenerSub: SdkSubProtocol?
+    private var connectPillStackListenerSub: SdkSubProtocol?
+    private var systemStopObserver: NSObjectProtocol?
     private var tunnelListenerSub: SdkSubProtocol?
     private var contractListenerSub: SdkSubProtocol?
     private var clientLimitListenerSub: SdkSubProtocol?
@@ -438,7 +449,8 @@ class ConnectViewModel: ObservableObject {
     private var devicePostQuantumUnavailableRevision = 0
     #endif
     // the window's last diagnosis (WindowStatus.stallReason), for the sdk's
-    // can't-reach rule on a signed-in connect (makeWindowStatusListener)
+    // can't-reach and device clock rules on a signed-in connect
+    // (makeWindowStatusListener)
     private var windowStallReason = ""
     // the device listeners' generation: closeListeners advances it, so a
     // report or a read for a retired listener changes nothing
@@ -479,6 +491,13 @@ class ConnectViewModel: ObservableObject {
     // a start waiting on the sdk's balance read; a repeated tap does not
     // stack, and a disconnect or sign out cancels it
     private(set) var startConnectTask: Task<Void, Never>?
+    // the vpn manager's connect hold (VPNManager.connectGateHold): told of an
+    // admitted connect, a start that waits on the gate, and how the wait
+    // ended, so the traffic is held while the gate reads (owner 2026-12-18).
+    // NetworkApp wires it; replaced in tests
+    var connectGateHold: @MainActor (ConnectGateHoldEvent) -> Void = { _ in }
+    // a start's wait was told to the hold, and its end not yet
+    private var connectGateHoldWaiting = false
 
     // a store's purchase goes with the connection dropped: on the Mac App Store
     // build only (BillingDistribution.purchaseDropsConnection, and the A6 note on
@@ -587,13 +606,15 @@ class ConnectViewModel: ObservableObject {
         self.addSnapshotListener()
         self.addSelectedLocationListener()
         self.addPostQuantumUnavailableListener()
-        self.addKillSwitchNoticeListener()
+        // the app's system stop, which the controller's notices follow
+        self.followVpnSystemStop()
+        // and the pill stack, which follows the controller
+        self.openConnectPillStack()
 
         self.updateConnectionStatus()
         // the listener only reports changes: a notice the controller already
         // holds shows now
         self.updatePostQuantumUnavailable()
-        self.updateKillSwitchNotice()
 
         // if a user was connected and quit the app, it will reconnect this location
         self.selectedProvider = device.getConnectLocation()
@@ -711,7 +732,11 @@ class ConnectViewModel: ObservableObject {
         snapshotListenerSub?.close()
         selectedLocationListenerSub?.close()
         postQuantumUnavailableListenerSub?.close()
-        killSwitchNoticeListenerSub?.close()
+        // and the pill stack's, which takes only its own lock
+        connectPillStackListenerSub?.close()
+        if let systemStopObserver {
+            NotificationCenter.default.removeObserver(systemStopObserver)
+        }
         // the device's take its state lock: closed on the command queue, and
         // their reports until then change nothing (deviceListenerGeneration)
         closeOnCommandQueue([tunnelListenerSub, contractListenerSub, clientLimitListenerSub, deviceLinkListenerSub, connectLocationStateSub, windowStatusListenerSub])
@@ -721,10 +746,11 @@ class ConnectViewModel: ObservableObject {
         snapshotListenerSub = nil
         selectedLocationListenerSub = nil
         postQuantumUnavailableListenerSub = nil
-        killSwitchNoticeListenerSub = nil
-        // the notices are the retired controller's
+        connectPillStackListenerSub = nil
+        systemStopObserver = nil
+        // the notices are the retired controller's, and so is the pill stack
         postQuantumUnavailable = nil
-        killSwitchNoticeVisible = false
+        connectPillStack = ConnectPillStack()
         tunnelListenerSub = nil
         contractListenerSub = nil
         clientLimitListenerSub = nil
@@ -740,12 +766,12 @@ class ConnectViewModel: ObservableObject {
         #endif
     }
 
-    /// Another device's window starts from no diagnosis, and the prompt this
-    /// one's raised goes with it. The same device's, presented again, goes on
-    /// from its last.
+    /// Another device's window starts from no diagnosis and no clock measure,
+    /// and the prompt or device clock message this one's raised goes with it.
+    /// The same device's, presented again, goes on from its last.
     private func endWindowDiagnosis(unlessOf device: SdkDeviceRemote?) {
         if self.device == nil || self.device !== device {
-            applyWindowDiagnosis("")
+            applyWindowDiagnosis(WindowReport())
         }
     }
 
@@ -758,10 +784,17 @@ class ConnectViewModel: ObservableObject {
 
     /// The controller closes on the command queue: its close removes its
     /// listener from the device, under the device's state lock, and the
-    /// commands queued against it run first.
+    /// commands queued against it run first. The pill stack's controller,
+    /// which follows it, closes just before it in the same work.
     private func closeConnectViewController() {
-        if let connectViewController {
-            let work = ConnectViewControllerCloseWork(viewController: connectViewController, device: device)
+        let connectPillStackViewController = self.connectPillStackViewController
+        self.connectPillStackViewController = nil
+        if connectViewController != nil || connectPillStackViewController != nil {
+            let work = ConnectViewControllerCloseWork(
+                viewController: connectViewController,
+                pillStackViewController: connectPillStackViewController,
+                device: device
+            )
             connectCommandQueue.async {
                 work.run()
             }
@@ -1003,6 +1036,9 @@ class ConnectViewModel: ObservableObject {
         }
         switch admission {
         case StartGateValues.admitted:
+            // a session up only to provide captures now, not after the
+            // sdk's connect round trips
+            connectGateHold(.admittedAtOnce)
             apply(true)
             return
         case StartGateValues.blocked:
@@ -1011,32 +1047,51 @@ class ConnectViewModel: ObservableObject {
         default:
             break
         }
+        // the gate reads a stale balance first, for up to 5 s: the traffic is
+        // held meanwhile (owner 2026-12-18; VPNManager.connectGateHold), and
+        // a refusal returns the device to its state before the tap
+        connectGateHoldWaiting = true
+        connectGateHold(.waiting)
         startConnectTask = Task { @MainActor [weak self] in
             let answered = await answer.value()
             // a disconnect or sign out while the balance was read cancelled
-            // this start, and a newer start may own the task slot by now
+            // this start (and ended its hold), and a newer start may own the
+            // task slot by now
             guard let self, !Task.isCancelled else {
                 return
             }
             self.startConnectTask = nil
             switch answered {
             case StartGateValues.admitted:
+                self.endConnectGateHold(admitted: true)
                 apply(true)
             case StartGateValues.blocked:
+                self.endConnectGateHold(admitted: false)
                 apply(false)
             default:
                 // ended unanswered: back to what the sdk reports
-                break
+                self.endConnectGateHold(admitted: false)
             }
             self.publishConnectionStatus()
         }
         publishConnectionStatus()
     }
 
+    /// Tells the hold how a start's wait on the gate ended, once.
+    private func endConnectGateHold(admitted: Bool) {
+        guard connectGateHoldWaiting else {
+            return
+        }
+        connectGateHoldWaiting = false
+        connectGateHold(.answered(admitted: admitted))
+    }
+
     /// A start still waiting on its balance never connects.
     private func cancelStartConnect() {
         startConnectTask?.cancel()
         startConnectTask = nil
+        // its hold ends: a disconnect or sign out is no admission
+        endConnectGateHold(admitted: false)
         // the sdk's read goes on for the balance, and starts nothing
         startGate()?.cancelStartWait()
     }
@@ -1462,12 +1517,14 @@ class ConnectViewModel: ObservableObject {
         }
     }
 
-    /// Connected, URnetwork was reached: the can't-reach prompt is over.
+    /// Connected, URnetwork was reached: the can't-reach prompt is over. The
+    /// device clock message's banner shows only while connected.
     private func noteReach() {
         CantReachUrnetworkPrompt.shared.noteConnection(
             connected: connectionStatus == .connected,
             stallReason: windowStallReason
         )
+        DeviceClockMessage.shared.noteConnection(connected: connectionStatus == .connected)
     }
     
     private func addSelectedLocationListener() {
@@ -1547,16 +1604,19 @@ extension ConnectViewModel {
      * unreachable offers the connection region picker, as a failed api call
      * does (reportUrnetworkReachability) and as Windows did alone: the sdk's
      * one rule (CantReachOnStall) decides, once per turn (support inbox 7956,
-     * 7973). It never changes the region.
+     * 7973). It never changes the region. A diagnosis that turns to the device
+     * clock being wrong shows the device clock message in its place, and the
+     * report's device clock measure its banner while connected
+     * (DeviceClockMessage).
      */
     func makeWindowStatusListener() -> CantReachWindowStatusListener {
         let generation = deviceListenerGeneration
         return CantReachWindowStatusListener { [weak self] windowStatus in
-            let stallReason = windowStatus?.stallReason ?? ""
+            let report = WindowReport(windowStatus)
             DispatchQueue.main.async {
                 guard let self, self.deviceListenerGeneration == generation else { return }
                 self.windowStatusRevision += 1
-                self.applyWindowDiagnosis(stallReason)
+                self.applyWindowDiagnosis(report)
             }
         }
     }
@@ -1569,24 +1629,25 @@ extension ConnectViewModel {
         guard let device else { return }
         let generation = deviceListenerGeneration
         let revision = windowStatusRevision
-        let read = WindowStallReasonReadWork(device: device)
+        let read = WindowReportReadWork(device: device)
         connectCommandQueue.async { [weak self] in
-            let stallReason = read.run()
+            let report = read.run()
             DispatchQueue.main.async {
                 guard let self, self.deviceListenerGeneration == generation, self.windowStatusRevision == revision else {
                     return
                 }
-                self.applyWindowDiagnosis(stallReason)
+                self.applyWindowDiagnosis(report)
             }
         }
     }
 
-    private func applyWindowDiagnosis(_ stallReason: String) {
+    private func applyWindowDiagnosis(_ report: WindowReport) {
         CantReachUrnetworkPrompt.shared.reportStall(
             previousStallReason: windowStallReason,
-            stallReason: stallReason
+            stallReason: report.stallReason
         )
-        windowStallReason = stallReason
+        DeviceClockMessage.shared.report(previousStallReason: windowStallReason, report)
+        windowStallReason = report.stallReason
         noteReach()
     }
 
@@ -1767,13 +1828,13 @@ extension ConnectViewModel {
     }
 }
 
-/// The device's window diagnosis read, handed to the command queue as the
-/// client limit's is.
-private struct WindowStallReasonReadWork: @unchecked Sendable {
+/// The device's window report read (its diagnosis and device clock measure),
+/// handed to the command queue as the client limit's is.
+private struct WindowReportReadWork: @unchecked Sendable {
     let device: SdkDeviceRemote
 
-    func run() -> String {
-        device.getWindowStatus()?.stallReason ?? ""
+    func run() -> WindowReport {
+        WindowReport(device.getWindowStatus())
     }
 }
 
@@ -1879,66 +1940,47 @@ extension ConnectViewModel {
         updateGrid()
     }
     
-    private func gridSignature() -> String {
-        guard let grid = self.connectViewController?.getGrid() else { return "" }
-        var points: [ConnectGridPointSignature] = []
-        if let list = grid.getProviderGridPointList() {
-            for i in 0..<list.len() {
-                if let p = list.get(i), let cid = p.clientId {
-                    points.append(ConnectGridPointSignature(id: cid.idStr, point: p))
+    func updateGrid() {
+
+        // the grid is read once: each of its values, and each of its points',
+        // is a call into the sdk
+        let grid = self.connectViewController?.getGrid()
+        let gridWidth = grid?.getWidth() ?? 0
+        let windowCurrentSize = grid?.getWindowCurrentSize() ?? 0
+        let gridPointList = grid?.getProviderGridPointList()
+        var gridPoints: [SdkId: SdkProviderGridPoint] = [:]
+        var signaturePoints: [ConnectGridPointSignature] = []
+        if let gridPointList {
+            for i in 0..<gridPointList.len() {
+                if let gridPoint = gridPointList.get(i), let clientId = gridPoint.clientId {
+                    gridPoints[clientId] = gridPoint
+                    signaturePoints.append(ConnectGridPointSignature(id: clientId.idStr, point: gridPoint))
                 }
             }
         }
-        return connectGridSignature(
-            width: grid.getWidth(),
-            windowCurrentSize: grid.getWindowCurrentSize(),
-            points: points
-        )
-    }
-
-    func updateGrid() {
 
         // skip the @Published publish (and the downstream re-render + grid
         // animation) when the grid is logically unchanged. the SDK re-emits
         // grid notifications with fresh point objects, so assigning gridPoints
         // unconditionally would storm observers on every notification even when
         // nothing actually moved — a real cost during connect/reconnect churn.
-        let signature = gridSignature()
+        let signature = grid == nil ? "" : connectGridSignature(
+            width: gridWidth,
+            windowCurrentSize: windowCurrentSize,
+            points: signaturePoints
+        )
         if signature == lastGridSignature {
             return
         }
         lastGridSignature = signature
 
-       if let grid = self.connectViewController?.getGrid() {
-           self.gridWidth = grid.getWidth()
-           self.windowCurrentSize = grid.getWindowCurrentSize()
-           
-           let gridPointList = grid.getProviderGridPointList()
-           
-           guard let gridPointList = gridPointList else {
-               return
-           }
-           
-           var gridPoints: [SdkId: SdkProviderGridPoint] = [:]
-           
-           for i in 0..<gridPointList.len() {
-               
-               let gridPoint = gridPointList.get(i)
-               
-               if let gridPoint = gridPoint, let clientId = gridPoint.clientId {
-                   gridPoints[clientId] = gridPoint
-               }
-               
-           }
-           
-           self.gridPoints = gridPoints
-           
-       } else {
-           self.windowCurrentSize = 0
-           self.gridPoints = [:]
-           self.gridWidth = 0
-       }
-        
+        self.gridWidth = gridWidth
+        self.windowCurrentSize = windowCurrentSize
+        // a grid without its list keeps the points it had
+        if grid == nil || gridPointList != nil {
+            self.gridPoints = gridPoints
+        }
+
     }
     
 }
@@ -2023,24 +2065,94 @@ extension ConnectViewModel {
     }
 }
 
-// MARK: kill switch notice
+// MARK: the pill stack
 extension ConnectViewModel {
 
-    private func addKillSwitchNoticeListener() {
-        let listener = KillSwitchNoticeListener { [weak self] in
-            DispatchQueue.main.async {
-                self?.updateKillSwitchNotice()
-            }
+    /// The connect screen's pill stack (ConnectPillStackViewController),
+    /// opened on the device with the window's controller, which it follows
+    /// (its connection status, kill switch and system stop notices), with the
+    /// device's profile (the mode, post-quantum encryption). It is told the
+    /// platform and the plan, then listened to, and its snapshot read: the
+    /// listener reports only changes. Its open makes the device calls the
+    /// connect controller's open makes, here as there on the main actor once
+    /// the queued commands have run (DeferredWindowSetup).
+    private func openConnectPillStack() {
+        guard let device, let connectViewController,
+              let controller = device.openConnectPillStackViewController(connectViewController) else {
+            return
         }
-        killSwitchNoticeListenerSub = connectViewController?.add(listener)
+        connectPillStackViewController = controller
+        #if os(macOS)
+        controller.setPlatform(SdkSplitPlatformMacos)
+        #else
+        controller.setPlatform(SdkSplitPlatformIos)
+        #endif
+        controller.setAccountPro(connectPillStackPro)
+        connectPillStackListenerSub = controller.add(ConnectPillStackListener { [weak self] snapshot in
+            // read on the controller's goroutine, shown on the main actor
+            let stack = snapshot.map { ConnectPillStack($0) }
+            DispatchQueue.main.async {
+                self?.showConnectPillStack(stack, from: controller)
+            }
+        })
+        showConnectPillStack(controller.getSnapshot().map { ConnectPillStack($0) }, from: controller)
     }
 
-    /// Reads the sdk's flag. The controller's getter takes only its own state
-    /// lock, never the device's, so it is read on the main actor.
-    func updateKillSwitchNotice() {
-        let visible = connectViewController?.getKillSwitchNoticeVisible() ?? false
-        if visible != killSwitchNoticeVisible {
-            killSwitchNoticeVisible = visible
+    /// The open controller's snapshot, the newest only: the reports of its
+    /// goroutines can land out of order, and the read at the open can land
+    /// after a report, so a lower Version than the one shown is dropped.
+    private func showConnectPillStack(_ stack: ConnectPillStack?, from controller: SdkConnectPillStackViewController) {
+        guard let stack, controller === connectPillStackViewController, connectPillStack.version < stack.version else {
+            return
+        }
+        connectPillStack = stack
+    }
+
+    /// The plan, as the device manager decides it (isPro, the sdk's
+    /// SubscriptionProTracker), at each change: the stack shows the mode pill
+    /// for UR Pro only. NetworkApp hands it over; it is kept for the next
+    /// controller.
+    func setConnectPillStackPro(_ pro: Bool) {
+        connectPillStackPro = pro
+        connectPillStackViewController?.setAccountPro(pro)
+    }
+
+    /**
+     * A tap on the mode pill: the sdk switches the mode between Auto and
+     * Speed and shows its toast (ToggleMode), and answers the window type.
+     * It is applied through the connect drawer's own setter
+     * (DeviceManager.selectedWindowType), as a pick in the drawer would be:
+     * the drawer stays the profile's one writer, and its own state matches.
+     * The pill follows the device's profile once it changes. Nothing while
+     * the pill does not show.
+     */
+    func toggleConnectPillMode(applyingTo deviceManager: DeviceManager) {
+        guard let controller = connectPillStackViewController,
+              let windowType = ConnectPillStack.windowType(controller.toggleMode()) else {
+            return
+        }
+        deviceManager.selectedWindowType = windowType
+    }
+}
+
+// MARK: the system stop
+extension ConnectViewModel {
+
+    /// The app's system stop (VPNSystemStop), handed to the controller now and
+    /// at each change: the controller decides the system stop notice from it,
+    /// and hides the kill switch notice while it holds. The pill stack follows
+    /// both notices.
+    private func followVpnSystemStop() {
+        connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)
+        systemStopObserver = NotificationCenter.default.addObserver(
+            forName: VPNSystemStop.changedNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.connectViewController?.setVpnSystemStopped(VPNSystemStop.shared.stopped)
+            }
         }
     }
 }
@@ -2405,16 +2517,28 @@ private struct ConnectCommandWork: @unchecked Sendable {
 // here changes after the hand off. The device's subs close through
 // closeOnDeviceWorkQueue (DeviceStores).
 
-/// A presented controller to close, with the device that opened it.
+/// A presented controller to close, with the device that opened it, and the
+/// pill stack's controller opened with it, which follows it and so closes
+/// first.
 private struct ConnectViewControllerCloseWork: @unchecked Sendable {
-    let viewController: SdkConnectViewController
+    let viewController: SdkConnectViewController?
+    let pillStackViewController: SdkConnectPillStackViewController?
     let device: SdkDeviceRemote?
 
     func run() {
-        if let device {
-            device.close(viewController)
-        } else {
-            viewController.close()
+        if let pillStackViewController {
+            if let device {
+                device.close(pillStackViewController)
+            } else {
+                pillStackViewController.close()
+            }
+        }
+        if let viewController {
+            if let device {
+                device.close(viewController)
+            } else {
+                viewController.close()
+            }
         }
     }
 }

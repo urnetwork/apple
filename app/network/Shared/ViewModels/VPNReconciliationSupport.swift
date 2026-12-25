@@ -8,6 +8,7 @@
 //
 
 import Foundation
+import URnetworkSdk
 
 /// A sign-out's VPN cleanup: the running tunnels' providers are told first, so
 /// an extension can close its device and log out before its profile goes,
@@ -59,26 +60,119 @@ struct VPNDesiredState {
     var connectEnabled = false
     var routeLocal = true
     var providePaused = false
+    /// The system stopped the VPN and the user has not connected since
+    /// (VPNSystemStop): nothing keeps the tunnel wanted.
+    var systemStopped = false
+    /**
+     * The user's connect waits on the sdk's start gate, which reads a stale
+     * balance for up to 5 s (VPNManager.connectGateHold; owner 2026-12-18,
+     * "Fix all closable"). Until it answers, the traffic is held: a tunnel
+     * that captures already holds it, one up only to provide is asked to
+     * (TunnelConnectHoldRequest), and with no tunnel up one is started only to
+     * hold it (`holdOnly`). Not the device's state: kept across reads of it,
+     * and ended by the answer or the connect itself.
+     */
+    var connectHold = false
 
+    /// Whether the tunnel runs: the device's rule (deviceShouldRun), or a
+    /// connect hold.
     var shouldRun: Bool {
+        connectHold || deviceShouldRun
+    }
+
+    /// The sdk's rule for every app (VpnServiceRequired): provide, a connect
+    /// or the kill switch, and none of them after a system stop until the
+    /// user connects again (owner 2026-12-17, "System stop always wins").
+    /// The device's state alone: no connect hold.
+    var deviceShouldRun: Bool {
         #if os(macOS)
         // the app provides while the VPN is off and hands the provider to the
         // tunnel when it connects (AppProviderHost, apple#174), so providing
         // alone does not keep the tunnel up
-        connectEnabled || !routeLocal
+        SdkVpnServiceRequired(false, connectEnabled, routeLocal, systemStopped)
         #else
         // the extension is iOS's only background runtime: providing needs it
-        provideEnabled || connectEnabled || !routeLocal
+        SdkVpnServiceRequired(provideEnabled, connectEnabled, routeLocal, systemStopped)
         #endif
+    }
+
+    /// The tunnel runs only to hold a connect the start gate is deciding: it
+    /// is started as a hold start (TunnelIntentStore.connectHoldOptionKey),
+    /// with no device, and a refused connect stops it. The kill switch and
+    /// (on iOS) providing keep a session up already, which holds in place.
+    var holdOnly: Bool {
+        connectHold && !deviceShouldRun
     }
 
     /// Whether the tunnel takes the device's traffic: a connection, or the
     /// kill switch (route local off), as the sdk decides it for the tunnel's
-    /// routes (DeviceLocal.TunnelCapturesTraffic). A tunnel up only to provide
-    /// takes none, and is restarted as before.
+    /// routes (DeviceLocal.TunnelCapturesTraffic), or a connect hold. A tunnel
+    /// up only to provide takes none, and is restarted as before. After a
+    /// system stop the kill switch holds nothing until the user connects.
     var capturesTraffic: Bool {
-        connectEnabled || !routeLocal
+        connectHold || deviceCapturesTraffic
     }
+
+    /// capturesTraffic without the connect hold: what the running session
+    /// takes by itself.
+    var deviceCapturesTraffic: Bool {
+        !systemStopped && (connectEnabled || !routeLocal)
+    }
+}
+
+/// What the connect view model tells the vpn manager of a connect and the
+/// sdk's start gate (ConnectViewModel.admitConnect;
+/// VPNManager.connectGateHold).
+enum ConnectGateHoldEvent: Equatable {
+    /// The gate admitted the connect at once.
+    case admittedAtOnce
+    /// The gate reads a stale balance first: the traffic is held meanwhile.
+    case waiting
+    /// The gate answered the waiting connect: admitted, or refused (blocked,
+    /// or the wait ended: a disconnect, a sign out).
+    case answered(admitted: Bool)
+}
+
+/// What the vpn manager does with a running session while a connect is held
+/// (VPNManager.holdRunningSession): ask it to hold in place
+/// (TunnelConnectHoldRequest) only when it takes none of the traffic by
+/// itself, which is a session up only to provide (iOS). One that captures
+/// (a connection, the kill switch) holds already.
+func vpnRunningSessionNeedsConnectHold(
+    deviceShouldRun: Bool,
+    deviceCapturesTraffic: Bool,
+    connectionState: VPNTunnelConnectionState?
+) -> Bool {
+    guard deviceShouldRun, !deviceCapturesTraffic, let connectionState else {
+        return false
+    }
+    return connectionState == .connected || connectionState == .reasserting
+}
+
+/// Whether adopting a running tunnel asks the sdk for a new rpc session
+/// (DeviceRemote.Sync). On a live session that closes it and dials again: the
+/// extension serves a new one, every listener is added again and every value
+/// sent again. A reconcile adopts the tunnel each time its health is checked
+/// and no provider is found yet, so the session the app already has is kept.
+/// With none the sync ends the sdk's wait between dials, and one that the
+/// extension replaced, or from before the app came back to the front, which
+/// may have died while the app was suspended, is made again.
+func vpnAdoptionNeedsRpcSync(
+    rpcConnected: Bool,
+    sessionReplaced: Bool,
+    sessionPredatesActivation: Bool
+) -> Bool {
+    !rpcConnected || sessionReplaced || sessionPredatesActivation
+}
+
+/// Whether a stopped profile is stopped as the app wants it: after a system
+/// stop, only with Connect On Demand off, or iOS starts the tunnel again under
+/// its connect-any rule (owner 2026-12-17, "System stop always wins"; alert
+/// 243). A profile the app's own stop left is already off; one a stop from
+/// Settings or Control Center left keeps On Demand, and the app's stop path
+/// turns it off.
+func vpnStoppedProfileMatches(systemStopped: Bool, onDemandEnabled: Bool) -> Bool {
+    !(systemStopped && onDemandEnabled)
 }
 
 /**
@@ -160,6 +254,11 @@ enum VPNRunningTunnelDecision: Equatable {
     /// leaves it running and holding; a later reconcile decides again, and the
     /// user's disconnect stops it.
     case keep(Int)
+    /// The running tunnel at this index is this app's hold start
+    /// (VPNManager.holdStartRunning): it is kept as it is, holding the
+    /// traffic, while the start gate decides the connect, or while its own
+    /// start is still in flight. Not a failure.
+    case keepHold(Int)
     /// Configure and start the profile at the start's index, stopping it
     /// first if it runs.
     case restart
@@ -189,6 +288,11 @@ enum VPNRunningTunnelDecision: Equatable {
  *   disconnects; it used to be stopped and replaced.
  * - A connecting tunnel's start is never touched under it: adopted when it is
  *   this app's session, otherwise kept until it has started.
+ * - `heldStart`: the tunnel that holds the traffic is this app's hold start
+ *   (owner 2026-12-18): no session runs in it. It is kept while the start
+ *   gate decides (`holdOnly`) or its start is in flight, and once the connect
+ *   is admitted the session starts in place over it (restartSessionInPlace),
+ *   never an adoption, which would watch a session that is not there.
  * A tunnel that does not hold the traffic (not up, or up only to provide) is
  * restarted as before.
  */
@@ -197,6 +301,8 @@ func vpnRunningTunnelDecision(
     syncRejected: Bool,
     capturesTraffic: Bool,
     connectEnabled: Bool = true,
+    heldStart: Bool = false,
+    holdOnly: Bool = false,
     candidates: [(
         connectionState: VPNTunnelConnectionState,
         identity: VPNTunnelConfigurationIdentity?
@@ -219,6 +325,17 @@ func vpnRunningTunnelDecision(
         if holdingIndex.map({ rank(candidates[$0].connectionState) < rank(candidate.connectionState) }) ?? true {
             holdingIndex = index
         }
+    }
+    if heldStart, let holdingIndex {
+        // this app's hold start (owner 2026-12-18): it runs no session, so
+        // it is never adopted. Kept while the gate decides, or while its start
+        // is in flight; once the connect is admitted its session starts in
+        // place over it, its routes kept
+        if holdOnly || desiredIdentity == nil
+            || vpnTunnelStartInFlight(candidates[holdingIndex].connectionState) {
+            return .keepHold(holdingIndex)
+        }
+        return .restartSessionInPlace(holdingIndex)
     }
     if syncRejected, let holdingIndex {
         return .keep(holdingIndex)
@@ -354,10 +471,21 @@ struct VPNManagerSettings: Equatable {
     /// The health window after a start, and after adopting a running tunnel
     /// whose RPC sync has not been checked (transitionalAuditDelay).
     var tunnelCheckTimeout: TimeInterval = 10
+    /// How long a connect the start gate admitted keeps its hold
+    /// (VPNDesiredState.connectHold, TunnelConnectHoldRequest) for the
+    /// device to report the connect: the sdk's connect round trips to the
+    /// extension can each wait for their rpc timeout. A connect that never
+    /// comes (its command was dropped by a sign out) lets the hold go then.
+    var connectHoldAdmitGrace: TimeInterval = 30
     /// How often a health wait reads the tunnel again. Short, because a wait
     /// ends on the first healthy read. Must be positive: 0 would poll on every
     /// main-queue turn.
     var healthPollInterval: TimeInterval = 0.250
+    /// The same once the RPC is up, for the health check no caller waits on
+    /// (vpnHealthPollDelay): each read of it then asks the extension for five
+    /// values, while its window forms and for as long as no provider is
+    /// found. Must be positive, as above.
+    var linkedHealthPollInterval: TimeInterval = 1
     /// How long the app keeps waiting on a tunnel that is recovering on its
     /// own (`vpnTunnelRecoveryInProgress`) before recovering it anyway. A
     /// window that never formed latches `failed` after its own silent rebuild
@@ -403,9 +531,6 @@ struct VPNManagerSettings: Equatable {
     /// Removing every profile stops after this many removals (a count) even
     /// when the preference set never reads empty.
     var maximumProfilesToRemove = 32
-    /// A profile JWT save that finished after a newer rotation re-converges
-    /// the profile at most this many more times (a count); 0 never retries.
-    var profileJwtConvergeAttempts = 3
 }
 
 /// Whether the session is out of balance, kept across the readings that cannot
@@ -522,6 +647,25 @@ func vpnTunnelRecoveryInProgress(
     }
 }
 
+/// How long until the health check after a start reads the tunnel again.
+/// Before the RPC is up a read asks the extension nothing. Once it is, the
+/// reads are `linkedHealthPollInterval` apart, except that one always lands on
+/// `deadline`, where the check decides on recovery.
+func vpnHealthPollDelay(
+    rpcConnected: Bool,
+    now: Date,
+    deadline: Date,
+    settings: VPNManagerSettings
+) -> TimeInterval {
+    guard rpcConnected else {
+        return settings.healthPollInterval
+    }
+    let remaining = deadline.timeIntervalSince(now)
+    return 0 < remaining
+        ? min(settings.linkedHealthPollInterval, remaining)
+        : settings.linkedHealthPollInterval
+}
+
 /// Returns when a live status change deserves a health audit. Transitional
 /// states get time to settle; a fully disconnected desired tunnel is repaired
 /// immediately. A deliberate stop is also enforced if an active profile
@@ -558,14 +702,38 @@ func vpnTunnelHealthAuditDelay(
 
 struct VPNTunnelConfigurationIdentity: Equatable {
     let rpcListenHostPort: String
-    let rpcServerPem: String
+    // the digest of the server cert + key the extension presents: the profile
+    // carries no key (TunnelProfileSecrets.swift)
+    let rpcServerPemSha256: String
     let rpcClientPem: String
+    // the network space a profile is made from: empty for an installed
+    // profile, which carries only its digest (TunnelProfileSecrets.swift)
     let networkSpaceJson: String
+    // what sessions are told apart by
+    let networkSpaceSha256: String
     // DeviceRemote and DeviceLocal must use the same instance ID: the SDK
     // rejects an RPC sync before applying state when they differ. Cold-launch
     // bootstrap recovers the provider-owned value before DeviceRemote exists;
     // normal adoption therefore requires exact equality.
     let instanceId: String
+
+    /// `networkSpaceSha256`: an installed profile's digest; nil digests
+    /// `networkSpaceJson`.
+    init(
+        rpcListenHostPort: String,
+        rpcServerPemSha256: String,
+        rpcClientPem: String,
+        networkSpaceJson: String,
+        networkSpaceSha256: String? = nil,
+        instanceId: String
+    ) {
+        self.rpcListenHostPort = rpcListenHostPort
+        self.rpcServerPemSha256 = rpcServerPemSha256
+        self.rpcClientPem = rpcClientPem
+        self.networkSpaceJson = networkSpaceJson
+        self.networkSpaceSha256 = networkSpaceSha256 ?? TunnelProfileSecrets.sha256(networkSpaceJson)
+        self.instanceId = instanceId
+    }
 }
 
 func vpnTunnelConfigurationMatchesForAdoption(
@@ -594,9 +762,9 @@ func vpnTunnelConfigurationMatchesForBootstrap(
     }
     return installedIdentity.rpcListenHostPort ==
             desiredIdentity.rpcListenHostPort &&
-        installedIdentity.rpcServerPem == desiredIdentity.rpcServerPem &&
+        installedIdentity.rpcServerPemSha256 == desiredIdentity.rpcServerPemSha256 &&
         installedIdentity.rpcClientPem == desiredIdentity.rpcClientPem &&
-        installedIdentity.networkSpaceJson == desiredIdentity.networkSpaceJson
+        installedIdentity.networkSpaceSha256 == desiredIdentity.networkSpaceSha256
 }
 
 private func vpnTunnelAdoptionPriority(

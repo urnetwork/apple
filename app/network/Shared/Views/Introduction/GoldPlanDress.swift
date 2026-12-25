@@ -159,23 +159,3 @@ private struct GoldRunningBorder: View {
             )
     }
 }
-
-/// The gold "Best value" pill that sits on the box's top-right corner.
-struct BestValuePill: View {
-    var text: String = String(localized: "Best value")
-    var body: some View {
-        Text(text)
-            .font(Font.custom("PP NeueBit", size: 22).weight(.bold))
-            .foregroundColor(ThemePalette.inkColor)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .background(
-                LinearGradient(colors: [introProGoldLight, introProGold], startPoint: .top, endPoint: .bottom),
-                in: Capsule()
-            )
-            .overlay(
-                Capsule().strokeBorder(Color.white.opacity(0.45), lineWidth: 1)
-            )
-            .shadow(color: introProGold.opacity(0.6), radius: 10)
-    }
-}

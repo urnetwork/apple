@@ -3482,7 +3482,7 @@ private final class FakeLedgerClient: EarningsClient {
     func validateSs58(_ address: String) -> Bool { true }
     func shortSs58(_ address: String) -> String { address }
     func formatAlpha(rao: Int64) -> String { "\(rao)" }
-    func formatShareBps(_ shareBps: Int64) -> String { "\(shareBps)" }
+    func formatEpochShare(_ shareBps: Int64, amountRao: Int64) -> String { "\(shareBps)" }
     func walletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult { throw Unsupported() }
     func validateWallet(_ address: String) async throws -> SnWalletValidation { throw Unsupported() }
     func cachedWallet() -> SnWalletInfo? { wallet }

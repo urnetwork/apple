@@ -203,7 +203,9 @@ struct DeviceStoreDeviceCallTests {
         let hosts = SdkStringList()
         hosts?.add(host)
         override.hosts = hosts
-        override.routeOverride = SplitRuleMode.excluded.toSdkRouteOverride()
+        let route = SdkRouteOverride()
+        route.local = true
+        override.routeOverride = route
         return override
     }
 
@@ -344,69 +346,6 @@ struct DeviceStoreDeviceCallTests {
         await work.settle()
         #expect(store.settings == nil)
         #expect(localState.dnsSettingsWrites == [])
-    }
-
-    // MARK: the split rule store's re-reads
-
-    /// The same for the split rules: every report re-read the rules
-    /// (GetBlockActionOverrides, an rpc) and the rpc on the main actor.
-    @Test func aSplitRuleReportMakesNoDeviceCallOnTheMainThread() async {
-        let work = HeldDeviceWork()
-        let device = FakeDevice(location: nil)
-        device.blockActionOverrides = [Self.rule("a.example")]
-        device.remoteConnected = true
-        let localState = FakeLocalState()
-        let store = BlockActionsStore(deviceWorkQueue: work.queue)
-        store.setup(device, localState: localState)
-        device.forgetMainThreadCalls()
-
-        device.storeListeners.reportAll()
-        device.storeListeners.reportAll()
-        await Self.mainQueueDrained()
-        #expect(device.mainThreadCalls == [])
-        #expect(store.splitRules.isEmpty)
-        #expect(!store.canCreateRule)
-
-        await work.settle()
-        #expect(device.mainThreadCalls == [])
-        #expect(store.splitRules.map { $0.hosts } == [["a.example"]])
-        #expect(store.canCreateRule)
-        #expect(store.authoritativeExcludedApps == [])
-        #expect(device.callCount("getBlockActionOverrides") == 2)
-        #expect(localState.splitRuleWrites == [["a.example"], ["a.example"]])
-        store.reset()
-        await work.run()
-    }
-
-    /// A report's read in flight as the user adds a rule read the list
-    /// without it, and applied it mirrored that list. It is dropped, and the
-    /// edit's read-back is mirrored.
-    @Test func aSplitRuleReadFromBeforeAnEditIsDropped() async throws {
-        let work = HeldDeviceWork()
-        let device = FakeDevice(location: nil)
-        device.blockActionOverrides = [Self.rule("a.example")]
-        device.remoteConnected = true
-        let localState = FakeLocalState()
-        let store = BlockActionsStore(deviceWorkQueue: work.queue)
-        store.setup(device, localState: localState)
-        await work.settle()
-        try #require(store.canCreateRule)
-        localState.forgetWrites()
-
-        device.holdNextRead("getBlockActionOverrides")
-        device.forgetMainThreadCalls()
-        device.storeListeners.reportAll()
-        await Self.mainQueueDrained()
-        try #require(device.mainThreadCalls == [])
-        await device.waitUntilReadHeld()
-
-        store.createRule(hosts: ["b.example"], mode: .excluded)
-        device.releaseRead()
-        await work.settle()
-        #expect(store.splitRules.map { $0.hosts } == [["a.example"], ["b.example"]])
-        #expect(localState.splitRuleWrites == [["a.example", "b.example"]])
-        store.reset()
-        await work.run()
     }
 
     // MARK: the user's edits
@@ -764,47 +703,6 @@ struct DeviceStoreDeviceCallTests {
         await work.settle()
         #expect(store.blockedCount.value == 1)
         store.setBlockedCountShown(false)
-        store.reset()
-        await work.run()
-    }
-
-    /// Saving, editing and removing split rules ran the device's setters on
-    /// the main actor. Now each edit shows at once, its setter runs on the
-    /// device work queue, in order, and the read-back after the last one is
-    /// mirrored.
-    @Test func splitRuleEditsMakeNoDeviceCallOnTheMainThread() async throws {
-        let work = HeldDeviceWork()
-        let device = FakeDevice(location: nil)
-        device.blockActionOverrides = [Self.rule("a.example")]
-        device.remoteConnected = true
-        let localState = FakeLocalState()
-        let store = BlockActionsStore(deviceWorkQueue: work.queue)
-        store.setup(device, localState: localState)
-        await work.settle()
-        try #require(store.canCreateRule)
-        localState.forgetWrites()
-
-        work.hold()
-        device.forgetMainThreadCalls()
-        store.createRule(hosts: ["b.example"], mode: .excluded)
-        #expect(store.splitRules.map { $0.hosts } == [["a.example"], ["b.example"]])
-        let a = try #require(store.splitRules.first)
-        store.updateRule(id: a.id, hosts: ["c.example"], mode: .included)
-        #expect(store.splitRules.map { $0.hosts } == [["c.example"], ["b.example"]])
-        #expect(store.splitRules.first?.mode == .included)
-        let b = try #require(store.splitRules.last)
-        store.removeRule(id: b.id)
-        #expect(store.splitRules.map { $0.hosts } == [["c.example"]])
-        #expect(device.mainThreadCalls == [])
-
-        await work.settle()
-        #expect(device.mainThreadCalls == [])
-        #expect(device.callCount("addBlockActionOverride") == 1)
-        #expect(device.callCount("setBlockActionOverrides") == 1)
-        #expect(device.callCount("removeBlockActionOverride") == 1)
-        #expect(device.blockActionOverrides?.map { Self.hosts($0) } == ["c.example"])
-        #expect(store.splitRules.map { $0.hosts } == [["c.example"]])
-        #expect(localState.splitRuleWrites.last == ["c.example"])
         store.reset()
         await work.run()
     }

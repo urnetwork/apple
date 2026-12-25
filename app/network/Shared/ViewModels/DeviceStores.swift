@@ -27,8 +27,8 @@ import URnetworkSdk
  * store drops the reports of the listeners its reset retired (its
  * generation), after a setup on the next device too.
  *
- * A report makes no device call on the main actor either. The dns and split
- * rule stores re-read the device on every report: the reads run on the
+ * A report makes no device call on the main actor either. The dns store
+ * re-reads the device on every report: the reads run on the
  * device work queue (DeviceReads, readOnDeviceWorkQueue) and apply on the
  * main actor. The peer store's raw log reads there too, and the editors'
  * setters run there.
@@ -42,6 +42,10 @@ import URnetworkSdk
 struct DeviceStores {
     let throughputStore: ThroughputStore
     let blockActionsStore: BlockActionsStore
+    // the split rules screen and the macOS app rules (the sdk's view
+    // controllers)
+    let splitRulesStore: SplitRulesStore
+    let appSplitStore: AppSplitStore
     let dnsSettingsStore: DnsSettingsStore
     let transportSettingsStore: TransportSettingsStore
     let networkPeersStore: NetworkPeersStore
@@ -58,6 +62,8 @@ struct DeviceStores {
     init(deviceWorkQueue: DispatchQueue) {
         throughputStore = ThroughputStore(deviceWorkQueue: deviceWorkQueue)
         blockActionsStore = BlockActionsStore(deviceWorkQueue: deviceWorkQueue)
+        splitRulesStore = SplitRulesStore(deviceWorkQueue: deviceWorkQueue)
+        appSplitStore = AppSplitStore(deviceWorkQueue: deviceWorkQueue)
         dnsSettingsStore = DnsSettingsStore(deviceWorkQueue: deviceWorkQueue)
         transportSettingsStore = TransportSettingsStore(deviceWorkQueue: deviceWorkQueue)
         networkPeersStore = NetworkPeersStore(deviceWorkQueue: deviceWorkQueue)
@@ -66,12 +72,18 @@ struct DeviceStores {
         transportDelayStore = TransportDelayStore(deviceWorkQueue: deviceWorkQueue)
     }
 
-    /// `localState` is the app's own local state, which mirrors the split
-    /// rule, dns and transport settings edits so they survive an app relaunch
-    /// while the tunnel is down (see the stores).
+    /// `localState` is the app's own local state, which mirrors the dns and
+    /// transport settings edits so they survive an app relaunch while the
+    /// tunnel is down (see the stores). The sdk's DeviceRemote keeps the split
+    /// rules there itself (sdk device_remote_saved_settings.go).
     func setup(_ device: SdkDeviceRemote, localState: SdkLocalState?) {
         throughputStore.setup(device)
-        blockActionsStore.setup(device, localState: localState)
+        blockActionsStore.setup(device)
+        splitRulesStore.setup(device)
+        #if os(macOS)
+        // app rules: macOS 15 and later (the sdk's capabilities say)
+        appSplitStore.setup(device)
+        #endif
         dnsSettingsStore.setup(device, localState: localState)
         transportSettingsStore.setup(device, localState: localState)
         networkPeersStore.setup(device)
@@ -83,6 +95,8 @@ struct DeviceStores {
     func reset() {
         throughputStore.reset()
         blockActionsStore.reset()
+        splitRulesStore.reset()
+        appSplitStore.reset()
         dnsSettingsStore.reset()
         transportSettingsStore.reset()
         networkPeersStore.reset()

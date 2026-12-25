@@ -13,15 +13,22 @@
 //
 //  The excluded apps arrive in NETunnelProviderProtocol.providerConfiguration
 //  when the proxy starts and as a provider message when the list changes
-//  (SplitTunnelProxyConfiguration). The app starts the proxy while the user
-//  wants the VPN connected and stops it otherwise
+//  (SplitTunnelProxyConfiguration). The app starts and stops the proxy
 //  (SplitTunnelProxyController.swift).
 //
 //  The relays bypass the tunnel by binding: the packet tunnel installs
 //  default routes but does not set includeAllNetworks, so a socket bound to
 //  the physical interface keeps that interface's scoped route. DNS is not
-//  proxied -- the system resolves names before the flow reaches here (and
-//  through the tunnel's resolver), so a relay always dials an address.
+//  proxied -- the system resolves names before the flow reaches here, through
+//  the tunnel's resolver -- but a TCP flow the app opened by name is dialed by
+//  that name, resolved on the physical interface, so the excluded app gets
+//  the native network's answer (SplitTunnelDialName; owner 2026-12-21:
+//  bypassed apps use native DNS). UDP and flows opened to an address dial the
+//  address.
+//
+//  The app runs the proxy while the packet tunnel captures: connected, or
+//  disconnected with the kill switch on, which lets the excluded apps out
+//  (SplitTunnelProxyPlan).
 //
 //  Built on the macOS 15 flow API (Network.framework endpoints); the target's
 //  deployment target is 15.0 and the app offers excluded apps only there.
@@ -144,6 +151,7 @@ final class SplitTunnelProxyProvider: NETransparentProxyProvider, NEAppProxyUDPF
         let relay = SplitTunnelUDPRelay(
             flow: flow,
             interface: state.interface(),
+            destination: state.current().1,
             queue: queue,
             logger: logger
         )
@@ -153,25 +161,26 @@ final class SplitTunnelProxyProvider: NETransparentProxyProvider, NEAppProxyUDPF
 
     /// The shared decision for a new flow, against the current list.
     private func verdict(flow: NEAppProxyFlow, remoteEndpoint: Network.NWEndpoint) -> SplitTunnelFlowVerdict {
-        SplitTunnelFlowDecision.verdict(
+        let (matcher, destination) = state.current()
+        return SplitTunnelFlowDecision.verdict(
             signingIdentifier: flow.metaData.sourceAppSigningIdentifier,
-            destinationTunneled: Self.destinationTunneled(remoteEndpoint),
+            destinationTunneled: Self.destinationTunneled(remoteEndpoint, destination: destination),
             isBound: flow.isBound,
-            matcher: state.matcher()
+            matcher: matcher
         )
     }
 
     /// nil for an endpoint that is not an address (the system resolves
     /// names before a transparent proxy sees the flow)
-    static func destinationTunneled(_ endpoint: Network.NWEndpoint) -> Bool? {
+    static func destinationTunneled(_ endpoint: Network.NWEndpoint, destination: SplitTunnelDestination) -> Bool? {
         guard case .hostPort(let host, _) = endpoint else {
             return nil
         }
         switch host {
         case .ipv4(let address):
-            return SplitTunnelDestination.isTunneled(ipv4: Array(address.rawValue))
+            return destination.isTunneled(ipv4: Array(address.rawValue))
         case .ipv6(let address):
-            return SplitTunnelDestination.isTunneled(ipv6: Array(address.rawValue))
+            return destination.isTunneled(ipv6: Array(address.rawValue))
         case .name:
             return nil
         @unknown default:
@@ -196,9 +205,15 @@ final class SplitTunnelProxyProvider: NETransparentProxyProvider, NEAppProxyUDPF
     /// longer excluded are closed, so the app reconnects -- through the
     /// tunnel. Leaving them open would keep an app the user just put back
     /// on the VPN outside it for as long as its connections live.
+    ///
+    /// A configuration without the sdk's local destinations (from an older
+    /// app) excludes no app until the app sends them: without them the proxy
+    /// could relay a LAN flow out of the wrong interface, and an excluded app
+    /// left in the tunnel is the safe side.
     private func apply(_ configuration: SplitTunnelProxyConfiguration) {
-        let matcher = SplitTunnelAppMatcher(excludedApps: configuration.excludedApps)
-        state.setMatcher(matcher)
+        let destination = configuration.destination
+        let matcher = SplitTunnelAppMatcher(excludedApps: destination.isEmpty ? [] : configuration.excludedApps)
+        state.set(matcher: matcher, destination: destination)
         queue.async { [self] in
             for relay in relays.values where !matcher.matches(signingIdentifier: relay.signingIdentifier) {
                 relay.cancel()
@@ -213,20 +228,23 @@ private final class SplitTunnelProxyState {
 
     private let lock = NSLock()
     private var currentMatcher = SplitTunnelAppMatcher(excludedApps: [])
+    private var currentDestination = SplitTunnelDestination(localRoutesIpv4: [], localRoutesIpv6: [])
     private var currentInterface: NWInterface?
 
-    /// The excluded apps new flows are matched against.
-    func matcher() -> SplitTunnelAppMatcher {
+    /// The excluded apps and the local destinations new flows are matched
+    /// against, read together.
+    func current() -> (SplitTunnelAppMatcher, SplitTunnelDestination) {
         lock.lock()
         defer { lock.unlock() }
-        return currentMatcher
+        return (currentMatcher, currentDestination)
     }
 
-    /// A changed list; new flows follow it at once.
-    func setMatcher(_ matcher: SplitTunnelAppMatcher) {
+    /// A changed configuration; new flows follow it at once.
+    func set(matcher: SplitTunnelAppMatcher, destination: SplitTunnelDestination) {
         lock.lock()
         defer { lock.unlock() }
         currentMatcher = matcher
+        currentDestination = destination
     }
 
     /// The physical interface new relays bind to; nil while there is none.

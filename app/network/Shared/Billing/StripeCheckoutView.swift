@@ -5,7 +5,9 @@
 //  The checkout page inside the upgrade sheet (macOS, direct-download build):
 //  a WKWebView on the ur.io pay page or the embedded checkout bridge, with
 //  the `urpay` script message handler and the urnetwork:// return handled
-//  through StripeCheckoutLinks. target=_blank links (Stripe's terms/privacy)
+//  through StripeCheckoutLinks, each taken only from the pay pages' own top
+//  document, and navigations decided by the sdk's pay web view rules
+//  (sdk pay_web_view.go). target=_blank links (Stripe's terms/privacy)
 //  open in the default browser. The card form stays in Stripe's iframe; no
 //  card data touches the app.
 //
@@ -151,6 +153,17 @@ struct StripeCheckoutWebView: NSViewRepresentable {
             guard let checkoutWebView, message.webView === checkoutWebView else {
                 return
             }
+            // and only its own top document on the pay pages' origin: no
+            // frame on it (Stripe's, a bank's) and no other page
+            let frame = message.frameInfo
+            let origin = StripeCheckoutLinks.origin(
+                protocol: frame.securityOrigin.protocol,
+                host: frame.securityOrigin.host,
+                port: frame.securityOrigin.port
+            )
+            guard StripeCheckoutLinks.payMessageCounts(isMainFrame: frame.isMainFrame, origin: origin) else {
+                return
+            }
             parent.onPayMessage(message.body)
         }
 
@@ -161,20 +174,36 @@ struct StripeCheckoutWebView: NSViewRepresentable {
                 decisionHandler(.allow)
                 return
             }
+            // the document that starts it: the top document's origin, or ""
+            // for a frame's (a return counts only from the pay page itself)
+            let source = navigationAction.sourceFrame
+            let document = source.isMainFrame
+                ? StripeCheckoutLinks.origin(
+                    protocol: source.securityOrigin.protocol,
+                    host: source.securityOrigin.host,
+                    port: source.securityOrigin.port
+                )
+                : ""
             switch StripeCheckoutLinks.navigation(
                 for: url,
                 targetsNewWindow: navigationAction.targetFrame == nil,
                 linkActivated: navigationAction.navigationType == .linkActivated,
-                fromSubframe: !navigationAction.sourceFrame.isMainFrame
+                fromSubframe: !source.isMainFrame,
+                targetsMainFrame: navigationAction.targetFrame?.isMainFrame ?? false,
+                document: document
             ) {
             case .handBack(let link):
                 decisionHandler(.cancel)
                 parent.onReturn(link)
             case .openInBrowser:
                 decisionHandler(.cancel)
-                parent.openInBrowser(url)
+                if StripeCheckoutLinks.browserTakes(url) {
+                    parent.openInBrowser(url)
+                }
             case .load:
                 decisionHandler(.allow)
+            case .refuse:
+                decisionHandler(.cancel)
             }
         }
 

@@ -103,6 +103,9 @@ struct ApiKeyRowPresentation: Equatable, Identifiable {
     let deleting: Bool
     /// the last delete failed
     let deleteFailed: Bool
+    /// the failed delete's line, by the sdk's kind of its error; nil while
+    /// no delete failed
+    let deleteFailureText: String?
 
     /// `format` is the Sessions screen's locale, time zone and calendar.
     init(_ key: ApiKeyItem, snapshot: ApiKeysSnapshot, format: SessionTimeFormat) {
@@ -121,6 +124,7 @@ struct ApiKeyRowPresentation: Equatable, Identifiable {
         idLine = String(format: String(localized: "ID %@"), key.id)
         deleting = delete?.deleting ?? false
         deleteFailed = !deleting && (delete?.failed ?? false)
+        deleteFailureText = deleteFailed ? ApiKeysFailure.delete(kind: delete?.failureKind ?? "") : nil
     }
 }
 
@@ -166,6 +170,38 @@ enum ApiKeysFailure {
     /// on the key's row, which offers Delete again
     static var delete: String {
         String(localized: "Couldn't delete the API key. Try again.")
+    }
+
+    // Each failure by the sdk's kind of its call's error (SdkApiErrorKind*,
+    // "" for a failure without one; ApiFailure): busy and sign in again in
+    // their shared words, never the call's text (owner 2026-12-15, as on
+    // android, windows, linux and ur.io). Without the network credential
+    // nothing is sent, and every retry fails the same until the person signs
+    // in again (support 10398, alert 239).
+
+    /// the load's line
+    static func load(kind: String) -> String {
+        failure(kind).text(failed: load)
+    }
+
+    /// the create's line: a create whose outcome is unknown may have made a
+    /// key, whose secret was only in the lost answer; the list loads again
+    /// and the line says to delete it
+    static func create(kind: String) -> String {
+        failure(kind).text(
+            failed: create,
+            outcomeUnknown: String(localized: "We couldn't confirm the API key was created. If a new key appears in the list, its secret can't be shown again: delete it and create another.")
+        )
+    }
+
+    /// the delete's line: a delete is safe to repeat (an id without a key
+    /// deletes nothing), so an unknown outcome offers Delete again
+    static func delete(kind: String) -> String {
+        failure(kind).text(failed: delete)
+    }
+
+    private static func failure(_ kind: String) -> ApiFailure {
+        kind.isEmpty ? ApiFailure.failed : ApiFailure(kind: kind)
     }
 }
 

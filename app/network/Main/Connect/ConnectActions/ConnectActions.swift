@@ -130,6 +130,10 @@ struct ConnectActions: View {
     // PaymentPastDue), and the notice's "Update payment method" link
     let paymentPastDue: PaymentPastDue?
     let updatePaymentMethodURL: () async -> URL
+    // another plan beside a crypto payment, for the plan card's notice (see
+    // OtherPlan), and its close
+    let otherPlan: OtherPlan?
+    let closeOtherPlanNotice: () -> Void
     // the free trial's status line on the plan card, as on the Account screen
     let trialStatus: TrialStatus?
     @Binding var selectedWindowType: WindowType
@@ -137,6 +141,10 @@ struct ConnectActions: View {
     @Binding var allowDirect: Bool
     @Binding var postQuantumEncryption: Bool
     let dailyBalanceByteCount: Int
+    // the usage bar's figures' state
+    // (SubscriptionBalanceViewModel.balanceFiguresLoad): a spinner, or the
+    // failure with retryPlan, before a balance loaded, never "0 B"
+    var balanceFiguresLoad: SectionLoad = .loaded
     let openStatsSheet: (ConnectStatsSheet) -> Void
     // which part of the drawer this host shows
     var part: ConnectActionsPart = .drawer
@@ -362,6 +370,14 @@ struct ConnectActions: View {
      */
     @ViewBuilder
     private var actionButtonsSection: some View {
+        /**
+         * Connected on a device whose clock the sdk measures wrong: the
+         * device clock message, quieter than the prominent one a stall shows
+         * (DeviceClockMessage). Above the buttons and the fold, so the
+         * collapsed drawer shows it.
+         */
+        DeviceClockConnectedBanner()
+
         if actionButtons.upgrade {
             /**
              * out of balance
@@ -728,7 +744,8 @@ struct ConnectActions: View {
      * The Pro features notice (ProFeaturesPrompt): the network's hosted
      * proxies hold SOCKS or WireGuard, which are part of Pro, and it has no
      * Pro. Before enforcement an upgrade keeps them working; after, they
-     * stopped, and an upgrade turns them back on. Get Pro opens the client
+     * stopped, and an upgrade turns them back on. Or hosted proxies as a whole
+     * are part of Pro, now or from a date. Get Pro opens the client
      * limit notice's upgrade sheet, which leaves the provide mode as it is,
      * and Manage devices the same device list, where a proxy can be removed.
      * The close withdraws the notice until its prompt changes (the sdk
@@ -762,6 +779,8 @@ struct ConnectActions: View {
             .foregroundColor(themeManager.currentTheme.textMutedColor)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("acceptance.proFeatures.notice")
+
+        ProFeaturesEmbedPlanLink(prompt: prompt)
 
         // one row when it fits; else one under the other
         ViewThatFits(in: .horizontal) {
@@ -958,6 +977,15 @@ struct ConnectActions: View {
                 )
             }
 
+            // another plan beside a crypto payment, as on the account plan card
+            if let otherPlan {
+                OtherPlanNotice(
+                    otherPlan: otherPlan,
+                    updatePaymentMethodURL: updatePaymentMethodURL,
+                    close: closeOtherPlanNotice
+                )
+            }
+
             UsageBar(
                 availableByteCount: availableByteCount,
                 pendingByteCount: pendingByteCount,
@@ -966,8 +994,19 @@ struct ConnectActions: View {
                 referralLine: referralLine,
                 dailyBalanceByteCount: dailyBalanceByteCount,
                 openReferrals: openReferrals,
-                openDataInfo: openDataInfo
+                openDataInfo: openDataInfo,
+                figuresLoad: balanceFiguresLoad
             )
+
+            // the figures' failed read, when the plan above does not show
+            // its retry already (monitor alert 213)
+            if UsageBar.figuresOfferRetry(
+                figuresLoad: balanceFiguresLoad,
+                planLoad: shownPlan.load,
+                planShowsGuest: false
+            ) {
+                SectionLoadFailedView(retry: retryPlan)
+            }
             
         }
         .padding()

@@ -39,15 +39,15 @@ final class BittensorKeyReminderTaps: ObservableObject {
 }
 
 /// The app's local notifications: the payout key's reminder opens the Key
-/// screen when tapped, the trial reminder the Account screen, a hotspot proxy
-/// join notification Settings > Hotspot proxy, and a re-engagement reminder
-/// that opens the app is recorded (Reengagement). Only the trial reminder and
-/// the hotspot proxy's join notification show while the app is in front,
-/// since each fires once, at its time (TrialReminderNotice) or as the device
-/// joins (HotspotProxyJoinNotice), and that of a program that finished, which
-/// opens the program (BotProgramNotice), and of a model provider that charged
-/// past a budget (ModelProviderNotice); the others don't, as before there was
-/// a delegate.
+/// screen when tapped, the claim's the Top 200 screen, the trial reminder the
+/// Account screen, a hotspot proxy join notification Settings > Hotspot proxy,
+/// and a re-engagement reminder that opens the app is recorded (Reengagement).
+/// Only the trial reminder and the hotspot proxy's join notification show
+/// while the app is in front, since each fires once, at its time
+/// (TrialReminderNotice) or as the device joins (HotspotProxyJoinNotice), and
+/// that of a program that finished, which opens the program
+/// (BotProgramNotice), and of a model provider that charged past a budget
+/// (ModelProviderNotice); the others don't, as before there was a delegate.
 final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = AppNotificationDelegate()
@@ -60,6 +60,10 @@ final class AppNotificationDelegate: NSObject, UNUserNotificationCenterDelegate 
         if response.notification.request.identifier == BittensorKeyReminderNotice.identifier {
             Task { @MainActor in
                 BittensorKeyReminderTaps.shared.tapped()
+            }
+        } else if response.notification.request.identifier == Top200ClaimNotice.identifier {
+            Task { @MainActor in
+                Top200ClaimReminderTaps.shared.tapped()
             }
         } else if TrialReminderNotice.isReminder(response.notification) {
             Task { @MainActor in
@@ -134,6 +138,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     override init() {
         SdkSetMemoryLimit(48 * 1024 * 1024)
+        // the location searches find a country by the name the list shows
+        SdkSetCountryNamer(LocationListCountryNamer())
     }
     
     // the supported orientations are the Info.plist's: all of them, on
@@ -174,6 +180,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     override init() {
         SdkSetMemoryLimit(64 * 1024 * 1024 + SidecarAppConnection.memoryByteCount)
+        // the location searches find a country by the name the list shows
+        SdkSetCountryNamer(LocationListCountryNamer())
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {

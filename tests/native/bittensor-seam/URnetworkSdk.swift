@@ -78,6 +78,7 @@ public final class SdkBittensorLocalKeyCard {
     public var fundsDisclaimer = SdkBittensorFundsDisclaimerNone
     public var claimFundsDisclaimer = SdkBittensorFundsDisclaimerFundsOnly
     public var paysKeyOnThisDevice = false
+    public var offersConvert = false
 }
 
 public final class SdkBittensorLocalKeyScreen {

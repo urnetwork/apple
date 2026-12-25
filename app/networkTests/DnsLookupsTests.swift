@@ -157,28 +157,29 @@ struct DnsLookupsTests {
         DnsLookupsPlace(listTop: 100, listBottom: 700, titleBottom: titleBottom, rowsTop: rowsTop)
     }
 
+    // `atTop` changes the value it is called on, which `#expect` takes only as
+    // one side of a comparison: hence `== true` and `== false` below.
+
     /// The list is away only while the whole title is above what shows: not
     /// while a part of it shows, and not while it is still below.
     @Test func theListIsAwayOnlyWhileTheTitleIsAboveIt() {
         var top = DnsLookupsTop()
-        func atTop(_ place: DnsLookupsPlace) -> Bool { top.atTop(place) }
-        #expect(atTop(Self.place(titleBottom: 900, rowsTop: 950)))
-        #expect(atTop(Self.place(titleBottom: 400, rowsTop: 450)))
-        #expect(atTop(Self.place(titleBottom: 101, rowsTop: 151)))
-        #expect(!atTop(Self.place(titleBottom: 100, rowsTop: 150)))
-        #expect(!atTop(Self.place(titleBottom: -800, rowsTop: -750)))
-        #expect(atTop(Self.place(titleBottom: 120, rowsTop: 170)))
+        #expect(top.atTop(Self.place(titleBottom: 900, rowsTop: 950)) == true)
+        #expect(top.atTop(Self.place(titleBottom: 400, rowsTop: 450)) == true)
+        #expect(top.atTop(Self.place(titleBottom: 101, rowsTop: 151)) == true)
+        #expect(top.atTop(Self.place(titleBottom: 100, rowsTop: 150)) == false)
+        #expect(top.atTop(Self.place(titleBottom: -800, rowsTop: -750)) == false)
+        #expect(top.atTop(Self.place(titleBottom: 120, rowsTop: 170)) == true)
     }
 
     /// A screen that just opened has not reached the lookups: nothing
     /// reports, or the list alone.
     @Test func lookupsNotReachedAreAtTheTop() {
         var top = DnsLookupsTop()
-        func atTop(_ place: DnsLookupsPlace) -> Bool { top.atTop(place) }
-        #expect(atTop(DnsLookupsPlace()))
-        #expect(atTop(Self.place()))
+        #expect(top.atTop(DnsLookupsPlace()) == true)
+        #expect(top.atTop(Self.place()) == true)
         // rows alone never say that the title is above: it has not reported
-        #expect(atTop(Self.place(rowsTop: 300)))
+        #expect(top.atTop(Self.place(rowsTop: 300)) == true)
     }
 
     /// A title that is not laid out is above the rows that show, also when
@@ -186,17 +187,16 @@ struct DnsLookupsTests {
     /// row shows any more.
     @Test func aTitleThatIsNotLaidOut() {
         var top = DnsLookupsTop()
-        func atTop(_ place: DnsLookupsPlace) -> Bool { top.atTop(place) }
-        #expect(atTop(Self.place(titleBottom: 690)))
-        #expect(!atTop(Self.place(rowsTop: 60)))
-        #expect(!atTop(Self.place(rowsTop: 180)))
+        #expect(top.atTop(Self.place(titleBottom: 690)) == true)
+        #expect(top.atTop(Self.place(rowsTop: 60)) == false)
+        #expect(top.atTop(Self.place(rowsTop: 180)) == false)
         // a frame of a fast scroll whose rows have not caught up
-        #expect(!atTop(Self.place(rowsTop: -900)))
+        #expect(top.atTop(Self.place(rowsTop: -900)) == false)
         // back at the top of the screen, in one jump
-        #expect(atTop(Self.place()))
+        #expect(top.atTop(Self.place()) == true)
         // a row made ready below what shows
-        #expect(atTop(Self.place(rowsTop: 700)))
-        #expect(!atTop(Self.place(rowsTop: 150)))
+        #expect(top.atTop(Self.place(rowsTop: 700)) == true)
+        #expect(top.atTop(Self.place(rowsTop: 150)) == false)
     }
 
     /// The list, the title and the rows report apart, in any order: the rows

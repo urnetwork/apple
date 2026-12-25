@@ -35,6 +35,8 @@ extension DeviceManager {
         if signIn.isOf(id) {
             BittensorLocalKeyStore.queue.async {
                 _ = BittensorLocalKeyStore.shared.forgetNetwork(networkId: id)
+                // and its Top 200 spot's key
+                _ = SnFleetSpotKeyStore.shared.forgetNetwork(networkId: id)
             }
         }
         guard let device = signIn.device, self.device === device else { return }

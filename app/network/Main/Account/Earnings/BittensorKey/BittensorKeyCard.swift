@@ -50,6 +50,9 @@ struct BittensorKeyCardActions {
     let finishSetup: () -> Void
     let openKeyScreen: () -> Void
     let reload: () -> Void
+    /// opens Convert to TAO, which the payout card links to while the sdk
+    /// offers it
+    let convert: () -> Void
 }
 
 /// The card with no consent in force: the one tap and its two smaller links,

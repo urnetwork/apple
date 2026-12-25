@@ -390,7 +390,9 @@ struct DnsSettingsView: View {
                         action: {
                             updateCustom()
                         },
-                        enabled: customEditable && customDirty
+                        // and never with no resolver: such settings would
+                        // answer no lookup
+                        enabled: customEditable && customDirty && draft.hasResolver
                     )
                 }
                 .padding()
@@ -780,7 +782,7 @@ struct DnsSettingsView: View {
                 toggleLabel("URnetwork ad blocker", detail: nil)
             }
         } footer: {
-            Text("URnetwork's own blocker. It works with any DNS choice and checks each name first.")
+            Text("URnetwork's own blocker. It works with any DNS choice and checks each name first. Sites your split rules send outside the VPN are not checked.")
                 .font(themeManager.currentTheme.secondaryBodyFont)
                 .foregroundColor(themeManager.currentTheme.textFaintColor)
         }

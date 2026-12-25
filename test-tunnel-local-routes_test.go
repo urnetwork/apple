@@ -19,7 +19,8 @@
 // of the apple sources, such as a pre-fix export. URNETWORK_SDK_SOURCE names
 // the sdk directory when it is not beside this repository; without one the
 // tests build from this file's copy of the sdk's list, which
-// TestTunnelLocalRoutesFixturesAgreeWithTheSdk holds to the sdk.
+// TestTunnelLocalRoutesFixturesAgreeWithTheSdk holds to the sdk, and so do
+// build.sh and the nightly, with the sdk's tools/localroutescopy.
 package main
 
 import (
@@ -90,28 +91,29 @@ var tunnelLocalRoutesCapturedProbes = []string{
 // One way the tunnel runs, as the provider sees it. `capture` is the sdk's
 // DeviceLocal.TunnelCapturesTraffic for the mode (a connect intended, a
 // destination, or the kill switch; sdk device_local_tunnel_capture_test.go
-// pins it), `interceptor` the sdk's GetTunnelDnsInterceptorActive (a
-// destination whose resolver runs), and `excludedApps` the macOS split-tunnel
+// pins it), `dnsClaimed` the sdk's GetTunnelDnsClaimed (a destination whose
+// resolver runs, or the kill switch holding traffic with no exit; sdk
+// dns_tunnel_claimed_test.go pins it), and `excludedApps` the macOS split-tunnel
 // proxy's excluded apps. Per-app split tunnel exists only on macOS: iOS
 // leaves per-app VPN to managed devices, and its split rules match addresses
 // in the sdk's packet path, not routes.
 type tunnelLocalRoutesMode struct {
 	name         string
 	capture      bool
-	interceptor  bool
+	dnsClaimed   bool
 	excludedApps []string
 }
 
 // Every mode. The kill switch changes the plan only while there is no exit:
 // with one, the tunnel captures for the connection either way.
 var tunnelLocalRoutesModes = []tunnelLocalRoutesMode{
-	{name: "connected", capture: true, interceptor: true},
-	{name: "connecting before the exit is up", capture: true, interceptor: false},
-	{name: "kill switch on, connected", capture: true, interceptor: true},
-	{name: "kill switch on, no exit", capture: true, interceptor: false},
-	{name: "kill switch off, connected", capture: true, interceptor: true},
-	{name: "per-app split tunnel (macOS), connected", capture: true, interceptor: true, excludedApps: []string{"com.example.excluded"}},
-	{name: "provide only", capture: false, interceptor: false},
+	{name: "connected", capture: true, dnsClaimed: true},
+	{name: "connecting before the exit is up", capture: true, dnsClaimed: false},
+	{name: "kill switch on, connected", capture: true, dnsClaimed: true},
+	{name: "kill switch on, no exit", capture: true, dnsClaimed: true},
+	{name: "kill switch off, connected", capture: true, dnsClaimed: true},
+	{name: "per-app split tunnel (macOS), connected", capture: true, dnsClaimed: true, excludedApps: []string{"com.example.excluded"}},
+	{name: "provide only", capture: false, dnsClaimed: false},
 }
 
 // The tunnel's own addresses in every plan: a private address on its /24 and
@@ -218,15 +220,20 @@ func tunnelLocalRoutesSdkLists(t *testing.T) ([]string, []string) {
 // the provider's DNS gate and the split-tunnel proxy's flow decision,
 // compiled against the real NetworkExtension. Lines in, fields split by "|":
 //
-//	plan|<mode>|<capture 0|1>|<interceptor 0|1>|<ipv4 address>|<ipv6 address>|<ipv6 prefix length>|<mtu>|<sdk ipv4 list>|<sdk ipv6 list>|<advertised dns>|<provider|handed>
-//	flow|<excluded apps>|<signing identifier>|<address>
+//	plan|<mode>|<capture 0|1>|<dns claimed 0|1>|<ipv4 address>|<ipv6 address>|<ipv6 prefix length>|<mtu>|<sdk ipv4 list>|<sdk ipv6 list>|<advertised dns>|<provider|handed>
+//	flow|<excluded apps>|<signing identifier>|<address>|<sdk ipv4 list>|<sdk ipv6 list>
 //
 // with lists comma separated. A "provider" plan hands the builder what
 // makeTunnelNetworkSettingsPlan does (the sdk's lists and the device's DNS
-// only when it captures, the DNS only while the interceptor runs); a
+// only when it captures, the DNS only while the sdk claims it); a
 // "handed" plan hands it the lists and the DNS as they are. Each plan is
 // answered with what the settings object holds, read back from
-// NetworkExtension, and "end"; each flow with the proxy's verdict.
+// NetworkExtension, and "end"; each flow with the proxy's verdict. A flow
+// is decided as the split tunnel extension decides it: against the
+// configuration the app writes (the excluded apps and the sdk's lists,
+// SplitTunnelProxyController), read back as the extension reads its
+// providerConfiguration, with the destination and the matcher
+// SplitTunnelProxyProvider.apply makes of it.
 func tunnelLocalRoutesProbe(t *testing.T) string {
 	t.Helper()
 	if runtime.GOOS != "darwin" {
@@ -253,10 +260,10 @@ while let line = readLine() {
         if parts[11] == "provider" {
             // makeTunnelNetworkSettingsPlan: the sdk's lists and the device's
             // DNS only when the plan captures, and the DNS only while the
-            // device's interceptor answers it
+            // sdk claims it (getTunnelDnsClaimed)
             excludedRoutesIpv4 = capture ? excludedRoutesIpv4 : []
             excludedRoutesIpv6 = capture ? excludedRoutesIpv6 : []
-            dnsServers = capture ? tunnelOwnedDnsServers(interceptorPresent: parts[3] == "1", advertised: dnsServers) : []
+            dnsServers = capture ? tunnelOwnedDnsServers(dnsClaimed: parts[3] == "1", advertised: dnsServers) : []
         }
         let build = tunnelNetworkSettings(
             capture: capture,
@@ -310,19 +317,29 @@ while let line = readLine() {
             print("dropped ipv6 \(entry)")
         }
         print("end")
-    case "flow" where parts.count == 4:
+    case "flow" where parts.count == 6:
+        // the configuration the app writes, as the extension reads it back
+        let written = SplitTunnelProxyConfiguration(
+            excludedApps: fields(parts[1]),
+            localRoutesIpv4: fields(parts[4]),
+            localRoutesIpv6: fields(parts[5])
+        )
+        let configuration = SplitTunnelProxyConfiguration(providerConfiguration: written.providerConfiguration) ?? .empty
+        // SplitTunnelProxyProvider.apply: no local destinations, no excluded app
+        let destination = configuration.destination
+        let matcher = SplitTunnelAppMatcher(excludedApps: destination.isEmpty ? [] : configuration.excludedApps)
         // the proxy's destinationTunneled, from the address's bytes
         var tunneled: Bool? = nil
         if let address = IPv4Address(parts[3]) {
-            tunneled = SplitTunnelDestination.isTunneled(ipv4: Array(address.rawValue))
+            tunneled = destination.isTunneled(ipv4: Array(address.rawValue))
         } else if let address = IPv6Address(parts[3]) {
-            tunneled = SplitTunnelDestination.isTunneled(ipv6: Array(address.rawValue))
+            tunneled = destination.isTunneled(ipv6: Array(address.rawValue))
         }
         let verdict = SplitTunnelFlowDecision.verdict(
             signingIdentifier: parts[2],
             destinationTunneled: tunneled,
             isBound: false,
-            matcher: SplitTunnelAppMatcher(excludedApps: fields(parts[1]))
+            matcher: matcher
         )
         print("flow \(parts[2]) \(parts[3]) tunneled=\(tunneled.map { String($0) } ?? "nil") verdict=\(verdict == .relay ? "relay" : "decline")")
     default:
@@ -340,6 +357,7 @@ while let line = readLine() {
 		filepath.Join(sourceRoot, "app/extension/TunnelIpv6Routes.swift"),
 		filepath.Join(sourceRoot, "app/extension/TunnelLocalStateIdentity.swift"),
 		filepath.Join(sourceRoot, "app/network/Shared/SplitTunnel/SplitTunnelFlowDecision.swift"),
+		filepath.Join(sourceRoot, "app/network/Shared/SplitTunnel/SplitTunnelProxyConfiguration.swift"),
 		filepath.Join(temporary, "main.swift"), "-o", program)
 	return program
 }
@@ -409,7 +427,7 @@ func tunnelLocalRoutesPlans(t *testing.T, program string, modes []tunnelLocalRou
 	inputs := []string{}
 	for _, mode := range modes {
 		inputs = append(inputs, strings.Join([]string{
-			"plan", mode.name, bit(mode.capture), bit(mode.interceptor),
+			"plan", mode.name, bit(mode.capture), bit(mode.dnsClaimed),
 			tunnelLocalRoutesIpv4Address, tunnelLocalRoutesIpv6Address,
 			strconv.Itoa(tunnelLocalRoutesIpv6PrefixLength), strconv.Itoa(tunnelLocalRoutesMtu),
 			strings.Join(excludedIpv4, ","), strings.Join(excludedIpv6, ","), strings.Join(dnsServers, ","), gate,
@@ -522,14 +540,15 @@ func tunnelLocalRoutesPrefixes(t *testing.T, routes []string) []netip.Prefix {
 	return prefixes
 }
 
-// The proxy's answer for each flow: "<identifier> <address>" to
+// The proxy's answer for each flow, with the sdk's lists in its
+// configuration: "<identifier> <address>" to
 // "tunneled=<true|false|nil> verdict=<relay|decline>".
-func tunnelLocalRoutesFlows(t *testing.T, program string, excludedApps []string, signingIdentifiers []string, addrs []string) map[string]string {
+func tunnelLocalRoutesFlows(t *testing.T, program string, excludedIpv4 []string, excludedIpv6 []string, excludedApps []string, signingIdentifiers []string, addrs []string) map[string]string {
 	t.Helper()
 	inputs := []string{}
 	for _, signingIdentifier := range signingIdentifiers {
 		for _, addr := range addrs {
-			inputs = append(inputs, strings.Join([]string{"flow", strings.Join(excludedApps, ","), signingIdentifier, addr}, "|"))
+			inputs = append(inputs, strings.Join([]string{"flow", strings.Join(excludedApps, ","), signingIdentifier, addr, strings.Join(excludedIpv4, ","), strings.Join(excludedIpv6, ",")}, "|"))
 		}
 	}
 	output := tunnelLocalRoutesRun(t, strings.Join(inputs, "\n")+"\n", program)
@@ -564,7 +583,11 @@ func TestTunnelLocalRoutesComeFromTheSdk(t *testing.T) {
 		"let capture = device.tunnelCapturesTraffic(connectIntended)",
 		"let excludedRoutesIpv4 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv4()) : []",
 		"let excludedRoutesIpv6 = capture ? sdkRouteStrings(SdkGetTunnelExcludedRoutesIpv6()) : []",
-		"let dnsServers = capture ? self.tunnelDnsServers(device: device) : []",
+		// the device's DNS only when the plan captures; the stand-ins while a
+		// connect hold captures with none claimed (owner 2026-12-18,
+		// tunnelPlanDnsServers, ConnectStartHoldTests)
+		"let dnsServers = tunnelPlanDnsServers(",
+		"deviceServers: capture ? self.tunnelDnsServers(device: device) : [],",
 		"capture: capture,",
 		"excludedRoutesIpv4: excludedRoutesIpv4,",
 		"excludedRoutesIpv6: excludedRoutesIpv6,",
@@ -797,10 +820,11 @@ func TestTunnelLocalRoutesFixturesAgreeWithTheSdk(t *testing.T) {
 // families' default routes still capture everything else, the tunnel keeps
 // its own addresses, and DNS goes to the tunnel resolver. A tunnel up only to
 // provide installs no routes and no DNS, so everything keeps its native path.
-// While no exit answers DNS (connecting, or the kill switch with no exit) the
-// tunnel claims no DNS servers and the system's own configuration answers,
-// which is today's behavior (TunnelLocalStateIdentity.swift
-// tunnelOwnedDnsServers).
+// The tunnel claims DNS whenever the sdk does (TunnelLocalStateIdentity.swift
+// tunnelOwnedDnsServers): with an exit, and with the kill switch holding
+// traffic and no exit, so a lookup is held in the tunnel and never reaches the
+// local network's resolver. Only while connecting with the kill switch off,
+// routed locally, does the system's own configuration answer.
 func TestTunnelLocalRoutesEveryModeKeepsTheLocalNetworkOffTheTunnel(t *testing.T) {
 	excludedIpv4, excludedIpv6 := tunnelLocalRoutesSdkLists(t)
 	program := tunnelLocalRoutesProbe(t)
@@ -839,7 +863,7 @@ func TestTunnelLocalRoutesEveryModeKeepsTheLocalNetworkOffTheTunnel(t *testing.T
 				t.Errorf("%s: %s goes %s, want %s", mode.name, probe, path, want)
 			}
 		}
-		if mode.capture && mode.interceptor {
+		if mode.capture && mode.dnsClaimed {
 			if !plan.dnsSettings || !slices.Equal(plan.dnsServers, tunnelLocalRoutesDnsStandIns) || !slices.Equal(plan.matchDomains, []string{""}) {
 				t.Errorf("%s: dns %t %v match %q, want the tunnel's %v for every domain", mode.name, plan.dnsSettings, plan.dnsServers, plan.matchDomains, tunnelLocalRoutesDnsStandIns)
 			}
@@ -849,7 +873,7 @@ func TestTunnelLocalRoutesEveryModeKeepsTheLocalNetworkOffTheTunnel(t *testing.T
 				}
 			}
 		} else if plan.dnsSettings {
-			t.Errorf("%s: dns %v, want none while no exit answers it", mode.name, plan.dnsServers)
+			t.Errorf("%s: dns %v, want none while no stand-in answers or holds it", mode.name, plan.dnsServers)
 		}
 	}
 
@@ -862,7 +886,7 @@ func TestTunnelLocalRoutesEveryModeKeepsTheLocalNetworkOffTheTunnel(t *testing.T
 			continue
 		}
 		signingIdentifiers := []string{mode.excludedApps[0], "com.example.other"}
-		flows := tunnelLocalRoutesFlows(t, program, mode.excludedApps, signingIdentifiers, append(slices.Clone(tunnelLocalRoutesLocalProbes), "192.0.2.1", "2001:db8::1"))
+		flows := tunnelLocalRoutesFlows(t, program, excludedIpv4, excludedIpv6, mode.excludedApps, signingIdentifiers, append(slices.Clone(tunnelLocalRoutesLocalProbes), "192.0.2.1", "2001:db8::1"))
 		for _, probe := range tunnelLocalRoutesLocalProbes {
 			for _, signingIdentifier := range signingIdentifiers {
 				if answer := flows[signingIdentifier+" "+probe]; answer != "tunneled=false verdict=decline" {
@@ -926,7 +950,7 @@ func TestTunnelLocalRoutesExclusionsRideWithTheDefaultRoutes(t *testing.T) {
 		}
 	}
 	// a plan that does not capture, handed everything a capturing one gets
-	handed := []tunnelLocalRoutesMode{{name: "provide only, handed the lists and an interceptor", capture: false, interceptor: true}}
+	handed := []tunnelLocalRoutesMode{{name: "provide only, handed the lists and claimed dns", capture: false, dnsClaimed: true}}
 	for _, plan := range tunnelLocalRoutesPlans(t, program, handed, excludedIpv4, excludedIpv6, tunnelLocalRoutesDnsStandIns, "handed") {
 		if len(plan.ipv4Included)+len(plan.ipv4Excluded)+len(plan.ipv6Included)+len(plan.ipv6Excluded) != 0 || plan.dnsSettings {
 			t.Errorf("%s: routes %v %v %v %v dns %v, want none", plan.mode, plan.ipv4Included, plan.ipv4Excluded, plan.ipv6Included, plan.ipv6Excluded, plan.dnsServers)
@@ -966,7 +990,7 @@ func TestTunnelLocalRoutesSharedAddressSpaceStaysOffTheTunnel(t *testing.T) {
 	}
 	// the proxy declines it too, so an excluded app's flow there follows the
 	// same excluded route
-	flows := tunnelLocalRoutesFlows(t, program, []string{"com.example.excluded"}, []string{"com.example.excluded"}, []string{"100.64.0.1", "100.127.255.254"})
+	flows := tunnelLocalRoutesFlows(t, program, excludedIpv4, excludedIpv6, []string{"com.example.excluded"}, []string{"com.example.excluded"}, []string{"100.64.0.1", "100.127.255.254"})
 	for flow, answer := range flows {
 		if answer != "tunneled=false verdict=decline" {
 			t.Errorf("the proxy answers %s with %q, want tunneled=false verdict=decline", flow, answer)
@@ -974,14 +998,14 @@ func TestTunnelLocalRoutesSharedAddressSpaceStaysOffTheTunnel(t *testing.T) {
 	}
 }
 
-// The macOS split-tunnel proxy's own idea of what the tunnel captures
-// (SplitTunnelDestination) keeps up with the sdk's list: it declines the first
-// and last address of every excluded range, so an excluded app's local flow
-// takes the excluded route like any other app's, and it relays the
-// documentation addresses and the DNS stand-ins, which the tunnel captures.
-// The proxy also declines 0.0.0.0/8, 127.0.0.0/8, 240.0.0.0/4 and the
-// unspecified and loopback IPv6 addresses, which the tunnel's routes capture
-// or the system never routes; those are not checked here.
+// The macOS split-tunnel proxy's idea of what the tunnel captures
+// (SplitTunnelDestination) is the sdk's list, as the app hands it in the
+// proxy's configuration: it declines the first and last address of every
+// excluded range, so an excluded app's local flow takes the excluded route
+// like any other app's, and it relays the documentation addresses and the DNS
+// stand-ins, which the tunnel captures. The proxy also declines 0.0.0.0/8,
+// 127.0.0.0/8 and the unspecified and loopback IPv6 addresses, which the
+// system never routes; those are not checked here.
 func TestTunnelLocalRoutesSplitTunnelProxyDeclinesEveryLocalDestination(t *testing.T) {
 	excludedIpv4, excludedIpv6 := tunnelLocalRoutesSdkLists(t)
 	probes := []string{}
@@ -999,7 +1023,7 @@ func TestTunnelLocalRoutesSplitTunnelProxyDeclinesEveryLocalDestination(t *testi
 		}
 	}
 	captured := []string{"192.0.2.1", "198.51.100.1", "203.0.113.1", "2001:db8::1", "2001:db8:ffff::1", "65.49.70.65", "2001:db8::65:49:70:65"}
-	flows := tunnelLocalRoutesFlows(t, tunnelLocalRoutesProbe(t), []string{"com.example.excluded"}, []string{"com.example.excluded"}, append(slices.Clone(probes), captured...))
+	flows := tunnelLocalRoutesFlows(t, tunnelLocalRoutesProbe(t), excludedIpv4, excludedIpv6, []string{"com.example.excluded"}, []string{"com.example.excluded"}, append(slices.Clone(probes), captured...))
 	for _, probe := range probes {
 		if answer := flows["com.example.excluded "+probe]; answer != "tunneled=false verdict=decline" {
 			t.Errorf("the proxy answers %s, inside the sdk's excluded routes, with %q, want tunneled=false verdict=decline", probe, answer)
@@ -1048,5 +1072,30 @@ func TestTunnelLocalRoutesNoTunnelBeforeSignIn(t *testing.T) {
 	}
 	if strings.Contains(start, "setTunnelNetworkSettings(") || strings.Count(provider, ".setTunnelNetworkSettings(") != 1 {
 		t.Error("the provider applies settings outside its one plan apply")
+	}
+}
+
+// The provider's DNS gate asks the sdk's claim (getTunnelDnsClaimed), which
+// also holds while the kill switch holds traffic with no exit, both where it
+// builds the plan's DNS servers and where it notices a change of the claim to
+// apply the settings again. Fails before: it asked
+// getTunnelDnsInterceptorActive, so with the kill switch on and no exit the
+// tunnel captured every packet but left the system on the local network's
+// resolver, outside the tunnel, and every lookup went to the local network in
+// the clear (support inbox 10136 sweep).
+func TestTunnelDnsGateAsksTheSdkClaim(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("app", "extension", "PacketTunnelProvider.swift"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(source)
+	if strings.Contains(text, "getTunnelDnsInterceptorActive()") {
+		t.Error("the provider gates its DNS on the interceptor alone, not the sdk's claim")
+	}
+	if count := strings.Count(text, "device.getTunnelDnsClaimed()"); count != 2 {
+		t.Errorf("the provider asks the sdk's claim %d times, want 2: the plan's DNS servers and the readiness reapply", count)
+	}
+	if !strings.Contains(text, "dnsClaimed: device.getTunnelDnsClaimed(),") {
+		t.Error("the plan's DNS servers do not follow the sdk's claim")
 	}
 }

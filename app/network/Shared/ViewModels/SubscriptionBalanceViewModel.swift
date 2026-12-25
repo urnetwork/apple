@@ -58,8 +58,26 @@ class SubscriptionBalanceViewModel: ObservableObject {
     @Published private(set) var purchaseConfirmationTimedOut: Bool = false
     
     private var active = false
-    /// A balance was applied this session (applyBalance).
-    private var balanceLoaded = false
+    /// A balance was applied this session (applyBalance): the figures show it
+    /// from then on, through a later failed read too.
+    @Published private(set) var balanceLoaded = false
+
+    /**
+     * The balance figures' state: the usage bar's split and its Daily Data
+     * Balance. The balance once a read loaded it, a spinner while the first
+     * read is on its way, and the failure with a retry once a read failed, or
+     * ran past the sdk controller's deadline, with none loaded. The figures
+     * used to print "0 B" before the server answered, and a read whose answer
+     * never came back kept them there (monitor alert 213); the sdk now fails
+     * such a read at its deadline (SubscriptionBalanceViewController).
+     */
+    var balanceFiguresLoad: SectionLoad {
+        SectionLoad.of(
+            hasData: balanceLoaded,
+            settled: balanceLoaded,
+            failed: errorFetchingSubscriptionBalance
+        )
+    }
     
     @Published private(set) var usedBalanceByteCount: Int = 0
     @Published private(set) var pendingByteCount: Int = 0
@@ -73,7 +91,8 @@ class SubscriptionBalanceViewModel: ObservableObject {
      */
     @Published private(set) var isGuest: Bool = false
     /// A balance read succeeded this session, so `isGuest` is the server's
-    /// answer and not the default (GuestAccount.isGuestKnown).
+    /// answer and not the default: the plans for Burner and Bot wait for it
+    /// (ComputePlans.guestId).
     @Published private(set) var isGuestKnown: Bool = false
     @Published private(set) var earlyAccess: EarlyAccessState?
 
@@ -83,6 +102,14 @@ class SubscriptionBalanceViewModel: ObservableObject {
         earlyAccess = nil
         _ = await balanceController.refresh()
     }
+
+    /**
+     * The server takes this network's payment while it is a guest
+     * (`guest_can_pay`), so it pays first and adds a sign-in after
+     * (guestSignInAsked). False until the server says so, and always with an
+     * older one, where a guest adds the sign-in first (GuestAccount).
+     */
+    @Published private(set) var guestCanPay: Bool = false
 
     private let refreshJwt: () -> Void
     /// Reports a loaded balance's Pro to the sdk's decision (DeviceManager's
@@ -187,9 +214,29 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// the plan cards' notice in every build: set exactly while the sdk's
     /// subscription state carries one (see PaymentPastDue).
     @Published private(set) var paymentPastDue: PaymentPastDue?
+    /// Another plan beside a crypto payment, for the plan cards' notice in
+    /// every build (see OtherPlan); nil too once the user closed it.
+    @Published private(set) var otherPlan: OtherPlan?
     /// The free trial's status line on the plan cards (TrialStatusLine), while
     /// the network is in a store's free trial.
     @Published private(set) var trialStatus: TrialStatus?
+    /// A guest that has paid is asked to add a sign-in now, by the sdk: right
+    /// after the payment and at every start until there is one, unless it was
+    /// put off since this start (GuestPaidSignInPresenter).
+    @Published private(set) var guestSignInAsked = false
+    /// Counts what the sdk's subscription state took in. A view that asks it
+    /// (buyProOffer, planNote) is drawn again as it changes.
+    @Published private(set) var subscriptionStateRevision = 0
+    /// Hears whether a sign out would lose what the guest paid for, each time
+    /// the state changes once a balance was read (GuestPaidSignOut). Before
+    /// that it hears nothing: a window opened anew must not take back what the
+    /// one before it read.
+    var onAsksBeforeSignOut: ((Bool) -> Void)? {
+        didSet {
+            tellAsksBeforeSignOut()
+        }
+    }
+    private var subscriptionStateHasBalance = false
 
     /// The sdk's subscription state for this session (SubscriptionState): every
     /// balance read here is fed to it, and the notice and the trial come from it.
@@ -361,6 +408,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
     /// details the trial needs come later, as a change.
     func applySubscriptionState(_ result: SdkSubscriptionBalanceResult) {
         subscriptionState.updateBalance(result)
+        subscriptionStateHasBalance = true
         publishSubscriptionState()
     }
 
@@ -374,13 +422,63 @@ class SubscriptionBalanceViewModel: ObservableObject {
     private func publishSubscriptionState() {
         let state = subscriptionState.state
         if state.paymentPastDue != paymentPastDue { paymentPastDue = state.paymentPastDue }
+        if state.otherPlan != otherPlan { otherPlan = state.otherPlan }
         if state.trial != trialStatus { trialStatus = state.trial }
+        let asked = state.guestSignIn == SdkGuestSignInAfterPayment
+        if asked != guestSignInAsked { guestSignInAsked = asked }
+        subscriptionStateRevision += 1
+        tellAsksBeforeSignOut()
+    }
+
+    private func tellAsksBeforeSignOut() {
+        guard subscriptionStateHasBalance else {
+            return
+        }
+        onAsksBeforeSignOut?(subscriptionState.asksBeforeSignOut)
+    }
+
+    /// The button that sells Pro beside the plan shown, nil for none.
+    func buyProOffer(_ shownPlan: ShownPlan) -> BuyProOffer? {
+        subscriptionState.buyProOffer(shownPlan: shownPlan.sdkPlan)
+    }
+
+    /// The line under the button that buys a plan, nil for none: a plan bought
+    /// while there is paid time left starts when that ends.
+    func planNote(_ plan: PaymentOption, card: Bool) -> String? {
+        SubscriptionStateText.buyProNote(subscriptionState.planNote(yearly: plan == .yearly, card: card))
+    }
+
+    /// The user put the request to add a sign-in off: it comes back at the next
+    /// start.
+    func putOffGuestSignIn() {
+        subscriptionState.putOffGuestSignIn()
+    }
+
+    /**
+     * The email or phone this network added before without entering its code,
+     * which the request to add a sign-in goes on with; "" for none, also when
+     * the account could not be read (the sign-in methods show then). Read from
+     * the account only where the sdk could name one: a network with something
+     * paid for and no guest any more.
+     */
+    func guestSignInCodeUserAuth() async -> String {
+        guard subscriptionState.asksBeforeSignOut, !isGuest else {
+            return ""
+        }
+        let user = try? await urApiService.networkUser()
+        return subscriptionState.guestSignInCodeUserAuth(user)
     }
 
     /// A screen that shows the plan opened: the sdk reads the subscription's
     /// details again (the trial's end and price, and whether it renews).
     func refreshSubscriptionState() {
         subscriptionState.refresh()
+    }
+
+    /// The user closed the other-plan notice: the sdk keeps it closed, and its
+    /// state comes back without it.
+    func closeOtherPlanNotice() {
+        subscriptionState.closeOtherPlanNotice()
     }
 
     /// The past-due notice's link, with a one-time auth code made for it (see
@@ -495,6 +593,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
         // own, and the raw difference could print "-N B"
         self.usedBalanceByteCount = Int(SdkUsedBalanceByteCount(result))
         self.startBalanceByteCount = Int(result.startBalanceByteCount)
+        self.guestCanPay = result.guestCanPay
         self.isGuest = result.guest
         if !self.isGuestKnown {
             self.isGuestKnown = true
@@ -591,7 +690,10 @@ class SubscriptionBalanceViewModel: ObservableObject {
      * Start the post-purchase confirmation on the SDK controller: a plan
      * purchase (every purchase this app makes gives Pro), confirmed on the
      * server's Pro with data left, the rule this poll always used. A network
-     * already Pro (a store's renewal, a restore) confirms at the next read.
+     * already Pro (a store's renewal, a restore) confirms at the next read. A
+     * payment on an account that already was Pro (purchaseAwaitsCredit) is not
+     * confirmed by that Pro: the balance has to grow, or the store hear that
+     * the payment is credited (purchaseCredited), within the sdk's budget.
      */
     func startPolling() {
 
@@ -603,6 +705,26 @@ class SubscriptionBalanceViewModel: ObservableObject {
         }
         self.setIsPolling(true)
 
+        if purchaseAwaitsCredit() {
+            balanceController.startPurchaseConfirmation()
+        } else {
+            balanceController.startPlanPurchaseConfirmation()
+        }
+    }
+
+    /// Whether the purchase being confirmed was made on an account that already
+    /// was Pro, and is not known to be credited (MainView: the stores').
+    var purchaseAwaitsCredit: () -> Bool = { false }
+    /// Runs when the server's balance confirmed the purchase.
+    var onPurchaseConfirmed: (() -> Void)?
+
+    /// The server said the payment being confirmed is credited: the next read,
+    /// which also refreshes the jwt, ends the confirmation.
+    func purchaseCredited() {
+        guard isPolling else {
+            clearPurchaseConfirmationTimeout()
+            return
+        }
         balanceController.startPlanPurchaseConfirmation()
     }
 
@@ -616,6 +738,7 @@ class SubscriptionBalanceViewModel: ObservableObject {
             // the read that confirmed it is applied (applyBalance), which also
             // refreshes the jwt to pro
             endPurchaseConfirmation()
+            onPurchaseConfirmed?()
         case SdkPurchaseConfirmationStateConfirmationGaveUp:
             /**
              * Give up waiting for the server to confirm the purchase. The money was
@@ -648,6 +771,8 @@ class SubscriptionBalanceViewModel: ObservableObject {
      * reflects. GuestPurchaseGate opens the add-sign-in sheet from this.
      */
     func serverRefusedGuestPurchase() {
+        // refused as a guest, whatever the last balance said
+        guestCanPay = false
         isGuest = true
     }
 
@@ -704,7 +829,10 @@ protocol SubscriptionBalanceControlling: AnyObject {
     /// Reads now and returns once a read made after the call has settled:
     /// true when it loaded, false when it failed or the session ended.
     func refresh() async -> Bool
+    /// Confirms on the server's Pro with data left.
     func startPlanPurchaseConfirmation()
+    /// Confirms on what changed since the last loaded balance: Pro, or more data.
+    func startPurchaseConfirmation()
     func cancelPurchaseConfirmation()
     func clearPurchaseConfirmation()
 }
@@ -793,6 +921,10 @@ final class SdkSubscriptionBalance: SubscriptionBalanceControlling {
 
     func startPlanPurchaseConfirmation() {
         controller?.startPlanPurchaseConfirmation()
+    }
+
+    func startPurchaseConfirmation() {
+        controller?.startPurchaseConfirmation()
     }
 
     func cancelPurchaseConfirmation() {

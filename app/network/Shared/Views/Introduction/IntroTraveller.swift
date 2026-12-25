@@ -54,7 +54,7 @@ struct IntroTraveller: View {
                         routeStop("You", color: .urLightBlue, leading: true)
                         Spacer()
                         ZStack {
-                            if !connector.floating {
+                            if connector.flight.holder == .route {
                                 IntroConnectorMark()
                             }
                         }

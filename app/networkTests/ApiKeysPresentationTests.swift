@@ -10,6 +10,7 @@ import Testing
 import UIKit
 #endif
 @testable import URnetwork
+import URnetworkSdk
 
 /**
  * What Account > API keys says: a row's name (Unnamed key without one), its
@@ -228,6 +229,23 @@ struct ApiKeysPresentationTests {
         #expect(!ApiKeyCreateStep.creating.closesFreely)
         #expect(!ApiKeyCreateStep.created(ApiKeyCreatedItem(id: Self.olderKey, name: "a", apiKey: "urn_TESTONLY")).closesFreely)
         #expect(ApiKeysFailure.create == "Couldn't create the API key. Try again.")
+    }
+
+    // each failure is worded by the sdk's kind of its call's error (owner
+    // 2026-12-15): a create whose outcome is unknown says its secret can't be
+    // shown; a call never sent for want of the network credential says to
+    // sign in again (alert 239); a busy server says so; never the call's text
+    @Test func eachFailureIsWordedByTheSdksKind() {
+        #expect(ApiKeysFailure.create(kind: SdkApiErrorKindOutcomeUnknown) == "We couldn't confirm the API key was created. If a new key appears in the list, its secret can't be shown again: delete it and create another.")
+        #expect(ApiKeysFailure.create(kind: SdkApiErrorKindInProgress) == ApiKeysFailure.create(kind: SdkApiErrorKindOutcomeUnknown))
+        #expect(ApiKeysFailure.create(kind: SdkApiErrorKindNotSent) == "Sign in again, then try once more.")
+        #expect(ApiKeysFailure.create(kind: SdkApiErrorKindRetryShortly) == "The service is busy right now. Try again in a moment.")
+        #expect(ApiKeysFailure.create(kind: SdkApiErrorKindFailed) == ApiKeysFailure.create)
+        #expect(ApiKeysFailure.create(kind: "") == ApiKeysFailure.create)
+        #expect(ApiKeysFailure.load(kind: SdkApiErrorKindNotSent) == "Sign in again, then try once more.")
+        #expect(ApiKeysFailure.load(kind: SdkApiErrorKindFailed) == ApiKeysFailure.load)
+        #expect(ApiKeysFailure.delete(kind: SdkApiErrorKindNotSent) == "Sign in again, then try once more.")
+        #expect(ApiKeysFailure.delete(kind: SdkApiErrorKindOutcomeUnknown) == ApiKeysFailure.delete)
     }
 
     @Test func theConfirmationNamesTheKey() {

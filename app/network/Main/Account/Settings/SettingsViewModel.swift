@@ -60,6 +60,34 @@ struct DeleteAccountSubscription: Equatable {
     }
 }
 
+/// The page that cancels a store's subscription, the sdk's
+/// AccountDeletionViewController.CancelPage: the page to open, or the line
+/// that says why there is none. The Stripe billing portal needs the network
+/// credential; when the server rejected it, or the api no longer holds it, the
+/// controller answers sign_in_again, which no retry fixes, so the line says to
+/// sign in again, as the apps say for not_sent (owner 2026-12-17).
+enum SubscriptionCancelPage: Equatable {
+    case opened(URL)
+    case failed(String)
+
+    /// The controller's answer: its url, or "" with an
+    /// SdkAccountDeletionCancelPageError* id.
+    static func of(url: String, errorId: String) -> SubscriptionCancelPage {
+        if errorId == SdkAccountDeletionCancelPageErrorNone, !url.isEmpty, let page = URL(string: url) {
+            return .opened(page)
+        }
+        if errorId == SdkAccountDeletionCancelPageErrorSignInAgain {
+            return .failed(String(localized: "Sign in again, then try once more."))
+        }
+        return unavailable
+    }
+
+    /// No page could be made: tapping again may work.
+    static var unavailable: SubscriptionCancelPage {
+        .failed(String(localized: "Couldn't open the subscription portal. Please try again."))
+    }
+}
+
 /// Delete account's warning about store subscriptions, the sdk's
 /// AccountDeletionSnapshot. A subscription keeps billing after its account is
 /// deleted, so the deletion's confirmation names each one that will bill the
@@ -405,15 +433,15 @@ extension SettingsView {
         
         /// The page that cancels the store's subscription, the controller's
         /// CancelPage: the store's page, or a Stripe billing portal made now,
-        /// which expires minutes later, so the caller opens it at once. Nil
-        /// when none could be made.
-        func cancelPage(_ store: String) async -> URL? {
+        /// which expires minutes later, so the caller opens it at once; or
+        /// the line that says why none could be made (SubscriptionCancelPage).
+        func cancelPage(_ store: String) async -> SubscriptionCancelPage {
             guard let controller = accountDeletionController else {
-                return nil
+                return .unavailable
             }
             return await withCheckedContinuation { continuation in
                 controller.cancelPage(store, callback: AccountDeletionCancelPageAnswer { url, errorId in
-                    continuation.resume(returning: errorId == SdkAccountDeletionCancelPageErrorNone ? URL(string: url) : nil)
+                    continuation.resume(returning: SubscriptionCancelPage.of(url: url, errorId: errorId))
                 })
             }
         }
@@ -535,7 +563,9 @@ extension SettingsView {
             } catch(let error) {
                 self.isGeneratingSeedphrase = false
                 self.presentSeedphraseConfirmation = false
-                self.seedphraseError = error.localizedDescription
+                // never the call's own text (owner decision 5)
+                self.seedphraseError = Self.generateSeedphraseFailureText(error)
+                recheckNetworkUserIfUnsure(error)
             }
         }
         
@@ -556,7 +586,43 @@ extension SettingsView {
             } catch(let error) {
                 self.isRegeneratingSeedphrase = false
                 self.presentSeedphraseConfirmation = false
-                self.seedphraseError = error.localizedDescription
+                // never the call's own text (owner decision 5)
+                self.seedphraseError = Self.regenerateSeedphraseFailureText(error)
+                recheckNetworkUserIfUnsure(error)
+            }
+        }
+
+        /// A seedphrase generate that failed: the server's words for a
+        /// refusal it worded, couldn't confirm for an unknown outcome (the
+        /// screen then offers Regenerate if one was made), busy, sign in
+        /// again, else it couldn't make one.
+        nonisolated static func generateSeedphraseFailureText(_ error: Error) -> String {
+            apiFailureText(
+                error,
+                failed: String(localized: "Couldn't make a recovery phrase. Try again."),
+                outcomeUnknown: String(localized: "We couldn't confirm whether a recovery phrase was made. Wait a moment, then check this screen before trying again: if it offers Regenerate, one was made.")
+            )
+        }
+
+        /// The same for a regenerate, whose unknown outcome may have replaced
+        /// the phrase: a new one now is the safe way on.
+        nonisolated static func regenerateSeedphraseFailureText(_ error: Error) -> String {
+            apiFailureText(
+                error,
+                failed: String(localized: "Couldn't make a new recovery phrase. Try again."),
+                outcomeUnknown: String(localized: "We couldn't confirm whether a new recovery phrase was made. Your previous phrase may no longer work. Make a new one now.")
+            )
+        }
+
+        /// A change whose outcome is unknown may have happened: the network
+        /// user's sign-in methods are read again, so the screen the line
+        /// points to is current.
+        private func recheckNetworkUserIfUnsure(_ error: Error) {
+            guard ApiFailure.of(error)?.outcomeUnknown == true else {
+                return
+            }
+            Task { [weak self] in
+                _ = await self?.networkUserViewModel?.refreshNetworkUser()
             }
         }
         
@@ -599,8 +665,21 @@ extension SettingsView {
                 }
             } catch(let error) {
                 self.isRemovingAuth = false
-                self.removeAuthError = error.localizedDescription
+                // never the call's own text (owner decision 5)
+                self.removeAuthError = Self.removeAuthFailureText(error)
+                recheckNetworkUserIfUnsure(error)
             }
+        }
+
+        /// A sign-in method's remove that failed: the server's words for a
+        /// refusal it worded, couldn't confirm for an unknown outcome, busy,
+        /// sign in again, else it couldn't remove it.
+        nonisolated static func removeAuthFailureText(_ error: Error) -> String {
+            apiFailureText(
+                error,
+                failed: String(localized: "We couldn't remove the sign-in method. Try again."),
+                outcomeUnknown: String(localized: "We couldn't confirm the change to your sign-in methods. Check the list before trying again.")
+            )
         }
         
     }

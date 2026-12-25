@@ -15,6 +15,7 @@
 //  (WalletSignatureMismatchError).
 //
 
+import AuthenticationServices
 import Foundation
 import URnetworkSdk
 
@@ -53,11 +54,33 @@ func signInErrorWords(for error: Error) -> String? {
     return words.isEmpty ? nil : words
 }
 
+/// The line for a failed sign-in call by the sdk's kind of its error
+/// (SdkSignInFailureKindForError), whose text is never shown: too many tries
+/// for the api's attempt limit or the edge's own (a 429), could not connect
+/// for no answer, busy for a 503; nil for any other failure, which keeps the
+/// screen's own line. The api's attempt limit read as the generic line, so a
+/// person tried again on every device and each try was refused and counted
+/// again (support inbox 10236). No line tells whether an account exists.
+/// `error` is the call's error as the sdk handed it over.
+func signInCallFailureText(for error: Error) -> String? {
+    switch SdkSignInFailureKindForError(error) {
+    case SdkSignInFailureKindTooManyTries:
+        return String(localized: "Too many tries. Please try again later.")
+    case SdkSignInFailureKindUnreachable:
+        return String(localized: "Could not connect. Check your internet connection and try again.")
+    case SdkSignInFailureKindBusy:
+        return String(localized: "The service is busy right now. Try again in a moment.")
+    default:
+        return nil
+    }
+}
+
 /// A sign-in screen's line for a failed sign-in, on every path (password,
 /// code, recovery phrase, create network, verify, single sign-on):
 /// `failureMessage` (a wallet's words for a signature from another account),
 /// the account's cap of active sessions, the server's words for a refusal it
-/// worded (signInErrorWords), else the screen's `generic` line.
+/// worded (signInErrorWords), the line for a failed call's kind
+/// (signInCallFailureText), else the screen's `generic` line.
 func signInFailureText(
     _ error: Error,
     failureMessage: String? = nil,
@@ -66,18 +89,27 @@ func signInFailureText(
     failureMessage
         ?? SessionLimitReachedError.message(for: error)
         ?? signInErrorWords(for: error)
+        ?? signInCallFailureText(for: error)
         ?? generic
 }
 
 /// The add sign-in method sheet's line for a failed AddAuth: the server's
-/// words for a refusal it worded, `generic` for a refusal without them, and
-/// the error's own description for anything else (a wallet signature from
-/// another account, a request that failed).
+/// words for a refusal it worded, `generic` for a refusal without them; a
+/// wallet signature from another account, and Apple's own sign-in failure,
+/// keep their words; and a request that failed is worded by the sdk's kind
+/// of its error, never its own text (owner 2026-12-15, decision 5).
 func addAuthFailureText(_ error: Error, generic: String) -> String {
-    guard error is SignInRefusedError else {
+    if error is SignInRefusedError {
+        return SignInRefusedError.text(for: error) ?? generic
+    }
+    if error is WalletSignatureMismatchError || (error as NSError).domain == ASAuthorizationError.errorDomain {
         return error.localizedDescription
     }
-    return SignInRefusedError.text(for: error) ?? generic
+    return apiFailureText(
+        error,
+        failed: String(localized: "We couldn't add the sign-in method. Try again."),
+        outcomeUnknown: String(localized: "We couldn't confirm the change to your sign-in methods. Check the list before trying again.")
+    )
 }
 
 extension BrowserSso.Failure {

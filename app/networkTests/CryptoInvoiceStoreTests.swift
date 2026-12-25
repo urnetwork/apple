@@ -196,6 +196,23 @@ struct CryptoInvoiceStoreTests {
         #expect(fresh.methodRow(tabs: tabs).tabChoices["more_coins"] == .eth)
     }
 
+    // A surface opened to pay with crypto starts on a coin: the first tab's
+    // that can be chosen, unless a coin was chosen before.
+    @Test func openingToPayWithCryptoChoosesACoinOnce() {
+        let store = makeStore()
+        let tabs = CryptoPaymentRulesTests.tabs("xmr", "btc")
+        #expect(store.methodRow(tabs: tabs).selected == .card)
+        store.chooseCoin(tabs: tabs)
+        #expect(store.methodRow(tabs: tabs).selected == .xmr)
+        store.choose(.btc)
+        store.chooseCoin(tabs: tabs)
+        #expect(store.methodRow(tabs: tabs).selected == .btc)
+        // no coin to pay with: Card stays
+        store.choose(.card)
+        store.chooseCoin(tabs: CryptoPaymentRulesTests.tabs())
+        #expect(store.methodRow(tabs: tabs).selected == .card)
+    }
+
     // The coin remembered on the device counts as the one chosen in its tab,
     // as a pick does: remembered SOL, a tap on Zcash, then a tap on More
     // coins gets SOL back, where it once fell back to TAO, its first coin.
@@ -307,8 +324,7 @@ struct CryptoInvoiceStoreTests {
         #expect(store.unavailableMethods.isEmpty)
         #expect(!store.isPresented)
         // the surface words it as the card checkout's refusals read
-        #expect(CheckoutRefusal.message(code: "offer_unavailable", words: "The welcome offer has ended.", screenLine: "Something went wrong. Please try again later.")
-            == "Something went wrong. Please try again later.\nThe welcome offer has ended.")
+        #expect(store.refusal.map(CheckoutRefusal.refusal) == "\(CheckoutRefusal.notChargedLine)\nThe welcome offer has ended.")
 
         // a new pick or a reset clears it
         store.choose(.card)
@@ -320,6 +336,8 @@ struct CryptoInvoiceStoreTests {
         store.startInvoice(.xmr, plan: "yearly", storefrontCountry: nil)
         controller.emit(Self.failed("", "timeout"))
         #expect(store.refusal == CryptoPurchaseRefusal(code: "", message: "timeout"))
+        // no invoice was shown, so nothing was charged; never the call's text
+        #expect(store.refusal.map(CheckoutRefusal.refusal) == CheckoutRefusal.startUnknownLine)
         #expect(log.events == [CryptoPurchaseEvent(kind: .failed(errorClass: "transport"), method: .xmr, plan: "yearly", priceUsd: -1)])
     }
 

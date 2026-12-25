@@ -17,6 +17,8 @@ struct SettingsForm_macOS: View {
     @EnvironmentObject var subscriptionManager: AppStoreSubscriptionManager
     @EnvironmentObject var subscriptionBalanceViewModel: SubscriptionBalanceViewModel
     @EnvironmentObject var sidecarShell: SidecarShell
+    // what the row that leads to hosted proxies says and opens
+    @EnvironmentObject var proFeaturesNoticeStore: ProFeaturesNoticeStore
     #if DIRECT_DOWNLOAD
     // the direct-download build updates itself from the official releases
     // (DirectUpdater); the App Store build updates through the store
@@ -38,6 +40,8 @@ struct SettingsForm_macOS: View {
     // confirmation (SettingsView.ViewModel): Delete account waits
     let isCheckingDeleteAccountSubscriptions: Bool
     let navigate: (AccountNavigationPath) -> Void
+    // Get Pro on the hosted proxies row: the connect screen's upgrade sheet
+    let openUpgradeSheet: () -> Void
     let provideEnabled: Bool
     let providePaused: Bool
     let deviceName: String
@@ -67,6 +71,11 @@ struct SettingsForm_macOS: View {
         ScrollViewReader { proxy in
             form
                 .productUpdatesPromptLanding(proxy: proxy, surface: $productUpdatesSurface)
+        }
+        // a load of the network user that failed (at start, or since) is
+        // tried again each time Settings shows
+        .onAppear {
+            networkUserViewModel?.loadIfNeeded()
         }
     }
 
@@ -149,6 +158,13 @@ struct SettingsForm_macOS: View {
                             }
                             .disabled(viewModel.isGeneratingSeedphrase)
                         }
+                    } else if let loadFailure = networkUserViewModel?.loadFailure,
+                              networkUserViewModel?.isFetchingNetworkUser != true {
+                        // the load failed; Sign-In Methods offers Try again
+                        Text(verbatim: NetworkUserViewModel.loadFailureText(loadFailure))
+                            .font(themeManager.currentTheme.secondaryBodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text("Loading...")
                             .font(themeManager.currentTheme.secondaryBodyFont)
@@ -209,6 +225,22 @@ struct SettingsForm_macOS: View {
                                 viewModel.presentAddAuthSheet = true
                             }) {
                                 Text("Add sign-in method")
+                            }
+                        } else if let networkUserViewModel,
+                                  let loadFailure = networkUserViewModel.loadFailure,
+                                  !networkUserViewModel.isFetchingNetworkUser {
+                            // the load failed: say so in its kind's words,
+                            // never a spinner that never ends (support 10280)
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(verbatim: NetworkUserViewModel.loadFailureText(loadFailure))
+                                    .font(themeManager.currentTheme.secondaryBodyFont)
+                                    .foregroundColor(themeManager.currentTheme.textMutedColor)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Button(action: {
+                                    networkUserViewModel.loadIfNeeded()
+                                }) {
+                                    Text("Try again")
+                                }
                             }
                         } else {
                             HStack {
@@ -595,16 +627,20 @@ struct SettingsForm_macOS: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Use on a TV, console or router")
-                                Text("Opens ur.io in your browser. WireGuard, OpenVPN and SOCKS need Pro; HTTPS doesn't.")
+                                Text(proFeaturesNoticeStore.hostedProxiesEntry.note)
                                     .font(themeManager.currentTheme.secondaryBodyFont)
                                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                             }
                             Spacer()
-                            Image(systemName: "arrow.up.right.square")
+                            Image(systemName: proFeaturesNoticeStore.hostedProxiesEntry.symbolName)
                                 .foregroundColor(themeManager.currentTheme.textMutedColor)
                         }
                         .contentShape(Rectangle())
                         .onTapGesture {
+                            if proFeaturesNoticeStore.hostedProxiesEntry.opensUpgrade {
+                                openUpgradeSheet()
+                                return
+                            }
                             #if canImport(AppKit)
                             NSWorkspace.shared.open(CloudProxyLink.url)
                             #endif

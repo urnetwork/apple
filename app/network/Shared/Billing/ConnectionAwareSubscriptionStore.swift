@@ -60,6 +60,7 @@ final class ConnectionAwareSubscriptionStore: SubscriptionStore {
 
     var isPurchasing: Bool { store.isPurchasing }
     var purchaseSuccess: Bool { store.purchaseSuccess }
+    var purchaseAwaitsCredit: Bool { store.purchaseAwaitsCredit }
     var purchasePending: Bool { store.purchasePending }
     var purchaseError: String? { store.purchaseError }
     var purchaseRetryPlan: PaymentOption? { store.purchaseRetryPlan }

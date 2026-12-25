@@ -240,6 +240,12 @@ struct MainNavigationSplitView: View {
             guard pending, deepLinkRouter.consumeEarningsKey() else { return }
             selectedTab = .account
         }
+        // the claim's notification: the Top 200 screen, on Account
+        .onReceive(Top200ClaimReminderTaps.shared.$pending) { pending in
+            guard pending, Top200ClaimReminderTaps.shared.consume() else { return }
+            selectedTab = .account
+            deepLinkRouter.pushAccount(.top200Claim)
+        }
         // the trial reminder's notification: Account, whose plan card shows
         // the trial and Manage subscription
         .onReceive(TrialReminderTaps.shared.$pending) { pending in
@@ -385,8 +391,9 @@ struct MainNavigationSplitView: View {
                 networkReliabilityWindow: networkReliabilityStore.reliabilityWindow,
                 fetchNetworkReliability: networkReliabilityStore.getNetworkReliability,
                 isPro: isPro,
-                // the device list's Get Pro: Pro raises the client limit
-                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit)) },
+                // the device list's Get Pro is its Pro features notice's: SOCKS,
+                // WireGuard and OpenVPN proxies (it was tagged client_limit)
+                openUpgradeSheet: { openUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol)) },
                 providerListStore: providerListStore,
                 openConnect: { selectedTab = .connect }
             )

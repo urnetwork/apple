@@ -97,7 +97,7 @@ func TestSignInErrorWordsAreTheSdks(t *testing.T) {
 		`if let refused = error as? SignInRefusedError { words = SdkSignInErrorText("", refused.message) }`,
 		`else if case NetworkCreateError.refused(let message) = error { words = SdkSignInErrorText("", message) }`,
 		`else { words = SdkSignInErrorText(error.localizedDescription, "") }`,
-		`?? SessionLimitReachedError.message(for: error) ?? signInErrorWords(for: error) ?? generic`,
+		`?? SessionLimitReachedError.message(for: error) ?? signInErrorWords(for: error) ?? signInCallFailureText(for: error) ?? generic`,
 	} {
 		if !strings.Contains(code, want) {
 			t.Errorf("%s has no %q", rel, want)
@@ -193,5 +193,32 @@ func TestSignInScreensShowNoErrorDescription(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// Support inbox 10236 (monitor alert 229): the api refused a password sign-in
+// with its attempt limit, a 429 with Retry-After shared by the email step, the
+// password step and the reset, and every sign-in screen showed its generic
+// line, since a failed call had no words of its own. A failed call is worded
+// by the sdk's kind of its error (SdkSignInFailureKindForError): too many
+// tries for a 429, could not connect for no answer, busy for a 503, in the
+// verify step's lines, and the reset screen's failed send the same way.
+func TestSignInFailureTextReadsTheSdksSignInKind(t *testing.T) {
+	const rel = "app/network/Shared/SignInRefusal.swift"
+	code := signInWordsRead(t, rel)
+	for _, want := range []string{
+		`func signInCallFailureText(for error: Error) -> String? { switch SdkSignInFailureKindForError(error) {`,
+		`case SdkSignInFailureKindTooManyTries: return String(localized: "`,
+		`case SdkSignInFailureKindUnreachable: return String(localized: "`,
+		`case SdkSignInFailureKindBusy: return String(localized: "`,
+		`?? signInCallFailureText(for: error) ?? generic`,
+	} {
+		if !strings.Contains(code, want) {
+			t.Errorf("%s has no %q", rel, want)
+		}
+	}
+	reset := signInWordsRead(t, "app/network/Authenticate/ResetPassword/ResetPasswordView.swift")
+	if !strings.Contains(reset, `viewModel.setErrorMessage(signInCallFailureText(for: error) ?? "`) {
+		t.Errorf("the reset screen's failed send is not worded by its kind")
 	}
 }

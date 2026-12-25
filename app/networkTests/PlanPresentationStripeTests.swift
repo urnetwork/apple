@@ -15,9 +15,9 @@ struct PlanPresentationStripeTests {
         #expect(presentation.yearly.currencyCode == "USD")
         #expect(presentation.yearlyTitle == "$40.00/year")
         #expect(presentation.monthlyTitle == "$5.00/month")
-        // the SDK's per-month equivalent and saving, as on every platform
+        // the SDK's per-month equivalent, as on every platform, and no saving
         #expect(presentation.yearlyLines.first == "≈ $3.34/month · billed once a year")
-        #expect(presentation.yearlyPill == "Save 33%")
+        #expect(!presentation.yearlyLines.contains { $0.contains("Save") })
     }
 
     @Test func theYearlyPlanPromisesTheTrialThePricesState() {

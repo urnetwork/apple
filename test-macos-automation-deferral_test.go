@@ -108,7 +108,9 @@ func (f *macosAutomationFixture) script(relative, body string) {
 
 func (f *macosAutomationFixture) run(args ...string) (string, error) {
 	f.t.Helper()
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	// a hang guard: the root campaign's fake phases took up to about three
+	// minutes on a loaded Mac
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "/bin/bash", append([]string{f.entry}, args...)...)
 	cmd.Dir = f.root
@@ -401,11 +403,12 @@ printf 'test:%s:%s\n' "$platform" "$*" >>"$TEST_TRACE"
 defer=0
 for arg in "$@"; do [ "$arg" != --defer-macos-ui-automation ] || defer=1; done
 case "$platform" in
-  android) cases='email phone instant password data-plane peer-to-peer usdc-quote' ;;
+  android) cases='email phone instant password data-plane peer-to-peer usdc-quote rapid-reconnect airplane-mode local-routes shared-address-space vpn-consent always-on always-on-lockdown' ;;
   apple) cases='email phone instant password data-plane peer-to-peer' ;;
-  linux|windows) cases='email phone solana bittensor instant password data-plane peer-to-peer' ;;
+  linux) cases='email phone solana bittensor instant password data-plane peer-to-peer' ;;
+  windows) cases='email phone solana bittensor instant password data-plane peer-to-peer lan-reachable lan-discovery lan-blocked' ;;
   ur.io) cases='email phone google apple solana bittensor instant password data-plane extension usdc-quote usdc-pay chrome-desktop firefox-desktop chrome-phone webkit-phone webkit-tablet' ;;
-  server/proxy) cases='socks http wireguard' ;;
+  server/proxy) cases='socks http wireguard openvpn-udp openvpn-tcp' ;;
 esac
 for case_name in $cases; do
   status=PASS; detail='mock result'
@@ -436,6 +439,14 @@ case "$platform" in android|apple|linux)
 	f.script("apple/test-hardware-startup.sh", `
 printf 'test:apple-startup:%s\n' "$*" >>"$TEST_TRACE"
 printf 'apple\thardware-startup-no-vpn\tPASS\tselected startup matrix passed\n' >>"$UR_ACCEPT_RESULT_FILE"`)
+	// the server/proxy live checks phase (tests/proxy-live) adds its rows to
+	// the server/proxy result file; its trace lines start with live: so the
+	// platform runners' count stays theirs
+	f.script("tests/proxy-live/test-main.sh", `
+printf 'live:server/proxy:%s\n' "$*" >>"$TEST_TRACE"
+for case_name in socks-udp udp-first-flow wireguard-mtu; do
+  printf 'server/proxy\t%s\tPASS\tmock live result\n' "$case_name" >>"$UR_ACCEPT_RESULT_FILE"
+done`)
 }
 
 func TestRootMacOSAutomationDeferralPreservesSelectedMatrix(t *testing.T) {
@@ -457,7 +468,7 @@ func TestRootMacOSAutomationDeferralPreservesSelectedMatrix(t *testing.T) {
 				t.Fatalf("selected root matrix failed: %v\n%s", err, out)
 			}
 			trace := f.trace()
-			if strings.Count(trace, "setup:") != 5 || strings.Count(trace, "test:") != 7 {
+			if strings.Count(trace, "setup:") != 5 || strings.Count(trace, "test:") != 7 || strings.Count(trace, "live:server/proxy:") != 1 {
 				t.Fatalf("platform/setup/startup coverage narrowed: %s", trace)
 			}
 			wantDeferred := 0

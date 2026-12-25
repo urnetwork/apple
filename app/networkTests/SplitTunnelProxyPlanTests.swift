@@ -31,12 +31,14 @@ struct SplitTunnelProxyPlanTests {
     private func inputs(
         wanted: [String]?,
         connect: Bool = false,
+        killSwitch: Bool = false,
         extensionState: SystemExtensionActivationState = .activated(willCompleteAfterReboot: false),
         observed: SplitTunnelProxyObserved?
     ) -> SplitTunnelProxyInputs {
         SplitTunnelProxyInputs(
             wantedApps: wanted,
             connectEnabled: connect,
+            killSwitchOn: killSwitch,
             extensionState: extensionState,
             observed: observed
         )
@@ -96,11 +98,17 @@ struct SplitTunnelProxyPlanTests {
         #expect(next(inputs(wanted: ["b.example.app", "a.example.app", "b.example.app"], observed: observed)) == .none)
     }
 
-    @Test func theProxyRunsOnlyWhileTheVpnIsWanted() {
+    @Test func theProxyRunsOnlyWhileTheTunnelCaptures() {
         #expect(next(inputs(wanted: bank, connect: true, observed: installed(bank))) == .start)
         #expect(next(inputs(wanted: bank, connect: true, observed: installed(bank, running: true))) == .none)
         #expect(next(inputs(wanted: bank, connect: false, observed: installed(bank, running: true))) == .stop)
         #expect(next(inputs(wanted: bank, connect: false, observed: installed(bank))) == .none)
+    }
+
+    @Test func theKillSwitchLetsTheExcludedAppsOut() {
+        // disconnected with the kill switch on, the tunnel still captures
+        #expect(next(inputs(wanted: bank, killSwitch: true, observed: installed(bank))) == .start)
+        #expect(next(inputs(wanted: bank, killSwitch: true, observed: installed(bank, running: true))) == .none)
     }
 
     @Test func withNoListTheInstalledConfigurationStillFollowsTheVpn() {

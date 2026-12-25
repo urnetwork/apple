@@ -104,20 +104,10 @@ import URnetworkSdk
         /// copy taken when it was selected.
         private var liveSelectedProviderCount: Int {
             let selected = connectViewModel.selectedProvider
-            let fetched = [
-                providerListStore.providerCountries,
-                providerListStore.providerRegions,
-                providerListStore.providerCities,
-                providerListStore.providerDevices,
-                providerListStore.providerBestSearchMatches,
-            ].joined().compactMap { location -> (String, Int)? in
-                guard let id = location.connectLocationId?.string() else { return nil }
-                return (id, Int(location.providerCount))
-            }
             return selectedProviderCount(
                 selectedId: selected?.connectLocationId?.string(),
                 selectedCount: Int(selected?.providerCount ?? 0),
-                fetched: fetched
+                fetched: providerListStore.providerCounts
             )
         }
 
@@ -155,7 +145,15 @@ import URnetworkSdk
                         )
                         .animation(.spring(duration: 0.3), value: isProviderTableVisible)
                         .frame(maxHeight: .infinity)
-                        
+                        // the mode switch's toast (the pill stack's), at the
+                        // foot of the connect shape, above the location row,
+                        // as wide as the drawer's content at most
+                        .overlay(alignment: .bottom) {
+                            ConnectPillToast(stack: connectViewModel.connectPillStack)
+                                .frame(maxWidth: 600)
+                                .padding(.horizontal, 20)
+                        }
+
                         Spacer().frame(height: 24)
                         
                         VStack {
@@ -201,12 +199,15 @@ import URnetworkSdk
                                 updatePaymentMethodURL: {
                                     await subscriptionBalanceViewModel.updatePaymentMethodURL()
                                 },
+                                otherPlan: subscriptionBalanceViewModel.otherPlan,
+                                closeOtherPlanNotice: { subscriptionBalanceViewModel.closeOtherPlanNotice() },
                                 trialStatus: subscriptionBalanceViewModel.trialStatus,
                                 selectedWindowType: $deviceManager.selectedWindowType,
                                 fixedIpSize: $deviceManager.fixedIpSize,
                                 allowDirect: $deviceManager.allowDirect,
                                 postQuantumEncryption: $deviceManager.postQuantumEncryption,
                                 dailyBalanceByteCount: subscriptionBalanceViewModel.startBalanceByteCount,
+                                balanceFiguresLoad: subscriptionBalanceViewModel.balanceFiguresLoad,
                                 openStatsSheet: { sheet in
                                     presentedStatsSheet = sheet
                                 },
@@ -249,14 +250,21 @@ import URnetworkSdk
 
                     }
                     .frame(maxWidth: .infinity)
-                    // the kill switch notice (owner, 2026-12-07), at the top
-                    // right of the connect column, under the toolbar's slow
-                    // internet pill: a toolbar item has no room to stack two.
-                    // In the column, so an open provider list keeps its header
+                    // the sdk's pill stack (owner, 2026-12-21: the mode pill,
+                    // the system stop and kill switch notices, post-quantum),
+                    // at the top right of the connect column, under the
+                    // toolbar's slow internet pill: a toolbar item has no
+                    // room to stack them. In the column, so an open provider
+                    // list keeps its header
                     .overlay(alignment: .topTrailing) {
-                        KillSwitchNoticeHost(visible: connectViewModel.killSwitchNoticeVisible)
-                            .padding(.top, 8)
-                            .padding(.trailing, 16)
+                        ConnectPillStackView(
+                            stack: connectViewModel.connectPillStack,
+                            toggleMode: {
+                                connectViewModel.toggleConnectPillMode(applyingTo: deviceManager)
+                            }
+                        )
+                        .padding(.top, 8)
+                        .padding(.trailing, 16)
                     }
 
                     Divider()
@@ -404,8 +412,10 @@ import URnetworkSdk
                 proFeaturesNoticeStore.refresh()
                 if opensUpgradeAfterManageDevices {
                     opensUpgradeAfterManageDevices = false
-                    // the device list's Get Pro: Pro raises the client limit
-                    connectViewModel.presentUpgradeSheet(.featureGate(SdkPaywallFeatureClientLimit))
+                    // the device list's Get Pro is its Pro features notice's:
+                    // SOCKS, WireGuard and OpenVPN proxies, however the list
+                    // opened (it was tagged client_limit)
+                    connectViewModel.presentUpgradeSheet(.featureGate(SdkPaywallFeatureProxyProtocol))
                 }
             }) {
                 if let device = deviceManager.device {
@@ -464,6 +474,19 @@ import URnetworkSdk
                         monthlyProduct: subscriptionManager.monthlySubscription,
                         yearlyProduct: subscriptionManager.yearlySubscription,
                         yearlyTrialDays: subscriptionManager.yearlyTrialDays,
+                        // an active welcome offer through the store's offer
+                        // path (the App Store offer code), as on the
+                        // onboarding surfaces; without it the sheet dropped
+                        // the offer
+                        redeemOffer: WelcomeOfferSurface.sheetRedeemsOffer(distribution: .current)
+                            ? { offer in
+                                Task {
+                                    await subscriptionStore.redeemOffer(offer, onSuccess: {
+                                        subscriptionBalanceViewModel.startPolling()
+                                    })
+                                }
+                            }
+                            : nil,
                         purchaseUnavailable: { subscriptionManager.reportProductsUnavailable() },
                         presentationOverride: subscriptionStore.presentation(
                             tier: subscriptionBalanceViewModel.priceTier,
@@ -486,7 +509,7 @@ import URnetworkSdk
                         checkout: subscriptionStore.checkoutView,
                         isPurchasing: subscriptionStore.isPurchasing,
                         purchaseSuccess: subscriptionStore.purchaseSuccess,
-                        purchaseConfirmed: deviceManager.isPro,
+                        purchaseConfirmed: subscriptionStore.purchaseConfirmed(isPro: deviceManager.isPro),
                         purchasePending: subscriptionStore.purchasePending,
                         purchaseConfirmationTimedOut: subscriptionBalanceViewModel.purchaseConfirmationTimedOut,
                         purchaseError: subscriptionStore.purchaseError,

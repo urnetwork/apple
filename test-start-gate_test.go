@@ -202,11 +202,16 @@ func TestStartGateEveryEntryPointAsksTheSdk(t *testing.T) {
 		"let admission = await Self.admit(device: device)",
 		"if admission == StartGateValues.blocked {",
 		"connectViewController.connect(location)")
-	startGateInOrder(t, "ConnectIntent.admit", startGateBlock(t, "ConnectIntent.admit", intent, "private static func admit(device: SdkDeviceRemote) async -> String {"),
+	// the traffic is held while the gate reads (owner 2026-12-18): the hold is
+	// told of the wait before it, and of the answer after it
+	startGateInOrder(t, "ConnectIntent.admit", startGateBlock(t, "ConnectIntent.admit", intent, "private static func admit("),
 		"device.getNetworkSpace()?.getConnectStartGate()",
 		"gate.setContractInsufficientBalance(",
 		"SdkStartGate(gate).admitConnect(StartGateValues.gestureTray)",
-		"return await answer.value()")
+		"await hold(.waiting)",
+		"let answered = await answer.value()",
+		"await hold(.answered(admitted: answered == StartGateValues.admitted))",
+		"return answered")
 }
 
 // The app tells the gate what it reads; a restore of a connection the app

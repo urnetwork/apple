@@ -679,12 +679,12 @@ final class TunnelRecoveryTests: XCTestCase {
     }
 
     func testNoDnsInterceptorCannotAdvertiseSyntheticResolver() {
-        XCTAssertEqual(tunnelOwnedDnsServers(interceptorPresent: false, advertised: ["synthetic-mask"]), [])
+        XCTAssertEqual(tunnelOwnedDnsServers(dnsClaimed: false, advertised: ["synthetic-mask"]), [])
     }
 
     func testLiveDnsInterceptorPreservesSdkSelectionWithoutInventedFallback() {
-        XCTAssertEqual(tunnelOwnedDnsServers(interceptorPresent: true, advertised: ["selected-resolver"]), ["selected-resolver"])
-        XCTAssertEqual(tunnelOwnedDnsServers(interceptorPresent: true, advertised: []), [])
+        XCTAssertEqual(tunnelOwnedDnsServers(dnsClaimed: true, advertised: ["selected-resolver"]), ["selected-resolver"])
+        XCTAssertEqual(tunnelOwnedDnsServers(dnsClaimed: true, advertised: []), [])
     }
 
     func testTunnelStartupFlushesCompletedBreadcrumbBeforeCompletion() {

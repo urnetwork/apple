@@ -12,28 +12,15 @@ import URnetworkSdk
 /**
  * Compact rendering for a cluster's host values.
  *
- * Host names with more than 10 entries collapse to their base names
- * ("*.<base>"). The base names and ips form one combined list; when it
- * has more than 20 entries, at most 21 are shown as the first, middle,
- * and last 7 in alphanumeric order with the omitted count.
+ * Each host name shows as itself: an exact host is never shown as a
+ * "*.<base>" wildcard, which the matcher would not apply (alert 224). The
+ * hosts and ips form one combined list; when it has more than 20 entries,
+ * at most 21 are shown as the first, middle, and last 7 in alphanumeric
+ * order with the omitted count.
  */
 func formatHostClusterText(hosts: [String], ips: [String]) -> String {
 
-    // host names collapse to base names when there are more than 10
-    var displayHosts = hosts
-    if hosts.count > 10 {
-        var seen = Set<String>()
-        var collapsed: [String] = []
-        for host in hosts {
-            let display = "*.\(hostBaseName(host))"
-            if seen.insert(display).inserted {
-                collapsed.append(display)
-            }
-        }
-        displayHosts = collapsed
-    }
-
-    let items = displayHosts + ips
+    let items = hosts + ips
     if items.isEmpty {
         return String(localized: "unknown")
     }

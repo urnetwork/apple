@@ -444,7 +444,7 @@ struct BittensorWalletConnectorTests {
         func validateSs58(_ address: String) -> Bool { SdkValidateSs58(address) }
         func shortSs58(_ address: String) -> String { address }
         func formatAlpha(rao: Int64) -> String { "\(rao)" }
-        func formatShareBps(_ shareBps: Int64) -> String { "\(shareBps)" }
+        func formatEpochShare(_ shareBps: Int64, amountRao: Int64) -> String { "\(shareBps)" }
         func walletChallenge(_ args: SdkAuthWalletChallengeArgs) async throws -> SdkAuthWalletChallengeResult { throw Unsupported() }
         func validateWallet(_ address: String) async throws -> SnWalletValidation {
             validations.append(address)
@@ -672,8 +672,12 @@ struct BittensorWalletConnectorTests {
         // add
         #expect(AddAuthBittensorFlow.failureText(mismatch, walletId: "taocom", platform: SdkBittensorWalletPlatformIos) == Self.mismatchLine("TAO.com"))
         #expect(AddAuthBittensorFlow.failureText(mismatch, walletId: "walletconnect", platform: SdkBittensorWalletPlatformIos) == Self.walletAuthMismatchMessage)
-        let other = NSError(domain: "UrApiService", code: -1, userInfo: [NSLocalizedDescriptionKey: "This wallet is already linked to another account."])
+        // another refusal in the server's words (UrApiService.addAuthRefusal)
+        let other = SignInRefusedError(message: "This wallet is already linked to another account.")
         #expect(AddAuthBittensorFlow.failureText(other, walletId: "taocom", platform: SdkBittensorWalletPlatformIos) == "This wallet is already linked to another account.")
+        // a request that failed: the app's line, never the error's text
+        let failed = NSError(domain: "synthetic", code: 1, userInfo: [NSLocalizedDescriptionKey: "Post \"https://api.example/auth/add-auth\": dial tcp: i/o timeout"])
+        #expect(AddAuthBittensorFlow.failureText(failed, walletId: "taocom", platform: SdkBittensorWalletPlatformIos) == "We couldn't add the sign-in method. Try again.")
     }
 
     @Test func addTaoComSignatureFromAnotherAccountSaysToSignWithTheEnteredAddress() async {

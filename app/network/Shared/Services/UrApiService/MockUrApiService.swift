@@ -101,6 +101,10 @@ class MockUrApiService: UrApiServiceProtocol {
         return SdkRegenerateSeedphraseResult()
     }
     
+    func networkUser() async throws -> SdkNetworkUser {
+        return SdkNetworkUser()
+    }
+
     func addAuth(_ args: SdkAddAuthArgs) async throws -> SdkAddAuthResult {
         return SdkAddAuthResult()
     }

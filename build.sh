@@ -6,7 +6,9 @@
 #   1. regenerate Localizable.xcstrings from the localization store
 #      (../localizations/keys), like the pipeline does before every build.
 #   2. check the SDK's embedded license list still matches Package.resolved.
-#   3. build the URnetwork scheme for iOS and macOS.
+#   3. check that the route tests' copies of the sdk's local destinations are
+#      the sdk's list (sdk tools/localroutescopy).
+#   4. build the URnetwork scheme for iOS and macOS.
 # The pipeline archives, signs and uploads; this builds unsigned, so it
 # verifies compilation and linking only.
 #
@@ -31,6 +33,13 @@ echo "== license drift check (Package.resolved vs sdk/license.yml)"
 # repo's Swift packages changed without regenerating it (in the sdk repo:
 # `go run ./licenses`, then rebuild the xcframework).
 go -C "$root/sdk" run ./licenses -check apple
+
+echo "== local routes copy check (the route tests' fixtures vs the sdk's list)"
+# The extension reads the sdk's local destinations at run time; the route
+# tests feed the real route builder copies of them (TunnelIpv6RoutesTests.swift,
+# test-tunnel-local-routes_test.go). Fail when a copy is not the sdk's list in
+# the sdk's order, so the tests check the routes the extension installs.
+go -C "$root/sdk" run ./tools/localroutescopy apple "$here"
 
 if [ "${BUILD_SDK:-}" ]; then
     echo "== rebuild the apple xcframework from the local sdk/connect/glog trees"

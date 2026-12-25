@@ -92,8 +92,15 @@ enum StripeBillingError: LocalizedError, Equatable {
     /// with no sign-in method (`guest_sign_in_required`): it adds one first
     /// (GuestPurchaseGate), and no other checkout can sell it a plan.
     case guestSignInRequired
-    /// No usable answer (transport failure, or a session without the shape asked for).
+    /// No usable answer (no api yet, or a session without the shape asked for).
     case unavailable
+    /// The call itself failed: the sdk's kind of the call's error, read as
+    /// the callback handed it over, never its text (owner decision 5). A call
+    /// refused before it was sent (not_sent) needs the network credential,
+    /// which the sdk dropped when the server rejected it at a renewal: every
+    /// retry is refused the same way until the person signs in again, and
+    /// the screen says so (failureText), as the Windows and Linux apps do.
+    case noAnswer(ApiFailure)
 
     var errorDescription: String? {
         switch self {
@@ -101,6 +108,8 @@ enum StripeBillingError: LocalizedError, Equatable {
             return message
         case .guestSignInRequired, .unavailable:
             return String(localized: "Something went wrong. Please try again later.")
+        case .noAnswer(let failure):
+            return failure.text(failed: String(localized: "Something went wrong. Please try again later."))
         }
     }
 
@@ -108,6 +117,23 @@ enum StripeBillingError: LocalizedError, Equatable {
     /// guest refusal the app acts on, else the server's code and message.
     static func refused(code: String, message: String) -> StripeBillingError {
         code == SdkPurchaseErrorCodeGuestSignInRequired ? .guestSignInRequired : .refusal(code: code, message: message)
+    }
+
+    /// The error a call that ended without a result throws: the sdk's kind
+    /// of its error (noAnswer), or unavailable when it handed over none.
+    static func failed(_ err: Error?) -> StripeBillingError {
+        ApiFailure.of(err).map { StripeBillingError.noAnswer($0) } ?? .unavailable
+    }
+
+    /// A screen's line for a call that failed with `error`: busy, or sign in
+    /// again for a call refused before it was sent, by the sdk's kind of a
+    /// call that got no answer (ApiFailure.text), else `failed`, the screen's
+    /// own line.
+    static func failureText(_ error: Error, failed: String) -> String {
+        if case .noAnswer(let failure)? = error as? StripeBillingError {
+            return failure.text(failed: failed)
+        }
+        return failed
     }
 }
 
@@ -164,7 +190,7 @@ final class SdkStripeBillingClient: StripeBillingClient {
                 if let result, err == nil {
                     continuation.resume(returning: result)
                 } else {
-                    continuation.resume(throwing: StripeBillingError.unavailable)
+                    continuation.resume(throwing: StripeBillingError.failed(err))
                 }
             })
         }
@@ -197,7 +223,7 @@ final class SdkStripeBillingClient: StripeBillingClient {
                 if let result, err == nil {
                     continuation.resume(returning: result)
                 } else {
-                    continuation.resume(throwing: StripeBillingError.unavailable)
+                    continuation.resume(throwing: StripeBillingError.failed(err))
                 }
             })
         }
@@ -214,7 +240,7 @@ final class SdkStripeBillingClient: StripeBillingClient {
                 if let result, err == nil {
                     continuation.resume(returning: result)
                 } else {
-                    continuation.resume(throwing: StripeBillingError.unavailable)
+                    continuation.resume(throwing: StripeBillingError.failed(err))
                 }
             })
         }

@@ -54,6 +54,10 @@ struct ManageDevicesState: Equatable {
     /// the network's hosted proxies hold SOCKS or WireGuard without Pro: what
     /// the list says above its rows; nil for nothing, and before the first load
     var proFeaturesPrompt: ProFeaturesPrompt? = nil
+    /// a hosted proxy of the network tried to send email over SMTP port 25:
+    /// the warning the list says above its rows; nil for none, and before the
+    /// first load
+    var smtpWarning: HostedSmtpWarningNotice? = nil
 
     var signInRequired: Bool {
         errorId == SdkManageDevicesErrorSignInRequired
@@ -270,6 +274,55 @@ extension ManageDevicesState {
         removingClientId = snapshot.removingClientId?.idStr
         errorId = snapshot.errorId
         connectingThisDevice = snapshot.connectingThisDevice
-        proFeaturesPrompt = ProFeaturesPrompt(snapshot.proFeatures?.prompt ?? "")
+        proFeaturesPrompt = ProFeaturesPrompt(
+            snapshot.proFeatures?.prompt ?? "",
+            endTime: snapshot.proFeatures?.hostedProxies?.endTime ?? 0
+        )
+        smtpWarning = HostedSmtpWarningNotice(snapshot.smtpWarning)
+    }
+}
+
+/// The warning of a hosted proxy that hit the port 25 block (the sdk's
+/// ManageDevicesSnapshot.smtpWarning, hosted_smtp_warning.go): the connection
+/// was blocked and the network warned, not suspended; another block from a day
+/// after the warning until 30 days after it suspends the network. The words
+/// state the port rule hosted proxies enforce, not the network's traffic
+/// (owner 2026-12-21).
+/// The sdk decides when it shows; this holds its times, in unix milliseconds,
+/// and the words.
+struct HostedSmtpWarningNotice: Equatable {
+    var warnTime: Int64
+    var repeatBanStartTime: Int64
+    var repeatBanEndTime: Int64
+
+    /// Nil when the sdk shows none.
+    init?(_ warning: SdkHostedSmtpWarning?) {
+        guard let warning, warning.show else {
+            return nil
+        }
+        warnTime = warning.warnTime
+        repeatBanStartTime = warning.repeatBanStartTime
+        repeatBanEndTime = warning.repeatBanEndTime
+    }
+
+    var title: String {
+        String(localized: "Port 25 is blocked on hosted proxies")
+    }
+
+    var body: String {
+        let warn = Self.formatted(warnTime)
+        let start = Self.formatted(repeatBanStartTime)
+        return String(localized: "Hosted proxies block SMTP port 25, the port mail servers use to deliver to each other. On \(warn), a hosted proxy on this network hit this block. This is a warning: your network is not suspended. The block checks only the port number, and we keep only the time of this warning. To send email through a hosted proxy, use your email provider's submission port (587 or 465) or an email service. Please make that change before \(start).")
+    }
+
+    var repeatBody: String {
+        let start = Self.formatted(repeatBanStartTime)
+        let end = Self.formatted(repeatBanEndTime)
+        return String(localized: "If a hosted proxy on this network hits the block again between \(start) and \(end), the network will be suspended. From \(end), the next one gets a new warning instead.")
+    }
+
+    /// The date and time, in the user's locale and time zone.
+    private static func formatted(_ unixMillis: Int64) -> String {
+        Date(timeIntervalSince1970: TimeInterval(unixMillis) / 1000).formatted(date: .abbreviated, time: .shortened)
     }
 }

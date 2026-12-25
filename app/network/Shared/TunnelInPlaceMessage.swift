@@ -105,8 +105,38 @@ struct TunnelSessionRestartRequest: Equatable, Codable {
     }
 }
 
+/// The app asks the running tunnel to hold the device's traffic for a connect
+/// it has not made yet, or to let it go (owner 2026-12-18, "Fix all closable";
+/// connect CODESTYLE.md, "Capture starts at Connect"). Sent while the tunnel
+/// runs only to provide (iOS, Provide on), so it takes none of the traffic:
+/// when the sdk's start gate reads a stale balance (held until it answers),
+/// and at once for a connect the gate admits (held until the connect's
+/// destination is in the device, so the capture does not wait on the sdk's
+/// connect round trips). `hold` false releases it: the gate refused, or the
+/// connect never came. The extension holds in place (TunnelConnectHold): its
+/// routes and DNS stand-ins in, the packets dropped, with no destination.
+struct TunnelConnectHoldRequest: Equatable, Codable {
+    var hold: Bool
+
+    static let prefix = "tunnel-connect-hold:"
+
+    func encode() -> Data {
+        TunnelInPlaceMessageCoding.encode(prefix: Self.prefix, self)
+    }
+
+    /// The request a message carries, nil for any other message.
+    static func decode(_ messageData: Data) -> TunnelConnectHoldRequest? {
+        TunnelInPlaceMessageCoding.decode(prefix: prefix, messageData)
+    }
+}
+
 /// The extension's answer to a request.
 enum TunnelInPlaceReply: String, Equatable {
+    /// The connect hold is in place (TunnelConnectHoldRequest).
+    case held = "tunnel-in-place:held"
+    /// No connect hold is in place: it was released, or the device has its
+    /// destination and holds by itself.
+    case released = "tunnel-in-place:released"
     /// The reconnect was started inside the running tunnel.
     case reconnecting = "tunnel-in-place:reconnecting"
     /// The new rpc session is being served.

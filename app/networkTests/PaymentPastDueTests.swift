@@ -65,6 +65,18 @@ private final class BalanceSubscriptionState: SubscriptionStateTracking {
 
     func refresh() {}
 
+    func closeOtherPlanNotice() {}
+
+    func buyProOffer(shownPlan: String) -> BuyProOffer? { nil }
+
+    func planNote(yearly: Bool, card: Bool) -> String { "" }
+
+    let asksBeforeSignOut = false
+
+    func putOffGuestSignIn() {}
+
+    func guestSignInCodeUserAuth(_ user: SdkNetworkUser?) -> String { "" }
+
     func trialReminderPlan(enabled: Bool, scheduledReminderId: String) -> TrialReminderPlan {
         .unchanged
     }

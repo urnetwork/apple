@@ -470,26 +470,37 @@ struct BotProgramsTests {
     // MARK: templates (T51 to T53)
 
     @Test func whyATemplateCannotBeInstalledIsSaid() {
-        func plan(_ blockedId: String, missingPins: [String] = []) -> BotTemplatesScreen.Plan {
+        func plan(
+            _ blockedId: String, missingPins: [String] = [], teach: BotTemplatesScreen.Teach? = nil
+        ) -> BotTemplatesScreen.Plan {
             .init(
                 release: "1.2.0", repository: "acme/app", base: "0a1b", previous: "", blockedId: blockedId,
                 languages: [], unsupported: [], missingPins: missingPins, checks: [], files: [], changes: [],
                 instructions: "", hiddenCount: 0, prefix: "ur/", time: nil, runnerName: "", createNanoUsd: 0,
                 model: "", agents: [], canDraft: false, draftModel: "", draftLabel: "", draftNanoUsd: 0,
-                runBudgetNanoUsd: 0, monthBudgetNanoUsd: 0
+                runBudgetNanoUsd: 0, monthBudgetNanoUsd: 0, teach: teach
             )
         }
         #expect(BotTemplateWords.blocked(plan(SdkSidecarTemplateNoRunner)) == sidecarText("templates_no_runner"))
         #expect(BotTemplateWords.blocked(plan(SdkSidecarTemplateMissingPins, missingPins: ["ruff"])).contains("ruff"))
         // one that this version has no word for
         #expect(BotTemplateWords.blocked(plan("new")) == sidecarText("templates_unavailable"))
+        #expect(BotTemplateWords.wayOn(plan(SdkSidecarTemplateNoRunner)) == nil)
+        // too few tasks to teach a library: how many there are, and where to add some
+        let few = plan(SdkSidecarTemplateTeachTooFew, teach: .init(
+            library: "widgetkit", skillPaths: [], minedCount: 4, ownCount: 1, draftedFromCount: 3,
+            measuredOnCount: 2, neededCount: 9, runCount: 0, costNanoUsd: 0, asksOverNanoUsd: 0,
+            ownTasksPath: ".ur/evals/tasks"
+        ))
+        #expect(BotTemplateWords.blocked(few) == sidecarText("templates_teach_few", 2, 9))
+        #expect(BotTemplateWords.wayOn(few)?.contains(".ur/evals/tasks") == true)
     }
 
     @Test func aRulesVerdictSaysHowMuch() {
         func effect(_ verdictId: String, gain: Int) -> BotTemplateResultsScreen.Effect {
             .init(
                 verdictId: verdictId, low: 0, high: 0, gainPoints: gain, upToPoints: 3, minimumPoints: 5, margin: 0,
-                wordingSpread: 0
+                wordingSpread: 0, needsClearerDescription: false
             )
         }
         let helps = BotTemplateResultWords.verdict(effect(SdkSidecarTemplateHelps, gain: 14))
@@ -497,6 +508,49 @@ struct BotProgramsTests {
         let hurts = BotTemplateResultWords.verdict(effect(SdkSidecarTemplateHurts, gain: -9))
         #expect(hurts.contains((-9).formatted(.number.sign(strategy: .always()))))
         #expect(BotTemplateResultWords.verdict(effect(SdkSidecarTemplateNoDifference, gain: 0)).contains("3"))
+        // a skill that was rarely opened wasn't judged: no points
+        #expect(
+            BotTemplateResultWords.verdict(effect(SdkSidecarTemplateRarelyOpened, gain: -9))
+                == sidecarText("templates_rarely_opened")
+        )
+    }
+
+    @Test func howOftenASkillWasOpenedIsSaid() {
+        func score(_ openings: BotTemplateResultsScreen.Openings?) -> BotTemplateResultsScreen.Score {
+            .init(text: "", pass: 0.5, passAll: 0.5, perPass: nil, openings: openings)
+        }
+        // a rule, and runs without the skill
+        #expect(BotTemplateResultWords.opened(score(nil)) == nil)
+        let known = BotTemplateResultWords.opened(score(.init(opened: 31, known: 36, notKnown: 0, gainPoints: nil)))
+        #expect(known == sidecarText("templates_opened", 31, 36))
+        // runs with no record stand beside the rate, and alone where none has one
+        let some = BotTemplateResultWords.opened(score(.init(opened: 1, known: 5, notKnown: 2, gainPoints: nil)))
+        #expect(some?.contains(sidecarText("templates_opened", 1, 5)) == true)
+        #expect(some?.contains(sidecarText("templates_opened_not_known", 2)) == true)
+        let none = BotTemplateResultWords.opened(score(.init(opened: 0, known: 0, notKnown: 6, gainPoints: nil)))
+        #expect(none == sidecarText("templates_opened_not_known", 6))
+        // the gain of the runs that opened it never stands without its note
+        let gain = BotTemplateResultWords.opened(score(.init(opened: 4, known: 6, notKnown: 0, gainPoints: 10)))
+        #expect(gain?.hasSuffix(sidecarText("templates_opened_gain_note")) == true)
+    }
+
+    @Test func aLibraryThatWasNotMeasuredSaysWhy() {
+        func report(_ stateId: String) -> BotTemplateResultsScreen.Report {
+            .init(
+                path: "", sha256: "", skill: "widgetkit", isAlwaysRead: false,
+                taught: .init(library: "widgetkit", stateId: stateId, draftedFrom: [], lines: [], addition: nil),
+                effect: nil, scores: [], model: "", cli: "", tasks: [], totalRunCount: 0, removal: nil, drafts: [],
+                droppedDraftCount: 0
+            )
+        }
+        #expect(
+            BotTemplateResultWords.verdict(report(SdkSidecarTemplateTeachNotNeeded))
+                == sidecarText("templates_teach_not_needed")
+        )
+        #expect(
+            BotTemplateResultWords.verdict(report(SdkSidecarTemplateTeachDropped))
+                == sidecarText("templates_draft_dropped")
+        )
     }
 
     // MARK: skills (T54 to T59)

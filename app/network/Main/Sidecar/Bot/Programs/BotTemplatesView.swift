@@ -219,6 +219,19 @@ private struct BotTemplatePage: View {
 
     @ViewBuilder
     private func choices(_ form: BotTemplatesScreen.Form) -> some View {
+        if form.changeId == SdkSidecarTemplateInstall, form.template?.canTeach == true {
+            KitSection(note: form.isTeaching ? sidecarText("templates_teach_line") : nil) {
+                KitChoice(
+                    label: form.template?.name ?? "",
+                    options: [
+                        KitOption(id: false, label: sidecarText("templates_measure")),
+                        KitOption(id: true, label: sidecarText("templates_teach")),
+                    ],
+                    selected: form.isTeaching,
+                    onSelect: { controller?.setTeach($0) }
+                )
+            }
+        }
         KitSection {
             if form.changeId == SdkSidecarTemplateInstall {
                 BotFormField(label: sidecarText("programs_repository"), value: form.repository, kind: .name) {
@@ -230,6 +243,20 @@ private struct BotTemplatePage: View {
                         title: sidecarText("programs_repository"), end: .value(sidecarAddress(form.repository)),
                         isWhole: true
                     )
+                    // a program that teaches keeps its library
+                    if form.isTeaching {
+                        KitRow(
+                            title: sidecarText("templates_teach_library"), end: .value(sidecarAddress(form.library)),
+                            isWhole: true
+                        )
+                    }
+                }
+            }
+        }
+        if form.changeId == SdkSidecarTemplateInstall, form.isTeaching {
+            KitSection {
+                BotFormField(label: sidecarText("templates_teach_library"), value: form.library, kind: .name) {
+                    controller?.setLibrary($0)
                 }
             }
         }
@@ -255,7 +282,11 @@ private struct BotTemplatePage: View {
         if form.template?.canDraft == true {
             KitSection(note: isDrafts ? sidecarText("templates_draft_settings") : nil) {
                 KitGroup {
-                    BotTemplateDraftsRow(model: form.draftModel, supporting: sidecarText("templates_draft_hint")) {
+                    BotTemplateDraftsRow(
+                        model: form.draftModel,
+                        supporting: draftHint(form),
+                        isNeeded: form.isTeaching
+                    ) {
                         controller?.setDraftModel(0, "")
                     } onPick: {
                         picking = .drafts(0)
@@ -263,6 +294,11 @@ private struct BotTemplatePage: View {
                 }
             }
         }
+    }
+
+    private func draftHint(_ form: BotTemplatesScreen.Form) -> String? {
+        guard form.isTeaching else { return sidecarText("templates_draft_hint") }
+        return form.needsDraftModel ? sidecarText("templates_teach_model") : nil
     }
 
     @ViewBuilder
@@ -341,10 +377,12 @@ private struct BotTemplatePage: View {
     }
 }
 
-/// The model that drafts beside the agents: off, or which, and back to off.
+/// The model that drafts beside the agents: off, or which, and back to off. One
+/// that writes a library's skill can only be changed.
 private struct BotTemplateDraftsRow: View {
     let model: String
     var supporting: String?
+    var isNeeded = false
     var isEnabled = true
     let onRemove: () -> Void
     let onPick: () -> Void
@@ -352,7 +390,13 @@ private struct BotTemplateDraftsRow: View {
     var body: some View {
         if model.isEmpty {
             KitRow(
-                title: sidecarText("templates_drafts"), supporting: supporting, end: .go(String(localized: "Off")),
+                title: sidecarText("templates_drafts"), supporting: supporting,
+                end: isNeeded ? .go() : .go(String(localized: "Off")),
+                isEnabled: isEnabled, isWhole: true, action: onPick
+            )
+        } else if isNeeded {
+            KitRow(
+                title: sidecarText("templates_drafts"), supporting: KitRules.facts([model, supporting]), end: .go(),
                 isEnabled: isEnabled, isWhole: true, action: onPick
             )
         } else {
@@ -387,7 +431,9 @@ private struct BotTemplatePlan: View {
 
     var body: some View {
         if !plan.blockedId.isEmpty {
-            KitSection { KitMessage(text: BotTemplateWords.blocked(plan), isInCard: true) }
+            KitSection(note: BotTemplateWords.wayOn(plan)) {
+                KitMessage(text: BotTemplateWords.blocked(plan), isInCard: true)
+            }
         }
         KitSection {
             KitGroup {
@@ -410,12 +456,51 @@ private struct BotTemplatePlan: View {
                 )
             }
         }
+        if let teach = plan.teach {
+            self.teach(teach)
+        }
         BotReviewAsks(review: review, onRetry: { controller?.retry() }) { controller?.accept(review, $0, $1) }
         if !isDrafts {
             work
         }
         runs
         costs
+    }
+
+    /// The library, the tasks its skill is written from and measured on, what
+    /// that costs and what it would propose; the last two where it can run.
+    private func teach(_ teach: BotTemplatesScreen.Teach) -> some View {
+        KitSection(title: sidecarText("templates_teach")) {
+            KitGroup {
+                KitRow(
+                    title: sidecarAddress(teach.library),
+                    supporting: [
+                        sidecarText("templates_teach_tasks", teach.minedCount, teach.ownCount),
+                        sidecarText("templates_teach_split", teach.draftedFromCount, teach.measuredOnCount),
+                    ].joined(separator: "\n"),
+                    isWhole: true
+                )
+                if teach.runCount > 0 {
+                    KitRow(
+                        title: sidecarText(
+                            "templates_teach_cost", KitMoney.text(nanoUsd: teach.costNanoUsd, form: .exact),
+                            teach.runCount
+                        ),
+                        supporting: teach.asksOverNanoUsd == 0
+                            ? nil
+                            : sidecarText(
+                                "templates_teach_asks", KitMoney.text(nanoUsd: teach.asksOverNanoUsd, form: .exact)
+                            ),
+                        isWhole: true
+                    )
+                    KitRow(
+                        title: sidecarText("templates_teach_proposal"),
+                        supporting: teach.skillPaths.map(sidecarAddress).joined(separator: "\n"),
+                        isWhole: true
+                    )
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -479,6 +564,7 @@ private struct BotTemplatePlan: View {
                     BotTemplateDraftsRow(
                         model: plan.draftModel,
                         supporting: plan.draftModel.isEmpty || plan.draftLabel.isEmpty ? nil : plan.draftLabel,
+                        isNeeded: plan.teach != nil,
                         isEnabled: canChange
                     ) {
                         controller?.setDraftModel(review.version, "")
@@ -652,8 +738,20 @@ enum BotTemplateWords {
                 ?? sidecarText("templates_missing_pins")
         case SdkSidecarTemplateNoRunner: return sidecarText("templates_no_runner")
         case SdkSidecarTemplateNoModel: return sidecarText("templates_no_model")
+        case SdkSidecarTemplateTeachTooFew:
+            return sidecarText(
+                "templates_teach_few", plan.teach?.measuredOnCount ?? 0, plan.teach?.neededCount ?? 0
+            )
+        case SdkSidecarTemplateTeachNotUsed: return sidecarText("templates_teach_not_used")
+        case SdkSidecarTemplateTeachHasSkill: return sidecarText("templates_teach_has_skill")
         default: return sidecarText("templates_unavailable")
         }
+    }
+
+    /// What would let it be installed after all; nil where nothing here does.
+    static func wayOn(_ plan: BotTemplatesScreen.Plan) -> String? {
+        guard plan.blockedId == SdkSidecarTemplateTeachTooFew, let teach = plan.teach else { return nil }
+        return sidecarText("templates_teach_add", sidecarAddress(teach.ownTasksPath))
     }
 
     /// "Not checked: Ruby, Perl"; nil for none.

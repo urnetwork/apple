@@ -24,6 +24,8 @@ enum ComposeWords {
             return (tooLarge(domain, cap: line.cap, size: line.size), .danger)
         case SdkSidecarMailSendLineMaybeLarge:
             return (sidecarText("burner_check_maybe_large", domain, size(line.cap), size(line.size)), .caution)
+        case SdkSidecarMailSendLineUpload:
+            return (sidecarText("burner_check_upload", domain, size(line.size)), .neutral)
         default:
             return (
                 sidecarText(
@@ -45,7 +47,12 @@ enum ComposeWords {
         case SdkSidecarMailOutcomeQueued:
             return (sidecarText("burner_outcome_queued"), .caution)
         case SdkSidecarMailOutcomeQueuedHere:
-            return (sidecarText("burner_outcome_queued_here"), .neutral)
+            // what this device uploads for it, where that is much more than the message
+            return (
+                row.size.map { sidecarText("burner_outcome_queued_here_size", size($0)) }
+                    ?? sidecarText("burner_outcome_queued_here"),
+                .neutral
+            )
         case SdkSidecarMailOutcomeDeferred:
             guard let retryAt = row.retryAt else { return (sidecarText("burner_state_on_way"), .caution) }
             return (sidecarText("burner_outcome_deferred", retry(retryAt)), .caution)

@@ -249,6 +249,18 @@ enum ProtocolText {
         String(localized: "Claim valid until")
     }
 
+    /// "Your spot starts with epoch 13, around Jan 1, 2027.", or the epoch
+    /// alone while its date isn't known. The date has its year: a binding
+    /// signed for a wrong epoch can start centuries from now.
+    static func spotStart(_ start: SnTopSpotStartInfo, locale: Locale = .current, timeZone: TimeZone = .current) -> String {
+        let epoch = start.epoch
+        guard let date = start.date else {
+            return String(localized: "Your spot starts with epoch \(epoch).")
+        }
+        let day = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, timeZone: timeZone))
+        return String(localized: "Your spot starts with epoch \(epoch), around \(day).")
+    }
+
     static func detailEpoch(_ epoch: Int64) -> String {
         String(localized: "Epoch \(epoch)")
     }

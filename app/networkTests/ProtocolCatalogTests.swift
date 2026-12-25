@@ -40,6 +40,8 @@ struct ProtocolCatalogTests {
         "#%lld of %lld claimed",
         "Epoch %lld",
         "projected · %@",
+        "Your spot starts with epoch %lld, around %@.",
+        "Your spot starts with epoch %lld.",
     ]
 
     private static func catalogStrings() throws -> [String: Any] {
@@ -84,6 +86,8 @@ struct ProtocolCatalogTests {
             (String(localized: "#\(count) of \(count) claimed", bundle: de), "#3 of 3 claimed"),
             (String(localized: "Epoch \(epoch)", bundle: de), "Epoch 16"),
             (String(localized: "projected · \(text)", bundle: de), "projected · 12%"),
+            (String(localized: "Your spot starts with epoch \(epoch), around \(text).", bundle: de), "Your spot starts with epoch 16, around 12%."),
+            (String(localized: "Your spot starts with epoch \(epoch).", bundle: de), "Your spot starts with epoch 16."),
         ]
         for (german, english) in lookups {
             // "UID 81" may read the same in German; its catalog entry is

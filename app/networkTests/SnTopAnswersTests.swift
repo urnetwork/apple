@@ -93,6 +93,29 @@ struct SnTopAnswersTests {
         #expect(page.rows[1].name == "")
     }
 
+    /// The sdk names the text that says when a claimed spot starts
+    /// (SnTopRow.StartsText); the app takes its epoch and its date.
+    @Test func aSpotThatHasNotStartedKeepsItsEpochAndDate() {
+        let none = Self.row(1)
+        #expect(SnTopAnswers.row(none).start == nil)
+
+        let dated = Self.row(1)
+        dated.startsText = SdkSnTopStartsTextDated
+        dated.boundFromEpoch = 13
+        dated.boundFromTime = SdkTime(unixMilli: 1_798_828_800_000)
+        #expect(SnTopAnswers.row(dated).start == SnTopSpotStartInfo(epoch: 13, date: Date(timeIntervalSince1970: 1_798_828_800)))
+
+        let undated = Self.row(1)
+        undated.startsText = SdkSnTopStartsTextUndated
+        undated.boundFromEpoch = 13
+        #expect(SnTopAnswers.row(undated).start == SnTopSpotStartInfo(epoch: 13))
+
+        let tile = SdkSnTopTile()
+        tile.kind = SdkSnTopTileKindStarts
+        tile.action = SdkSnTopTileActionSign
+        #expect(SnTopAnswers.tile(tile) == SnTopTileInfo(kind: .starts, action: .sign))
+    }
+
     @Test func theLastPagesEmptyCursorEndsTheList() throws {
         let result = SdkSnTopResult()
         result.snapshot = Self.snapshot()

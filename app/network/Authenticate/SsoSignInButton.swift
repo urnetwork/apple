@@ -80,7 +80,8 @@ extension View {
 /// One single sign-on button. `action` starts the provider's sign-in.
 /// `isProcessing` is this provider's sign-in in flight (the spinner);
 /// `enabled` false is another sign-in in flight (dimmed). Neither takes a
-/// tap.
+/// tap. `isOff` is a service the server switched off (SsoSignInRow.off): dimmed
+/// too, but it takes the tap, whose action then says what to do.
 struct SsoSignInButton: View {
 
     @EnvironmentObject var themeManager: ThemeManager
@@ -88,6 +89,7 @@ struct SsoSignInButton: View {
     let provider: SsoProvider
     var enabled: Bool = true
     var isProcessing: Bool = false
+    var isOff: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -116,8 +118,9 @@ struct SsoSignInButton: View {
             .loginPill()
         }
         .buttonStyle(SsoSignInButtonStyle())
-        .opacity(enabled || isProcessing ? 1 : LoginStackMetrics.disabledOpacity)
+        .opacity((enabled && !isOff) || isProcessing ? 1 : LoginStackMetrics.disabledOpacity)
         .disabled(!enabled || isProcessing)
+        .accessibilityHint(isOff ? Text(provider.signInOffText) : Text(verbatim: ""))
         .accessibilityIdentifier("acceptance.login.\(provider.rawValue)")
     }
 }

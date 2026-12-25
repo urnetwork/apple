@@ -4,13 +4,13 @@ import URnetworkSdk
 @testable import URnetwork
 
 // The single sign-on stack of the login screen and the add sign-in method
-// sheet is the sdk's default list of the providers the build runs, in one
-// order: Google, Apple, Microsoft, X. The screens ask the api nothing when
-// they open (owner, 2026-12-07: "assume microsoft and x will be there on the
-// next app release. we can't ping the api when the app opens"): the stack is
-// whole before any request. Sign in with X runs on the sdk's browser sign-in,
-// as Microsoft's does. The sdk is the real one; the api is a fake, and
-// nothing touches the network.
+// sheet, in one order: Google, Apple, Microsoft, X. Without an answer of the
+// server it is the sdk's default list of the providers the build runs, whole
+// before any request. Only the login screen asks (SsoSignInMethodsModel); the
+// server's answers are the sdk's, with its tests
+// (sign_in_methods_view_controller_test.go). Sign in with
+// X runs on the sdk's browser sign-in, as Microsoft's does. The sdk is the real
+// one; the api is a fake, and nothing touches the network.
 @MainActor
 final class SsoSignInStackTests: XCTestCase {
 
@@ -74,13 +74,27 @@ final class SsoSignInStackTests: XCTestCase {
         XCTAssertEqual(stack, Self.defaultProviders.filter { build.contains($0) })
     }
 
-    // MARK: - the login screen asks the api nothing
+    // MARK: - the buttons wait for nothing
 
-    // the stack is whole as the view model is made: there is no read to wait
-    // for, and none to make
-    func testTheLoginScreensStackNeedsNoRequest() {
-        let model = LoginInitialView.ViewModel(urApiService: MockUrApiService(), buildSsoProviders: SsoProvider.allCases)
-        XCTAssertEqual(model.ssoProviders, Self.defaultProviders)
+    // the buttons are whole as the model is made, before the screen shows, and
+    // stay without a network space to ask
+    func testTheButtonsAreThereBeforeAnyRequest() {
+        let model = SsoSignInMethodsModel(buildProviders: SsoProvider.allCases)
+        let allOn = Self.defaultProviders.map { SsoSignInRow(provider: $0, off: false) }
+        XCTAssertEqual(model.rows, allOn)
+        model.show(networkSpace: nil)
+        XCTAssertEqual(model.rows, allOn)
+        model.close()
+        XCTAssertEqual(model.rows, allOn)
+    }
+
+    // each service's own line, with its name and where to write
+    func testAServiceThatIsOffSaysWhatToDo() {
+        for (provider, name) in zip(SsoProvider.allCases, ["Google", "Apple", "Microsoft", "X"]) {
+            XCTAssertEqual(provider.serviceName, name)
+            XCTAssertTrue(provider.signInOffText.contains(name))
+            XCTAssertTrue(provider.signInOffText.contains("support@ur.io"))
+        }
     }
 
     func testEveryProviderHoldsItsOwnLoginAction() {
@@ -95,7 +109,7 @@ final class SsoSignInStackTests: XCTestCase {
         XCTAssertEqual(ApiBrowserSignInProvider.x.authJwtType, SdkAuthJwtTypeX)
         XCTAssertEqual(ApiBrowserSignInProvider.microsoft.authJwtType, SdkAuthJwtTypeMicrosoft)
 
-        let model = LoginInitialView.ViewModel(urApiService: MockUrApiService(), buildSsoProviders: SsoProvider.allCases)
+        let model = LoginInitialView.ViewModel(urApiService: MockUrApiService())
         let args = model.createApiBrowserAuthLoginArgs(.x, idToken: "synthetic-token")
         XCTAssertEqual(args.authJwt, "synthetic-token")
         XCTAssertEqual(args.authJwtType, "x")

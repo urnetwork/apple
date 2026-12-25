@@ -97,6 +97,7 @@ private struct MessagePage: View {
             onDismiss: { controller?.dismiss($0) }
         )
         .burnerSheet(asked, onClose: { asked = nil }) { BurnerLinkSheet(link: $0) }
+        .sidecarSearch(fileQuery, in: controller) { controller?.searchFiles($0) }
         // it goes with the message, where that is erased
         .burnerSheet(openedFile, onClose: { opened = nil }) { file in
             MailFileSheet(
@@ -372,7 +373,6 @@ private struct MessagePage: View {
                 if screen.canSearchFiles {
                     KitSearch(text: $fileQuery, label: sidecarText("burner_search_title"))
                         .padding(.bottom, KitSpace.gap(.tight))
-                        .onChange(of: fileQuery) { controller?.searchFiles($0) }
                 }
                 KitRows(rows: screen.files.rows) { file in
                     KitRow(

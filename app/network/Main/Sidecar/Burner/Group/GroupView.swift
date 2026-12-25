@@ -60,6 +60,7 @@ private struct GroupPage: View {
             }
         }
         .kitConfirmation($confirmation)
+        .sidecarSearch(query, in: controller) { controller?.searchPersons($0) }
         .burnerSheet(screen?.people == nil ? nil : screen, onClose: { controller?.closeAdd() }) { screen in
             if let people = screen.people {
                 GroupAddSheet(screen: screen, people: people, controller: controller) {
@@ -127,7 +128,6 @@ private struct GroupPage: View {
         if screen.canSearchPersons {
             KitSearch(text: $query, label: sidecarText("burner_search_title"))
                 .padding(.bottom, KitSpace.gap(.tight))
-                .onChange(of: query) { controller?.searchPersons($0) }
         }
         KitRows(rows: screen.persons.rows) { person in
             KitRow(

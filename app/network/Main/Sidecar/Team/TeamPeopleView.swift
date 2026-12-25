@@ -95,7 +95,7 @@ private struct TeamPeopleList: View {
                 query = screen.query
             }
         }
-        .onChange(of: query) { query in
+        .sidecarSearch(query, in: controller) { query in
             if query != screen.query {
                 controller?.search(query)
             }

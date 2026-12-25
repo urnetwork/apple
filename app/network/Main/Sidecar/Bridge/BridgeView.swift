@@ -95,9 +95,7 @@ private struct BridgeDevicesPage: View {
                 query = screen.devicesQuery
             }
         }
-        .onChange(of: query) { query in
-            controller?.searchDevices(query)
-        }
+        .sidecarSearch(query, in: controller) { controller?.searchDevices($0) }
     }
 }
 

@@ -126,6 +126,7 @@ enum BotRunWords {
         // the agents' settings are in the person's own storage
         case SdkSidecarBotFailedNotReady, SdkSidecarBotFailedNoVault: return sidecarText("storage_being_set_up")
         case SdkSidecarBotFailedNothingToCompact: return sidecarText("bot_run_compact_nothing")
+        case SdkSidecarBotFailedPickModel: return sidecarText("bot_run_pick_model")
         default: return nil
         }
     }

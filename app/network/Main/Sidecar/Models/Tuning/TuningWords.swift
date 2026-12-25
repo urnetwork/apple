@@ -10,15 +10,42 @@ import Foundation
 import URnetworkSdk
 
 enum TuningWords {
-    /// The name over the models that stand together. A plan's is its own.
-    static func group(_ group: TuningScreen.Group) -> String {
+    static func name(_ device: TuningDevice) -> String {
+        device.name.isEmpty ? sidecarText("remote_harnesses_unnamed") : device.name
+    }
+
+    /// How a computer that can be chosen is: why it can't be opened, where that
+    /// is known.
+    static func standing(_ device: TuningDevice) -> String {
+        BotHarnessWords.denied(device.deniedById) ?? BotHarnessWords.state(device.statusId).words
+    }
+
+    /// Why a computer's tunings can't be read, nil where it has no reason with
+    /// words of its own.
+    static func away(_ errorId: String, _ device: TuningDevice?) -> String? {
+        guard let device else {
+            return errorId == SdkSidecarTuningOldUr ? sidecarText("ur_older_than_app") : nil
+        }
+        let holder = sidecarName(name(device))
+        switch errorId {
+        case SdkSidecarTuningOldDevice: return sidecarText("tuning_old_device", holder)
+        case SdkSidecarThreadLinkNotAnswering: return sidecarText("sidecar_thread_link_not_answering", holder)
+        case SdkSidecarThreadLinkStopped: return sidecarText("sidecar_thread_link_stopped", holder)
+        case SdkSidecarThreadLinkDenied: return sidecarText("bot_run_denied")
+        default: return nil
+        }
+    }
+
+    /// The name over the models that stand together. A plan's is its own, and
+    /// so is another computer's that they run on.
+    static func group(_ group: TuningScreen.Group, on device: TuningDevice?) -> String {
         switch group.kindId {
         case SdkSidecarTuningGroupActive: return sidecarText("tuning_group_active")
         case SdkSidecarTuningGroupYours: return sidecarText("tuning_group_yours")
         case SdkSidecarTuningGroupPlan:
             return group.planName.isEmpty ? sidecarText("picker_group_plans") : group.planName
         case SdkSidecarTuningGroupKey: return sidecarText("tuning_group_key")
-        case SdkSidecarTuningGroupComputer: return sidecarText("picker_group_device")
+        case SdkSidecarTuningGroupComputer: return device.map(name) ?? sidecarText("picker_group_device")
         case SdkSidecarTuningGroupCannot: return sidecarText("tuning_group_cannot")
         default: return sidecarText("tuning_group_balance")
         }
@@ -26,11 +53,11 @@ enum TuningWords {
 
     /// A model's line in the list: how its tuning stands, then whose settings
     /// it uses.
-    static func row(_ row: TuningScreen.Row) -> String? {
+    static func row(_ row: TuningScreen.Row, on device: TuningDevice?) -> String? {
         let state: String?
         switch row.stateId {
         case SdkSidecarTuningRunning: state = runs(row.runs, of: row.likelyRuns)
-        case SdkSidecarTuningPaused: state = pause(row.pauseId, until: row.until)
+        case SdkSidecarTuningPaused: state = pause(row.pauseId, until: row.until, on: device)
         case SdkSidecarTuningCannot: state = row.whyNot.map(whyNot) ?? sidecarText("sidecar_state_unavailable")
         default: state = verdict(row.stateId)
         }
@@ -89,7 +116,7 @@ enum TuningWords {
     }
 
     /// Why a tuning stands still, and when it goes on where that is known.
-    static func pause(_ id: String, until: Date?) -> String {
+    static func pause(_ id: String, until: Date?, on device: TuningDevice?) -> String {
         switch id {
         case SdkSidecarTuningPauseStopped: return sidecarText("tuning_pause_stopped")
         case SdkSidecarTuningPauseAway: return sidecarText("tuning_pause_away")
@@ -104,7 +131,9 @@ enum TuningWords {
         case SdkSidecarTuningPauseTurn: return sidecarText("tuning_pause_turn")
         case SdkSidecarTuningPauseRefused: return sidecarText("tuning_pause_refused")
         case SdkSidecarTuningPauseOutage: return sidecarText("tuning_pause_outage")
-        case SdkSidecarTuningPauseComputer: return sidecarText("tuning_pause_computer")
+        case SdkSidecarTuningPauseComputer:
+            return device.map { sidecarText("tuning_pause_device", sidecarName(name($0))) }
+                ?? sidecarText("tuning_pause_computer")
         default: return sidecarText("burner_paused")
         }
     }
@@ -137,7 +166,9 @@ enum TuningWords {
         case SdkSidecarTuningPaysPlan: return sidecarText("tuning_pays_plan", sidecarName(screen.planName))
         case SdkSidecarTuningPaysKey: return sidecarText("tuning_pays_key")
         case SdkSidecarTuningPaysBalance: return sidecarText("tuning_pays_balance")
-        case SdkSidecarTuningPaysComputer: return sidecarText("tuning_pays_computer")
+        case SdkSidecarTuningPaysComputer:
+            return screen.device.map { sidecarText("tuning_pays_device", sidecarName(name($0))) }
+                ?? sidecarText("tuning_pays_computer")
         default: return nil
         }
     }
@@ -158,15 +189,23 @@ enum TuningWords {
     }
 
     /// Why the last act wasn't done.
-    static func failed(_ failed: ModelTuningScreen.Failed, isCharged: Bool) -> String {
+    static func failed(_ failed: ModelTuningScreen.Failed, isCharged: Bool, in screen: ModelTuningScreen) -> String {
         switch failed.reasonId {
         case SdkSidecarTuningOffline: return sidecarText("bot_thr_offline")
         case SdkSidecarTuningChanged: return sidecarText("tuning_failed_changed")
         case SdkSidecarTuningLimitInvalid: return limit(isCharged: isCharged)
-        default:
-            return KitRules.facts([sidecarText("tuning_failed"), failed.detail.isEmpty ? nil : failed.detail]) ?? ""
+        case SdkSidecarTuningBusy where !screen.busyName.isEmpty: return busy(screen.busyName)
+        case SdkSidecarTuningUnreachable:
+            if let device = screen.device {
+                return sidecarText("tuning_failed_unreachable", sidecarName(name(device)))
+            }
+        default: break
         }
+        return KitRules.facts([sidecarText("tuning_failed"), failed.detail.isEmpty ? nil : failed.detail]) ?? ""
     }
+
+    /// Another model is tuned on that computer now.
+    static func busy(_ model: String) -> String { sidecarText("tuning_busy", sidecarName(model)) }
 
     /// What a limit has to be: money has a point in every language, as the
     /// sdk reads it.
@@ -185,4 +224,12 @@ enum TuningWords {
     }
 
     static func about(likely: String, most: String) -> String { sidecarText("tuning_about_most", likely, most) }
+
+    /// "About $3.30, at most $9".
+    static func cost(likelyNanoUsd: Int64, mostNanoUsd: Int64) -> String {
+        about(
+            likely: KitMoney.text(nanoUsd: likelyNanoUsd, form: .balance),
+            most: KitMoney.text(nanoUsd: mostNanoUsd, form: .balance)
+        )
+    }
 }

@@ -12,11 +12,11 @@ import SwiftUI
 import URnetworkSdk
 
 struct ModelTuningView: View {
-    let model: String
+    let place: TuningPlace
     let openSupport: () -> Void
 
     var body: some View {
-        SidecarScreen(open: { ModelTuningController($0, model: model) }) { screen, controller in
+        SidecarScreen(open: { ModelTuningController($0, place: place) }) { screen, controller in
             ModelTuningPage(
                 screen: screen ?? ModelTuningScreen(), controller: controller, openSupport: openSupport
             )
@@ -40,13 +40,23 @@ private struct ModelTuningPage: View {
     var body: some View {
         KitScreen(title: screen.name.isEmpty ? sidecarText("tuning_title") : screen.name) {
             KitPageNote(screen.fullName)
+            if let device = screen.device {
+                KitSection {
+                    KitGroup { runsOn(device) }
+                }
+            }
             // a sheet over the page says its own
             if let failed = screen.failed, screen.start == nil, screen.send == nil {
-                KitSection { TuningFailedLine(failed: failed, isCharged: isCharged, controller: controller) }
+                KitSection {
+                    TuningFailedLine(failed: failed, isCharged: isCharged, screen: screen, controller: controller)
+                }
             }
             KitRead(
                 shown: screen.shown,
-                words: .page(empty: sidecarText("picker_group_gone"), failed: sidecarText("models_unread")),
+                words: .page(
+                    empty: sidecarText("picker_group_gone"), failed: away ?? sidecarText("models_unread"),
+                    unavailable: away
+                ),
                 onRetry: { controller?.refresh() }
             ) {}
                 .padding(.top, KitSpace.gap(.block))
@@ -56,7 +66,7 @@ private struct ModelTuningPage: View {
                     found(result)
                 }
                 inUse
-                if !screen.tuningId.isEmpty, !screen.isRunning {
+                if screen.canForget || screen.actId == SdkSidecarTuningActForget {
                     KitSection {
                         KitGroup { forget }
                     }
@@ -73,14 +83,33 @@ private struct ModelTuningPage: View {
                 openSupport()
             }
         }
-        .task(id: screen.shown.body == .content ? screen.isRunning && screen.pausesAway : nil) {
+        .task(id: runsInThisApp) {
             // another model's may run while this one doesn't
-            if screen.shown.body == .content, screen.busyName.isEmpty {
-                host.setTuning(screen.isRunning && screen.pausesAway)
+            if let runsInThisApp, screen.busyName.isEmpty {
+                host.setTuning(runsInThisApp)
             }
         }
         // another suggestion is another field
         .onChange(of: screen.tuningId + "\n" + screen.goOnLimitText) { _ in limit = nil }
+    }
+
+    /// Nil while the page doesn't say: it isn't read, or is about another
+    /// computer.
+    private var runsInThisApp: Bool? {
+        guard screen.shown.body == .content, screen.device == nil else { return nil }
+        return screen.isRunning && screen.pausesAway
+    }
+
+    private var away: String? { TuningWords.away(screen.shown.errorId, screen.device) }
+
+    /// The other computer that runs what the page shows, and whether it answers.
+    private func runsOn(_ device: TuningDevice) -> some View {
+        KitRow(
+            title: TuningWords.name(device),
+            supporting: sidecarText("bot_agent_runs_on"),
+            end: device.isAway ? BotHarnessWords.status(device.statusId) : .none,
+            isWhole: true
+        )
     }
 
     // MARK: how it stands
@@ -96,7 +125,8 @@ private struct ModelTuningPage: View {
                         ),
                         dot: screen.isRunning ? .working : .waiting,
                         words: TuningWords.progress(progress, isRunning: screen.isRunning),
-                        activity: screen.isRunning ? nil : TuningWords.pause(screen.pauseId, until: screen.until)
+                        activity: screen.isRunning
+                            ? nil : TuningWords.pause(screen.pauseId, until: screen.until, on: screen.device)
                     )
                     .padding(.horizontal, KitSpace.edge)
                     .padding(.vertical, KitSpace.m)
@@ -129,8 +159,9 @@ private struct ModelTuningPage: View {
         default:
             verdict
         }
-        if !screen.busyName.isEmpty {
-            KitPageNote(sidecarText("tuning_busy", sidecarName(screen.busyName)))
+        // a refusal for the same reason says it already
+        if !screen.busyName.isEmpty, screen.failed?.reasonId != SdkSidecarTuningBusy {
+            KitPageNote(TuningWords.busy(screen.busyName))
         }
         if screen.stateId != SdkSidecarTuningBetter {
             // while there is a tuning to go on with, that is the one to press
@@ -163,10 +194,15 @@ private struct ModelTuningPage: View {
     }
 
     /// Goes on with a paused tuning, under a higher limit where it reached the
-    /// one it had.
+    /// one it had. What that costs stands over it.
     @ViewBuilder
     private var goOn: some View {
         if hasGoOn {
+            if let left = screen.progress.flatMap(TuningResultFacts.costLeft) {
+                KitSection {
+                    KitGroup { KitFacts(facts: [left]) }
+                }
+            }
             if screen.needsLimit {
                 TuningLimitField(
                     isCharged: screen.progress?.isCharged == true, text: limit ?? screen.goOnLimitText,
@@ -304,8 +340,17 @@ private struct ModelTuningPage: View {
 }
 
 /// What a result says in figures, the release's settings beside the ones that
-/// were found.
+/// were found, and what the rest of a paused tuning costs.
 enum TuningResultFacts {
+    /// Nil where nothing is charged, or the amount isn't known.
+    static func costLeft(_ progress: ModelTuningScreen.Progress) -> KitFact? {
+        guard progress.isCharged, 0 < progress.mostNanoUsd else { return nil }
+        return KitFact(
+            label: sidecarText("tuning_cost_left"),
+            value: TuningWords.cost(likelyNanoUsd: progress.likelyNanoUsd, mostNanoUsd: progress.mostNanoUsd)
+        )
+    }
+
     static func facts(of result: ModelTuningScreen.Result) -> [KitFact] {
         var facts = [
             KitFact(label: sidecarText("tuning_fact_solved"), value: of(result.solved, result.runs)),
@@ -359,10 +404,11 @@ private struct TuningAwayNotes: View {
 struct TuningFailedLine: View {
     let failed: ModelTuningScreen.Failed
     let isCharged: Bool
+    let screen: ModelTuningScreen
     let controller: ModelTuningController?
 
     var body: some View {
-        let words = TuningWords.failed(failed, isCharged: isCharged)
+        let words = TuningWords.failed(failed, isCharged: isCharged, in: screen)
         KitMessage(
             text: words,
             action: KitAction(label: String(localized: "Got it")) { controller?.clearFailed() },
@@ -425,7 +471,7 @@ struct TuningStartSheet: View {
                 .padding(.top, KitSpace.gap(.block))
             if isRead {
                 KitSection {
-                    KitGroup { KitFacts(facts: Self.facts(of: start)) }
+                    KitGroup { KitFacts(facts: Self.facts(of: start, on: screen.device)) }
                 }
                 KitPageNote(TuningWords.pays(screen))
                 KitPageNote(start.isGuess ? sidecarText("tuning_guess") : nil)
@@ -438,7 +484,9 @@ struct TuningStartSheet: View {
         } foot: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
                 if let failed = screen.failed, failed.actId == SdkSidecarTuningActBegin, !isLimitInvalid {
-                    TuningFailedLine(failed: failed, isCharged: start.isCharged, controller: controller)
+                    TuningFailedLine(
+                        failed: failed, isCharged: start.isCharged, screen: screen, controller: controller
+                    )
                 }
                 KitButtonPair(
                     secondary: KitAction(label: String(localized: "Cancel")) { controller?.closeStart() },
@@ -451,15 +499,15 @@ struct TuningStartSheet: View {
         }
     }
 
-    static func facts(of start: ModelTuningScreen.Start) -> [KitFact] {
+    static func facts(of start: ModelTuningScreen.Start, on device: TuningDevice?) -> [KitFact] {
         var facts: [KitFact] = []
+        if let device {
+            facts.append(KitFact(label: sidecarText("bot_agent_runs_on"), value: TuningWords.name(device)))
+        }
         if start.isCharged {
             facts.append(KitFact(
                 label: sidecarText("cloud_cost"),
-                value: TuningWords.about(
-                    likely: KitMoney.text(nanoUsd: start.likelyNanoUsd, form: .balance),
-                    most: KitMoney.text(nanoUsd: start.mostNanoUsd, form: .balance)
-                )
+                value: TuningWords.cost(likelyNanoUsd: start.likelyNanoUsd, mostNanoUsd: start.mostNanoUsd)
             ))
         }
         if 0 < start.likelySeconds {

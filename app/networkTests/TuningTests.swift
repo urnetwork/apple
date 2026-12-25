@@ -39,12 +39,12 @@ struct TuningTests {
             SdkSidecarTuningPauseRefused, SdkSidecarTuningPauseOutage, SdkSidecarTuningPauseComputer,
             SdkSidecarTuningPauseKeyLimit, SdkSidecarTuningPauseLost, SdkSidecarTuningPauseTurn,
         ]
-        let words = ids.map { TuningWords.pause($0, until: nil) }
+        let words = ids.map { TuningWords.pause($0, until: nil, on: nil) }
         #expect(Set(words).count == ids.count)
-        #expect(!words.contains(TuningWords.pause("of a newer sdk", until: nil)))
+        #expect(!words.contains(TuningWords.pause("of a newer sdk", until: nil, on: nil)))
         #expect(
-            TuningWords.pause(SdkSidecarTuningPausePlanLimit, until: Date(timeIntervalSince1970: 0))
-                != TuningWords.pause(SdkSidecarTuningPausePlanLimit, until: nil)
+            TuningWords.pause(SdkSidecarTuningPausePlanLimit, until: Date(timeIntervalSince1970: 0), on: nil)
+                != TuningWords.pause(SdkSidecarTuningPausePlanLimit, until: nil, on: nil)
         )
     }
 
@@ -63,21 +63,21 @@ struct TuningTests {
     }
 
     @Test func aRowSaysHowItsTuningStandsThenWhoseSettingsItUses() {
-        #expect(TuningWords.row(row()) == nil)
-        let running = TuningWords.row(row { $0.stateId = SdkSidecarTuningRunning }) ?? ""
+        #expect(TuningWords.row(row(), on: nil) == nil)
+        let running = TuningWords.row(row { $0.stateId = SdkSidecarTuningRunning }, on: nil) ?? ""
         #expect(running.contains("84"))
         #expect(running.contains("300"))
         let both = TuningWords.row(row {
             $0.stateId = SdkSidecarTuningBetter
             $0.inUseDay = "2026-12-24"
-        }) ?? ""
+        }, on: nil) ?? ""
         #expect(both.contains(TuningWords.verdict(SdkSidecarTuningBetter) ?? "none"))
         #expect(both.contains(TuningWords.day("2026-12-24")))
         // settings that don't count aren't said to be in use
         let stale = TuningWords.row(row {
             $0.inUseDay = "2026-12-24"
             $0.staleId = SdkSidecarTuningStaleDevice
-        }) ?? ""
+        }, on: nil) ?? ""
         #expect(!stale.contains(TuningWords.day("2026-12-24")))
         #expect(!stale.isEmpty)
         // each reason that has its own words says them
@@ -104,7 +104,7 @@ struct TuningTests {
         let failed = ModelTuningScreen.Failed(
             actId: SdkSidecarTuningActBegin, reasonId: SdkSidecarTuningLimitInvalid, detail: ""
         )
-        #expect(TuningWords.failed(failed, isCharged: true) == TuningWords.limit(isCharged: true))
+        #expect(TuningWords.failed(failed, isCharged: true, in: ModelTuningScreen()) == TuningWords.limit(isCharged: true))
     }
 
     // MARK: figures
@@ -136,14 +136,110 @@ struct TuningTests {
         start.likelyRuns = 300
         start.mostRuns = 900
         start.likelySeconds = 5400
-        #expect(TuningStartSheet.facts(of: start).count == 2)
-        #expect(TuningStartSheet.facts(of: start).last?.value.contains("900") == true)
+        #expect(TuningStartSheet.facts(of: start, on: nil).count == 2)
+        #expect(TuningStartSheet.facts(of: start, on: nil).last?.value.contains("900") == true)
         start.isCharged = true
         start.likelyNanoUsd = 4_000_000_000
         start.mostNanoUsd = 25_000_000_000
-        let cost = TuningStartSheet.facts(of: start).first?.value ?? ""
+        let cost = TuningStartSheet.facts(of: start, on: nil).first?.value ?? ""
         #expect(cost.contains("4"))
         #expect(cost.contains("25"))
+    }
+
+    /// What going on costs stands over Continue, where it costs something.
+    @Test func whatIsLeftOfAPausedTuningIsSaidWhereItIsCharged() {
+        func left(isCharged: Bool, most: Int64) -> String? {
+            TuningResultFacts.costLeft(.init(
+                runs: 84, likelyRuns: 216, likelySeconds: 0, isCharged: isCharged, used: 0, limit: 0,
+                likelyNanoUsd: 3_300_000_000, mostNanoUsd: most
+            ))?.value
+        }
+        #expect(left(isCharged: true, most: 9_000_000_000)?.contains("9") == true)
+        #expect(left(isCharged: true, most: 9_000_000_000)?.contains("3.3") == true)
+        #expect(left(isCharged: false, most: 9_000_000_000) == nil)
+        #expect(left(isCharged: true, most: 0) == nil)
+    }
+
+    // MARK: another computer of the person
+
+    private let desk = TuningDevice(id: "k", name: "Desk")
+
+    /// The computer that plays the runs is the one that is named.
+    @Test func whatRunsOnAnotherComputerNamesIt() {
+        var screen = ModelTuningScreen()
+        screen.pays = SdkSidecarTuningPaysComputer
+        let here = TuningWords.pays(screen)
+        screen.device = desk
+        #expect(TuningWords.pays(screen) != here)
+        #expect(TuningWords.pays(screen)?.contains("Desk") == true)
+        #expect(TuningWords.pause(SdkSidecarTuningPauseComputer, until: nil, on: desk).contains("Desk"))
+        #expect(!TuningWords.pause(SdkSidecarTuningPauseComputer, until: nil, on: nil).contains("Desk"))
+        let group = TuningScreen.Group(id: "g", kindId: SdkSidecarTuningGroupComputer, planName: "", count: 1)
+        #expect(TuningWords.group(group, on: desk) == "Desk")
+        #expect(TuningWords.group(group, on: nil) != "Desk")
+        // before anything starts
+        let start = ModelTuningScreen.Start()
+        #expect(TuningStartSheet.facts(of: start, on: desk).first?.value == "Desk")
+        #expect(TuningStartSheet.facts(of: start, on: desk).count == TuningStartSheet.facts(of: start, on: nil).count + 1)
+        // one without a name has words for that
+        #expect(!TuningWords.name(TuningDevice(id: "k", name: "")).isEmpty)
+    }
+
+    /// A read that failed for a reason of the other computer's says that one,
+    /// and this device's never does.
+    @Test func aComputerThatCannotBeReadSaysWhy() {
+        let ids = [SdkSidecarTuningOldDevice, SdkSidecarThreadLinkNotAnswering, SdkSidecarThreadLinkStopped]
+        let words = ids.compactMap { TuningWords.away($0, desk) }
+        #expect(Set(words).count == ids.count)
+        #expect(words.allSatisfy { $0.contains("Desk") })
+        #expect(TuningWords.away(SdkSidecarThreadLinkDenied, desk) != nil)
+        #expect(TuningWords.away("", desk) == nil)
+        #expect(ids.allSatisfy { TuningWords.away($0, nil) == nil })
+        // this computer's own ur may be older than the app
+        #expect(TuningWords.away(SdkSidecarTuningOldUr, nil) != nil)
+    }
+
+    /// What was asked may have arrived there: it isn't said to have failed.
+    @Test func anActThatMayHaveArrivedIsNotSaidToHaveFailed() {
+        var screen = ModelTuningScreen()
+        screen.device = desk
+        func words(_ reasonId: String) -> String {
+            TuningWords.failed(
+                .init(actId: SdkSidecarTuningActBegin, reasonId: reasonId, detail: ""), isCharged: false, in: screen
+            )
+        }
+        let failed = words(SdkSidecarTuningFailed)
+        #expect(words(SdkSidecarTuningUnreachable).contains("Desk"))
+        #expect(!words(SdkSidecarTuningUnreachable).contains(failed))
+        // which model runs there may come a moment later
+        #expect(words(SdkSidecarTuningBusy) == failed)
+        screen.busyName = "Example 2"
+        #expect(words(SdkSidecarTuningBusy) == TuningWords.busy("Example 2"))
+    }
+
+    /// The open page keeps the computer that it was opened for.
+    @Test func aPageIsOpenForAModelOnOneComputer() {
+        let there = TuningPlace(deviceId: "k", model: "example/1")
+        let here = TuningPlace(deviceId: "", model: "example/1")
+        #expect(there.key != here.key)
+        #expect(TuningPlace(key: there.key) == there)
+        #expect(TuningPlace(key: here.key) == here)
+        #expect(TuningPlace(key: "example/1") == nil)
+    }
+
+    /// One that this device may not open can't be chosen, and one that was
+    /// chosen can be again.
+    @Test func aDeniedComputerCannotBeChosen() {
+        var screen = TuningScreen()
+        let denied = TuningDevice(id: "k", name: "Desk", statusId: SdkSidecarHarnessDenied)
+        screen.devices = [denied]
+        #expect(!TuningDeviceSheet.canPick(denied, in: screen))
+        #expect(TuningDeviceSheet.canPick(.init(id: "k", name: "", statusId: SdkSidecarHarnessNotAnswering), in: screen))
+        screen.device = desk
+        #expect(TuningDeviceSheet.canPick(denied, in: screen))
+        #expect(TuningDevice.chosen(id: "", name: "", isAway: false) == nil)
+        #expect(TuningDevice.chosen(id: "k", name: "Desk", isAway: true)?.isAway == true)
+        #expect(TuningDevice.chosen(id: "k", name: "Desk", isAway: false) == desk)
     }
 
     // MARK: what is sent
@@ -206,6 +302,10 @@ struct TuningTests {
         screen.shown = KitShown(body: .content)
         #expect(screen.isAnyRunning == false)
         screen.query = "example"
+        #expect(screen.isAnyRunning == nil)
+        // nor does another computer's say anything of this one
+        screen.query = ""
+        screen.device = desk
         #expect(screen.isAnyRunning == nil)
     }
 }

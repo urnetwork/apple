@@ -62,6 +62,10 @@ struct BurnerHomeScreen: SidecarScreenValue {
     var indexer = ""
     var indexerAsk = SdkSidecarBurnerAskNone
     var isStorageFull = false
+    /// what stands between the person and an address in a network that is older
+    /// than mail's rules, nil for nothing. Then neither `create` nor turning
+    /// mail on is offered
+    var rules: BurnerNetworkRules?
     /// the person's first address, nil once they have one
     var create: BurnerAddressForm?
     var newInbox: BurnerNewInbox?
@@ -117,6 +121,20 @@ struct BurnerReceiver: Equatable {
     var words: String {
         name.isEmpty ? sidecarText("burner_provider_other_device") : name
     }
+}
+
+/// Mail in a network that is older than mail's rules (sdk,
+/// sidecar_mail_rules_older.go; owner decision 1241): nobody has an address
+/// there until an Owner or Admin turns the rules on, once for everyone.
+struct BurnerNetworkRules: Equatable {
+    /// an SdkSidecarMailRules* value
+    var stateId = ""
+    var canTurnOn = false
+    var isTurningOn = false
+    /// devices of the network stop syncing until they are updated
+    var isPausingDevices = false
+    /// an SdkSidecarMailRulesError* value
+    var errorId = SdkSidecarMailRulesErrorNone
 }
 
 /// A form that makes an address (sdk, sidecar_mail_address_form.go).
@@ -194,6 +212,12 @@ final class BurnerHomeController: SidecarScreenController {
         next.indexer = snapshot.indexer
         next.indexerAsk = snapshot.indexerAsk
         next.isStorageFull = snapshot.storageFull
+        next.rules = snapshot.rules.map {
+            .init(
+                stateId: $0.stateId, canTurnOn: $0.canTurnOn, isTurningOn: $0.turningOn,
+                isPausingDevices: 0 < $0.pausingCount || $0.pausingMore, errorId: $0.errorId
+            )
+        }
         next.create = snapshot.create.map(BurnerAddressForm.init)
         next.newInbox = snapshot.newInbox.flatMap(BurnerNewInbox.init)
         next.canAddInbox = snapshot.canAddInbox
@@ -259,6 +283,8 @@ final class BurnerHomeController: SidecarScreenController {
     // MARK: what the person does. Each returns at once
 
     func retry() { home.refresh() }
+
+    func turnOnRules() { home.turnOnMailRules() }
 
     func editName(_ text: String) { home.editName(text) }
     func checkNameAgain() { home.checkNameAgain() }

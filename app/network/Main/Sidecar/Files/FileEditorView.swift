@@ -92,7 +92,7 @@ private struct FileEditorPage: View {
 extension FileEditorPage {
     /// Leaves the file for its build, nil for a file that has none.
     private func build(_ file: FileEditorScreen.File) -> (() -> Void)? {
-        guard onBuild != nil, FileEditorTarget.isGoSource(file.path) else { return nil }
+        guard onBuild != nil, screen?.canBuildGoApp == true else { return nil }
         return {
             buildPath = file.path
             controller?.leave()

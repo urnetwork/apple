@@ -24,11 +24,6 @@ struct FileEditorTarget: Hashable {
     /// from 1, 0 for none. A file with a draft is a choice first, and opens
     /// there then
     var line = 0
-
-    /// A file of a Go app's source, which has a build.
-    static func isGoSource(_ path: String) -> Bool {
-        path.hasSuffix(".go") || path.split(separator: "/").last == "go.mod"
-    }
 }
 
 /// Who changed a file, and where. The names are someone else's.
@@ -148,6 +143,8 @@ struct FileEditorScreen: SidecarScreenValue {
     var canSave = false
     var canDiscard = false
     var canExport = false
+    /// it is source of a Go app, which can be built from this app
+    var canBuildGoApp = false
     var canSearch = false
     var canAdvance = false
 }
@@ -247,6 +244,7 @@ final class FileEditorController: SidecarScreenController {
         next.canSave = view.canSave
         next.canDiscard = view.canDiscard
         next.canExport = view.canExport
+        next.canBuildGoApp = view.canBuildGoApp
         next.canSearch = view.canSearch
         next.canAdvance = view.canAdvance
         return next

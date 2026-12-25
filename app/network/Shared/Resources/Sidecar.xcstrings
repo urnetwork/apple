@@ -275776,6 +275776,185 @@
         }
       }
     },
+    "burner_mail_starts_at" : {
+      "comment" : "The Burner tab (B10, B11, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. While a device that was just allowed to receive mail waits until its new key is known everywhere, about ten minutes. {time} is the time of day it receives from, such as '14:32'. The senders' mail servers try again by themselves until then, so nothing is lost.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يصل البريد ابتداءً من %@. حتى ذلك الحين يعيد المرسلون المحاولة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošta přichází od %@. Do té doby to odesílatelé zkoušejí znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mails kommen ab %@ an. Bis dahin versuchen es Absender erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η αλληλογραφία έρχεται από %@. Μέχρι τότε οι αποστολείς δοκιμάζουν ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail comes in from %@. Until then, senders try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo llega a partir de %@. Hasta entonces, los remitentes vuelven a intentarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo llega a partir de %@. Hasta entonces, los remitentes vuelven a intentarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El correo llega a partir de %@. Hasta entonces, los remitentes vuelven a intentarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل از %@ می‌رسد. تا آن زمان فرستندگان دوباره تلاش می‌کنند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le courrier arrive à partir de %@. D’ici là, les expéditeurs réessaient."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הדואר מגיע החל מ־%@. עד אז השולחים מנסים שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेल %@ से आएगा। तब तक भेजने वाले फिर कोशिश करते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email masuk mulai %@. Sampai saat itu, pengirim mencoba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La posta arriva a partire da %@. Fino ad allora i mittenti riprovano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールは %@ から届きます。それまで送信者は再試行します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메일은 %@부터 들어옵니다. 그때까지 보낸 사람은 다시 시도합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail komt binnen vanaf %@. Tot dan proberen afzenders het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poczta zacznie przychodzić od %@. Do tego czasu nadawcy ponawiają próby."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O correio chega a partir de %@. Até lá, os remetentes voltam a tentar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os e-mails chegam a partir de %@. Até lá, os remetentes tentam de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O correio chega a partir de %@. Até lá, os remetentes voltam a tentar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почта начнёт приходить с %@. До этого отправители повторяют попытки."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-post kommer in från %@. Tills dess försöker avsändare igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อีเมลจะเข้ามาตั้งแต่ %@ จนถึงตอนนั้น ผู้ส่งจะลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postalar %@ itibarıyla gelir. O zamana kadar gönderenler yeniden dener."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошта надходитиме з %@. До того відправники повторюють спроби."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thư đến từ %@. Cho đến lúc đó, người gửi sẽ thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "邮件将从 %@ 起送达。在此之前，发件人会重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "郵件將由 %@ 起送達。在此之前，寄件人會重試。"
+          }
+        }
+      }
+    },
     "burner_mail_tools" : {
       "comment" : "Title of the mail tools screen and its More menu item in a verified Burner inbox or group (Android B18).",
       "localizations" : {
@@ -277025,6 +277204,1617 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你網絡中的另一部裝置仍會接收郵件。"
+          }
+        }
+      }
+    },
+    "burner_mail_turn_off_network" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button for an Owner or Admin: mail off for everybody in the network, unlike 'Turn off mail on this device?'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف البريد للشبكة كلها"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnout poštu pro celou síť"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail für das ganze Netzwerk deaktivieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απενεργοποίηση αλληλογραφίας για όλο το δίκτυο"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off mail for the whole network"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar el correo en toda la red"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar el correo en toda la red"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactivar el correo en toda la red"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خاموش کردن ایمیل برای کل شبکه"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver la messagerie pour tout le réseau"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "כיבוי הדואר לכל הרשת"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे नेटवर्क के लिए मेल बंद करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nonaktifkan email untuk seluruh jaringan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattiva la posta per tutta la rete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワーク全体のメールをオフにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 전체의 메일 끄기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail voor het hele netwerk uitzetten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz pocztę w całej sieci"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar o correio em toda a rede"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar o e-mail em toda a rede"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar o correio em toda a rede"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить почту для всей сети"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng av e-post för hela nätverket"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปิดอีเมลสำหรับทั้งเครือข่าย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm ağ için e-postayı kapat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути пошту для всієї мережі"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt thư cho toàn mạng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭整个网络的邮件"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉整個網絡的郵件"
+          }
+        }
+      }
+    },
+    "burner_mail_turn_off_network_ask" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. The question before an Owner or Admin turns mail off for everybody in the network. The button says Turn off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إيقاف البريد للشبكة كلها؟"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypnout poštu pro celou síť?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail für das ganze Netzwerk deaktivieren?"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Απενεργοποίηση αλληλογραφίας για όλο το δίκτυο;"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn off mail for the whole network?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar el correo en toda la red?"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar el correo en toda la red?"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Desactivar el correo en toda la red?"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایمیل برای کل شبکه خاموش شود؟"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver la messagerie pour tout le réseau ?"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לכבות את הדואר לכל הרשת?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे नेटवर्क के लिए मेल बंद करें?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nonaktifkan email untuk seluruh jaringan?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattivare la posta per tutta la rete?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワーク全体のメールをオフにしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 전체의 메일을 끌까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail voor het hele netwerk uitzetten?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłączyć pocztę w całej sieci?"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar o correio em toda a rede?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar o e-mail em toda a rede?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desativar o correio em toda a rede?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить почту для всей сети?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stänga av e-post för hela nätverket?"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปิดอีเมลสำหรับทั้งเครือข่ายไหม"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm ağ için e-posta kapatılsın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути пошту для всієї мережі?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt thư cho toàn mạng?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要关闭整个网络的邮件吗？"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要關閉整個網絡的郵件嗎？"
+          }
+        }
+      }
+    },
+    "burner_mail_turn_off_network_domains" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail off for the whole network does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records. Senders are other people's mail servers.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل أيضًا سجلات MX للنطاقات %@ لدى موفر DNS. حتى ذلك الحين يواصل المرسلون المحاولة أيامًا قبل أن يتوقفوا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odstraňte také MX záznamy pro %@ u poskytovatele DNS. Do té doby to odesílatelé zkoušejí několik dní, než to vzdají."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entferne auch die MX-Einträge von %@ beim DNS-Anbieter. Bis dahin versuchen es Absender tagelang, bevor sie aufgeben."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αφαιρέστε και τις εγγραφές MX των %@ στον πάροχο DNS. Μέχρι τότε οι αποστολείς προσπαθούν για ημέρες πριν σταματήσουν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take out the MX records of %@ at your DNS host too. Until then, senders keep trying for days before they give up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita también los registros MX de %@ en tu proveedor DNS. Hasta entonces, los remitentes lo intentan durante días antes de desistir."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita también los registros MX de %@ en tu proveedor DNS. Hasta entonces, los remitentes lo intentan durante días antes de desistir."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita también los registros MX de %@ en tu proveedor DNS. Hasta entonces, los remitentes lo intentan durante días antes de desistir."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رکوردهای MX مربوط به %@ را هم در میزبان DNS حذف کنید. تا آن زمان فرستندگان روزها تلاش می‌کنند و بعد منصرف می‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirez aussi les enregistrements MX de %@ chez votre hébergeur DNS. D’ici là, les expéditeurs réessaient pendant des jours avant d’abandonner."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הסירו גם את רשומות ה־MX של %@ אצל ספק ה־DNS. עד אז השולחים ממשיכים לנסות במשך ימים לפני שהם מוותרים."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के MX रिकॉर्ड भी अपने DNS प्रदाता के यहाँ से हटाएँ। तब तक भेजने वाले हार मानने से पहले कई दिन कोशिश करते रहते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus juga data MX untuk %@ di penyedia DNS Anda. Sampai saat itu, pengirim terus mencoba selama beberapa hari sebelum menyerah."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Togli anche i record MX di %@ presso il gestore DNS. Fino ad allora i mittenti riprovano per giorni prima di rinunciare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS 事業者で %@ の MX レコードも削除してください。それまでは、送信者は何日も再試行してからあきらめます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DNS 제공업체에서 %@의 MX 레코드도 삭제하세요. 그때까지 보낸 사람은 며칠 동안 계속 시도한 뒤에야 포기합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder ook de MX-records van %@ bij je DNS-provider. Tot dan blijven afzenders het dagenlang proberen voordat ze opgeven."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usuń też rekordy MX dla %@ u dostawcy DNS. Do tego czasu nadawcy próbują przez kilka dni, zanim zrezygnują."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire também os registos MX de %@ no fornecedor DNS. Até lá, os remetentes continuam a tentar durante dias antes de desistirem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remova também os registros MX de %@ no provedor DNS. Até lá, os remetentes continuam tentando por dias antes de desistir."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retire também os registos MX de %@ no fornecedor DNS. Até lá, os remetentes continuam a tentar durante dias antes de desistirem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалите также записи MX для %@ у поставщика DNS. До этого отправители будут повторять попытки несколько дней, прежде чем прекратят."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta också bort MX-posterna för %@ hos din DNS-leverantör. Tills dess fortsätter avsändare att försöka i flera dagar innan de ger upp."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นำระเบียน MX ของ %@ ออกที่ผู้ให้บริการ DNS ด้วย จนกว่าจะทำเช่นนั้น ผู้ส่งจะพยายามอยู่หลายวันก่อนเลิก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için MX kayıtlarını DNS sağlayıcınızdan da kaldırın. O zamana kadar gönderenler vazgeçmeden önce günlerce dener."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вилучіть також записи MX для %@ у постачальника DNS. До того відправники намагатимуться кілька днів, перш ніж припинять."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa cả bản ghi MX của %@ tại nhà cung cấp DNS. Cho đến lúc đó, người gửi vẫn thử trong nhiều ngày rồi mới thôi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也请在 DNS 服务商处删除 %@ 的 MX 记录。在此之前，发件人会持续尝试数天后才放弃。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "也請在 DNS 供應商處移除 %@ 的 MX 記錄。在此之前，寄件人會持續嘗試數天後才放棄。"
+          }
+        }
+      }
+    },
+    "burner_mail_turn_off_network_note" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under the question 'Turn off mail for the whole network?': what it does. Codes are the sign-in codes that websites send by mail.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يُرفض البريد إلى جميع عناوينها من تلك اللحظة، ولا تصل الرموز المرسلة إليها. قد لا تتمكن من الدخول إلى الحسابات التي ترسل رموزًا إلى هذه العناوين. تبقى عناوينك وبريدك المحفوظ، وتعمل من جديد عند تشغيل البريد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pošta na všechny její adresy se od té chvíle odmítá a kódy na ně zaslané nedorazí. Je možné, že se nedostanete do účtů, které na tyto adresy posílají kódy. Vaše adresy a uložená pošta zůstanou a po zapnutí budou znovu fungovat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mails an alle seine Adressen werden ab dann abgelehnt, und Codes, die dorthin geschickt werden, kommen nicht an. In Konten, die Codes an diese Adressen schicken, kommst du vielleicht nicht mehr. Deine Adressen und gespeicherten E-Mails bleiben und funktionieren wieder, wenn du E-Mail aktivierst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Από τότε η αλληλογραφία προς όλες τις διευθύνσεις του απορρίπτεται και οι κωδικοί που στέλνονται εκεί δεν φτάνουν. Ίσως δεν μπορείτε να μπείτε σε λογαριασμούς που στέλνουν κωδικούς σε αυτές τις διευθύνσεις. Οι διευθύνσεις και η αποθηκευμένη αλληλογραφία σας μένουν και λειτουργούν ξανά όταν την ενεργοποιήσετε."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail to all its addresses is refused from then on, and codes sent to them don’t arrive. You may not get into accounts that send codes to these addresses. Your addresses and saved mail stay, and work again when you turn it on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde ese momento se rechaza el correo a todas sus direcciones, y los códigos enviados a ellas no llegan. Es posible que no puedas entrar en cuentas que envían códigos a estas direcciones. Tus direcciones y el correo guardado se conservan y vuelven a funcionar cuando lo actives."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde ese momento se rechaza el correo a todas sus direcciones, y los códigos enviados a ellas no llegan. Es posible que no puedas entrar en cuentas que envían códigos a estas direcciones. Tus direcciones y el correo guardado se conservan y vuelven a funcionar cuando lo actives."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde ese momento se rechaza el correo a todas sus direcciones, y los códigos enviados a ellas no llegan. Es posible que no puedas entrar en cuentas que envían códigos a estas direcciones. Tus direcciones y el correo guardado se conservan y vuelven a funcionar cuando lo actives."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "از آن پس ایمیل به همهٔ نشانی‌های آن رد می‌شود و کدهایی که به آن‌ها فرستاده می‌شود نمی‌رسد. شاید نتوانید وارد حساب‌هایی شوید که به این نشانی‌ها کد می‌فرستند. نشانی‌ها و ایمیل‌های ذخیره‌شدهٔ شما می‌مانند و با روشن کردن ایمیل دوباره کار می‌کنند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le courrier vers toutes ses adresses est alors refusé, et les codes qui y sont envoyés n’arrivent pas. Vous risquez de ne plus pouvoir accéder aux comptes qui envoient des codes à ces adresses. Vos adresses et le courrier enregistré restent, et fonctionnent de nouveau quand vous la réactivez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מאותו רגע דואר לכל הכתובות שלה נדחה, וקודים שנשלחים אליהן לא מגיעים. ייתכן שלא תוכלו להיכנס לחשבונות ששולחים קודים לכתובות האלה. הכתובות והדואר השמור נשארים, ויפעלו שוב כשתפעילו את הדואר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उसके बाद इसके सभी पतों पर आने वाला मेल अस्वीकार हो जाता है, और उन पर भेजे गए कोड नहीं पहुँचते। हो सकता है कि आप उन खातों में न जा पाएँ जो इन पतों पर कोड भेजते हैं। आपके पते और सहेजा हुआ मेल बने रहते हैं, और मेल चालू करने पर फिर काम करते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sejak saat itu email ke semua alamatnya ditolak, dan kode yang dikirim ke sana tidak sampai. Anda mungkin tidak bisa masuk ke akun yang mengirim kode ke alamat ini. Alamat dan email tersimpan Anda tetap ada, dan berfungsi lagi saat Anda mengaktifkannya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da quel momento la posta verso tutti i suoi indirizzi viene rifiutata, e i codici inviati lì non arrivano. Potresti non riuscire ad accedere agli account che inviano codici a questi indirizzi. I tuoi indirizzi e la posta salvata restano, e funzionano di nuovo quando la riattivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それ以降、すべてのアドレス宛てのメールは拒否され、送られたコードも届きません。これらのアドレスにコードを送るアカウントには、ログインできなくなることがあります。アドレスと保存済みのメールは残り、オンにすると再び使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그때부터 네트워크의 모든 주소로 오는 메일이 거부되고, 그 주소로 보낸 코드도 도착하지 않습니다. 이 주소로 코드를 보내는 계정에 로그인하지 못할 수 있습니다. 주소와 저장된 메일은 그대로 남고, 메일을 켜면 다시 작동합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail naar alle adressen wordt vanaf dan geweigerd, en codes die ernaartoe gaan komen niet aan. Je komt misschien niet meer in accounts die codes naar deze adressen sturen. Je adressen en bewaarde mail blijven, en werken weer als je mail aanzet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od tej chwili poczta na wszystkie jej adresy jest odrzucana, a wysyłane na nie kody nie docierają. Możesz nie wejść na konta, które wysyłają kody na te adresy. Twoje adresy i zapisana poczta zostają i znów działają po włączeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir daí, o correio para todos os seus endereços é recusado, e os códigos enviados para eles não chegam. Pode não conseguir entrar em contas que enviam códigos para estes endereços. Os seus endereços e o correio guardado ficam, e voltam a funcionar quando o ativar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir daí, os e-mails para todos os endereços dela são recusados, e os códigos enviados a eles não chegam. Talvez você não consiga entrar em contas que enviam códigos para esses endereços. Seus endereços e e-mails salvos permanecem e voltam a funcionar quando você ativar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir daí, o correio para todos os seus endereços é recusado, e os códigos enviados para eles não chegam. Pode não conseguir entrar em contas que enviam códigos para estes endereços. Os seus endereços e o correio guardado ficam, e voltam a funcionar quando o ativar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С этого момента почта на все её адреса отклоняется, а отправленные на них коды не приходят. Возможно, вы не сможете войти в аккаунты, которые присылают коды на эти адреса. Ваши адреса и сохранённая почта останутся и снова заработают, когда вы включите почту."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-post till alla dess adresser nekas från och med då, och koder som skickas dit kommer inte fram. Du kanske inte kommer in på konton som skickar koder till de här adresserna. Dina adresser och sparad e-post finns kvar och fungerar igen när du slår på den."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตั้งแต่นั้นอีเมลถึงทุกที่อยู่ของเครือข่ายจะถูกปฏิเสธ และรหัสที่ส่งมาจะไม่ถึง คุณอาจเข้าบัญชีที่ส่งรหัสมายังที่อยู่เหล่านี้ไม่ได้ ที่อยู่และอีเมลที่บันทึกไว้ยังคงอยู่ และใช้ได้อีกเมื่อคุณเปิดอีเมล"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O andan itibaren tüm adreslerine gelen e-postalar reddedilir ve bu adreslere gönderilen kodlar ulaşmaz. Bu adreslere kod gönderen hesaplara giremeyebilirsiniz. Adresleriniz ve kayıtlı e-postalarınız kalır, e-postayı açtığınızda yeniden çalışır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відтоді пошта на всі її адреси відхиляється, а надіслані на них коди не надходять. Можливо, ви не зможете ввійти в облікові записи, які надсилають коди на ці адреси. Ваші адреси та збережена пошта залишаться і знову запрацюють, коли ви ввімкнете пошту."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ lúc đó, thư đến mọi địa chỉ của mạng bị từ chối và mã gửi đến đó không tới. Có thể bạn không vào được các tài khoản gửi mã đến những địa chỉ này. Địa chỉ và thư đã lưu của bạn vẫn còn, và hoạt động lại khi bạn bật thư."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此后，发往该网络所有地址的邮件都会被拒收，发送到这些地址的验证码也不会送达。你可能无法登录向这些地址发送验证码的账户。你的地址和已保存的邮件会保留，重新开启后即可继续使用。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此後，寄往該網絡所有地址的郵件都會被拒收，傳送到這些地址的驗證碼也不會送達。你可能無法登入向這些地址傳送驗證碼的帳戶。你的地址和已儲存的郵件會保留，重新開啟後即可繼續使用。"
+          }
+        }
+      }
+    },
+    "burner_mail_turn_on_again" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. A button, and the title of the question behind it, for an Owner or Admin, once mail was turned off for the whole network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تشغيل البريد"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znovu zapnout poštu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-Mail wieder aktivieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργοποίηση αλληλογραφίας ξανά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on mail again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a activar el correo"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a activar el correo"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a activar el correo"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روشن کردن دوبارهٔ ایمیل"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réactiver la messagerie"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלת הדואר מחדש"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेल फिर से चालू करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan email lagi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riattiva la posta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メールを再びオンにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메일 다시 켜기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail weer aanzetten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz pocztę ponownie"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar a ativar o correio"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar o e-mail de novo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar a ativar o correio"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить почту снова"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på e-post igen"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดอีเมลอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E-postayı yeniden aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути пошту знову"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật lại thư"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新开启邮件"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新開啟郵件"
+          }
+        }
+      }
+    },
+    "burner_mail_turn_on_again_domains" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Under what turning mail on again does, for a network with domains of its own. {domains} lists them, such as 'shop.example, team.example'. MX and DNS are technical names. The DNS host is the company where the person keeps the domain's DNS records.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إذا أزلت سجلات MX للنطاقات %@، فأعدها لدى موفر DNS."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud jste odstranili MX záznamy pro %@, vraťte je u poskytovatele DNS."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du die MX-Einträge von %@ entfernt hast, trage sie beim DNS-Anbieter wieder ein."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αν αφαιρέσατε τις εγγραφές MX των %@, προσθέστε τις ξανά στον πάροχο DNS."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you took out the MX records of %@, put them back at your DNS host."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quitaste los registros MX de %@, vuelve a añadirlos en tu proveedor DNS."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quitaste los registros MX de %@, vuelve a agregarlos en tu proveedor DNS."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quitaste los registros MX de %@, vuelve a agregarlos en tu proveedor DNS."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اگر رکوردهای MX مربوط به %@ را حذف کرده‌اید، آن‌ها را در میزبان DNS برگردانید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous avez retiré les enregistrements MX de %@, remettez-les chez votre hébergeur DNS."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "אם הסרתם את רשומות ה־MX של %@, החזירו אותן אצל ספק ה־DNS."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगर आपने %@ के MX रिकॉर्ड हटाए थे, तो उन्हें अपने DNS प्रदाता के यहाँ वापस जोड़ें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika Anda menghapus data MX untuk %@, tambahkan kembali di penyedia DNS Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se hai tolto i record MX di %@, rimettili presso il gestore DNS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の MX レコードを削除した場合は、DNS 事業者で元に戻してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 MX 레코드를 삭제했다면 DNS 제공업체에서 다시 추가하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je de MX-records van %@ hebt verwijderd, zet ze dan terug bij je DNS-provider."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli usunięto rekordy MX dla %@, dodaj je ponownie u dostawcy DNS."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se retirou os registos MX de %@, volte a colocá-los no fornecedor DNS."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você removeu os registros MX de %@, coloque-os de volta no provedor DNS."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se retirou os registos MX de %@, volte a colocá-los no fornecedor DNS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если вы удалили записи MX для %@, верните их у поставщика DNS."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du tog bort MX-posterna för %@ lägger du tillbaka dem hos din DNS-leverantör."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "หากนำระเบียน MX ของ %@ ออกแล้ว ให้ใส่กลับที่ผู้ให้บริการ DNS"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ için MX kayıtlarını kaldırdıysanız DNS sağlayıcınızda geri ekleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ви вилучили записи MX для %@, поверніть їх у постачальника DNS."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nếu bạn đã xóa bản ghi MX của %@, hãy thêm lại tại nhà cung cấp DNS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你删除了 %@ 的 MX 记录，请在 DNS 服务商处重新添加。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你移除了 %@ 的 MX 記錄，請在 DNS 供應商處重新加入。"
+          }
+        }
+      }
+    },
+    "burner_mail_turn_on_again_note" : {
+      "comment" : "Burner's settings (B21 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. What the person reads before they turn mail on again for the whole network. The devices ask for the permission to receive mail. URnetwork is a brand name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تستقبل عناوين الشبكة البريد من جديد. كل جهاز كان يستقبله يطلب الإذن مرة أخرى. البريد إلى عناوين خارج URnetwork ينتظر يومًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresy sítě budou znovu přijímat poštu. Každé zařízení, které ji přijímalo, se znovu zeptá, zda smí. Pošta na adresy mimo URnetwork den počká."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Adressen des Netzwerks nehmen wieder E-Mails an. Jedes Gerät, das sie empfangen hat, fragt noch einmal, ob es darf. E-Mails an Adressen außerhalb von URnetwork warten einen Tag."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι διευθύνσεις του δικτύου δέχονται ξανά αλληλογραφία. Κάθε συσκευή που τη λάμβανε ρωτά ξανά αν επιτρέπεται. Η αλληλογραφία προς διευθύνσεις εκτός URnetwork περιμένει μία ημέρα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network’s addresses take mail again. Each device that received it asks once more whether it may. Mail to addresses outside URnetwork waits a day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las direcciones de la red vuelven a recibir correo. Cada dispositivo que lo recibía pregunta de nuevo si puede hacerlo. El correo a direcciones fuera de URnetwork espera un día."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las direcciones de la red vuelven a recibir correo. Cada dispositivo que lo recibía pregunta de nuevo si puede hacerlo. El correo a direcciones fuera de URnetwork espera un día."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las direcciones de la red vuelven a recibir correo. Cada dispositivo que lo recibía pregunta de nuevo si puede hacerlo. El correo a direcciones fuera de URnetwork espera un día."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشانی‌های شبکه دوباره ایمیل می‌پذیرند. هر دستگاهی که آن را دریافت می‌کرد یک بار دیگر اجازه می‌خواهد. ایمیل به نشانی‌های بیرون از URnetwork یک روز منتظر می‌ماند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les adresses du réseau acceptent de nouveau le courrier. Chaque appareil qui le recevait redemande l’autorisation. Le courrier vers des adresses hors d’URnetwork attend un jour."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הכתובות של הרשת מקבלות שוב דואר. כל מכשיר שקיבל אותו שואל שוב אם מותר לו. דואר לכתובות מחוץ ל־URnetwork ממתין יום."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नेटवर्क के पते फिर से मेल लेते हैं। जो डिवाइस इसे पाते थे, वे एक बार फिर अनुमति माँगते हैं। URnetwork के बाहर के पतों पर मेल एक दिन रुकता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alamat jaringan ini menerima email lagi. Setiap perangkat yang sebelumnya menerimanya meminta izin sekali lagi. Email ke alamat di luar URnetwork menunggu satu hari."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli indirizzi della rete accettano di nuovo la posta. Ogni dispositivo che la riceveva chiede di nuovo il permesso. La posta verso indirizzi esterni a URnetwork attende un giorno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークのアドレスは再びメールを受け付けます。受信していた各デバイスは、もう一度許可を求めます。URnetwork の外のアドレスへのメールは 1 日待ちます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크의 주소가 다시 메일을 받습니다. 메일을 받던 기기는 각각 한 번 더 허용을 요청합니다. URnetwork 밖의 주소로 보내는 메일은 하루 기다립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De adressen van het netwerk nemen weer mail aan. Elk apparaat dat mail ontving, vraagt opnieuw of dat mag. Mail naar adressen buiten URnetwork wacht een dag."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresy sieci znów przyjmują pocztę. Każde urządzenie, które ją odbierało, jeszcze raz zapyta o zgodę. Poczta na adresy spoza URnetwork czeka jeden dzień."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os endereços da rede voltam a aceitar correio. Cada dispositivo que o recebia pede autorização mais uma vez. O correio para endereços fora da URnetwork espera um dia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os endereços da rede voltam a aceitar e-mails. Cada dispositivo que os recebia pede permissão mais uma vez. E-mails para endereços fora da URnetwork esperam um dia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os endereços da rede voltam a aceitar correio. Cada dispositivo que o recebia pede autorização mais uma vez. O correio para endereços fora da URnetwork espera um dia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адреса сети снова принимают почту. Каждое устройство, которое её получало, ещё раз спросит разрешение. Почта на адреса вне URnetwork ждёт один день."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nätverkets adresser tar emot e-post igen. Varje enhet som tog emot den frågar en gång till om den får. E-post till adresser utanför URnetwork väntar en dag."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ที่อยู่ของเครือข่ายรับอีเมลได้อีกครั้ง อุปกรณ์แต่ละเครื่องที่เคยรับจะขออนุญาตอีกครั้ง อีเมลถึงที่อยู่นอก URnetwork จะรอหนึ่งวัน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağın adresleri yeniden e-posta kabul eder. E-posta alan her cihaz bir kez daha izin ister. URnetwork dışındaki adreslere giden e-postalar bir gün bekler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адреси мережі знову приймають пошту. Кожен пристрій, що її отримував, ще раз запитає дозвіл. Пошта на адреси поза URnetwork чекає один день."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các địa chỉ của mạng lại nhận thư. Mỗi thiết bị từng nhận thư sẽ xin phép thêm một lần. Thư đến địa chỉ ngoài URnetwork chờ một ngày."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络的地址将重新接收邮件。每台曾接收邮件的设备会再次请求许可。发往 URnetwork 以外地址的邮件需等待一天。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網絡的地址會重新接收郵件。每部曾接收郵件的裝置會再次請求許可。寄往 URnetwork 以外地址的郵件需等候一天。"
+          }
+        }
+      }
+    },
+    "burner_mail_turned_off" : {
+      "comment" : "The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown to everybody in place of 'Mail isn't on for this network yet', once an Owner or Admin turned mail off for the whole network, and as the answer where a device tries to turn it on. Owner and Admin are roles in the network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أوقف مالك هذه الشبكة أو أحد مشرفيها البريد فيها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vlastník nebo správce vypnul poštu pro tuto síť."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Inhaber oder Admin hat E-Mail für dieses Netzwerk deaktiviert."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας κάτοχος ή διαχειριστής απενεργοποίησε την αλληλογραφία για αυτό το δίκτυο."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Owner or Admin turned off mail for this network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario o administrador desactivó el correo en esta red."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario o administrador desactivó el correo en esta red."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario o administrador desactivó el correo en esta red."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مالک یا مدیر، ایمیل را برای این شبکه خاموش کرده است."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propriétaire ou un administrateur a désactivé la messagerie pour ce réseau."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בעלים או מנהל כיבו את הדואר ברשת הזו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मालिक या एडमिन ने इस नेटवर्क के लिए मेल बंद कर दिया है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemilik atau admin menonaktifkan email untuk jaringan ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un proprietario o un amministratore ha disattivato la posta per questa rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーナーまたは管理者がこのネットワークのメールをオフにしました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소유자나 관리자가 이 네트워크의 메일을 껐습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een eigenaar of beheerder heeft mail voor dit netwerk uitgezet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Właściciel lub administrator wyłączył pocztę w tej sieci."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário ou administrador desativou o correio nesta rede."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário ou administrador desativou o e-mail nesta rede."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário ou administrador desativou o correio nesta rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Владелец или администратор выключил почту для этой сети."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ägare eller administratör har stängt av e-post för det här nätverket."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เจ้าของหรือผู้ดูแลปิดอีเมลสำหรับเครือข่ายนี้แล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sahip veya yönetici bu ağ için e-postayı kapattı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власник або адміністратор вимкнув пошту для цієї мережі."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chủ sở hữu hoặc quản trị viên đã tắt thư cho mạng này."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有者或管理员已关闭此网络的邮件。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擁有者或管理員已關閉此網絡的郵件。"
+          }
+        }
+      }
+    },
+    "burner_mail_turned_off_ask" : {
+      "comment" : "The Burner tab's first screen and Burner's settings (B1, B21 in DESIGN-UI.md). Under 'An Owner or Admin turned off mail for this network.', for a member who can't turn it on. 'It' is mail. Owner and Admin are roles in the network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكن لمالك الشبكة أو أحد مشرفيها تشغيله من جديد."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Znovu ji může zapnout vlastník nebo správce."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Inhaber oder Admin kann es wieder aktivieren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ένας κάτοχος ή διαχειριστής μπορεί να την ενεργοποιήσει ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An Owner or Admin can turn it on again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario o administrador puede volver a activarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario o administrador puede volver a activarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propietario o administrador puede volver a activarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مالک یا مدیر می‌تواند دوباره آن را روشن کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un propriétaire ou un administrateur peut la réactiver."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "בעלים או מנהל יכולים להפעיל אותו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मालिक या एडमिन इसे फिर से चालू कर सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pemilik atau admin dapat mengaktifkannya lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un proprietario o un amministratore può riattivarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オーナーまたは管理者が再びオンにできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소유자나 관리자가 다시 켤 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een eigenaar of beheerder kan het weer aanzetten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Właściciel lub administrator może ją włączyć ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário ou administrador pode voltar a ativá-lo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário ou administrador pode ativá-lo de novo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um proprietário ou administrador pode voltar a ativá-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Владелец или администратор может включить её снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ägare eller administratör kan slå på den igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เจ้าของหรือผู้ดูแลเปิดใช้อีกครั้งได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sahip veya yönetici yeniden açabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власник або адміністратор може ввімкнути її знову."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chủ sở hữu hoặc quản trị viên có thể bật lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有者或管理员可以重新开启。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擁有者或管理員可以重新開啟。"
           }
         }
       }
@@ -308303,6 +310093,543 @@
         }
       }
     },
+    "burner_rules_ask_admin" : {
+      "comment" : "The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For a member who can't change it. Owner and Admin are roles in the network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لأحد في هذه الشبكة الحصول على عنوان بعد. اطلب من مالك هذه الشبكة أو أحد مشرفيها تشغيل العناوين."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V této síti zatím nikdo nemůže mít adresu. Požádejte vlastníka nebo správce této sítě, aby adresy zapnul."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Netzwerk kann noch niemand eine Adresse haben. Bitte einen Inhaber oder Admin dieses Netzwerks, Adressen zu aktivieren."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανείς σε αυτό το δίκτυο δεν μπορεί να έχει ακόμη διεύθυνση. Ζητήστε από έναν κάτοχο ή διαχειριστή του δικτύου να ενεργοποιήσει τις διευθύνσεις."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody in this network can have an address yet. Ask an Owner or Admin of this network to turn addresses on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía. Pide a un propietario o administrador de esta red que active las direcciones."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía. Pide a un propietario o administrador de esta red que active las direcciones."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía. Pide a un propietario o administrador de esta red que active las direcciones."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز هیچ‌کس در این شبکه نمی‌تواند نشانی داشته باشد. از مالک یا مدیر این شبکه بخواهید نشانی‌ها را روشن کند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne peut encore avoir d’adresse dans ce réseau. Demandez à un propriétaire ou à un administrateur de ce réseau d’activer les adresses."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין אף אחד ברשת הזו לא יכול לקבל כתובת. בקשו מבעלים או ממנהל של הרשת להפעיל את הכתובות."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नेटवर्क में अभी किसी का पता नहीं हो सकता। इस नेटवर्क के मालिक या एडमिन से पते चालू करने को कहें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada yang bisa memiliki alamat di jaringan ini. Minta pemilik atau admin jaringan ini untuk mengaktifkan alamat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questa rete nessuno può ancora avere un indirizzo. Chiedi a un proprietario o a un amministratore di questa rete di attivare gli indirizzi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークではまだ誰もアドレスを持てません。このネットワークのオーナーか管理者に、アドレスをオンにするよう依頼してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네트워크에서는 아직 아무도 주소를 가질 수 없습니다. 이 네트워크의 소유자나 관리자에게 주소를 켜 달라고 요청하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand in dit netwerk kan al een adres hebben. Vraag een eigenaar of beheerder van dit netwerk om adressen aan te zetten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikt w tej sieci nie może jeszcze mieć adresu. Poproś właściciela lub administratora tej sieci o włączenie adresów."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda ninguém nesta rede pode ter um endereço. Peça a um proprietário ou administrador desta rede que ative os endereços."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguém nesta rede pode ter um endereço ainda. Peça a um proprietário ou administrador desta rede para ativar os endereços."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda ninguém nesta rede pode ter um endereço. Peça a um proprietário ou administrador desta rede que ative os endereços."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой сети пока ни у кого не может быть адреса. Попросите владельца или администратора этой сети включить адреса."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen i det här nätverket kan ha en adress än. Be en ägare eller administratör i nätverket att slå på adresser."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีใครในเครือข่ายนี้มีที่อยู่อีเมลได้ ขอให้เจ้าของหรือผู้ดูแลเครือข่ายนี้เปิดใช้ที่อยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ağda henüz kimsenin adresi olamaz. Bu ağın bir sahibinden veya yöneticisinden adresleri açmasını isteyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цій мережі ще ніхто не може мати адресу. Попросіть власника або адміністратора цієї мережі ввімкнути адреси."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa ai trong mạng này có thể có địa chỉ. Hãy nhờ chủ sở hữu hoặc quản trị viên của mạng này bật địa chỉ."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络中还没有人可以拥有地址。请让此网络的所有者或管理员开启地址。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此網絡中還沒有人可以擁有地址。請讓此網絡的擁有者或管理員開啟地址。"
+          }
+        }
+      }
+    },
+    "burner_rules_failed" : {
+      "comment" : "The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, after it did nothing.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعذّر تشغيل العناوين. حاول مرة أخرى."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresy se nepodařilo zapnout. Zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressen konnten nicht aktiviert werden. Versuche es erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Δεν ήταν δυνατή η ενεργοποίηση των διευθύνσεων. Δοκιμάστε ξανά."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t turn on addresses. Try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron activar las direcciones. Inténtalo de nuevo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron activar las direcciones. Inténtalo de nuevo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron activar las direcciones. Inténtalo de nuevo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشانی‌ها روشن نشدند. دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’activer les adresses. Réessayez."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "לא ניתן היה להפעיל את הכתובות. נסו שוב."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पते चालू नहीं हो सके। फिर से कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak dapat mengaktifkan alamat. Coba lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile attivare gli indirizzi. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスをオンにできませんでした。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소를 켤 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressen aanzetten is niet gelukt. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się włączyć adresów. Spróbuj ponownie."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ativar os endereços. Tente novamente."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ativar os endereços. Tente novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ativar os endereços. Tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось включить адреса. Повторите попытку."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att slå på adresser. Försök igen."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดใช้ที่อยู่ไม่ได้ ลองอีกครั้ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresler açılamadı. Tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося ввімкнути адреси. Спробуйте ще раз."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể bật địa chỉ. Hãy thử lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法开启地址。请重试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法開啟地址。請重試。"
+          }
+        }
+      }
+    },
+    "burner_rules_older_devices" : {
+      "comment" : "The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. Under the button Turn on addresses, where some of the network's devices have an older version of the app. Their VPN still works.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تتوقف الأجهزة التي تعمل بإصدار أقدم من URnetwork عن المزامنة حتى يتم تحديثها."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zařízení se starší verzí URnetwork se přestanou synchronizovat, dokud je neaktualizujete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geräte mit einer älteren Version von URnetwork synchronisieren nicht mehr, bis sie aktualisiert werden."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι συσκευές με παλαιότερη έκδοση του URnetwork σταματούν να συγχρονίζονται μέχρι να ενημερωθούν."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices with an older version of URnetwork stop syncing until they’re updated."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos con una versión anterior de URnetwork dejan de sincronizarse hasta que se actualicen."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos con una versión anterior de URnetwork dejan de sincronizarse hasta que se actualicen."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dispositivos con una versión anterior de URnetwork dejan de sincronizarse hasta que se actualicen."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دستگاه‌هایی که نسخهٔ قدیمی‌تر URnetwork دارند تا زمان به‌روزرسانی همگام نمی‌شوند."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les appareils dotés d’une version antérieure d’URnetwork cessent de se synchroniser jusqu’à leur mise à jour."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "מכשירים עם גרסה ישנה יותר של URnetwork יפסיקו להסתנכרן עד שיעודכנו."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork के पुराने वर्शन वाले डिवाइस अपडेट होने तक सिंक नहीं होंगे।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat dengan versi URnetwork yang lebih lama berhenti menyinkronkan sampai diperbarui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dispositivi con una versione precedente di URnetwork smettono di sincronizzarsi finché non vengono aggiornati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "古いバージョンのURnetworkを使っているデバイスは、更新するまで同期が止まります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 버전의 URnetwork를 사용하는 기기는 업데이트할 때까지 동기화가 멈춥니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparaten met een oudere versie van URnetwork synchroniseren niet meer tot ze zijn bijgewerkt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenia ze starszą wersją URnetwork przestaną się synchronizować do czasu aktualizacji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos com uma versão mais antiga do URnetwork deixam de sincronizar até serem atualizados."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivos com uma versão mais antiga do URnetwork param de sincronizar até serem atualizados."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os dispositivos com uma versão mais antiga do URnetwork deixam de sincronizar até serem atualizados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройства с более старой версией URnetwork перестанут синхронизироваться, пока их не обновят."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheter med en äldre version av URnetwork slutar synkronisera tills de har uppdaterats."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อุปกรณ์ที่ใช้ URnetwork เวอร์ชันเก่าจะหยุดซิงค์จนกว่าจะอัปเดต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork’ün daha eski bir sürümünü kullanan cihazlar, güncellenene kadar eşitlemeyi durdurur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрої зі старішою версією URnetwork не синхронізуватимуться, доки їх не оновлять."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Các thiết bị dùng phiên bản URnetwork cũ hơn sẽ ngừng đồng bộ cho đến khi được cập nhật."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用旧版 URnetwork 的设备会停止同步，直到更新为止。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用舊版 URnetwork 的裝置會停止同步，直到更新為止。"
+          }
+        }
+      }
+    },
     "burner_rules_on" : {
       "comment" : "Rules in Burner's Mail tools (B18 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. On the row Rules of Mail tools: how many rules are on. There is none of it for zero.",
       "localizations" : {
@@ -308868,6 +311195,722 @@
               }
             }
             }
+          }
+        }
+      }
+    },
+    "burner_rules_policy" : {
+      "comment" : "The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address where the network's own access policy, which its Owners and Admins write, gives this person no email address. Owner and Admin are roles in the network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تمنحك سياسة شبكتك أي عنوان. يمكن للمالك أو المسؤول تغيير ذلك."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zásady vaší sítě vám nedávají žádnou adresu. Vlastník nebo správce to může změnit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Richtlinie deines Netzwerks gibt dir keine Adresse. Ein Inhaber oder Admin kann das ändern."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η πολιτική του δικτύου σας δεν σας δίνει διεύθυνση. Ένας κάτοχος ή διαχειριστής μπορεί να το αλλάξει."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s policy gives you no address. An Owner or Admin can change that."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La política de tu red no te da ninguna dirección. Un propietario o administrador puede cambiarlo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La política de tu red no te da ninguna dirección. Un propietario o administrador puede cambiarlo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La política de tu red no te da ninguna dirección. Un propietario o administrador puede cambiarlo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سیاست شبکهٔ شما نشانی‌ای به شما نمی‌دهد. مالک یا مدیر می‌تواند آن را تغییر دهد."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La politique de votre réseau ne vous donne aucune adresse. Un propriétaire ou un administrateur peut changer cela."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המדיניות של הרשת לא נותנת לכם כתובת. בעלים או מנהל יכולים לשנות זאת."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके नेटवर्क की नीति आपको कोई पता नहीं देती। मालिक या एडमिन इसे बदल सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kebijakan jaringan Anda tidak memberi Anda alamat. Pemilik atau admin dapat mengubahnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I criteri della tua rete non ti assegnano un indirizzo. Un proprietario o un amministratore può cambiarli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークのポリシーにより、あなたにはアドレスがありません。オーナーか管理者が変更できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 정책에 따라 주소가 제공되지 않습니다. 소유자나 관리자가 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het beleid van je netwerk geeft je geen adres. Een eigenaar of beheerder kan dat wijzigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zasady Twojej sieci nie dają Ci adresu. Właściciel lub administrator może to zmienić."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A política da sua rede não lhe dá nenhum endereço. Um proprietário ou administrador pode alterar isso."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A política da sua rede não dá nenhum endereço a você. Um proprietário ou administrador pode mudar isso."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A política da sua rede não lhe dá nenhum endereço. Um proprietário ou administrador pode alterar isso."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Политика вашей сети не даёт вам адреса. Владелец или администратор может это изменить."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nätverkets policy ger dig ingen adress. En ägare eller administratör kan ändra det."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นโยบายของเครือข่ายไม่ได้ให้ที่อยู่แก่คุณ เจ้าของหรือผู้ดูแลเปลี่ยนได้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağınızın politikası size adres vermiyor. Bir sahip veya yönetici bunu değiştirebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Політика вашої мережі не дає вам адреси. Власник або адміністратор може це змінити."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chính sách của mạng không cấp địa chỉ cho bạn. Chủ sở hữu hoặc quản trị viên có thể thay đổi điều đó."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您网络的策略没有为您提供地址。所有者或管理员可以更改。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您網絡的政策沒有為您提供地址。擁有者或管理員可以更改。"
+          }
+        }
+      }
+    },
+    "burner_rules_turn_on" : {
+      "comment" : "The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For an Owner or Admin; the button Turn on addresses stands under it. It is done once and holds for the whole network.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لأحد في هذه الشبكة الحصول على عنوان بعد. شغّل العناوين مرة واحدة للجميع."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V této síti zatím nikdo nemůže mít adresu. Zapněte adresy jednou pro všechny."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Netzwerk kann noch niemand eine Adresse haben. Aktiviere Adressen einmal für alle."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανείς σε αυτό το δίκτυο δεν μπορεί να έχει ακόμη διεύθυνση. Ενεργοποιήστε τις διευθύνσεις μία φορά για όλους."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody in this network can have an address yet. Turn addresses on once, for everyone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía. Activa las direcciones una vez para todos."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía. Activa las direcciones una vez para todos."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía. Activa las direcciones una vez para todos."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز هیچ‌کس در این شبکه نمی‌تواند نشانی داشته باشد. نشانی‌ها را یک بار برای همه روشن کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne peut encore avoir d’adresse dans ce réseau. Activez les adresses une fois pour tout le monde."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין אף אחד ברשת הזו לא יכול לקבל כתובת. הפעילו את הכתובות פעם אחת לכולם."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नेटवर्क में अभी किसी का पता नहीं हो सकता। सभी के लिए पते एक बार चालू करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada yang bisa memiliki alamat di jaringan ini. Aktifkan alamat sekali untuk semua orang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questa rete nessuno può ancora avere un indirizzo. Attiva gli indirizzi una volta per tutti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このネットワークではまだ誰もアドレスを持てません。全員分のアドレスを一度だけオンにしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 네트워크에서는 아직 아무도 주소를 가질 수 없습니다. 모두를 위해 주소를 한 번만 켜세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand in dit netwerk kan al een adres hebben. Zet adressen één keer aan voor iedereen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikt w tej sieci nie może jeszcze mieć adresu. Włącz adresy raz dla wszystkich."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda ninguém nesta rede pode ter um endereço. Ative os endereços uma vez para todos."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguém nesta rede pode ter um endereço ainda. Ative os endereços uma vez para todos."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda ninguém nesta rede pode ter um endereço. Ative os endereços uma vez para todos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой сети пока ни у кого не может быть адреса. Включите адреса один раз для всех."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen i det här nätverket kan ha en adress än. Slå på adresser en gång för alla."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีใครในเครือข่ายนี้มีที่อยู่อีเมลได้ เปิดใช้ที่อยู่เพียงครั้งเดียวสำหรับทุกคน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu ağda henüz kimsenin adresi olamaz. Adresleri herkes için bir kez açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цій мережі ще ніхто не може мати адресу. Увімкніть адреси один раз для всіх."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa ai trong mạng này có thể có địa chỉ. Hãy bật địa chỉ một lần cho mọi người."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络中还没有人可以拥有地址。只需为所有人开启一次地址。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此網絡中還沒有人可以擁有地址。只需為所有人開啟一次地址。"
+          }
+        }
+      }
+    },
+    "burner_rules_turn_on_button" : {
+      "comment" : "The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. The button that lets every member make an email address, for an Owner or Admin.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل العناوين"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapnout adresy"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressen aktivieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενεργοποίηση διευθύνσεων"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on addresses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar direcciones"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar direcciones"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar direcciones"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "روشن کردن نشانی‌ها"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer les adresses"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "הפעלת כתובות"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पते चालू करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktifkan alamat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva indirizzi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アドレスをオンにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주소 켜기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressen aanzetten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Włącz adresy"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar endereços"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar endereços"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar endereços"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить адреса"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på adresser"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เปิดใช้ที่อยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresleri aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути адреси"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật địa chỉ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启地址"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟地址"
+          }
+        }
+      }
+    },
+    "burner_rules_wait" : {
+      "comment" : "The Burner tab's first screen (B1, B2 in DESIGN-UI.md). Burner, a product name, is the app's private email and password manager. Shown in the place of Create your address in a network that was made before its members could have mail addresses. Owner decision 1241. For everybody, while URnetwork's own servers are too old for it. Nothing can be done but wait.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يمكن لأحد في هذه الشبكة الحصول على عنوان بعد، لأن خوادم URnetwork ليست جاهزة لذلك. حاول مرة أخرى لاحقًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V této síti zatím nikdo nemůže mít adresu, protože na to servery URnetwork nejsou připravené. Zkuste to později."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Netzwerk kann noch niemand eine Adresse haben, weil die Server von URnetwork dafür noch nicht bereit sind. Versuche es später erneut."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Κανείς σε αυτό το δίκτυο δεν μπορεί να έχει ακόμη διεύθυνση, επειδή οι διακομιστές του URnetwork δεν είναι έτοιμοι. Δοκιμάστε ξανά αργότερα."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody in this network can have an address yet, because URnetwork’s servers aren’t ready for it. Try again later."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía, porque los servidores de URnetwork no están listos. Inténtalo de nuevo más tarde."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía, porque los servidores de URnetwork no están listos. Inténtalo de nuevo más tarde."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie en esta red puede tener una dirección todavía, porque los servidores de URnetwork no están listos. Inténtalo de nuevo más tarde."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "هنوز هیچ‌کس در این شبکه نمی‌تواند نشانی داشته باشد، چون سرورهای URnetwork برای آن آماده نیستند. بعداً دوباره امتحان کنید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne peut encore avoir d’adresse dans ce réseau, car les serveurs d’URnetwork ne sont pas prêts. Réessayez plus tard."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדיין אף אחד ברשת הזו לא יכול לקבל כתובת, כי השרתים של URnetwork עוד לא מוכנים לכך. נסו שוב מאוחר יותר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस नेटवर्क में अभी किसी का पता नहीं हो सकता, क्योंकि URnetwork के सर्वर इसके लिए तैयार नहीं हैं। बाद में फिर कोशिश करें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada yang bisa memiliki alamat di jaringan ini karena server URnetwork belum siap. Coba lagi nanti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questa rete nessuno può ancora avere un indirizzo, perché i server di URnetwork non sono pronti. Riprova più tardi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetworkのサーバーの準備ができていないため、このネットワークではまだ誰もアドレスを持てません。後でもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork 서버가 아직 준비되지 않아 이 네트워크에서는 아무도 주소를 가질 수 없습니다. 나중에 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niemand in dit netwerk kan al een adres hebben, omdat de servers van URnetwork er nog niet klaar voor zijn. Probeer het later opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nikt w tej sieci nie może jeszcze mieć adresu, ponieważ serwery URnetwork nie są na to gotowe. Spróbuj ponownie później."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda ninguém nesta rede pode ter um endereço, porque os servidores do URnetwork não estão prontos. Tente novamente mais tarde."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguém nesta rede pode ter um endereço ainda, porque os servidores do URnetwork não estão prontos. Tente novamente mais tarde."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda ninguém nesta rede pode ter um endereço, porque os servidores do URnetwork não estão prontos. Tente novamente mais tarde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этой сети пока ни у кого не может быть адреса: серверы URnetwork к этому ещё не готовы. Повторите попытку позже."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen i det här nätverket kan ha en adress än, eftersom URnetworks servrar inte är redo för det. Försök igen senare."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ยังไม่มีใครในเครือข่ายนี้มีที่อยู่อีเมลได้ เพราะเซิร์ฟเวอร์ของ URnetwork ยังไม่พร้อม ลองอีกครั้งในภายหลัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URnetwork sunucuları henüz hazır olmadığı için bu ağda kimsenin adresi olamaz. Daha sonra tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цій мережі ще ніхто не може мати адресу, бо сервери URnetwork до цього не готові. Спробуйте пізніше."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa ai trong mạng này có thể có địa chỉ vì máy chủ của URnetwork chưa sẵn sàng. Hãy thử lại sau."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此网络中还没有人可以拥有地址，因为 URnetwork 的服务器尚未准备好。请稍后再试。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此網絡中還沒有人可以擁有地址，因為 URnetwork 的伺服器尚未準備好。請稍後再試。"
           }
         }
       }
@@ -794911,6 +797954,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "其執行記錄和結果會從此裝置刪除。使用中的設定會保留。"
+          }
+        }
+      }
+    },
+    "tuning_duration" : {
+      "comment" : "The Tuning sheet that starts one (DESIGN-THIRD-PASS.md, 55.6): the label of how long the whole tuning is likely to take, as in About 2 hr. A length of time, not a time of day.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المدة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doba trvání"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Διάρκεια"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duración"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدت"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durée"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "משך"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अवधि"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durasi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所要時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소요 시간"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duur"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czas trwania"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duração"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duração"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duração"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Длительность"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidsåtgång"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ระยะเวลา"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тривалість"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thời lượng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所需时间"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所需時間"
           }
         }
       }

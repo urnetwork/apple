@@ -21,6 +21,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>network.ur.update-tunnel</string>
+		<string>network.ur.sidecar-search</string>
 	</array>
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -111,6 +112,7 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
+		<string>processing</string>
 	</array>
 </dict>
 </plist>

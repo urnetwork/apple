@@ -42,6 +42,7 @@ private struct TeamPlanHandoffs: ViewModifier {
     @Environment(\.sidecarSignIn) private var signIn
     @EnvironmentObject private var balance: SubscriptionBalanceViewModel
     @EnvironmentObject private var connect: ConnectViewModel
+    @EnvironmentObject private var host: SidecarHost
 
     let handoffs: [ComputePlansScreen.Handoff]
     let isPlanOn: Bool
@@ -71,6 +72,10 @@ private struct TeamPlanHandoffs: ViewModifier {
                 if isOn {
                     // the rest of the app learns of the plan
                     Task { await balance.fetchSubscriptionBalance() }
+                    if host.state.isTeamUnpaid {
+                        // what was refused for as long as nobody had paid
+                        host.retry()
+                    }
                 }
             }
     }

@@ -17,6 +17,8 @@ struct SidecarSignIn {
     /// saved: this device stays in its network, and the new sign-in finds what
     /// it has here
     let signOut: () -> Void
+    /// The page that sells the Team plan, for a Team that isn't paid for yet.
+    let openTeamPlan: () -> Void
 }
 
 extension SidecarSignIn {
@@ -60,6 +62,7 @@ extension View {
 
 private struct SidecarSignInHost: ViewModifier {
     @EnvironmentObject private var host: SidecarHost
+    @EnvironmentObject private var deepLinkRouter: DeepLinkRouter
     @State private var isAdding = false
 
     let urApiService: UrApiServiceProtocol
@@ -69,7 +72,11 @@ private struct SidecarSignInHost: ViewModifier {
         content
             .modifier(SignOutQuestionHost(signOut: host.signOut))
             .modifier(SidecarEntryHost())
-            .environment(\.sidecarSignIn, SidecarSignIn(addSignIn: { isAdding = true }, signOut: signOut))
+            .environment(\.sidecarSignIn, SidecarSignIn(
+                addSignIn: { isAdding = true },
+                signOut: signOut,
+                openTeamPlan: { deepLinkRouter.open(.place(.account([.sidecar(.team(.plan))]))) }
+            ))
             .signedInSheet(isPresented: $isAdding) {
                 GuestConversionSheet(urApiService: urApiService)
             }

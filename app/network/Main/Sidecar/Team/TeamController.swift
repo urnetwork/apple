@@ -111,6 +111,11 @@ struct TeamScreen: SidecarScreenValue {
     var networksShown = KitShown.loading
     var networks: [Network] = []
     var switching: Switching?
+
+    /// The person may buy the Team's plan and its seats.
+    var buysPlan: Bool {
+        sections.contains { $0.rows.contains { $0.id == SdkSidecarTeamRowBilling } }
+    }
 }
 
 final class TeamController: SidecarScreenController {

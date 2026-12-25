@@ -148,19 +148,32 @@ struct SidecarHostStateView: View {
             KitSection {
                 if host.state.isWorking {
                     KitSkeleton(count: 4)
+                } else if host.state.isTeamUnpaid {
+                    SidecarScreen(isPart: true, on: .opened(TeamController.init)) { team, _ in
+                        message(action: team?.buysPlan == true ? buyTeamPlan : nil)
+                    }
                 } else {
-                    KitMessage(
-                        text: [host.state.words, host.state.message, host.state.comesFirst(signIn)]
-                            .filter { !$0.isEmpty }
-                            .joined(separator: "\n"),
-                        action: host.state.action.flatMap(action(for:))
-                    )
+                    message(action: nil)
                 }
             }
         }
         .kitConfirmation($confirmation)
         // the question is about a state that went
         .kitOnChange(of: host.state.action) { _ in confirmation = nil }
+    }
+
+    /// `action` in the place of the state's own.
+    private func message(action own: KitAction?) -> some View {
+        KitMessage(
+            text: [host.state.words, host.state.message, host.state.comesFirst(signIn)]
+                .filter { !$0.isEmpty }
+                .joined(separator: "\n"),
+            action: own ?? host.state.action.flatMap(action(for:))
+        )
+    }
+
+    private var buyTeamPlan: KitAction? {
+        signIn.map { signIn in KitAction(label: sidecarText("team_plan_buy"), run: signIn.openTeamPlan) }
     }
 
     /// Nil for a new sign-in, or a page, where nothing here leads to one.

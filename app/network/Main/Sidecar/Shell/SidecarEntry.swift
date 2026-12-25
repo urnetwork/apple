@@ -97,7 +97,8 @@ struct SidecarEntryHost: ViewModifier {
                 .environment(\.sidecarSignIn, signIn.map { signIn in
                     SidecarSignIn(
                         addSignIn: { leave(for: signIn.addSignIn) },
-                        signOut: { leave(for: signIn.signOut) }
+                        signOut: { leave(for: signIn.signOut) },
+                        openTeamPlan: { leave(for: signIn.openTeamPlan) }
                     )
                 })
                 #if os(macOS)

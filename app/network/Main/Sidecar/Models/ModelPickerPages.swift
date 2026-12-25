@@ -39,10 +39,11 @@ struct ModelCombinationPage: View {
                         supporting: ModelWords.lines(
                             [],
                             ModelWords.price(row),
-                            KitRules.facts([row.privacy, row.holder] + row.efforts),
+                            KitRules.facts([row.tierId.isEmpty ? row.privacy : nil, row.holder] + row.efforts),
                             row.reason
                         ),
-                        isWhole: true
+                        isWhole: true,
+                        pill: ModelTierWords.pill(row.tierId)
                     )
                     ForEach(Array(combination.members.enumerated()), id: \.offset) { _, member in
                         self.member(member)
@@ -76,7 +77,8 @@ struct ModelCombinationPage: View {
                             title: other.providerName.isEmpty ? other.name : other.providerName,
                             supporting: ModelWords.lines(other.fullNames, KitRules.facts([other.price, other.disclosure])),
                             end: .toggle(isOn: other.isOn) { controller?.setAlternate(other, isOn: $0) },
-                            isWhole: true
+                            isWhole: true,
+                            pill: ModelTierWords.pill(other.tierId)
                         )
                     }
                 }
@@ -99,7 +101,8 @@ struct ModelCombinationPage: View {
             supporting: ModelWords.lines([member.fullName].filter { !$0.isEmpty }, ModelWords.member(member)),
             end: member.fullName.isEmpty
                 ? .none : .act(KitAction(label: String(localized: "Copy")) { KitCopy.copy(member.fullName) }),
-            isWhole: true
+            isWhole: true,
+            pill: ModelTierWords.pill(member.tierId)
         )
     }
 

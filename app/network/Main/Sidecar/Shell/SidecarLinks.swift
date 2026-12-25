@@ -14,6 +14,8 @@ import SwiftUI
 enum SidecarPlace: Hashable {
     case burner([BurnerRoute])
     case bot([BotRoute])
+    /// one of this device's sessions, on the Bot's first page
+    case session(agentId: String)
     case support([SupportRoute])
     case account([AccountNavigationPath])
 }
@@ -170,6 +172,9 @@ private struct SidecarLinkLanding: ViewModifier {
         case .bot(let path):
             select(.bot, false)
             navigators.bot.set(path)
+        case .session(let agentId):
+            navigators.botRun.ask(agentId: agentId)
+            select(.bot, false)
         case .support(let path):
             select(.support, false)
             navigators.support.set(path)

@@ -77,6 +77,8 @@ struct CloudSetupScreen: SidecarScreenValue {
     var isWaitingForApproval = false
     var canTryAgain = false
     var notice: CloudNotice?
+    /// the page of who can read the work comes first
+    var needsTiers = false
 
     var offer: Offer? { offers.first { $0.id == choice.cloudId } }
 }
@@ -148,7 +150,8 @@ final class CloudSetupController: SidecarScreenController {
                 canTryAgain: snapshot.canTryAgain,
                 notice: CloudNotice(
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
-                )
+                ),
+                needsTiers: snapshot.needsTiers
             )
             return true
         }

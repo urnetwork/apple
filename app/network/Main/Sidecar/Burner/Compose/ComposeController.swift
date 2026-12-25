@@ -106,6 +106,8 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
         let domains: [SentDomain]
         let inside: [String]
         let isInsideDelivered: Bool
+        /// this app itself still sends it, while it is open
+        let keepsOpen: Bool
     }
 
     struct SentDomain: Identifiable {
@@ -337,7 +339,8 @@ final class ComposeController: SidecarScreenController {
                 }
             },
             inside: sent.inside.map(sidecarStrings) ?? [],
-            isInsideDelivered: sent.insideDelivered
+            isInsideDelivered: sent.insideDelivered,
+            keepsOpen: sent.keepOpen
         )
     }
 

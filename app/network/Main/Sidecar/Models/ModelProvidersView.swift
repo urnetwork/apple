@@ -192,7 +192,8 @@ private struct ModelProviderList: View {
             ),
             end: .go(),
             isSelected: provider.id == besideId,
-            isWhole: true
+            isWhole: true,
+            pill: ModelTierWords.pill(provider.tierId)
         ) { controller?.open(provider) }
     }
 }

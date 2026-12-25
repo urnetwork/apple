@@ -41,6 +41,10 @@ struct MailToolsScreen: SidecarScreenValue {
     var canClean = false
     var cleanupShown = KitShown.loading
     var cleanupCount = 0
+    /// a model on the person's devices may do things here by itself, and how
+    /// many of its rules are on
+    var canRule = false
+    var rulesOnCount = 0
     var calendarShown = KitShown.loading
     var calendars: [LinkedCalendar] = []
     /// an SdkSidecarAutoApproval* value, "" while it isn't known
@@ -84,6 +88,8 @@ final class MailToolsController: SidecarScreenController {
         next.canClean = snapshot.canClean
         next.cleanupShown = KitShown(snapshot.cleanupRead)
         next.cleanupCount = snapshot.cleanupCount
+        next.canRule = snapshot.canRule
+        next.rulesOnCount = Int(snapshot.rulesOnCount)
         next.calendarShown = KitShown(snapshot.calendarRead)
         next.calendars = burnerValues(snapshot.calendars?.len()) { index in
             snapshot.calendars?.get(index).map {
@@ -119,6 +125,8 @@ final class MailToolsController: SidecarScreenController {
     func loadMore() { tools.loadMore() }
     /// Counts the senders to review again.
     func countCleanup() { tools.countCleanup() }
+    /// Counts the rules again: one was turned on or off on their page.
+    func countRules() { tools.countRules() }
 }
 
 /// On an sdk thread.

@@ -4,7 +4,7 @@
 //
 //  The step that is open over a category: a login's form (DESIGN-UI B8), a
 //  new address (B13), a new password (B7), and who has sent a login's address
-//  mail. The controller holds at most one, and closing it is its to know.
+//  mail, and "Done with this login". The controller holds at most one, and closing it is its to know.
 //
 
 import SwiftUI
@@ -16,7 +16,7 @@ struct CategorySheets: ViewModifier {
 
     private var open: CategoryScreen? {
         guard let screen, screen.form != nil || screen.addressRotation != nil || screen.passwordRotation != nil
-            || screen.uses != nil else { return nil }
+            || screen.uses != nil || screen.end != nil else { return nil }
         return screen
     }
 
@@ -39,6 +39,13 @@ struct CategorySheets: ViewModifier {
             CategoryUsesSheet(shown: uses, domains: screen.usedDomains, onClose: close) {
                 controller?.showUses(of: screen.usedLoginId)
             }
+        } else if let end = screen.end {
+            LoginEndSheet(
+                end: end,
+                onEnd: { controller?.endLogin(end) },
+                onRetry: { controller?.reviewEnd(end.loginId) },
+                onClose: close
+            )
         }
     }
 
@@ -52,6 +59,8 @@ struct CategorySheets: ViewModifier {
             controller?.closePasswordRotation()
         } else if screen.uses != nil {
             controller?.hideUses()
+        } else if screen.end != nil {
+            controller?.closeEnd()
         }
     }
 }
@@ -214,6 +223,10 @@ private struct CategoryAddressSheet: View {
                             end: .toggle(isOn: rotation.isStopNow) { controller?.setStopNow($0) },
                             isEnabled: !rotation.isModeLocked && !rotation.task.isRunning
                         )
+                    }
+                    if rotation.isStopNow {
+                        KitNote(text: sidecarText("burner_address_bounces"))
+                            .padding(.top, KitSpace.s)
                     }
                 }
             }

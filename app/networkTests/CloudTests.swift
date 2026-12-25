@@ -102,7 +102,7 @@ struct CloudTests {
             id: id, cloudId: SdkSidecarCloudGoogle, accountName: "", regionId: "us-east1",
             kindId: SdkSidecarCloudKindAgentsEnclave, sizeId: "", diskGib: 0, confidentialId: "",
             stateId: SdkSidecarCloudMachineFailed, reasonText: "", holdsStore: false, monthlyMicros: 0,
-            errorId: "", errorText: "", isUnfinished: isUnfinished
+            errorId: "", errorText: "", isUnfinished: isUnfinished, tierId: "", isTierOff: false
         )
     }
 

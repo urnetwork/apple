@@ -90,15 +90,21 @@ private struct AmplifiersPage: View {
         }
     }
 
-    /// Another provider sees the work: its price and the whole of what it sees
-    /// before it is added.
+    /// Another provider sees the work: its price and who can read it, before
+    /// it is added.
     @ViewBuilder
     private func accepted(_ terms: MentorScreen.Terms, _ screen: MentorScreen) -> some View {
         KitSection {
             KitGroup {
-                KitRow(title: terms.model, supporting: MentorWords.terms(terms), isWhole: true)
-                if !terms.workerLabel.isEmpty {
-                    KitRow(title: screen.worker, supporting: terms.workerLabel, isWhole: true)
+                KitRow(
+                    title: terms.model, supporting: MentorWords.terms(terms), isWhole: true,
+                    pill: ModelTierWords.pill(terms.tierId)
+                )
+                if !terms.workerLabel.isEmpty || !terms.workerTierId.isEmpty {
+                    KitRow(
+                        title: screen.worker, supporting: terms.workerTierId.isEmpty ? terms.workerLabel : nil,
+                        isWhole: true, pill: ModelTierWords.pill(terms.workerTierId)
+                    )
                 }
             }
         }
@@ -126,7 +132,8 @@ private struct AmplifiersPage: View {
                         end: .act(KitAction(label: sidecarText("amp_add"), isEnabled: !isActing) {
                             controller?.choose(suggestion.model, revision: screen.revision)
                         }),
-                        isWhole: true
+                        isWhole: true,
+                        pill: ModelTierWords.pill(suggestion.tierId)
                     )
                 }
                 if !screen.shownMentor.isEmpty {
@@ -146,7 +153,7 @@ enum MentorWords {
     }
 
     static func terms(_ terms: MentorScreen.Terms) -> String? {
-        KitRules.facts([terms.label, terms.price])
+        KitRules.facts([terms.tierId.isEmpty ? terms.label : nil, terms.price])
     }
 
     /// A figure that nobody measured says so.

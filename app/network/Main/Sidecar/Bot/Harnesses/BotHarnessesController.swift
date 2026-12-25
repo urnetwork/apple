@@ -42,6 +42,10 @@ struct BotHarnessesScreen: SidecarScreenValue {
         /// the setting of the network that denies it, an
         /// SdkSidecarHarnessDeniedBy*, "" for none
         let deniedById: String
+        /// an SdkSidecarModelTier*, and whether it is off, so that the enclave
+        /// gets no new work
+        let tierId: String
+        let isTierOff: Bool
     }
 
     /// This device's key for outgoing connections to other harnesses.
@@ -156,5 +160,7 @@ private extension BotHarnessesScreen.Harness {
             .init(id: $0.agentId, name: $0.name, model: $0.modelName, statusId: $0.status, runId: $0.runId)
         }
         deniedById = row.deniedBy
+        tierId = row.tierId
+        isTierOff = row.tierOff
     }
 }

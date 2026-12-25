@@ -184,6 +184,16 @@ private struct MessagePage: View {
         }
         standing(message)
         unsubscribe(screen)
+        if let rule = RuleWords.by(screen.unsubscribedRuleId) {
+            // what the rule did, and the way to undo it
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("burner_cleanup_unsubscribed"), supporting: rule, end: .go(), isWhole: true
+                    ) { open(.blocked(filter: SdkSidecarMailBlockedFilterRule)) }
+                }
+            }
+        }
         if !message.code.isEmpty {
             KitSection {
                 MailCode(code: message.code, text: message.codeText)

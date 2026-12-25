@@ -108,3 +108,30 @@ struct KitPlainText: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// Quiet words on the page itself, under a KitPlainText.
+struct KitPlainNote: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(themeManager.currentTheme.kitDetailFont)
+            .foregroundColor(themeManager.currentTheme.textMutedColor)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// What parts two blocks of words on the page itself.
+struct KitDivider: View {
+    @EnvironmentObject private var themeManager: ThemeManager
+
+    var body: some View {
+        Rectangle()
+            .fill(themeManager.currentTheme.borderBaseColor)
+            .frame(height: KitSpace.hairline)
+            .accessibilityHidden(true)
+    }
+}

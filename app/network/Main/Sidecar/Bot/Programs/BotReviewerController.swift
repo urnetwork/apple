@@ -36,6 +36,8 @@ struct BotReviewerScreen: SidecarScreenValue {
         let checkNanoUsd: Int64
         /// what the provider sees
         let label: String
+        /// an SdkSidecarModelTier*
+        let tierId: String
     }
 
     var version: Int64 = 0
@@ -85,7 +87,7 @@ final class BotReviewerController: SidecarScreenController {
                 terms.choice.map {
                     .init(
                         choice: BotReviewerScreen.Choice($0), summary: terms.summary,
-                        checkNanoUsd: terms.checkNanoUsd, label: terms.label
+                        checkNanoUsd: terms.checkNanoUsd, label: terms.label, tierId: terms.tierId
                     )
                 }
             },

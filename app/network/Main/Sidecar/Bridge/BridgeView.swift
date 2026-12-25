@@ -10,6 +10,8 @@ import SwiftUI
 import URnetworkSdk
 
 struct BridgeView: View {
+    let onHarness: (BridgeScreen.Harness, BridgeScreen.Device?) -> Void
+
     var body: some View {
         SidecarDetailScreen(
             open: BridgeController.init,
@@ -20,7 +22,7 @@ struct BridgeView: View {
         ) { screen, controller in
             BridgeDevicesPage(screen: screen ?? BridgeScreen(), controller: controller)
         } detail: { screen, controller in
-            BridgeEndpointsPage(screen: screen, controller: controller)
+            BridgeEndpointsPage(screen: screen, controller: controller) { onHarness($0, screen.device) }
                 .bridgeActs(screen: screen, controller: controller, isShown: screen.entry == nil)
         } inner: { screen, controller in
             if let entry = screen.entry {
@@ -31,14 +33,30 @@ struct BridgeView: View {
     }
 }
 
-/// BR1: the network, and each of its devices with how much it offers.
+/// BR1: the network, each of its devices with what is on it, and a new enclave
+/// under them.
 private struct BridgeDevicesPage: View {
     @Environment(\.sidecarBesideId) private var besideId
+    /// T3, where one tap isn't enough for a new enclave
+    @Environment(\.computePlans) private var plans
 
     let screen: BridgeScreen
     let controller: BridgeController?
 
     @State private var query = ""
+    /// the row that a tap made, which is brought into view once
+    @State private var made: KitWindowGoal?
+
+    private var newEnclave: BridgeScreen.NewEnclave? {
+        screen.shown.body == .content ? screen.newEnclave : nil
+    }
+
+    /// The row that a tap made, once the list has it.
+    private var madeId: String? {
+        guard let id = screen.newEnclave?.madeId, !id.isEmpty,
+              screen.devices.rows.contains(where: { $0.id == id }) else { return nil }
+        return id
+    }
 
     var body: some View {
         let words = BridgeReads.list
@@ -48,14 +66,16 @@ private struct BridgeDevicesPage: View {
             failed: words.failed,
             onOlder: { controller?.loadMoreDevices() },
             onNewer: { controller?.loadEarlierDevices() },
-            onAtNewest: { controller?.setAtStart(devices: $0) }
+            onAtNewest: { controller?.setAtStart(devices: $0) },
+            goToRow: made
         ) { device in
             KitRow(
                 title: BridgeWords.name(of: device),
-                supporting: BridgeWords.facts(of: device),
-                end: .go(BridgeWords.status(device.statusId) ?? device.offerCount.formatted()),
+                supporting: BridgeWords.row(of: device),
+                end: BridgeWords.end(of: device),
                 isSelected: besideId != nil && screen.endpointsDeviceId == device.id,
                 isWhole: true,
+                pill: ModelTierWords.pill(device.tierId),
                 action: { controller?.open(device) }
             )
         } head: {
@@ -89,6 +109,20 @@ private struct BridgeDevicesPage: View {
             .padding(.top, KitSpace.gap(.block))
         }
         .kitPage(title: sidecarText("account_bridge"))
+        .kitFoot(isShown: newEnclave != nil) {
+            if let newEnclave {
+                BridgeNewEnclaveFoot(new: newEnclave, controller: controller)
+            }
+        }
+        // it goes on by itself once the page is accepted
+        .modelTiersSheet(isNeeded: screen.newEnclave?.needsTiers == true) { controller?.cancelEnclave() }
+        .onAppear(perform: openForm)
+        .onChange(of: screen.newEnclave?.formCount) { _ in openForm() }
+        .onChange(of: madeId) { id in
+            if let id, let controller, controller.takesMade(id) {
+                made = KitWindowGoal(rowId: id, ask: (made?.ask ?? 0) + 1)
+            }
+        }
         .onAppear {
             // the page is built anew in another column, and its search stands
             if query.isEmpty {
@@ -98,6 +132,13 @@ private struct BridgeDevicesPage: View {
         .onChange(of: query) { query in
             controller?.searchDevices(query)
         }
+    }
+
+    /// T3 once for each time that the core asks for it, with why one tap wasn't
+    /// enough.
+    private func openForm() {
+        guard let new = screen.newEnclave, let controller, let plans, controller.takesForm(new) else { return }
+        plans.openEnclave(isIndexer: false, why: BridgeWords.why(new.whyFormId))
     }
 }
 
@@ -149,11 +190,13 @@ private struct BridgeActs: ViewModifier {
     private enum Asked {
         case use(BridgeScreen.Use)
         case change(BridgeScreen.Change)
+        case stop(BridgeScreen.Enclave)
 
         var id: String {
             switch self {
             case .use(let use): return "use \(use.id)"
             case .change(let change): return "change \(change.id)"
+            case .stop(let enclave): return "stop \(enclave.id)"
             }
         }
     }
@@ -166,6 +209,9 @@ private struct BridgeActs: ViewModifier {
         guard isShown else { return nil }
         if let use = screen.use, use.stateId == SdkSidecarBridgeStepChanged || use.stateId == SdkSidecarBridgeStepFailed {
             return .use(use)
+        }
+        if let enclave = screen.enclave, enclave.stopStepId == SdkSidecarBridgeStepConfirm {
+            return .stop(enclave)
         }
         guard let change = screen.change else { return nil }
         switch change.stateId {
@@ -183,6 +229,7 @@ private struct BridgeActs: ViewModifier {
         switch asked {
         case .use(let use): controller?.close(use)
         case .change(let change): controller?.close(change)
+        case .stop(let enclave): controller?.cancelStop(enclave)
         }
     }
 
@@ -196,6 +243,15 @@ private struct BridgeActs: ViewModifier {
                     ? sidecarText("team_error_changed")
                     : sidecarText("something_went_wrong"),
                 onDone: { close(asked) }
+            )
+        case .stop(let enclave):
+            SidecarQuestion(
+                title: sidecarText("bridge_enclave_stop_title"),
+                message: sidecarText("bridge_enclave_stop_body"),
+                confirm: KitAction(label: sidecarText("bridge_enclave_stop"), isDanger: true) {
+                    controller?.confirmStop(enclave)
+                },
+                onCancel: { close(asked) }
             )
         case .change(let change):
             let verb = sidecarText(

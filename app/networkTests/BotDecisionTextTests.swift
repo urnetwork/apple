@@ -137,7 +137,8 @@ struct BotDecisionTextTests {
                 id: "prompt", text: prompt, deviceName: "dana-laptop",
                 stateId: SdkSidecarAttachedPromptAnswer, canAnswer: true
             ),
-            canStop: true, canSteer: false, switchId: "", sendingId: "", failedId: "", unsentText: ""
+            canStop: true, canSteer: false, switchId: "", sendingId: "", failedId: "", unsentText: "",
+            tierId: ""
         )
     }
 
@@ -150,30 +151,23 @@ struct BotDecisionTextTests {
             BotAttachedSessionRow(
                 session: .init(
                     id: "session", deviceName: "dana-laptop", project: "sidecar", session: "", harness: "Claude Code",
-                    model: "", effort: "", permission: text, isBusy: false
+                    model: "", effort: "", permission: text, isBusy: false, tierId: ""
                 ),
                 onChoose: nil
             )
         }
     }
 
-    // MARK: what a remote harness exposes (T3)
+    // MARK: where a remote harness would run (T3)
 
-    @Test func whatAMachinesHolderCouldRead() {
-        let terms = ComputePlansScreen.Terms(
-            name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "", regionClaim: "",
-            hourNanoUsd: 1, isReserved: false, reserveNanoUsd: 0, isIndexer: false
-        )
-        let disclosures: [(String) -> ComputePlansScreen.Disclosure] = [
-            { .init(id: "one", version: 1, label: "", asks: $0, summary: "", exposed: [], privateLines: []) },
-            { .init(id: "one", version: 1, label: "", asks: "", summary: "", exposed: [$0], privateLines: []) },
-            { .init(id: "one", version: 1, label: "", asks: "", summary: "", exposed: [], privateLines: [$0]) },
-        ]
-        for disclosure in disclosures {
-            expectWhole { text in
-                VStack(spacing: 0) {
-                    ComputeEnclaveReview(terms: terms, disclosure: disclosure(text), controller: nil)
-                }
+    @Test func whatAMachinesSellerClaims() {
+        expectWhole { text in
+            VStack(spacing: 0) {
+                ComputeEnclaveReview(terms: .init(
+                    name: "work", shape: "cpu-1", provider: "akash", providerName: "Akash", label: "",
+                    regionClaim: text, hourNanoUsd: 1, isReserved: false, reserveNanoUsd: 0, isIndexer: false,
+                    tierId: SdkSidecarModelTierNotPrivate
+                ))
             }
         }
     }

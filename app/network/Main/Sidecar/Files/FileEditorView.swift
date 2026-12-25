@@ -18,12 +18,14 @@ struct FileEditorView: View {
     /// the build of the Go app that the file is of, once the file was left; nil
     /// where nothing leads to one
     var onBuild: ((_ path: String) -> Void)?
+    /// a mail that a file was found by, nil where none can be opened
+    var onMail: ((_ messageId: String) -> Void)?
 
     @StateObject private var picker = FileEditorPicker()
 
     var body: some View {
         SidecarScreen(open: { [picker] in FileEditorController($0, target: target, picker: picker) }) { screen, controller in
-            FileEditorPage(screen: screen, controller: controller, onClose: onClose, onBuild: onBuild)
+            FileEditorPage(screen: screen, controller: controller, onClose: onClose, onBuild: onBuild, onMail: onMail)
         }
         .fileEditorPicker(picker)
         .onAppear { picker.isShown = true }
@@ -39,6 +41,7 @@ private struct FileEditorPage: View {
     let controller: FileEditorController?
     let onClose: () -> Void
     let onBuild: ((_ path: String) -> Void)?
+    let onMail: ((_ messageId: String) -> Void)?
 
     var body: some View {
         page
@@ -81,7 +84,7 @@ private struct FileEditorPage: View {
                     .id(file.path)
             }
         } else {
-            FileChoicePage(screen: screen ?? FileEditorScreen(), controller: controller)
+            FileChoicePage(screen: screen ?? FileEditorScreen(), controller: controller, onMail: onMail)
         }
     }
 }
@@ -311,7 +314,7 @@ private struct FileConflictPage: View {
                 KitGroup {
                     KitRow(
                         title: file.name,
-                        supporting: FileEditorWords.changed(by: conflict.writer, at: conflict.changedAtMillis),
+                        supporting: FileEditorWords.changed(conflict.change),
                         isWhole: true
                     )
                 }
@@ -351,23 +354,33 @@ private struct FileConflictPage: View {
 // MARK: T46
 
 /// The few files it may be, each with why, or all their names by the place
-/// they are in.
+/// they are in. What only a deleted mail names is folded away under them.
 private struct FileChoicePage: View {
     @State private var typed = ""
     @State private var isTyped = false
+    @State private var isDeletedShown = false
 
     let screen: FileEditorScreen
     let controller: FileEditorController?
+    let onMail: ((_ messageId: String) -> Void)?
+
+    private var shownWords: String {
+        isTyped ? typed : screen.words.isEmpty ? screen.path : screen.words
+    }
 
     var body: some View {
         KitScreen(title: sidecarText("bot_file_which")) {
             KitSection {
                 KitSearch(
                     text: Binding(
-                        get: { isTyped ? typed : screen.words.isEmpty ? screen.path : screen.words },
-                        set: {
-                            typed = $0
+                        get: { shownWords },
+                        set: { words in
+                            let isChanged = words != shownWords
+                            typed = words
                             isTyped = true
+                            if isChanged, !words.allSatisfy(\.isWhitespace) {
+                                controller?.type(words)
+                            }
                         }
                     ),
                     label: sidecarText("bot_sessions_search_action")
@@ -391,10 +404,10 @@ private struct FileChoicePage: View {
             }
             // where was not looked, before what was found elsewhere
             ForEach(screen.coverage, id: \.self) { KitPageNote($0) }
-            if let cards = screen.cards {
-                found(cards)
-            } else if screen.isBusy || controller == nil {
+            if (screen.cards ?? []).isEmpty, screen.isBusy || screen.isReading || controller == nil {
                 KitSkeleton(count: 3)
+            } else if let cards = screen.cards {
+                found(cards)
             }
             if 0 < screen.moreCount {
                 KitButton(
@@ -407,13 +420,20 @@ private struct FileChoicePage: View {
                     weight: .text
                 )
             }
+            if 0 < screen.deletedCount {
+                KitFold(title: sidecarText("bot_file_deleted_mail", screen.deletedCount), isOpen: $isDeletedShown) {
+                    each(screen.deletedCards)
+                }
+            }
         }
+        .onChange(of: screen.words) { _ in isDeletedShown = false }
     }
 
     @ViewBuilder
     private func found(_ cards: [FileEditorCard]) -> some View {
         if cards.isEmpty {
-            KitPageNote(FileEditorWords.none(screen))
+            // one that only a deleted mail names is said under it
+            KitPageNote(screen.deletedCount == 0 ? FileEditorWords.none(screen) : nil)
         } else if screen.isNamesOnly {
             ForEach(FileEditorWords.places(cards), id: \.place) { place in
                 KitSection(title: place.place.isEmpty ? nil : place.place) {
@@ -426,22 +446,15 @@ private struct FileChoicePage: View {
                 }
             }
         } else {
-            ForEach(cards) { card in
-                KitSection {
-                    KitGroup {
-                        // one draft is what the person goes on with
-                        FileCardRow(card: card, isEnabled: !screen.isBusy) {
-                            controller?.choose(card, draftId: card.draftIds.count == 1 ? card.draftIds[0] : "")
-                        }
-                        if 1 < card.draftIds.count {
-                            ForEach(Array(card.draftIds.enumerated()), id: \.element) { index, id in
-                                KitRow(
-                                    title: sidecarText("bot_file_draft_number", index + 1), end: .go(),
-                                    isEnabled: !screen.isBusy
-                                ) { controller?.choose(card, draftId: id) }
-                            }
-                        }
-                    }
+            each(cards)
+        }
+    }
+
+    private func each(_ cards: [FileEditorCard]) -> some View {
+        ForEach(cards) { card in
+            KitSection {
+                FileFoundCard(card: card, isReading: screen.isReading, isEnabled: !screen.isBusy, onMail: onMail) {
+                    controller?.choose(card, draftId: $0)
                 }
             }
         }

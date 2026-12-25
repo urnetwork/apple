@@ -224,7 +224,8 @@ struct ModelAllowedPage: View {
                             supporting: ModelWords.lines(
                                 row.fullNames,
                                 KitRules.facts([
-                                    row.providerName, row.isLocal ? sidecarText("picker_free") : row.label,
+                                    row.providerName,
+                                    row.isLocal ? sidecarText("picker_free") : row.tierId.isEmpty ? row.label : nil,
                                 ])
                             ),
                             end: .choice(isChosen: row.isAllowed),

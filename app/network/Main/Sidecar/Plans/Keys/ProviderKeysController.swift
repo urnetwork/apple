@@ -88,6 +88,8 @@ struct ProviderKeysScreen: SidecarScreenValue {
         var canRemove = false
         var canChoose = false
         var canCheck = false
+        /// an SdkSidecarModelTier*
+        var tierId = ""
     }
 
     struct Page {
@@ -284,7 +286,7 @@ private extension ProviderKeysScreen.Key {
             unsettledNanoUsd: row.unsettledNanoUsd, isUnconfirmedUnlimited: row.unconfirmedNoLimit,
             unconfirmedLimitNanoUsd: row.unconfirmedLimitNanoUsd, unconfirmedModelCount: row.unconfirmedModelCount,
             canConnect: row.canConnect, canReplace: row.canReplace, canRemove: row.canRemove,
-            canChoose: row.canChoose, canCheck: row.canCheck
+            canChoose: row.canChoose, canCheck: row.canCheck, tierId: row.tierId
         )
     }
 }

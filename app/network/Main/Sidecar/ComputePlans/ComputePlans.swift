@@ -37,6 +37,8 @@ final class ComputePlans: ObservableObject {
     @Published private(set) var screen: ComputePlansScreen?
     /// the sign-in that a guest adds before they pay, in the sheet's place
     @Published var isSigningIn = false
+    /// why the enclave's sheet opened, where a tap elsewhere wasn't enough
+    @Published private(set) var enclaveWhy: String?
 
     private let holder: SidecarScreenHolder<Source, ComputePlansController>
     private let kept: ComputePlansKept
@@ -140,9 +142,10 @@ final class ComputePlans: ObservableObject {
     }
 
     /// Starts an enclave, for the network's mail and search or for the
-    /// person's agents (T67).
-    func openEnclave(isIndexer: Bool) {
+    /// person's agents (T67). `why` stands at the sheet's top.
+    func openEnclave(isIndexer: Bool, why: String? = nil) {
         ask { $0.openEnclave(isIndexer: isIndexer) }
+        enclaveWhy = why
     }
 
     func open(_ request: ComputePlansScreen.Request) {
@@ -151,6 +154,7 @@ final class ComputePlans: ObservableObject {
 
     // a press that comes while the sidecar opens is not lost
     private func ask(_ open: @escaping (ComputePlansController) -> Void) {
+        enclaveWhy = nil
         if let controller {
             open(controller)
         } else {

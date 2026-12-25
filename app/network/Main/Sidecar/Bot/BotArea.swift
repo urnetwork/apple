@@ -44,6 +44,11 @@ struct BotArea: View {
                 }
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+        .onReceive(pages.kept.$asked) { asked in
+            // a page of another tab opened one of this device's sessions
+            guard let asked, pages.kept.takes(asked) else { return }
+            run(agentId: asked.agentId)
+        }
     }
 
     private var home: some View {
@@ -85,8 +90,8 @@ struct BotArea: View {
             BotRemoteSessionView(
                 session: session, onLeave: open.close, onCredit: { open(.account(.computeBalance(.home))) }
             )
-        case .harnesses:
-            BotHarnessesView { open(.skills) }
+        case .harnesses(let openId):
+            BotHarnessesView(openId: openId) { open(.skills) }
         case .agents:
             BotFeedView(pages: feed, onAgent: { open(.agent(name: $0)) }, onSession: run(agentId:))
         case .agent(let name):
@@ -110,7 +115,9 @@ struct BotArea: View {
             ModelPickerView(target: ModelPickerTarget(), links: ModelPickerLinks(
                 settings: { open(.account(.models(.models))) },
                 plans: { open(.account(.plans(.home))) },
+                computers: { open(.harnesses()) },
                 google: { open(.account(.plans(.google))) },
+                tiers: { open(.account(.models(.tiers))) },
                 providers: { open(.account(.models(.providers))) },
                 key: { open(.account(.plans($0.isEmpty ? .home : .key($0)))) },
                 canSendToSessions: true
@@ -127,14 +134,14 @@ struct BotArea: View {
                 deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))])))
             }
         case .file(let target):
-            FileEditorView(target: target, onClose: open.close) { path in
+            FileEditorView(target: target, onClose: open.close, onBuild: { path in
                 open.close()
                 // it goes back to the build that it was opened from
                 if case .programPage(.goAppSource)? = navigator.path.last {
                     return
                 }
                 navigator.set(navigator.path + [.programPage(.goAppSource(key: path))])
-            }
+            }, onMail: { deepLinkRouter.open(.place(.burner([.message(id: $0)]))) })
         case .programs, .plan, .templates, .skills, .programPage:
             BotProgramsArea(
                 route: route,

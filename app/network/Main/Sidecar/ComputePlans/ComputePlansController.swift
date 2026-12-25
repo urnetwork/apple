@@ -164,6 +164,10 @@ struct ComputePlansScreen: SidecarScreenValue {
         let reservedUntil: Date?
         let reserveLeftNanoUsd: Int64
         let isChosen: Bool
+        /// an SdkSidecarModelTier*, and whether it is off, so that the enclave
+        /// gets no new work
+        let tierId: String
+        let isTierOff: Bool
     }
 
     /// Someone who sells the machine by the hour, or a cloud the person
@@ -186,6 +190,9 @@ struct ComputePlansScreen: SidecarScreenValue {
         let cloud: String
         let cloudHolder: String
         let cloudLineId: String
+        let tierId: String
+        /// its tier is off, so nothing can be started on it
+        let isTierOff: Bool
     }
 
     /// What the device would start.
@@ -201,17 +208,7 @@ struct ComputePlansScreen: SidecarScreenValue {
         let reserveNanoUsd: Int64
         /// for the network's mail and search, which its holder could read
         let isIndexer: Bool
-    }
-
-    /// The text to read and accept first.
-    struct Disclosure {
-        let id: String
-        let version: Int64
-        let label: String
-        let asks: String
-        let summary: String
-        let exposed: [String]
-        let privateLines: [String]
+        let tierId: String
     }
 
     struct Launch {
@@ -236,7 +233,8 @@ struct ComputePlansScreen: SidecarScreenValue {
         var search = ""
         var sellerCount = 0
         var terms: Terms?
-        var disclosure: Disclosure?
+        /// the page of who can read the work comes first
+        var needsTiers = false
     }
 
     var version: Int64 = 0
@@ -373,10 +371,6 @@ final class ComputePlansController: SidecarScreenController {
     func choose(enclaveId: String) { plans.chooseEnclave(enclaveId) }
     func search(_ text: String) { plans.searchSellers(text) }
     func showMoreSellers() { plans.moreSellers() }
-    /// Its text stands before the person: only then can it be accepted.
-    func shown(_ disclosure: ComputePlansScreen.Disclosure) {
-        plans.disclosureShown(disclosure.id, version: disclosure.version)
-    }
 }
 
 // MARK: the handoffs
@@ -464,7 +458,7 @@ private extension ComputePlansScreen {
             Enclave(
                 id: $0.enclaveId, name: $0.name, isRunning: $0.running,
                 reservedUntil: sidecarDate(millis: $0.reservedUntilMillis), reserveLeftNanoUsd: $0.reserveLeftNanoUsd,
-                isChosen: $0.chosen
+                isChosen: $0.chosen, tierId: $0.tierId, isTierOff: $0.tierOff
             )
         }
         shapes = snapshot.shapes.map(sidecarStrings) ?? []
@@ -473,7 +467,8 @@ private extension ComputePlansScreen {
                 id: $0.key, provider: $0.provider, providerName: $0.providerName, label: $0.label,
                 regionClaim: $0.regionClaim,
                 hourNanoUsd: $0.hourNanoUsd, moreNanoUsd: $0.moreNanoUsd, isChosen: $0.chosen, cloud: $0.cloud,
-                cloudHolder: $0.cloudHolder, cloudLineId: $0.cloudLine
+                cloudHolder: $0.cloudHolder, cloudLineId: $0.cloudLine, tierId: $0.tierId,
+                isTierOff: $0.tierOff
             )
         }
         storage = snapshot.storageByteCount == 0 ? nil : StorageCost(
@@ -570,14 +565,10 @@ private extension ComputePlansScreen.Launch {
             ComputePlansScreen.Terms(
                 name: $0.name, shape: $0.shape, provider: $0.provider, providerName: $0.providerName,
                 label: $0.label, regionClaim: $0.regionClaim, hourNanoUsd: $0.hourNanoUsd,
-                isReserved: $0.reserve, reserveNanoUsd: $0.reserveNanoUsd, isIndexer: $0.role == "indexer"
+                isReserved: $0.reserve, reserveNanoUsd: $0.reserveNanoUsd, isIndexer: $0.role == "indexer",
+                tierId: $0.tierId
             )
         }
-        disclosure = launch.disclosure.map {
-            ComputePlansScreen.Disclosure(
-                id: $0.id_, version: $0.version, label: $0.label, asks: $0.asks, summary: $0.summary,
-                exposed: $0.exposedLines.map(sidecarStrings) ?? [], privateLines: $0.privateLines.map(sidecarStrings) ?? []
-            )
-        }
+        needsTiers = launch.needsTiers
     }
 }

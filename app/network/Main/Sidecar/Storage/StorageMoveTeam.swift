@@ -17,11 +17,21 @@ import URnetworkSdk
 final class StorageMoveLock: ObservableObject {
     @Published private(set) var isAsking = false
 
+    private let confirm: @MainActor (_ reason: String, _ host: SidecarHost) async -> Bool
+
+    init(
+        confirm: @escaping @MainActor (_ reason: String, _ host: SidecarHost) async -> Bool = {
+            await DeviceLock.confirm(reason: $0, on: $1)
+        }
+    ) {
+        self.confirm = confirm
+    }
+
     func ask(_ reason: String, on host: SidecarHost, then act: @escaping @MainActor () -> Void) {
         guard !isAsking else { return }
         isAsking = true
         Task {
-            let isThere = await DeviceLock.confirm(reason: reason, on: host)
+            let isThere = await confirm(reason, host)
             isAsking = false
             if isThere {
                 act()

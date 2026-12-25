@@ -101,6 +101,21 @@ struct GoAppsTests {
         #expect(GoAppWords.area(.init(id: "printer")) == sidecarText("go_app_area_other", sidecarName("printer")))
     }
 
+    /// What an area allows is a sentence, and one fact of several in a line.
+    @Test func aPermissionsLineHasNoFullStopInItsMiddle() {
+        let area = GoAppScreen.Area(id: SdkSidecarGoAppAreaDial)
+        let permission = GoAppScreen.Permission(
+            id: "p", area: area, thing: "192.0.2.20", accessId: SdkSidecarGoAppAccessAllow, deviceName: "nas"
+        )
+        #expect(GoAppWords.allows(permission) == KitRules.facts([GoAppWords.asFact(GoAppWords.area(area)), "nas"]))
+        #expect(GoAppWords.asFact("Publishes web addresses.") == "Publishes web addresses")
+        #expect(GoAppWords.asFact("ウェブアドレスを公開します。") == "ウェブアドレスを公開します")
+        #expect(GoAppWords.asFact("वेब पते प्रकाशित करता है।") == "वेब पते प्रकाशित करता है")
+        #expect(GoAppWords.asFact("Notes") == "Notes")
+        // alone it stays a sentence
+        #expect(GoAppWords.title(.init(id: "q", area: area, thing: "", accessId: "")) == GoAppWords.area(area))
+    }
+
     @Test func aQuestionNamesTheGoAppAndTheThing() {
         let (app, thing) = (sidecarName("notes"), sidecarName("/photos"))
         #expect(GoAppWords.asks("notes", question(accessIds: [SdkSidecarGoAppAccessRead]))

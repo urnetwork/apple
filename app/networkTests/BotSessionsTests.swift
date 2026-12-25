@@ -15,13 +15,13 @@ struct BotSessionsTests {
 
     private func session(
         isCurrent: Bool = false, isInUseHere: Bool = false, isNearFull: Bool = false, holderName: String? = nil,
-        deviceName: String = "", isHere: Bool = false
+        deviceName: String = "", isHere: Bool = false, isCutOff: Bool = false
     ) -> BotSessionsScreen.Session {
         .init(
             id: "0123456789", version: 1, label: "", lastAt: now.addingTimeInterval(-60), periodId: "",
             deviceName: deviceName, isHere: isHere, isInUseHere: isInUseHere, isCurrent: isCurrent, contextPercent: 93,
             isContextNearFull: isNearFull, isHeld: holderName != nil, holderName: holderName ?? "",
-            actionId: SdkSidecarSessionActionOpen, files: []
+            isCutOff: isCutOff, actionId: SdkSidecarSessionActionOpen, files: []
         )
     }
 
@@ -40,6 +40,16 @@ struct BotSessionsTests {
         #expect(whole?.contains("Office Mac") == true && whole?.hasSuffix(time) == true)
         #expect(short?.contains("Office Mac") == true && short?.contains(time) == false)
         #expect(short?.contains(BotRunWords.share(percent: 93)) == true)
+    }
+
+    /// On a line of its own, also where the row leaves out its time.
+    @Test func aSessionThatTheAppsCloseCutOffSaysSo() {
+        let line = sidecarText("bot_session_cut_off")
+        for hasTime in [true, false] {
+            let cut = BotSessionWords.facts(session(isCurrent: true, isCutOff: true), now: now, hasTime: hasTime)
+            #expect(cut?.hasSuffix("\n" + line) == true)
+        }
+        #expect(BotSessionWords.facts(session(isCurrent: true), now: now)?.contains(line) == false)
     }
 
     @Test func theContextShowsOnceItIsNearlyFull() {

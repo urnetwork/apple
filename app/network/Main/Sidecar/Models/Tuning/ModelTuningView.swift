@@ -114,9 +114,7 @@ private struct ModelTuningPage: View {
                 )
             }
         case SdkSidecarTuningRunning:
-            if screen.pausesAway {
-                KitPageNote(sidecarText("tuning_keep_open"))
-            }
+            TuningAwayNotes(pausesAway: screen.pausesAway, isCharged: screen.progress?.isCharged == true)
             button(
                 KitAction(label: sidecarText("bot_run_stop"), isEnabled: !screen.isActing) {
                     controller?.stopTuning(screen.tuningId)
@@ -135,8 +133,13 @@ private struct ModelTuningPage: View {
             KitPageNote(sidecarText("tuning_busy", sidecarName(screen.busyName)))
         }
         if screen.stateId != SdkSidecarTuningBetter {
-            startButton(.primary)
+            // while there is a tuning to go on with, that is the one to press
+            startButton(hasGoOn ? .secondary : .primary)
         }
+    }
+
+    private var hasGoOn: Bool {
+        screen.stateId == SdkSidecarTuningPaused && (screen.canGoOn || screen.actId == SdkSidecarTuningActGoOn)
     }
 
     private func button(_ action: KitAction, act: String, weight: KitWeight = .secondary) -> some View {
@@ -163,7 +166,7 @@ private struct ModelTuningPage: View {
     /// one it had.
     @ViewBuilder
     private var goOn: some View {
-        if screen.canGoOn || screen.actId == SdkSidecarTuningActGoOn {
+        if hasGoOn {
             if screen.needsLimit {
                 TuningLimitField(
                     isCharged: screen.progress?.isCharged == true, text: limit ?? screen.goOnLimitText,
@@ -322,8 +325,8 @@ enum TuningResultFacts {
             facts.append(KitFact(
                 label: sidecarText("tuning_fact_careful"),
                 value: sidecarText(
-                    "tuning_careful", careful.solved.formatted(), careful.solvedBefore.formatted(),
-                    careful.runs.formatted()
+                    "tuning_careful", careful.solved.formatted(), careful.runs.formatted(),
+                    careful.solvedBefore.formatted()
                 ),
                 tone: result.isCarefulLost ? .caution : nil
             ))
@@ -336,6 +339,20 @@ enum TuningResultFacts {
     }
 
     private static func tone(_ percent: Int) -> KitTone? { percent < 0 ? .good : 0 < percent ? .caution : nil }
+}
+
+/// What leaving the app does to a tuning that runs in it, and that one the
+/// person pays for may then wait for them.
+private struct TuningAwayNotes: View {
+    let pausesAway: Bool
+    let isCharged: Bool
+
+    var body: some View {
+        if pausesAway {
+            KitPageNote(sidecarText("tuning_keep_open"))
+            KitPageNote(isCharged ? sidecarText("tuning_away_paid") : nil)
+        }
+    }
 }
 
 /// Why the last act wasn't done, until the person has read it.
@@ -416,7 +433,7 @@ struct TuningStartSheet: View {
                     .id(start.limitText)
                     .padding(.top, KitSpace.gap(.block))
                 KitPageNote(sidecarText("tuning_covers"))
-                KitPageNote(screen.pausesAway ? sidecarText("tuning_keep_open") : nil)
+                TuningAwayNotes(pausesAway: screen.pausesAway, isCharged: start.isCharged)
             }
         } foot: {
             VStack(alignment: .leading, spacing: KitSpace.s) {
@@ -448,7 +465,7 @@ struct TuningStartSheet: View {
         if 0 < start.likelySeconds {
             facts.append(KitFact(
                 label: sidecarText("programs_time"),
-                value: sidecarText("tuning_about", BotWorkStatus.duration(seconds: start.likelySeconds))
+                value: sidecarText("tuning_about", BotWorkWords.duration(seconds: start.likelySeconds))
             ))
         }
         facts.append(KitFact(

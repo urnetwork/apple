@@ -154,6 +154,18 @@ struct CloudTests {
         #expect(signedIn.note == sidecarText("cloud_notice_signed_in"))
     }
 
+    /// No delete from here can go through any more, so the person may say that
+    /// they did it, of that one enclave alone.
+    @Test func whereTheCloudLetsThisDeviceInNoMoreThePersonMaySayItIsDeleted() {
+        var screen = CloudMachinesScreen()
+        screen.machines = [enclave(), enclave("b")]
+        screen.openId = "a"
+        #expect(!CloudUnfinished(enclave(), in: screen).canDeleteRemoved)
+        screen.canDeleteRemoved = true
+        #expect(CloudUnfinished(enclave(), in: screen).canDeleteRemoved)
+        #expect(!CloudUnfinished(enclave("b"), in: screen).canDeleteRemoved)
+    }
+
     @Test func aDeleteThatRunsOrHasNoAnswerIsSaidOnTheCard() {
         var screen = CloudMachinesScreen()
         screen.machines = [enclave()]

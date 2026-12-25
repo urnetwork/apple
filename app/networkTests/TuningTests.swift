@@ -37,6 +37,7 @@ struct TuningTests {
             SdkSidecarTuningPauseStopped, SdkSidecarTuningPauseAway, SdkSidecarTuningPauseRestarted,
             SdkSidecarTuningPauseLimit, SdkSidecarTuningPausePlanLimit, SdkSidecarTuningPauseBalance,
             SdkSidecarTuningPauseRefused, SdkSidecarTuningPauseOutage, SdkSidecarTuningPauseComputer,
+            SdkSidecarTuningPauseKeyLimit, SdkSidecarTuningPauseLost, SdkSidecarTuningPauseTurn,
         ]
         let words = ids.map { TuningWords.pause($0, until: nil) }
         #expect(Set(words).count == ids.count)
@@ -79,6 +80,9 @@ struct TuningTests {
         }) ?? ""
         #expect(!stale.contains(TuningWords.day("2026-12-24")))
         #expect(!stale.isEmpty)
+        // each reason that has its own words says them
+        let reasons = [SdkSidecarTuningStaleDevice, SdkSidecarTuningStaleOther, SdkSidecarTuningStaleRelease]
+        #expect(Set(reasons.map { TuningWords.stale($0, name: "Example 1") }).count == reasons.count)
     }
 
     /// One that this app doesn't know is never hidden.
@@ -114,8 +118,8 @@ struct TuningTests {
         #expect(facts.count == 5)
         #expect(facts[0].value.contains("31"))
         #expect(facts[1].value.contains("28"))
-        #expect(facts[4].value.contains("7"))
-        #expect(facts[4].value.contains("8"))
+        // 7 of the 9 careful tasks, and 8 of them before
+        #expect(facts[4].value == sidecarText("tuning_careful", "7", "9", "8"))
         #expect(facts[4].tone == nil)
         result.isCarefulLost = true
         #expect(TuningResultFacts.facts(of: result)[4].tone == .caution)

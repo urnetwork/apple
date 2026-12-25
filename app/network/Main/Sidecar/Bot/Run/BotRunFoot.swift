@@ -52,7 +52,7 @@ struct BotRunFoot: View {
 
     private var hasLines: Bool {
         let screen = run.screen
-        return thread.screen?.isReconnecting == true || screen?.notice != nil
+        return thread.screen?.isReconnecting == true || screen?.notice != nil || screen?.session?.isCutOff == true
             || screen?.model.flatMap { BotRunWords.hold($0.holdId) } != nil
             || thread.screen?.waitingToGo.isEmpty == false || screen?.commands.isEmpty == false
             || screen?.isDraftTooLong == true
@@ -64,6 +64,14 @@ struct BotRunFoot: View {
         let screen = run.screen
         if thread.screen?.isReconnecting == true {
             KitStaleLine(text: sidecarText("sidecar_state_offline"))
+        }
+        if screen?.session?.isCutOff == true {
+            let goOn = sidecarText("bot_session_go_on")
+            KitMessage(
+                text: sidecarText("bot_session_cut_off"),
+                action: screen?.canGoOn == true ? KitAction(label: goOn) { run.controller?.goOn(goOn) } : nil,
+                isInCard: true
+            )
         }
         if let notice = screen?.notice {
             self.notice(notice)

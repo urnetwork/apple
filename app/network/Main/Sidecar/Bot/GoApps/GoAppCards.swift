@@ -227,7 +227,7 @@ struct GoAppPublishSheet: View {
                 KitChoice(
                     label: sidecarText("go_app_publish_long"),
                     options: question.durationsMillis.map {
-                        KitOption(id: $0, label: BotWorkStatus.duration(seconds: $0 / 1000), isEnabled: !isBusy)
+                        KitOption(id: $0, label: BotWorkWords.duration(seconds: $0 / 1000), isEnabled: !isBusy)
                     },
                     selected: question.durationMillis
                 ) { controller?.set(question, audienceId: question.audienceId, durationMillis: $0) }

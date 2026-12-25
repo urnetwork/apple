@@ -74,11 +74,16 @@ final class SidecarAppConnection {
     private var listenerSub: SdkSubProtocol?
 
     private var account: Account?
+    private var isGateOpen = false
     private var shell: SdkSidecarShellViewController?
     private var isForeground = false
     /// the device's own interfaces: a tunnel over none of them reaches nothing
     private let pathMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.loopback, .other])
     private var use: SidecarUse?
+    /// what the search of the open sidecar has to know of this device
+    private lazy var search = SidecarSearchHost { [weak self] in self?.askForSearch(millis: $0) }
+    /// how long iOS's window asks for a sidecar, 0 without one
+    private var searchMillis: Int64 = 0
 
     /// The host reads the sign-in from the device, whose calls may wait on the
     /// tunnel, so it is told of one here, in order.
@@ -132,7 +137,14 @@ final class SidecarAppConnection {
         }
         let isOther = next?.device !== account?.device
         account = next
+        self.isGateOpen = isGateOpen
         if isOther {
+            search.follow(nil)
+            #if os(iOS)
+            if next == nil {
+                SidecarSearchSchedule()?.cancel()
+            }
+            #endif
             // nothing of the sign-in before is shown from here on
             handoverCount += 1
             publish(!isGateOpen ? .off : next == nil ? .notSignedIn : .starting, ready: nil, help: SidecarHelp())
@@ -178,6 +190,9 @@ final class SidecarAppConnection {
         isForeground = foreground
         guard let host else { return }
         #if os(iOS)
+        if !foreground, ready != nil {
+            SidecarSearchSchedule()?.submit()
+        }
         let isSending = !foreground && host.getSnapshot()?.sendingMail == true
         tellForeground(host)
         if foreground {
@@ -307,16 +322,28 @@ final class SidecarAppConnection {
         memoryPressure = pressure
         #endif
         // the first path comes at once, then each change of it
-        pathMonitor.pathUpdateHandler = { path in
+        pathMonitor.pathUpdateHandler = { [weak self] path in
             host.setOffline(path.status == .unsatisfied)
             // mobile data, a hotspot or Low Data Mode: a storage that moves
             // waits for another one, unless the person says to use it
-            host.setMetered(path.isExpensive || path.isConstrained)
+            let isMetered = path.isExpensive || path.isConstrained
+            host.setMetered(isMetered)
+            // without a connection there is nothing to fetch either way
+            let isUnmetered = !isMetered && path.status == .satisfied
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    self?.search.setMetered(!isUnmetered)
+                }
+            }
         }
         pathMonitor.start(queue: queue)
         use = SidecarUse { host.used() }
         #if os(iOS)
         tellForeground(host)
+        if 0 < searchMillis {
+            // iOS started the app for it
+            askForSearch(millis: searchMillis)
+        }
         #else
         // an app that runs means that the person signed in to the Mac. It is
         // in front for the host as long as it runs, so nothing pauses
@@ -400,6 +427,7 @@ final class SidecarAppConnection {
         listenerSub?.close()
         listenerSub = nil
         pathMonitor.cancel()
+        search.follow(nil)
         memoryPressure?.cancel()
         holdAwake(false)
         guard let host else {
@@ -418,6 +446,47 @@ final class SidecarAppConnection {
             ProcessInfo.processInfo.endActivity(activity)
             self.activity = nil
         }
+    }
+    #endif
+
+    // MARK: the search's time in the background
+
+    /// `millis` is 0 once the window has ended.
+    private func askForSearch(millis: Int64) {
+        searchMillis = millis
+        guard let host else { return }
+        if 0 < millis {
+            // it was asked for only once the device's files could be read
+            host.setUserUnlocked(true)
+        }
+        host.setWindow(SdkSidecarAppWindowSearch, budgetMillis: millis)
+    }
+
+    #if os(iOS)
+    /// iOS gives the app some minutes. `ended` runs once it may sleep again.
+    func runSearchWindow(_ ended: @escaping @MainActor () -> Void) {
+        // nil too while the device waits for its first unlock
+        guard let schedule = SidecarSearchSchedule(), schedule.next != nil else {
+            ended()
+            return
+        }
+        search.runWindow { [weak self] _ in
+            if let self, account != nil, isGateOpen {
+                schedule.setNext(Date().addingTimeInterval(SidecarSearchWindow.Settings.default().intervalSeconds))
+                schedule.submit()
+            } else {
+                schedule.cancel()
+            }
+            if let self, !isForeground {
+                // its sidecar closes now, which takes a moment
+                finishPausing()
+            }
+            ended()
+        }
+    }
+
+    func stopSearchWindow() {
+        search.stopWindow()
     }
     #endif
 
@@ -466,7 +535,11 @@ final class SidecarAppConnection {
             endSending()
         }
         #endif
-        guard handoverCount == 0 else { return }
+        guard handoverCount == 0 else {
+            // the one that is open is the sign-in's before
+            search.follow(nil)
+            return
+        }
         let reading = SidecarAppReading(
             state: snapshot.stateId,
             reason: snapshot.reasonId,
@@ -486,6 +559,13 @@ final class SidecarAppConnection {
             reading.hostState, ready: reading.isShown(heldId: ready?.id) ? next : nil, opened: next,
             help: SidecarHelp(reasonId: snapshot.helpReasonId, isOffline: snapshot.offline)
         )
+        if let next {
+            search.follow(SidecarSearchSource(id: next.id, sidecar: next.sidecar))
+        } else if account != nil, let sidecar = host?.getSidecar(snapshot.searchSessionId) {
+            search.follow(SidecarSearchSource(id: snapshot.searchSessionId, sidecar: sidecar))
+        } else {
+            search.follow(nil)
+        }
     }
 
     private func publish(

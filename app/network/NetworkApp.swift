@@ -450,6 +450,7 @@ struct NetworkApp: App {
             ))
         }
         appDelegate.deviceManager = deviceManager
+        appDelegate.sidecarHost = sidecarShell.host
         // every logout, the server's included, stops the account connecting
         deviceManager.logoutStarted = { [weak connectViewModel] device in
             connectViewModel?.signOutStarted(device: device)
@@ -478,7 +479,6 @@ struct NetworkApp: App {
         #if os(macOS)
         // every quit waits for its queued commands (QuitSequence)
         appDelegate.connectViewModel = connectViewModel
-        appDelegate.sidecarHost = sidecarShell.host
         QuitQuestion.shared.cost = { [host = sidecarShell.host] in host.quitCost }
         #endif
         // the re-engagement rules hear of every connection and its end,

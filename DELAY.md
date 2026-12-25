@@ -310,7 +310,8 @@ the `TransportStatusListener` in `TransportSettingsStore.swift:289-297, 392-399,
 ### 5.5 Live Activity lifecycle: the constraint
 
 The app process is suspended in the background (`UIBackgroundModes` is only
-`fetch`), so the app hears no SDK events while the user is in other apps. The
+`fetch` and `processing`, some minutes at iOS's choice), so the app hears no
+SDK events while the user is in other apps. The
 network extension owns DeviceLocal and keeps running, but iOS limits who can
 start an activity:
 

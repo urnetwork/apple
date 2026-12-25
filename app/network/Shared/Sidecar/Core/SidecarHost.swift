@@ -108,6 +108,19 @@ final class SidecarHost: ObservableObject {
         connection.openDeletedNetwork()
     }
 
+    #if os(iOS)
+    /// iOS gives the search some minutes in the background (SidecarSearchHost).
+    /// `ended` runs once, when the app may sleep again.
+    func runSearchWindow(_ ended: @escaping @MainActor () -> Void) {
+        connection.runSearchWindow(ended)
+    }
+
+    /// iOS takes them back.
+    func stopSearchWindow() {
+        connection.stopSearchWindow()
+    }
+    #endif
+
     #if os(macOS)
     /// What quitting now would cost (QuitQuestion).
     var quitCost: QuitCost { connection.quitCost }

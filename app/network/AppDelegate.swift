@@ -131,6 +131,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     
     var window: UIWindow?
     var deviceManager: DeviceManager?
+    /// whose search iOS gives time in the background
+    var sidecarHost: SidecarHost?
     
     override init() {
         SdkSetMemoryLimit(48 * 1024 * 1024)
@@ -150,6 +152,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 return
             }
             deviceManager.handleBackgroundUpdate(task: task)
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: SidecarSearchSchedule.taskId, using: .main) { task in
+            MainActor.assumeIsolated {
+                guard let sidecarHost = self.sidecarHost else {
+                    task.setTaskCompleted(success: false)
+                    return
+                }
+                task.expirationHandler = {
+                    DispatchQueue.main.async {
+                        MainActor.assumeIsolated { sidecarHost.stopSearchWindow() }
+                    }
+                }
+                sidecarHost.runSearchWindow { task.setTaskCompleted(success: true) }
+            }
         }
         #endif
         UNUserNotificationCenter.current().delegate = AppNotificationDelegate.shared

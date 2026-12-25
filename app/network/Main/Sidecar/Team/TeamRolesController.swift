@@ -4,8 +4,8 @@
 //
 //  The Team's roles, the groups and tags of its policy, and one of them
 //  (DESIGN-UI TM5, TM6), as the sdk's controller has them
-//  (sidecar_team_roles_view_controller.go): what this device last verified.
-//  Nothing is changed here.
+//  (sidecar_team_roles_view_controller.go): what this device last verified,
+//  with what the person's draft makes of it.
 //
 
 import Foundation
@@ -15,12 +15,13 @@ struct TeamRolesScreen: SidecarScreenValue {
     struct Role: SidecarRow {
         let id: String
         let version: Int64
-        /// SdkSidecarTeamAccessBuiltIn, SdkSidecarTeamAccessGroup or
-        /// SdkSidecarTeamAccessTag
+        /// SdkSidecarTeamAccessOwn, SdkSidecarTeamAccessBuiltIn,
+        /// SdkSidecarTeamAccessGroup or SdkSidecarTeamAccessTag
         let kindId: String
         /// a built-in role's SdkSidecarTeamRole*, else ""
         let roleId: String
-        /// a group's or a tag's, written by a person, else ""
+        /// the Team's own role's, a group's or a tag's, written by a person,
+        /// else ""
         let name: String
         let isFromDirectory: Bool
         let personCount: Int64
@@ -28,6 +29,13 @@ struct TeamRolesScreen: SidecarScreenValue {
         /// the rules that let its holders reach something
         let ruleCount: Int64
         let rangeId: String
+        /// its own addresses, "" for none, and how many of them devices have
+        let range: String
+        let rangeSize: Int64
+        let rangeTaken: Int64
+        /// what the draft does to it, an SdkSidecarTeamRulesMark*, "" for
+        /// nothing
+        let markId: String
     }
 
     /// A person, or a device of a tag.
@@ -57,7 +65,8 @@ struct TeamRolesScreen: SidecarScreenValue {
         let id: String
         /// nil once the policy has it no more
         let role: Role?
-        /// SdkSidecarTeamManages* of a built-in role
+        /// SdkSidecarTeamManages* of a built-in role, SdkSidecarTeamRight* of the
+        /// Team's own
         let manages: [String]
         /// who may give the tag, as the policy writes them
         let owners: [String]
@@ -86,10 +95,17 @@ struct TeamRolesScreen: SidecarScreenValue {
     var open: Open?
     var holderQuery = ""
     var holders = SidecarRows<Holder>()
+    /// why the roles can't be changed here, "" where they can
+    var editReasonId = SdkSidecarViewNotBuilt
+    var draft = TeamRulesDraft()
+    /// the review of the draft
+    var change: TeamRulesScreen.Change?
 }
 
-final class TeamRolesController: SidecarScreenController {
+final class TeamRolesController: SidecarScreenController, TeamRulesDrafting {
     private let roles: SdkSidecarTeamRolesViewController
+    /// the review that is shown, for Back from it
+    private var changeId: Int64?
 
     init?(_ source: SidecarSource) {
         guard let roles = source.sidecar.openTeamRolesViewController(source.api) else { return nil }
@@ -106,7 +122,7 @@ final class TeamRolesController: SidecarScreenController {
     func close() { roles.close() }
 
     func read(after held: TeamRolesScreen?) -> TeamRolesScreen? {
-        sidecarRead(after: held, from: TeamRolesScreen(), since: roles.getSnapshotSince) { next, snapshot in
+        let screen = sidecarRead(after: held, from: TeamRolesScreen(), since: roles.getSnapshotSince) { next, snapshot in
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.signedAt = sidecarDate(millis: snapshot.asOfMillis)
@@ -117,6 +133,9 @@ final class TeamRolesController: SidecarScreenController {
             next.query = snapshot.query
             next.holderQuery = snapshot.holderQuery
             next.open = snapshot.role.map(Self.open)
+            next.editReasonId = snapshot.editReasonId
+            next.draft = TeamRulesDraft(snapshot.draft)
+            next.change = snapshot.change.map(TeamRulesController.change)
             let hasRoles = next.roles.apply(snapshot.list) { index in
                 snapshot.rows?.get(index).map(Self.role)
             }
@@ -125,6 +144,8 @@ final class TeamRolesController: SidecarScreenController {
             }
             return hasRoles && hasHolders
         }
+        changeId = screen?.change?.id
+        return screen
     }
 
     private static func open(_ page: SdkSidecarTeamAccessRolePage) -> TeamRolesScreen.Open {
@@ -148,7 +169,11 @@ final class TeamRolesController: SidecarScreenController {
             personCount: row.personCount,
             deviceCount: row.deviceCount,
             ruleCount: row.ruleCount,
-            rangeId: row.rangeId
+            rangeId: row.rangeId,
+            range: row.range,
+            rangeSize: row.rangeSize,
+            rangeTaken: row.rangeTaken,
+            markId: row.markId
         )
     }
 
@@ -176,10 +201,36 @@ final class TeamRolesController: SidecarScreenController {
     func refresh() { roles.refresh() }
     func loadOlder() { roles.loadOlder() }
     func search(_ query: String) { roles.setQuery(query) }
-    func open(_ role: TeamRolesScreen.Role) { roles.openRole(role.id) }
-    func closeRole() { roles.closeRole() }
+    /// Beside the list, a review makes room for it.
+    func open(_ role: TeamRolesScreen.Role) {
+        closeReview()
+        roles.openRole(role.id)
+    }
+    /// Back from the review, or else from the role.
+    func closeOpen() {
+        if changeId == nil {
+            roles.closeRole()
+        } else {
+            closeReview()
+        }
+    }
+    private func closeReview() {
+        if let changeId {
+            roles.closeChange(changeId)
+        }
+    }
     func loadOlderHolders() { roles.loadOlderHolders() }
     func search(holders query: String) { roles.setHolderQuery(query) }
+
+    func discardDraft() { roles.discardDraft() }
+    func review() { roles.review() }
+    func confirm(_ change: TeamRulesScreen.Change) { roles.confirmChange(change.id) }
+    func close(_ change: TeamRulesScreen.Change) { roles.closeChange(change.id) }
+    func understand(_ change: TeamRulesScreen.Change, isUnderstood: Bool) {
+        roles.setChangeUnderstood(change.id, understood: isUnderstood)
+    }
+    func removeTest(_ id: String, from change: TeamRulesScreen.Change) { roles.removeCheck(change.id, key: id) }
+    func dropDeparted(from change: TeamRulesScreen.Change) { roles.dropDeparted(change.id) }
 }
 
 /// The controller's listener, on an sdk thread.

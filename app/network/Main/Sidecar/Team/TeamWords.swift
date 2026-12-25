@@ -93,6 +93,13 @@ enum TeamWords {
         email.isEmpty ? shortId(id) : nil
     }
 
+    /// Whose they are said beside an address, which alone could be somebody
+    /// else's. Nil for none that has a name.
+    static func devices(_ names: [String]) -> String? {
+        let names = names.filter { !$0.isEmpty }.map(sidecarName)
+        return names.isEmpty ? nil : "\(String(localized: "Devices")): \(names.joined(separator: ", "))"
+    }
+
     /// An id as a line of facts has room for it; nil for none.
     static func shortId(_ id: String) -> String? {
         guard !id.isEmpty else { return nil }

@@ -34,6 +34,18 @@ struct TeamRule: SidecarRow {
     let approvers: [String]
     let approverCount: Int64
     let most: TimeInterval
+    /// what the person's draft does with it, an SdkSidecarTeamRulesMark*, "" for
+    /// nothing. A changed one is as it will be
+    let markId: String
+    /// of a conflict: what the person wanted, SdkSidecarTeamRulesMarkChanged or
+    /// SdkSidecarTeamRulesMarkRemoved
+    let wantedId: String
+    /// it can stand elsewhere among the rules of its kind
+    let canMoveUp: Bool
+    let canMoveDown: Bool
+    /// what the policy says of it beside all this
+    let comment: String
+    let keptKeys: [String]
 
     var isRequest: Bool { kindId == SdkSidecarTeamAccessRuleRequest }
 
@@ -54,6 +66,12 @@ struct TeamRule: SidecarRow {
         approvers = row.approvers.map(sidecarStrings) ?? []
         approverCount = row.approverCount
         most = TimeInterval(row.maxDurationMillis) / 1000
+        markId = row.markId
+        wantedId = row.wantedId
+        canMoveUp = row.canMove && row.canMoveUp
+        canMoveDown = row.canMove && row.canMoveDown
+        comment = row.comment
+        keptKeys = row.keptKeys.map(sidecarStrings) ?? []
     }
 }
 
@@ -65,8 +83,8 @@ extension TeamRule {
         ]) ?? ""
     }
 
-    /// In a list, a line each: where it leads, with what, when it counts, and
-    /// what its writer noted. `withFrom` where the page isn't of one of those it
+    /// In a list, a line each: what isn't saved of it and where it leads, with
+    /// what, when it counts, and what its writer noted. `withFrom` where the page isn't of one of those it
     /// is for.
     func lines(withFrom: Bool) -> String {
         let leads = withFrom
@@ -74,7 +92,7 @@ extension TeamRule {
         let with = KitRules.facts([
             Self.written(allow), ports.isEmpty ? nil : sidecarText("team_rules_ports", Self.written(ports)),
         ])
-        return ([leads, with].compactMap { $0 } + notes).joined(separator: "\n")
+        return ([KitRules.facts([TeamRuleEditorWords.mark(markId), leads]), with].compactMap { $0 } + notes).joined(separator: "\n")
     }
 
     /// Everything that it says, for its own page.
@@ -117,7 +135,7 @@ extension TeamRule {
         sidecarAddress(values.joined(separator: ", "))
     }
 
-    private static func time(_ seconds: TimeInterval) -> String {
+    static func time(_ seconds: TimeInterval) -> String {
         Duration.seconds(seconds).formatted(.units(allowed: [.days, .hours, .minutes], width: .wide))
     }
 }

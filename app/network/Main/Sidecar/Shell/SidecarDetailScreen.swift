@@ -38,10 +38,41 @@ struct SidecarDetailScreen<
             detailId: { screen, _ in detailId(screen) },
             innerId: innerId,
             canClose: { _ in true },
+            asksToLeave: { _ in false },
             onCloseDetail: onCloseDetail,
             onCloseInner: onCloseInner,
             content: { screen, controller, _ in content(screen, controller) },
             detail: { screen, _, controller in detail(screen, controller) },
+            inner: inner
+        )
+    }
+
+    /// The same, for a page that opens its details by keys of its own, and a
+    /// controller that opens one thing over a detail, such as the change of a
+    /// rule over the rule. While `asksToLeave` is true, Back and the list only
+    /// set `sidecarIsLeaving`, and the page that is open asks.
+    init(
+        open: @escaping (SidecarSource) -> Controller?,
+        detailId: @escaping (Controller.Screen, String?) -> String?,
+        canClose: @escaping (Controller.Screen) -> Bool,
+        asksToLeave: @escaping (Controller.Screen) -> Bool,
+        onCloseDetail: @escaping (Controller) -> Void,
+        innerId: @escaping (Controller.Screen) -> String?,
+        onCloseInner: @escaping (Controller) -> Void,
+        @ViewBuilder content: @escaping (Controller.Screen?, Controller?, @escaping (String?) -> Void) -> Content,
+        @ViewBuilder detail: @escaping (Controller.Screen, String?, Controller?) -> Detail,
+        @ViewBuilder inner: @escaping (Controller.Screen, Controller?) -> Inner
+    ) {
+        self.open = .sidecar(open)
+        parts = SidecarDetailParts(
+            detailId: detailId,
+            innerId: innerId,
+            canClose: canClose,
+            asksToLeave: asksToLeave,
+            onCloseDetail: onCloseDetail,
+            onCloseInner: onCloseInner,
+            content: content,
+            detail: detail,
             inner: inner
         )
     }
@@ -86,6 +117,7 @@ extension SidecarDetailScreen where Inner == EmptyView {
             detailId: { screen, _ in detailId(screen) },
             innerId: { _ in nil },
             canClose: canClose,
+            asksToLeave: { _ in false },
             onCloseDetail: onCloseDetail,
             onCloseInner: { _ in },
             content: { screen, controller, _ in content(screen, controller) },
@@ -109,6 +141,7 @@ extension SidecarDetailScreen where Inner == EmptyView {
             detailId: detailId,
             innerId: { _ in nil },
             canClose: { _ in true },
+            asksToLeave: { _ in false },
             onCloseDetail: onCloseDetail,
             onCloseInner: { _ in },
             content: content,
@@ -118,10 +151,46 @@ extension SidecarDetailScreen where Inner == EmptyView {
     }
 }
 
+/// The person wants to go back from what is open, and would lose something.
+private struct SidecarIsLeavingKey: EnvironmentKey {
+    static let defaultValue = Binding<Bool>.constant(false)
+}
+
+extension EnvironmentValues {
+    var sidecarIsLeaving: Binding<Bool> {
+        get { self[SidecarIsLeavingKey.self] }
+        set { self[SidecarIsLeavingKey.self] = newValue }
+    }
+}
+
+/// Back for a page that asks first. The system's own, and its swipe, would
+/// leave at once.
+struct SidecarAskingBack: ViewModifier {
+    let isAsking: Bool
+    /// there is no way back at all
+    let isClosed: Bool
+    let onBack: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarBackButtonHidden(isAsking || isClosed)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    if isAsking, !isClosed {
+                        Button(action: onBack) {
+                            Label("Back", systemImage: "chevron.backward")
+                        }
+                    }
+                }
+            }
+    }
+}
+
 private struct SidecarDetailParts<Controller: SidecarScreenController, Content: View, Detail: View, Inner: View> {
     let detailId: (Controller.Screen, String?) -> String?
     let innerId: (Controller.Screen) -> String?
     let canClose: (Controller.Screen) -> Bool
+    let asksToLeave: (Controller.Screen) -> Bool
     let onCloseDetail: (Controller) -> Void
     let onCloseInner: (Controller) -> Void
     @ViewBuilder let content: (Controller.Screen?, Controller?, @escaping (String?) -> Void) -> Content
@@ -195,7 +264,9 @@ private struct SidecarDetailPanes<
                 if let besideId {
                     ToolbarItem(placement: .navigation) {
                         Button {
-                            if let shownInnerId {
+                            if asksToLeave {
+                                state.isLeaving = true
+                            } else if let shownInnerId {
                                 state.closeInner(shownInnerId, parts.onCloseInner)
                             } else {
                                 close(besideId)
@@ -215,6 +286,9 @@ private struct SidecarDetailPanes<
         .onChange(of: openId) { _ in
             state.leftId = nil
         }
+        .onChange(of: asksToLeave) { _ in
+            state.isLeaving = false
+        }
         .onChange(of: innerId) { _ in
             state.leftInnerId = nil
         }
@@ -233,6 +307,10 @@ private struct SidecarDetailPanes<
             SidecarHostStateView()
         } else {
             parts.content(holder.screen, holder.controller) { key in
+                guard !asksToLeave else {
+                    state.isLeaving = true
+                    return
+                }
                 state.openKey = key
                 state.leftId = nil
             }
@@ -251,6 +329,10 @@ private struct SidecarDetailPanes<
 
     private var canClose: Bool {
         holder.screen.map(parts.canClose) ?? true
+    }
+
+    private var asksToLeave: Bool {
+        holder.screen.map(parts.asksToLeave) ?? false
     }
 
     private func close(_ openId: String) {
@@ -299,16 +381,25 @@ private struct SidecarPushedDetail<
 
     var body: some View {
         SidecarDetailPage(state: state, holder: holder, parts: parts)
-            .navigationBarBackButtonHidden(!(holder.screen.map(parts.canClose) ?? true))
+            .modifier(
+                SidecarAskingBack(
+                    isAsking: asksToLeave, isClosed: !(holder.screen.map(parts.canClose) ?? true)
+                ) { state.isLeaving = true }
+            )
             .navigationDestination(isPresented: isInnerPushed) {
                 SidecarInnerPage(state: state, holder: holder, parts: parts)
                     .environmentObject(state.fields)
+                    .modifier(SidecarAskingBack(isAsking: asksToLeave, isClosed: false) { state.isLeaving = true })
                     .modifier(SidecarPageFollowing(state: state, open: open, host: host, holdsOnceGiven: holdsOnceGiven))
             }
             .modifier(SidecarPageFollowing(state: state, open: open, host: host, holdsOnceGiven: holdsOnceGiven))
     }
 
     private var holdsOnceGiven: Bool { holder.screen?.holdsOnceGiven == true }
+
+    private var asksToLeave: Bool {
+        holder.screen.map(parts.asksToLeave) ?? false
+    }
 
     private var isInnerPushed: Binding<Bool> {
         let innerId = holder.screen.flatMap(parts.innerId)
@@ -339,6 +430,7 @@ private struct SidecarDetailPage<
         let _ = state.last.keep(now)
         if let shown = now ?? state.last.value {
             parts.detail(shown.screen, shown.openKey, now == nil ? nil : holder.controller)
+                .environment(\.sidecarIsLeaving, $state.isLeaving)
                 .id(parts.detailId(shown.screen, shown.openKey))
         }
     }
@@ -357,6 +449,7 @@ private struct SidecarInnerPage<
         let _ = state.lastInner.keep(now)
         if let shown = now ?? state.lastInner.value {
             parts.inner(shown, now == nil ? nil : holder.controller)
+                .environment(\.sidecarIsLeaving, $state.isLeaving)
                 .id(parts.innerId(shown))
         }
     }

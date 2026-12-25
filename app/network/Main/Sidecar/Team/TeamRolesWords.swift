@@ -35,42 +35,58 @@ enum TeamRolesWords {
 
     static func isBuiltIn(_ role: TeamRolesScreen.Role) -> Bool { role.kindId == SdkSidecarTeamAccessBuiltIn }
 
+    /// One that the Team made itself.
+    static func isOwn(_ role: TeamRolesScreen.Role) -> Bool { role.kindId == SdkSidecarTeamAccessOwn }
+
     static func isKnown(_ role: TeamRolesScreen.Role) -> Bool {
-        [SdkSidecarTeamAccessBuiltIn, SdkSidecarTeamAccessGroup, SdkSidecarTeamAccessTag].contains(role.kindId)
+        [
+            SdkSidecarTeamAccessOwn, SdkSidecarTeamAccessBuiltIn, SdkSidecarTeamAccessGroup, SdkSidecarTeamAccessTag,
+        ].contains(role.kindId)
     }
 
-    /// A built-in role by the app's word for it, a group or a tag by its own
-    /// name.
+    /// A built-in role by the app's word for it, any other by its own name.
     static func title(_ role: TeamRolesScreen.Role) -> String {
         isBuiltIn(role) ? TeamWords.role(role.roleId) : role.name
     }
 
-    /// Over the groups and tags; the built-in roles stand first and need none.
-    static func group(_ role: TeamRolesScreen.Role) -> String {
-        isBuiltIn(role) ? "" : sidecarText("team_roles_policy_groups")
+    /// Over the Team's own roles, and over the groups and tags. The built-in
+    /// ones need a heading only where the Team's own stand above them.
+    static func group(_ role: TeamRolesScreen.Role, hasOwn: Bool) -> String {
+        switch role.kindId {
+        case SdkSidecarTeamAccessOwn: return sidecarText("team_own_roles")
+        case SdkSidecarTeamAccessBuiltIn: return hasOwn ? sidecarText("team_roles_built_in") : ""
+        default: return sidecarText("team_roles_policy_groups")
+        }
     }
 
-    /// Under its name: how many hold it, a tag's devices, what it reaches, and
-    /// who keeps it.
+    /// Under its name: what isn't saved of it, how many hold it, a tag's
+    /// devices, what it reaches, and who keeps it.
     static func facts(_ role: TeamRolesScreen.Role) -> String? {
         let isTag = role.kindId == SdkSidecarTeamAccessTag
         return KitRules.facts([
+            TeamRuleEditorWords.mark(role.markId),
             isTag ? sidecarText("team_role_tag") : nil,
             isTag
                 ? sidecarText("team_roles_devices", role.deviceCount)
                 : sidecarText("burner_group_people", role.personCount),
+            isOwn(role) ? sidecarText("team_roles_devices", role.deviceCount) : nil,
             sidecarText("team_roles_rule_count", role.ruleCount),
             role.isFromDirectory ? sidecarText("team_role_directory") : nil,
         ])
     }
 
-    /// No role has a range of its own yet, and one of a newer sdk isn't guessed.
-    static func range(_ rangeId: String) -> String? {
-        rangeId == SdkSidecarTeamRangeNone ? sidecarText("team_roles_range_none") : nil
+    /// The role's own addresses; those of a newer sdk aren't guessed.
+    static func range(_ role: TeamRolesScreen.Role) -> String? {
+        switch role.rangeId {
+        case SdkSidecarTeamRangeNone: return sidecarText("team_roles_range_none")
+        case SdkSidecarTeamRangeSet:
+            return KitRules.facts([sidecarAddress(role.range), taken(role.rangeTaken, of: role.rangeSize)])
+        default: return nil
+        }
     }
 
-    static func taken(_ addresses: TeamRolesScreen.Addresses) -> String {
-        sidecarText("team_roles_block_taken", addresses.taken.formatted(), addresses.limit.formatted())
+    static func taken(_ taken: Int64, of total: Int64) -> String {
+        sidecarText("team_roles_block_taken", taken.formatted(), total.formatted())
     }
 
     /// A large list has a search, and it stays as long as it narrows the list.
@@ -88,6 +104,11 @@ enum TeamRolesWords {
         case SdkSidecarTeamAccessTag: return sidecarText("team_role_tag_devices")
         default: return sidecarText("team_role_people")
         }
+    }
+
+    /// Over a person or a device of the Team's own role, which can have both.
+    static func holders(_ role: TeamRolesScreen.Role, like holder: TeamRolesScreen.Holder) -> String {
+        isOwn(role) && !holder.isPerson ? String(localized: "Devices") : holders(role)
     }
 
     static func nobody(_ role: TeamRolesScreen.Role) -> String {

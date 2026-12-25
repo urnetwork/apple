@@ -89,6 +89,7 @@ struct SetUpTests {
     @Test func aPressThatChangedNothingSaysWhy() {
         #expect(SetUpScreen(errorId: "").error == nil)
         #expect(SetUpScreen(errorId: "presence").error == sidecarText("set_up_error_presence"))
+        #expect(SetUpScreen(errorId: "no_unlock").error == sidecarText("set_up_error_no_unlock"))
         #expect(SetUpScreen(errorId: "offline").error == sidecarText("sidecar_state_no_connection"))
         #expect(SetUpScreen(errorId: "offline", isOffline: true).error == nil)
         #expect(SetUpScreen(errorId: "sign_in").error == sidecarText("set_up_error_sign_in"))

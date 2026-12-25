@@ -2,20 +2,24 @@
 //  TakeBackView.swift
 //  URnetwork
 //
-//  The way back from having started new, where this device stored nothing
-//  since: the old device opens here again.
+//  The way back to a device that is kept here beside the one in place: after
+//  having started new, from the page of a device that waits, and from its row in
+//  Storage. What this one has stored stays here too.
 //
 
 import SwiftUI
 
 struct TakeBackView: View {
+    /// the kept device that a row in Storage names, nil for whichever the code
+    /// or the passphrase opens
+    var chosenId: String?
     /// to the page that led here
     let back: () -> Void
     /// leaves both
     let close: () -> Void
 
     var body: some View {
-        SidecarScreen(pageId: "", on: .opened(TakeBackController.init)) { screen, controller in
+        SidecarScreen(pageId: "", on: .opened { TakeBackController($0, chosenId: chosenId) }) { screen, controller in
             TakeBackPage(screen: screen, controller: controller, back: back, close: close)
                 // what was typed is one person's
                 .id(controller.map { ObjectIdentifier($0) })
@@ -36,7 +40,7 @@ private struct TakeBackPage: View {
 
     var body: some View {
         page
-            .kitPage(title: sidecarText("take_back_title"))
+            .kitPage(title: (screen ?? TakeBackScreen()).title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Back", action: back)
@@ -57,7 +61,7 @@ private struct TakeBackPage: View {
         if screen == nil, host.opened == nil {
             SidecarHostStateView()
         } else {
-            let shown = screen?.page ?? .loading
+            let shown = screen?.shown ?? .loading
             KitColumn {
                 KitRead(
                     shown: shown,
@@ -80,17 +84,38 @@ private struct TakeBackPage: View {
 
     @ViewBuilder
     private func content(_ screen: TakeBackScreen) -> some View {
-        if let loses = screen.loses(day: Self.day) {
-            KitSection { KitPlainText(text: loses) }
-        }
-        if !screen.isStored {
+        if let refusal = screen.refusal {
+            // nothing is asked for that would do nothing
+            KitSection {
+                KitMessage(
+                    text: refusal,
+                    action: screen.canLookAgain
+                        ? KitAction(label: String(localized: "Try again")) { controller?.retry() } : nil
+                )
+            }
+        } else {
+            ForEach(screen.about(day: Self.day), id: \.self) { line in
+                KitSection { KitPlainText(text: line) }
+            }
             fields(screen)
         }
     }
 
     @ViewBuilder
     private func fields(_ screen: TakeBackScreen) -> some View {
-        KitSection { KitPlainText(text: sidecarText("take_back_opens")) }
+        if screen.needsNothing {
+            if let error = screen.buttonError(time: Self.time) {
+                KitNote(text: error, tone: .danger)
+                    .padding(.top, KitSpace.gap(.block))
+                    .onAppear { KitAnnouncement.say(error) }
+            }
+            KitSection {
+                KitButton(
+                    action: KitAction(label: screen.button, isEnabled: screen.canTakeBack) { controller?.goBack() },
+                    isBusy: screen.stateId == TakeBackName.returning
+                )
+            }
+        }
         if screen.hasPassField {
             KitSection {
                 EntryForm(
@@ -100,7 +125,7 @@ private struct TakeBackPage: View {
                     ),
                     error: screen.passError(time: Self.time),
                     isBusy: screen.stateId == TakeBackName.returning,
-                    act: goBack { controller?.goBack(pass: pass) }
+                    act: KitAction(label: screen.button) { controller?.goBack(pass: pass) }
                 )
             }
         }
@@ -113,14 +138,10 @@ private struct TakeBackPage: View {
                     ),
                     error: screen.codeError(time: Self.time),
                     isBusy: screen.stateId == TakeBackName.returning,
-                    act: goBack { controller?.goBack(code: code) }
+                    act: KitAction(label: screen.button) { controller?.goBack(code: code) }
                 )
             }
         }
-    }
-
-    private func goBack(_ run: @escaping () -> Void) -> KitAction {
-        KitAction(label: sidecarText("take_back_action"), isDanger: true, run: run)
     }
 
     private static func time(_ date: Date) -> String {

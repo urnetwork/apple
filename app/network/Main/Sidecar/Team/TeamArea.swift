@@ -11,6 +11,8 @@ import SwiftUI
 enum TeamRoute: Hashable {
     case home
     case people
+    /// the roles, and the groups and tags of the policy
+    case roles
     /// the Team plan: buying it, its seats, and who bills them (A4)
     case plan
     /// the person's networks, to go to another
@@ -40,6 +42,8 @@ struct TeamArea: View {
             TeamView(open: open)
         case .people:
             TeamPeopleView()
+        case .roles:
+            TeamRolesView()
         case .plan:
             TeamPlanView()
         case .networks:

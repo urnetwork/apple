@@ -59,8 +59,10 @@ struct LostKeysTests {
             LostKeysScreen(admitterId: "device").question
                 == sidecarText("lost_keys_start_body") + "\n\n" + sidecarText("lost_keys_admit_device")
         )
-        #expect(LostKeysScreen(hasCodeField: true, canComeBack: true).question == sidecarText("lost_keys_start_back"))
-        #expect(LostKeysScreen(hasPassField: true, canComeBack: true).question == sidecarText("lost_keys_start_back_pass"))
+        // and what stays, which nothing deletes (owner decision 1245)
+        let kept = "\n\n" + sidecarText("lost_keys_start_kept")
+        #expect(LostKeysScreen(hasCodeField: true, canComeBack: true).question == sidecarText("lost_keys_start_back") + kept)
+        #expect(LostKeysScreen(hasPassField: true, canComeBack: true).question == sidecarText("lost_keys_start_back_pass") + kept)
     }
 
     @Test func whatOpenedNothingSaysWhy() {
@@ -106,21 +108,38 @@ struct LostKeysTests {
 
 struct TakeBackTests {
 
-    @Test func itSaysFirstWhatIsDeleted() {
+    /// Nothing is deleted to go back, and what this device stored stays (owner
+    /// decision 1245).
+    @Test func itSaysWhatStaysHere() {
         let since = Date(timeIntervalSince1970: 0)
-        #expect(TakeBackScreen(startedAt: since, losesSince: true).loses { _ in "day" } == sidecarText("take_back_loses", "day"))
-        #expect(TakeBackScreen(startedAt: since).loses { _ in "day" } == nil)
+        let opens = sidecarText("take_back_opens")
+        #expect(TakeBackScreen(startedAt: since).about { _ in "day" } == [opens])
+        #expect(TakeBackScreen(startedAt: since, staysSince: true).about { _ in "day" } == [opens, sidecarText("take_back_stays", "day")])
+        #expect(TakeBackScreen(staysSince: true).button == sidecarText("storage_use"))
+        #expect(TakeBackScreen().button == sidecarText("take_back_title"))
     }
 
-    /// Nothing is deleted to go back (owner decision 1245).
-    @Test func aStorageThatHoldsSomethingStaysAndSaysSo() {
-        let since = Date(timeIntervalSince1970: 0)
-        #expect(TakeBackScreen(startedAt: since, isStored: true).loses { _ in "day" } == sidecarText("take_back_stored", "day"))
-        // one that couldn't be read is no yes
-        let read = KitShown(body: .content)
-        #expect(TakeBackScreen(shown: read).page == read)
-        #expect(TakeBackScreen(shown: read, isUnread: true).page == KitShown(body: .failed, canRetry: true))
-        #expect(TakeBackScreen(isUnread: true).page == .loading)
+    /// The one that was left for an older one is no "old device" to its person.
+    @Test func oneThatNeedsNothingIsCalledAStorage() {
+        let aside = TakeBackScreen(startedAt: Date(timeIntervalSince1970: 0), staysSince: true, needsNothing: true)
+        #expect(aside.title == sidecarText("storage_use"))
+        #expect(aside.about { _ in "day" } == [sidecarText("take_back_stays", "day")])
+        #expect(TakeBackScreen().title == sidecarText("take_back_title"))
+    }
+
+    /// What stands in the way stands in place of the fields, and an admission
+    /// stays: another look finds nothing else.
+    @Test func whatStandsInTheWayIsSaid() {
+        #expect(TakeBackScreen().refusal == nil)
+        for (refusal, id, again) in [
+            ("TAKE_BACK_SHARED", "take_back_shared", true), ("TAKE_BACK_MACHINES", "take_back_machines", true),
+            ("TAKE_BACK_UNCHECKED", "take_back_unchecked", true), ("TAKE_BACK_ADMITTED", "take_back_admitted", false),
+        ] {
+            let screen = TakeBackScreen(refusalId: refusal)
+            #expect(screen.refusal == sidecarText(id))
+            #expect(screen.canLookAgain == again)
+            #expect(screen.error == nil)
+        }
     }
 
     @Test func aTryThatChangedNothingSaysWhy() {
@@ -128,7 +147,7 @@ struct TakeBackTests {
         for (error, id) in [
             ("TAKE_BACK_NOTHING_KEPT", "take_back_admitted"), ("TAKE_BACK_ADMITTED", "take_back_admitted"),
             ("TAKE_BACK_UNCHECKED", "take_back_unchecked"), ("TAKE_BACK_MACHINES", "take_back_machines"),
-            ("TAKE_BACK_REVOKED", "take_back_revoked"), ("TAKE_BACK_WRONG_PASS", "take_back_wrong_pass"),
+            ("TAKE_BACK_SHARED", "take_back_shared"), ("TAKE_BACK_REVOKED", "take_back_revoked"), ("TAKE_BACK_WRONG_PASS", "take_back_wrong_pass"),
             ("RECOVERY_UNLOCK_WRONG_CODE", "recovery_code_wrong"), ("START_OVER_RETRY", "lost_keys_open_failed"),
         ] {
             #expect(TakeBackScreen(errorId: error).error == sidecarText(id))

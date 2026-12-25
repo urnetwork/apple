@@ -24,13 +24,17 @@ struct LeftStorage: Identifiable, Equatable {
     var lastUsedAt: Date?
     /// 0 where that isn't known
     var byteCount: Int64 = 0
-    /// the recovery code can still open it
+    /// this device can go back to it, as the one that it was then
     var canUse = false
+    var oldSidecarId = ""
+    /// this device left it to go back to an older one, so it opens without a
+    /// code or a passphrase
+    var isSetAside = false
     /// nobody but its own person deletes one, once they sign in here again
     var canDelete = false
     var isDeleting = false
-    /// the last try to delete it failed, and it is still here
-    var isFailed = false
+    /// why the last try to delete it changed nothing, "" for none
+    var errorId = ""
 
     /// Another person left it here.
     var isTheirs: Bool { reasonId == SdkSidecarKeptStorageLeftSignedIn }
@@ -38,8 +42,12 @@ struct LeftStorage: Identifiable, Equatable {
     /// It is this device's from before it started over.
     var isOldDevices: Bool { reasonId == SdkSidecarKeptStorageStartOver }
 
+    /// The device that its row goes back to, nil where it leads nowhere.
+    var goesBackTo: String? { canUse && !isDeleting && !oldSidecarId.isEmpty ? oldSidecarId : nil }
+
     var title: String {
-        isOldDevices ? sidecarText("storage_old_row") : sidecarText("storage_left_row")
+        if isSetAside { return sidecarText("storage_aside_row") }
+        return isOldDevices ? sidecarText("storage_old_row") : sidecarText("storage_left_row")
     }
 
     /// Under its name.
@@ -47,15 +55,26 @@ struct LeftStorage: Identifiable, Equatable {
         KitRules.facts([
             lastUsedAt.map { String(format: String(localized: "Last used %@"), Self.day($0)) } ?? leftAt.map(Self.day),
             0 < byteCount ? sidecarSize(byteCount) : nil,
-            isFailed ? sidecarText("storage_act_refused") : nil,
+            error,
         ])
+    }
+
+    private var error: String? {
+        switch errorId {
+        case "": return nil
+        case SdkSidecarKeptStorageShared: return sidecarText("storage_kept_shared")
+        case SdkSidecarKeptStorageUnread: return sidecarText("storage_kept_unread")
+        default: return sidecarText("storage_act_refused")
+        }
     }
 
     /// Under the question whether to delete it.
     var whatGoes: String {
         [
-            isOldDevices ? sidecarText("storage_old_delete_body") : sidecarText("storage_left_delete_body"),
-            canUse ? sidecarText("storage_old_delete_final") : nil,
+            isSetAside
+                ? sidecarText("storage_aside_delete_body", leftAt.map(Self.day) ?? "")
+                : isOldDevices ? sidecarText("storage_old_delete_body") : sidecarText("storage_left_delete_body"),
+            !canUse ? nil : isSetAside ? sidecarText("storage_aside_delete_final") : sidecarText("storage_old_delete_final"),
         ].compactMap { $0 }.joined(separator: "\n\n")
     }
 
@@ -75,6 +94,6 @@ struct LeftStorageScreen: Equatable {
 
     /// Why there are two storages here, where the old one can be deleted.
     var startedOwn: String? {
-        own.contains { $0.isOldDevices && $0.canDelete } ? sidecarText("storage_start_own") : nil
+        own.contains { $0.isOldDevices && !$0.isSetAside && $0.canDelete } ? sidecarText("storage_start_own") : nil
     }
 }

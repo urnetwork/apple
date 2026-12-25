@@ -69,8 +69,11 @@ extension TakeBackScreen: SidecarScreenValue {}
 final class TakeBackController: SidecarScreenController {
     private let takeBack: SdkSidecarTakeBackViewController
 
-    init?(_ source: SidecarSource) {
+    init?(_ source: SidecarSource, chosenId: String?) {
         guard let takeBack = source.sidecar.openTakeBackViewController(source.api) else { return nil }
+        if let chosenId {
+            takeBack.choose(chosenId)
+        }
         self.takeBack = takeBack
     }
 
@@ -90,11 +93,11 @@ final class TakeBackController: SidecarScreenController {
             shown: KitShown(snapshot.read),
             stateId: snapshot.stateId,
             startedAt: sidecarDate(millis: snapshot.startedAtMillis),
-            isStored: snapshot.stored,
-            isUnread: snapshot.unread,
-            losesSince: snapshot.losesSince,
+            staysSince: snapshot.staysSince,
+            refusalId: snapshot.refusalId,
             hasPassField: snapshot.hasPassField,
             hasCodeField: snapshot.hasCodeField,
+            needsNothing: snapshot.needsNothing,
             canTakeBack: snapshot.canTakeBack,
             retryAt: retryTime(after: snapshot.retryAfterSeconds),
             errorId: snapshot.errorId,
@@ -106,6 +109,7 @@ final class TakeBackController: SidecarScreenController {
     // MARK: what the person does. Each returns at once
 
     func retry() { takeBack.refresh() }
+    func goBack() { takeBack.takeBack() }
     func goBack(code: String) { hand(code) { takeBack.takeBack(withCode: $0) } }
     func goBack(pass: String) { hand(pass) { takeBack.takeBack(withPass: $0) } }
 }

@@ -40,9 +40,11 @@ final class LeftStorageController: SidecarScreenController {
                     lastUsedAt: sidecarDate(millis: $0.lastUsedAtMillis),
                     byteCount: $0.byteCount,
                     canUse: $0.canUse,
+                    oldSidecarId: $0.oldSidecarId,
+                    isSetAside: $0.setAside,
                     canDelete: $0.canDelete,
                     isDeleting: $0.deleting,
-                    isFailed: !$0.errorId.isEmpty
+                    errorId: $0.errorId
                 )
             }
         )

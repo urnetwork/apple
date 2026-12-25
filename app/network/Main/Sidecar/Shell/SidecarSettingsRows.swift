@@ -13,6 +13,7 @@ import SwiftUI
 enum SidecarSettingsRow: String, CaseIterable {
     case pendingApprovals = "pending_approvals"
     case automaticApprovals = "automatic_approvals"
+    case lastingApprovals = "lasting_approvals"
     case modelProviders = "model_providers"
     case privacy
     case disclosures
@@ -54,6 +55,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return sidecarText("settings_pending_approvals")
         case .automaticApprovals:
             return sidecarText("settings_auto_approval_title")
+        case .lastingApprovals:
+            return sidecarText("approvals_lasting_title")
         case .modelProviders:
             return sidecarText("overrun_title")
         case .privacy:
@@ -97,6 +100,8 @@ enum SidecarSettingsRow: String, CaseIterable {
             return .page(.sidecar(.approvals(.pending)))
         case .automaticApprovals:
             return .page(.sidecar(.approvals(.automatic)))
+        case .lastingApprovals:
+            return .page(.sidecar(.approvals(.lasting)))
         case .modelProviders:
             return .page(.sidecar(.models(.providers)))
         case .privacy:

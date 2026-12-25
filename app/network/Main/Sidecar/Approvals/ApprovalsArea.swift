@@ -2,7 +2,8 @@
 //  ApprovalsArea.swift
 //  URnetwork
 //
-//  What waits for an approval, and what is approved by itself (Settings).
+//  What waits for an approval, and what is approved by itself or for
+//  longer than one time (Settings).
 //
 
 import SwiftUI
@@ -10,6 +11,7 @@ import SwiftUI
 enum ApprovalsRoute: Hashable {
     case pending
     case automatic
+    case lasting
 }
 
 struct ApprovalsArea: View {
@@ -22,6 +24,8 @@ struct ApprovalsArea: View {
             PendingApprovalsView()
         case .automatic:
             AutoApprovalsView()
+        case .lasting:
+            LastingApprovalsView()
         }
     }
 }

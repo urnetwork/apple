@@ -80,10 +80,11 @@ enum LastingApprovalsWords {
     static func approved(_ approval: Approval) -> String {
         guard let approvedAt = approval.approvedAt else { return sidecarText("approvals_lasting_no_record") }
         var place: String?
-        if approval.isOwnKey {
-            place = sidecarText("approvals_lasting_own_key")
-        } else if !approval.approvedOnName.isEmpty {
-            place = sidecarText("approvals_lasting_on", sidecarName(approval.approvedOnName))
+        if !approval.approvedOnName.isEmpty {
+            place = sidecarText(
+                approval.isOwnKey ? "approvals_lasting_own_key" : "approvals_lasting_on",
+                sidecarName(approval.approvedOnName)
+            )
         }
         return KitRules.facts([place, date(approvedAt)]) ?? ""
     }

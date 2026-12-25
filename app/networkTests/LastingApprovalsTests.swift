@@ -87,6 +87,21 @@ struct LastingApprovalsTests {
         )
     }
 
+    @Test func whereItWasApprovedNamesTheComputer() {
+        let at = Date(timeIntervalSince1970: 1_772_444_460)
+        for isOwnKey in [false, true] {
+            let words = LastingApprovalsWords.approved(
+                .init(id: "a", kindId: SdkSidecarStandingKindListen, approvedOnName: "Studio Mac", approvedAt: at, isOwnKey: isOwnKey)
+            )
+            #expect(words.contains("Studio Mac") && !words.contains("%"), "\(words)")
+        }
+        // with no name on record the date stands alone
+        let unnamed = LastingApprovalsWords.approved(
+            .init(id: "a", kindId: SdkSidecarStandingKindListen, approvedAt: at, isOwnKey: true)
+        )
+        #expect(!unnamed.isEmpty && !unnamed.contains("%") && !unnamed.contains("\u{2068}\u{2069}"), "\(unnamed)")
+    }
+
     @Test func settingsHasItsRow() {
         #expect(SidecarSettingsRow(rawValue: "lasting_approvals")?.destination == .page(.sidecar(.approvals(.lasting))))
     }

@@ -110,14 +110,7 @@ private struct LastingApprovalsList: View {
 
     @ViewBuilder
     private var standing: some View {
-        if screen.isLarge {
-            if screen.matchCount == 0 {
-                KitPageNote(sidecarText("search_none_found", sidecarName(screen.query)))
-            }
-            KitSection {
-                KitRows(rows: screen.approvals, content: row)
-            }
-        } else {
+        if screen.isGrouped {
             KitFolds(
                 groups: screen.groups.map { group in
                     KitFoldGroup(
@@ -128,9 +121,17 @@ private struct LastingApprovalsList: View {
                 },
                 totalCount: Int(screen.count),
                 selectedId: besideId,
-                isPlainWhenSmall: true,
                 content: row
             )
+        } else {
+            if screen.matchCount == 0, !screen.query.isEmpty {
+                KitPageNote(sidecarText("search_none_found", sidecarName(screen.query)))
+            }
+            if !screen.approvals.isEmpty {
+                KitSection {
+                    KitRows(rows: screen.approvals, content: row)
+                }
+            }
         }
         if screen.hasMore {
             more { controller?.loadMore() }

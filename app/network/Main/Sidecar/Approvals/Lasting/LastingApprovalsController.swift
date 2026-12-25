@@ -74,7 +74,9 @@ struct LastingApprovalsScreen: SidecarScreenValue {
     var shown = KitShown.loading
     /// how many stand, whatever is searched
     var count: Int64 = 0
-    /// so many that the list has a search and filters in place of its headings
+    /// under the headings of its groups; so many that it has a search and
+    /// filters in their place; or neither, the newest first
+    var isGrouped = false
     var isLarge = false
     var groups: [Group] = []
     var filterId = ""
@@ -150,6 +152,7 @@ private extension LastingApprovalsScreen {
         version = snapshot.version
         shown = KitShown(snapshot.read)
         count = snapshot.approvalCount
+        isGrouped = snapshot.sizeId == SdkSidecarSizeMedium
         isLarge = snapshot.sizeId == SdkSidecarSizeLarge
         groups = sidecarValues(snapshot.groups?.len(), { snapshot.groups?.get($0) }) {
             Group(id: $0.groupId, count: $0.count)

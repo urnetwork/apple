@@ -62,6 +62,9 @@ struct StorageScreen: SidecarScreenValue {
     /// there is no `place` because the network's plan isn't known yet, which
     /// isn't a failed read and goes by itself
     var isPlaceNotKnown = false
+    /// this device lost its keys and started over, and the network's storage was
+    /// on another of the person's devices all along
+    var isJoinedAfterStartOver = false
     var part: Part?
     var sync: Sync?
     var fullHolderName = ""
@@ -121,6 +124,7 @@ final class StorageController: SidecarScreenController {
                     )
                 },
                 isPlaceNotKnown: snapshot.whereNotKnown,
+                isJoinedAfterStartOver: snapshot.joinedAfterStartOver,
                 part: snapshot.part.map { part in
                     .init(
                         id: part.id_,

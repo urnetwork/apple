@@ -108,6 +108,14 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
         let isInsideDelivered: Bool
         /// this app itself still sends it, while it is open
         let keepsOpen: Bool
+        /// it waits for a computer to send it, and can be taken back
+        let canCancel: Bool
+        let isCancelling: Bool
+        /// why the last try to take it back failed, "" for none
+        let cancelErrorId: String
+        /// a domain never said whether it took it
+        let canSendAgain: Bool
+        let canRemove: Bool
     }
 
     struct SentDomain: Identifiable {
@@ -158,6 +166,8 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
     var hasTooMany = false
     var recipientMaxCount = 0
     var isTextFull = false
+    /// mail to other people's addresses needs a computer, and there is none
+    var needsComputer = false
     var lines: [Line] = []
     var isCheckFailed = false
     var isCheckRefused = false
@@ -168,6 +178,8 @@ struct ComposeScreen: SidecarScreenValue, CustomStringConvertible {
     var isRefused = false
     var errorId = ""
     var isMaybeSent = false
+    /// sent again on purpose: it could arrive twice
+    var isAgain = false
     var canSend = false
     var canEdit = false
     var canDiscard = false
@@ -259,6 +271,7 @@ final class ComposeController: SidecarScreenController {
         next.hasTooMany = snapshot.tooMany
         next.recipientMaxCount = snapshot.recipientMaxCount
         next.isTextFull = snapshot.textFull
+        next.needsComputer = snapshot.needsComputer
         next.lines = burnerValues(snapshot.lines?.len()) { index in
             snapshot.lines?.get(index).map {
                 .init(
@@ -281,6 +294,7 @@ final class ComposeController: SidecarScreenController {
         next.isRefused = snapshot.refused
         next.errorId = snapshot.errorId
         next.isMaybeSent = snapshot.maybeSent
+        next.isAgain = snapshot.again
         next.canSend = snapshot.canSend
         next.canEdit = snapshot.canEdit
         next.canDiscard = snapshot.canDiscard
@@ -340,7 +354,12 @@ final class ComposeController: SidecarScreenController {
             },
             inside: sent.inside.map(sidecarStrings) ?? [],
             isInsideDelivered: sent.insideDelivered,
-            keepsOpen: sent.keepOpen
+            keepsOpen: sent.keepOpen,
+            canCancel: sent.canCancel,
+            isCancelling: sent.cancelling,
+            cancelErrorId: sent.cancelErrorId,
+            canSendAgain: sent.canSendAgain,
+            canRemove: sent.canRemove
         )
     }
 
@@ -371,6 +390,10 @@ final class ComposeController: SidecarScreenController {
     func sendMail() { compose.send() }
     func edit() { compose.edit() }
     func discard() { compose.discard() }
+    /// Takes back what waits for a computer to send it.
+    func cancelSend() { compose.cancelSend() }
+    /// The page is a form again, for those who never said whether they took it.
+    func sendAgain() { compose.sendAgain() }
     func retryOutcomes() { compose.retryOutcomes() }
 }
 

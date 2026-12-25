@@ -24,6 +24,8 @@ enum ComposeWords {
             return (tooLarge(domain, cap: line.cap, size: line.size), .danger)
         case SdkSidecarMailSendLineMaybeLarge:
             return (sidecarText("burner_check_maybe_large", domain, size(line.cap), size(line.size)), .caution)
+        case SdkSidecarMailSendLineUpload:
+            return (sidecarText("burner_check_upload", domain, size(line.size)), .neutral)
         default:
             return (
                 sidecarText(
@@ -45,7 +47,17 @@ enum ComposeWords {
         case SdkSidecarMailOutcomeQueued:
             return (sidecarText("burner_outcome_queued"), .caution)
         case SdkSidecarMailOutcomeQueuedHere:
-            return (sidecarText("burner_outcome_queued_here"), .neutral)
+            guard let size = row.size else { return (sidecarText("burner_outcome_queued_here"), .neutral) }
+            return (sidecarText("burner_outcome_queued_here_size", Self.size(size)), .neutral)
+        case SdkSidecarMailOutcomeQueuedNeedsComputer:
+            return (sidecarText("burner_outcome_queued_needs_computer"), .caution)
+        case SdkSidecarMailOutcomeQueuedUnknown:
+            return (sidecarText("burner_outcome_queued_unknown"), .caution)
+        case SdkSidecarMailOutcomeUnconfirmed:
+            // it may have arrived: never said to have failed
+            return (sidecarText("burner_outcome_unconfirmed", domain), .caution)
+        case SdkSidecarMailOutcomeCancelled:
+            return (sidecarText("burner_outcome_cancelled"), .neutral)
         case SdkSidecarMailOutcomeDeferred:
             guard let retryAt = row.retryAt else { return (sidecarText("burner_state_on_way"), .caution) }
             return (sidecarText("burner_outcome_deferred", retry(retryAt)), .caution)
@@ -87,6 +99,12 @@ enum ComposeWords {
         default:
             return sidecarText("burner_unavailable")
         }
+    }
+
+    /// Why a message that waits couldn't be taken back.
+    static func cancelRefusal(_ errorId: String) -> String {
+        // a computer had it first
+        errorId == "MAIL_NOT_WAITING" ? sidecarText("burner_cancel_send_late") : sidecarText("burner_group_write_unknown")
     }
 
     // the store's words name the domain twice

@@ -67,6 +67,11 @@ private struct ComposePage: View {
                     KitNote(text: sidecarText("burner_from_link"))
                         .padding(.top, KitSpace.s)
                 }
+                if screen.needsComputer {
+                    // before it is written, not after
+                    KitNote(text: sidecarText("burner_compose_needs_computer"))
+                        .padding(.top, KitSpace.s)
+                }
                 ComposeFields(screen: screen, texts: texts, picks: picks, controller: controller) { isChoosingFrom = true }
                     .padding(.top, KitSpace.s)
                 if screen.leavesFiles {
@@ -80,8 +85,13 @@ private struct ComposePage: View {
                 ComposeFoot(screen: screen, picks: picks, controller: controller)
             }
         } else {
-            KitScreen(title: title, menu: menu, primary: screen?.sent == nil ? nil : done) {
+            KitScreen(title: title, menu: menu) {
                 other
+            }
+            .burnerFoot(isShown: screen?.sent != nil) {
+                if let sent = screen?.sent {
+                    ComposeSentFoot(sent: sent, done: done, controller: controller)
+                }
             }
         }
     }
@@ -116,8 +126,10 @@ private struct ComposePage: View {
     }
 
     private var menu: [KitAction] {
-        if screen?.sent != nil {
-            // only its line in the Outbox goes, and it stays sent
+        if let sent = screen?.sent {
+            // only its line in the Outbox goes, and it stays sent. One that waits is
+            // taken back first
+            guard sent.canRemove else { return [] }
             return [KitAction(label: sidecarText("burner_remove_outbox"), run: leave)]
         }
         guard isForm, let isOn = screen?.sendWhenApproved else { return [] }
@@ -207,6 +219,48 @@ private struct ComposeFromSheet: View {
     }
 }
 
+/// Done, and beside it what the person can still do: take back what waits for a
+/// computer, or send again what was never confirmed.
+private struct ComposeSentFoot: View {
+    let sent: ComposeScreen.Sent
+    let done: KitAction
+    let controller: ComposeController?
+
+    private var refusal: String? {
+        sent.cancelErrorId.isEmpty ? nil : ComposeWords.cancelRefusal(sent.cancelErrorId)
+    }
+
+    var body: some View {
+        let again = KitAction(label: sidecarText("burner_send_again")) { controller?.sendAgain() }
+        VStack(spacing: 0) {
+            if let refusal {
+                BurnerLine(text: refusal, tone: .danger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, KitSpace.s)
+            }
+            if sent.canCancel || sent.isCancelling {
+                KitButtonPair(
+                    secondary: KitAction(label: sidecarText("burner_cancel_send")) { controller?.cancelSend() },
+                    primary: done,
+                    isSecondaryBusy: sent.isCancelling
+                )
+                if sent.canSendAgain {
+                    KitButton(action: again, weight: .text)
+                }
+            } else if sent.canSendAgain {
+                KitButtonPair(secondary: again, primary: done)
+            } else {
+                KitButton(action: done, weight: .primary, isFullWidth: true)
+            }
+        }
+        .onChange(of: refusal) { words in
+            if let words {
+                KitAnnouncement.say(words)
+            }
+        }
+    }
+}
+
 /// What stands in the message's way, what the last try came to, and Send.
 private struct ComposeFoot: View {
     let screen: ComposeScreen
@@ -255,7 +309,8 @@ private struct ComposeFoot: View {
         if screen.isWaiting {
             return (sidecarText("burner_waiting"), .caution, sidecarText("burner_waiting_line"))
         }
-        if screen.isMaybeSent {
+        // the person sends it once more on purpose, which `lines` says too
+        if screen.isMaybeSent, !screen.isAgain {
             return (sidecarText("burner_maybe_sent"), .caution, nil)
         }
         // nothing is wrong with the message, and it stays in the outbox
@@ -274,6 +329,9 @@ private struct ComposeFoot: View {
         VStack(alignment: .leading, spacing: 0) {
             if let standing {
                 line(standing.words, standing.tone, more: standing.more)
+            }
+            if screen.isAgain, !screen.isOnApproval, !screen.isWaiting {
+                line(sidecarText("burner_send_again_twice"), .caution)
             }
             ForEach((screen.to.entered + screen.cc.entered + screen.bcc.entered).filter(\.isBad)) { recipient in
                 line(sidecarText("burner_bad_address", burnerAddress(recipient.address)), .danger)

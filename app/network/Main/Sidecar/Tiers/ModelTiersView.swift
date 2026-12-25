@@ -60,7 +60,7 @@ struct ModelTiersSheet: View {
             ModelTiersSheetContent(
                 screen: screen ?? ModelTiersScreen(), controller: controller, onNotNow: onNotNow
             )
-            .onChange(of: screen?.isAccepted == true) { isAccepted in
+            .kitOnChange(of: screen?.isAccepted == true) { isAccepted in
                 if isAccepted {
                     onAccepted()
                 }

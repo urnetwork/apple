@@ -117,8 +117,8 @@ private struct BridgeDevicesPage: View {
         // it goes on by itself once the page is accepted
         .modelTiersSheet(isNeeded: screen.newEnclave?.needsTiers == true) { controller?.cancelEnclave() }
         .onAppear(perform: openForm)
-        .onChange(of: screen.newEnclave?.formCount) { _ in openForm() }
-        .onChange(of: madeId) { id in
+        .kitOnChange(of: screen.newEnclave?.formCount) { _ in openForm() }
+        .kitOnChange(of: madeId) { id in
             if let id, let controller, controller.takesMade(id) {
                 made = KitWindowGoal(rowId: id, ask: (made?.ask ?? 0) + 1)
             }

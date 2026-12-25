@@ -66,6 +66,7 @@ private struct TeamOwnRoleForm: View {
         .teamOwnRolesTurnOn(screen, controller: controller)
         .onAppear { take(screen.role?.id) }
         .onChange(of: screen.role?.id, perform: take)
+        .onChange(of: screen.discardCount) { _ in name = screen.role?.name ?? "" }
         .onChange(of: name) { name in
             if name != screen.role?.name {
                 controller?.name(name)

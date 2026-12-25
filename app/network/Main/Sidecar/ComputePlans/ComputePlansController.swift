@@ -350,6 +350,9 @@ final class ComputePlansController: SidecarScreenController {
     }
     func open(_ request: ComputePlansScreen.Request) { plans.openRequest(request.id) }
     func dismiss() { plans.dismiss() }
+    /// Not now, where an enclave waits for the page of the privacy tiers. What
+    /// was chosen stays.
+    func cancelStart() { plans.cancelStart() }
     func refresh() { plans.refresh() }
     /// Does what the button said as it was shown. What it stands for having
     /// moved, nothing is bought and the new offer shows.

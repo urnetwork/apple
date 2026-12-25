@@ -59,7 +59,7 @@ struct ComputePlanSheet: View {
     var body: some View {
         if screen.launch?.needsTiers == true {
             // the enclave goes on by itself once the page is accepted
-            ModelTiersSheet { controller?.dismiss() }
+            ModelTiersSheet { controller?.cancelStart() }
         } else {
             KitSheet(heading: ComputePlanWords.title(screen), request: screen.launch.flatMap(ComputePlanWords.asked)) {
                 if let enclaveWhy, let launch = screen.launch, launch.stateId != SdkSidecarComputeLaunchStarted {

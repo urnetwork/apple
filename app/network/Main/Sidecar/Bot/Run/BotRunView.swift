@@ -56,7 +56,7 @@ struct BotRunView: View {
         } foot: { room in
             BotRunFoot(
                 run: pages.run, thread: pages.thread, kept: pages.kept, most: room.mostForLines(isWaiting: isWaiting),
-                onType: pages.type, onCommand: pages.command
+                onType: pages.type, onCommand: pages.command, modelWay: modelWay
             )
         }
         .modifier(BotRedacting(privacy: pages.privacy, redaction: pages.redaction, runId: pages.runId))
@@ -102,6 +102,16 @@ struct BotRunView: View {
             fallback: { open(.fallback) },
             details: { opened = .details }
         )
+    }
+
+    private func modelWay(_ wayId: String) -> (() -> Void)? {
+        switch wayId {
+        // the list of models downloads it
+        case SdkSidecarNoModelWayDownload: return { open(.models) }
+        case SdkSidecarNoModelWayPlans: return { open(.account(.plans(.home))) }
+        case SdkSidecarNoModelWayComputer: return { open(.harnesses()) }
+        default: return nil
+        }
     }
 
     private var links: BotThreadLinks {

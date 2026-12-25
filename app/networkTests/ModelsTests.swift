@@ -96,6 +96,25 @@ struct ModelsTests {
         #expect(ModelWords.day("2026-12-14") == noon?.formatted(format))
     }
 
+    // MARK: a person without a model
+
+    @Test func whyAPersonHasNoModel() {
+        #expect(ModelNoneWords.why(SdkSidecarNoModelNoneYet) == sidecarText("model_none_yet"))
+        #expect(ModelNoneWords.why(SdkSidecarNoModelNetworkRules) == sidecarText("model_none_network_rules"))
+        #expect(ModelNoneWords.why(SdkSidecarNoModelOwnSettings) == sidecarText("model_none_own_settings"))
+        // a cause that this build doesn't know is one that couldn't be read
+        for whyId in [SdkSidecarNoModelUnread, "a new one"] {
+            #expect(ModelNoneWords.why(whyId) == sidecarText("model_none_unread"))
+        }
+    }
+
+    @Test func aWayThisAppDoesntKnowHasNoRow() {
+        for wayId in [SdkSidecarNoModelWayDownload, SdkSidecarNoModelWayPlans, SdkSidecarNoModelWayComputer] {
+            #expect(ModelNoneWords.way(wayId) != nil)
+        }
+        #expect(ModelNoneWords.way("a new one") == nil)
+    }
+
     // MARK: the settings
 
     private func way(_ kindId: String, target: String = "") -> ModelSettingsScreen.Way {

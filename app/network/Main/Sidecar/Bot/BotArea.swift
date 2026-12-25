@@ -115,6 +115,7 @@ struct BotArea: View {
             ModelPickerView(target: ModelPickerTarget(), links: ModelPickerLinks(
                 settings: { open(.account(.models(.models))) },
                 plans: { open(.account(.plans(.home))) },
+                computers: { open(.harnesses()) },
                 google: { open(.account(.plans(.google))) },
                 tiers: { open(.account(.models(.tiers))) },
                 providers: { open(.account(.models(.providers))) },

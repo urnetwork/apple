@@ -222,6 +222,8 @@ struct ModelPickerScreen: SidecarScreenValue {
     var searches: [Search] = []
     var sources: [Source] = []
     var canConnectGoogle = false
+    /// of a person who has no model: it stands in the list's place
+    var none: ModelNone?
     /// how many tiers are off, whose models are not in the list
     var tiersOffCount = 0
     /// the settings don't read, so no model may run
@@ -298,6 +300,7 @@ final class ModelPickerController: SidecarScreenController {
                 .init(source: $0.source, priceDate: $0.priceDate, canOpen: $0.opens)
             }
             next.canConnectGoogle = snapshot.canConnectGoogle
+            next.none = snapshot.noModel.map(ModelNone.init)
             next.tiersOffCount = Int(snapshot.tiersOffCount)
             next.isUnreadable = snapshot.settingsUnreadable
             next.review = snapshot.confirm.map {
@@ -337,6 +340,7 @@ final class ModelPickerController: SidecarScreenController {
     func setAnySeller(_ row: ModelPickerScreen.Row, isOn: Bool) { picker.setAnySeller(row.id, anySeller: isOn) }
     func setAlternate(_ alternate: ModelPickerScreen.Alternate, isOn: Bool) { picker.setAlternate(alternate.id, on: isOn) }
     func download(_ row: ModelPickerScreen.Row) { picker.download(row.id) }
+    func download(_ way: ModelNone.Way) { picker.download(way.modelId) }
     func remove(_ row: ModelPickerScreen.Row) { picker.remove(row.id) }
     func clearError() { picker.clearError() }
 }

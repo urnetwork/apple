@@ -18,6 +18,8 @@ struct ModelPickerLinks {
     var settings: (() -> Void)?
     /// to connect a plan (A6), and a Google AI plan (T61)
     var plans: (() -> Void)?
+    /// the person's computers, one of which can run the work (T2)
+    var computers: (() -> Void)?
     var google: (() -> Void)?
     /// who can read the work, with a switch for each tier (T86)
     var tiers: (() -> Void)?
@@ -109,31 +111,11 @@ private struct ModelPickerList: View {
                 KitAction(label: String(localized: "Settings"), systemImage: "gearshape", run: $0)
             }
         ) {
-            if screen.isRunning {
-                KitSection {
-                    KitFilters(
-                        options: ModelWords.tasks.map { KitOption(id: $0, label: ModelWords.task($0)) },
-                        selected: [screen.taskId],
-                        onToggle: { controller?.setTask($0) }
-                    )
-                }
-            }
-            ModelPickerErrors(screen: screen, controller: controller)
-            KitRead(
-                shown: screen.shown,
-                words: .page(
-                    empty: sidecarText("bot_run_models_empty"),
-                    failed: sidecarText("models_unread")
-                ),
-                skeletonCount: 6,
-                onRetry: { controller?.refresh() }
-            ) {}
-                .padding(.top, KitSpace.gap(.block))
-            if screen.shown.body == .content {
-                models
-            }
-            if screen.isRunning, screen.shown.body != .skeleton {
-                options
+            if let none = screen.none {
+                ModelPickerErrors(screen: screen, controller: controller)
+                self.none(none)
+            } else {
+                listed
             }
         }
         .modifier(ModelTagsPresenting(isShown: $showsMethod, screen: screen))
@@ -148,6 +130,79 @@ private struct ModelPickerList: View {
             if !query.isEmpty {
                 controller?.setQuery(query)
             }
+        }
+    }
+
+    /// In the list's place: why the person has no model, and what gives them
+    /// one.
+    @ViewBuilder
+    private func none(_ none: ModelNone) -> some View {
+        KitSection {
+            KitMessage(text: ModelNoneWords.why(none.whyId), isInCard: true)
+        }
+        let ways = none.ways.filter { $0.id == SdkSidecarNoModelWayDownload || page(of: $0) != nil }
+        if !ways.isEmpty {
+            KitSection(title: sidecarText("model_none_ways")) {
+                KitRows(rows: ways) { way in
+                    if let page = page(of: way) {
+                        ModelNoneRow(way: way, onOpen: page)
+                    } else if let row = row(of: way), let file = row.file, Self.working.contains(file.stateId) {
+                        // under way, or it failed: its file says which
+                        ModelFileRow(row: row, file: file, controller: controller)
+                    } else {
+                        ModelNoneRow(way: way, act: KitAction(
+                            label: way.isStarted ? sidecarText("models_pull_resume") : sidecarText("models_pull")
+                        ) { controller?.download(way) })
+                    }
+                }
+            }
+        }
+    }
+
+    private static let working = [
+        SdkSidecarModelFileDownloading, SdkSidecarModelFileRemoving, SdkSidecarModelFileFailed,
+    ]
+
+    private func row(of way: ModelNone.Way) -> ModelPickerScreen.Row? {
+        (screen.recommended + screen.rows.rows).first { $0.id == way.modelId }
+    }
+
+    /// The page a way leads to, nil for one that is done here or isn't here.
+    private func page(of way: ModelNone.Way) -> (() -> Void)? {
+        switch way.id {
+        case SdkSidecarNoModelWayPlans: return links.plans
+        case SdkSidecarNoModelWayComputer: return links.computers
+        default: return nil
+        }
+    }
+
+    @ViewBuilder
+    private var listed: some View {
+        if screen.isRunning {
+            KitSection {
+                KitFilters(
+                    options: ModelWords.tasks.map { KitOption(id: $0, label: ModelWords.task($0)) },
+                    selected: [screen.taskId],
+                    onToggle: { controller?.setTask($0) }
+                )
+            }
+        }
+        ModelPickerErrors(screen: screen, controller: controller)
+        KitRead(
+            shown: screen.shown,
+            words: .page(
+                empty: sidecarText("bot_run_models_empty"),
+                failed: sidecarText("models_unread")
+            ),
+            skeletonCount: 6,
+            onRetry: { controller?.refresh() }
+        ) {}
+            .padding(.top, KitSpace.gap(.block))
+        if screen.shown.body == .content {
+            models
+        }
+        if screen.isRunning, screen.shown.body != .skeleton {
+            options
         }
     }
 

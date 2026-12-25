@@ -309,6 +309,9 @@ final class SidecarAppConnection {
         // the first path comes at once, then each change of it
         pathMonitor.pathUpdateHandler = { path in
             host.setOffline(path.status == .unsatisfied)
+            // mobile data, a hotspot or Low Data Mode: a storage that moves
+            // waits for another one, unless the person says to use it
+            host.setMetered(path.isExpensive || path.isConstrained)
         }
         pathMonitor.start(queue: queue)
         use = SidecarUse { host.used() }

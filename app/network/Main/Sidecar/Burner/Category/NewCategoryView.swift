@@ -53,6 +53,7 @@ private struct NewCategoryPage: View {
                 .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
             }
         }
+        .sidecarSearch(query, in: controller) { controller?.search($0) }
         .burnerFoot(isShown: screen != nil && shown.body == .content && screen?.elsewhere == nil) {
             if let screen {
                 foot(screen)
@@ -82,7 +83,6 @@ private struct NewCategoryPage: View {
                     if screen.canSearch {
                         KitSearch(text: $query, label: sidecarText("burner_search_title"))
                             .padding(.bottom, KitSpace.gap(.tight))
-                            .onChange(of: query) { controller?.search($0) }
                     }
                     KitRows(rows: screen.choices.rows) { choice in
                         KitRow(

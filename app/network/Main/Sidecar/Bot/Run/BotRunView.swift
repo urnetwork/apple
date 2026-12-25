@@ -505,7 +505,7 @@ private struct BotRunOver: ViewModifier {
             .sidecarSheet(sheet, id: \.id, onClose: close) { sheet in
                 view(of: sheet)
             }
-            .onChange(of: pages.agentId) { _ in
+            .kitOnChange(of: pages.agentId) { _ in
                 // it was the other session's
                 opened = nil
             }

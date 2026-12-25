@@ -39,7 +39,7 @@ struct TeamSeatsView: View {
                 }
                 acts(seats)
             }
-            .onChange(of: seats.next) { _ in chosen = nil }
+            .kitOnChange(of: seats.next) { _ in chosen = nil }
         }
         bills
     }
@@ -157,7 +157,7 @@ struct TeamSeatsStepper: View {
                 ahead = nil
             }
         }
-        .onChange(of: isEnabled) { _ in ahead = nil }
+        .kitOnChange(of: isEnabled) { _ in ahead = nil }
     }
 }
 

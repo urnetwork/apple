@@ -64,7 +64,7 @@ private struct TeamPlanHandoffs: ViewModifier {
                 }
                 run(handoffs)
             }
-            .onChange(of: handoffs.map(\.id)) { _ in run(handoffs) }
+            .kitOnChange(of: handoffs.map(\.id)) { _ in run(handoffs) }
             // a guest who added a sign-in can go on
             .onChange(of: guestId) { controller?.setGuest($0) }
             .onChange(of: isPlanOn) { isOn in
@@ -317,6 +317,6 @@ private struct TeamPlanFoot: View {
                 )
             }
         }
-        .onChange(of: screen.purchase.url) { _ in isCopied = false }
+        .kitOnChange(of: screen.purchase.url) { _ in isCopied = false }
     }
 }

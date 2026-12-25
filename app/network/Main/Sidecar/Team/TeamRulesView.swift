@@ -181,7 +181,7 @@ private struct TeamRulesList: View {
                 query = screen.query
             }
         }
-        .onChange(of: query) { query in
+        .sidecarSearch(query, in: controller) { query in
             if query != screen.query {
                 controller?.search(query)
             }
@@ -430,7 +430,7 @@ private struct TeamWaitingChangePage: View {
         content
             .privacySensitive()
             .onDisappear { sign.map { controller?.close($0) } }
-            .onChange(of: sign?.isDone) { isDone in
+            .kitOnChange(of: sign?.isDone) { isDone in
                 if isDone == true, let sign {
                     KitAnnouncement.say(TeamSignatureWords.outcome(sign.signatureId, done: done))
                 }
@@ -446,7 +446,7 @@ private struct TeamWaitingChangePage: View {
                 }
                 .onAppear { ask(change) }
                 // what was read is what is signed
-                .onChange(of: TeamRulesWords.asked(change)) { _ in ask(change) }
+                .kitOnChange(of: TeamRulesWords.asked(change)) { _ in ask(change) }
         } else {
             KitScreen(title: sidecarText("other_device_pending")) {
                 // one that is in force now waits no more

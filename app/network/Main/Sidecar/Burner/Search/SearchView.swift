@@ -82,13 +82,14 @@ private struct SearchPage: View {
             }
             .padding(.top, shown.body == .content ? 0 : KitSpace.gap(.block))
         }
+        .sidecarSearch(text, in: controller) { controller?.setText($0) }
         .burnerSheet(isChoosing ? screen : nil, onClose: { isChoosing = false }) { screen in
             SearchPlaceSheet(screen: screen) { isChoosing = false } onChoose: { scope in
                 isChoosing = false
                 controller?.setScope(scope)
             }
         }
-        .onChange(of: ended) { ended in
+        .kitOnChange(of: ended) { ended in
             // once for each search, and not again with each page of what it found
             if ended != nil, let screen, let status = SearchWords.status(screen) {
                 KitAnnouncement.say(status)
@@ -106,7 +107,6 @@ private struct SearchPage: View {
                         ? sidecarText("burner_search_hint")
                         : sidecarText("burner_search_one", burnerAddress(screen.scopeName))
                 )
-                .onChange(of: text) { controller?.setText($0) }
                 chips(screen)
                 if let status = SearchWords.status(screen) {
                     KitNote(text: status)

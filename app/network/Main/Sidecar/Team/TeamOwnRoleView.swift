@@ -65,7 +65,7 @@ private struct TeamOwnRoleForm: View {
         .privacySensitive()
         .teamOwnRolesTurnOn(screen, controller: controller)
         .onAppear { take(screen.role?.id) }
-        .onChange(of: screen.role?.id, perform: take)
+        .kitOnChange(of: screen.role?.id, perform: take)
         .onChange(of: name) { name in
             if name != screen.role?.name {
                 controller?.name(name)
@@ -236,7 +236,7 @@ private struct TeamOwnRolesTurnOnSheet: View {
         .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(isSending)
         .privacySensitive()
-        .onChange(of: isFailed) { isFailed in
+        .kitOnChange(of: isFailed) { isFailed in
             if isFailed {
                 KitAnnouncement.say(refusal)
             }

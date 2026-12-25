@@ -20,7 +20,7 @@ struct MailListView: View {
         SidecarScreen(open: { MailListController($0, place: place) }) { screen, controller in
             MailListPage(screen: screen, controller: controller, place: place, open: open)
                 // a message opened from here shows its neighbors
-                .onChange(of: screen?.version) { version in
+                .kitOnChange(of: screen?.version) { version in
                     lists.note(route, controller, version: version ?? 0)
                 }
                 .onAppear { lists.show(route, true) }

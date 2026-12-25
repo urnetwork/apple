@@ -44,7 +44,7 @@ struct SupportNoticeSheet: View {
             }
         }
         .onAppear { controller?.openedNotice(text) }
-        .onChange(of: edition) { _ in controller?.openedNotice(text) }
+        .kitOnChange(of: edition) { _ in controller?.openedNotice(text) }
         .onChange(of: text.isAcknowledged) { isAcknowledged in
             if isAcknowledged {
                 onClose()

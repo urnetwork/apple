@@ -78,7 +78,7 @@ private struct BotHarnessesPage: View {
                 }
             ) { BotHarnessKeySheet(key: $0, controller: controller) }
             .onChange(of: query) { controller?.search(filterId: screen?.filterId ?? "", text: $0) }
-            .onChange(of: controller.map(ObjectIdentifier.init)) { _ in
+            .kitOnChange(of: controller.map(ObjectIdentifier.init)) { _ in
                 // a new controller is told again what the page holds
                 if !query.isEmpty {
                     controller?.search(filterId: "", text: query)

@@ -55,7 +55,7 @@ private struct WaitingPage: View {
             .onChange(of: host.help.isOffline) { controller?.setOffline($0) }
             .onChange(of: host.state) { leaveOnceIn($0) }
             // the entry was used up. A typing mistake stays to be corrected
-            .onChange(of: screen?.codesUsed) { _ in code = "" }
+            .kitOnChange(of: screen?.codesUsed) { _ in code = "" }
             .onChange(of: screen.flatMap(said)) { line in
                 if let line {
                     KitAnnouncement.say(line)

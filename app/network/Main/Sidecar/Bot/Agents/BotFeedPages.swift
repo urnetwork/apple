@@ -130,6 +130,6 @@ struct BotPlaceFollowing: ViewModifier {
                 follow(host, false, place)
             }
             .onChange(of: presentationActive) { follow(host, isOnScreen && $0, place) }
-            .onChange(of: host.ready?.id) { _ in follow(host, isOnScreen && presentationActive, place) }
+            .kitOnChange(of: host.ready?.id) { _ in follow(host, isOnScreen && presentationActive, place) }
     }
 }

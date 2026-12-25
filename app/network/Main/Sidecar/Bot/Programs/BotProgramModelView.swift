@@ -51,7 +51,7 @@ struct BotProgramModelView: View {
                     .padding(.top, KitSpace.gap(.block))
                 }
                 .onAppear { take(screen) }
-                .onChange(of: screen?.page?.models?.versionId) { _ in take(screen) }
+                .kitOnChange(of: screen?.page?.models?.versionId) { _ in take(screen) }
             }
         }
     }

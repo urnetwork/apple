@@ -254,6 +254,45 @@ struct BotSessionsTests {
         #expect(draft.text.isEmpty)
     }
 
+    @Test func anAnswerThatIsEmptiedAgainIsToldToo() {
+        // of a field whose holder starts with nothing
+        var answer = BotAnswerText("")
+        answer.text = "Keep the plan"
+        #expect(answer.typed() == "Keep the plan")
+        #expect(answer.typed() == nil)
+        answer.text = ""
+        #expect(answer.typed() == "")
+        #expect(answer.typed() == nil)
+    }
+
+    @Test func onlyAClearedOrARestoredTextTakesThePlaceOfWhatIsTyped() {
+        var answer = BotAnswerText("")
+        answer.text = "Keep the plan"
+        _ = answer.typed()
+        // the holder is a letter behind
+        answer.follow("Keep the pla")
+        #expect(answer.text == "Keep the plan")
+        answer.follow("")
+        #expect(answer.text.isEmpty)
+        answer.follow("Keep the plan")
+        #expect(answer.text == "Keep the plan")
+        // which is the holder's own, and nothing to tell it
+        #expect(answer.typed() == nil)
+    }
+
+    @Test func aTaskThatWentWithItsControllerIsNotDone() {
+        var given = BotAttachedGiven()
+        // the controller opens, and has no task yet
+        #expect(!given.hasEnded(nil) && !given.hasEnded(false))
+        #expect(!given.hasEnded(true))
+        #expect(!given.hasEnded(nil))
+        // another one has none, and was given none
+        #expect(!given.hasEnded(false))
+        #expect(!given.hasEnded(true))
+        #expect(given.hasEnded(false))
+        #expect(!given.hasEnded(false))
+    }
+
     @Test func aFileIsNamedByItsLastPart() {
         #expect(BotSessionWords.fileName("src/app/main.go") == "main.go")
         #expect(BotSessionWords.fileName("main.go") == "main.go")

@@ -61,6 +61,7 @@ private struct BlockedPage: View {
             }
         }
         .burnerSheet(link, onClose: { link = nil }) { BurnerLinkSheet(link: $0) }
+        .sidecarSearch(query, in: controller) { controller?.search($0) }
     }
 
     private func take(_ step: BlockedStep, _ sender: BlockedScreen.Sender) {
@@ -94,7 +95,6 @@ private struct BlockedPage: View {
             if screen.canSearch {
                 VStack(alignment: .leading, spacing: KitSpace.s) {
                     KitSearch(text: $query, label: sidecarText("burner_search_title"))
-                        .onChange(of: query) { controller?.search($0) }
                     filters(screen)
                 }
                 .padding(.bottom, KitSpace.gap(.tight))

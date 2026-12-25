@@ -70,6 +70,7 @@ private struct RecordsPage: View {
             }
         }
         .kitConfirmation($confirmation)
+        .sidecarSearch(query, in: controller) { controller?.searchDomains($0) }
     }
 
     private var isMailOn: Bool { screen?.mailState == SdkSidecarNetworkMailOn }
@@ -92,7 +93,6 @@ private struct RecordsPage: View {
         if screen.canSearch {
             KitSearch(text: $query, label: sidecarText("burner_search_title"))
                 .padding(.bottom, KitSpace.gap(.tight))
-                .onChange(of: query) { controller?.searchDomains($0) }
         }
         KitRows(rows: screen.domains.rows) { domain in
             KitRow(

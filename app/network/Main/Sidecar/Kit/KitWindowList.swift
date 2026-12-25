@@ -161,12 +161,12 @@ struct KitWindowList<Row: SidecarRow, Head: View, RowContent: View>: View {
                         scrollToNewest(scroll)
                     }
                 }
-                .onChange(of: token) { _ in
+                .kitOnChange(of: token) { _ in
                     keepPlace(viewportHeight: viewport.size.height, scroll: scroll)
                     askNearEnds()
                     look(viewportHeight: viewport.size.height)
                 }
-                .onChange(of: goToNewest) { _ in
+                .kitOnChange(of: goToNewest) { _ in
                     place.isFollowing = true
                     onAtNewest(true)
                     scrollToNewest(scroll)

@@ -17,7 +17,7 @@ struct BotReviewerView: View {
     var body: some View {
         SidecarScreen(open: { BotReviewerController($0, of: of) }) { screen, controller in
             BotReviewerPage(screen: screen, controller: controller)
-                .onChange(of: screen?.acceptedQuote ?? "") { quote in
+                .kitOnChange(of: screen?.acceptedQuote ?? "") { quote in
                     if let screen, !quote.isEmpty {
                         onAccepted(screen.acceptedModel, quote)
                     }

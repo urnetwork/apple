@@ -41,19 +41,36 @@ private struct TeamRulesDraftFoot: ViewModifier {
                 }
             }
             .sidecarSheet(isDiscarding ? true : nil, id: { _ in "discard" }, onClose: { isDiscarding = false }) { _ in
-                KitSheet(heading: sidecarText("team_rules_discard_title")) {
-                    KitSection { KitPlainText(text: sidecarText("team_rules_discard_body")) }
-                } foot: {
-                    KitButtonPair(
-                        secondary: KitAction(label: String(localized: "Cancel")) { isDiscarding = false },
-                        primary: KitAction(label: sidecarText("programs_discard"), isDanger: true) {
-                            isDiscarding = false
-                            drafting?.discardDraft()
-                        }
-                    )
+                TeamDiscardSheet(body: sidecarText("team_rules_discard_body"), onCancel: { isDiscarding = false }) {
+                    isDiscarding = false
+                    drafting?.discardDraft()
                 }
-                .presentationDetents([.medium])
             }
+    }
+}
+
+/// Asks before what a person has changed is thrown away.
+struct TeamDiscardSheet: View {
+    let text: String
+    let onCancel: () -> Void
+    let onDiscard: () -> Void
+
+    init(body text: String, onCancel: @escaping () -> Void, onDiscard: @escaping () -> Void) {
+        self.text = text
+        self.onCancel = onCancel
+        self.onDiscard = onDiscard
+    }
+
+    var body: some View {
+        KitSheet(heading: sidecarText("team_rules_discard_title")) {
+            KitSection { KitPlainText(text: text) }
+        } foot: {
+            KitButtonPair(
+                secondary: KitAction(label: String(localized: "Cancel"), run: onCancel),
+                primary: KitAction(label: sidecarText("programs_discard"), isDanger: true, run: onDiscard)
+            )
+        }
+        .presentationDetents([.medium])
     }
 }
 

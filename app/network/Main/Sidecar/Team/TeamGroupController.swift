@@ -65,11 +65,7 @@ final class TeamGroupController: SidecarScreenController, TeamRulesDrafting {
             next.shown = KitShown(snapshot.read)
             next.name = snapshot.role?.name ?? ""
             next.editReasonId = snapshot.editReasonId
-            next.draft = snapshot.draft.map {
-                .init(
-                    editCount: $0.editCount, conflictCount: $0.conflictCount, reviewReasonId: $0.reviewReasonId
-                )
-            } ?? .init()
+            next.draft = TeamRulesDraft(snapshot.draft)
             next.query = snapshot.query
             next.choiceQuery = snapshot.choiceQuery
             next.choices = TeamRulePart.all(snapshot.choices)

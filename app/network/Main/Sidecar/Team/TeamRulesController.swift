@@ -204,6 +204,10 @@ struct TeamRulesScreen: SidecarScreenValue {
         let tags: [String]
         let isCompromised: Bool
         let roles: [RoleChange]
+        /// what people gain and lose by a role of the Team's own, and what that
+        /// is called, "" where the policy has no such role
+        let rights: [TeamOwnRoleScreen.Move]
+        let roleName: String
         /// how many admins a change takes, nil where that stays
         let needed: (before: Int64, after: Int64)?
         let signers: [Subject]
@@ -312,11 +316,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             next.ownSessions = snapshot.ownSessions.map { .init(stateId: $0.stateId, reasonId: $0.editReasonId) }
             next.change = snapshot.change.map(Self.change)
             next.editReasonId = snapshot.editReasonId
-            next.draft = snapshot.draft.map {
-                .init(
-                    editCount: $0.editCount, conflictCount: $0.conflictCount, reviewReasonId: $0.reviewReasonId
-                )
-            } ?? .init()
+            next.draft = TeamRulesDraft(snapshot.draft)
             next.editor = snapshot.editor.map(TeamRuleEditor.init)
             next.droppedRuleId = self.droppedRuleId
             next.savedBy = snapshot.savedBy.map(Self.subject)
@@ -439,7 +439,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
         }
     }
 
-    private static func subjects(_ list: SdkSidecarTeamAccessSubjectList?) -> [TeamRulesScreen.Subject] {
+    static func subjects(_ list: SdkSidecarTeamAccessSubjectList?) -> [TeamRulesScreen.Subject] {
         sidecarValues(list?.len(), { list?.get($0) }, subject)
     }
 
@@ -454,6 +454,8 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             roles: sidecarValues(change.roles?.len(), { change.roles?.get($0) }) {
                 .init(person: $0.person.map(subject), before: $0.beforeRoleId, after: $0.afterRoleId)
             },
+            rights: TeamOwnRoleController.moves(change.people),
+            roleName: change.roleName,
             needed: change.neededBefore == change.neededAfter ? nil : (change.neededBefore, change.neededAfter),
             signers: sidecarValues(change.signers?.len(), { change.signers?.get($0) }, subject),
             signedCount: change.signedCount,

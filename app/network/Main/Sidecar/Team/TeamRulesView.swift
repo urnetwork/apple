@@ -71,12 +71,21 @@ struct TeamRulesView: View {
                 return key
             },
             canClose: { $0.change?.stateId != SdkSidecarTeamRulesStepSaving },
+            asksToLeave: { $0.editor?.isWorthAsking == true },
             onCloseDetail: { $0.closeOpen() },
             innerId: { screen in screen.editor.flatMap { $0.isNew ? nil : "\($0.id)" } },
             onCloseInner: { $0.closeRule() }
         ) { screen, controller, open in
             TeamRulesList(
-                screen: screen ?? TeamRulesScreen(), controller: controller, open: { open($0.key) }
+                screen: screen ?? TeamRulesScreen(), controller: controller,
+                open: { detail in
+                    // beside the list, a review or a rule that nobody changed
+                    // makes room
+                    if screen?.editor?.isWorthAsking != true {
+                        controller?.closeOpen()
+                    }
+                    open(detail.key)
+                }
             )
         } detail: { screen, key, controller in
             if let change = screen.change, change.isOfDraft {
@@ -157,12 +166,15 @@ private struct TeamRulesList: View {
         .kitPage(
             title: sidecarText("team_scope_policy"),
             action: screen.shown.body == .content && screen.editReasonId.isEmpty
-                ? KitAction(label: sidecarText("team_rules_new"), systemImage: "plus", isEnabled: controller != nil) {
-                    isChoosingKind = true
-                }
+                ? KitAction(
+                    label: sidecarText("team_rules_new"), systemImage: "plus",
+                    isEnabled: screen.editor == nil && screen.change == nil && controller != nil
+                ) { isChoosingKind = true }
                 : nil
         )
-        .teamRulesDraft(screen.draft, isBusy: screen.change != nil, drafting: controller)
+        .teamRulesDraft(
+            screen.draft, isBusy: screen.change != nil || screen.editor != nil, drafting: controller
+        )
         .onAppear {
             // the page is built anew in another column, and its search stands
             if query.isEmpty {
@@ -458,6 +470,9 @@ private struct TeamWaitingChangePage: View {
                     KitGroup { KitFacts(facts: facts) }
                 }
             }
+            if !change.rights.isEmpty {
+                TeamRightsMoves(people: change.rights)
+            }
             ForEach(TeamRulesWords.notes(change), id: \.self) { KitPageNote($0) }
             KitSection(title: TeamRulesWords.signatures(change)) {
                 KitGroup {
@@ -472,7 +487,7 @@ private struct TeamWaitingChangePage: View {
     }
 
     private func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
-        change.reasonId.isEmpty && sign?.isDone != true
+        change.reasonId.isEmpty && TeamRulesWords.isTold(change) && sign?.isDone != true
     }
 
     private func hasFoot(_ change: TeamRulesScreen.Waiting) -> Bool {

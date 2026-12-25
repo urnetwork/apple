@@ -54,6 +54,21 @@ struct TeamRuleEditorTests {
         }
     }
 
+    /// Going back from a new rule asks only once something is in it.
+    @Test func anUntouchedNewRuleIsLeftWithoutAQuestion() {
+        func editor(_ rowKey: String, changed: Bool, name: String = "") -> TeamRuleEditor {
+            let editor = SdkSidecarTeamRuleEditor()
+            editor.rowKey = rowKey
+            editor.changed = changed
+            editor.name = name
+            return TeamRuleEditor(editor)
+        }
+        #expect(!editor("", changed: true).isWorthAsking)
+        #expect(editor("", changed: true, name: "Support").isWorthAsking)
+        #expect(!editor("rule", changed: false, name: "Support").isWorthAsking)
+        #expect(editor("rule", changed: true).isWorthAsking)
+    }
+
     // MARK: the marks
 
     private func rule(_ markId: String, wanted wantedId: String = "", canMove: Bool = false) -> TeamRule {

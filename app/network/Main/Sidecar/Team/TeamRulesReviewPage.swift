@@ -253,6 +253,7 @@ enum TeamRulesReviewWords {
     private static let effects: Set<String> = [
         SdkSidecarTeamRulesEffectReach, SdkSidecarTeamRulesEffectRoute, SdkSidecarTeamRulesEffectOwn,
         SdkSidecarTeamRulesEffectOwnRoute, SdkSidecarTeamRulesEffectResource, SdkSidecarTeamRulesEffectAsk,
+        SdkSidecarTeamRulesEffectTag, SdkSidecarTeamRulesEffectApprove,
     ]
 
     /// Once nothing more is asked; nil before.
@@ -314,6 +315,8 @@ enum TeamRulesReviewWords {
         case SdkSidecarTeamRulesEffectOwnRoute: line = sidecarText("team_rules_effect_own_route")
         case SdkSidecarTeamRulesEffectResource: line = sidecarText("team_rules_effect_resource", what, ways)
         case SdkSidecarTeamRulesEffectAsk: line = sidecarText("team_rules_effect_ask", what, ways)
+        case SdkSidecarTeamRulesEffectTag: line = sidecarText("team_rules_effect_tag", what)
+        case SdkSidecarTeamRulesEffectApprove: line = sidecarText("team_rules_effect_approve", what, ways)
         default: line = KitRules.facts([what, ways]) ?? ""
         }
         let ports = effect.ports.joined(separator: ", ")

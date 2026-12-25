@@ -225,7 +225,7 @@ struct TeamAccessPagesTests {
     private func waiting(signed: Int64, of needed: Int64, reasonId: String = "") -> TeamRulesScreen.Waiting {
         .init(
             id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
-            roles: [], needed: nil, signers: [], signedCount: signed, neededCount: needed, endsAt: nil,
+            roles: [], rights: [], roleName: "", needed: nil, signers: [], signedCount: signed, neededCount: needed, endsAt: nil,
             waitsForTime: false, reasonId: reasonId
         )
     }

@@ -1,0 +1,134 @@
+//
+//  TeamOwnRoleWords.swift
+//  URnetwork
+//
+//  What the pages of a Team's own roles say, and what a person can sign for
+//  because the page says all of it.
+//
+
+import Foundation
+import URnetworkSdk
+
+enum TeamOwnRoleWords {
+    // MARK: the rights
+
+    /// What it lets its holder do. Nil for one that this app has no word for.
+    static func right(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarTeamRightRead: return sidecarText("team_right_read")
+        case SdkSidecarTeamRightPolicy: return sidecarText("team_right_policy")
+        case SdkSidecarTeamRightDevices: return sidecarText("team_right_devices")
+        case SdkSidecarTeamRightPeople: return sidecarText("team_right_people")
+        case SdkSidecarTeamRightKeys: return sidecarText("team_right_keys")
+        case SdkSidecarTeamRightBilling: return sidecarText("team_right_billing")
+        default: return nil
+        }
+    }
+
+    /// In one line, nil for none. A right's words have commas of their own.
+    static func rights(_ ids: [String]) -> String? {
+        let words = ids.compactMap(right)
+        return words.isEmpty ? nil : words.joined(separator: "; ")
+    }
+
+    /// Why this person can't give or take it; nil where nothing is in the way.
+    static func reason(_ id: String) -> String? {
+        switch id {
+        case SdkSidecarTeamRightNotYours: return sidecarText("team_right_not_yours")
+        case SdkSidecarTeamRightNoAdmin: return sidecarText("team_right_no_admin")
+        case SdkSidecarTeamRightTooFew: return sidecarText("team_right_too_few")
+        case SdkSidecarTeamRightNeedsRead: return sidecarText("team_right_needs_read")
+        case SdkSidecarTeamRightNoPeople: return sidecarText("team_right_no_people")
+        case SdkSidecarTeamRightNoDevice: return sidecarText("team_right_no_device")
+        case SdkSidecarTeamRightOff: return sidecarText("team_right_off")
+        default: return TeamWords.reason(id)
+        }
+    }
+
+    // MARK: who has them
+
+    static func facts(_ holder: TeamOwnRoleScreen.Holder) -> String? {
+        KitRules.facts([
+            holder.isMe ? sidecarText("team_people_you") : nil,
+            TeamWords.personId(holder.email, id: holder.id),
+            holder.hasAccessOnly
+                ? sidecarText("team_right_access_only")
+                : holder.isOn && !holder.isInRole ? sidecarText("team_right_left_role") : nil,
+            reason(holder.reasonId),
+        ])
+    }
+
+    /// By their address, or by the start of the id that stands for one.
+    static func isFound(_ holder: TeamOwnRoleScreen.Holder, by query: String) -> Bool {
+        let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !words.isEmpty else { return true }
+        return holder.email.range(of: words, options: .caseInsensitive) != nil
+            || holder.id.range(of: words, options: [.caseInsensitive, .anchored]) != nil
+    }
+
+    // MARK: the change of them
+
+    static func lines(_ person: TeamOwnRoleScreen.Move) -> String {
+        [
+            KitRules.facts([
+                person.isMe ? sidecarText("team_people_you") : nil,
+                TeamWords.personId(person.email, id: person.memberId),
+            ]),
+            rights(person.gains).map { sidecarText("team_right_gains", $0) },
+            rights(person.loses).map { sidecarText("team_right_loses", $0) },
+        ].compactMap { $0 }.joined(separator: "\n")
+    }
+
+    /// The page names everybody it is about, and all that they gain and lose.
+    /// Nobody signs for anything else.
+    static func isTold(_ people: [TeamOwnRoleScreen.Move]) -> Bool {
+        !people.isEmpty && people.allSatisfy { person in
+            let moved = person.gains + person.loses
+            return !moved.isEmpty && moved.allSatisfy { right($0) != nil }
+        }
+    }
+
+    static func notes(_ change: TeamOwnRoleScreen.RightsChange) -> [String] {
+        [
+            1 < change.signaturesNeeded
+                ? sidecarText("team_role_change_signatures", change.signaturesNeeded.formatted()) : nil,
+            change.replacesWaiting ? sidecarText("team_role_change_replaces") : nil,
+        ].compactMap { $0 }
+    }
+
+    /// All that the button agrees to: what changes in it has to be read again.
+    static func asked(_ change: TeamOwnRoleScreen.RightsChange) -> [String] {
+        ["\(change.id)"] + asked(change.people) + notes(change)
+    }
+
+    static func asked(_ people: [TeamOwnRoleScreen.Move]) -> [String] {
+        people.flatMap { [$0.memberId, TeamWords.person($0.email), lines($0)] }
+    }
+
+    static func asked(_ turnOn: TeamOwnRoleScreen.TurnOn) -> [String] {
+        ["\(turnOn.id)", "\(turnOn.deviceCount)"] + turnOn.devices.map { "\($0.deviceId) \($0.deviceName) \($0.email)" }
+    }
+
+    // MARK: the role
+
+    /// Why the policy doesn't take its name, or it can't be removed.
+    static func error(_ id: String) -> String? {
+        switch id {
+        case "": return nil
+        case SdkSidecarTeamRoleNameTaken: return sidecarText("team_own_role_name_taken")
+        case SdkSidecarTeamRoleHasRights: return sidecarText("team_own_role_has_rights")
+        case SdkSidecarTeamRoleNameEmpty, SdkSidecarTeamRoleNameTooLong, SdkSidecarTeamRoleNameNotAllowed:
+            return sidecarText("team_own_role_name_bad")
+        default: return TeamWords.reason(id)
+        }
+    }
+
+    static func addresses(_ size: Int64) -> String {
+        size == 0 ? String(localized: "None") : sidecarText("team_own_role_addresses", size.formatted())
+    }
+
+    /// What the sdk offers, none, and what the role has now.
+    static func sizes(of role: TeamOwnRoleScreen.Role) -> [Int64] {
+        Set([0, role.rangeSize] + role.rangeSizes).sorted()
+    }
+}

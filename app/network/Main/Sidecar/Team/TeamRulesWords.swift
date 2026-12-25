@@ -223,6 +223,7 @@ enum TeamRulesWords {
     static func title(_ change: TeamRulesScreen.Waiting) -> String {
         switch change.changeId {
         case SdkSidecarTeamChangeRoles: return sidecarText("team_change_roles")
+        case SdkSidecarTeamChangeRoleRights: return sidecarText("team_change_role_rights")
         case SdkSidecarTeamChangeMemberAdmit: return sidecarText("team_change_member_admit")
         case SdkSidecarTeamChangeMemberRemove: return sidecarText("team_remove")
         case SdkSidecarTeamChangeDeviceAdmit: return sidecarText("team_change_device_admit")
@@ -238,6 +239,7 @@ enum TeamRulesWords {
         let whom = change.subject.map(subject)
             // of several people the page names each
             ?? (change.roles.count == 1 ? change.roles[0].person.map(subject) : nil)
+            ?? (change.rights.count == 1 ? TeamWords.person(change.rights[0].email) : nil)
         return KitRules.facts([whom, signatures(change)])
     }
 
@@ -256,6 +258,9 @@ enum TeamRulesWords {
         }
         if !change.roleId.isEmpty {
             facts.append(KitFact(label: sidecarText("team_change_role"), value: TeamWords.role(change.roleId)))
+        }
+        if !change.roleName.isEmpty {
+            facts.append(KitFact(label: sidecarText("team_change_role"), value: sidecarName(change.roleName)))
         }
         if !change.tags.isEmpty {
             facts.append(KitFact(
@@ -306,6 +311,7 @@ enum TeamRulesWords {
     static func asked(_ change: TeamRulesScreen.Waiting) -> [String] {
         [change.id, title(change), signatures(change)]
             + facts(change).flatMap { [$0.label, $0.value] }
+            + TeamOwnRoleWords.asked(change.rights)
             + notes(change) + [change.reasonId]
             + change.signers.map { [signer($0).title, signer($0).facts ?? ""].joined(separator: " ") }
     }
@@ -320,9 +326,17 @@ enum TeamRulesWords {
         return 0 < missing ? sidecarText("team_sign_missing", missing.formatted()) : nil
     }
 
+    /// The page says all that a signature would agree to: whose rights change
+    /// and which, for a change of those.
+    static func isTold(_ change: TeamRulesScreen.Waiting) -> Bool {
+        change.changeId == SdkSidecarTeamChangeRoleRights
+            ? TeamOwnRoleWords.isTold(change.rights) : change.rights.isEmpty
+    }
+
     /// Why this person can't sign it here; nil where nothing is in the way.
     static func reason(_ change: TeamRulesScreen.Waiting) -> String? {
         switch change.reasonId {
+        case "" where !isTold(change): return sidecarText("team_change_not_shown")
         case SdkSidecarTeamChangeSigned: return sidecarText("team_change_signed")
         case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
         case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")

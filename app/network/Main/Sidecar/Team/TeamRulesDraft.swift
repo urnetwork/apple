@@ -114,10 +114,20 @@ struct TeamRuleEditor {
     let problem: TeamRuleProblem?
     /// somebody else changed the rule in the policy while it was open
     let isChangedMeanwhile: Bool
+    /// it differs from the draft's, which a new one always does
+    let isChanged: Bool
     let canKeep: Bool
 
     var isNew: Bool { ruleId.isEmpty }
     var isRequest: Bool { kindId == SdkSidecarTeamAccessRuleRequest }
+
+    /// Something that the person wrote or chose would be lost by going back: of
+    /// a new rule only once there is something in it.
+    var isWorthAsking: Bool {
+        guard isNew else { return isChanged }
+        return !name.isEmpty || !note.isEmpty || until != nil || ways.contains(where: \.isOn)
+            || !(from + to + ports + via + approvers).isEmpty
+    }
 
     init(_ editor: SdkSidecarTeamRuleEditor) {
         id = editor.id_
@@ -142,6 +152,7 @@ struct TeamRuleEditor {
         hasMoreChoices = editor.moreChoices
         problem = editor.problem.map(TeamRuleProblem.init)
         isChangedMeanwhile = editor.changedMeanwhile
+        isChanged = editor.changed
         canKeep = editor.canKeep
     }
 
@@ -201,6 +212,15 @@ enum TeamRuleField: String, Identifiable, CaseIterable {
 }
 
 /// The calls that both pages have for the one draft.
+extension TeamRulesDraft {
+    init(_ state: SdkSidecarTeamRulesDraftState?) {
+        self.init(
+            editCount: state?.editCount ?? 0, conflictCount: state?.conflictCount ?? 0,
+            reviewReasonId: state?.reviewReasonId ?? ""
+        )
+    }
+}
+
 protocol TeamRulesDrafting {
     func discardDraft()
     /// Works out what saving the draft does, and shows it.

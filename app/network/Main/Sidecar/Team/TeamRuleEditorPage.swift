@@ -11,6 +11,8 @@ import SwiftUI
 import URnetworkSdk
 
 struct TeamRuleEditorPage: View {
+    @Environment(\.sidecarIsLeaving) private var isLeaving
+
     let rule: TeamRuleEditor
     /// the list's words for the rule it changes, "" for a new one
     let title: String
@@ -73,6 +75,16 @@ struct TeamRuleEditorPage: View {
         .onChange(of: note) { controller?.note(rule: $0) }
         .sidecarSheet(field, id: { $0.id }, onClose: close) { field in
             TeamRuleFieldSheet(field: field, rule: rule, controller: controller, onClose: close)
+        }
+        .sidecarSheet(
+            isLeaving.wrappedValue ? true : nil, id: { _ in "leave" }, onClose: { isLeaving.wrappedValue = false }
+        ) { _ in
+            TeamDiscardSheet(
+                body: sidecarText("team_rules_discard_body"), onCancel: { isLeaving.wrappedValue = false }
+            ) {
+                isLeaving.wrappedValue = false
+                controller?.closeRule()
+            }
         }
     }
 

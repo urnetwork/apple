@@ -141,6 +141,11 @@ struct StorageMoveTests {
             })
             #expect(there != here)
             #expect(there?.contains("Pocket") == true)
+            // what a screen reader is told as it changes says the same
+            #expect(StorageMoveWords.waits(move {
+                $0.waitsForId = id
+                $0.elsewhere()
+            }) == there)
         }
     }
 
@@ -170,6 +175,12 @@ struct StorageMoveTests {
         let name = sidecarName("Pocket")
         #expect(notes { $0.elsewhere() } == [sidecarText("storage_move_done_by", name)])
         #expect(notes { $0.elsewhere(isPhone: true) } == [sidecarText("storage_move_done_by_phone", name)])
+        // before it begins no device does it, and one without a name is a device
+        #expect(notes { $0.elsewhere("") } == [sidecarText("storage_move_not_here")])
+        #expect(
+            notes { $0.elsewhere(""); $0.heardAt = Date() }.first
+                == sidecarText("storage_move_done_by", sidecarName(sidecarText("remote_harnesses_unnamed")))
+        )
         let away = SdkSidecarStorageMoveWaitsForDevice
         #expect(notes { $0.elsewhere(); $0.waitsForId = away } == [sidecarText("storage_moving_waits", name)])
         #expect(

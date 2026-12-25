@@ -98,12 +98,7 @@ enum StorageMoveWords {
         if move.isAway {
             return sidecarText("storage_export_waits", doneBy(move))
         }
-        if let waits = waits(move) {
-            // what is said of "this device" is of the one that does the moving
-            let isOfDevice = [SdkSidecarStorageMoveWaitsForConnection, SdkSidecarStorageMoveWaitsForRoom]
-                .contains(move.waitsForId)
-            return move.isElsewhere && isOfDevice ? sidecarText("storage_export_waits", doneBy(move)) : waits
-        }
+        if let waits = waits(move) { return waits }
         guard !move.nowRepoName.isEmpty else { return nil }
         let name = sidecarName(move.nowRepoName)
         guard move.isNowFreeing else { return sidecarText("storage_move_now", name) }
@@ -112,10 +107,14 @@ enum StorageMoveWords {
             : sidecarText("storage_move_freeing", name, place(move.from))
     }
 
-    /// What this device or the network lacks for the move to go on, nil for
-    /// nothing. The device that does the moving being away is said apart.
+    /// What is lacking for the move to go on, nil for nothing. The device that
+    /// does the moving being away is said apart.
     static func waits(_ move: StorageMoveScreen.Move) -> String? {
         switch move.waitsForId {
+        case SdkSidecarStorageMoveWaitsForConnection where move.isElsewhere,
+             SdkSidecarStorageMoveWaitsForRoom where move.isElsewhere:
+            // the words for these are of "this device", which isn't the one
+            return sidecarText("storage_export_waits", doneBy(move))
         case SdkSidecarStorageMoveWaitsForConnection: return sidecarText("storage_move_wait_connection")
         case SdkSidecarStorageMoveWaitsForUnmetered:
             return sidecarText("storage_move_wait_unmetered", sidecarSize(max(0, move.byteCount - move.movedByteCount)))
@@ -235,7 +234,9 @@ enum StorageMoveWords {
     }
 
     private static func whose(_ move: StorageMoveScreen.Move) -> String? {
-        if !move.doneByName.isEmpty {
+        // one without a name is still a device, once it was heard from; before
+        // a move begins there is none
+        if !move.doneByName.isEmpty || move.isElsewhere && (move.isAway || move.heardAt != nil) {
             // the steps that it runs in no more say themselves whose they are
             guard ![SdkSidecarStorageMoveStepUnpaid, SdkSidecarStorageMoveStepDone].contains(move.stepId) else { return nil }
             let name = doneBy(move)

@@ -493,6 +493,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             needsOwner: change.needsOwner,
             endsAt: sidecarDate(millis: change.endsMillis),
             waitsForTime: change.recoveryWait,
+            isOwnersRecovery: change.recoveryOwner,
             reasonId: change.reasonId
         )
     }

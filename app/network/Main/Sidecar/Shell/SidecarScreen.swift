@@ -150,10 +150,10 @@ struct SidecarHostStateView: View {
                     KitSkeleton(count: 4)
                 } else if host.state.isTeamUnpaid {
                     SidecarScreen(isPart: true, on: .opened(TeamController.init)) { team, _ in
-                        message(action: team?.buysPlan == true ? buyTeamPlan : nil)
+                        message(first: team?.buysPlan == true ? buyTeamPlan : nil)
                     }
                 } else {
-                    message(action: nil)
+                    message()
                 }
             }
         }
@@ -162,13 +162,15 @@ struct SidecarHostStateView: View {
         .kitOnChange(of: host.state.action) { _ in confirmation = nil }
     }
 
-    /// `action` in the place of the state's own.
-    private func message(action own: KitAction?) -> some View {
-        KitMessage(
+    /// `first` stands over the state's own action.
+    private func message(first: KitAction? = nil) -> some View {
+        let own = host.state.action.flatMap(action(for:))
+        return KitMessage(
             text: [host.state.words, host.state.message, host.state.comesFirst(signIn)]
                 .filter { !$0.isEmpty }
                 .joined(separator: "\n"),
-            action: own ?? host.state.action.flatMap(action(for:))
+            action: first ?? own,
+            other: first == nil ? nil : own
         )
     }
 

@@ -142,6 +142,8 @@ struct KitMessage: View {
 
     let text: String
     var action: KitAction?
+    /// the second thing that can be done about it, on the page and not in a card
+    var other: KitAction?
     var isInCard = false
 
     var body: some View {
@@ -169,6 +171,9 @@ struct KitMessage: View {
                     .multilineTextAlignment(.center)
                 if let action {
                     KitButton(action: action, weight: .text)
+                }
+                if let other {
+                    KitButton(action: other, weight: .text)
                 }
             }
             .padding(.vertical, KitSpace.xxl)

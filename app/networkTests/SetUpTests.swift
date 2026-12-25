@@ -164,7 +164,7 @@ struct WaitingTests {
         #expect(line("trying") == nil)
         #expect(line("sent") == "sending")
         for (code, id) in [
-            ("admin", "waiting_code_admin"), ("again", "waiting_code_again"), ("stopped", "waiting_code_stopped"),
+            ("admin", "waiting_code_admin"), ("signature", "waiting_code_signature"), ("again", "waiting_code_again"), ("stopped", "waiting_code_stopped"),
             ("ended", "waiting_code_ended"), ("removed", "waiting_code_removed"), ("expired", "waiting_code_unanswered"),
             ("other_network", "waiting_code_other_network"), ("a newer one", "waiting_code_ended"),
         ] {
@@ -172,6 +172,18 @@ struct WaitingTests {
         }
         #expect(line("counts") == sidecarText("waiting_code_counts", "at"))
         #expect(line("counts_by_holder") == sidecarText("waiting_code_counts_holder", "at", "until"))
+    }
+
+    /// An admin or another Owner signs, and then it counts: until then no field
+    /// opens by itself, and the number that they compare stays.
+    @Test func aCodeThatNeedsASignatureLeavesTheRestOfThePage() {
+        var screen = waiting("admin", code: "signature")
+        screen.safetyNumber = "12345 67890"
+        #expect(!screen.asksForCode)
+        #expect(!screen.showsField(isOpened: true))
+        #expect(screen.hasNumber)
+        #expect(screen.numberNote(settings: "Settings") == sidecarText("waiting_ask_admin"))
+        #expect(screen.line == sidecarText("waiting_line_admin"))
     }
 
     @Test func itSaysWhatTheCodeDoesBeforeItIsEntered() {

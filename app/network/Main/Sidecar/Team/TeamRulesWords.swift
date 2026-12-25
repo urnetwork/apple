@@ -181,11 +181,9 @@ enum TeamRulesWords {
     static func refusal(_ change: TeamRulesScreen.Change) -> String {
         switch change.errorId {
         case SdkSidecarTeamRulesErrorDevice: return sidecarText("team_rules_not_here")
-        case SdkSidecarTeamErrorRole: return sidecarText("team_reason_role")
         case SdkSidecarTeamOwnSessionsEnclavesOff: return sidecarText("team_rules_enclaves_off")
         case SdkSidecarTeamRulesNoPolicy: return sidecarText("team_rules_no_policy")
-        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
-        default: return sidecarText("storage_act_refused")
+        default: return TeamSignatureWords.refusal(change.errorId, presenceId: change.presenceId)
         }
     }
 
@@ -316,6 +314,7 @@ enum TeamRulesWords {
     static func asked(_ change: TeamRulesScreen.Waiting) -> [String] {
         [change.id, title(change), signatures(change)]
             + facts(change).flatMap { [$0.label, $0.value] }
+            + TeamOwnRoleWords.asked(before: change.rightsBefore, after: change.rightsAfter)
             + TeamOwnRoleWords.asked(change.rights)
             + notes(change) + [change.reasonId]
             + change.signers.map { [signer($0).title, signer($0).facts ?? ""].joined(separator: " ") }
@@ -335,12 +334,13 @@ enum TeamRulesWords {
     /// and which, for a change of those.
     static func isTold(_ change: TeamRulesScreen.Waiting) -> Bool {
         change.changeId == SdkSidecarTeamChangeRoleRights
-            ? TeamOwnRoleWords.isTold(change.rights) : change.rights.isEmpty
+            ? TeamOwnRoleWords.isTold(before: change.rightsBefore, after: change.rightsAfter, change.rights)
+            : (change.rights.isEmpty && change.rightsBefore.isEmpty && change.rightsAfter.isEmpty)
     }
 
     static func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
         isTold(change) && !change.roles.contains(where: \.isRefusedForAddress)
-            && (change.rights.isEmpty || TeamOwnRoleWords.canSign(change.rights))
+            && TeamOwnRoleWords.isConfirmed(change.rights)
     }
 
     /// Why this person can't sign it here; nil where nothing is in the way.

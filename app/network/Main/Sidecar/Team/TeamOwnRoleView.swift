@@ -196,7 +196,7 @@ private struct TeamOwnRolesTurnOnSheet: View {
 
     private var isSending: Bool { turnOn.stateId == SdkSidecarTeamStepSending }
     private var isFailed: Bool { turnOn.stateId == SdkSidecarTeamStepFailed }
-    private var refusal: String { TeamSignatureWords.refusal(turnOn.errorId, presenceId: "") }
+    private var refusal: String { TeamSignatureWords.refusal(turnOn.errorId, presenceId: turnOn.presenceId) }
 
     var body: some View {
         KitSheet(

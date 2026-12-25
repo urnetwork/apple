@@ -80,6 +80,10 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         let id: Int64
         /// an SdkSidecarTeamStep*
         let stateId: String
+        /// what the role may do, as the ids of rights: a role that nobody has
+        /// changes without people
+        let before: [String]
+        let after: [String]
         let people: [Move]
         let signaturesNeeded: Int64
         /// with this person's own signature counted, no Owner has signed yet, and
@@ -103,6 +107,7 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         let devices: [TeamRulesScreen.Subject]
         let deviceCount: Int64
         let errorId: String
+        let presenceId: String
     }
 
     var version: Int64 = 0
@@ -119,11 +124,8 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
     var holders = SidecarRows<Holder>()
     var rightsChange: RightsChange?
     var turnOn: TurnOn?
-
-    /// Something of its rights isn't as it was signed.
-    var hasChosenRights: Bool {
-        rights.contains { $0.isOn != $0.isChosen } || holders.rows.contains { $0.isOn != $0.isChosen }
-    }
+    /// something of its rights isn't as it was signed
+    var hasChosenRights = false
 }
 
 final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
@@ -165,6 +167,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
             next.rights = sidecarValues(snapshot.rights?.len(), { snapshot.rights?.get($0) }) {
                 .init(id: $0.rightId, isOn: $0.on, isChosen: $0.chosen, reasonId: $0.reasonId)
             }
+            next.hasChosenRights = snapshot.rightsMoved
             next.rightsChange = snapshot.rightsChange.map(Self.rightsChange)
             next.turnOn = snapshot.turnOn.map(Self.turnOn)
             // the sdk gives all of them, and the page searches them itself
@@ -202,7 +205,8 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
 
     private static func rightsChange(_ change: SdkSidecarTeamRightsChange) -> TeamOwnRoleScreen.RightsChange {
         .init(
-            id: change.id_, stateId: change.stateId, people: moves(change.people),
+            id: change.id_, stateId: change.stateId, before: change.rightsBefore.map(sidecarStrings) ?? [],
+            after: change.rightsAfter.map(sidecarStrings) ?? [], people: moves(change.people),
             signaturesNeeded: change.signaturesNeeded, needsOwner: change.needsOwner,
             replacesWaiting: change.replacesWaiting,
             endsAt: sidecarDate(millis: change.endsMillis), signatureId: change.signatureId,
@@ -224,7 +228,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     private static func turnOn(_ turnOn: SdkSidecarTeamRolesTurnOn) -> TeamOwnRoleScreen.TurnOn {
         .init(
             id: turnOn.id_, stateId: turnOn.stateId, devices: TeamRulesController.subjects(turnOn.devices),
-            deviceCount: turnOn.deviceCount, errorId: turnOn.errorId
+            deviceCount: turnOn.deviceCount, errorId: turnOn.errorId, presenceId: turnOn.presenceId
         )
     }
 

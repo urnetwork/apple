@@ -84,19 +84,36 @@ enum TeamOwnRoleWords {
         ].compactMap { $0 }.joined(separator: "\n")
     }
 
-    /// The page names everybody it is about, and all that they gain and lose.
-    /// Nobody signs for anything else.
-    static func isTold(_ people: [TeamOwnRoleScreen.Move]) -> Bool {
-        !people.isEmpty && people.allSatisfy { person in
-            let moved = person.gains + person.loses
-            return !moved.isEmpty && moved.allSatisfy { right($0) != nil }
+    /// What the role may do before and after; none where that stays.
+    static func facts(before: [String], after: [String]) -> [KitFact] {
+        guard Set(before) != Set(after) else { return [] }
+        return [("team_rules_before", before), ("team_rules_after", after)].map { label, ids in
+            KitFact(label: sidecarText(label), value: rights(ids) ?? String(localized: "None"))
         }
     }
 
-    /// What a person can sign for: all of it is told, and nobody gets a right
-    /// whose address the server doesn't confirm.
-    static func canSign(_ people: [TeamOwnRoleScreen.Move]) -> Bool {
-        isTold(people) && people.allSatisfy { $0.addressId.isEmpty || $0.gains.isEmpty }
+    /// The page names what the role may do, everybody it is about, and all that
+    /// they gain and lose. Nobody signs for anything else.
+    static func isTold(before: [String], after: [String], _ people: [TeamOwnRoleScreen.Move]) -> Bool {
+        (Set(before) != Set(after) || !people.isEmpty)
+            && (before + after).allSatisfy { right($0) != nil }
+            && people.allSatisfy { person in
+                let moved = person.gains + person.loses
+                return !moved.isEmpty && moved.allSatisfy { right($0) != nil }
+            }
+    }
+
+    /// Nobody gets a right whose address the server doesn't confirm.
+    static func isConfirmed(_ people: [TeamOwnRoleScreen.Move]) -> Bool {
+        people.allSatisfy { $0.addressId.isEmpty || $0.gains.isEmpty }
+    }
+
+    static func isTold(_ change: TeamOwnRoleScreen.RightsChange) -> Bool {
+        isTold(before: change.before, after: change.after, change.people)
+    }
+
+    static func canSign(_ change: TeamOwnRoleScreen.RightsChange) -> Bool {
+        isTold(change) && isConfirmed(change.people)
     }
 
     static func notes(_ change: TeamOwnRoleScreen.RightsChange) -> [String] {
@@ -110,8 +127,10 @@ enum TeamOwnRoleWords {
 
     /// All that the button agrees to: what changes in it has to be read again.
     static func asked(_ change: TeamOwnRoleScreen.RightsChange) -> [String] {
-        ["\(change.id)"] + asked(change.people) + notes(change)
+        ["\(change.id)"] + asked(before: change.before, after: change.after) + asked(change.people) + notes(change)
     }
+
+    static func asked(before: [String], after: [String]) -> [String] { before + ["-"] + after + ["-"] }
 
     static func asked(_ people: [TeamOwnRoleScreen.Move]) -> [String] {
         people.flatMap { [$0.memberId, TeamWords.person($0.email), lines($0)] }

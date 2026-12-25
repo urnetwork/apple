@@ -51,15 +51,28 @@ struct TeamOwnRoleTests {
         )
     }
 
+    private func rightsChange(
+        _ people: [TeamOwnRoleScreen.Move], before: [String] = [], after: [String] = [], needsOwner: Bool = false
+    ) -> TeamOwnRoleScreen.RightsChange {
+        .init(
+            id: 1, stateId: SdkSidecarTeamStepConfirm, before: before, after: after, people: people,
+            signaturesNeeded: 1, needsOwner: needsOwner, replacesWaiting: false, endsAt: nil, signatureId: "",
+            errorId: "", presenceId: ""
+        )
+    }
+
+    private func canSign(_ people: [TeamOwnRoleScreen.Move]) -> Bool { TeamOwnRoleWords.canSign(rightsChange(people)) }
+    private func isTold(_ people: [TeamOwnRoleScreen.Move]) -> Bool { TeamOwnRoleWords.isTold(rightsChange(people)) }
+
     /// An address that the server doesn't confirm could be a colleague's, set by
     /// somebody who edits the rules. It gets nothing, and can lose what it has.
     @Test func anUnconfirmedAddressIsGivenNothing() {
         let unconfirmed = SdkSidecarTeamAddressUnconfirmed
-        #expect(TeamOwnRoleWords.canSign([move(gains: [SdkSidecarTeamRightRead])]))
-        #expect(!TeamOwnRoleWords.canSign([move(gains: [SdkSidecarTeamRightRead], addressId: unconfirmed)]))
-        #expect(TeamOwnRoleWords.canSign([move(loses: [SdkSidecarTeamRightRead], addressId: unconfirmed)]))
+        #expect(canSign([move(gains: [SdkSidecarTeamRightRead])]))
+        #expect(!canSign([move(gains: [SdkSidecarTeamRightRead], addressId: unconfirmed)]))
+        #expect(canSign([move(loses: [SdkSidecarTeamRightRead], addressId: unconfirmed)]))
         // one of them is enough, and a reason of a newer sdk is too
-        #expect(!TeamOwnRoleWords.canSign([
+        #expect(!canSign([
             move(gains: [SdkSidecarTeamRightRead]), move(gains: [SdkSidecarTeamRightRead], addressId: "new"),
         ]))
         let waits = waiting(
@@ -77,21 +90,23 @@ struct TeamOwnRoleTests {
 
     /// Nobody signs for a person or a right that the page can't name.
     @Test func onlyWhatThePageNamesCanBeSigned() {
-        #expect(TeamOwnRoleWords.isTold([move(gains: [SdkSidecarTeamRightRead])]))
-        #expect(TeamOwnRoleWords.isTold([move(loses: Self.rights)]))
-        #expect(!TeamOwnRoleWords.isTold([]))
-        #expect(!TeamOwnRoleWords.isTold([move()]))
-        #expect(!TeamOwnRoleWords.isTold([move(gains: [SdkSidecarTeamRightRead, "of a newer sdk"])]))
-        #expect(!TeamOwnRoleWords.isTold([
+        #expect(isTold([move(gains: [SdkSidecarTeamRightRead])]))
+        #expect(isTold([move(loses: Self.rights)]))
+        #expect(!isTold([]))
+        #expect(!isTold([move()]))
+        #expect(!isTold([move(gains: [SdkSidecarTeamRightRead, "of a newer sdk"])]))
+        #expect(!isTold([
             move(gains: [SdkSidecarTeamRightRead]), move(loses: ["of a newer sdk"]),
         ]))
     }
 
-    private func waiting(_ changeId: String, rights: [TeamOwnRoleScreen.Move] = []) -> TeamRulesScreen.Waiting {
+    private func waiting(
+        _ changeId: String, rights: [TeamOwnRoleScreen.Move] = [], after: [String] = []
+    ) -> TeamRulesScreen.Waiting {
         .init(
             id: "c", changeId: changeId, subject: nil, roleId: "", tags: [], isCompromised: false, roles: [],
-            rights: rights, roleName: "Support", needed: nil, signers: [], signedCount: 1, neededCount: 2,
-            needsOwner: false, endsAt: nil, waitsForTime: false, reasonId: ""
+            rightsBefore: [], rightsAfter: after, rights: rights, roleName: "Support", needed: nil,
+            signers: [], signedCount: 1, neededCount: 2, needsOwner: false, endsAt: nil, waitsForTime: false, reasonId: ""
         )
     }
 
@@ -110,22 +125,30 @@ struct TeamOwnRoleTests {
         #expect(TeamRulesWords.asked(told) != TeamRulesWords.asked(bare))
     }
 
-    private func rightsChange(needsOwner: Bool) -> TeamOwnRoleScreen.RightsChange {
-        .init(
-            id: 1, stateId: SdkSidecarTeamStepConfirm, people: [move(gains: [SdkSidecarTeamRightBilling])],
-            signaturesNeeded: 1, needsOwner: needsOwner, replacesWaiting: false, endsAt: nil, signatureId: "",
-            errorId: "", presenceId: ""
-        )
-    }
-
     /// Only an Owner gives the right to pay.
     @Test func rightsThatAnOwnerHasToSignSaySo() {
-        #expect(TeamOwnRoleWords.notes(rightsChange(needsOwner: false)).isEmpty)
-        #expect(TeamOwnRoleWords.notes(rightsChange(needsOwner: true)) == [sidecarText("team_sign_owner_needed")])
-        #expect(
-            TeamOwnRoleWords.asked(rightsChange(needsOwner: true))
-                != TeamOwnRoleWords.asked(rightsChange(needsOwner: false))
-        )
+        let pays = [move(gains: [SdkSidecarTeamRightBilling])]
+        let owner = rightsChange(pays, needsOwner: true)
+        #expect(TeamOwnRoleWords.notes(rightsChange(pays)).isEmpty)
+        #expect(TeamOwnRoleWords.notes(owner) == [sidecarText("team_sign_owner_needed")])
+        #expect(TeamOwnRoleWords.asked(owner) != TeamOwnRoleWords.asked(rightsChange(pays)))
+    }
+
+    /// A role that nobody has changes without people, and says what it may do
+    /// before and after.
+    @Test func theRightsOfARoleThatNobodyHasCanBeSigned() {
+        let read = SdkSidecarTeamRightRead
+        let change = rightsChange([], before: [], after: [read])
+        #expect(TeamOwnRoleWords.canSign(change))
+        #expect(TeamOwnRoleWords.facts(before: [], after: [read]).count == 2)
+        #expect(TeamOwnRoleWords.facts(before: [read], after: [read]).isEmpty)
+        // nothing changes, or something that this app can't name does
+        #expect(!TeamOwnRoleWords.isTold(rightsChange([], before: [read], after: [read])))
+        #expect(!TeamOwnRoleWords.isTold(rightsChange([], before: [read], after: [read, "of a newer sdk"])))
+        #expect(TeamOwnRoleWords.asked(change) != TeamOwnRoleWords.asked(rightsChange([], before: [read], after: [])))
+        // the second admin reads the same
+        #expect(TeamRulesWords.reason(waiting(SdkSidecarTeamChangeRoleRights, after: [read])) == nil)
+        #expect(!TeamRulesWords.isTold(waiting(SdkSidecarTeamChangeRoles, after: [read])))
     }
 
     @Test func aPersonsLinesSayWhatTheyGetAndLose() {
@@ -169,22 +192,6 @@ struct TeamOwnRoleTests {
         #expect(TeamOwnRoleWords.isFound(holder(), by: " ADA "))
         #expect(TeamOwnRoleWords.isFound(holder(), by: "0190"))
         #expect(!TeamOwnRoleWords.isFound(holder(), by: "member"))
-    }
-
-    /// Leaving asks, and Review is on, only while something differs from what
-    /// was signed.
-    @Test func thePageKnowsWhetherSomethingWasChosen() {
-        var screen = TeamOwnRoleScreen()
-        screen.rights = [.init(id: SdkSidecarTeamRightRead, isOn: true, isChosen: true, reasonId: "")]
-        #expect(!screen.hasChosenRights)
-        screen.rights = [.init(id: SdkSidecarTeamRightRead, isOn: false, isChosen: true, reasonId: "")]
-        #expect(screen.hasChosenRights)
-        screen.rights = []
-        let rows = [holder(on: true, chosen: false)]
-        let isApplied = screen.holders.apply(
-            reset: true, edits: [.init(start: 0, removed: 0, added: 1)], count: 1, edges: .init(totalCount: 1)
-        ) { rows[$0] }
-        #expect(isApplied && screen.hasChosenRights)
     }
 
     // MARK: the role

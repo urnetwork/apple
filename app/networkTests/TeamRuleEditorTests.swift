@@ -134,6 +134,8 @@ struct TeamRuleEditorTests {
         var warned = change()
         warned.warnings = [.init(id: "of a newer sdk", isHard: false, subjects: [], subjectCount: 0, parts: [])]
         #expect(!TeamRulesReviewWords.isTold(warned))
+        // and it is on the page all the same
+        #expect(!TeamRulesReviewWords.warning(warned.warnings[0]).isEmpty)
         var marked = change()
         marked.items = [.init(markId: "of a newer sdk", before: "", after: "", group: "", email: "")]
         #expect(!TeamRulesReviewWords.isTold(marked))

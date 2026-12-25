@@ -470,9 +470,7 @@ private struct TeamWaitingChangePage: View {
                     KitGroup { KitFacts(facts: facts) }
                 }
             }
-            if !change.rights.isEmpty {
-                TeamRightsMoves(people: change.rights)
-            }
+            TeamRightsMoves(before: change.rightsBefore, after: change.rightsAfter, people: change.rights)
             ForEach(TeamRulesWords.notes(change), id: \.self) { KitPageNote($0) }
             KitSection(title: TeamRulesWords.signatures(change)) {
                 KitGroup {

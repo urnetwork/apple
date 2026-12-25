@@ -150,10 +150,7 @@ struct TeamRulesReviewPage: View {
             KitSection {
                 KitGroup {
                     ForEach(Array(hard.enumerated()), id: \.offset) { _, warning in
-                        let words = TeamRulesReviewWords.warning(warning)
-                        if !words.isEmpty {
-                            KitRow(title: words, isWhole: true)
-                        }
+                        KitRow(title: TeamRulesReviewWords.warning(warning), isWhole: true)
                     }
                     if change.needsUnderstood {
                         KitRow(
@@ -245,10 +242,16 @@ enum TeamRulesReviewWords {
     /// This app has words for all of it. Nobody agrees to what it can't say.
     static func isTold(_ change: TeamRulesScreen.Change) -> Bool {
         change.isOfDraft
-            && change.warnings.allSatisfy { !warning($0).isEmpty }
+            && change.warnings.allSatisfy { warnings.contains($0.id) }
             && change.items.allSatisfy { TeamRuleEditorWords.mark($0.markId) != nil }
             && (change.gains + change.loses).allSatisfy { effects.contains($0.kindId) }
     }
+
+    private static let warnings: Set<String> = [
+        SdkSidecarTeamRulesWarnYou, SdkSidecarTeamRulesWarnAdmins, SdkSidecarTeamRulesWarnNobody,
+        SdkSidecarTeamRulesWarnOwn, SdkSidecarTeamRulesWarnOutside, SdkSidecarTeamRulesWarnEveryone,
+        SdkSidecarTeamRulesWarnApprover,
+    ]
 
     private static let effects: Set<String> = [
         SdkSidecarTeamRulesEffectReach, SdkSidecarTeamRulesEffectRoute, SdkSidecarTeamRulesEffectOwn,
@@ -291,8 +294,8 @@ enum TeamRulesReviewWords {
         case SdkSidecarTeamRulesWarnOutside: return sidecarText("team_rules_warn_outside", parts)
         case SdkSidecarTeamRulesWarnEveryone: return sidecarText("team_rules_warn_everyone")
         case SdkSidecarTeamRulesWarnApprover: return sidecarText("team_rules_warn_approver", parts)
-        // one of a newer sdk, which Save's place says (isTold)
-        default: return ""
+        // one of a newer sdk: whom and what it names, and Save stays off (isTold)
+        default: return KitRules.facts([subjects, parts]) ?? sidecarText("team_change_not_shown")
         }
     }
 

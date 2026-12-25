@@ -161,7 +161,6 @@ enum TeamSignatureWords {
     /// here.
     static func refusal(_ errorId: String, presenceId: String) -> String {
         switch errorId {
-        case SdkSidecarTeamErrorChanged: return sidecarText("team_error_changed")
         case SdkSidecarTeamErrorRole: return sidecarText("team_reason_role")
         case SdkSidecarTeamErrorLastOwner: return sidecarText("team_role_change_last_owner")
         case SdkSidecarTeamErrorMemberFirst: return sidecarText("team_role_change_member_first")
@@ -170,7 +169,9 @@ enum TeamSignatureWords {
         case SdkSidecarTeamErrorTooFewAdmins: return sidecarText("team_role_change_too_few")
         case SdkSidecarTeamErrorPresence:
             return PresenceWords.text(presenceId) ?? sidecarText("approval_key_failed")
-        default: return sidecarText("storage_act_refused")
+        case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        // one whose outcome isn't known is never said to be refused
+        default: return TeamRefusal(id: errorId, message: "")?.words ?? sidecarText("storage_act_refused")
         }
     }
 }

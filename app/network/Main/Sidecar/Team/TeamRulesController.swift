@@ -160,6 +160,7 @@ struct TeamRulesScreen: SidecarScreenValue {
         let removed: [String]
         let leftOut: [LeftOut]
         let errorId: String
+        var presenceId = ""
 
         // of the person's own edits
         var items: [Item] = []
@@ -212,8 +213,11 @@ struct TeamRulesScreen: SidecarScreenValue {
         let tags: [String]
         let isCompromised: Bool
         let roles: [RoleChange]
-        /// what people gain and lose by a role of the Team's own, and what that
-        /// is called, "" where the policy has no such role
+        /// what a role of the Team's own may do before and after, what people
+        /// gain and lose by it, and what it is called, "" where the policy has
+        /// no such role
+        let rightsBefore: [String]
+        let rightsAfter: [String]
         let rights: [TeamOwnRoleScreen.Move]
         let roleName: String
         /// how many admins a change takes, nil where that stays
@@ -412,6 +416,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
                 .init(recordId: $0.recordId, signer: $0.signer.map(subject))
             },
             errorId: change.errorId,
+            presenceId: change.presenceId,
             items: sidecarValues(change.items?.len(), { change.items?.get($0) }) {
                 .init(markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email)
             },
@@ -475,6 +480,8 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
                     devices: names($0.devices), addressId: $0.addressId
                 )
             },
+            rightsBefore: change.rightsBefore.map(sidecarStrings) ?? [],
+            rightsAfter: change.rightsAfter.map(sidecarStrings) ?? [],
             rights: TeamOwnRoleController.moves(change.people),
             roleName: change.roleName,
             needed: change.neededBefore == change.neededAfter ? nil : (change.neededBefore, change.neededAfter),

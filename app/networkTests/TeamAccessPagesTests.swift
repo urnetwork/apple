@@ -179,8 +179,8 @@ struct TeamAccessPagesTests {
             id: 1, memberId: "m", email: "ada@example.com", devices: [], addressId: addressId, stateId: stateId,
             choices: [roleId],
             fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures,
-            needsOwner: needsOwner, needed: needed, replacesWaiting: replacesWaiting, endsInvites: endsInvites, endsAt: nil, signatureId: "", errorId: "",
-            presenceId: ""
+            needsOwner: needsOwner, needed: needed, replacesWaiting: replacesWaiting, endsInvites: endsInvites, endsAt: nil,
+            signatureId: "", errorId: "", presenceId: ""
         )
     }
 
@@ -256,6 +256,11 @@ struct TeamAccessPagesTests {
             #expect(!words.isEmpty && !words.contains("newer sdk"), "\(id)")
             #expect(words != sidecarText("team_sign_done"), "\(id)")
         }
+        // whether it was signed isn't known, so it isn't said to be refused
+        #expect(
+            TeamSignatureWords.refusal(SdkSidecarTeamErrorUnknown, presenceId: "")
+                != TeamSignatureWords.refusal("of a newer sdk", presenceId: "")
+        )
     }
 
     /// Signed is not yet in force.
@@ -294,8 +299,8 @@ struct TeamAccessPagesTests {
     ) -> TeamRulesScreen.Waiting {
         .init(
             id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
-            roles: roles, rights: [], roleName: "", needed: nil, signers: [], signedCount: signed, neededCount: needed,
-            needsOwner: needsOwner, endsAt: nil, waitsForTime: false, reasonId: reasonId
+            roles: roles, rightsBefore: [], rightsAfter: [], rights: [], roleName: "", needed: nil,
+            signers: [], signedCount: signed, neededCount: needed, needsOwner: needsOwner, endsAt: nil, waitsForTime: false, reasonId: reasonId
         )
     }
 

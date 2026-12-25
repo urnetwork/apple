@@ -135,7 +135,7 @@ private struct TeamRightsChangeSheet: View {
     private var isSending: Bool { change.stateId == SdkSidecarTeamStepSending }
     private var isDone: Bool { change.stateId == SdkSidecarTeamStepDone }
     private var isFailed: Bool { change.stateId == SdkSidecarTeamStepFailed }
-    private var isTold: Bool { TeamOwnRoleWords.isTold(change.people) }
+    private var isTold: Bool { TeamOwnRoleWords.isTold(change) }
     private var done: String { sidecarText("team_right_done") }
     private var refusal: String { TeamSignatureWords.refusal(change.errorId, presenceId: change.presenceId) }
 
@@ -148,7 +148,7 @@ private struct TeamRightsChangeSheet: View {
             } else if change.stateId == SdkSidecarTeamStepChecking {
                 KitSection { KitSkeleton(count: 3) }
             } else {
-                TeamRightsMoves(people: change.people)
+                TeamRightsMoves(before: change.before, after: change.after, people: change.people)
                 ForEach(TeamOwnRoleWords.notes(change), id: \.self) { KitPageNote($0) }
             }
         } foot: {
@@ -166,7 +166,7 @@ private struct TeamRightsChangeSheet: View {
                         primary: KitAction(
                             label: String(localized: "Change"),
                             isEnabled: change.stateId == SdkSidecarTeamStepConfirm
-                                && TeamOwnRoleWords.canSign(change.people),
+                                && TeamOwnRoleWords.canSign(change),
                             needsAll: true
                         ) { controller?.confirm(change) },
                         isBusy: isSending
@@ -187,20 +187,30 @@ private struct TeamRightsChangeSheet: View {
     }
 }
 
-/// Each person with what they get and what they lose. A change that waits for
-/// another admin shows the same.
+/// What the role may do before and after, and each person with what they get and
+/// what they lose. A change that waits for another admin shows the same.
 struct TeamRightsMoves: View {
+    let before: [String]
+    let after: [String]
     let people: [TeamOwnRoleScreen.Move]
 
     var body: some View {
-        KitSection {
-            KitGroup {
-                ForEach(people, id: \.memberId) { person in
-                    KitRow(
-                        title: TeamWords.person(person.email),
-                        supporting: TeamOwnRoleWords.lines(person),
-                        isWhole: true
-                    )
+        let facts = TeamOwnRoleWords.facts(before: before, after: after)
+        if !facts.isEmpty {
+            KitSection(title: sidecarText("team_role_manages")) {
+                KitGroup { KitFacts(facts: facts) }
+            }
+        }
+        if !people.isEmpty {
+            KitSection(title: sidecarText("team_right_holders")) {
+                KitGroup {
+                    ForEach(people, id: \.memberId) { person in
+                        KitRow(
+                            title: TeamWords.person(person.email),
+                            supporting: TeamOwnRoleWords.lines(person),
+                            isWhole: true
+                        )
+                    }
                 }
             }
         }

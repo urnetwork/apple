@@ -229,6 +229,26 @@ struct StorageMoveTests {
         #expect(!asked.agree.isEnabled)
     }
 
+    /// The act follows the lock's yes. A lock that was closed leaves everything as
+    /// it was, and a second press while it asks is none.
+    @Test @MainActor func onlyAnOpenedLockActs() async {
+        for isThere in [true, false] {
+            var steps: [String] = []
+            let lock = StorageMoveLock { reason, _ in
+                steps.append(reason)
+                return isThere
+            }
+            let host = SidecarHost()
+            lock.ask("first", on: host) { steps.append("act") }
+            #expect(lock.isAsking)
+            lock.ask("second", on: host) { steps.append("again") }
+            while lock.isAsking {
+                await Task.yield()
+            }
+            #expect(steps == ["first"] + (isThere ? ["act"] : []))
+        }
+    }
+
     // MARK: while it moves
 
     @Test func whatItWaitsForIsSaid() {

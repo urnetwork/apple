@@ -101,7 +101,7 @@ private struct TeamRulesChangeSheet: View {
     /// All that Save agrees to.
     private var asked: [String] {
         ["\(change.id)", change.changeId] + change.added + ["-"] + change.removed
-            + change.leftOut.map(\.recordId)
+            + TeamRulesWords.others(change)
     }
 
     @ViewBuilder
@@ -119,11 +119,7 @@ private struct TeamRulesChangeSheet: View {
             }
             rules("team_rules_added", change.added)
             rules("team_rules_removed", change.removed)
-            if !change.leftOut.isEmpty {
-                KitSection(title: sidecarText("approval_field_left_out"), note: sidecarText("team_rules_left_out")) {
-                    KitGroup { KitFacts(facts: change.leftOut.map(TeamRulesWords.leftOut)) }
-                }
-            }
+            TeamRulesOthersChanges(change: change)
         default:
             KitSection { KitPlainText(text: TeamRulesWords.refusal(change)) }
         }
@@ -139,6 +135,25 @@ private struct TeamRulesChangeSheet: View {
                         KitCardText(text: rule, isCode: true)
                     }
                 }
+            }
+        }
+    }
+}
+
+/// What of others comes in force with a change of the rules, and what of theirs
+/// it drops, in the question before each of them.
+struct TeamRulesOthersChanges: View {
+    let change: TeamRulesScreen.Change
+
+    var body: some View {
+        if !change.pending.isEmpty {
+            KitSection(title: sidecarText("team_rules_pending_title"), note: sidecarText("team_rules_pending")) {
+                KitGroup { KitFacts(facts: change.pending.map(TeamRulesWords.record)) }
+            }
+        }
+        if !change.leftOut.isEmpty {
+            KitSection(title: sidecarText("approval_field_left_out"), note: sidecarText("team_rules_left_out")) {
+                KitGroup { KitFacts(facts: change.leftOut.map(TeamRulesWords.record)) }
             }
         }
     }

@@ -9,6 +9,9 @@ import SwiftUI
 
 enum PrivacyRoute: Hashable {
     case privacy
+    /// its two lists, each on a page of its own once one is long (T40, T41)
+    case redacted
+    case saved
     /// what each service can see, for the person and for their network
     case disclosures
 }
@@ -20,7 +23,11 @@ struct PrivacyArea: View {
     var body: some View {
         switch route {
         case .privacy:
-            PrivacyView()
+            PrivacyView(open: open)
+        case .redacted:
+            PrivacyListView(isSaved: false)
+        case .saved:
+            PrivacyListView(isSaved: true)
         case .disclosures:
             DisclosuresView()
         }

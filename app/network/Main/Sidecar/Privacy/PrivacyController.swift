@@ -13,7 +13,8 @@ struct PrivacyScreen: SidecarScreenValue {
     /// a secret that was found in a run
     struct Entry: Identifiable {
         let id: String
-        /// its place in this very reading, which a decision names
+        /// its place among all of them, which a decision names: while a search
+        /// narrows the list it isn't the place in `entries`
         let index: Int
         /// it waits for the person's decision
         let isQuestion: Bool
@@ -90,10 +91,20 @@ struct PrivacyScreen: SidecarScreenValue {
     var isTeamDeliveryPending = false
     /// the redaction just made left commits as they are
     var leavesCommits = false
-    /// questions first, then what was decided
+    /// questions first, then what was decided; both lists as far as `narrow`
+    /// leaves them
     var entries: [Entry] = []
     var saved: [Saved] = []
+    /// one of the two is long, so each has a page of its own
+    var isSplit = false
+    /// how many there are before a search
+    var questionCount = 0
+    var decidedCount = 0
+    var keptCount = 0
+    var savedCount = 0
     var preview: Preview?
+
+    var entryCount: Int { questionCount + decidedCount + keptCount }
 }
 
 final class PrivacyController: SidecarScreenController {
@@ -149,6 +160,11 @@ final class PrivacyController: SidecarScreenController {
                     canErase: $0.row.canErase
                 )
             },
+            isSplit: snapshot.split,
+            questionCount: snapshot.questions,
+            decidedCount: snapshot.decidedCount,
+            keptCount: snapshot.keptCount,
+            savedCount: snapshot.savedCount,
             preview: snapshot.preview.map {
                 .init(
                     version: snapshot.version,
@@ -164,14 +180,23 @@ final class PrivacyController: SidecarScreenController {
         )
     }
 
-    private static func rows(_ list: SdkSidecarPrivacyRowList?) -> [(index: Int, row: SdkSidecarPrivacyRow)] {
-        (0..<(list?.len() ?? 0)).compactMap { index in list?.get(index).map { (index, $0) } }
+    /// Each row with its own place among all of them, which is not its place
+    /// here while a search narrows the list.
+    static func rows(_ list: SdkSidecarPrivacyRowList?) -> [(index: Int, row: SdkSidecarPrivacyRow)] {
+        (0..<(list?.len() ?? 0)).compactMap { place in list?.get(place).map { ($0.index, $0) } }
     }
 
     // MARK: what the person does. Each returns at once
 
     func refresh() {
         act { try $0.refresh() }
+    }
+
+    /// Shows only the rows with `text`, and of the entries only those of one
+    /// section, "" for every one. It reads nothing.
+    func narrow(text: String, sectionId: String) {
+        privacy.setSearch(text)
+        privacy.setSection(sectionId)
     }
 
     /// `version` is the reading's that showed the entry; the sdk refuses any

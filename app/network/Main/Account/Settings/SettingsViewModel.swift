@@ -77,6 +77,9 @@ struct DeleteAccountWarning: Equatable {
     var showWarning = false
     /// the App Store's first, then Google Play's, then Stripe's
     var subscriptions: [DeleteAccountSubscription] = []
+    /// where the network's mail, saved logins, sessions and files are, an
+    /// SdkAccountDeletionStorage… value; "" for a network that has none of it
+    var storage = ""
 
     /// A snapshot of the controller's; none reads as checking.
     static func of(_ snapshot: SdkAccountDeletionSnapshot?) -> DeleteAccountWarning {
@@ -100,8 +103,27 @@ struct DeleteAccountWarning: Equatable {
             checking: snapshot.checking,
             checkFailed: snapshot.checkFailed,
             showWarning: snapshot.showWarning,
-            subscriptions: subscriptions
+            subscriptions: subscriptions,
+            storage: snapshot.storage
         )
+    }
+
+    /// What the deletion takes for good, and that an exported copy doesn't
+    /// outlive the account (owner decisions 1167 and 1172). None while it is
+    /// read, and for a network without Burner and Bot.
+    var storageLines: [String] {
+        guard !checking, storage != SdkAccountDeletionStorageNone else { return [] }
+        let lost: String
+        switch storage {
+        case SdkAccountDeletionStorageHosted:
+            lost = sidecarText("delete_account_storage_hosted")
+        case SdkAccountDeletionStorageOwnDevices:
+            lost = sidecarText("delete_account_storage_own_devices")
+        default:
+            // also a place that a later sdk names
+            lost = sidecarText("delete_account_storage_either")
+        }
+        return [sidecarText("delete_account_effect"), lost, sidecarText("delete_account_save_first")]
     }
 
     /// The subscriptions the confirmation names, each with its Cancel subscription.

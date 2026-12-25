@@ -182,7 +182,8 @@ extension SidecarShellScreen {
             settingsGroups: Self.groups(snapshot.settingsRows),
             areas: areas,
             bar: snapshot.bar.flatMap(SidecarMigrationBar.init),
-            warning: SidecarShellWarning(rawValue: snapshot.warningId)
+            warning: SidecarShellWarning(rawValue: snapshot.warningId),
+            updateRequired: snapshot.updateRequired
         )
     }
 

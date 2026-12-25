@@ -363,10 +363,11 @@ struct SettingsView: View {
         }
     }
 
-    /// The confirmation's message: the warning about store subscriptions
-    /// (the sdk's), then the Bittensor key's, while it isn't backed up.
+    /// The confirmation's message: what is lost for good, the warning about
+    /// store subscriptions (both the sdk's), then the Bittensor key's, while it
+    /// isn't backed up.
     private var deleteAccountMessage: String {
-        var lines = viewModel.deleteAccountWarning.lines
+        var lines = viewModel.deleteAccountWarning.storageLines + viewModel.deleteAccountWarning.lines
         if deleteAccountKeyNeedsBackup {
             lines.append(String(localized: "Your Bittensor key isn't backed up. Deleting your account also deletes it from this device, and URnetwork can't get it back."))
         }

@@ -32,6 +32,9 @@ struct TeamDeletionSheet: View {
         KitSheet(heading: sidecarText("team_delete_action"), request: AnyHashable(deletion.id)) {
             KitSection {
                 KitPlainText(text: sidecarText("team_delete_effect", sidecarName(deletion.networkName)))
+                if !isFailed {
+                    KitPlainText(text: sidecarText("team_delete_storage"))
+                }
             }
             if isKeyUnsaved {
                 KitSection {

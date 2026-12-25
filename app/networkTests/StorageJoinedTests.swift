@@ -34,4 +34,28 @@ struct StorageJoinedTests {
         #expect(words(SdkSidecarStorageMovingWaits) == sidecarText("storage_moving_waits", sidecarName("nas")))
         #expect(words(SdkSidecarStorageMovingWaitsUnnamed) == sidecarText("storage_moving_waits_unnamed"))
     }
+
+    /// A page whose read waits for the storage says that, and any other refusal
+    /// keeps the page's own words.
+    @Test func aReadThatWaitsForTheStorageSaysWhy() {
+        let waits = [
+            SdkSidecarVaultNotReady, SdkSidecarVaultOtherDevice, SdkSidecarVaultKeyWaiting, SdkSidecarVaultKeyNoDevice,
+            SdkSidecarStorageSwitching, SdkSidecarStorageSwitchingWaits,
+        ]
+        #expect(Set(waits.compactMap { StorageWords.notReady($0, deviceName: "") }).count == waits.count)
+        #expect(StorageWords.notReady(SdkSidecarStorageSwitchingWaits, deviceName: "nas")
+            == sidecarText("storage_moving_waits", sidecarName("nas")))
+        #expect(StorageWords.notReady("", deviceName: "nas") == nil)
+        #expect(StorageWords.notReady("of a newer sdk", deviceName: "") == nil)
+    }
+
+    /// The device that the storage comes from can still go as lost or stolen.
+    @Test func aRemovalThatTheMoveRefusesIsToldApart() {
+        var revocation = OtherDevicesScreen.Revocation()
+        #expect(!revocation.isStorageMoving)
+        revocation.deviceName = "nas"
+        revocation.refusalId = "REVOKE_MOVING"
+        #expect(revocation.isStorageMoving)
+        #expect(OtherDevicesWords.refusal(revocation) == sidecarText("other_device_moving", sidecarName("nas")))
+    }
 }

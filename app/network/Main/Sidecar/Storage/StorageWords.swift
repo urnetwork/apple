@@ -21,6 +21,23 @@ enum StorageWords {
         }
     }
 
+    /// Why the person's storage can't be used now, for the reason of a read or
+    /// a review; nil for any other. `deviceName` is the one that its move
+    /// waits for.
+    static func notReady(_ id: String, deviceName: String) -> String? {
+        switch id {
+        case SdkSidecarVaultNotReady: return sidecarText("storage_being_set_up")
+        case SdkSidecarVaultOtherDevice: return sidecarText("storage_finish_first_device")
+        case SdkSidecarVaultKeyWaiting: return sidecarText("storage_key_other_device")
+        case SdkSidecarVaultKeyNoDevice: return sidecarText("storage_key_no_device")
+        case SdkSidecarStorageSwitching: return sidecarText("storage_moving")
+        case SdkSidecarStorageSwitchingWaits:
+            return deviceName.isEmpty
+                ? sidecarText("storage_moving_waits_unnamed") : sidecarText("storage_moving_waits", sidecarName(deviceName))
+        default: return nil
+        }
+    }
+
     static func place(_ place: StorageScreen.Place) -> String {
         switch place.id {
         case SdkSidecarStorageWhereHosted: return sidecarText("storage_hosted")

@@ -37,7 +37,9 @@ struct OtherDevicesView: View {
             }
         } detail: { screen, controller in
             if let revocation = screen.revocation {
-                RevocationPage(revocation: revocation, controller: controller)
+                RevocationPage(
+                    revocation: revocation, controller: controller, onStorage: { open(.storage(.move)) }
+                )
             }
         }
     }
@@ -127,6 +129,8 @@ private struct OtherDevicesList: View {
 private struct RevocationPage: View {
     let revocation: OtherDevicesScreen.Revocation
     let controller: OtherDevicesController?
+    /// the page of the storage's move
+    let onStorage: () -> Void
 
     var body: some View {
         let title = OtherDevicesWords.name(revocation.deviceName)
@@ -135,6 +139,29 @@ private struct RevocationPage: View {
             RevokeReasonStep(revocation: revocation, title: title, controller: controller)
         case SdkSidecarRevokeStepPlan, SdkSidecarRevokeStepRevoking:
             RevokePlanStep(revocation: revocation, title: title, controller: controller)
+        case SdkSidecarRevokeStepRefused where revocation.isStorageMoving:
+            KitScreen(title: title) {
+                KitSection { KitPlainText(text: OtherDevicesWords.refusal(revocation)) }
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("storage_move_lost_go_on"),
+                            end: .go(),
+                            isWhole: true,
+                            action: onStorage
+                        )
+                        KitRow(
+                            title: sidecarText("other_device_gone"),
+                            supporting: sidecarText("other_device_compromise_effect"),
+                            end: .go(),
+                            isEnabled: controller != nil,
+                            isWhole: true,
+                            action: { controller?.answerLostOrStolen() }
+                        )
+                    }
+                }
+            }
+            .kitFoot { RevokeBack(controller: controller) }
         case SdkSidecarRevokeStepRefused:
             KitScreen(title: title) {
                 KitMessage(
@@ -431,6 +458,8 @@ private enum OtherDevicesWords {
 
     static func refusal(_ revocation: OtherDevicesScreen.Revocation) -> String {
         switch revocation.refusalId {
+        case OtherDevicesScreen.Revocation.storageMovingId:
+            return sidecarText("other_device_moving", sidecarName(name(revocation.deviceName)))
         case SdkSidecarCodeRevokeParksSelf:
             return revocation.canAnotherRevoke
                 ? sidecarText("other_device_parks_self_another") : sidecarText("other_device_parks_self")

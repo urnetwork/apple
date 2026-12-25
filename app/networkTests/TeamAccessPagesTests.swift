@@ -122,6 +122,28 @@ struct TeamAccessPagesTests {
         #expect(TeamRulesWords.effect(change(SdkSidecarTeamRulesOwnSessionsOn)) != nil)
         #expect(TeamRulesWords.effect(change(SdkSidecarTeamRulesOwnSessionsOff)) != nil)
         #expect(TeamRulesWords.effect(change("of a newer sdk")) == nil)
+        let turns = [SdkSidecarTeamRulesUnlockOn: "on", SdkSidecarTeamRulesUnlockOff: "off"]
+        for (id, way) in turns {
+            #expect(TeamRulesWords.effect(change(id)) == sidecarText("team_rules_unlock_ask_\(way)"))
+            #expect(TeamRulesWords.action(change(id)) == sidecarText("turn_\(way)"))
+        }
+    }
+
+    /// Rules that say otherwise than the switch are named, whichever way it is.
+    @Test func theSwitchForAComputersUnlockNamesTheRulesItLeavesAlone() {
+        func unlock(_ id: String, rules: Int64 = 0, reasonId: String = "") -> TeamRulesScreen.ComputerUnlock {
+            .init(stateId: id, reasonId: reasonId, ruleCount: rules)
+        }
+        let note = sidecarText("team_rules_unlock_note")
+        #expect(TeamRulesWords.isOn(unlock(SdkSidecarTeamUnlockOn)))
+        #expect(TeamRulesWords.notes(unlock(SdkSidecarTeamUnlockOn)) == [note])
+        #expect(TeamRulesWords.notes(unlock(SdkSidecarTeamUnlockOn, rules: 2))
+            == [note, sidecarText("team_rules_unlock_on_except")])
+        #expect(!TeamRulesWords.isOn(unlock(SdkSidecarTeamUnlockSome, rules: 1)))
+        #expect(TeamRulesWords.notes(unlock(SdkSidecarTeamUnlockSome, rules: 1))
+            == [note, sidecarText("team_rules_unlock_some")])
+        #expect(TeamRulesWords.notes(unlock(SdkSidecarTeamUnlockOff, reasonId: SdkSidecarTeamRulesNoPolicy))
+            == [note, sidecarText("team_rules_no_policy")])
     }
 
     /// A key of the policy may look like one of the page's own.

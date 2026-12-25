@@ -388,6 +388,7 @@ enum StorageMoveWords {
         let isFailed = move.stepId == SdkSidecarStorageMoveStepFailed
         let noRoom = sidecarText("storage_move_no_room")
         return [
+            move.closedName.isEmpty ? nil : sidecarText("storage_move_closed", sidecarName(move.closedName)),
             step(move),
             move.hasNoRoom && !(isFailed && failed(move) == noRoom) ? noRoom : nil,
             isFailed && move.isToPlan ? stillWorks(move) : nil,
@@ -399,6 +400,15 @@ enum StorageMoveWords {
                 ? sidecarText("storage_move_kept", sidecarSize(move.keptByteCount)) : nil,
             reconnect(move),
         ].compactMap { $0 }
+    }
+
+    /// The repos that can only be read while they move, said before the yes;
+    /// nil for none.
+    static func wholeArrivals(_ repos: [StorageMoveScreen.Repo], in move: StorageMoveScreen.Move) -> String? {
+        let names = repos.filter(\.isWholeArrival).map {
+            $0.name.isEmpty ? kind($0.kindId) ?? sidecarText("storage_kind_files") : $0.name
+        }
+        return move.canStart && !names.isEmpty ? sidecarText("storage_move_whole_arrival", list(names)) : nil
     }
 
     private static func stillWorks(_ move: StorageMoveScreen.Move) -> String {

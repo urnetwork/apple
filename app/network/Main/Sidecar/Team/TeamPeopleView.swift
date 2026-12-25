@@ -167,7 +167,7 @@ private struct TeamPersonPage: View {
                             title: sidecarText("team_role_change"),
                             // nobody let them in yet, or no seat is free for them
                             supporting: open.roleReasonId == SdkSidecarTeamRoleNotAdmitted
-                                ? person.waits ?? sidecarText("team_people_pending")
+                                ? person.waits ?? sidecarText("team_role_not_let_in")
                                 : TeamWords.reason(open.roleReasonId),
                             isEnabled: open.roleReasonId.isEmpty && controller != nil,
                             action: { controller?.askRole(memberId: person.id) }

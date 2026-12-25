@@ -62,6 +62,13 @@ struct OtherDevicesScreen: SidecarScreenValue {
         var refusalText = ""
         /// another of the person's devices can take it away where this one can't
         var canAnotherRevoke = false
+
+        /// The core's code for a device that the storage still comes from,
+        /// which the sdk passes on without a name of its own.
+        static let storageMovingId = "REVOKE_MOVING"
+
+        /// It can't go the ordinary way before that ended.
+        var isStorageMoving: Bool { refusalId == Self.storageMovingId }
     }
 
     var version: Int64 = 0
@@ -170,6 +177,11 @@ final class OtherDevicesController: SidecarScreenController {
     func choose(_ device: OtherDevicesScreen.Device) { devices.choose(device.id) }
     /// The person's own answer, never one that was chosen for them.
     func answer(_ reasonId: String) { devices.answer(reasonId) }
+    /// From a refusal: back at the question, which then asks since when.
+    func answerLostOrStolen() {
+        devices.back()
+        devices.answer(SdkSidecarRevokeCompromise)
+    }
     func setHeldAt(_ heldAt: Date) { devices.setHeldAt(Int64(heldAt.timeIntervalSince1970 * 1000)) }
     func preview() { devices.preview(0) }
     func previewAgain() { devices.previewAgain() }

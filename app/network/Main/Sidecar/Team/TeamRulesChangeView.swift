@@ -2,9 +2,10 @@
 //  TeamRulesChangeView.swift
 //  URnetwork
 //
-//  The switch for people's own Bot sessions (DESIGN-UI TM7), and the one
-//  confirmation of every change of the access rules: what it adds and takes
-//  out, as the policy writes it, and then what became of it.
+//  The switches for people's own Bot sessions and for approving with a
+//  computer's own unlock (DESIGN-UI TM7), and the one confirmation of every
+//  change of the access rules: what it adds and takes out, as the policy writes
+//  it, and then what became of it.
 //
 
 import SwiftUI
@@ -50,6 +51,29 @@ struct TeamOwnSessionsSection: View {
     }
 }
 
+/// Below it. Rules that say otherwise are named and left alone, so some of them
+/// taking an unlock is still off.
+struct TeamComputerUnlockSection: View {
+    let unlock: TeamRulesScreen.ComputerUnlock
+    /// a change is shown already
+    let isBusy: Bool
+    let controller: TeamRulesController?
+
+    var body: some View {
+        KitSection {
+            KitGroup {
+                KitRow(
+                    title: sidecarText("team_rules_unlock"),
+                    end: .toggle(isOn: TeamRulesWords.isOn(unlock)) { controller?.askComputerUnlock(isOn: $0) },
+                    isEnabled: unlock.reasonId.isEmpty && !isBusy && controller != nil,
+                    isWhole: true
+                )
+            }
+            ForEach(TeamRulesWords.notes(unlock), id: \.self) { KitNote(text: $0).padding(.top, KitSpace.s) }
+        }
+    }
+}
+
 extension View {
     /// The change over the page while there is one.
     func teamRulesChange(_ change: TeamRulesScreen.Change?, controller: TeamRulesController?) -> some View {
@@ -81,7 +105,7 @@ private struct TeamRulesChangeSheet: View {
                         controller?.close(change)
                     },
                     primary: KitAction(
-                        label: String(localized: "Save"),
+                        label: TeamRulesWords.action(change),
                         // nobody agrees to what this app can't say
                         isEnabled: change.stateId == SdkSidecarTeamRulesStepConfirm
                             && TeamRulesWords.effect(change) != nil,

@@ -74,6 +74,9 @@ struct StorageMoveScreen: SidecarScreenValue {
         /// sessions there are
         var waitsForName = ""
         var waitsForCount: Int64 = 0
+        /// while it waits, the repo whose changes on this device wait too, ""
+        /// for none
+        var closedName = ""
         /// an SdkSidecarStorageMovePhase*
         var phaseId = ""
         /// what can't be restored once this device has changed over, and what
@@ -165,6 +168,8 @@ struct StorageMoveScreen: SidecarScreenValue {
         /// an SdkSidecarStorageMoveRepo*
         let stateId: String
         let byteCount: Int64
+        /// changes to it wait until all of it has arrived
+        var isWholeArrival = false
         let text: String
     }
 
@@ -238,6 +243,7 @@ final class StorageMoveController: SidecarScreenController {
                         kindId: $0.kindId,
                         stateId: $0.stateId,
                         byteCount: $0.byteCount,
+                        isWholeArrival: $0.wholeArrival,
                         text: $0.text
                     )
                 }
@@ -326,6 +332,7 @@ private extension StorageMoveScreen.Move {
         }
         waitsForName = move.waitsForName
         waitsForCount = move.waitsForCount
+        closedName = move.closedName
         phaseId = move.phaseId
         trashNames = move.trashNames.map(sidecarStrings) ?? []
         reconnectNames = move.reconnectNames.map(sidecarStrings) ?? []

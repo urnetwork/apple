@@ -49,7 +49,9 @@ private struct AmplifiersPage: View {
                     if let terms = screen.terms {
                         accepted(terms, screen)
                     } else {
-                        KitPageNote(BotReviewWords.problem(screen.review.problemId))
+                        KitPageNote(BotReviewWords.problem(
+                            screen.review.problemId, deviceName: screen.review.problemDeviceName
+                        ))
                         mentor(screen)
                         AmplifiersMemory(onOpen: onMemory)
                         AmplifiersAlwaysOn()

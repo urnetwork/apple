@@ -124,6 +124,8 @@ struct KitShown: Equatable {
     var updatedAt: Date?
     /// the refusal's name, "" for none
     var errorId = ""
+    /// the device that it is about, "" for none
+    var errorDeviceName = ""
 
     /// Before a screen's controller first answers.
     static let loading = KitShown(body: .skeleton)

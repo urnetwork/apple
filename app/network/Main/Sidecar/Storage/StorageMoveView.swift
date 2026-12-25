@@ -130,6 +130,7 @@ private struct StorageMovePage: View {
                 ForEach(Array(StorageMoveWords.notes(move).enumerated()), id: \.offset) { _, note in
                     KitPageNote(note)
                 }
+                KitPageNote(StorageMoveWords.wholeArrivals(screen.repos.rows, in: move))
                 if move.stepId == SdkSidecarStorageMoveStepLost {
                     lost(move)
                 }

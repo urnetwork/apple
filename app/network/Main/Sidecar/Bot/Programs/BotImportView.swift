@@ -150,7 +150,9 @@ private struct BotImportPage: View {
         let isRefused = screen.review.problemId == SdkSidecarReviewProblemRefused
         return KitMessage(
             text: isRefused
-                ? sidecarText("programs_import_unreadable") : BotReviewWords.problem(screen.review.problemId) ?? "",
+                ? sidecarText("programs_import_unreadable") : BotReviewWords.problem(
+                    screen.review.problemId, deviceName: screen.review.problemDeviceName
+                ) ?? "",
             action: isRefused
                 ? KitAction(label: sidecarText("programs_import_file"), run: onChoose)
                 : screen.review.isNotYet

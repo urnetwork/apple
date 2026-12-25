@@ -33,7 +33,8 @@ extension KitShown {
             canRetry: read.canRetry,
             isRefreshing: read.refreshing,
             updatedAt: sidecarDate(millis: read.updatedAtMillis),
-            errorId: read.errorId
+            errorId: read.errorId,
+            errorDeviceName: read.errorDeviceName
         )
     }
 }

@@ -60504,7 +60504,7 @@
       }
     },
     "approval_key_only_device" : {
-      "comment" : "Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On Windows it follows approval_key_hello_lost, in the question before the key is made.",
+      "comment" : "Settings > Privacy, the approval key on Android: a key in the phone's own key store that confirms what the person approves, after their fingerprint, face or the phone's screen lock (PIN, pattern or password). Follows approval_key_screen_lock, in the same paragraph's next line: 'then' is after the screen lock was turned off. The network counts on the lost key until it expires, a year after it was made. On the iPhone it follows approval_key_passcode, whose end is that the passcode was turned off. For phones alone: a computer still approves its own agents' requests without the key (approval_key_only_computer).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -426115,6 +426115,28 @@
         }
       }
     },
+    "go_app_area_internet" : {
+      "comment" : "Go apps: what a Go app may do, a line below its name or the question. It connects to a host of the internet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connects to the internet."
+          }
+        }
+      }
+    },
+    "go_app_area_listen" : {
+      "comment" : "Go apps: what a Go app may do, a line below its name or the question. Other devices of the network connect to it by a name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takes connections from your network’s devices."
+          }
+        }
+      }
+    },
     "go_app_area_mail" : {
       "comment" : "Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. What it is able to do.",
       "localizations" : {
@@ -426469,6 +426491,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "詢問 AI 模型。"
+          }
+        }
+      }
+    },
+    "go_app_area_net" : {
+      "comment" : "Go apps: what one of its files may use (Go's package net): connections in both directions. Each one is still asked for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connects to other computers and takes connections."
           }
         }
       }
@@ -427189,6 +427222,17 @@
         }
       }
     },
+    "go_app_ask_connect" : {
+      "comment" : "Go apps: the question at the first use. {name} = the Go app, {thing} = a host of the internet or a name in the network.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wants to connect to %2$@."
+          }
+        }
+      }
+    },
     "go_app_ask_folder_read" : {
       "comment" : "Android Go apps (T74 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. \"Go\" is the name of the language, \"ur\" the name of a command; keep both. A question to the person. name is the Go app, thing a folder.",
       "localizations" : {
@@ -427543,6 +427587,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 想讀寫資料夾 %2$@。"
+          }
+        }
+      }
+    },
+    "go_app_ask_listen" : {
+      "comment" : "Go apps: the question at the first use. {name} = the Go app, {thing} = the name in the network that others connect to.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wants to take connections as %2$@."
           }
         }
       }
@@ -490167,6 +490222,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "裝置將無法接收新資料，也無法代你操作。已下載的資料會保留。"
+          }
+        }
+      }
+    },
+    "other_device_moving" : {
+      "comment" : "Other devices, removing one: why an ordinary removal is refused. Two rows follow: continue without the device, and lost or stolen. {device} = its name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your storage is still moving from %@. What hasn’t arrived yet is only there, so it can’t be removed now."
           }
         }
       }
@@ -652292,6 +652358,17 @@
         }
       }
     },
+    "storage_move_closed" : {
+      "comment" : "Move storage: below what the move waits for. One folder is closed for changes on this device meanwhile. {name} = the folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes to %@ wait until then. You can read it."
+          }
+        }
+      }
+    },
     "storage_move_device_progress" : {
       "comment" : "In a device's row: how much of its storage has moved. Both are sizes, such as 1.2 GB.",
       "localizations" : {
@@ -668935,6 +669012,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "哪次移動"
+          }
+        }
+      }
+    },
+    "storage_move_whole_arrival" : {
+      "comment" : "Move storage, before the yes: folders that can't be changed while they move. {names} = their names, with commas.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While these move, you can read them, and changes to them wait until all of it has arrived: %@"
           }
         }
       }
@@ -785454,6 +785542,17 @@
         }
       }
     },
+    "team_rules_tests_fail" : {
+      "comment" : "Access rules (TM7): why a switch can’t be turned. The policy holds tests that an admin wrote, and one of them fails, which refuses every save.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A test in the policy fails, so nothing can be saved. Change the test or the rule first."
+          }
+        }
+      }
+    },
     "team_rules_unknown" : {
       "comment" : "Check access (TM7): the answer, over its reason: neither yes nor no.",
       "localizations" : {
@@ -785629,6 +785728,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此裝置無法判斷"
+          }
+        }
+      }
+    },
+    "team_rules_unlock" : {
+      "comment" : "Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. The line beside the switch. Unlock = Windows Hello, Touch ID or the computer’s password. An agent is an AI agent that runs on that computer.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can approve what an agent on their own computer asks for with that computer’s unlock."
+          }
+        }
+      }
+    },
+    "team_rules_unlock_ask_off" : {
+      "comment" : "Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned off. Open requests = those that nobody has answered yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A computer’s unlock then approves nothing, open requests included. Those stay open for the person’s other devices."
+          }
+        }
+      }
+    },
+    "team_rules_unlock_ask_on" : {
+      "comment" : "Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. In the question before it is turned on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can then approve with their computer’s unlock. It counts for the one request that they see."
+          }
+        }
+      }
+    },
+    "team_rules_unlock_note" : {
+      "comment" : "Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below the line, always.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is Windows Hello, Touch ID or the computer’s password, for one request at a time. When it’s off, another device of the person has to approve."
+          }
+        }
+      }
+    },
+    "team_rules_unlock_on_except" : {
+      "comment" : "Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is on and some rules say otherwise. Proof = how a person shows that it is they who approve.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some rules name their own proofs, and those take no unlock. The switch doesn’t change them."
+          }
+        }
+      }
+    },
+    "team_rules_unlock_some" : {
+      "comment" : "Access rules (TM7): the switch for approving with a computer’s own unlock, below the one for own Bot sessions. Below it while it is off and some rules say otherwise.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some rules still take a computer’s unlock. The switch doesn’t change them."
           }
         }
       }

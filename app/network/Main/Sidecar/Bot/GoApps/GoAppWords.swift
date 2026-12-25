@@ -148,8 +148,33 @@ enum GoAppWords {
         case SdkSidecarGoAppAreaEnclaves: return sidecarText("go_app_area_enclaves")
         case SdkSidecarGoAppAreaModels: return sidecarText("go_app_area_models")
         case SdkSidecarGoAppAreaDial: return sidecarText("go_app_area_dial")
-        default: return sidecarText("go_app_area_other", sidecarName(area.name.isEmpty ? area.id : area.name))
+        default: break
         }
+        switch networkArea(area) {
+        case .internet: return sidecarText("go_app_area_internet")
+        case .listen: return sidecarText("go_app_area_listen")
+        case .net: return sidecarText("go_app_area_net")
+        case .dial, nil:
+            return sidecarText("go_app_area_other", sidecarName(area.name.isEmpty ? area.id : area.name))
+        }
+    }
+
+    /// What a Go app connects with. The sdk has a name of its own for the
+    /// network's devices alone, and gives the others by the core's.
+    private enum NetworkArea: String {
+        /// a host of the internet
+        case internet
+        /// a name of the network, to connect to
+        case dial
+        /// a name of the network, that others connect to
+        case listen
+        /// both directions, of a file's own list
+        case net
+    }
+
+    private static func networkArea(_ area: GoAppScreen.Area) -> NetworkArea? {
+        if area.id == SdkSidecarGoAppAreaDial { return .dial }
+        return area.id == SdkSidecarGoAppAreaOther ? NetworkArea(rawValue: area.name) : nil
     }
 
     /// An answer, and what was answered. One that this app doesn't know keeps
@@ -214,7 +239,12 @@ enum GoAppWords {
             return question.accessIds.contains(SdkSidecarGoAppAccessReadWrite)
                 ? sidecarText("go_app_ask_folder_write", app, thing) : sidecarText("go_app_ask_folder_read", app, thing)
         case SdkSidecarGoAppAreaMail: return sidecarText("go_app_ask_mail", app, thing)
-        default: return sidecarText("go_app_ask_thing", app, thing)
+        default: break
+        }
+        switch networkArea(question.area) {
+        case .internet, .dial: return sidecarText("go_app_ask_connect", app, thing)
+        case .listen: return sidecarText("go_app_ask_listen", app, thing)
+        case .net, nil: return sidecarText("go_app_ask_thing", app, thing)
         }
     }
 

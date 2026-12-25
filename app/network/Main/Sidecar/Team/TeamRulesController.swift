@@ -73,6 +73,16 @@ struct TeamRulesScreen: SidecarScreenValue {
         let reasonId: String
     }
 
+    /// The switch for approving with a computer's own unlock.
+    struct ComputerUnlock {
+        /// an SdkSidecarTeamUnlock*, "" where it isn't known
+        let stateId: String
+        /// why it can't be changed here, "" where it can
+        let reasonId: String
+        /// how many rules say otherwise than the switch, which leaves them alone
+        let ruleCount: Int64
+    }
+
     /// A person or a device, as a change names them.
     struct Subject {
         let memberId: String
@@ -151,8 +161,9 @@ struct TeamRulesScreen: SidecarScreenValue {
     /// A change of the rules, shown whole before it is saved.
     struct Change {
         let id: Int64
-        /// an SdkSidecarTeamRulesOwnSessions*, SdkSidecarTeamRulesEdits,
-        /// SdkSidecarTeamRulesPeople or SdkSidecarTeamRulesStart
+        /// an SdkSidecarTeamRulesOwnSessions* or Unlock*,
+        /// SdkSidecarTeamRulesEdits, SdkSidecarTeamRulesPeople or
+        /// SdkSidecarTeamRulesStart
         let changeId: String
         /// an SdkSidecarTeamRulesStep*
         let stateId: String
@@ -266,6 +277,7 @@ struct TeamRulesScreen: SidecarScreenValue {
     /// somebody wrote the policy, else it is the one every Team starts with
     var hasPolicy = false
     var ownSessions: OwnSessions?
+    var computerUnlock: ComputerUnlock?
     var change: Change?
     /// why the rules can't be changed here, "" where they can
     var editReasonId = SdkSidecarViewNotBuilt
@@ -341,6 +353,9 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             next.signedAt = sidecarDate(millis: snapshot.asOfMillis)
             next.hasPolicy = snapshot.hasPolicy
             next.ownSessions = snapshot.ownSessions.map { .init(stateId: $0.stateId, reasonId: $0.editReasonId) }
+            next.computerUnlock = snapshot.computerUnlock.map {
+                .init(stateId: $0.stateId, reasonId: $0.editReasonId, ruleCount: $0.ruleCount)
+            }
             next.change = snapshot.change.map(Self.change)
             next.editReasonId = snapshot.editReasonId
             next.draft = TeamRulesDraft(snapshot.draft)
@@ -536,6 +551,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
 
     /// Works out what it changes, and shows that to be confirmed.
     func askOwnSessions(isOn: Bool) { rules.openOwnSessions(isOn) }
+    func askComputerUnlock(isOn: Bool) { rules.openComputerUnlock(isOn) }
     func confirm(_ change: TeamRulesScreen.Change) { rules.confirmChange(change.id) }
     func close(_ change: TeamRulesScreen.Change) { rules.closeChange(change.id) }
 

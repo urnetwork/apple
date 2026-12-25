@@ -158,11 +158,27 @@ enum TeamRulesWords {
     }
 
     private static func reason(_ own: TeamRulesScreen.OwnSessions) -> String? {
-        switch own.reasonId {
-        case SdkSidecarTeamOwnSessionsEnclavesOff: return sidecarText("team_rules_enclaves_off")
-        case SdkSidecarTeamRulesNoPolicy: return sidecarText("team_rules_no_policy")
-        default: return TeamWords.reason(own.reasonId)
-        }
+        own.reasonId == SdkSidecarTeamOwnSessionsEnclavesOff
+            ? sidecarText("team_rules_enclaves_off") : switchReason(own.reasonId)
+    }
+
+    private static func switchReason(_ reasonId: String) -> String? {
+        reasonId == SdkSidecarTeamRulesNoPolicy ? sidecarText("team_rules_no_policy") : TeamWords.reason(reasonId)
+    }
+
+    // MARK: the switch for approving with a computer's own unlock
+
+    static func isOn(_ unlock: TeamRulesScreen.ComputerUnlock) -> Bool { unlock.stateId == SdkSidecarTeamUnlockOn }
+
+    /// Under the switch: what an unlock is, the rules that say otherwise, and
+    /// why it can't be changed.
+    static func notes(_ unlock: TeamRulesScreen.ComputerUnlock) -> [String] {
+        [
+            sidecarText("team_rules_unlock_note"),
+            unlock.stateId == SdkSidecarTeamUnlockSome ? sidecarText("team_rules_unlock_some") : nil,
+            isOn(unlock) && 0 < unlock.ruleCount ? sidecarText("team_rules_unlock_on_except") : nil,
+            switchReason(unlock.reasonId),
+        ].compactMap { $0 }
     }
 
     // MARK: a change of the rules
@@ -173,7 +189,18 @@ enum TeamRulesWords {
         switch change.changeId {
         case SdkSidecarTeamRulesOwnSessionsOn: return sidecarText("team_rules_own_sessions")
         case SdkSidecarTeamRulesOwnSessionsOff: return sidecarText("team_rules_own_sessions_off")
+        case SdkSidecarTeamRulesUnlockOn: return sidecarText("team_rules_unlock_ask_on")
+        case SdkSidecarTeamRulesUnlockOff: return sidecarText("team_rules_unlock_ask_off")
         default: return nil
+        }
+    }
+
+    /// The button that agrees to it.
+    static func action(_ change: TeamRulesScreen.Change) -> String {
+        switch change.changeId {
+        case SdkSidecarTeamRulesUnlockOn: return sidecarText("turn_on")
+        case SdkSidecarTeamRulesUnlockOff: return sidecarText("turn_off")
+        default: return String(localized: "Save")
         }
     }
 
@@ -183,6 +210,7 @@ enum TeamRulesWords {
         case SdkSidecarTeamRulesErrorDevice: return sidecarText("team_rules_not_here")
         case SdkSidecarTeamOwnSessionsEnclavesOff: return sidecarText("team_rules_enclaves_off")
         case SdkSidecarTeamRulesNoPolicy: return sidecarText("team_rules_no_policy")
+        case SdkSidecarTeamRulesErrorTests: return sidecarText("team_rules_tests_fail")
         default: return TeamSignatureWords.refusal(change.errorId, presenceId: change.presenceId)
         }
     }

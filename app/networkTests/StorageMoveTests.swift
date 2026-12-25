@@ -469,6 +469,29 @@ struct StorageMoveTests {
         #expect(StorageMoveWords.notes(move { $0.stepId = SdkSidecarStorageMoveStepDone }).isEmpty)
     }
 
+    /// What can only be read meanwhile: one repo while the move waits, and
+    /// before the yes each whose changes wait until it is there.
+    @Test func whatIsClosedMeanwhileIsNamed() {
+        var waiting = move { $0.stepId = SdkSidecarStorageMoveStepMoving }
+        waiting.closedName = "notes"
+        #expect(StorageMoveWords.notes(waiting).first == sidecarText("storage_move_closed", sidecarName("notes")))
+
+        func repo(_ name: String, isWhole: Bool) -> StorageMoveScreen.Repo {
+            .init(
+                id: name, version: 1, name: name, kindId: "general", stateId: "", byteCount: 1, isWholeArrival: isWhole,
+                text: ""
+            )
+        }
+        let asked = move {
+            $0.stepId = SdkSidecarStorageMoveStepReview
+            $0.canStart = true
+        }
+        let words = StorageMoveWords.wholeArrivals([repo("notes", isWhole: true), repo("photos", isWhole: false)], in: asked)
+        #expect(words?.contains("notes") == true && words?.contains("photos") == false)
+        #expect(StorageMoveWords.wholeArrivals([repo("photos", isWhole: false)], in: asked) == nil)
+        #expect(StorageMoveWords.wholeArrivals([repo("notes", isWhole: true)], in: waiting) == nil)
+    }
+
     // MARK: a device that is lost
 
     @Test func goingOnWithoutADeviceSaysWhatIsGone() {

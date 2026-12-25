@@ -30,6 +30,8 @@ struct BotReview {
     var stageId = SdkSidecarReviewStageForm
     /// an SdkSidecarReviewProblem*, "" for none
     var problemId = ""
+    /// the device that it is about, "" for none
+    var problemDeviceName = ""
     var isReviewing = false
     var isActing = false
     var canReview = false
@@ -61,6 +63,7 @@ extension BotReview {
         version = review.version
         stageId = review.stage
         problemId = review.problem
+        problemDeviceName = review.problemDeviceName
         isReviewing = review.reviewing
         isActing = review.acting
         canReview = review.canReview
@@ -165,7 +168,7 @@ struct BotReviewFoot: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
-            if let problem = BotReviewWords.problem(review.problemId) {
+            if let problem = BotReviewWords.problem(review.problemId, deviceName: review.problemDeviceName) {
                 BotReviewProblem(text: problem)
             }
             if !review.isPending, !review.isDone, !review.isNotYet {
@@ -234,7 +237,7 @@ enum BotReviewWords {
     }
 
     /// Why a review or its act stopped; nil for nothing.
-    static func problem(_ problemId: String) -> String? {
+    static func problem(_ problemId: String, deviceName: String = "") -> String? {
         switch problemId {
         case "": return nil
         case SdkSidecarReviewProblemRefused: return sidecarText("review_refused")
@@ -244,7 +247,8 @@ enum BotReviewWords {
         case SdkSidecarReviewProblemNotYet: return notYet
         case SdkSidecarReviewProblemUnavailable: return sidecarText("sidecar_state_unavailable")
         case SdkSidecarReviewProblemNotAllowed: return sidecarText("models_not_allowed")
-        default: return sidecarText("connected_apps_unconfirmed")
+        default:
+            return StorageWords.notReady(problemId, deviceName: deviceName) ?? sidecarText("connected_apps_unconfirmed")
         }
     }
 }

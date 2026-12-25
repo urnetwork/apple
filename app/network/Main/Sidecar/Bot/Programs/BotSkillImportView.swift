@@ -284,7 +284,7 @@ private struct BotSkillActFoot: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: KitSpace.s) {
-            if let problem = BotReviewWords.problem(review.problemId) {
+            if let problem = BotReviewWords.problem(review.problemId, deviceName: review.problemDeviceName) {
                 BotReviewProblem(text: problem)
             }
             if screen.resultId.isEmpty, !review.isNotYet {

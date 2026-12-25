@@ -284,6 +284,9 @@ private struct TeamRulesList: View {
         if let own = screen.ownSessions, !own.stateId.isEmpty {
             TeamOwnSessionsSection(own: own, isBusy: screen.change != nil, controller: controller)
         }
+        if let unlock = screen.computerUnlock, !unlock.stateId.isEmpty {
+            TeamComputerUnlockSection(unlock: unlock, isBusy: screen.change != nil, controller: controller)
+        }
         // the rules' own title, over what narrows them
         KitSection(title: sidecarText("team_rules_rules")) {
             KitGroup {

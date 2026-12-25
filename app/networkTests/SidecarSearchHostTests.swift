@@ -32,7 +32,7 @@ struct SidecarSearchHostTests {
     private final class Sidecar {
         let id: Int64
         var search: Search?
-        var changed: (() -> Void)?
+        var changed: (@MainActor () -> Void)?
 
         init(_ id: Int64, search: Search? = nil) {
             self.id = id

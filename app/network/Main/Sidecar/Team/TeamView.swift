@@ -120,9 +120,7 @@ private struct TeamPage: View {
     private var network: some View {
         switch screen.accountId {
         case SdkSidecarTeamAccountPersonal:
-            KitSection {
-                KitPlainText(text: sidecarText("team_create_features"))
-            }
+            // the plan's page says what a Team adds
             KitSection {
                 KitGroup {
                     KitRow(title: sidecarText("team_plan_info"), end: .go(), action: { open(.team(.plan)) })

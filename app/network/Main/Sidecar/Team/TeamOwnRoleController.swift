@@ -52,6 +52,12 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         /// they have its access, and not its rights
         let hasAccessOnly: Bool
         let reasonId: String
+        /// as a role change's
+        let addressId: String
+
+        /// Rights can be taken from somebody whose address isn't confirmed, and
+        /// not given to them.
+        var canChange: Bool { reasonId.isEmpty && (addressId.isEmpty || isOn || isChosen) }
     }
 
     /// What one person gains and loses, as the ids of rights.
@@ -59,6 +65,12 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
         let memberId: String
         let email: String
         let isMe: Bool
+        /// what they are in the Team now, an SdkSidecarTeamRole*
+        let roleId: String
+        /// their devices' names, and whether the server confirms the address, as
+        /// a role change's
+        let devices: [String]
+        let addressId: String
         let gains: [String]
         let loses: [String]
     }
@@ -180,7 +192,8 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     private static func holder(_ holder: SdkSidecarTeamRightHolder, version: Int64) -> TeamOwnRoleScreen.Holder {
         .init(
             id: holder.memberId, version: version, email: holder.email, isMe: holder.me, isInRole: holder.inRole,
-            isOn: holder.on, isChosen: holder.chosen, hasAccessOnly: holder.hasAccessOnly, reasonId: holder.reasonId
+            isOn: holder.on, isChosen: holder.chosen, hasAccessOnly: holder.hasAccessOnly, reasonId: holder.reasonId,
+            addressId: holder.addressId
         )
     }
 
@@ -197,7 +210,8 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     static func moves(_ people: SdkSidecarTeamRightsPersonList?) -> [TeamOwnRoleScreen.Move] {
         sidecarValues(people?.len(), { people?.get($0) }) {
             .init(
-                memberId: $0.memberId, email: $0.email, isMe: $0.me,
+                memberId: $0.memberId, email: $0.email, isMe: $0.me, roleId: $0.roleId,
+                devices: $0.devices.map(sidecarStrings) ?? [], addressId: $0.addressId,
                 gains: $0.gains.map(sidecarStrings) ?? [], loses: $0.loses.map(sidecarStrings) ?? []
             )
         }

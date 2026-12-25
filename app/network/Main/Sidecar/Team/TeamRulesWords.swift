@@ -333,10 +333,15 @@ enum TeamRulesWords {
             ? TeamOwnRoleWords.isTold(change.rights) : change.rights.isEmpty
     }
 
+    static func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
+        isTold(change) && (change.rights.isEmpty || TeamOwnRoleWords.canSign(change.rights))
+    }
+
     /// Why this person can't sign it here; nil where nothing is in the way.
     static func reason(_ change: TeamRulesScreen.Waiting) -> String? {
         switch change.reasonId {
         case "" where !isTold(change): return sidecarText("team_change_not_shown")
+        case "" where !canSign(change): return sidecarText("team_address_unconfirmed")
         case SdkSidecarTeamChangeSigned: return sidecarText("team_change_signed")
         case SdkSidecarTeamChangeNotCounted: return sidecarText("team_change_not_counted")
         case SdkSidecarTeamChangeNotShown: return sidecarText("team_change_not_shown")

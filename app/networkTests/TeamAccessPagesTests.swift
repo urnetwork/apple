@@ -157,12 +157,27 @@ struct TeamAccessPagesTests {
 
     // MARK: changing a role, and signing another admin's change
 
+    /// An address that the server doesn't confirm is given no role, and can be
+    /// made a Member.
+    @Test func anUnconfirmedAddressIsGivenNoRole() {
+        let step = SdkSidecarTeamStepConfirm, unconfirmed = SdkSidecarTeamAddressUnconfirmed
+        #expect(!roleChange(step, to: SdkSidecarTeamRoleAdmin).isRefusedForAddress)
+        #expect(roleChange(step, to: SdkSidecarTeamRoleAdmin, addressId: unconfirmed).isRefusedForAddress)
+        #expect(!roleChange(step, to: SdkSidecarTeamRoleMember, addressId: unconfirmed).isRefusedForAddress)
+        #expect(
+            roleChange(step, to: SdkSidecarTeamRoleAdmin).asked
+                != roleChange(step, to: SdkSidecarTeamRoleAdmin, addressId: unconfirmed).asked
+        )
+    }
+
     private func roleChange(
         _ stateId: String, to roleId: String = SdkSidecarTeamRoleMember, signatures: Int64 = 1,
-        needed: (before: Int64, after: Int64)? = nil, replacesWaiting: Bool = false, endsInvites: Bool = false
+        needed: (before: Int64, after: Int64)? = nil, replacesWaiting: Bool = false, endsInvites: Bool = false,
+        addressId: String = ""
     ) -> TeamPeopleScreen.RoleChange {
         .init(
-            id: 1, memberId: "m", email: "ada@example.com", stateId: stateId, choices: [roleId],
+            id: 1, memberId: "m", email: "ada@example.com", devices: [], addressId: addressId, stateId: stateId,
+            choices: [roleId],
             fromRoleId: SdkSidecarTeamRoleAdmin, toRoleId: roleId, signaturesNeeded: signatures, needed: needed,
             replacesWaiting: replacesWaiting, endsInvites: endsInvites, endsAt: nil, signatureId: "", errorId: "",
             presenceId: ""
@@ -225,8 +240,8 @@ struct TeamAccessPagesTests {
     private func waiting(signed: Int64, of needed: Int64, reasonId: String = "") -> TeamRulesScreen.Waiting {
         .init(
             id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
-            roles: [], rights: [], roleName: "", needed: nil, signers: [], signedCount: signed, neededCount: needed, endsAt: nil,
-            waitsForTime: false, reasonId: reasonId
+            roles: [], rights: [], roleName: "", needed: nil, signers: [], signedCount: signed, neededCount: needed,
+            endsAt: nil, waitsForTime: false, reasonId: reasonId
         )
     }
 

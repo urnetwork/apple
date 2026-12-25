@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import URnetworkSdk
 
 extension View {
     /// The foot while there is a draft, and the question before it is thrown
@@ -81,7 +82,11 @@ enum TeamRulesDraftWords {
         [
             sidecarText("team_rules_unsaved", draft.editCount.formatted()),
             0 < draft.conflictCount ? sidecarText("team_rules_conflicts", draft.conflictCount.formatted()) : nil,
-            0 < draft.conflictCount ? nil : TeamWords.reason(draft.reviewReasonId),
+            0 < draft.conflictCount ? nil : reason(draft.reviewReasonId),
         ].compactMap { $0 }
+    }
+
+    private static func reason(_ id: String) -> String? {
+        id == SdkSidecarTeamRulesRoleName ? sidecarText("team_own_role_name_first") : TeamWords.reason(id)
     }
 }

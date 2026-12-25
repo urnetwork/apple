@@ -41,9 +41,38 @@ struct TeamOwnRoleTests {
 
     // MARK: what is signed
 
-    private func move(gains: [String] = [], loses: [String] = [], email: String = "ada@example.com")
-        -> TeamOwnRoleScreen.Move {
-        .init(memberId: "0190-member", email: email, isMe: false, gains: gains, loses: loses)
+    private func move(
+        gains: [String] = [], loses: [String] = [], email: String = "ada@example.com", devices: [String] = [],
+        addressId: String = ""
+    ) -> TeamOwnRoleScreen.Move {
+        .init(
+            memberId: "0190-member", email: email, isMe: false, roleId: SdkSidecarTeamRoleMember, devices: devices,
+            addressId: addressId, gains: gains, loses: loses
+        )
+    }
+
+    /// An address that the server doesn't confirm could be a colleague's, set by
+    /// somebody who edits the rules. It gets nothing, and can lose what it has.
+    @Test func anUnconfirmedAddressIsGivenNothing() {
+        let unconfirmed = SdkSidecarTeamAddressUnconfirmed
+        #expect(TeamOwnRoleWords.canSign([move(gains: [SdkSidecarTeamRightRead])]))
+        #expect(!TeamOwnRoleWords.canSign([move(gains: [SdkSidecarTeamRightRead], addressId: unconfirmed)]))
+        #expect(TeamOwnRoleWords.canSign([move(loses: [SdkSidecarTeamRightRead], addressId: unconfirmed)]))
+        // one of them is enough, and a reason of a newer sdk is too
+        #expect(!TeamOwnRoleWords.canSign([
+            move(gains: [SdkSidecarTeamRightRead]), move(gains: [SdkSidecarTeamRightRead], addressId: "new"),
+        ]))
+        let waits = waiting(
+            SdkSidecarTeamChangeRoleRights, rights: [move(gains: [SdkSidecarTeamRightKeys], addressId: unconfirmed)]
+        )
+        #expect(!TeamRulesWords.canSign(waits) && TeamRulesWords.reason(waits) != nil)
+    }
+
+    /// Whom it is about is said by more than the address.
+    @Test func aPersonsLinesNameTheirRoleAndDevices() {
+        let lines = TeamOwnRoleWords.lines(move(gains: [SdkSidecarTeamRightRead], devices: ["Ada's laptop"]))
+        #expect(lines.contains("Ada's laptop") && lines.contains(TeamWords.role(SdkSidecarTeamRoleMember)))
+        #expect(TeamOwnRoleWords.asked([move(devices: ["a"])]) != TeamOwnRoleWords.asked([move(devices: ["b"])]))
     }
 
     /// Nobody signs for a person or a right that the page can't name.
@@ -83,20 +112,20 @@ struct TeamOwnRoleTests {
 
     @Test func aPersonsLinesSayWhatTheyGetAndLose() {
         let both = TeamOwnRoleWords.lines(move(gains: [SdkSidecarTeamRightRead], loses: [SdkSidecarTeamRightKeys]))
-        #expect(both.split(separator: "\n").count == 2)
+        #expect(both.split(separator: "\n").count == 3)
         // without an address the id says who it is
-        #expect(TeamOwnRoleWords.lines(move(gains: [SdkSidecarTeamRightRead], email: ""))
-            .split(separator: "\n").count == 2)
+        #expect(TeamOwnRoleWords.lines(move(gains: [SdkSidecarTeamRightRead], email: "")).contains("0190"))
     }
 
     // MARK: who has them
 
     private func holder(
-        inRole: Bool = true, on: Bool = false, chosen: Bool = false, accessOnly: Bool = false, reason: String = ""
+        inRole: Bool = true, on: Bool = false, chosen: Bool = false, accessOnly: Bool = false, reason: String = "",
+        addressId: String = ""
     ) -> TeamOwnRoleScreen.Holder {
         .init(
             id: "0190-member", version: 1, email: "ada@example.com", isMe: false, isInRole: inRole, isOn: on,
-            isChosen: chosen, hasAccessOnly: accessOnly, reasonId: reason
+            isChosen: chosen, hasAccessOnly: accessOnly, reasonId: reason, addressId: addressId
         )
     }
 
@@ -106,6 +135,15 @@ struct TeamOwnRoleTests {
         let left = TeamOwnRoleWords.facts(holder(inRole: false, on: true, chosen: true))
         #expect(access != nil && left != nil && access != left)
         #expect(TeamOwnRoleWords.facts(holder(reason: SdkSidecarTeamRightNoDevice)) != nil)
+    }
+
+    /// Somebody whose address isn't confirmed can only lose the rights.
+    @Test func anUnconfirmedHolderCanOnlyBeTakenOut() {
+        let unconfirmed = SdkSidecarTeamAddressUnconfirmed
+        #expect(!holder(addressId: unconfirmed).canChange)
+        #expect(holder(on: true, chosen: true, addressId: unconfirmed).canChange)
+        #expect(holder().canChange && !holder(reason: SdkSidecarTeamRightNoDevice).canChange)
+        #expect(TeamOwnRoleWords.facts(holder(addressId: unconfirmed)) != nil)
     }
 
     @Test func aSearchFindsByAddressAndByTheStartOfTheId() {

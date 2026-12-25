@@ -487,7 +487,7 @@ private struct TeamWaitingChangePage: View {
     }
 
     private func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
-        change.reasonId.isEmpty && TeamRulesWords.isTold(change) && sign?.isDone != true
+        change.reasonId.isEmpty && TeamRulesWords.canSign(change) && sign?.isDone != true
     }
 
     private func hasFoot(_ change: TeamRulesScreen.Waiting) -> Bool {

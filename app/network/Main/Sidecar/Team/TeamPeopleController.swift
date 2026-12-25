@@ -42,6 +42,11 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let id: Int64
         let memberId: String
         let email: String
+        /// their devices' names: an address alone could be somebody else's
+        let devices: [String]
+        /// SdkSidecarTeamAddressUnconfirmed where the server names somebody else
+        /// for the address, or nobody, else ""
+        let addressId: String
         /// an SdkSidecarTeamStep*
         let stateId: String
         /// SdkSidecarTeamRole*, without the one they have
@@ -63,6 +68,10 @@ struct TeamPeopleScreen: SidecarScreenValue {
         let errorId: String
         let presenceId: String
 
+        /// Nobody whose address isn't confirmed is given a role. Making them a
+        /// Member takes one away.
+        var isRefusedForAddress: Bool { !addressId.isEmpty && toRoleId != SdkSidecarTeamRoleMember }
+
         /// All that Change role decides, which has to have been on the screen.
         /// Nil before it was worked out, and once it is over.
         var asked: [String]? {
@@ -70,7 +79,8 @@ struct TeamPeopleScreen: SidecarScreenValue {
             return [
                 "\(id)", memberId, email, fromRoleId, toRoleId, "\(signaturesNeeded)",
                 "\(needed?.before ?? 0)", "\(needed?.after ?? 0)", "\(replacesWaiting)", "\(endsInvites)",
-            ]
+                addressId,
+            ] + devices
         }
     }
 
@@ -183,7 +193,8 @@ final class TeamPeopleController: SidecarScreenController {
         .init(
             id: change.id_,
             memberId: change.memberId,
-            email: change.email,
+            email: change.email, devices: change.devices.map(sidecarStrings) ?? [],
+            addressId: change.addressId,
             stateId: change.stateId,
             choices: change.choices.map(sidecarStrings) ?? [],
             fromRoleId: change.fromRoleId,
@@ -213,7 +224,9 @@ final class TeamPeopleController: SidecarScreenController {
     func close(_ removal: TeamPeopleScreen.Removal) { people.cancelRemoval(removal.id) }
     func askRole(memberId: String) { people.openRoleChange(memberId) }
     /// Works out what it does, and signs nothing.
-    func choose(roleId: String, for change: TeamPeopleScreen.RoleChange) { people.chooseRole(change.id, roleId: roleId) }
+    func choose(roleId: String, for change: TeamPeopleScreen.RoleChange) {
+        people.chooseRole(change.id, roleId: roleId)
+    }
     func confirm(_ change: TeamPeopleScreen.RoleChange) { people.confirmRoleChange(change.id) }
     func close(_ change: TeamPeopleScreen.RoleChange) { people.cancelRoleChange(change.id) }
 }

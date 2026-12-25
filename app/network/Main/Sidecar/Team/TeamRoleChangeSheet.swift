@@ -21,6 +21,10 @@ struct TeamRoleChangeSheet: View {
     var body: some View {
         KitSheet(heading: heading, request: change.asked.map { AnyHashable($0) }) {
             KitPageNote(TeamWords.personId(change.email, id: change.memberId))
+            KitPageNote(TeamWords.devices(change.devices))
+            if !change.addressId.isEmpty, !isDone {
+                KitSection { KitMessage(text: sidecarText("team_address_unconfirmed"), isInCard: true) }
+            }
             if isDone {
                 TeamSigned(signatureId: change.signatureId, done: done, endsAt: change.endsAt)
             } else {
@@ -38,7 +42,7 @@ struct TeamRoleChangeSheet: View {
                     },
                     primary: KitAction(
                         label: sidecarText("team_role_change"),
-                        isEnabled: change.stateId == SdkSidecarTeamStepConfirm,
+                        isEnabled: change.stateId == SdkSidecarTeamStepConfirm && !change.isRefusedForAddress,
                         needsAll: true
                     ) { controller?.confirm(change) },
                     isBusy: isSending
@@ -161,6 +165,7 @@ enum TeamSignatureWords {
         case SdkSidecarTeamErrorLastOwner: return sidecarText("team_role_change_last_owner")
         case SdkSidecarTeamErrorMemberFirst: return sidecarText("team_role_change_member_first")
         case SdkSidecarTeamErrorNoDevice: return sidecarText("team_role_change_no_device")
+        case SdkSidecarTeamErrorAddress: return sidecarText("team_address_unconfirmed")
         case SdkSidecarTeamErrorTooFewAdmins: return sidecarText("team_role_change_too_few")
         case SdkSidecarTeamErrorPresence:
             return PresenceWords.text(presenceId) ?? sidecarText("approval_key_failed")

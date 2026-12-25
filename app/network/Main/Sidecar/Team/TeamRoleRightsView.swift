@@ -48,7 +48,7 @@ private struct TeamRoleRightsPage: View {
                 title: TeamWords.person(holder.email),
                 supporting: TeamOwnRoleWords.facts(holder),
                 end: .toggle(isOn: holder.isChosen) { controller?.choose(holder, isOn: $0) },
-                isEnabled: holder.reasonId.isEmpty && controller != nil,
+                isEnabled: holder.canChange && controller != nil,
                 isWhole: true
             )
         } head: {
@@ -165,7 +165,8 @@ private struct TeamRightsChangeSheet: View {
                         },
                         primary: KitAction(
                             label: String(localized: "Change"),
-                            isEnabled: change.stateId == SdkSidecarTeamStepConfirm && isTold,
+                            isEnabled: change.stateId == SdkSidecarTeamStepConfirm
+                                && TeamOwnRoleWords.canSign(change.people),
                             needsAll: true
                         ) { controller?.confirm(change) },
                         isBusy: isSending

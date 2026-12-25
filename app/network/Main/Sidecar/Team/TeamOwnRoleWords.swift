@@ -40,6 +40,7 @@ enum TeamOwnRoleWords {
         case SdkSidecarTeamRightNeedsRead: return sidecarText("team_right_needs_read")
         case SdkSidecarTeamRightNoPeople: return sidecarText("team_right_no_people")
         case SdkSidecarTeamRightNoDevice: return sidecarText("team_right_no_device")
+        case SdkSidecarTeamRightNotSaved: return sidecarText("team_right_not_saved")
         case SdkSidecarTeamRightOff: return sidecarText("team_right_off")
         default: return TeamWords.reason(id)
         }
@@ -55,6 +56,7 @@ enum TeamOwnRoleWords {
                 ? sidecarText("team_right_access_only")
                 : holder.isOn && !holder.isInRole ? sidecarText("team_right_left_role") : nil,
             reason(holder.reasonId),
+            holder.addressId.isEmpty ? nil : sidecarText("team_address_unconfirmed"),
         ])
     }
 
@@ -73,7 +75,10 @@ enum TeamOwnRoleWords {
             KitRules.facts([
                 person.isMe ? sidecarText("team_people_you") : nil,
                 TeamWords.personId(person.email, id: person.memberId),
+                person.roleId.isEmpty ? nil : TeamWords.role(person.roleId),
             ]),
+            TeamWords.devices(person.devices),
+            person.addressId.isEmpty ? nil : sidecarText("team_address_unconfirmed"),
             rights(person.gains).map { sidecarText("team_right_gains", $0) },
             rights(person.loses).map { sidecarText("team_right_loses", $0) },
         ].compactMap { $0 }.joined(separator: "\n")
@@ -86,6 +91,12 @@ enum TeamOwnRoleWords {
             let moved = person.gains + person.loses
             return !moved.isEmpty && moved.allSatisfy { right($0) != nil }
         }
+    }
+
+    /// What a person can sign for: all of it is told, and nobody gets a right
+    /// whose address the server doesn't confirm.
+    static func canSign(_ people: [TeamOwnRoleScreen.Move]) -> Bool {
+        isTold(people) && people.allSatisfy { $0.addressId.isEmpty || $0.gains.isEmpty }
     }
 
     static func notes(_ change: TeamOwnRoleScreen.RightsChange) -> [String] {

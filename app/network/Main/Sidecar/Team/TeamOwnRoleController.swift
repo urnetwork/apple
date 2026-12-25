@@ -162,8 +162,9 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     func close() { role.close() }
 
     func read(after held: TeamOwnRoleScreen?) -> TeamOwnRoleScreen? {
+        // its lists come whole each time
         let screen = sidecarRead(
-            after: held, from: TeamOwnRoleScreen(), since: role.getSnapshotSince
+            after: held, from: TeamOwnRoleScreen(), since: { _ in role.getSnapshot() }
         ) { next, snapshot in
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)

@@ -193,7 +193,7 @@ final class TeamPeopleController: SidecarScreenController {
         .init(
             id: change.id_,
             memberId: change.memberId,
-            email: change.email, devices: change.devices.map(sidecarStrings) ?? [],
+            email: change.email, devices: TeamRulesController.names(change.devices),
             addressId: change.addressId,
             stateId: change.stateId,
             choices: change.choices.map(sidecarStrings) ?? [],

@@ -237,10 +237,32 @@ struct TeamAccessPagesTests {
         #expect(TeamSignatureWords.ends(SdkSidecarTeamSignatureDone, at: end) == nil)
     }
 
-    private func waiting(signed: Int64, of needed: Int64, reasonId: String = "") -> TeamRulesScreen.Waiting {
+    /// The second admin is told whose address isn't confirmed, and signs nothing
+    /// that gives them a role.
+    @Test func aWaitingRoleForAnUnconfirmedAddressIsNotSigned() {
+        func change(after: String, addressId: String) -> TeamRulesScreen.Waiting {
+            waiting(signed: 1, of: 2, roles: [
+                .init(
+                    person: nil, before: SdkSidecarTeamRoleAuditor, after: after, devices: ["Ada's laptop"],
+                    addressId: addressId
+                ),
+            ])
+        }
+        let unconfirmed = SdkSidecarTeamAddressUnconfirmed
+        #expect(TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleAdmin, addressId: "")))
+        #expect(!TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleAdmin, addressId: unconfirmed)))
+        #expect(TeamRulesWords.reason(change(after: SdkSidecarTeamRoleAdmin, addressId: unconfirmed)) != nil)
+        #expect(TeamRulesWords.canSign(change(after: SdkSidecarTeamRoleMember, addressId: unconfirmed)))
+        let facts = TeamRulesWords.facts(change(after: SdkSidecarTeamRoleAdmin, addressId: ""))
+        #expect(facts.contains { $0.value.contains("Ada's laptop") })
+    }
+
+    private func waiting(
+        signed: Int64, of needed: Int64, reasonId: String = "", roles: [TeamRulesScreen.RoleChange] = []
+    ) -> TeamRulesScreen.Waiting {
         .init(
             id: "1", changeId: SdkSidecarTeamChangeRoles, subject: nil, roleId: "", tags: [], isCompromised: false,
-            roles: [], rights: [], roleName: "", needed: nil, signers: [], signedCount: signed, neededCount: needed,
+            roles: roles, rights: [], roleName: "", needed: nil, signers: [], signedCount: signed, neededCount: needed,
             endsAt: nil, waitsForTime: false, reasonId: reasonId
         )
     }

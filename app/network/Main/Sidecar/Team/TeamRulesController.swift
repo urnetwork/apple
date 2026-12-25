@@ -190,6 +190,14 @@ struct TeamRulesScreen: SidecarScreenValue {
         /// SdkSidecarTeamRole*
         let before: String
         let after: String
+        /// their devices' names, and SdkSidecarTeamAddressUnconfirmed where the
+        /// server doesn't confirm the address
+        let devices: [String]
+        let addressId: String
+
+        /// Nobody whose address isn't confirmed is given a role. Making them a
+        /// Member takes one away.
+        var isRefusedForAddress: Bool { !addressId.isEmpty && after != SdkSidecarTeamRoleMember }
     }
 
     /// An admins' change that waits for another admin.
@@ -308,7 +316,9 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     func close() { rules.close() }
 
     func read(after held: TeamRulesScreen?) -> TeamRulesScreen? {
-        let screen = sidecarRead(after: held, from: TeamRulesScreen(), since: rules.getSnapshotSince) { next, snapshot in
+        let screen = sidecarRead(
+            after: held, from: TeamRulesScreen(), since: rules.getSnapshotSince
+        ) { next, snapshot in
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.signedAt = sidecarDate(millis: snapshot.asOfMillis)
@@ -439,6 +449,11 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
         }
     }
 
+    /// Of a person's devices, those that have one.
+    static func names(_ devices: SdkSidecarTeamAccessSubjectList?) -> [String] {
+        subjects(devices).map(\.deviceName).filter { !$0.isEmpty }
+    }
+
     static func subjects(_ list: SdkSidecarTeamAccessSubjectList?) -> [TeamRulesScreen.Subject] {
         sidecarValues(list?.len(), { list?.get($0) }, subject)
     }
@@ -452,7 +467,10 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             tags: change.tags.map(sidecarStrings) ?? [],
             isCompromised: change.compromised,
             roles: sidecarValues(change.roles?.len(), { change.roles?.get($0) }) {
-                .init(person: $0.person.map(subject), before: $0.beforeRoleId, after: $0.afterRoleId)
+                .init(
+                    person: $0.person.map(subject), before: $0.beforeRoleId, after: $0.afterRoleId,
+                    devices: names($0.devices), addressId: $0.addressId
+                )
             },
             rights: TeamOwnRoleController.moves(change.people),
             roleName: change.roleName,

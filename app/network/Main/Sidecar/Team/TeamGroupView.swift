@@ -172,6 +172,8 @@ enum TeamGroupWords {
             TeamRuleEditorWords.mark(person.markId),
             person.isMe ? sidecarText("team_people_you") : nil,
             person.isGone ? sidecarText("team_rule_person_gone") : nil,
+            // one who left has no address at the server either
+            person.addressId.isEmpty || person.isGone ? nil : sidecarText("team_address_unconfirmed"),
         ])
     }
 

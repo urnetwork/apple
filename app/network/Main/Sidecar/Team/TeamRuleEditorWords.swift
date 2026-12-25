@@ -131,6 +131,7 @@ enum TeamRuleEditorWords {
         case SdkSidecarTeamRuleProblemLimit: return sidecarText("team_rule_bad_limit")
         case SdkSidecarTeamRuleProblemDirectory: return sidecarText("team_rule_bad_directory")
         case SdkSidecarTeamRuleProblemRole: return sidecarText("team_rule_bad_role")
+        case SdkSidecarTeamErrorAddressUnconfirmed: return sidecarText("team_address_unconfirmed")
         default: return sidecarText("team_rule_bad_other")
         }
     }

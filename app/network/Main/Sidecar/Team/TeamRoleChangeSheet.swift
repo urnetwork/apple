@@ -165,7 +165,7 @@ enum TeamSignatureWords {
         case SdkSidecarTeamErrorLastOwner: return sidecarText("team_role_change_last_owner")
         case SdkSidecarTeamErrorMemberFirst: return sidecarText("team_role_change_member_first")
         case SdkSidecarTeamErrorNoDevice: return sidecarText("team_role_change_no_device")
-        case SdkSidecarTeamErrorAddress: return sidecarText("team_address_unconfirmed")
+        case SdkSidecarTeamErrorAddressUnconfirmed: return sidecarText("team_address_unconfirmed")
         case SdkSidecarTeamErrorTooFewAdmins: return sidecarText("team_role_change_too_few")
         case SdkSidecarTeamErrorPresence:
             return PresenceWords.text(presenceId) ?? sidecarText("approval_key_failed")

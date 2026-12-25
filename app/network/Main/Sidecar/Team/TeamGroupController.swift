@@ -21,6 +21,9 @@ struct TeamGroupScreen: SidecarScreenValue {
         /// SdkSidecarTeamRulesMarkAdded or SdkSidecarTeamRulesMarkRemoved, ""
         /// for one who is in it now
         let markId: String
+        /// SdkSidecarTeamAddressUnconfirmed where the server names somebody else
+        /// for the address, or nobody, else ""
+        let addressId: String
     }
 
     var version: Int64 = 0
@@ -60,7 +63,9 @@ final class TeamGroupController: SidecarScreenController, TeamRulesDrafting {
     func close() { group.close() }
 
     func read(after held: TeamGroupScreen?) -> TeamGroupScreen? {
-        let screen = sidecarRead(after: held, from: TeamGroupScreen(), since: group.getSnapshotSince) { next, snapshot in
+        let screen = sidecarRead(
+            after: held, from: TeamGroupScreen(), since: group.getSnapshotSince
+        ) { next, snapshot in
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.name = snapshot.role?.name ?? ""
@@ -76,7 +81,7 @@ final class TeamGroupController: SidecarScreenController, TeamRulesDrafting {
                 snapshot.rows?.get(index).map {
                     .init(
                         id: $0.key, version: $0.version, email: $0.email, isMe: $0.me, isGone: $0.gone,
-                        markId: $0.markId
+                        markId: $0.markId, addressId: $0.addressId
                     )
                 }
             }

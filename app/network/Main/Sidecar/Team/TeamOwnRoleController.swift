@@ -211,7 +211,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
         sidecarValues(people?.len(), { people?.get($0) }) {
             .init(
                 memberId: $0.memberId, email: $0.email, isMe: $0.me, roleId: $0.roleId,
-                devices: $0.devices.map(sidecarStrings) ?? [], addressId: $0.addressId,
+                devices: TeamRulesController.names($0.devices), addressId: $0.addressId,
                 gains: $0.gains.map(sidecarStrings) ?? [], loses: $0.loses.map(sidecarStrings) ?? []
             )
         }

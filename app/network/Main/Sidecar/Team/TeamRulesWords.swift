@@ -270,7 +270,11 @@ enum TeamRulesWords {
         for role in change.roles {
             facts.append(KitFact(
                 label: role.person.map(subject) ?? sidecarText("approval_field_member"),
-                value: sidecarText("team_change_from_to", TeamWords.role(role.before), TeamWords.role(role.after))
+                value: [
+                    sidecarText("team_change_from_to", TeamWords.role(role.before), TeamWords.role(role.after)),
+                    TeamWords.devices(role.devices),
+                    role.addressId.isEmpty ? nil : sidecarText("team_address_unconfirmed"),
+                ].compactMap { $0 }.joined(separator: "\n")
             ))
         }
         if let needed = change.needed {
@@ -334,7 +338,8 @@ enum TeamRulesWords {
     }
 
     static func canSign(_ change: TeamRulesScreen.Waiting) -> Bool {
-        isTold(change) && (change.rights.isEmpty || TeamOwnRoleWords.canSign(change.rights))
+        isTold(change) && !change.roles.contains(where: \.isRefusedForAddress)
+            && (change.rights.isEmpty || TeamOwnRoleWords.canSign(change.rights))
     }
 
     /// Why this person can't sign it here; nil where nothing is in the way.

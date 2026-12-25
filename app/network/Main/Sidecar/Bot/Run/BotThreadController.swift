@@ -61,6 +61,9 @@ struct BotThreadScreen: SidecarScreenValue {
     var rows = SidecarRows<BotThreadRow>()
     /// what waits on the person, whole
     var waiting: [BotThreadRow] = []
+    /// an SdkSidecarThreadStopAsking*, "" where no card tells of a device that
+    /// was away
+    var stopAskingId = ""
     var isRunning = false
     /// what the person sent that the agent hasn't taken yet
     var waitingToGo: [String] = []
@@ -340,6 +343,7 @@ final class BotThreadController: SidecarScreenController {
             next.waiting = sidecarValues(snapshot.waiting?.len(), { snapshot.waiting?.get($0) }) { row in
                 waiting.first { row.version != 0 && $0.id == row.key && $0.version == row.version } ?? BotThreadRow(row)
             }
+            next.stopAskingId = snapshot.stopAskingId
             next.isRunning = snapshot.running
             next.waitingToGo = (snapshot.steering.map(sidecarStrings) ?? []) + (snapshot.followUp.map(sidecarStrings) ?? [])
             next.isOlderUnavailable = snapshot.olderUnavailable
@@ -360,6 +364,9 @@ final class BotThreadController: SidecarScreenController {
     func refresh() { thread.refresh() }
     func readOutput(_ key: String, from offset: Int64 = 0) { thread.readOutput(key, offset: offset) }
     func closeOutput() { thread.closeOutput() }
+    /// Answers no card: from now on nothing waits because of the device that was
+    /// away.
+    func stopAskingAway() { thread.stopAskingAway() }
 
     // what goes to the agent of another harness, which `told` says the fate of
 

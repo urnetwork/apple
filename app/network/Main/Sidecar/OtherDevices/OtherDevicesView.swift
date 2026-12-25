@@ -382,7 +382,7 @@ private struct RevokePlanStep: View {
     }
 }
 
-private enum OtherDevicesWords {
+enum OtherDevicesWords {
     static func name(_ name: String) -> String {
         name.isEmpty ? sidecarText("remote_harnesses_unnamed") : name
     }

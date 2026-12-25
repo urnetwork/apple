@@ -193,7 +193,7 @@ struct SidecarHostStateTests {
     /// Outside the signed-in window no page adds a sign-in, so nothing speaks
     /// of one.
     @Test func aGuestIsToldWhatComesFirstWhereTheyCanDoIt() {
-        let ways = SidecarSignIn(addSignIn: {}, signOut: {})
+        let ways = SidecarSignIn(addSignIn: {}, signOut: {}, openTeamPlan: {})
         let guest = SidecarHostState.unenrolled(reason: "session_ended", signIn: .addSignIn)
         #expect(!guest.comesFirst(ways).isEmpty)
         #expect(guest.comesFirst(nil).isEmpty)

@@ -171,7 +171,7 @@ struct MainTabView: View {
         // the claim's notification: the Top 200 screen, on Account
         .onReceive(Top200ClaimReminderTaps.shared.$pending) { pending in
             guard pending, Top200ClaimReminderTaps.shared.consume() else { return }
-            selectedTab = 1
+            selectedTab = .account
             deepLinkRouter.pushAccount(.top200Claim)
         }
         // the trial reminder's notification: Account, whose plan card shows

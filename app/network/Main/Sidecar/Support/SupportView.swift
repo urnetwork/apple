@@ -98,8 +98,8 @@ private struct SupportPage: View {
             controller?.setDraft($0)
         })
         .onAppear { takeOffer() }
-        .onChange(of: offer.text) { _ in takeOffer() }
-        .onChange(of: hasComposer) { _ in takeOffer() }
+        .kitOnChange(of: offer.text) { _ in takeOffer() }
+        .kitOnChange(of: hasComposer) { _ in takeOffer() }
         .onChange(of: query) { controller?.search($0) }
         .sidecarSheet(sheet, id: \.id, onClose: closeSheet) { sheet in
             content(of: sheet)

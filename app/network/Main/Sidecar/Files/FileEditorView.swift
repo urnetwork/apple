@@ -426,7 +426,7 @@ private struct FileChoicePage: View {
                 }
             }
         }
-        .onChange(of: screen.words) { _ in isDeletedShown = false }
+        .kitOnChange(of: screen.words) { _ in isDeletedShown = false }
     }
 
     @ViewBuilder

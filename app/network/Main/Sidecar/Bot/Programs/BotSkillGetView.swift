@@ -146,7 +146,9 @@ private struct BotSkillGetPage: View {
                 )
             }
         }
-        KitSection(title: sidecarText("programs_how")) {
+        // one without commands of its own says here what it is
+        let isPlain = screen.skill?.commands.isEmpty ?? true
+        KitSection(title: isPlain ? sidecarText("skills_what") : sidecarText("programs_how")) {
             KitGroup {
                 BotSkillRunRows(runs: preview.runs)
                 if !screen.fields.isEmpty {

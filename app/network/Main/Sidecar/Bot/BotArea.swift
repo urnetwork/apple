@@ -128,14 +128,14 @@ struct BotArea: View {
                 deepLinkRouter.open(.place(.account([.sidecar(.memory(.memory))])))
             }
         case .file(let target):
-            FileEditorView(target: target, onClose: open.close) { path in
+            FileEditorView(target: target, onClose: open.close, onBuild: { path in
                 open.close()
                 // it goes back to the build that it was opened from
                 if case .programPage(.goAppSource)? = navigator.path.last {
                     return
                 }
                 navigator.set(navigator.path + [.programPage(.goAppSource(key: path))])
-            }
+            }, onMail: { deepLinkRouter.open(.place(.burner([.message(id: $0)]))) })
         case .programs, .plan, .templates, .skills, .programPage:
             BotProgramsArea(
                 route: route,

@@ -76,6 +76,10 @@ struct LastingApprovalsTests {
             LastingApprovalsWords.outcome(SdkSidecarStandingOutcomeElsewhere, of: elsewhere)
                 == LastingApprovalsWords.blocked(elsewhere)
         )
+        let blocks = [
+            SdkSidecarStandingBlockedAdmin, SdkSidecarStandingBlockedApprover, SdkSidecarStandingBlockedDevice,
+        ].map { LastingApprovalsWords.blocked(.init(id: "a", kindId: SdkSidecarStandingKindListen, blockedId: $0)) }
+        #expect(Set(blocks).count == blocks.count)
         // without the approval the words don't promise a computer
         #expect(
             LastingApprovalsWords.outcome(SdkSidecarStandingOutcomeElsewhere, of: nil)

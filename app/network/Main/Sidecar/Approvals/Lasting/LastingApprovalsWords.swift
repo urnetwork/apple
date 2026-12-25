@@ -114,9 +114,11 @@ enum LastingApprovalsWords {
         if approval.blockedId == SdkSidecarStandingBlockedElsewhere, !approval.endsOnName.isEmpty {
             return sidecarText("approvals_lasting_elsewhere", sidecarName(approval.endsOnName))
         }
-        return sidecarText(
-            approval.blockedId == SdkSidecarStandingBlockedAdmin ? "approvals_lasting_admin" : "approvals_lasting_device"
-        )
+        switch approval.blockedId {
+        case SdkSidecarStandingBlockedAdmin: return sidecarText("approvals_lasting_admin")
+        case SdkSidecarStandingBlockedApprover: return sidecarText("approvals_lasting_approver")
+        default: return sidecarText("approvals_lasting_device")
+        }
     }
 
     /// What came of a Take back of `approval`, by the sdk's id.

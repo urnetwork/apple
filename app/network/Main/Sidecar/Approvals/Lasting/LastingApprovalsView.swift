@@ -192,6 +192,19 @@ private struct LastingApprovalPage: View {
         ].compactMap { $0 }
     }
 
+    private var facts: [KitFact] {
+        var facts: [KitFact] = []
+        // the device that has the access, where the line above names the one
+        // it goes to
+        if !approval.deviceName.isEmpty, !approval.targetDeviceName.isEmpty {
+            facts.append(KitFact(label: sidecarText("approval_field_device"), value: sidecarName(approval.deviceName)))
+        }
+        if !approval.agentName.isEmpty {
+            facts.append(KitFact(label: sidecarText("approval_field_agent"), value: sidecarName(approval.agentName)))
+        }
+        return facts
+    }
+
     private var outcome: String? {
         approval.outcomeId.isEmpty ? nil : LastingApprovalsWords.outcome(approval.outcomeId, of: approval)
     }
@@ -213,10 +226,8 @@ private struct LastingApprovalPage: View {
                     ForEach(lines, id: \.self) { line in
                         KitRow(title: line, isWhole: true)
                     }
-                    if !approval.agentName.isEmpty {
-                        KitFacts(facts: [
-                            KitFact(label: sidecarText("approval_field_agent"), value: sidecarName(approval.agentName)),
-                        ])
+                    if !facts.isEmpty {
+                        KitFacts(facts: facts)
                     }
                 }
             }

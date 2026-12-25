@@ -843,9 +843,8 @@ class VPNManager: ObservableObject {
         }
         idleTimerDisabled = disabled
 
-        // see https://developer.apple.com/documentation/uikit/uiapplication/isidletimerdisabled
         #if canImport(UIKit)
-        UIApplication.shared.isIdleTimerDisabled = disabled
+        ScreenAwake.hold(.tunnel, disabled)
         #elseif canImport(AppKit)
         ProcessInfo.processInfo.automaticTerminationSupportEnabled = !disabled
         #endif

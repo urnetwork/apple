@@ -130,10 +130,9 @@ final class WidgetSnapshotWriter {
     func start() {
         queue.async { [self] in
             active = true
-            location = Self.locationSnapshot(device.getConnectLocation())
-            providing = device.getProvideEnabled()
-            provideMode = device.getProvideControlMode()
-            providers = Self.providerSnapshots(Self.orderedProviders(device))
+            // the counters are asked for before their listeners are added: a
+            // change missed in between is in the next report, which counts on
+            // from here
             if let stats = device.getPacketStats() {
                 accumulator.recordClient(
                     egress: stats.remoteEgressByteCount, ingress: stats.remoteIngressByteCount,
@@ -196,6 +195,14 @@ final class WidgetSnapshotWriter {
             }) {
                 subs.append(sub)
             }
+            // asked only now, with the listeners in place: a change that comes
+            // while the device answers is reported onto this queue, so it is
+            // applied after the answer and the newest state stays
+            location = Self.locationSnapshot(device.getConnectLocation())
+            providing = device.getProvideEnabled()
+            provideMode = device.getProvideControlMode()
+            providers = Self.providerSnapshots(Self.orderedProviders(device))
+
             if let sub = device.add(WidgetPacketStatsListener { [weak self] stats in
                 guard let stats else { return }
                 let egress = stats.remoteEgressByteCount

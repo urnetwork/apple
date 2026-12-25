@@ -280,6 +280,19 @@ struct BotSessionsTests {
         #expect(answer.typed() == nil)
     }
 
+    @Test func aTaskThatWentWithItsControllerIsNotDone() {
+        var given = BotAttachedGiven()
+        // the controller opens, and has no task yet
+        #expect(!given.hasEnded(nil) && !given.hasEnded(false))
+        #expect(!given.hasEnded(true))
+        #expect(!given.hasEnded(nil))
+        // another one has none, and was given none
+        #expect(!given.hasEnded(false))
+        #expect(!given.hasEnded(true))
+        #expect(given.hasEnded(false))
+        #expect(!given.hasEnded(false))
+    }
+
     @Test func aFileIsNamedByItsLastPart() {
         #expect(BotSessionWords.fileName("src/app/main.go") == "main.go")
         #expect(BotSessionWords.fileName("main.go") == "main.go")

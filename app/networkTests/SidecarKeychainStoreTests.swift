@@ -9,6 +9,48 @@ import Testing
 import URnetworkSdk
 @testable import URnetwork
 
+/// A Keychain of one kind of item. Each call answers `refusal` where one
+/// is set.
+final class FakeSidecarKeychain: SidecarKeychain {
+    var items: [String: [String: Any]] = [:]
+    var refusal: OSStatus?
+    /// how often an item was asked for
+    private(set) var readCount = 0
+
+    private func key(_ query: [String: Any]) -> String {
+        [kSecAttrAccessGroup, kSecAttrService, kSecAttrAccount]
+            .map { query[$0 as String] as? String ?? "" }
+            .joined(separator: "|")
+    }
+
+    func add(_ attributes: [String: Any]) -> OSStatus {
+        if let refusal { return refusal }
+        guard items[key(attributes)] == nil else { return errSecDuplicateItem }
+        items[key(attributes)] = attributes
+        return errSecSuccess
+    }
+
+    func update(_ query: [String: Any], _ attributes: [String: Any]) -> OSStatus {
+        if let refusal { return refusal }
+        guard let item = items[key(query)] else { return errSecItemNotFound }
+        items[key(query)] = item.merging(attributes) { $1 }
+        return errSecSuccess
+    }
+
+    func copyMatching(_ query: [String: Any], result: inout CFTypeRef?) -> OSStatus {
+        readCount += 1
+        if let refusal { return refusal }
+        guard let item = items[key(query)] else { return errSecItemNotFound }
+        result = item[kSecValueData as String] as? NSData
+        return errSecSuccess
+    }
+
+    func delete(_ query: [String: Any]) -> OSStatus {
+        if let refusal { return refusal }
+        return items.removeValue(forKey: key(query)) == nil ? errSecItemNotFound : errSecSuccess
+    }
+}
+
 /**
  * The sidecar's secrets over a stand-in Keychain: what each Keychain answer
  * is to the core, which may make a new root key on Absent and on nothing
@@ -18,46 +60,7 @@ struct SidecarKeychainStoreTests {
 
     private static let group = "TEAM.network.ur"
 
-    /// A Keychain of one kind of item. Each call answers `refusal` where one
-    /// is set.
-    private final class FakeKeychain: SidecarKeychain {
-        var items: [String: [String: Any]] = [:]
-        var refusal: OSStatus?
-
-        private func key(_ query: [String: Any]) -> String {
-            [kSecAttrAccessGroup, kSecAttrService, kSecAttrAccount]
-                .map { query[$0 as String] as? String ?? "" }
-                .joined(separator: "|")
-        }
-
-        func add(_ attributes: [String: Any]) -> OSStatus {
-            if let refusal { return refusal }
-            guard items[key(attributes)] == nil else { return errSecDuplicateItem }
-            items[key(attributes)] = attributes
-            return errSecSuccess
-        }
-
-        func update(_ query: [String: Any], _ attributes: [String: Any]) -> OSStatus {
-            if let refusal { return refusal }
-            guard let item = items[key(query)] else { return errSecItemNotFound }
-            items[key(query)] = item.merging(attributes) { $1 }
-            return errSecSuccess
-        }
-
-        func copyMatching(_ query: [String: Any], result: inout CFTypeRef?) -> OSStatus {
-            if let refusal { return refusal }
-            guard let item = items[key(query)] else { return errSecItemNotFound }
-            result = item[kSecValueData as String] as? NSData
-            return errSecSuccess
-        }
-
-        func delete(_ query: [String: Any]) -> OSStatus {
-            if let refusal { return refusal }
-            return items.removeValue(forKey: key(query)) == nil ? errSecItemNotFound : errSecSuccess
-        }
-    }
-
-    private let keychain = FakeKeychain()
+    private let keychain = FakeSidecarKeychain()
 
     private func store(group: String? = Self.group) -> SidecarKeychainStore {
         SidecarKeychainStore(keychain: keychain, accessGroup: group)

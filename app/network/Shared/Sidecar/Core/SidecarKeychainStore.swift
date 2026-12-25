@@ -16,6 +16,9 @@
 //    core may make a new root key on it. A locked Keychain is Locked, and
 //    everything else is Failed.
 //
+//  A Mac's own sign-in is sealed under a key in the same group, kept by the
+//  same code under a service of its own (LocalStateKeychainSealer).
+//
 //  A Keychain call is an xpc round trip to securityd, which can block for
 //  seconds. The sdk makes every one of these on its own goroutines, and
 //  nothing else may call the store (test-main-actor-keychain_test.go). It
@@ -74,15 +77,18 @@ final class SidecarKeychainStore: NSObject, SdkSidecarKeyStoreProtocol {
 
     private let keychain: SidecarKeychain
     private let accessGroup: String?
+    private let service: String
     private let settings: Settings
 
     init(
         keychain: SidecarKeychain = SystemSidecarKeychain(),
         accessGroup: String? = SidecarKeychainStore.bundleAccessGroup(),
+        service: String = SidecarKeychainStore.service,
         settings: Settings = .default()
     ) {
         self.keychain = keychain
         self.accessGroup = accessGroup
+        self.service = service
         self.settings = settings
     }
 
@@ -105,7 +111,7 @@ final class SidecarKeychainStore: NSObject, SdkSidecarKeyStoreProtocol {
         }
         return [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: Self.service,
+            kSecAttrService as String: service,
             kSecAttrAccount as String: name,
             kSecAttrAccessGroup as String: accessGroup,
             kSecUseDataProtectionKeychain as String: true,

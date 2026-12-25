@@ -104,6 +104,7 @@ private final class LoginLogoutFixture {
     func succeed(_ index: Int, client: String) {
         let result = SdkAuthNetworkClientResult()
         result.byClientJwt = client
+        result.adminRefused = DeviceManager.mintsAdminRefused
         requests[index].result(result, err: nil)
     }
 

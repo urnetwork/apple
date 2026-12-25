@@ -22,6 +22,16 @@ enum LoginInitialNavigationPath: Hashable {
     case seedphrase
     case authCode
     case createInstant
+
+    /// Whether the page makes an account.
+    var makesAccount: Bool {
+        switch self {
+        case .createNetwork, .createInstant:
+            return true
+        case .password, .verify, .resetPassword, .seedphrase, .authCode:
+            return false
+        }
+    }
 }
 
 extension LoginNavigationView {

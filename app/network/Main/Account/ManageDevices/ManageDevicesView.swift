@@ -130,10 +130,13 @@ struct ManageDevicesView: View {
             if state.signInRequired {
                 // only a new sign-in, through the app's own flow, helps
                 stateRow {
-                    Text("Sign in again to manage devices.")
-                        .font(themeManager.currentTheme.bodyFont)
-                        .foregroundColor(themeManager.currentTheme.textMutedColor)
-                        .multilineTextAlignment(.center)
+                    VStack(spacing: 12) {
+                        Text("Sign in again to manage devices.")
+                            .font(themeManager.currentTheme.bodyFont)
+                            .foregroundColor(themeManager.currentTheme.textMutedColor)
+                            .multilineTextAlignment(.center)
+                        AccountSignInButton { store.refresh() }
+                    }
                 }
             } else if !state.loaded {
                 if state.loadFailed && !state.loading {

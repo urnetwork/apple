@@ -389,7 +389,13 @@ func TestSidecarKeychainStoreIsMadeForTheSdkAlone(t *testing.T) {
 			made = append(made, path)
 		}
 	}
-	if want := []string{"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift"}; !slices.Equal(made, want) {
+	slices.Sort(made)
+	want := []string{
+		"app/network/Shared/Sidecar/Core/SidecarAppConnection.swift",
+		// a Mac's sealed sign-in, whose sealer is the sdk's to call as well
+		"app/network/Shared/ViewModels/LocalStateKeychainSealer.swift",
+	}
+	if !slices.Equal(made, want) {
 		t.Errorf("the sidecar's keychain store is made in %q, want %q", made, want)
 	}
 }

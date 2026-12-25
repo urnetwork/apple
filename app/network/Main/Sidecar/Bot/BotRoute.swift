@@ -13,7 +13,8 @@ enum BotRoute: SidecarRoute {
     case sessions(query: String)
     /// one that another device or an enclave has open (T9, T2)
     case remoteSession(BotRemoteSession)
-    case harnesses
+    /// where agents run (T2), with one harness's agents open, "" for none
+    case harnesses(openId: String = "")
     /// every agent's messages, and what they ask of the person (T5)
     case agents
     /// one agent (T8), and what it has

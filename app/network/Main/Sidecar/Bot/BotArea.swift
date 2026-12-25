@@ -44,6 +44,11 @@ struct BotArea: View {
                 }
         }
         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+        .onReceive(pages.kept.$asked) { asked in
+            // a page of another tab opened one of this device's sessions
+            guard let asked, pages.kept.takes(asked) else { return }
+            run(agentId: asked.agentId)
+        }
     }
 
     private var home: some View {
@@ -85,8 +90,8 @@ struct BotArea: View {
             BotRemoteSessionView(
                 session: session, onLeave: open.close, onCredit: { open(.account(.computeBalance(.home))) }
             )
-        case .harnesses:
-            BotHarnessesView { open(.skills) }
+        case .harnesses(let openId):
+            BotHarnessesView(openId: openId) { open(.skills) }
         case .agents:
             BotFeedView(pages: feed, onAgent: { open(.agent(name: $0)) }, onSession: run(agentId:))
         case .agent(let name):

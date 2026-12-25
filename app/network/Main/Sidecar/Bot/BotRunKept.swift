@@ -18,19 +18,44 @@ final class BotRunKept: ObservableObject {
     /// "" for a new session
     private(set) var agentId = ""
 
+    /// A session that a page of another tab opens here.
+    struct Asked: Equatable {
+        let agentId: String
+        let number: Int
+    }
+
+    @Published private(set) var asked: Asked?
+    private var takenNumber = 0
+
     private var signIn: [String] = []
 
     func belong(networkId: String, deviceClientId: String) {
         let signIn = [networkId, deviceClientId]
         guard signIn != self.signIn else { return }
+        // what a page asked for before the tab was first there is this sign-in's
+        let isFirst = self.signIn.isEmpty
         self.signIn = signIn
+        guard !isFirst else { return }
         agentId = ""
+        takenNumber = asked?.number ?? 0
         type("")
         typeToAgents("")
     }
 
     func show(agentId: String) {
         self.agentId = agentId
+    }
+
+    /// Shows the session once the tab is there.
+    func ask(agentId: String) {
+        asked = Asked(agentId: agentId, number: (asked?.number ?? 0) + 1)
+    }
+
+    /// Whether `asked` is still to be shown: the tab is built again on a visit.
+    func takes(_ asked: Asked) -> Bool {
+        guard takenNumber < asked.number else { return false }
+        takenNumber = asked.number
+        return true
     }
 
     func type(_ text: String) {

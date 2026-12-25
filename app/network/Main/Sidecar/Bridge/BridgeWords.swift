@@ -17,7 +17,7 @@ enum BridgeWords {
         if !device.name.isEmpty {
             return sidecarName(device.name)
         }
-        if device.whoseId == thisDevice {
+        if isThis(device) {
             return String(localized: "This device")
         }
         return device.privateName.isEmpty
@@ -25,12 +25,108 @@ enum BridgeWords {
             : sidecarAddress(device.privateName)
     }
 
-    /// Whose it is, unless its name says so, and its address.
-    static func facts(of device: BridgeScreen.Device) -> String? {
-        KitRules.facts([
-            device.whoseId == thisDevice && device.name.isEmpty ? nil : owner(device.whoseId),
-            device.address.isEmpty ? nil : sidecarAddress(device.address),
-        ])
+    static func isThis(_ device: BridgeScreen.Device) -> Bool { device.whoseId == thisDevice }
+
+    /// Whose it is, unless its name says so, its address and what is on it; and
+    /// on a line of their own the Go apps that run there, which are no rows.
+    static func row(of device: BridgeScreen.Device) -> String? {
+        let lines = [
+            device.isTierOff ? sidecarText("model_tiers_enclave_off") : nil,
+            KitRules.facts([
+                isThis(device) && device.name.isEmpty ? nil : owner(device.whoseId),
+                device.address.isEmpty ? nil : sidecarAddress(device.address),
+                list(device.holds.map(hold), more: device.holdsMoreCount),
+            ]),
+            list(device.goApps.map { sidecarName($0) }, more: device.goAppsMoreCount)
+                .map { sidecarText("bridge_go_apps", $0) },
+        ].compactMap { $0 }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    /// An enclave's state, else why the device can't be reached, else how much
+    /// it offers.
+    static func end(of device: BridgeScreen.Device) -> KitEnd {
+        if let state = enclave(device.enclaveStateId) {
+            return .goStatus(state.dot, state.words)
+        }
+        // one that couldn't be asked says nothing of itself
+        return device.enclaveStateId.isEmpty
+            ? .go(status(device.statusId) ?? device.offerCount.formatted()) : .go()
+    }
+
+    private static func hold(_ hold: BridgeScreen.Hold) -> String {
+        if hold.kindId == SdkSidecarBridgeHoldEnclave {
+            return sidecarText("bridge_enclave")
+        }
+        if hold.text.isEmpty {
+            return sidecarText("bridge_harness")
+        }
+        return hold.kindId == SdkSidecarBridgeHoldName ? sidecarAddress(hold.text) : sidecarName(hold.text)
+    }
+
+    /// "Codex, Claude Code, 2 more", nil for none.
+    private static func list(_ names: [String], more: Int) -> String? {
+        let names = names + (0 < more ? [sidecarText("bridge_holds_more", more)] : [])
+        return names.isEmpty ? nil : names.formatted(.list(type: .and, width: .narrow))
+    }
+
+    // MARK: an enclave
+
+    /// Nil where it couldn't be asked.
+    static func enclave(_ stateId: String) -> (dot: KitDot, words: String)? {
+        switch stateId {
+        case SdkSidecarBridgeEnclaveStarting: return (.working, sidecarText("cloud_state_starting"))
+        case SdkSidecarBridgeEnclaveRunning: return (.good, sidecarText("bridge_enclave_running"))
+        case SdkSidecarBridgeEnclaveStopping: return (.working, sidecarText("cloud_state_stopping"))
+        case SdkSidecarBridgeEnclaveStopped: return (.idle, sidecarText("bridge_enclave_stopped"))
+        case SdkSidecarBridgeEnclaveFailed: return (.failed, sidecarText("bridge_enclave_failed"))
+        default: return nil
+        }
+    }
+
+    static func details(of enclave: BridgeScreen.Enclave) -> [KitFact] {
+        [
+            enclave.machine.isEmpty
+                ? nil : KitFact(label: sidecarText("compute_launch_machine"), value: enclave.machine),
+            enclave.sellerName.isEmpty ? nil : KitFact(
+                label: sidecarText("bridge_enclave_seller"), value: sidecarName(enclave.sellerName),
+                pill: ModelTierWords.pill(enclave.tierId)
+            ),
+            enclave.hourNanoUsd == 0 ? nil : KitFact(
+                label: sidecarText("compute_launch_price"), value: ComputePlanWords.hour(enclave.hourNanoUsd)
+            ),
+        ].compactMap { $0 }
+    }
+
+    /// Whose machine it is, where the seller's name doesn't say it.
+    static func holder(_ holderId: String) -> String? {
+        holderId == "cathedral" ? sidecarText("compute_holder_cathedral") : nil
+    }
+
+    /// Why one tap wasn't enough, over the form that opened for it. Nil where
+    /// the form says it by itself.
+    static func why(_ whyFormId: String) -> String? {
+        switch whyFormId {
+        case SdkSidecarBridgeFormPrice: return sidecarText("bridge_enclave_price")
+        case SdkSidecarBridgeFormDisclosure: return sidecarText("bridge_enclave_disclosure")
+        case SdkSidecarBridgeFormNoMachine: return sidecarText("bridge_enclave_no_machine")
+        case SdkSidecarBridgeFormBalance: return sidecarText("bridge_enclave_balance")
+        case SdkSidecarBridgeFormTier: return sidecarText("bridge_enclave_tier")
+        default: return nil
+        }
+    }
+
+    // MARK: a harness
+
+    /// Nil where it isn't known.
+    static func harness(_ statusId: String) -> (dot: KitDot, words: String)? {
+        switch statusId {
+        case SdkSidecarBridgeHarnessWaiting: return (.waiting, sidecarText("bot_agent_status_waiting"))
+        case SdkSidecarHarnessReady: return (.good, sidecarText("bot_harnesses_ready"))
+        case SdkSidecarHarnessWorking, SdkSidecarHarnessDenied, SdkSidecarHarnessNotAnswering, SdkSidecarHarnessStopped:
+            return BotHarnessWords.state(statusId)
+        default: return nil
+        }
     }
 
     static func details(of device: BridgeScreen.Device) -> [KitFact] {

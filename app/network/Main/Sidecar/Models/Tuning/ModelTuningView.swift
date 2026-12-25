@@ -512,7 +512,7 @@ struct TuningStartSheet: View {
         }
         if 0 < start.likelySeconds {
             facts.append(KitFact(
-                label: sidecarText("programs_time"),
+                label: sidecarText("tuning_duration"),
                 value: sidecarText("tuning_about", BotWorkWords.duration(seconds: start.likelySeconds))
             ))
         }

@@ -14,6 +14,8 @@ import URnetworkSdk
 final class FakeSidecarKeychain: SidecarKeychain {
     var items: [String: [String: Any]] = [:]
     var refusal: OSStatus?
+    /// what an add alone answers
+    var addRefusal: OSStatus?
     /// how often an item was asked for
     private(set) var readCount = 0
 
@@ -24,7 +26,7 @@ final class FakeSidecarKeychain: SidecarKeychain {
     }
 
     func add(_ attributes: [String: Any]) -> OSStatus {
-        if let refusal { return refusal }
+        if let refusal = refusal ?? addRefusal { return refusal }
         guard items[key(attributes)] == nil else { return errSecDuplicateItem }
         items[key(attributes)] = attributes
         return errSecSuccess

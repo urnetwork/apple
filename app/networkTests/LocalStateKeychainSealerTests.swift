@@ -68,6 +68,28 @@ struct LocalStateKeychainSealerTests {
         #expect(started.getSealKey("b")?.status == SdkLocalStateSealKeyAbsent)
     }
 
+    /// Absent means nobody signed in to the sdk, so only a Keychain that has no
+    /// such item and takes one says it.
+    @Test func aKeyIsAbsentOnlyInAKeychainThatWorks() {
+        for (fault, want) in [
+            (errSecInteractionNotAllowed, SdkLocalStateSealKeyLocked),
+            (errSecMissingEntitlement, SdkLocalStateSealKeyFailed),
+            (errSecUserCanceled, SdkLocalStateSealKeyFailed),
+            (errSecAuthFailed, SdkLocalStateSealKeyFailed),
+            (errSecNotAvailable, SdkLocalStateSealKeyFailed),
+        ] {
+            keychain.refusal = fault
+            #expect(sealer().getSealKey("a")?.status == want)
+            // the search finds nothing, and nothing can be kept
+            keychain.refusal = nil
+            keychain.addRefusal = fault
+            #expect(sealer().getSealKey("a")?.status == want)
+            keychain.addRefusal = nil
+        }
+        #expect(sealer().getSealKey("a")?.status == SdkLocalStateSealKeyAbsent)
+        #expect(keychain.items.isEmpty)
+    }
+
     /// The whole way: a file from before is sealed at its first read, it
     /// opens in a later start, and a locked Keychain signs nobody out.
     @Test func aFileFromBeforeIsSealedAndSignsNobodyOut() throws {

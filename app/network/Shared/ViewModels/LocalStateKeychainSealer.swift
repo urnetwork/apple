@@ -32,6 +32,7 @@ import URnetworkSdk
 final class LocalStateKeychainSealer: NSObject, SdkLocalStateSealerProtocol, @unchecked Sendable {
 
     static let service = "network.ur.local-state"
+    private static let probeName = "probe"
 
     private let store: SidecarKeychainStore
     private let stateLock = NSLock()
@@ -79,13 +80,29 @@ final class LocalStateKeychainSealer: NSObject, SdkLocalStateSealerProtocol, @un
             key.keyBase64 = secret?.valueBase64 ?? ""
             setKey(name, key.keyBase64)
         case SdkSidecarSecretAbsent:
-            key.status = SdkLocalStateSealKeyAbsent
+            key.status = absentStatus()
         case SdkSidecarSecretLocked:
             key.status = SdkLocalStateSealKeyLocked
         default:
             key.status = SdkLocalStateSealKeyFailed
         }
         return key
+    }
+
+    /// Whether a key that wasn't found is really gone. The sdk takes Absent for
+    /// nobody signed in, and in a build signed without the app's own group a
+    /// search may only find nothing, while an add is refused. So an item is
+    /// kept and deleted first, in the one rare case that asks.
+    private func absentStatus() -> Int32 {
+        switch store.putSecret(Self.probeName, valueBase64: "") {
+        case SdkSidecarKeyStoreOk:
+            _ = store.deleteSecret(Self.probeName)
+            return SdkLocalStateSealKeyAbsent
+        case SdkSidecarKeyStoreLocked:
+            return SdkLocalStateSealKeyLocked
+        default:
+            return SdkLocalStateSealKeyFailed
+        }
     }
 
     func deleteSealKey(_ name: String?) -> Int32 {

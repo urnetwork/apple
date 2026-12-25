@@ -37,7 +37,14 @@ private struct RecordsPage: View {
             }
             KitSection {
                 KitGroup {
-                    KitRow(title: mail)
+                    KitRow(
+                        title: RecordsWords.mail(screen),
+                        supporting: screen.flatMap(RecordsWords.mailMore),
+                        isWhole: true
+                    )
+                    if let screen {
+                        here(screen)
+                    }
                     KitRow(
                         title: sidecarText("burner_indexer"),
                         end: .go(screen.flatMap { $0.receiverName.isEmpty ? nil : $0.receiverName }),
@@ -63,29 +70,69 @@ private struct RecordsPage: View {
                     }
                 }
             }
+            if let screen, screen.canTurnOff || screen.isRunning(SdkSidecarMailRecordsActTurnOff) {
+                KitSection {
+                    KitGroup {
+                        turnOff(screen)
+                    }
+                }
+            }
         }
-        .burnerFoot(isShown: screen.map { $0.canTurnOn || $0.canCheck } ?? false) {
+        .burnerFoot(isShown: screen.map(hasFoot) ?? false) {
             if let screen {
                 foot(screen)
             }
         }
         .kitConfirmation($confirmation)
+        // a question whose sentences are no longer true goes away unanswered
+        .kitOnChange(of: screen?.asked) { _ in confirmation = nil }
         .sidecarSearch(query, in: controller) { controller?.searchDomains($0) }
     }
 
     private var isMailOn: Bool { screen?.mailState == SdkSidecarNetworkMailOn }
 
-    private var mail: String {
-        switch screen?.mailState {
-        case SdkSidecarNetworkMailOn:
-            return sidecarText("burner_records_on")
-        case SdkSidecarNetworkMailOff:
-            return sidecarText("burner_mail_off")
-        case SdkSidecarNetworkMailUnknown:
-            return sidecarText("burner_unavailable")
-        default:
-            return sidecarText("burner_records_checking")
+    /// Mail on this device alone, where it is on or the person turned it off.
+    @ViewBuilder
+    private func here(_ screen: RecordsScreen) -> some View {
+        let isOn = screen.hereState == SdkSidecarMailHereOn
+        if isOn || screen.hereState == SdkSidecarMailHereOff {
+            KitRow(
+                title: sidecarText("storage_on_this_device"),
+                supporting: RecordsWords.here(screen),
+                end: screen.isTurningHere ? .busy : .toggle(isOn: isOn) { isTurningOn in
+                    if isTurningOn {
+                        controller?.turnOnHere()
+                    } else {
+                        confirmation = KitConfirmation(
+                            title: sidecarText("burner_mail_turn_off_here"),
+                            message: RecordsWords.turnOffHereNote(screen.others),
+                            action: KitAction(label: sidecarText("turn_off"), isDanger: true) {
+                                controller?.turnOffHere()
+                            }
+                        )
+                    }
+                },
+                isEnabled: screen.canTurnOffHere || screen.canTurnOnHere || screen.isTurningHere
+            )
         }
+    }
+
+    /// Mail off for everybody in the network.
+    private func turnOff(_ screen: RecordsScreen) -> some View {
+        let label = sidecarText("burner_mail_turn_off_network")
+        return KitRow(
+            title: label,
+            end: screen.isRunning(SdkSidecarMailRecordsActTurnOff) ? .busy : .act(KitAction(
+                label: sidecarText("turn_off"), isDanger: true
+            ) {
+                confirmation = KitConfirmation(
+                    title: sidecarText("burner_mail_turn_off_network_ask"),
+                    message: RecordsWords.turnOffNote(screen.ownDomains),
+                    action: KitAction(label: sidecarText("turn_off"), isDanger: true) { controller?.turnOff() }
+                )
+            }),
+            titleLines: 2
+        )
     }
 
     @ViewBuilder
@@ -107,22 +154,30 @@ private struct RecordsPage: View {
         }
     }
 
+    private func hasFoot(_ screen: RecordsScreen) -> Bool {
+        screen.canTurnOn || isTurningOn(screen) || screen.unfinished?.canStartAgain == true || screen.canCheck
+    }
+
+    private func isTurningOn(_ screen: RecordsScreen) -> Bool {
+        screen.isRunning(SdkSidecarMailRecordsActTurnOn) || screen.isRunning(SdkSidecarMailRecordsActStartAgain)
+    }
+
     @ViewBuilder
     private func foot(_ screen: RecordsScreen) -> some View {
-        if screen.canTurnOn {
-            let label = sidecarText("burner_records_enable")
-            KitButton(
-                action: KitAction(label: label) {
-                    confirmation = KitConfirmation(
-                        title: label,
-                        message: sidecarText("burner_records_enable_note"),
-                        action: KitAction(label: label) { controller?.turnOn() }
-                    )
-                },
-                weight: .primary,
-                isFullWidth: true,
-                isBusy: screen.isRunning(SdkSidecarMailRecordsActTurnOn)
-            )
+        if let unfinished = screen.unfinished, unfinished.canStartAgain || isTurningOn(screen) {
+            turnOn(
+                screen,
+                label: sidecarText("burner_records_start_again"),
+                note: RecordsWords.unfinished(unfinished) + "\n\n" + sidecarText("burner_records_start_again_note")
+            ) { controller?.startAgain(unfinished.id) }
+        } else if screen.canTurnOn || isTurningOn(screen) {
+            turnOn(
+                screen,
+                label: sidecarText(screen.isTurnedOff ? "burner_mail_turn_on_again" : "burner_records_enable"),
+                note: screen.isTurnedOff
+                    ? RecordsWords.turnOnAgainNote(screen.ownDomains)
+                    : sidecarText("burner_records_enable_note")
+            ) { controller?.turnOn() }
         } else {
             KitButton(
                 action: KitAction(label: sidecarText("burner_records_check")) { controller?.checkNow() },
@@ -130,5 +185,18 @@ private struct RecordsPage: View {
                 isBusy: screen.isChecking
             )
         }
+    }
+
+    private func turnOn(
+        _ screen: RecordsScreen, label: String, note: String, run: @escaping () -> Void
+    ) -> some View {
+        KitButton(
+            action: KitAction(label: label) {
+                confirmation = KitConfirmation(title: label, message: note, action: KitAction(label: label, run: run))
+            },
+            weight: .primary,
+            isFullWidth: true,
+            isBusy: isTurningOn(screen)
+        )
     }
 }

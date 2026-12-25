@@ -112,12 +112,21 @@ private struct BurnerHomePage: View {
     /// logins the person saved, which stay theirs without any mail.
     @ViewBuilder
     private func mailOff(_ screen: BurnerHomeScreen) -> some View {
-        let turnOn = records?.canTurnOn == true
-            ? KitAction(label: sidecarText("burner_records_enable")) { open(.records) } : nil
+        let turnOnLabel = sidecarText(screen.isTurnedOff ? "burner_mail_turn_on_again" : "burner_records_enable")
+        let turnOn = records?.canTurnOn == true ? KitAction(label: turnOnLabel) { open(.records) } : nil
         let isAlone = screen.loginCount == 0 && screen.addLoginKey.isEmpty && screen.loginsErrorId.isEmpty
         KitSection {
             if let rules = screen.rules {
                 BurnerNetworkRulesCard(rules: rules) { controller?.turnOnRules() }
+            } else if screen.isTurnedOff {
+                let isOff = sidecarText("burner_mail_turned_off")
+                if let turnOn {
+                    KitAttention(title: isOff, actions: [turnOn])
+                } else {
+                    // nothing is said of who may until the records say it
+                    let more = records.flatMap { RecordsWords.turnedOffMore(true, canTurnOn: $0.isTurningOn) }
+                    KitMessage(text: [isOff, more].compactMap { $0 }.joined(separator: " "), isInCard: !isAlone)
+                }
             } else if screen.loginsNeedMail {
                 KitAttention(
                     title: sidecarText("burner_mail_off"),
@@ -198,6 +207,10 @@ private struct BurnerHomePage: View {
     private func mail(_ screen: BurnerHomeScreen) -> some View {
         if let receiver = screen.receiver {
             BurnerReceiverLine(receiver: receiver)
+                .padding(.top, KitSpace.gap(.tight))
+        }
+        if let startsAt = screen.startsAt {
+            KitNote(text: RecordsWords.starts(startsAt))
                 .padding(.top, KitSpace.gap(.tight))
         }
         if let rules = screen.rules {

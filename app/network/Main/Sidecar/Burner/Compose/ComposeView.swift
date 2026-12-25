@@ -350,10 +350,13 @@ private struct ComposeSentLines: View {
                         isReadable: row.isReadable
                     )
                 }
+                // the Mac goes on in its menu bar, and asks before it quits
+                #if os(iOS)
                 if sent.keepsOpen {
                     KitNote(text: sidecarText("burner_send_keep_open"))
                         .padding(.top, KitSpace.s)
                 }
+                #endif
             case .skeleton:
                 KitSkeleton(count: 2)
             default:

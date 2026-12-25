@@ -62,6 +62,11 @@ struct BurnerHomeScreen: SidecarScreenValue {
     var indexer = ""
     var indexerAsk = SdkSidecarBurnerAskNone
     var isStorageFull = false
+    /// `body` is off because an Owner or Admin turned mail off for the whole
+    /// network
+    var isTurnedOff = false
+    /// when mail starts to come in here, nil for nothing to wait for
+    var startsAt: Date?
     /// what stands between the person and an address in a network that is older
     /// than mail's rules, nil for nothing. Then neither `create` nor turning
     /// mail on is offered
@@ -212,6 +217,8 @@ final class BurnerHomeController: SidecarScreenController {
         next.indexer = snapshot.indexer
         next.indexerAsk = snapshot.indexerAsk
         next.isStorageFull = snapshot.storageFull
+        next.isTurnedOff = snapshot.turnedOff
+        next.startsAt = sidecarDate(millis: snapshot.startsAtMillis)
         next.rules = snapshot.rules.map {
             .init(
                 stateId: $0.stateId, canTurnOn: $0.canTurnOn, isTurningOn: $0.turningOn,

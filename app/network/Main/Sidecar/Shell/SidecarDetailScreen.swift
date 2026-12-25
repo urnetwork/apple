@@ -46,6 +46,33 @@ struct SidecarDetailScreen<
         )
     }
 
+    /// The same, for a page that opens its details by keys of its own, and a
+    /// controller that opens one thing over a detail, such as the change of a
+    /// rule over the rule.
+    init(
+        open: @escaping (SidecarSource) -> Controller?,
+        detailId: @escaping (Controller.Screen, String?) -> String?,
+        canClose: @escaping (Controller.Screen) -> Bool,
+        onCloseDetail: @escaping (Controller) -> Void,
+        innerId: @escaping (Controller.Screen) -> String?,
+        onCloseInner: @escaping (Controller) -> Void,
+        @ViewBuilder content: @escaping (Controller.Screen?, Controller?, @escaping (String?) -> Void) -> Content,
+        @ViewBuilder detail: @escaping (Controller.Screen, String?, Controller?) -> Detail,
+        @ViewBuilder inner: @escaping (Controller.Screen, Controller?) -> Inner
+    ) {
+        self.open = .sidecar(open)
+        parts = SidecarDetailParts(
+            detailId: detailId,
+            innerId: innerId,
+            canClose: canClose,
+            onCloseDetail: onCloseDetail,
+            onCloseInner: onCloseInner,
+            content: content,
+            detail: detail,
+            inner: inner
+        )
+    }
+
     var body: some View {
         let state = taken.take(from: pages) { SidecarDetailState() }
         SidecarDetailPanes(state: state, holder: state.holder, open: open, parts: parts)

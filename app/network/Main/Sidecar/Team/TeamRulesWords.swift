@@ -25,6 +25,36 @@ enum TeamRulesWords {
             : sidecarText(screen.role == nil ? "team_rules_empty" : "team_role_no_rules")
     }
 
+    /// Under the rules: what the page doesn't show of the policy, and who saved
+    /// it.
+    static func notes(ofPolicy screen: TeamRulesScreen) -> [String] {
+        [
+            TeamRuleEditorWords.kept(screen.keptKeys, in: "team_rules_kept"),
+            0 < screen.testCount ? sidecarText("team_rules_tests", screen.testCount.formatted()) : nil,
+            screen.savedBy.flatMap { person in
+                screen.signedAt.map {
+                    sidecarText(
+                        "team_rules_saved_by",
+                        person.isMe ? sidecarText("team_people_you") : subject(person),
+                        $0.formatted(date: .abbreviated, time: .shortened)
+                    )
+                }
+            },
+        ].compactMap { $0 }
+    }
+
+    /// On a rule's page: what the person's draft does with it.
+    static func unsaved(_ rule: TeamRule) -> String {
+        switch (rule.markId, rule.wantedId) {
+        case (SdkSidecarTeamRulesMarkConflict, SdkSidecarTeamRulesMarkRemoved):
+            return sidecarText("team_rule_conflict_removed")
+        case (SdkSidecarTeamRulesMarkConflict, _): return sidecarText("team_rule_conflict_changed")
+        case (SdkSidecarTeamRulesMarkMoved, _):
+            return [sidecarText("team_rule_unsaved"), sidecarText("team_rule_order")].joined(separator: "\n")
+        default: return sidecarText("team_rule_unsaved")
+        }
+    }
+
     // MARK: whom to choose
 
     static func title(_ choice: TeamRulesScreen.Choice) -> String {

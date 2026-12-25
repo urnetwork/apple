@@ -1,0 +1,176 @@
+//
+//  TeamRuleEditorTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+/// Editing the Team's access rules and a group's people, where the sdk leaves it
+/// to the app (DESIGN-UI TM6 and TM7).
+struct TeamRuleEditorTests {
+
+    // MARK: the fields
+
+    @Test func eachKindOfRuleHasItsOwnFields() {
+        let access = TeamRuleField.shown(isRequest: false)
+        let request = TeamRuleField.shown(isRequest: true)
+        #expect(access == [.from, .to, .allow, .ports, .via, .until])
+        #expect(request == [.from, .to, .allow, .ports, .approvers, .approvals, .most, .until])
+        #expect(Set(TeamRuleField.allCases.map(\.fieldId)).count == TeamRuleField.allCases.count)
+    }
+
+    /// Another time than those offered is the policy's own, and stays one to
+    /// choose.
+    @Test func theLongestTimeOffersTheRulesOwn() {
+        let hour: Int64 = 60 * 60 * 1000
+        let offered = TeamRuleEditorWords.mosts(with: 8 * hour)
+        #expect(offered == offered.sorted())
+        #expect(offered.last == SdkSidecarTeamRuleNoEnd)
+        #expect(!offered.contains(5 * hour))
+        let own = TeamRuleEditorWords.mosts(with: 5 * hour)
+        #expect(own.count == offered.count + 1 && own.contains(5 * hour) && own == own.sorted())
+        #expect(TeamRuleEditorWords.mosts(with: 0) == offered)
+    }
+
+    /// What a newer policy has stays as it is written, and is never left out.
+    @Test func whatHasNoWordStaysAsThePolicyWritesIt() {
+        #expect(TeamRuleEditorWords.way("teleport").contains("teleport"))
+        let part = TeamRulePart(
+            id: "autogroup:moon", kindId: SdkSidecarTeamRulePartEveryone, name: "moon"
+        )
+        #expect(TeamRuleEditorWords.title(part).contains("autogroup:moon"))
+        for way in TeamRuleEditorWords.ways {
+            #expect(TeamRuleEditorWords.way(way) != "team_rule_way_\(way)", "\(way)")
+        }
+    }
+
+    @Test func everyProblemHasAReason() {
+        for id in ["of a newer sdk", "", SdkSidecarTeamRuleProblemEmpty, SdkSidecarTeamRuleProblemLimit] {
+            let words = TeamRuleEditorWords.problem(.init(ruleId: "", fieldId: "", reasonId: id, value: ""))
+            #expect(!words.isEmpty && !words.contains("newer sdk"), "\(id)")
+        }
+    }
+
+    // MARK: the marks
+
+    private func rule(_ markId: String, wanted wantedId: String = "", canMove: Bool = false) -> TeamRule {
+        let row = SdkSidecarTeamAccessRuleRow()
+        row.kindId = SdkSidecarTeamAccessRuleGrant
+        row.number = 1
+        row.markId = markId
+        row.wantedId = wantedId
+        row.canMove = canMove
+        row.canMoveUp = true
+        return TeamRule(row)
+    }
+
+    @Test func aRuleThatIsNotSavedSaysSoFirst() {
+        #expect(TeamRuleEditorWords.mark("") == nil)
+        let line = rule(SdkSidecarTeamRulesMarkRemoved).lines(withFrom: true)
+        #expect(line.hasPrefix(sidecarText("team_rule_removed")))
+        #expect(!rule("").lines(withFrom: true).hasPrefix(sidecarText("team_rule_removed")))
+    }
+
+    /// The person's version and what became of the other admin's differ.
+    @Test func aConflictSaysWhatThePersonWanted() {
+        let changed = TeamRulesWords.unsaved(
+            rule(SdkSidecarTeamRulesMarkConflict, wanted: SdkSidecarTeamRulesMarkChanged)
+        )
+        let removed = TeamRulesWords.unsaved(
+            rule(SdkSidecarTeamRulesMarkConflict, wanted: SdkSidecarTeamRulesMarkRemoved)
+        )
+        #expect(changed != removed)
+        #expect(changed != TeamRulesWords.unsaved(rule(SdkSidecarTeamRulesMarkChanged)))
+    }
+
+    /// Where a search or a role leaves rules out, no place means anything.
+    @Test func aRuleMovesOnlyWhereItCan() {
+        #expect(!rule("").canMoveUp)
+        #expect(rule("", canMove: true).canMoveUp)
+        #expect(!rule("", canMove: true).canMoveDown)
+    }
+
+    // MARK: the draft
+
+    @Test func theDraftSaysWhyItCannotBeReviewed() {
+        #expect(TeamRulesDraftWords.notes(TeamRulesDraft(editCount: 2)).count == 1)
+        let offline = TeamRulesDraft(editCount: 2, reviewReasonId: SdkSidecarTeamNotOffline)
+        #expect(TeamRulesDraftWords.notes(offline).count == 2)
+        // how many conflicts there are is the reason
+        let conflict = TeamRulesDraft(editCount: 2, conflictCount: 1, reviewReasonId: "conflict")
+        #expect(TeamRulesDraftWords.notes(conflict).count == 2)
+    }
+
+    // MARK: the review
+
+    private func change(
+        _ changeId: String = SdkSidecarTeamRulesEdits, state stateId: String = SdkSidecarTeamRulesStepConfirm
+    ) -> TeamRulesScreen.Change {
+        .init(id: 1, changeId: changeId, stateId: stateId, added: [], removed: [], leftOut: [], errorId: "")
+    }
+
+    /// Nobody saves what this app can't say.
+    @Test func whatHasNoWordCannotBeSaved() {
+        #expect(TeamRulesReviewWords.isTold(change()))
+        #expect(!TeamRulesReviewWords.isTold(change("of a newer sdk")))
+        var warned = change()
+        warned.warnings = [.init(id: "of a newer sdk", isHard: false, subjects: [], subjectCount: 0, parts: [])]
+        #expect(!TeamRulesReviewWords.isTold(warned))
+        var marked = change()
+        marked.items = [.init(markId: "of a newer sdk", before: "", after: "", group: "", email: "")]
+        #expect(!TeamRulesReviewWords.isTold(marked))
+        var gained = change()
+        gained.gains = [
+            .init(kindId: "of a newer sdk", who: [], whoCount: 0, to: [], toCount: 0, what: nil, ways: [], ports: []),
+        ]
+        #expect(!TeamRulesReviewWords.isTold(gained))
+    }
+
+    /// The yes to a warning is given on the page, and doesn't start it anew.
+    @Test func whatSaveAgreesToIsReadAgainOnlyWhereItChanged() {
+        let one = change()
+        var understood = one
+        understood.isUnderstood = true
+        #expect(TeamRulesReviewWords.asked(understood) == TeamRulesReviewWords.asked(one))
+        var other = one
+        other.items = [
+            .init(markId: SdkSidecarTeamRulesMarkRemoved, before: "{}", after: "", group: "", email: ""),
+        ]
+        #expect(TeamRulesReviewWords.asked(other) != TeamRulesReviewWords.asked(one))
+    }
+
+    @Test func onlyAReviewThatIsOverHasAnOutcome() {
+        for id in [
+            SdkSidecarTeamRulesStepReading, SdkSidecarTeamRulesStepConfirm, SdkSidecarTeamRulesStepBlocked,
+            SdkSidecarTeamRulesStepSaving,
+        ] {
+            #expect(TeamRulesReviewWords.outcome(change(state: id)) == nil, "\(id)")
+        }
+        let saved = TeamRulesReviewWords.outcome(change(state: SdkSidecarTeamRulesStepDone))
+        for id in [
+            SdkSidecarTeamRulesStepChanged, SdkSidecarTeamRulesStepSame, SdkSidecarTeamRulesStepFailed,
+            "of a newer sdk",
+        ] {
+            let words = TeamRulesReviewWords.outcome(change(state: id))
+            #expect(words != nil && words != saved, "\(id)")
+        }
+    }
+
+    /// A list that is cut says how many it leaves out.
+    @Test func namesThatAreCutSayHowManyMore() {
+        let one = TeamRulesScreen.Subject(
+            memberId: "m", email: "ada@example.com", isMe: false, deviceId: "", deviceName: "", isRecovery: false
+        )
+        #expect(!TeamRulesReviewWords.names([one], of: 1).contains("12"))
+        #expect(TeamRulesReviewWords.names([one], of: 13).contains("12"))
+    }
+
+    /// The controller's own pages are no key of the list's.
+    @Test func theEditorAndTheReviewAreNoDetailOfTheList() {
+        #expect(TeamRulesDetail(TeamRulesDetail.review) == nil)
+        #expect(TeamRulesDetail(TeamRulesDetail.newRule(3)) == nil)
+    }
+}

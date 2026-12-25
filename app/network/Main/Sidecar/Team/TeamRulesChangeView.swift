@@ -53,7 +53,11 @@ struct TeamOwnSessionsSection: View {
 extension View {
     /// The change over the page while there is one.
     func teamRulesChange(_ change: TeamRulesScreen.Change?, controller: TeamRulesController?) -> some View {
-        sidecarSheet(change, id: { "\($0.id)" }, onClose: { change.map { controller?.close($0) } }) { change in
+        // the review of the draft is a page
+        sidecarSheet(
+            change.flatMap { $0.isOfDraft ? nil : $0 }, id: { "\($0.id)" },
+            onClose: { change.map { controller?.close($0) } }
+        ) { change in
             TeamRulesChangeSheet(change: change, controller: controller)
         }
     }

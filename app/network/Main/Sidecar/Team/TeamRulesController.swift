@@ -90,10 +90,68 @@ struct TeamRulesScreen: SidecarScreenValue {
         let signer: Subject?
     }
 
+    /// One rule or person that a change adds, changes, moves or takes out.
+    struct Item {
+        /// an SdkSidecarTeamRulesMark*
+        let markId: String
+        /// as the policy writes it, "" where there is none
+        let before: String
+        let after: String
+        /// a group's name, or a tag's, and whose address
+        let group: String
+        let email: String
+    }
+
+    /// People and devices that gain or lose the same.
+    struct Effect {
+        /// an SdkSidecarTeamRulesEffect*
+        let kindId: String
+        /// the first of them, and how many there are
+        let who: [Subject]
+        let whoCount: Int64
+        let to: [Subject]
+        let toCount: Int64
+        /// what it is about where that is no device
+        let what: TeamRulePart?
+        let ways: [String]
+        /// none for every port
+        let ports: [String]
+    }
+
+    /// What to think of twice.
+    struct Warning {
+        /// an SdkSidecarTeamRulesWarn*
+        let id: String
+        /// it needs a yes of its own
+        let isHard: Bool
+        let subjects: [Subject]
+        let subjectCount: Int64
+        let parts: [TeamRulePart]
+    }
+
+    /// A test of the policy that it would fail.
+    struct FailedTest: Identifiable {
+        let id: String
+        let asker: TeamRulePart?
+        /// a resource#action, "" for a test that can't run at all
+        let check: String
+        let wantsAllowed: Bool
+        /// this device can't tell, and another may
+        let isUnknown: Bool
+    }
+
+    /// Somebody whom the policy names for the first time.
+    struct Named {
+        let email: String
+        let roleId: String
+        let deviceCount: Int64
+    }
+
     /// A change of the rules, shown whole before it is saved.
     struct Change {
         let id: Int64
-        /// an SdkSidecarTeamRulesOwnSessions*
+        /// an SdkSidecarTeamRulesOwnSessions*, SdkSidecarTeamRulesEdits,
+        /// SdkSidecarTeamRulesPeople or SdkSidecarTeamRulesStart
         let changeId: String
         /// an SdkSidecarTeamRulesStep*
         let stateId: String
@@ -102,6 +160,29 @@ struct TeamRulesScreen: SidecarScreenValue {
         let removed: [String]
         let leftOut: [LeftOut]
         let errorId: String
+
+        // of the person's own edits
+        var items: [Item] = []
+        var gains: [Effect] = []
+        var loses: [Effect] = []
+        /// how many more there are than those
+        var moreEffectCount: Int64 = 0
+        var warnings: [Warning] = []
+        var needsUnderstood = false
+        var isUnderstood = false
+        var canConfirm = false
+        var people: [Named] = []
+        /// how many repos other devices may read afterwards
+        var repoCount: Int64 = 0
+        /// why it can't be saved as it is
+        var problems: [TeamRuleProblem] = []
+        var failed: [FailedTest] = []
+        var departed: [String] = []
+
+        /// It has a page of its own; a switch asks in a sheet.
+        var isOfDraft: Bool {
+            [SdkSidecarTeamRulesEdits, SdkSidecarTeamRulesPeople, SdkSidecarTeamRulesStart].contains(changeId)
+        }
     }
 
     struct RoleChange {
@@ -161,6 +242,18 @@ struct TeamRulesScreen: SidecarScreenValue {
     var hasPolicy = false
     var ownSessions: OwnSessions?
     var change: Change?
+    /// why the rules can't be changed here, "" where they can
+    var editReasonId = SdkSidecarViewNotBuilt
+    var draft = TeamRulesDraft()
+    /// the rule that is open to be made or changed
+    var editor: TeamRuleEditor?
+    /// a rule of the draft's own that the person took back: its page goes with it
+    var droppedRuleId: String?
+    /// who saved the policy, nil where that isn't known
+    var savedBy: Subject?
+    /// parts of the policy that no page draws, by their keys, and its tests
+    var keptKeys: [String] = []
+    var testCount: Int64 = 0
     var check = Check()
     var query = ""
     /// whose rules alone are listed, nil for all
@@ -175,10 +268,21 @@ struct TeamRulesScreen: SidecarScreenValue {
     var adminCount: Int64 = 0
 }
 
-final class TeamRulesController: SidecarScreenController {
+extension TeamRulesScreen {
+    /// How the list calls a rule, nil for one that isn't in it.
+    func title(ofRule id: String) -> String? {
+        rules.rows.first { $0.id == id }?.title
+    }
+}
+
+final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     private let rules: SdkSidecarTeamRulesViewController
     /// whose rules the list was asked for, "" for all
     private var roleKey: String
+    /// the review that is shown, and whether a rule is open, for Back from them
+    private var reviewId: Int64?
+    private var isEditing = false
+    private var droppedRuleId: String?
 
     /// Opens with the rules of `roleKey` alone, "" for all.
     init?(_ source: SidecarSource, roleKey: String) {
@@ -200,13 +304,24 @@ final class TeamRulesController: SidecarScreenController {
     func close() { rules.close() }
 
     func read(after held: TeamRulesScreen?) -> TeamRulesScreen? {
-        sidecarRead(after: held, from: TeamRulesScreen(), since: rules.getSnapshotSince) { next, snapshot in
+        let screen = sidecarRead(after: held, from: TeamRulesScreen(), since: rules.getSnapshotSince) { next, snapshot in
             next.version = snapshot.version
             next.shown = KitShown(snapshot.read)
             next.signedAt = sidecarDate(millis: snapshot.asOfMillis)
             next.hasPolicy = snapshot.hasPolicy
             next.ownSessions = snapshot.ownSessions.map { .init(stateId: $0.stateId, reasonId: $0.editReasonId) }
             next.change = snapshot.change.map(Self.change)
+            next.editReasonId = snapshot.editReasonId
+            next.draft = snapshot.draft.map {
+                .init(
+                    editCount: $0.editCount, conflictCount: $0.conflictCount, reviewReasonId: $0.reviewReasonId
+                )
+            } ?? .init()
+            next.editor = snapshot.editor.map(TeamRuleEditor.init)
+            next.droppedRuleId = self.droppedRuleId
+            next.savedBy = snapshot.savedBy.map(Self.subject)
+            next.keptKeys = snapshot.keptKeys.map(sidecarStrings) ?? []
+            next.testCount = snapshot.testCount
             next.check = snapshot.check.map(Self.check) ?? .init()
             next.query = snapshot.query
             next.role = snapshot.role.map(Self.choice)
@@ -224,6 +339,9 @@ final class TeamRulesController: SidecarScreenController {
                 snapshot.rows?.get(index).map(TeamRule.init)
             }
         }
+        reviewId = screen?.change.flatMap { $0.isOfDraft ? $0.id : nil }
+        isEditing = screen?.editor != nil
+        return screen
     }
 
     private static func choice(_ choice: SdkSidecarTeamAccessChoice) -> TeamRulesScreen.Choice {
@@ -269,7 +387,8 @@ final class TeamRulesController: SidecarScreenController {
         )
     }
 
-    private static func change(_ change: SdkSidecarTeamRulesChange) -> TeamRulesScreen.Change {
+    /// A group's page has the same.
+    static func change(_ change: SdkSidecarTeamRulesChange) -> TeamRulesScreen.Change {
         .init(
             id: change.id_,
             changeId: change.changeId,
@@ -279,8 +398,49 @@ final class TeamRulesController: SidecarScreenController {
             leftOut: sidecarValues(change.leftOut?.len(), { change.leftOut?.get($0) }) {
                 .init(recordId: $0.recordId, signer: $0.signer.map(subject))
             },
-            errorId: change.errorId
+            errorId: change.errorId,
+            items: sidecarValues(change.items?.len(), { change.items?.get($0) }) {
+                .init(markId: $0.markId, before: $0.before, after: $0.after, group: $0.group, email: $0.email)
+            },
+            gains: effects(change.gains),
+            loses: effects(change.loses),
+            moreEffectCount: change.moreEffectCount,
+            warnings: sidecarValues(change.warnings?.len(), { change.warnings?.get($0) }) {
+                .init(
+                    id: $0.warningId, isHard: $0.hard, subjects: subjects($0.subjects),
+                    subjectCount: $0.subjectCount, parts: TeamRulePart.all($0.parts)
+                )
+            },
+            needsUnderstood: change.needsUnderstood,
+            isUnderstood: change.understood,
+            canConfirm: change.canConfirm,
+            people: sidecarValues(change.people?.len(), { change.people?.get($0) }) {
+                .init(email: $0.email, roleId: $0.roleId, deviceCount: $0.deviceCount)
+            },
+            repoCount: change.repoCount,
+            problems: sidecarValues(change.problems?.len(), { change.problems?.get($0) }, TeamRuleProblem.init),
+            failed: sidecarValues(change.failed?.len(), { change.failed?.get($0) }) {
+                .init(
+                    id: $0.key, asker: $0.asker.map(TeamRulePart.init), check: $0.check,
+                    wantsAllowed: $0.wantsAllowed, isUnknown: $0.unknown
+                )
+            },
+            departed: change.departed.map(sidecarStrings) ?? []
         )
+    }
+
+    private static func effects(_ list: SdkSidecarTeamRulesEffectList?) -> [TeamRulesScreen.Effect] {
+        sidecarValues(list?.len(), { list?.get($0) }) { effect in
+            .init(
+                kindId: effect.kindId, who: subjects(effect.who), whoCount: effect.whoCount,
+                to: subjects(effect.to), toCount: effect.toCount, what: effect.what.map(TeamRulePart.init),
+                ways: effect.ways.map(sidecarStrings) ?? [], ports: effect.ports.map(sidecarStrings) ?? []
+            )
+        }
+    }
+
+    private static func subjects(_ list: SdkSidecarTeamAccessSubjectList?) -> [TeamRulesScreen.Subject] {
+        sidecarValues(list?.len(), { list?.get($0) }, subject)
     }
 
     private static func waiting(_ change: SdkSidecarTeamAccessChange) -> TeamRulesScreen.Waiting {
@@ -328,6 +488,76 @@ final class TeamRulesController: SidecarScreenController {
     func askOwnSessions(isOn: Bool) { rules.openOwnSessions(isOn) }
     func confirm(_ change: TeamRulesScreen.Change) { rules.confirmChange(change.id) }
     func close(_ change: TeamRulesScreen.Change) { rules.closeChange(change.id) }
+
+    // MARK: the draft. Nothing of it is signed or sent before Save
+
+    /// SdkSidecarTeamAccessRuleGrant or SdkSidecarTeamAccessRuleRequest
+    func newRule(kindId: String) { rules.addRule(kindId) }
+    func edit(_ rule: TeamRule) { rules.editRule(rule.id) }
+    func remove(_ rule: TeamRule) {
+        drop(rule)
+        rules.removeRule(rule.id)
+    }
+    /// Takes back whatever the draft does to it.
+    func undo(_ rule: TeamRule) {
+        drop(rule)
+        rules.undoRule(rule.id)
+    }
+    /// The person's version of a rule that somebody else changed becomes one of
+    /// its own.
+    func keepAsNew(_ rule: TeamRule) {
+        droppedRuleId = rule.id
+        rules.keepConflict(rule.id)
+    }
+    func moveUp(_ rule: TeamRule) { rules.moveRuleUp(rule.id) }
+    func moveDown(_ rule: TeamRule) { rules.moveRuleDown(rule.id) }
+
+    /// One that only the draft has is gone with it, and so is a conflict.
+    private func drop(_ rule: TeamRule) {
+        if [SdkSidecarTeamRulesMarkAdded, SdkSidecarTeamRulesMarkConflict].contains(rule.markId) {
+            droppedRuleId = rule.id
+        }
+    }
+
+    func startPolicy() { rules.startPolicy() }
+    func discardDraft() { rules.discardDraft() }
+    func review() { rules.review() }
+    func understand(_ change: TeamRulesScreen.Change, isUnderstood: Bool) {
+        rules.setChangeUnderstood(change.id, understood: isUnderstood)
+    }
+    func removeTest(_ id: String, from change: TeamRulesScreen.Change) { rules.removeCheck(change.id, key: id) }
+    func dropDeparted(from change: TeamRulesScreen.Change) { rules.dropDeparted(change.id) }
+
+    // MARK: the rule that is open
+
+    func name(rule name: String) { rules.setRuleName(name) }
+    func note(rule note: String) { rules.setRuleNote(note) }
+    /// One of what is offered, or what the person wrote.
+    func add(_ text: String, to field: TeamRuleField) { rules.addRulePart(field.fieldId, text: text) }
+    func remove(_ part: TeamRulePart, from field: TeamRuleField) { rules.removeRulePart(field.fieldId, text: part.id) }
+    func allow(_ way: TeamRuleEditor.Way, isOn: Bool) { rules.setRuleWay(way.id, on: isOn) }
+    func allow(atMost millis: Int64) { rules.setRuleMaxDuration(millis) }
+    func need(approvals count: Int64) { rules.setRuleApproverCount(count) }
+    /// nil for never
+    func end(rule date: Date?) { rules.setRuleExpires(date.map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0) }
+    func offer(for field: TeamRuleField, query: String) { rules.setRuleChoices(field.fieldId, query: query) }
+    func offerNothing() { rules.setRuleChoices("", query: "") }
+    /// Into the draft.
+    func keepRule() { rules.keepRule() }
+    /// Forgets what was changed in it.
+    func closeRule() { rules.closeRule() }
+
+    /// Back from the review, or from a new rule.
+    func closeOpen() {
+        if let reviewId {
+            rules.closeChange(reviewId)
+        }
+        if isEditing {
+            rules.closeRule()
+        }
+    }
+
+    // MARK: an admins' change
 
     /// Holds what the change says now: a signature is for that alone.
     func askSign(_ change: TeamRulesScreen.Waiting) { rules.openSign(change.id) }

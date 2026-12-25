@@ -16,6 +16,8 @@ enum TeamRoute: Hashable {
     /// the access rules, at first those of the role with this key alone, or
     /// "" for all
     case rules(roleKey: String)
+    /// who is in the group with this key
+    case group(roleKey: String)
     /// the Team plan: buying it, its seats, and who bills them (A4)
     case plan
     /// the person's networks, to go to another
@@ -49,6 +51,8 @@ struct TeamArea: View {
             TeamRolesView(open: open)
         case .rules(let roleKey):
             TeamRulesView(roleKey: roleKey, open: open)
+        case .group(let roleKey):
+            TeamGroupView(roleKey: roleKey)
         case .plan:
             TeamPlanView()
         case .networks:

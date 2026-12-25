@@ -16,6 +16,10 @@ enum TeamRulesDetail: Equatable {
     case rule(String)
     case change(String)
 
+    /// The controller opens these two itself.
+    static let review = "review"
+    static func newRule(_ id: Int64) -> String { "new \(id)" }
+
     private static let ruleStart = "rule "
     private static let changeStart = "change "
 
@@ -49,35 +53,64 @@ struct TeamRulesView: View {
         SidecarDetailScreen(
             open: { [roleKey] in TeamRulesController($0, roleKey: roleKey) },
             detailId: { screen, key in
+                if screen.change?.isOfDraft == true { return TeamRulesDetail.review }
+                if let rule = screen.editor {
+                    // a rule of the policy is changed over its own page
+                    return rule.isNew ? TeamRulesDetail.newRule(rule.id) : key ?? TeamRulesDetail.rule(rule.ruleId).key
+                }
                 guard screen.shown.body == .content, let key, let detail = TeamRulesDetail(key) else { return nil }
                 // a rule that the list no longer finds goes with it
                 if case .rule(let id) = detail, !screen.query.isEmpty || screen.role != nil,
                    !screen.rules.rows.contains(where: { $0.id == id }) {
                     return nil
                 }
+                if let droppedId = screen.droppedRuleId, detail == .rule(droppedId),
+                   !screen.rules.rows.contains(where: { $0.id == droppedId }) {
+                    return nil
+                }
                 return key
-            }
+            },
+            canClose: { $0.change?.stateId != SdkSidecarTeamRulesStepSaving },
+            onCloseDetail: { $0.closeOpen() },
+            innerId: { screen in screen.editor.flatMap { $0.isNew ? nil : "\($0.id)" } },
+            onCloseInner: { $0.closeRule() }
         ) { screen, controller, open in
             TeamRulesList(
                 screen: screen ?? TeamRulesScreen(), controller: controller, open: { open($0.key) }
             )
         } detail: { screen, key, controller in
-            switch key.flatMap(TeamRulesDetail.init) {
-            case .check:
-                TeamCheckPage(screen: screen, controller: controller)
-            case .rule(let id):
-                TeamRulePage(rule: screen.rules.rows.first { $0.id == id })
-            case .change(let id):
-                TeamWaitingChangePage(
-                    change: screen.waiting.first { $0.id == id },
-                    sign: screen.sign.flatMap { $0.key == id ? $0 : nil },
-                    controller: controller,
-                    openApprovals: { open(.approvals(.pending)) }
+            if let change = screen.change, change.isOfDraft {
+                TeamRulesReviewPage(change: change, ruleTitle: screen.title(ofRule:), drafting: controller)
+            } else if let rule = screen.editor, rule.isNew {
+                TeamRuleEditorPage(rule: rule, title: "", controller: controller)
+            } else {
+                switch key.flatMap(TeamRulesDetail.init) {
+                case .check:
+                    TeamCheckPage(screen: screen, controller: controller)
+                case .rule(let id):
+                    TeamRulePage(
+                        rule: screen.rules.rows.first { $0.id == id }, canEdit: screen.editReasonId.isEmpty,
+                        controller: controller
+                    )
+                case .change(let id):
+                    TeamWaitingChangePage(
+                        change: screen.waiting.first { $0.id == id },
+                        sign: screen.sign.flatMap { $0.key == id ? $0 : nil },
+                        controller: controller,
+                        openApprovals: { open(.approvals(.pending)) }
+                    )
+                    // a signature is for one of them
+                    .id(id)
+                case nil:
+                    EmptyView()
+                }
+            }
+        } inner: { screen, controller in
+            if let rule = screen.editor {
+                TeamRuleEditorPage(
+                    rule: rule, title: screen.title(ofRule: rule.ruleId) ?? sidecarText("team_rules_rules"),
+                    controller: controller
                 )
-                // a signature is for one of them
-                .id(id)
-            case nil:
-                EmptyView()
             }
         }
     }
@@ -92,6 +125,7 @@ private struct TeamRulesList: View {
 
     @State private var query = ""
     @State private var isChoosingRole = false
+    @State private var isChoosingKind = false
 
     var body: some View {
         let words = TeamRulesWords.read(screen)
@@ -100,7 +134,8 @@ private struct TeamRulesList: View {
             newest: .first,
             failed: words.failed,
             onOlder: { controller?.loadOlder() },
-            onNewer: {}
+            onNewer: {},
+            notes: screen.shown.body == .content ? TeamRulesWords.notes(ofPolicy: screen) : []
         ) { rule in
             KitRow(
                 title: rule.title,
@@ -119,7 +154,15 @@ private struct TeamRulesList: View {
             KitRead(shown: screen.shown, words: words, skeletonCount: 6, onRetry: { controller?.refresh() }) {}
                 .padding(.top, KitSpace.gap(.block))
         }
-        .kitPage(title: sidecarText("team_scope_policy"))
+        .kitPage(
+            title: sidecarText("team_scope_policy"),
+            action: screen.shown.body == .content && screen.editReasonId.isEmpty
+                ? KitAction(label: sidecarText("team_rules_new"), systemImage: "plus", isEnabled: controller != nil) {
+                    isChoosingKind = true
+                }
+                : nil
+        )
+        .teamRulesDraft(screen.draft, isBusy: screen.change != nil, drafting: controller)
         .onAppear {
             // the page is built anew in another column, and its search stands
             if query.isEmpty {
@@ -149,6 +192,40 @@ private struct TeamRulesList: View {
             )
         }
         .teamRulesChange(screen.change, controller: controller)
+        .sidecarSheet(isChoosingKind ? true : nil, id: { _ in "kind" }, onClose: { isChoosingKind = false }) { _ in
+            kinds
+        }
+    }
+
+    /// What a new rule does: the two kinds that a policy has.
+    private var kinds: some View {
+        KitSheet(heading: sidecarText("team_rules_new")) {
+            KitSection {
+                KitGroup {
+                    KitRow(title: sidecarText("team_rules_new_access"), end: .go(), isWhole: true) {
+                        begin(SdkSidecarTeamAccessRuleGrant)
+                    }
+                    KitRow(
+                        title: sidecarText("team_rules_new_request"),
+                        supporting: sidecarText("team_role_rule_request"),
+                        end: .go(),
+                        isWhole: true
+                    ) {
+                        begin(SdkSidecarTeamAccessRuleRequest)
+                    }
+                }
+            }
+        } foot: {
+            KitButton(
+                action: KitAction(label: String(localized: "Cancel")) { isChoosingKind = false }, weight: .text
+            )
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func begin(_ kindId: String) {
+        isChoosingKind = false
+        controller?.newRule(kindId: kindId)
     }
 
     /// The check has the same list of roles, so its search ends with the sheet.
@@ -164,6 +241,20 @@ private struct TeamRulesList: View {
         }
         if !screen.hasPolicy {
             KitPageNote(sidecarText("team_roles_default_policy"))
+        }
+        // nothing can be changed before the Team has a policy of its own
+        if screen.editReasonId == SdkSidecarTeamRulesNoPolicy {
+            KitSection {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("team_rules_start"),
+                        supporting: sidecarText("team_rules_start_about"),
+                        end: .go(),
+                        isEnabled: screen.change == nil && controller != nil,
+                        action: { controller?.startPolicy() }
+                    )
+                }
+            }
         }
         if !screen.waiting.isEmpty {
             waiting
@@ -225,18 +316,41 @@ private struct TeamRulesList: View {
     }
 }
 
-/// One rule, all of it.
+/// One rule, all of it, and what isn't saved of it.
 private struct TeamRulePage: View {
     /// nil once the policy has it no more
     let rule: TeamRule?
+    let canEdit: Bool
+    let controller: TeamRulesController?
 
     var body: some View {
         if let rule {
-            KitScreen(title: rule.title) {
+            // what is taken out, or stands against somebody else's, isn't
+            // changed on
+            let isFree = canEdit
+                && ![SdkSidecarTeamRulesMarkRemoved, SdkSidecarTeamRulesMarkConflict].contains(rule.markId)
+            KitScreen(
+                title: rule.title,
+                menu: isFree ? menu(rule) : [],
+                primary: isFree
+                    ? KitAction(label: sidecarText("programs_edit"), isEnabled: controller != nil) {
+                        controller?.edit(rule)
+                    }
+                    : nil
+            ) {
+                if let mark = TeamRuleEditorWords.mark(rule.markId) {
+                    unsaved(rule, mark: mark)
+                }
                 ForEach(rule.notes, id: \.self) { KitPageNote($0) }
                 KitSection {
                     KitGroup { KitFacts(facts: rule.facts) }
                 }
+                if !rule.comment.isEmpty {
+                    KitSection(title: sidecarText("team_rule_comment")) {
+                        KitGroup { KitCardText(text: rule.comment, isCode: true) }
+                    }
+                }
+                KitPageNote(TeamRuleEditorWords.kept(rule.keptKeys, in: "team_rule_kept"))
             }
             .privacySensitive()
         } else {
@@ -244,6 +358,46 @@ private struct TeamRulePage: View {
                 KitSection { KitPlainText(text: sidecarText("team_role_gone")) }
             }
         }
+    }
+
+    @ViewBuilder
+    private func unsaved(_ rule: TeamRule, mark: String) -> some View {
+        KitSection {
+            KitGroup {
+                KitRow(
+                    title: mark,
+                    supporting: TeamRulesWords.unsaved(rule),
+                    end: .act(KitAction(label: sidecarText("burner_undo"), isEnabled: canEdit && controller != nil) {
+                        controller?.undo(rule)
+                    }),
+                    isWhole: true
+                )
+            }
+        }
+        if rule.markId == SdkSidecarTeamRulesMarkConflict, rule.wantedId == SdkSidecarTeamRulesMarkChanged {
+            KitSection {
+                KitButton(
+                    action: KitAction(
+                        label: sidecarText("team_rule_keep"), isEnabled: canEdit && controller != nil
+                    ) { controller?.keepAsNew(rule) },
+                    weight: .secondary
+                )
+            }
+        }
+    }
+
+    private func menu(_ rule: TeamRule) -> [KitAction] {
+        [
+            KitAction(label: sidecarText("bot_deadline_move_up"), isEnabled: rule.canMoveUp && controller != nil) {
+                controller?.moveUp(rule)
+            },
+            KitAction(label: sidecarText("team_rule_move_down"), isEnabled: rule.canMoveDown && controller != nil) {
+                controller?.moveDown(rule)
+            },
+            KitAction(label: String(localized: "Remove"), isDanger: true, isEnabled: controller != nil) {
+                controller?.remove(rule)
+            },
+        ]
     }
 }
 

@@ -25,7 +25,8 @@ struct TeamRolesView: View {
             if let role = screen.open {
                 TeamRolePage(
                     open: role, screen: screen, controller: controller,
-                    openRules: { open(.team(.rules(roleKey: role.id))) }
+                    openRules: { open(.team(.rules(roleKey: role.id))) },
+                    openPeople: { open(.team(.group(roleKey: role.id))) }
                 )
                 // what was typed in its search is this one's
                 .id(role.id)
@@ -132,6 +133,8 @@ private struct TeamRolePage: View {
     let controller: TeamRolesController?
     /// the page of the access rules, with this one's alone
     let openRules: () -> Void
+    /// the page that changes who is in the group
+    let openPeople: () -> Void
 
     @State private var query = ""
 
@@ -199,6 +202,12 @@ private struct TeamRolePage: View {
         if !open.owners.isEmpty {
             KitSection(title: sidecarText("team_role_tag_owners")) {
                 KitGroup { KitCardText(text: sidecarAddress(open.owners.joined(separator: ", "))) }
+            }
+        }
+        // an identity provider keeps its own groups
+        if role.kindId == SdkSidecarTeamAccessGroup, !role.isFromDirectory {
+            KitSection {
+                KitGroup { KitRow(title: sidecarText("team_group_edit"), end: .go(), action: openPeople) }
             }
         }
         let isNobody = screen.holders.rows.isEmpty

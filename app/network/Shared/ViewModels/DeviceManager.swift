@@ -3615,7 +3615,7 @@ extension DeviceManager {
     /// Whether this app's client can't administer the network or the account:
     /// a Mac's credential is where the person's other programs may reach it, an
     /// agent's too. The account's own sign-in does that work.
-    static let mintsAdminRefused: Bool = {
+    nonisolated static let mintsAdminRefused: Bool = {
         #if os(macOS)
         return true
         #else

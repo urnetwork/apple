@@ -558581,6 +558581,185 @@
         }
       }
     },
+    "set_up_error_no_unlock" : {
+      "comment" : "The page that sets up Burner, Bot and Storage on the first device of an account, on a computer. It can't ask for the person's password, fingerprint or face there, which making a recovery code needs. \"The words\" are the 12 words of that code, and the button is set_up_without_words.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستطيع هذا الكمبيوتر التأكد من هويتك، ورمز الاسترداد يتطلب ذلك. تابع الآن من دون الكلمات، وأنشئ رمزًا لاحقًا على جهاز آخر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento počítač nedokáže ověřit, že jste to vy, a kód pro obnovu to vyžaduje. Pokračujte zatím bez slov a kód si vytvořte později na jiném zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Computer kann nicht prüfen, ob du es bist, und ein Wiederherstellungscode braucht das. Mach erst einmal ohne die Wörter weiter und erstelle später auf einem anderen Gerät einen Code."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Αυτός ο υπολογιστής δεν μπορεί να ελέγξει ότι είστε εσείς, και ο κωδικός ανάκτησης το χρειάζεται. Συνεχίστε προς το παρόν χωρίς τις λέξεις και δημιουργήστε κωδικό αργότερα σε άλλη συσκευή."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This computer can’t check that it’s you, and a recovery code needs that. Continue without the words for now, and make a code later on another device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este ordenador no puede comprobar que eres tú, y un código de recuperación lo necesita. Continúa por ahora sin las palabras y crea un código más tarde en otro dispositivo."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "این رایانه نمی‌تواند هویت شما را تأیید کند و کد بازیابی به آن نیاز دارد. فعلاً بدون کلمه‌ها ادامه دهید و بعداً روی دستگاه دیگری کد بسازید."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet ordinateur ne peut pas vérifier que c’est bien vous, et un code de récupération l’exige. Continuez sans les mots pour l’instant, et créez un code plus tard sur un autre appareil."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "המחשב הזה לא יכול לוודא שזה אתם, וקוד שחזור דורש זאת. אפשר להמשיך בינתיים בלי המילים וליצור קוד מאוחר יותר במכשיר אחר."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कंप्यूटर जाँच नहीं सकता कि यह आप ही हैं, और रिकवरी कोड के लिए यह ज़रूरी है। अभी शब्दों के बिना जारी रखें और बाद में किसी दूसरे डिवाइस पर कोड बनाएँ।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komputer ini tidak bisa memastikan bahwa ini Anda, padahal kode pemulihan memerlukannya. Lanjutkan dulu tanpa kata-kata itu, lalu buat kode nanti di perangkat lain."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo computer non può verificare che sia tu, e un codice di recupero lo richiede. Per ora continua senza le parole e crea un codice più tardi su un altro dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このコンピューターでは本人確認ができませんが、復元コードには本人確認が必要です。今は単語なしで続け、後で別のデバイスでコードを作成してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 컴퓨터에서는 본인 확인을 할 수 없는데, 복구 코드를 만들려면 본인 확인이 필요합니다. 지금은 단어 없이 계속하고 나중에 다른 기기에서 코드를 만드세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze computer kan niet controleren of jij het bent, en een herstelcode heeft dat nodig. Ga nu verder zonder de woorden en maak later een code op een ander apparaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten komputer nie może sprawdzić, że to Ty, a kod odzyskiwania tego wymaga. Na razie kontynuuj bez słów i utwórz kod później na innym urządzeniu."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue confirmar que é você, e um código de recuperação precisa disso. Continue por agora sem as palavras e crie um código mais tarde noutro dispositivo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue confirmar que é você, e um código de recuperação precisa disso. Continue sem as palavras por enquanto e crie um código depois em outro dispositivo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este computador não consegue confirmar que é você, e um código de recuperação precisa disso. Continue por agora sem as palavras e crie um código mais tarde noutro dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот компьютер не может проверить, что это вы, а для кода восстановления это нужно. Пока продолжите без слов, а код создайте позже на другом устройстве."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här datorn kan inte kontrollera att det är du, och det krävs för en återställningskod. Fortsätt utan orden så länge och skapa en kod senare på en annan enhet."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "คอมพิวเตอร์นี้ตรวจสอบไม่ได้ว่าเป็นคุณ แต่รหัสกู้คืนต้องใช้การตรวจสอบนี้ ดำเนินการต่อโดยไม่มีคำเหล่านี้ไปก่อน แล้วค่อยสร้างรหัสในอุปกรณ์อื่นภายหลัง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bilgisayar siz olduğunuzu doğrulayamıyor, kurtarma kodu ise bunu gerektiriyor. Şimdilik kelimeler olmadan devam edin ve daha sonra başka bir cihazda kod oluşturun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей комп’ютер не може перевірити, що це ви, а для коду відновлення це потрібно. Поки продовжте без слів, а код створіть пізніше на іншому пристрої."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máy tính này không thể kiểm tra đó có phải là bạn không, mà mã khôi phục thì cần điều đó. Tạm thời hãy tiếp tục mà không cần các từ, rồi tạo mã sau trên thiết bị khác."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此电脑无法确认是你本人，而恢复码需要确认。请先不使用单词继续，稍后在其他设备上创建恢复码。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此電腦無法確認是你本人，而復原碼需要確認。請先不使用單字繼續，稍後在其他裝置上建立復原碼。"
+          }
+        }
+      }
+    },
     "set_up_error_presence" : {
       "comment" : "The page that sets up Burner, Bot and Storage on the first device of an account, in every app. Burner is a product's name, its email and password manager; Bot is a product's name, its coding agents. The device asked for a fingerprint, a face or the screen lock, and it failed or was closed.",
       "localizations" : {

@@ -3,6 +3,7 @@
 //  URnetwork
 //
 
+import Combine
 import Foundation
 import SwiftUI
 import URnetworkSdk
@@ -187,6 +188,7 @@ func extenderImportNeedsConfirmation(_ decision: ExtenderImportDecision, useSett
 /// The result of applying a payload.
 enum ExtenderImportOutcome: Equatable {
     case imported(count: Int)
+    /// the sdk's error id, empty when there was nothing to import into
     case failed(error: String)
 }
 
@@ -225,16 +227,29 @@ class ExtenderSettingsStore: ObservableObject {
     /// true while the reset's confirmation is up: the button only asks, and
     /// the reset runs on the confirmation's action (E7)
     @Published var confirmingResetExtenders: Bool = false
-    /// true while a reset runs. The form holds Save meanwhile: a save in
-    /// between would write the values from before the reset back over it.
-    @Published private(set) var resettingExtenders: Bool = false
+    /// The change of the extenders that runs now, this screen's or one of a
+    /// screen that has closed (ExtenderChanges). The form is off meanwhile: a
+    /// save in between would write the values from before the change back.
+    @Published private(set) var changing: ExtenderChange? = nil
+
+    var resettingExtenders: Bool { changing == .reset }
+
+    private var changes = ExtenderChanges()
+    private var changesSubscription: AnyCancellable?
+    /// what the screen does when a change that a closed one left running ends;
+    /// nil when it opened with none
+    private var earlierChangeEnded: (() -> Void)?
 
     private var viewController: ExtenderSettingsController?
     /// stops and closes `viewController`
     private var closeViewController: (() -> Void)?
 
-    func setup(_ deviceManager: DeviceManager) {
+    /// `earlierChangeEnded` is called when a change that a closed screen left
+    /// running has ended, once the form shows what it left.
+    func setup(_ deviceManager: DeviceManager, earlierChangeEnded: @escaping () -> Void = {}) {
         reset()
+        follow(deviceManager.extenderChanges)
+        self.earlierChangeEnded = changing == nil ? nil : earlierChangeEnded
 
         guard let device = deviceManager.device,
               let viewController = device.openExtenderViewController() else {
@@ -245,6 +260,22 @@ class ExtenderSettingsStore: ObservableObject {
             viewController.stop()
             device.close(viewController)
         })
+    }
+
+    private func follow(_ changes: ExtenderChanges) {
+        self.changes = changes
+        changesSubscription = changes.$running.sink { [weak self] running in
+            self?.changeMoved(to: running)
+        }
+    }
+
+    private func changeMoved(to running: ExtenderChange?) {
+        changing = running
+        if running == nil, let earlierChangeEnded {
+            self.earlierChangeEnded = nil
+            load()
+            earlierChangeEnded()
+        }
     }
 
     /// Drives the store with `viewController` until the next `reset`, which
@@ -260,6 +291,7 @@ class ExtenderSettingsStore: ObservableObject {
         closeViewController?()
         closeViewController = nil
         viewController = nil
+        earlierChangeEnded = nil
         fields = ExtenderSettingsFields()
         placeholders = .empty
         privateExtender = PrivateExtenderFields()
@@ -311,31 +343,39 @@ class ExtenderSettingsStore: ObservableObject {
         privateExtender = PrivateExtenderFields(ip: netExtender.ip, secret: netExtender.secret)
     }
 
-    /// Saves the three edited values and the private extender. The space's
-    /// network client and node restart in place; on iOS the tunnel extension
-    /// picks the values up at its next start.
-    func save() {
-        guard let viewController else {
-            return
+    /// Saves the three edited values and the private extender, off the main
+    /// actor and to its end also when the screen closes meanwhile
+    /// (ExtenderChanges). The space's network client and node restart in
+    /// place; on iOS the tunnel extension picks the values up at its next
+    /// start. Returns whether there was something to save on, and nil, with
+    /// nothing saved, while another change runs.
+    func save() async -> Bool? {
+        guard loaded, let viewController else {
+            return false
         }
-        let hosts = SdkNewStringList()
-        for host in extenderSettingsHosts(fields.hostsText) {
-            hosts?.add(host)
+        let fields = self.fields
+        let privateExtender = self.privateExtender
+        let saved = await changes.run(.save) { () -> Bool in
+            let hosts = SdkNewStringList()
+            for host in extenderSettingsHosts(fields.hostsText) {
+                hosts?.add(host)
+            }
+            _ = viewController.setSettings(
+                fields.dnsName,
+                gossipUrl: fields.gossipUrl,
+                hosts: hosts
+            )
+            // the legacy private extender, through the controller: the sdk's
+            // one save trims it, clears it for a blank address, and writes
+            // nothing when it is unchanged, in place, so the device and this
+            // controller stay valid
+            _ = viewController.setPrivateExtender(privateExtender.ip, secret: privateExtender.secret)
+            return true
         }
-        let settings = viewController.setSettings(
-            fields.dnsName,
-            gossipUrl: fields.gossipUrl,
-            hosts: hosts
-        )
-        // the legacy private extender, through the controller: the sdk's one
-        // save trims it, clears it for a blank address, and writes nothing
-        // when it is unchanged, in place, so the device and this controller
-        // stay valid
-        _ = viewController.setPrivateExtender(privateExtender.ip, secret: privateExtender.secret)
-        if let settings {
-            apply(settings)
+        if saved != nil {
+            load()
         }
-        loadPrivateExtender()
+        return saved
     }
 
     // MARK: reset
@@ -343,7 +383,7 @@ class ExtenderSettingsStore: ObservableObject {
     /// The "Reset extenders" button: it only asks (E7). Before the settings
     /// have loaded there is nothing to reset, the same rule as Save's.
     func requestResetExtenders() {
-        guard loaded, !resettingExtenders else {
+        guard loaded, changing == nil else {
             return
         }
         confirmingResetExtenders = true
@@ -358,28 +398,23 @@ class ExtenderSettingsStore: ObservableObject {
      * connects otherwise.
      *
      * The reset restarts the space's extender network and waits for the
-     * tunnel's process, so it runs off the main actor. Returns whether it ran,
-     * which is when the screen says so.
+     * tunnel's process, so it runs off the main actor (ExtenderChanges).
+     * Returns whether it ran, which is when the screen says so.
      */
     func resetExtenders() async -> Bool {
         confirmingResetExtenders = false
-        guard loaded, !resettingExtenders, let viewController else {
+        guard loaded, let viewController else {
             return false
         }
-        resettingExtenders = true
-        defer {
-            resettingExtenders = false
+        let ran = await changes.run(.reset) { () -> Bool in
+            _ = viewController.resetExtenders()
+            return true
         }
-        let settings = await Task.detached(priority: .userInitiated) {
-            viewController.resetExtenders()
-        }.value
-        // a screen that closed meanwhile has nothing to show it on
-        if self.viewController === viewController {
-            if let settings {
-                apply(settings)
-            }
-            loadPrivateExtender()
+        guard ran != nil else {
+            return false
         }
+        // a screen that closed meanwhile has no controller to show it from
+        load()
         return true
     }
 
@@ -403,15 +438,23 @@ class ExtenderSettingsStore: ObservableObject {
         return extenderImportDecision(result)
     }
 
-    func importShare(_ text: String, useSettings: Bool) -> ExtenderImportOutcome {
-        guard let result = viewController?.importShare(text, useSettings: useSettings) else {
-            return .failed(error: SdkExtenderImportErrorInvalid)
+    /// Applies a payload, off the main actor and to its end also when the
+    /// screen closes meanwhile (ExtenderChanges). Returns nil, with nothing
+    /// applied, while another change runs.
+    func importShare(_ text: String, useSettings: Bool) async -> ExtenderImportOutcome? {
+        guard let viewController else {
+            return .failed(error: "")
         }
-        guard result.ok else {
-            return .failed(error: result.error)
+        let outcome = await changes.run(.importShare) { () -> ExtenderImportOutcome in
+            guard let result = viewController.importShare(text, useSettings: useSettings) else {
+                return .failed(error: "")
+            }
+            return result.ok ? .imported(count: result.importedCount) : .failed(error: result.error)
         }
-        // the settings may have changed under us
-        load()
-        return .imported(count: result.importedCount)
+        if case .imported = outcome {
+            // the settings may have changed under us
+            load()
+        }
+        return outcome
     }
 }

@@ -426,6 +426,9 @@ class DeviceManager: ObservableObject {
     
     let domain = "GlobalStore"
     let startupMode: AppStartupMode
+    /// the changes of the space's extenders, which outlive the screens that
+    /// make them
+    let extenderChanges = ExtenderChanges()
     private(set) var startupInitializationInvocationCount = 0
     private(set) var vpnManagerInitializationInvocationCount = 0
     

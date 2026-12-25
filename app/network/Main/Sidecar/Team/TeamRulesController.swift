@@ -296,6 +296,9 @@ extension TeamRulesScreen {
 
 final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     private let rules: SdkSidecarTeamRulesViewController
+
+    // the page's acts are on the main thread, and the reads aren't
+    private let lock = NSLock()
     /// whose rules the list was asked for, "" for all
     private var roleKey: String
     /// the review that is shown, and whether a rule is open, for Back from them
@@ -323,6 +326,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     func close() { rules.close() }
 
     func read(after held: TeamRulesScreen?) -> TeamRulesScreen? {
+        let (roleKey, droppedRuleId) = lock.withLock { (self.roleKey, self.droppedRuleId) }
         let screen = sidecarRead(
             after: held, from: TeamRulesScreen(), since: rules.getSnapshotSince
         ) { next, snapshot in
@@ -335,14 +339,14 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             next.editReasonId = snapshot.editReasonId
             next.draft = TeamRulesDraft(snapshot.draft)
             next.editor = snapshot.editor.map(TeamRuleEditor.init)
-            next.droppedRuleId = self.droppedRuleId
+            next.droppedRuleId = droppedRuleId
             next.savedBy = snapshot.savedBy.map(Self.subject)
             next.keptKeys = snapshot.keptKeys.map(sidecarStrings) ?? []
             next.testCount = snapshot.testCount
             next.check = snapshot.check.map(Self.check) ?? .init()
             next.query = snapshot.query
             next.role = snapshot.role.map(Self.choice)
-            next.isRoleGone = !self.roleKey.isEmpty && next.role == nil && next.shown.body == .content
+            next.isRoleGone = !roleKey.isEmpty && next.role == nil && next.shown.body == .content
             next.waiting = sidecarValues(snapshot.waiting?.len(), { snapshot.waiting?.get($0) }, Self.waiting)
             next.sign = snapshot.sign.map {
                 .init(
@@ -356,8 +360,10 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
                 snapshot.rows?.get(index).map(TeamRule.init)
             }
         }
-        reviewId = screen?.change.flatMap { $0.isOfDraft ? $0.id : nil }
-        isEditing = screen?.editor != nil
+        lock.withLock {
+            reviewId = screen?.change.flatMap { $0.isOfDraft ? $0.id : nil }
+            isEditing = screen?.editor != nil
+        }
         return screen
     }
 
@@ -502,7 +508,8 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     func search(_ query: String) { rules.setQuery(query) }
     /// nil for every role's
     func list(rulesOf role: TeamRulesScreen.Choice?) {
-        roleKey = role?.id ?? ""
+        let roleKey = role?.id ?? ""
+        lock.withLock { self.roleKey = roleKey }
         rules.setRole(roleKey)
     }
 
@@ -537,7 +544,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     /// The person's version of a rule that somebody else changed becomes one of
     /// its own.
     func keepAsNew(_ rule: TeamRule) {
-        droppedRuleId = rule.id
+        lock.withLock { droppedRuleId = rule.id }
         rules.keepConflict(rule.id)
     }
     func moveUp(_ rule: TeamRule) { rules.moveRuleUp(rule.id) }
@@ -546,7 +553,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
     /// One that only the draft has is gone with it, and so is a conflict.
     private func drop(_ rule: TeamRule) {
         if [SdkSidecarTeamRulesMarkAdded, SdkSidecarTeamRulesMarkConflict].contains(rule.markId) {
-            droppedRuleId = rule.id
+            lock.withLock { droppedRuleId = rule.id }
         }
     }
 
@@ -580,6 +587,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
 
     /// Back from the review, or from a new rule.
     func closeOpen() {
+        let (reviewId, isEditing) = lock.withLock { (self.reviewId, self.isEditing) }
         if let reviewId {
             rules.closeChange(reviewId)
         }

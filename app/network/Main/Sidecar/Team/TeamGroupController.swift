@@ -45,7 +45,8 @@ struct TeamGroupScreen: SidecarScreenValue {
 
 final class TeamGroupController: SidecarScreenController, TeamRulesDrafting {
     private let group: SdkSidecarTeamGroupViewController
-    /// the change that is shown, for Back from it
+    // the change that was read last, for the page's Back
+    private let lock = NSLock()
     private var changeId: Int64?
 
     init?(_ source: SidecarSource, roleKey: String) {
@@ -86,7 +87,7 @@ final class TeamGroupController: SidecarScreenController, TeamRulesDrafting {
                 }
             }
         }
-        changeId = screen?.change?.id
+        lock.withLock { changeId = screen?.change?.id }
         return screen
     }
 
@@ -113,7 +114,7 @@ final class TeamGroupController: SidecarScreenController, TeamRulesDrafting {
 
     /// Back from the review.
     func closeOpen() {
-        if let changeId {
+        if let changeId = lock.withLock({ changeId }) {
             group.closeChange(changeId)
         }
     }

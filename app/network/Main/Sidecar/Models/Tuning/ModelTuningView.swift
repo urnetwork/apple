@@ -465,7 +465,7 @@ struct TuningStartSheet: View {
         if 0 < start.likelySeconds {
             facts.append(KitFact(
                 label: sidecarText("programs_time"),
-                value: sidecarText("tuning_about", BotWorkStatus.duration(seconds: start.likelySeconds))
+                value: sidecarText("tuning_about", BotWorkWords.duration(seconds: start.likelySeconds))
             ))
         }
         facts.append(KitFact(

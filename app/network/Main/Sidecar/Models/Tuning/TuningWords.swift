@@ -80,7 +80,7 @@ enum TuningWords {
                 amount(progress.limit, isCharged: progress.isCharged)
             ),
             isRunning && 0 < progress.likelySeconds
-                ? sidecarText("program_status_time_left", BotWorkStatus.duration(seconds: progress.likelySeconds)) : nil,
+                ? sidecarText("program_status_time_left", BotWorkWords.duration(seconds: progress.likelySeconds)) : nil,
         ]) ?? ""
     }
 

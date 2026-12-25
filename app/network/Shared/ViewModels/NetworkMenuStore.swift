@@ -128,7 +128,7 @@ final class NetworkMenuStore: ObservableObject {
     }
 
     private static func open(api: SdkApi, sidecar: SdkSidecar?) -> SdkNetworkMenuViewController? {
-        sidecar.map { api.openNetworkMenuViewController(withSidecar: $0) } ?? api.openNetworkMenuViewController()
+        sidecar.map { api.openNetworkMenuViewController(with: $0) } ?? api.openNetworkMenuViewController()
     }
 
     /// Copies a row's text, as a click on it asks.

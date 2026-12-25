@@ -1,4 +1,4 @@
-// swift-tools-version:5.3
+// swift-tools-version:5.5
 import PackageDescription
 
 // The engine that runs AI models on the device itself: LiteRT-LM's C library, Apache 2.0, as its publisher builds it.

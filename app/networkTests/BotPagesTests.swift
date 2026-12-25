@@ -86,17 +86,18 @@ struct BotPagesTests {
     }
 
     @Test func aJoinedSessionThatShowsNothingSaysWhy() {
-        func ended(_ errorId: String, device: String = "desk") -> String {
-            BotSessionWords.ended(.init(
-                key: "run", label: "", deviceName: device, stateId: SdkSidecarSessionJoinEnded, errorId: errorId,
-                isSending: false, sentCount: 0
-            ))
+        func ended(_ errorId: String, device: String = "desk") -> String? {
+            BotRemoteWords.followed(
+                BotThreadScreen(shown: KitShown(body: .empty), isEnded: true, linkErrorId: errorId),
+                holder: BotRemoteSession(harnessId: "desk", holderName: device).holder
+            )
         }
         #expect(ended("") == sidecarText("bot_agents_live_unavailable"))
         #expect(ended("a later one") == sidecarText("bot_agents_live_unavailable"))
         #expect(ended(SdkSidecarHarnessDeniedByPolicy) == sidecarText("bot_harnesses_denied_policy"))
         #expect(ended(SdkSidecarReadNotAllowed) == sidecarText("sidecar_thread_link_denied", sidecarName("desk")))
-        #expect(!ended(SdkSidecarReadNotAllowed, device: "").isEmpty)
+        // of a device that nobody can name
+        #expect(ended(SdkSidecarReadNotAllowed, device: "") == sidecarText("sidecar_thread_link_denied", BotSessionWords.unnamed(isHere: false)))
     }
 
     // MARK: a notice's title
@@ -235,7 +236,7 @@ struct BotPagesTests {
 
     @Test func aDroppedActionSaysWhatBecameOfIt() {
         var action = item(SdkSidecarLeftOpenWork)
-        #expect(BotLeftOpenWords.closed(action.closedById) == nil)
+        #expect(BotLeftOpenWords.closed(action) == nil)
         action.closedById = "taken_back"
         #expect(BotLeftOpenWords.row(action)?.contains(sidecarText("bot_thr_drop_taken")) == true)
         // it had begun by then, so nothing says that it was dropped

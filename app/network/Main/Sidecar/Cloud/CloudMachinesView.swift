@@ -31,6 +31,7 @@ struct CloudMachinesView: View {
         } detail: { screen, controller in
             CloudMachinePage(screen: screen, controller: controller, links: links)
                 .id(screen.openId)
+                .modelTiersSheet(isNeeded: screen.needsTiers) { controller?.cancelStart() }
         }
         // opened at a machine, it is another one
         .environment(\.sidecarPages, nil)

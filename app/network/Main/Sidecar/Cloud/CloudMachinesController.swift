@@ -33,6 +33,9 @@ struct CloudMachinesScreen: SidecarScreenValue {
     var canDeleteRemoved = false
     /// an SdkSidecarCloudMachineAct*, "" for none
     var actId = ""
+    /// the start of the enclave that is open waits for the page of the
+    /// privacy tiers, and goes on by itself once that is accepted
+    var needsTiers = false
     var notice: CloudNotice?
 
     /// An unfinished enclave is dealt with on its card in the list.
@@ -131,6 +134,7 @@ final class CloudMachinesController: SidecarScreenController {
                 canResize: snapshot.canResize,
                 canDeleteRemoved: snapshot.canDeleteRemoved,
                 actId: snapshot.actId,
+                needsTiers: snapshot.needsTiers,
                 notice: CloudNotice(
                     id: snapshot.noticeId, errorId: snapshot.noticeErrorId, text: snapshot.noticeText
                 )
@@ -148,6 +152,8 @@ final class CloudMachinesController: SidecarScreenController {
     func setSize(_ sizeId: String, diskGib: Int64) { machines.setSize(sizeId, diskGib: diskGib) }
     func signInHere(machineId: String) { machines.sign(inHere: machineId) }
     func start(_ machine: CloudMachine) { machines.startMachine(machine.id) }
+    /// Not now, where a start waits for the page of the privacy tiers.
+    func cancelStart() { machines.cancelStart() }
     func stop(_ machine: CloudMachine) { machines.stopMachine(machine.id) }
     /// Moves the machine to what `price` is of.
     func resize(_ price: CloudPrice) { machines.resize(price.version) }

@@ -85,5 +85,13 @@ struct StartAtSignInTests {
         start.windowAskedFor()
         #expect(!start.startsHidden)
     }
+
+    /// Opened again from the Finder or the Dock, which asks the app's delegate
+    /// alone.
+    @Test func openingItAgainAsksForItsWindow() {
+        StartAtSignIn.shared.launched(atSignIn: true)
+        #expect(AppDelegate().applicationShouldHandleReopen(NSApplication.shared, hasVisibleWindows: false))
+        #expect(!StartAtSignIn.shared.startsHidden)
+    }
 }
 #endif

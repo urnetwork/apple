@@ -171,7 +171,7 @@ final class BotRunController: SidecarScreenController {
         next.canStop = snapshot.canStop
         next.canGoOn = snapshot.canGoOn
         next.isSending = !snapshot.sendingMode.isEmpty
-        next.notice = snapshot.notice.map { .init(id: $0.id_, text: $0.text) }
+        next.notice = snapshot.notice.map(BotRunScreen.Notice.init)
         next.modelChange = snapshot.modelChange.map(BotRunScreen.ModelChange.init)
         next.compact = snapshot.compact.map(BotRunScreen.Compact.init)
         next.open = snapshot.open.map { .init(id: $0.id_, text: $0.text) }
@@ -272,6 +272,12 @@ private extension BotRunScreen.Model {
         seenId = model.seen
         holdId = model.holdReason
         localModel = model.localModel
+    }
+}
+
+extension BotRunScreen.Notice {
+    init(_ notice: SdkSidecarBotRunNotice) {
+        self.init(id: notice.id_, text: notice.text, failedId: notice.failedId)
     }
 }
 

@@ -110,6 +110,26 @@ struct ComputePlansTests {
         #expect(ComputePlanWords.price(plan(SdkSidecarComputePriceFree)) == String(localized: "Free"))
     }
 
+    /// Pro's counts only once it was moved, a Team's is for each seat, and
+    /// where nothing is included there is no line.
+    @Test func eachPlanSaysWhatStorageItIncludes() {
+        func storage(_ id: String, isCompute: Bool, _ byteCount: Int64) -> String? {
+            ComputePlanWords.storage(.init(
+                id: id, name: id, isCompute: isCompute, priceStateId: SdkSidecarComputePriceMonth, monthNanoUsd: 0,
+                storePrice: "", credits: 0, storageByteCount: byteCount, isCurrent: false, isChosen: false,
+                productId: ""
+            ))
+        }
+        let size = sidecarSize(10_000_000_000)
+        #expect(storage("mini", isCompute: true, 10_000_000_000) == sidecarText("plan_storage_included", size))
+        #expect(storage("network_pro", isCompute: false, 10_000_000_000) == sidecarText("plan_storage_pro", size))
+        #expect(storage("team", isCompute: false, 10_000_000_000) == sidecarText("plan_storage_seat", size))
+        #expect(storage("mini", isCompute: true, 0) == nil)
+        #expect(storage("network_pro", isCompute: false, 0) == nil)
+        // one of a newer sdk, whose terms this app doesn't know
+        #expect(storage("other", isCompute: false, 10_000_000_000) == nil)
+    }
+
     // MARK: what is kept
 
     @Test func whatIsKeptIsEachPersonsOwn() throws {

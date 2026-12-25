@@ -34,8 +34,8 @@ struct TeamScreen: SidecarScreenValue {
         let count: Int64
     }
 
-    /// Whether the Team pays for its people's data on other people's sites.
-    struct Charges {
+    /// Something that the Team allows its people, or doesn't.
+    struct Switch {
         struct Change: Identifiable {
             let id: Int64
             let stateId: String
@@ -43,8 +43,11 @@ struct TeamScreen: SidecarScreenValue {
         }
 
         let isAllowed: Bool
+        /// the Team's rules allow a part of it alone
+        var isPartly = false
         /// why the person can't change it now, "" where they can
         let reasonId: String
+        /// one that is asked about, on its way or failed
         let change: Change?
     }
 
@@ -91,8 +94,12 @@ struct TeamScreen: SidecarScreenValue {
     /// the most urgent first
     var waits: [Waits] = []
     var sections: [Section] = []
-    /// nil where there is no such switch
-    var charges: Charges?
+    /// Whether the Team pays for its people's data on other people's sites, nil
+    /// where there is no such switch.
+    var charges: Switch?
+    /// Whether its people may run agents on provider keys of their own, nil the
+    /// same.
+    var ownKeys: Switch?
     var canAdd = false
     var addReasonId = ""
     var canJoin = false
@@ -160,6 +167,16 @@ final class TeamController: SidecarScreenController {
                 }
             )
         }
+        next.ownKeys = snapshot.ownKeys.map { keys in
+            .init(
+                isAllowed: keys.allowed,
+                isPartly: keys.some,
+                reasonId: keys.reasonId,
+                change: keys.change.map {
+                    .init(id: $0.id_, stateId: $0.stateId, refusal: TeamRefusal(id: $0.errorId, message: ""))
+                }
+            )
+        }
         next.canAdd = snapshot.showAdd
         next.addReasonId = snapshot.addReasonId
         next.canJoin = snapshot.showJoin
@@ -209,8 +226,13 @@ final class TeamController: SidecarScreenController {
 
     /// On is sent at once; off is asked first, as a change to confirm.
     func setCharges(isAllowed: Bool) { team.openCharges(isAllowed) }
-    func confirm(_ change: TeamScreen.Charges.Change) { team.confirmCharges(change.id) }
-    func close(_ change: TeamScreen.Charges.Change) { team.closeCharges(change.id) }
+    func confirmCharges(_ change: TeamScreen.Switch.Change) { team.confirmCharges(change.id) }
+    func closeCharges(_ change: TeamScreen.Switch.Change) { team.closeCharges(change.id) }
+
+    /// The same.
+    func setOwnKeys(isAllowed: Bool) { team.openOwnKeys(isAllowed) }
+    func confirmOwnKeys(_ change: TeamScreen.Switch.Change) { team.confirmOwnKeys(change.id) }
+    func closeOwnKeys(_ change: TeamScreen.Switch.Change) { team.closeOwnKeys(change.id) }
 
     func askDeletion() { team.openDeletion() }
     func set(_ deletion: TeamScreen.Deletion, name: String) { team.setDeletionName(deletion.id, name: name) }

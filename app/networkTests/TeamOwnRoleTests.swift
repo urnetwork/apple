@@ -260,6 +260,25 @@ struct TeamOwnRoleTests {
         }
     }
 
+    /// The field has the saved name again once the draft is gone, and at no
+    /// other time: what is being typed is never overwritten.
+    @Test func theNameComesBackOnlyAfterDiscard() {
+        var discards = TeamDraftDiscards()
+        discards.see(.init(editCount: 1))
+        discards.see(.init(editCount: 0))
+        #expect(discards.count == 0)
+        discards.see(.init(editCount: 2))
+        discards.begin()
+        // read before the sdk threw it away
+        discards.see(.init(editCount: 2))
+        #expect(discards.count == 0)
+        discards.see(.init(editCount: 0))
+        #expect(discards.count == 1)
+        discards.see(.init(editCount: 1))
+        discards.see(.init(editCount: 0))
+        #expect(discards.count == 1)
+    }
+
     private func role(_ kindId: String) -> TeamRolesScreen.Role {
         .init(
             id: "r", version: 1, kindId: kindId, roleId: "", name: "support", isFromDirectory: false,

@@ -65,6 +65,7 @@ enum TeamWords {
         switch errorId {
         case SdkSidecarTeamErrorSignedOut: return sidecarText("sidecar_state_not_signed_in")
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
         default: return nil
         }
     }
@@ -77,6 +78,7 @@ enum TeamWords {
         case SdkSidecarTeamNotUnsigned: return sidecarText("team_reason_unsigned")
         case SdkSidecarTeamNotOffline: return sidecarText("bot_agent_status_offline")
         case SdkSidecarViewNotBuilt: return sidecarText("coming_soon")
+        case SdkSidecarViewUpdateRequired: return sidecarText("sidecar_update_required")
         default: return sidecarText("sidecar_state_unavailable")
         }
     }

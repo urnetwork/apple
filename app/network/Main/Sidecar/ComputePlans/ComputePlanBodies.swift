@@ -30,13 +30,20 @@ struct ComputePlanChoice: View {
                 ForEach(screen.choices) { plan in
                     KitRow(
                         title: plan.name,
-                        supporting: KitRules.facts([ComputePlanWords.price(plan), ComputePlanWords.monthly(plan)]),
+                        supporting: [
+                            KitRules.facts([ComputePlanWords.price(plan), ComputePlanWords.monthly(plan)]),
+                            ComputePlanWords.storage(plan),
+                        ].compactMap { $0 }.joined(separator: "\n"),
                         end: plan.isCurrent
                             ? .value(sidecarText("compute_plan_yours")) : .choice(isChosen: plan.isChosen),
                         isWhole: true,
                         action: plan.isCurrent ? nil : { controller?.choose(plan) }
                     )
                 }
+            }
+            if screen.choices.contains(where: { ComputePlanWords.storage($0) != nil }) {
+                KitNote(text: sidecarText("plan_storage_beyond"))
+                    .padding(.top, KitSpace.s)
             }
         }
         ComputePlanElsewhere(screen: screen, controller: controller)
@@ -96,8 +103,15 @@ private struct ComputePlanComparison: View {
                 label: KitRules.facts(screen.choices.map(\.name)) ?? "", value: sidecarText("compute_tier_includes")
             ),
         ]
+        if let pro = screen.plan("network_pro"), let storage = ComputePlanWords.storage(pro) {
+            facts.append(KitFact(label: pro.name, value: storage))
+        }
         if let team = screen.plan("team") {
-            facts.append(KitFact(label: team.name, value: sidecarText("compute_tier_team")))
+            facts.append(KitFact(
+                label: team.name,
+                value: [sidecarText("compute_tier_team"), ComputePlanWords.storage(team)].compactMap { $0 }
+                    .joined(separator: "\n")
+            ))
         }
         // a price that isn't known is left out
         if screen.enclaveMonthNanoUsd != 0 {

@@ -230,6 +230,8 @@ struct TeamRulesScreen: SidecarScreenValue {
         let needsOwner: Bool
         let endsAt: Date?
         let waitsForTime: Bool
+        /// it lets an Owner back in with their recovery code, which no admin stops
+        var isOwnersRecovery = false
         /// why this person can't sign it here, "" where they can
         let reasonId: String
     }
@@ -497,6 +499,7 @@ final class TeamRulesController: SidecarScreenController, TeamRulesDrafting {
             needsOwner: change.needsOwner,
             endsAt: sidecarDate(millis: change.endsMillis),
             waitsForTime: change.recoveryWait,
+            isOwnersRecovery: change.recoveryOwner,
             reasonId: change.reasonId
         )
     }

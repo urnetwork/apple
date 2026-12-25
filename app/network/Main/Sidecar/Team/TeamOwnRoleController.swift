@@ -121,6 +121,9 @@ struct TeamOwnRoleScreen: SidecarScreenValue {
     /// why the last act wasn't done, such as SdkSidecarTeamRoleHasRights
     var errorId = ""
     var draft = TeamRulesDraft()
+    /// goes up each time that the draft was thrown away: the name in the field is
+    /// then the role's again
+    var discardCount = 0
     var change: TeamRulesScreen.Change?
     var rights: [Right] = []
     var holders = SidecarRows<Holder>()
@@ -141,6 +144,7 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     // the change that was read last, for the page's Back
     private let lock = NSLock()
     private var changeId: Int64?
+    private var discards = TeamDraftDiscards()
 
     /// `roleKey` is "" for a new role.
     init?(_ source: SidecarSource, roleKey: String) {
@@ -173,6 +177,8 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
             next.editReasonId = snapshot.editReasonId
             next.errorId = snapshot.errorId
             next.draft = TeamRulesDraft(snapshot.draft)
+            discards.see(next.draft)
+            next.discardCount = discards.count
             next.change = snapshot.change.map(TeamRulesController.change)
             next.rights = sidecarValues(snapshot.rights?.len(), { snapshot.rights?.get($0) }) {
                 .init(id: $0.rightId, isOn: $0.on, isChosen: $0.chosen, reasonId: $0.reasonId)
@@ -254,7 +260,10 @@ final class TeamOwnRoleController: SidecarScreenController, TeamRulesDrafting {
     func remove() { role.removeRole() }
     func restore() { role.restoreRole() }
 
-    func discardDraft() { role.discardDraft() }
+    func discardDraft() {
+        discards.begin()
+        role.discardDraft()
+    }
     func review() { role.review() }
     func confirm(_ change: TeamRulesScreen.Change) { role.confirmChange(change.id) }
     func close(_ change: TeamRulesScreen.Change) { role.closeChange(change.id) }

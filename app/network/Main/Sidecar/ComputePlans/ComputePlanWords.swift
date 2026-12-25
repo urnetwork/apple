@@ -266,6 +266,18 @@ enum ComputePlanWords {
         sidecarText("compute_tier_monthly", plan.credits.formatted())
     }
 
+    /// The storage with URnetwork that it includes, nil for none. Pro's counts
+    /// only once the person moved theirs there, and a Team's is for each seat.
+    static func storage(_ plan: ComputePlansScreen.Plan) -> String? {
+        guard 0 < plan.storageByteCount else { return nil }
+        let size = sidecarSize(plan.storageByteCount)
+        switch plan.id {
+        case "network_pro": return sidecarText("plan_storage_pro", size)
+        case "team": return sidecarText("plan_storage_seat", size)
+        default: return plan.isCompute ? sidecarText("plan_storage_included", size) : nil
+        }
+    }
+
     /// Where a plan is changed or ended, nil for a market without words.
     static func market(_ marketId: String) -> String? {
         switch marketId {

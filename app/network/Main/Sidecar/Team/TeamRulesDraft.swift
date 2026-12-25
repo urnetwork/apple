@@ -22,6 +22,23 @@ struct TeamRulesDraft: Equatable {
     var reviewReasonId = ""
 }
 
+/// The times that the draft was thrown away on a page, each counted once the
+/// sdk has none any more. A draft that ends in another way, such as by typing the
+/// saved name again, is none of them.
+struct TeamDraftDiscards {
+    private(set) var count = 0
+    private var isBegun = false
+
+    mutating func begin() { isBegun = true }
+
+    mutating func see(_ draft: TeamRulesDraft) {
+        if isBegun, draft.editCount == 0 {
+            isBegun = false
+            count += 1
+        }
+    }
+}
+
 /// One entry of a rule's field, or one to choose for it.
 struct TeamRulePart: Identifiable, Equatable {
     /// as the policy writes it, which the sdk's calls take

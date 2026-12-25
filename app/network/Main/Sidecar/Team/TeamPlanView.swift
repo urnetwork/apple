@@ -211,6 +211,19 @@ private struct TeamPlanOffer: View {
                     }
                 }
             }
+            if 0 < screen.seatStorageByteCount {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("plan_storage_seat", sidecarSize(screen.seatStorageByteCount)),
+                            supporting: [
+                                TeamPlanWords.storage(screen.storageByteCount), sidecarText("plan_storage_beyond"),
+                            ].compactMap { $0 }.joined(separator: "\n"),
+                            isWhole: true
+                        )
+                    }
+                }
+            }
         }
         if !screen.notes.isEmpty {
             KitSection {

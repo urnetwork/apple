@@ -25,6 +25,9 @@ struct ComputePlansScreen: SidecarScreenValue {
         /// the store's own price, "" where no store sells it
         let storePrice: String
         let credits: Int64
+        /// included with URnetwork without credit, on "team" for each paid seat, 0
+        /// for none
+        var storageByteCount: Int64 = 0
         let isCurrent: Bool
         let isChosen: Bool
         /// the store's product, "" where no store sells it
@@ -488,7 +491,8 @@ private extension ComputePlansScreen.Plan {
         self.init(
             id: row.plan, name: row.name, isCompute: row.compute, priceStateId: row.priceState,
             monthNanoUsd: row.monthNanoUsd, storePrice: row.storePrice, credits: row.computeCredits,
-            isCurrent: row.current, isChosen: row.chosen, productId: row.productId
+            storageByteCount: row.storageByteCount, isCurrent: row.current, isChosen: row.chosen,
+            productId: row.productId
         )
     }
 }

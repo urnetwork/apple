@@ -1708,7 +1708,7 @@ extension DeviceManager {
     func keepAccountSignIn(
         _ login: NetworkLogin,
         request: NetworkLoginRequest,
-        keep: @escaping @Sendable (SdkNetworkSpace, String) -> String = { $0.keepAccountSignIn($1) }
+        keep: @escaping @Sendable (SdkNetworkSpace, String) -> String = { $0.keepAccountSign(in: $1) }
     ) async -> AccountSignInEnd {
         guard isCurrentNetworkLoginRequest(request), !request.registrationStarted else { return .retired }
         request.registrationStarted = true

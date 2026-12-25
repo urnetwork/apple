@@ -266,7 +266,7 @@ final class StorageMoveController: SidecarScreenController {
         moving.answerRemovedDevice(move.key, remove: isRemoved)
     }
     /// The person says that the device that does the moving is lost.
-    func goOnWithoutDevice(_ move: StorageMoveScreen.Move) { moving.goOnWithout(move.planVersion) }
+    func goOnWithoutDevice(_ move: StorageMoveScreen.Move) { moving.go(onWithout: move.planVersion) }
     func dismissNotice() { moving.dismissNotice() }
 }
 

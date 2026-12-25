@@ -25,4 +25,13 @@ struct StorageJoinedTests {
         #expect(StorageWords.about(screen(isJoined: true)).first == joined)
         #expect(!StorageWords.about(screen(isJoined: false)).contains(joined))
     }
+
+    /// One that changes over to the network's store says so, and what it waits for.
+    @Test func aStorageThatMovesSaysWhatItWaitsFor() {
+        func words(_ id: String) -> String { StorageWords.moving(.init(stateId: id, holderName: "nas")) }
+        #expect(words(SdkSidecarStorageMovingNow) == sidecarText("storage_moving"))
+        #expect(words(SdkSidecarStorageMovingFinishes) == sidecarText("storage_moving"))
+        #expect(words(SdkSidecarStorageMovingWaits) == sidecarText("storage_moving_waits", sidecarName("nas")))
+        #expect(words(SdkSidecarStorageMovingWaitsUnnamed) == sidecarText("storage_moving_waits_unnamed"))
+    }
 }

@@ -32,6 +32,8 @@ struct PrivacyScreen: SidecarScreenValue {
         let canRedactAll: Bool
         /// Redact is what the sdk advises
         let isRedactAdvised: Bool
+        /// a redaction leaves commits as they are
+        let leavesCommits: Bool
         let copies: [Copy]
     }
 
@@ -69,6 +71,8 @@ struct PrivacyScreen: SidecarScreenValue {
         /// those that have it in the name of a file
         let repositories: [String]
         let copies: [Copy]
+        /// a redaction leaves commits as they are
+        let leavesCommits: Bool
     }
 
     var version: Int64 = 0
@@ -84,6 +88,8 @@ struct PrivacyScreen: SidecarScreenValue {
     var isRewritePending = false
     var isRescanPending = false
     var isTeamDeliveryPending = false
+    /// the redaction just made left commits as they are
+    var leavesCommits = false
     /// questions first, then what was decided
     var entries: [Entry] = []
     var saved: [Saved] = []
@@ -130,6 +136,7 @@ final class PrivacyController: SidecarScreenController {
             isRewritePending: snapshot.rewritePending,
             isRescanPending: snapshot.rescanPending,
             isTeamDeliveryPending: snapshot.teamDeliveryPending,
+            leavesCommits: snapshot.noteId == SdkSidecarPrivacyNoteCommits,
             entries: Self.rows(snapshot.entries).map { .init($0.row, at: $0.index) },
             saved: Self.rows(snapshot.saved).map {
                 .init(
@@ -150,7 +157,8 @@ final class PrivacyController: SidecarScreenController {
                     exportCount: $0.exportCount,
                     isComplete: $0.complete,
                     repositories: $0.fileRepositories.map(sidecarStrings) ?? [],
-                    copies: PrivacyScreen.Copy.copies($0.caveats)
+                    copies: PrivacyScreen.Copy.copies($0.caveats),
+                    leavesCommits: $0.noteId == SdkSidecarPrivacyNoteCommits
                 )
             }
         )
@@ -231,6 +239,7 @@ private extension PrivacyScreen.Entry {
         canRedact = row.canRedact
         canRedactAll = row.canRedactAll
         isRedactAdvised = row.recommended
+        leavesCommits = row.noteId == SdkSidecarPrivacyNoteCommits
         copies = PrivacyScreen.Copy.copies(row.caveats)
     }
 }

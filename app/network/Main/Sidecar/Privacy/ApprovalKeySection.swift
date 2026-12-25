@@ -154,7 +154,7 @@ private enum ApprovalKeyWords {
         #if os(macOS)
         return nil
         #else
-        return sidecarText("approval_key_passcode")
+        return sidecarText("approval_key_passcode") + "\n" + sidecarText("approval_key_only_device")
         #endif
     }
 }

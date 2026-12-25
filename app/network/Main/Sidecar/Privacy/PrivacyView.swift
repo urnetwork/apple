@@ -41,6 +41,7 @@ private struct PrivacyList: View {
         KitScreen(title: sidecarText("private_title")) {
             // what is still to be done, in full: an earlier copy is never said
             // to be gone
+            KitPageNote(screen.leavesCommits ? sidecarText("private_commits") : nil)
             KitPageNote(screen.isDeviceOnly ? sidecarText("private_local") : nil)
             KitPageNote(screen.isRewritePending ? sidecarText("private_copies") : nil)
             KitPageNote(screen.isRescanPending ? sidecarText("private_rescan") : nil)
@@ -131,6 +132,7 @@ private struct PrivacyEntryPage: View {
             if entry.isQuestion && entry.isRedactAdvised {
                 KitPageNote("\(sidecarText("private_recommended")): \(sidecarText("private_redact"))")
             }
+            KitPageNote(entry.leavesCommits ? sidecarText("private_commits") : nil)
             KitSection {
                 KitGroup { KitFacts(facts: facts) }
             }

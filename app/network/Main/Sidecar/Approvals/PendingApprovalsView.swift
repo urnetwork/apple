@@ -203,7 +203,8 @@ private struct PendingApprovalPage: View {
         let claimed = PendingApprovalWords.claimed(approval.claimed)
         if !claimed.isEmpty {
             // over the number, which is what is compared
-            KitSection(title: sidecarText("amp_unchecked")) {
+            KitPageNote(sidecarText("approval_claims_note"))
+            KitSection {
                 KitGroup { KitFacts(facts: claimed) }
             }
         }

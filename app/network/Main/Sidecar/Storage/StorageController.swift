@@ -55,6 +55,13 @@ struct StorageScreen: SidecarScreenValue {
         let errorText: String
     }
 
+    /// Until it uses that store its reads and saves fail, and none is lost.
+    struct Moving {
+        /// an SdkSidecarStorageMoving*
+        let stateId: String
+        let holderName: String
+    }
+
     var version: Int64 = 0
     var shown = KitShown.loading
     /// nil when the storage doesn't say enough of it
@@ -67,6 +74,8 @@ struct StorageScreen: SidecarScreenValue {
     var isJoinedAfterStartOver = false
     var part: Part?
     var sync: Sync?
+    /// this device changes over to the network's store
+    var moving: Moving?
     var fullHolderName = ""
     /// nil where this device's store goes into no backup, which is then not
     /// spoken of
@@ -142,6 +151,7 @@ final class StorageController: SidecarScreenController {
                         queuedCount: $0.queuedCount
                     )
                 },
+                moving: snapshot.moving.map { .init(stateId: $0.stateId, holderName: $0.holderName) },
                 fullHolderName: snapshot.fullHolderName,
                 backup: snapshot.backup.map { .init(isOn: $0.on, isApplied: $0.applied) },
                 isMissingKeys: snapshot.keysMissing,

@@ -165,7 +165,7 @@ struct ComputeChargesView: View {
 
     var body: some View {
         let isBeta = beta.showsBeta
-        SidecarScreen(open: { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
+        SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeChargesPage(screen: screen ?? ComputeBalanceScreen(), controller: controller)
                 .task(id: controller.map(ObjectIdentifier.init)) { controller?.setChargesShown(true) }
         }

@@ -42,7 +42,7 @@ final class SidecarHost: ObservableObject {
         }
     )
     /// the sign-in now, whether or not the shell is open for it
-    private weak var signedInDevice: SdkDeviceRemote?
+    @Published private var signedIn: Account?
 
     private let connection = SidecarAppConnection()
 
@@ -55,8 +55,8 @@ final class SidecarHost: ObservableObject {
     /// The sign-in, nil signed out, and whether `shell`, the sdk's, is open
     /// for it.
     func setAccount(_ account: Account?, isGateOpen: Bool, shell: SdkSidecarShellViewController?) {
-        if signedInDevice !== account?.device {
-            signedInDevice = account?.device
+        if signedIn?.device !== account?.device {
+            signedIn = account
             // it was another one's question
             signOut.forget()
         }
@@ -163,6 +163,18 @@ final class SidecarHost: ObservableObject {
         return (api, AnyHashable(ObjectIdentifier(account.device)))
     }
 
+    /// What a page of the account opens on, nil signed out: the sidecar, or
+    /// the sign-in alone where none runs, the shell open or not. One that is
+    /// on its way is waited for: a page that changed its controller for it
+    /// would lose what it shows.
+    var accountSource: (source: SidecarAccountSource, id: AnyHashable)? {
+        if let ready, let source = Self.source(of: ready) {
+            return (.sidecar(source), AnyHashable(ready.id))
+        }
+        guard !state.isWorking, let signedIn, let api = signedIn.device.getNetworkSpace()?.getApi() else { return nil }
+        return (.signIn(api), AnyHashable(ObjectIdentifier(signedIn.device)))
+    }
+
     private func publish() {
         if state != connection.state {
             state = connection.state
@@ -181,6 +193,20 @@ final class SidecarHost: ObservableObject {
             if isOther {
                 onReady(next)
             }
+        }
+    }
+}
+
+/// What a page of the account opens on: what the server keeps of an account
+/// needs no sidecar, and one adds what only a device knows.
+enum SidecarAccountSource {
+    case sidecar(SidecarSource)
+    case signIn(SdkApi)
+
+    var api: SdkApi {
+        switch self {
+        case .sidecar(let source): return source.api
+        case .signIn(let api): return api
         }
     }
 }

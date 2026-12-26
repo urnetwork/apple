@@ -184,6 +184,52 @@ enum ComputeBalanceWords {
         ])
     }
 
+    /// What something added to the balance is.
+    static func title(_ credit: ComputeBalanceScreen.Credit) -> String {
+        switch credit.kindId {
+        case SdkSidecarComputeCreditBought: return sidecarText("compute_credit_bought")
+        case SdkSidecarComputeCreditPlan: return sidecarText("compute_credit_plan")
+        case SdkSidecarComputeCreditPromotion: return sidecarText("compute_credit_promotion")
+        case SdkSidecarComputeCreditAdjustment: return sidecarText("compute_credit_adjustment")
+        case SdkSidecarComputeCreditPaygo: return sidecarText("compute_tier_paygo")
+        default: return sidecarText("compute_credits")
+        }
+    }
+
+    /// What became of it. A promotion ends on a day of its own, and everything
+    /// else with the balance.
+    static func credit(_ credit: ComputeBalanceScreen.Credit) -> String? {
+        let left = credit.leftNanoUsd <= 0
+            ? nil : sidecarText("compute_credit_left", KitMoney.text(nanoUsd: credit.leftNanoUsd, form: .balance))
+        let state: String?
+        switch credit.stateId {
+        case SdkSidecarComputeCreditOpen:
+            state = nil
+        case SdkSidecarComputeCreditUsed:
+            state = sidecarText("compute_credit_used")
+        case SdkSidecarComputeCreditExpired:
+            state = sidecarText(
+                "compute_credit_expired", KitMoney.text(nanoUsd: credit.expiredNanoUsd, form: .balance)
+            )
+        case SdkSidecarComputeCreditRefunded:
+            state = sidecarText(
+                "compute_credit_refunded", KitMoney.text(nanoUsd: credit.refundedNanoUsd, form: .balance)
+            )
+        case SdkSidecarComputeCreditReversed:
+            state = sidecarText("compute_credit_reversed")
+        default:
+            state = nil
+        }
+        let ends = credit.kindId == SdkSidecarComputeCreditPromotion && left != nil && credit.expireMillis != 0
+        return KitRules.facts(
+            [state, left] + (ends ? [String(localized: "Expires"), date(credit.expireMillis)] : [])
+        )
+    }
+
+    static func added(_ credit: ComputeBalanceScreen.Credit) -> String {
+        "+" + KitMoney.text(nanoUsd: credit.nanoUsd, form: .balance)
+    }
+
     /// Where the terms of web search stand.
     static func terms(_ terms: ComputeBalanceScreen.Terms) -> String? {
         if !terms.isCurrent {

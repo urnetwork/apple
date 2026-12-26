@@ -107,6 +107,24 @@ struct ComputeBalanceScreen: SidecarScreenValue {
         let askedModel: String
     }
 
+    /// Something that was added to the balance.
+    struct Credit: SidecarRow {
+        let id: String
+        let version: Int64
+        /// the UTC day it was added in
+        let day: String
+        /// an SdkSidecarComputeCredit*: bought, plan, promotion, adjustment, paygo
+        let kindId: String
+        /// an SdkSidecarComputeCredit*: open, used, expired, refunded, reversed
+        let stateId: String
+        let nanoUsd: Int64
+        let leftNanoUsd: Int64
+        let expireMillis: Int64
+        /// what was left of it as it expired
+        let expiredNanoUsd: Int64
+        let refundedNanoUsd: Int64
+    }
+
     /// The terms of web search.
     struct Terms {
         /// "" with no text
@@ -163,6 +181,8 @@ struct ComputeBalanceScreen: SidecarScreenValue {
     var spend = Spend()
     var chargesShown = KitShown.loading
     var charges = SidecarRows<Charge>()
+    var creditsShown = KitShown.loading
+    var credits = SidecarRows<Credit>()
     /// nil with no text to accept
     var terms: Terms?
     var redeem = Redeem()
@@ -172,8 +192,13 @@ final class ComputeBalanceController: SidecarScreenController {
     private let compute: SdkSidecarComputeViewController
 
     /// `isBeta` is whether a store's test build runs, which sells nothing.
-    init?(_ source: SidecarSource, isBeta: Bool) {
-        guard let compute = source.sidecar.openComputeViewController(source.api) else { return nil }
+    init?(_ source: SidecarAccountSource, isBeta: Bool) {
+        let opened: SdkSidecarComputeViewController?
+        switch source {
+        case .sidecar(let source): opened = source.sidecar.openComputeViewController(source.api)
+        case .signIn(let api): opened = api.openSidecarComputeViewController()
+        }
+        guard let compute = opened else { return nil }
         self.compute = compute
         compute.setBuild(AppClientInfo.buildDistribution, beta: isBeta)
     }
@@ -230,8 +255,13 @@ final class ComputeBalanceController: SidecarScreenController {
                 stateId: snapshot.redeemState, errorId: snapshot.redeemErrorId, nanoUsd: snapshot.redeemedNanoUsd,
                 expireMillis: snapshot.redeemedExpireMillis
             )
+            next.creditsShown = KitShown(snapshot.creditRead)
+            // they are read only once their page shows
+            let hasCredits = snapshot.creditList == nil || next.credits.apply(snapshot.creditList) { index in
+                snapshot.credits?.get(index).map(ComputeBalanceScreen.Credit.init)
+            }
             next.chargesShown = KitShown(snapshot.activityRead)
-            return next.charges.apply(snapshot.chargeList) { index in
+            return hasCredits && next.charges.apply(snapshot.chargeList) { index in
                 snapshot.charges?.get(index).map {
                     .init(
                         id: $0.key, version: $0.version, day: $0.day, startMillis: $0.startMillis,
@@ -252,6 +282,10 @@ final class ComputeBalanceController: SidecarScreenController {
     func loadOlder() { compute.loadOlder() }
     func loadNewer() { compute.loadNewer() }
     func setAtNewest(_ isAtNewest: Bool) { compute.setAtNewest(isAtNewest) }
+    func setCreditsShown(_ isShown: Bool) { compute.setCreditsShown(isShown) }
+    func loadOlderCredits() { compute.loadOlderCredits() }
+    func loadNewerCredits() { compute.loadNewerCredits() }
+    func setCreditsAtNewest(_ isAtNewest: Bool) { compute.setCreditsAtNewest(isAtNewest) }
     /// Redeems a code as it was typed. It is sent once.
     func redeem(_ code: String) { compute.redeem(code) }
     /// Takes back what the last acts said.
@@ -302,6 +336,16 @@ private extension ComputeBalanceScreen.Spend {
             models: sidecarValues(
                 snapshot.models?.len(), { snapshot.models?.get($0) }, ComputeBalanceScreen.Spender.init
             )
+        )
+    }
+}
+
+private extension ComputeBalanceScreen.Credit {
+    init(_ row: SdkSidecarComputeCreditRow) {
+        self.init(
+            id: row.key, version: row.version, day: row.day, kindId: row.kind, stateId: row.state,
+            nanoUsd: row.amountNanoUsd, leftNanoUsd: row.leftNanoUsd, expireMillis: row.expireMillis,
+            expiredNanoUsd: row.expiredNanoUsd, refundedNanoUsd: row.refundedNanoUsd
         )
     }
 }

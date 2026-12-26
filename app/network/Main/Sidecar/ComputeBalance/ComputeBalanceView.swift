@@ -14,15 +14,17 @@ struct ComputeBalanceView: View {
     @ObservedObject private var beta = BetaChannelGate.shared
 
     let onCharges: () -> Void
+    let onCredits: () -> Void
     /// opens the providers at one, "" for all of them
     let onProvider: (String) -> Void
 
     var body: some View {
         let isBeta = beta.showsBeta
-        SidecarScreen(open: { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
+        // the balance is the account's, with a sidecar or without
+        SidecarScreen(on: .account { ComputeBalanceController($0, isBeta: isBeta) }) { screen, controller in
             ComputeBalancePage(
                 screen: screen ?? ComputeBalanceScreen(), controller: controller, onCharges: onCharges,
-                onProvider: onProvider
+                onCredits: onCredits, onProvider: onProvider
             )
         }
         // what may be sold is told as it opens
@@ -32,19 +34,24 @@ struct ComputeBalanceView: View {
 
 private struct ComputeBalancePage: View {
     @EnvironmentObject private var themeManager: ThemeManager
+    @EnvironmentObject private var host: SidecarHost
     @Environment(\.computePlans) private var plans
     @State private var isRedeeming = false
 
     let screen: ComputeBalanceScreen
     let controller: ComputeBalanceController?
     let onCharges: () -> Void
+    let onCredits: () -> Void
     let onProvider: (String) -> Void
 
     private static let migrateCommand = "ur storage migrate"
 
     var body: some View {
         KitScreen(title: sidecarText("account_compute_balance")) {
-            ModelProviderCards(open: onProvider)
+            if host.ready != nil {
+                // the providers' keys are the sidecar's
+                ModelProviderCards(open: onProvider)
+            }
             KitSection {
                 KitRead(
                     shown: screen.shown,
@@ -70,6 +77,9 @@ private struct ComputeBalancePage: View {
             KitSection {
                 KitGroup {
                     KitRow(title: String(localized: "Activity"), end: .go(), action: onCharges)
+                    if screen.offersCredits {
+                        KitRow(title: sidecarText("compute_credits"), end: .go(), action: onCredits)
+                    }
                 }
             }
             if let terms = screen.terms {
@@ -217,6 +227,9 @@ private struct ComputeBalancePage: View {
 }
 
 extension ComputeBalanceScreen {
+    /// Not once it is known that this person, or this server, has no such list.
+    var offersCredits: Bool { creditsShown.body != .notAllowed && creditsShown.body != .unavailable }
+
     /// Something is set aside for deleted files, or it ran out.
     var hasStorageKept: Bool { storageKeptNanoUsd != 0 || !isStorageFunded }
 }

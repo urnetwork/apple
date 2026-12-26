@@ -17,7 +17,7 @@ final class ComputePlans: ObservableObject {
     /// What the controller opens on: whose sheets they are, and in which
     /// build.
     struct Source {
-        let sidecar: SidecarSource
+        let account: SidecarAccountSource
         let person: String
         let isBeta: Bool
     }
@@ -39,6 +39,9 @@ final class ComputePlans: ObservableObject {
     @Published var isSigningIn = false
     /// why the enclave's sheet opened, where a tap elsewhere wasn't enough
     @Published private(set) var enclaveWhy: String?
+
+    /// the app's own sheets that these open over, the one in front last
+    @Published private var sheetIds: [UUID] = []
 
     private let holder: SidecarScreenHolder<Source, ComputePlansController>
     private let kept: ComputePlansKept
@@ -63,7 +66,7 @@ final class ComputePlans: ObservableObject {
         self.kept = kept
         self.store = store
         holder = SidecarScreenHolder { source in
-            ComputePlansController(source.sidecar, isBeta: source.isBeta, kept: kept.value(of: source.person))
+            ComputePlansController(source.account, isBeta: source.isBeta, kept: kept.value(of: source.person))
         }
         following = holder.$screen.sink { [weak self] screen in
             self?.take(screen)
@@ -85,7 +88,7 @@ final class ComputePlans: ObservableObject {
     // MARK: what the shell tells
 
     /// Runs while the app does, for the person signed in.
-    func follow(_ source: SidecarSource?, id: AnyHashable?, person: String, isBeta: Bool, isActive: Bool, app: App) {
+    func follow(_ source: SidecarAccountSource?, id: AnyHashable?, person: String, isBeta: Bool, isActive: Bool, app: App) {
         self.app = app
         if person != self.person {
             // nothing of one person stays for the next
@@ -100,7 +103,7 @@ final class ComputePlans: ObservableObject {
             proStore = ""
             proRenewals = [:]
         }
-        let ready = person.isEmpty ? nil : source.map { Source(sidecar: $0, person: person, isBeta: isBeta) }
+        let ready = person.isEmpty ? nil : source.map { Source(account: $0, person: person, isBeta: isBeta) }
         holder.follow(ready, id: id.map { AnyHashable([$0, AnyHashable(person), AnyHashable(isBeta)]) }, isShown: isActive)
     }
 
@@ -179,6 +182,22 @@ final class ComputePlans: ObservableObject {
         } else {
             signInOutcomeId = outcomeId
         }
+    }
+
+    // MARK: where they open
+
+    /// Only what is in front can open a sheet: the sheet `id`, or the app
+    /// itself, which is nil.
+    func opens(over id: UUID?) -> Bool { sheetIds.last == id }
+
+    func sheetOpened(_ id: UUID) {
+        if !sheetIds.contains(id) {
+            sheetIds.append(id)
+        }
+    }
+
+    func sheetClosed(_ id: UUID) {
+        sheetIds.removeAll { $0 == id }
     }
 
     // MARK: each snapshot
@@ -311,7 +330,7 @@ private struct ComputePlansHost: ViewModifier {
     let urApiService: UrApiServiceProtocol
 
     private struct Followed: Equatable {
-        let readyId: AnyHashable?
+        let sourceId: AnyHashable?
         let person: String
         let isBeta: Bool
         let isActive: Bool
@@ -344,7 +363,7 @@ private struct ComputePlansHost: ViewModifier {
 
     private var followed: Followed {
         Followed(
-            readyId: host.ready.map { AnyHashable($0.id) }, person: person, isBeta: beta.showsBeta,
+            sourceId: host.accountSource?.id, person: person, isBeta: beta.showsBeta,
             isActive: presentationActive
         )
     }
@@ -355,7 +374,7 @@ private struct ComputePlansHost: ViewModifier {
 
     private func follow(_ followed: Followed) {
         plans.follow(
-            host.source, id: followed.readyId, person: followed.person, isBeta: followed.isBeta,
+            host.accountSource?.source, id: followed.sourceId, person: followed.person, isBeta: followed.isBeta,
             isActive: followed.isActive,
             app: .init(openURL: openURL, balance: balance, connect: connect)
         )

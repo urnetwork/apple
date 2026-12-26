@@ -310,12 +310,20 @@ final class ComputePlansController: SidecarScreenController {
     private let api: SdkApi
 
     /// `kept` is what this person's sheets were left with.
-    init?(_ source: SidecarSource, isBeta: Bool, kept: ComputePlansKept.Value) {
-        guard let plans = source.sidecar.openComputePlansViewController(source.api) else { return nil }
+    init?(_ source: SidecarAccountSource, isBeta: Bool, kept: ComputePlansKept.Value) {
+        let opened: SdkSidecarComputePlansViewController?
+        switch source {
+        case .sidecar(let source):
+            opened = source.sidecar.openComputePlansViewController(source.api)
+            // the texts to accept before an enclave starts are in the app's language
+            source.sidecar.setDisclosureLocale(SidecarHost.languageTag)
+        case .signIn(let api):
+            // it starts no enclave
+            opened = api.openSidecarComputePlansViewController()
+        }
+        guard let plans = opened else { return nil }
         self.plans = plans
         api = source.api
-        // the texts to accept before an enclave starts are in the app's language
-        source.sidecar.setDisclosureLocale(SidecarHost.languageTag)
         plans.setBuild(AppClientInfo.buildDistribution, beta: isBeta)
         plans.setSuggestion(kept.suggestionId)
         if !kept.state.isEmpty {

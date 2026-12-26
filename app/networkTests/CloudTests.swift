@@ -166,6 +166,20 @@ struct CloudTests {
         #expect(!CloudUnfinished(enclave("b"), in: screen).canDeleteRemoved)
     }
 
+    /// The sign-in went to another project: the card says so and asks for it
+    /// again.
+    @Test func aSignInToAnotherProjectIsSaidAndAskedForAgain() {
+        var screen = CloudMachinesScreen()
+        screen.machines = [enclave()]
+        screen.openId = "a"
+        screen.notice = CloudNotice(
+            id: SdkSidecarCloudMachineNoticeRefused, errorId: SdkSidecarCloudErrorOtherAccount, text: ""
+        )
+        let card = CloudUnfinished(enclave(), in: screen)
+        #expect(card.asksSignIn)
+        #expect(card.note == sidecarText("cloud_error_other_account"))
+    }
+
     @Test func aDeleteThatRunsOrHasNoAnswerIsSaidOnTheCard() {
         var screen = CloudMachinesScreen()
         screen.machines = [enclave()]

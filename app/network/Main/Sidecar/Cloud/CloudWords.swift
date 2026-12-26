@@ -139,6 +139,7 @@ enum CloudWords {
         case SdkSidecarCloudErrorEvidence: return sidecarText("cloud_error_evidence")
         case SdkSidecarCloudErrorDenied: return sidecarText("cloud_error_denied")
         case SdkSidecarCloudErrorNoBrowser: return sidecarText("cloud_error_no_browser")
+        case SdkSidecarCloudErrorOtherAccount: return sidecarText("cloud_error_other_account")
         case SdkSidecarCloudErrorAccessRemoved: return sidecarText("cloud_error_access_removed", name(cloudId))
         default: return text.isEmpty ? sidecarText("storage_act_refused") : text
         }

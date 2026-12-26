@@ -38,7 +38,7 @@ struct CloudMachinesScreen: SidecarScreenValue {
     var needsTiers = false
     var notice: CloudNotice?
 
-    /// An unfinished enclave is dealt with on its card in the list.
+    /// An unfinished machine is dealt with on its card in the list.
     var isUnfinishedOpen: Bool {
         machine?.isUnfinished ?? machines.contains { $0.id == openId && $0.isUnfinished }
     }
@@ -49,7 +49,7 @@ struct CloudMachinesScreen: SidecarScreenValue {
     }
 }
 
-/// What the card of an unfinished enclave says and offers. Only the machine
+/// What the card of an unfinished machine says and offers. Only the machine
 /// that is open has an act or a notice.
 struct CloudUnfinished {
     let line: String
@@ -70,9 +70,12 @@ struct CloudUnfinished {
         // notice still has it
         let isRefusedForSignIn = [SdkSidecarCloudErrorSignIn, SdkSidecarCloudErrorAccessRemoved]
             .contains(notice?.errorId ?? "")
+        // that sign-in was to another project: `note` says so, and it is asked
+        // for again
+        let isOtherAccount = notice?.errorId == SdkSidecarCloudErrorOtherAccount
         let isDeleting = isOpen && screen.actId == SdkSidecarCloudMachineActDelete
         let cloud = CloudWords.name(machine.cloudId)
-        asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn)
+        asksSignIn = isOpen && !isDeleting && (screen.needsSignIn || isRefusedForSignIn || isOtherAccount)
         canDeleteRemoved = isOpen && screen.canDeleteRemoved
         isBusy = isDeleting || (isOpen && screen.actId == SdkSidecarCloudMachineActSignIn)
         line = asksSignIn ? sidecarText("cloud_unfinished_signin", cloud) : sidecarText("cloud_unfinished_line", cloud)

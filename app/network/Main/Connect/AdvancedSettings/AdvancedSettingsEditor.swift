@@ -678,10 +678,12 @@ struct AdvancedSpeedCheckRowView: View {
 }
 
 /// A measurement being measured, as a download in the app stores: a ring in
-/// the action blue that fills from 0 to 1 over a faint track.
+/// the action blue that fills from 0 to 1 over a faint track, in steps with
+/// Reduce Motion. The connect screen's Optimize line draws it too.
 struct AdvancedSpeedCheckRing: View {
 
     @EnvironmentObject var themeManager: ThemeManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let progress: Double
 
@@ -693,7 +695,7 @@ struct AdvancedSpeedCheckRing: View {
                 .trim(from: 0, to: min(1, max(0, progress)))
                 .stroke(ThemePalette.accentMarkColor, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 0.25), value: progress)
+                .animation(reduceMotion ? nil : .linear(duration: 0.25), value: progress)
         }
         .padding(2)
     }

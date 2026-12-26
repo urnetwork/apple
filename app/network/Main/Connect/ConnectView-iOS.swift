@@ -97,9 +97,10 @@ struct ConnectView_iOS: View {
 
     private let sheetMinHeightFallback: CGFloat = 280   // pre-measurement collapsed peek
 
-    // the canvas sizes itself to the room its status line leaves, and the
-    // location picker's popover points at the location row
-    @State private var statusLineHeight: CGFloat = 20
+    // the canvas sizes itself to the room its status leaves (the status line
+    // and the Optimize line's place), and the location picker's popover
+    // points at the location row
+    @State private var statusLineHeight: CGFloat = 20 + OptimizeLineView.height
     @State private var locationRowFrame: CGRect = .zero
 
     // the standard visible padding between the bottom of the connect button

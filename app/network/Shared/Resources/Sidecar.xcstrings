@@ -331508,7 +331508,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No events in the next %undefined days"
+            "value" : "No events in the next %lld days"
           }
         }
       }

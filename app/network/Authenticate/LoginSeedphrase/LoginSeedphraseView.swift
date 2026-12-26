@@ -123,6 +123,7 @@ struct LoginSeedphraseView: View {
         case .login(let jwt):
             await handleSuccess(jwt, request)
         case .failure(let error):
+            loginContext?.fail(error)
             // the server's words for a refusal, never a call's own error
             // (signInFailureText, the sdk's SignInErrorText)
             viewModel.errorMessage = signInFailureText(error, generic: "There was an error signing in with your seedphrase. Please try again.")

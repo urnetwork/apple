@@ -73,7 +73,7 @@ private final class SidecarBrowserVisit: NSObject, ASWebAuthenticationPresentati
             #endif
             return
         }
-        guard let window = Self.frontWindow() else {
+        guard let window = SidecarFrontWindow.find() else {
             end(nil)
             return
         }
@@ -111,10 +111,13 @@ private final class SidecarBrowserVisit: NSObject, ASWebAuthenticationPresentati
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         MainActor.assumeIsolated { window ?? ASPresentationAnchor() }
     }
+}
 
+/// The window that a sign-in in the browser stands over.
+enum SidecarFrontWindow {
     #if os(iOS)
     @MainActor
-    private static func frontWindow() -> UIWindow? {
+    static func find() -> UIWindow? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let front = scenes.first { $0.activationState == .foregroundActive }
             ?? scenes.first { $0.activationState == .foregroundInactive }
@@ -124,7 +127,7 @@ private final class SidecarBrowserVisit: NSObject, ASWebAuthenticationPresentati
     /// Nil while the app is only in the menu bar: a page then would come over
     /// what the person does in another app.
     @MainActor
-    private static func frontWindow() -> NSWindow? {
+    static func find() -> NSWindow? {
         let window = NSApp.keyWindow ?? NSApp.mainWindow ?? NSApp.windows.first { $0.isVisible && $0.canBecomeMain }
         return window?.isVisible == true ? window : nil
     }

@@ -273,6 +273,7 @@ struct CreateNetworkVerifyView: View {
             // a refused code says so in the server's words
             // (signInFailureText, the sdk's SignInErrorText)
             viewModel.setOtpErrorMessage(verifyFailureText(error))
+            loginContext?.fail(error)
             
             // TODO: clear viewmodel loading state
             

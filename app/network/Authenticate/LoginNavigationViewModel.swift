@@ -22,13 +22,17 @@ enum LoginInitialNavigationPath: Hashable {
     case seedphrase
     case authCode
     case createInstant
+    /// what came of the sign-in through the person's Team, to read first
+    case teamNotice
+    /// the sign-in of a Team whose own provider keeps its Owner out
+    case teamRepair
 
     /// Whether the page makes an account.
     var makesAccount: Bool {
         switch self {
         case .createNetwork, .createInstant:
             return true
-        case .password, .verify, .resetPassword, .seedphrase, .authCode:
+        case .password, .verify, .resetPassword, .seedphrase, .authCode, .teamNotice, .teamRepair:
             return false
         }
     }
@@ -54,6 +58,15 @@ extension LoginNavigationView {
         
         func backToRoot() {
             navigationPath.removeAll()
+        }
+
+        /// Shows the page over the others, once, or takes it away.
+        func set(_ path: LoginInitialNavigationPath, isShown: Bool) {
+            if !isShown {
+                navigationPath.removeAll { $0 == path }
+            } else if !navigationPath.contains(path) {
+                navigationPath.append(path)
+            }
         }
     }
 }

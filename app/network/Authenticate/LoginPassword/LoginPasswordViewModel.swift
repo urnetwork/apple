@@ -84,6 +84,9 @@ extension LoginPasswordView {
                                     // the account's cap of active sessions,
                                     // not a wrong password
                                     continuation.resume(throwing: SessionLimitReachedError())
+                                } else if resultError.code == SdkTeamSsoRequiredErrorCode {
+                                    // nor this: the Team's provider signs in
+                                    continuation.resume(throwing: TeamSignInRequiredError())
                                 } else {
                                     // the server's words, shown when a person
                                     // can read them (signInFailureText)

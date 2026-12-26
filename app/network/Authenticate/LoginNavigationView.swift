@@ -15,6 +15,7 @@ struct LoginNavigationView: View {
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var deviceManager: DeviceManager
     @EnvironmentObject var snackbarManager: UrSnackbarManager
+    @ObservedObject private var teamSignIn = TeamSignIn.shared
 
     var api: SdkApi
     var cancel: (() -> Void)? = nil
@@ -48,7 +49,46 @@ struct LoginNavigationView: View {
         viewModel.navigate(path)
     }
 
+    /// A sign-in that the person made on these pages. Where a Team's provider
+    /// asked for it, the two are linked first, and it is the Team's from then
+    /// on (TeamSignIn).
+    private func signedIn(_ login: NetworkLogin, _ request: NetworkLoginRequest) async {
+        guard let login = await teamSignIn.signedIn(login, asked: request.teamLink) else { return }
+        await handleSuccess(login, request)
+    }
+
+    /// The person's Team signed them in.
+    private func signInWithTeam(_ context: NetworkLoginContext) {
+        // one window has it. Where a sign-in can't start, the context says
+        // why, and the person starts again
+        guard let login = teamSignIn.takeLogin(), let request = context.begin() else { return }
+        Task { await handleSuccess(login, request) }
+    }
+
+    /// A Team that takes its own provider's sign-in alone refused the person's.
+    /// The refusal gives an Owner the way to repair that provider, once.
+    private func failed(_ error: Error) {
+        if error is TeamSignInRequiredError, api.getTeamRepair() != nil {
+            viewModel.set(.teamRepair, isShown: true)
+        }
+    }
+
+    private var loginContext: NetworkLoginContext {
+        NetworkLoginContext(
+            manager: deviceManager,
+            origin: loginOrigin,
+            teamLink: { teamSignIn.ask },
+            failed: failed,
+            // a sign-in that can't start says why, such as a sign-out still
+            // finishing, instead of leaving the tap without an answer
+            refused: { refusal in
+                snackbarManager.showSnackbar(message: refusal.message)
+            }
+        )
+    }
+
     var body: some View {
+        let loginContext = loginContext
         NavigationStack(
             path: $viewModel.navigationPath
         ) {
@@ -57,8 +97,12 @@ struct LoginNavigationView: View {
                 navigate: navigate,
                 cancel: cancel,
                 signsInAgain: signsInAgain,
+                lookUpTeam: { address in
+                    teamSignIn.follow(api, server: deviceManager.activeApiUrl)
+                    teamSignIn.look(address)
+                },
                 handleSuccess: { jwt, request in
-                    await handleSuccess(.existing(jwt), request)
+                    await signedIn(.existing(jwt), request)
                 }
             )
             .id(loginOrigin.id)
@@ -70,7 +114,7 @@ struct LoginNavigationView: View {
                             userAuth: userAuth,
                             navigate: navigate,
                             handleSuccess: { jwt, request in
-                                await handleSuccess(.existing(jwt), request)
+                                await signedIn(.existing(jwt), request)
                             },
                             api: api
                         )
@@ -82,7 +126,7 @@ struct LoginNavigationView: View {
                             networkName: networkName,
                             navigate: viewModel.navigate,
                             handleSuccess: { jwt, request in
-                                await handleSuccess(.created(jwt), request)
+                                await signedIn(.created(jwt), request)
                             },
                             api: api,
                             urApiService: urApiService
@@ -95,7 +139,7 @@ struct LoginNavigationView: View {
                             api: api,
                             backToRoot: viewModel.backToRoot,
                             handleSuccess: { jwt, request in
-                                await handleSuccess(.created(jwt), request)
+                                await signedIn(.created(jwt), request)
                             }
                         )
                         .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
@@ -110,7 +154,7 @@ struct LoginNavigationView: View {
                     LoginSeedphraseView(
                         urApiService: urApiService,
                         handleSuccess: { jwt, request in
-                            await handleSuccess(.existing(jwt), request)
+                            await signedIn(.existing(jwt), request)
                         },
                         back: viewModel.back
                     )
@@ -119,6 +163,9 @@ struct LoginNavigationView: View {
                     LoginAuthCodeView(
                         urApiService: urApiService,
                         handleSuccess: { jwt, request in
+                            // the code was made elsewhere, and can be somebody
+                            // else's: it is never linked to a work account
+                            teamSignIn.end()
                             await handleSuccess(.existing(jwt), request)
                         },
                         back: viewModel.back
@@ -127,22 +174,44 @@ struct LoginNavigationView: View {
                 case .createInstant:
                     CreateNetworkInstantView(
                         urApiService: urApiService,
-                        handleSuccess: handleSuccess,
+                        handleSuccess: signedIn,
                         back: viewModel.back
                     )
                     .background(themeManager.currentTheme.backgroundColor.ignoresSafeArea())
+                case .teamNotice:
+                    TeamSignInNoticePage()
+                case .teamRepair:
+                    TeamRepairPage(api: api, back: viewModel.backToRoot)
                 }
             }
         }
-        .environment(\.networkLoginContext, NetworkLoginContext(
-            manager: deviceManager,
-            origin: loginOrigin,
-            // a sign-in that can't start says why, such as a sign-out still
-            // finishing, instead of leaving the tap without an answer
-            refused: { refusal in
-                snackbarManager.showSnackbar(message: refusal.message)
+        .environment(\.networkLoginContext, loginContext)
+        .onAppear {
+            teamSignIn.follow(api, server: deviceManager.activeApiUrl)
+            if teamSignIn.holdsLogin {
+                signInWithTeam(loginContext)
             }
-        ))
+            viewModel.set(.teamNotice, isShown: teamSignIn.notice != nil)
+        }
+        .onDisappear {
+            // the sheet over a signed-in app. The other pages go with the
+            // sign-in, or come back in another window
+            if cancel != nil {
+                teamSignIn.end()
+            }
+        }
+        .kitOnChange(of: teamSignIn.holdsLogin) { holdsLogin in
+            if holdsLogin {
+                signInWithTeam(loginContext)
+            }
+        }
+        .kitOnChange(of: teamSignIn.screen.asksForAccount) { asksForAccount in
+            if asksForAccount {
+                // the question stands over every way to sign in
+                viewModel.backToRoot()
+            }
+        }
+        .kitOnChange(of: teamSignIn.notice != nil) { viewModel.set(.teamNotice, isShown: $0) }
         // why the server signed this app out, when it said (SignedOutNotice):
         // shown once, dismissing it clears it
         .alert(

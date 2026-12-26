@@ -208,6 +208,8 @@ extension CreateNetworkVerifyView {
                                 // the account's cap of active sessions, not a
                                 // wrong code
                                 continuation.resume(throwing: SessionLimitReachedError())
+                            } else if resultError.code == SdkTeamSsoRequiredErrorCode {
+                                continuation.resume(throwing: TeamSignInRequiredError())
                             } else {
                                 // the sdk's kind for the refusal, which the
                                 // screen words itself (verifyFailureText)
@@ -269,14 +271,14 @@ struct VerifyRefusedError: Error {
 
 /// The verify step's line for a failed verify, by the sdk's kind
 /// (SdkVerifyRefusalKindForError, owner 2026-12-08): the account's cap of
-/// active sessions, a refused code's translated line, and for a code that was
+/// active sessions, a Team's own sign-in, a refused code's translated line, and for a code that was
 /// not checked why (monitor alert 202, the lines ur.io's verify screen uses):
 /// too many tries (a 429), no answer, or a busy server (a 503); else this
 /// screen's line. Never the server's English, which every other sign-in step
 /// shows when it has words. `error` is the call's error as the sdk handed it
 /// over, which the sdk reads by its type.
 func verifyFailureText(_ error: Error) -> String {
-    if let message = SessionLimitReachedError.message(for: error) {
+    if let message = SessionLimitReachedError.message(for: error) ?? TeamSignInRequiredError.message(for: error) {
         return message
     }
     let kind = (error as? VerifyRefusedError)?.kind

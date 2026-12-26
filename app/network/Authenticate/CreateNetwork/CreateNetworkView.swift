@@ -234,6 +234,10 @@ struct CreateNetworkView: View {
                     Spacer().frame(height: 8)
                     
                     UrInlineErrorText(message: viewModel.createNetworkErrorMessage)
+
+                    if let userAuth {
+                        TeamSignInPart(address: userAuth, isEnabled: !viewModel.isCreatingNetwork)
+                    }
                     
                 }
                 .padding()

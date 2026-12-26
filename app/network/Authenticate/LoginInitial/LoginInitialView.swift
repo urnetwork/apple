@@ -46,17 +46,23 @@ struct LoginInitialView: View {
     // for the account this device is already in: no account is made here, and
     // the network api stays (LoginNavigationView)
     let signsInAgain: Bool
+    // the address was entered: whether its Team has a sign-in of its own is
+    // looked up beside the next step (TeamSignIn)
+    let lookUpTeam: (String) -> Void
     let handleSuccess: NetworkLoginCredentialHandler
     let urApiService: UrApiServiceProtocol
+    @ObservedObject private var teamSignIn = TeamSignIn.shared
     
     init(
         urApiService: UrApiServiceProtocol,
         navigate: @escaping (LoginInitialNavigationPath) -> Void,
         cancel: (() -> Void)? = nil,
         signsInAgain: Bool = false,
+        lookUpTeam: @escaping (String) -> Void,
         handleSuccess: @escaping NetworkLoginCredentialHandler
     ) {
         _viewModel = StateObject(wrappedValue: ViewModel(urApiService: urApiService))
+        self.lookUpTeam = lookUpTeam
         self.navigate = navigate
         self.cancel = cancel
         self.signsInAgain = signsInAgain
@@ -67,6 +73,7 @@ struct LoginInitialView: View {
     var body: some View {
         
         let deviceExists = deviceManager.device != nil
+        let linksTeam = teamSignIn.screen.asksForAccount
         
         GeometryReader { geometry in
 
@@ -100,7 +107,10 @@ struct LoginInitialView: View {
 
                     VStack {
 
-                        if !besideCarousel {
+                        if linksTeam {
+                            TeamLinkHead()
+                                .frame(maxWidth: 400)
+                        } else if !besideCarousel {
                             LoginCarousel()
 
                             Spacer().frame(height: 64)
@@ -126,7 +136,8 @@ struct LoginInitialView: View {
                             signInWithBittensor: {
                                 handleBittensorSignIn()
                             },
-                            presentAuthCodeLogin: {
+                            // a code is made elsewhere, and is linked to nothing
+                            presentAuthCodeLogin: linksTeam ? nil : {
                                 navigate(.authCode)
                             },
                             presentSeedphraseLogin: {
@@ -215,6 +226,13 @@ struct LoginInitialView: View {
                 .environmentObject(ThemeManager.sheet)
             }
             .scrollIndicators(.hidden)
+            .kitOnChange(of: teamSignIn.isLinking) { isLinking in
+                // the wallet signed. What comes of the link is under its sheet
+                if isLinking {
+                    viewModel.setPresentSigninWithSolanaSheet(false)
+                    viewModel.setIsSigningMessage(false)
+                }
+            }
             .toolbar {
                 if let cancel = cancel {
                     
@@ -272,6 +290,8 @@ struct LoginInitialView: View {
         .readsHostingWindow(hostingWindow)
         #endif
         .onOpenURL { url in
+            // NetworkApp took it (TeamSignIn)
+            guard !SdkIsTeamSignInReturnUrl(url.absoluteString) else { return }
             // a Bittensor bridge hand-back goes to the SDK session
             if let delivery = viewModel.bittensorConnector.captureBridgeReturn(url) {
                 Task { await delivery() }
@@ -439,6 +459,7 @@ struct LoginInitialView: View {
             guard viewModel.beginLoginAction(.userAuth) else {
                 return
             }
+            lookUpTeam(viewModel.userAuth)
             
             defer {
                 if request.isCurrent { viewModel.endLoginAction(.userAuth) }
@@ -745,6 +766,7 @@ struct LoginInitialView: View {
             // a refusal the server worded says why (signInFailureText)
             let message = signInFailureText(error, failureMessage: failureMessage)
             viewModel.setLoginErrorMessage(message)
+            loginContext?.fail(error)
             if deviceManager.device != nil {
                 snackbarManager.showSnackbar(message: message)
             }
@@ -824,7 +846,8 @@ private struct LoginInitialFormView: View {
     let deviceExists: Bool
     let presentSignInWithSolanaSheet: () -> Void
     let signInWithBittensor: () -> Void
-    let presentAuthCodeLogin: () -> Void
+    // nil while no code can be used
+    let presentAuthCodeLogin: (() -> Void)?
 
     let presentSeedphraseLogin: () -> Void
     // nil where no account is made
@@ -944,6 +967,8 @@ private struct LoginInitialFormView: View {
                 isProcessing: activeLoginAction == .userAuth,
                 accessibilityIdentifier: "acceptance.password.next"
             )
+
+            TeamSignInPart(address: userAuth, isEnabled: !isLoginActionInFlight)
             
             Spacer()
                 .frame(height: 8)
@@ -1112,7 +1137,8 @@ private struct LoginTiles: View {
     #endif
     
     let presentSeedphraseLogin: () -> Void
-    let presentAuthCodeLogin: () -> Void
+    // nil while no code can be used
+    let presentAuthCodeLogin: (() -> Void)?
     let signInWithBittensor: () -> Void
     let presentSignInWithSolanaSheet: () -> Void
     let activeLoginAction: LoginInitialView.LoginAction?
@@ -1133,15 +1159,19 @@ private struct LoginTiles: View {
                 action: presentSeedphraseLogin,
                 loginAction: nil,
                 accessibilityIdentifier: "acceptance.login.secret"
-            ),
-            LoginTileSpec(
+            )
+        ]
+        if let presentAuthCodeLogin {
+            list.append(LoginTileSpec(
                 id: "auth_code",
                 caption: "Auth code",
                 icon: .asset("ur.symbols.auth_code"),
                 action: presentAuthCodeLogin,
                 loginAction: nil,
                 accessibilityIdentifier: "acceptance.login.authcode"
-            ),
+            ))
+        }
+        list.append(
             // Bittensor sign in picks Talisman, TAO.com or WalletConnect, then
             // signs through the browser bridge (macOS Talisman, WalletConnect)
             // or the manual form, so it does not depend on an installed wallet
@@ -1153,8 +1183,8 @@ private struct LoginTiles: View {
                 action: signInWithBittensor,
                 loginAction: .bittensor,
                 accessibilityIdentifier: "acceptance.login.bittensor"
-            ),
-        ]
+            )
+        )
         if showSolana {
             list.append(
                 LoginTileSpec(

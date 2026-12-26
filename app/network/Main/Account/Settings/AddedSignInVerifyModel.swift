@@ -188,12 +188,16 @@ final class AddedSignInVerifyModel: ObservableObject {
         // session (its jwt is not installed): say so, with this device's way
         // to free one, instead of the wrong-code line
         var sessionLimitReached = false
+        // nor is this the code's: the person's Team signs in through its own
+        // provider alone
+        var teamRequired: String?
         do {
             // the returned jwt is for this same network: not installed
             _ = try await api.authVerify(args)
             verified = true
         } catch {
             sessionLimitReached = error is SessionLimitReachedError
+            teamRequired = TeamSignInRequiredError.message(for: error)
             print("[AddedSignInVerify] verify error: \(error.localizedDescription)")
         }
 
@@ -208,7 +212,9 @@ final class AddedSignInVerifyModel: ObservableObject {
             // setting otp clears the error (didSet), so set the message after.
             // The login verify screen's text, unlocalized there as well.
             otp = ""
-            otpErrorMessage = sessionLimitReached ? SessionLimitReachedError.signedInMessage : Self.verifyErrorMessage
+            otpErrorMessage = sessionLimitReached
+                ? SessionLimitReachedError.signedInMessage
+                : teamRequired ?? Self.verifyErrorMessage
         }
         updateResendEnabled()
         return verified

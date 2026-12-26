@@ -16,6 +16,9 @@ final class NetworkLoginRequest {
     let networkSpace: SdkNetworkSpace
     let api: SdkApi
     weak var manager: DeviceManager?
+    /// The question for the person's own account that its page showed as it
+    /// began (TeamSignIn), nil for none: such a sign-in is linked to nothing.
+    var teamLink: TeamLinkAsk?
     var accepted = false
     var registrationStarted = false
 
@@ -66,17 +69,28 @@ enum NetworkLoginRefusal: Equatable {
 final class NetworkLoginContext {
     private weak var manager: DeviceManager?
     let origin: NetworkLoginOrigin
+    private let teamLink: @MainActor () -> TeamLinkAsk?
+    private let failed: @MainActor (Error) -> Void
     private let refused: @MainActor (NetworkLoginRefusal) -> Void
 
+    /// `teamLink` is what the pages ask the person's own sign-in for now, and
+    /// `failed` hears why the server refused one.
     init(
         manager: DeviceManager,
         origin: NetworkLoginOrigin,
+        teamLink: @escaping @MainActor () -> TeamLinkAsk? = { nil },
+        failed: @escaping @MainActor (Error) -> Void = { _ in },
         refused: @escaping @MainActor (NetworkLoginRefusal) -> Void = { _ in }
     ) {
         self.manager = manager
         self.origin = origin
+        self.teamLink = teamLink
+        self.failed = failed
         self.refused = refused
     }
+
+    /// A page's own sign-in failed; the page says why itself.
+    func fail(_ error: Error) { failed(error) }
 
     func begin() -> NetworkLoginRequest? {
         guard let manager else {
@@ -84,6 +98,7 @@ final class NetworkLoginContext {
             return nil
         }
         if let request = manager.beginNetworkLoginRequest(origin: origin) {
+            request.teamLink = teamLink()
             return request
         }
         refused(manager.networkLoginRefusal(origin: origin) ?? .unavailable)

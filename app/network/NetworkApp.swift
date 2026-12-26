@@ -754,7 +754,10 @@ struct NetworkApp: App {
                 // Duo partly folded like a book; apple/DUO.md item 11)
                 .publishesSheetPlacement()
                 .onOpenURL { url in
-                    if let destination = WidgetDestination(url: url) {
+                    if TeamSignIn.shared.take(url) {
+                        // the return of a sign-in through a Team's own
+                        // provider, which nothing else is given
+                    } else if let destination = WidgetDestination(url: url) {
                         // a Home Screen widget tap: the tab view and the
                         // connect view route it
                         deepLinkRouter.open(destination)
@@ -900,7 +903,10 @@ struct NetworkApp: App {
                     )
                 }
                 .onOpenURL { url in
-                    if let destination = WidgetDestination(url: url) {
+                    if TeamSignIn.shared.take(url) {
+                        // the return of a sign-in through a Team's own
+                        // provider, which nothing else is given
+                    } else if let destination = WidgetDestination(url: url) {
                         // a Home Screen widget tap: the tab view and the
                         // connect view route it
                         deepLinkRouter.open(destination)

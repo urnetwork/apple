@@ -493,12 +493,16 @@ extension UrApiService {
     }
 
     /// A sign-in the server refused: the account's cap of active sessions
-    /// (SessionLimitReachedError) and a wallet signature that is not from the
-    /// entered address (WalletSignatureMismatchError) keep their own errors;
+    /// (SessionLimitReachedError), a Team that takes its own provider's sign-in
+    /// alone (TeamSignInRequiredError) and a wallet signature that is not from
+    /// the entered address (WalletSignatureMismatchError) keep their own errors;
     /// any other refusal carries the server's message (SignInRefusedError).
     static func authLoginRefusal(_ resultError: SdkAuthLoginResultError) -> Error {
         if resultError.code == SdkSessionErrorCodeLimitReached {
             return SessionLimitReachedError()
+        }
+        if resultError.code == SdkTeamSsoRequiredErrorCode {
+            return TeamSignInRequiredError()
         }
         if resultError.code == BittensorWallet.signatureMismatchCode {
             return WalletSignatureMismatchError(message: resultError.message)
@@ -729,6 +733,8 @@ extension UrApiService {
                 if let resultError = result.error {
                     if resultError.code == SdkSessionErrorCodeLimitReached {
                         continuation.resume(throwing: SessionLimitReachedError())
+                    } else if resultError.code == SdkTeamSsoRequiredErrorCode {
+                        continuation.resume(throwing: TeamSignInRequiredError())
                     } else {
                         continuation.resume(throwing: NSError(domain: self.domain, code: -1, userInfo: [NSLocalizedDescriptionKey: resultError.message]))
                     }
@@ -1416,6 +1422,27 @@ struct SessionLimitReachedError: LocalizedError, Equatable {
             return message
         }
         return nil
+    }
+}
+
+/// A sign-in of the person's own that their Team refuses, since it takes its
+/// own provider's alone (the result error code SdkTeamSsoRequiredErrorCode, sdk
+/// api_team_sign_in.go). Reads as the app's words for it. The refusal gives an
+/// Owner a repair of that provider beside it, which the Api keeps
+/// (SdkApi.getTeamRepair, TeamRepairPage).
+struct TeamSignInRequiredError: LocalizedError, Equatable {
+    var errorDescription: String? {
+        Self.message
+    }
+
+    static var message: String {
+        String(localized: "Your Team signs in through its own provider. Enter your work email, then choose “Continue with your Team’s sign-in”.")
+    }
+
+    /// The words a screen shows for `error` when it is this refusal; nil for
+    /// any other error.
+    static func message(for error: Error) -> String? {
+        error is TeamSignInRequiredError ? message : nil
     }
 }
 

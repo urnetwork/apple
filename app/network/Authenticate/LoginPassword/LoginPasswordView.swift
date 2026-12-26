@@ -88,6 +88,8 @@ struct LoginPasswordView: View {
                     Spacer().frame(height: 8)
                     
                     UrInlineErrorText(message: viewModel.errorMessage)
+
+                    TeamSignInPart(address: userAuth, isEnabled: !isLoginInProgress)
                     
                     Spacer().frame(height: 32)
                     
@@ -155,6 +157,7 @@ struct LoginPasswordView: View {
             // a wrong password says so in the server's words
             // (signInFailureText, the sdk's SignInErrorText)
             viewModel.setErrorMessage(signInFailureText(error, generic: snackbarErrorMessage))
+            loginContext?.fail(error)
             
             break
             

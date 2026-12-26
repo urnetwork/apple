@@ -54,9 +54,15 @@ struct ConnectStatusIndicator: View {
      * balance have no window to show, so the row is not tappable there.
      */
     var canShowProviderLocations: Bool {
-        showProviderLocations != nil
-            && (displayState == .connected || displayState == .connecting
-                || displayState == .findingProviders || displayState == .degraded)
+        showProviderLocations != nil && isProviderStatus
+    }
+
+    /// Whether the line tells of the providers, and not one of this app's own
+    /// notices: the provider details open from it, and the sdk's Optimize
+    /// line under it (OptimizeLineHost) belongs to it.
+    var isProviderStatus: Bool {
+        (displayState == .connected || displayState == .connecting
+            || displayState == .findingProviders || displayState == .degraded)
             && !displayReconnectTunnel
             && !tunnelStartFailing
             && statusNotice != SdkConnectStatusNoticeProcessing

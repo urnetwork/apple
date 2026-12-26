@@ -1,0 +1,108 @@
+//
+//  NetworkSharesTests.swift
+//  networkTests
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+/// Sharing a device or a service with another network (owner decisions 1434
+/// and 1438).
+struct NetworkSharesTests {
+
+    private static let target = NetworkSharesScreen.Target(
+        id: "t", name: "Printer", deviceName: "Studio", kindId: SdkSidecarNetworkShareKindService,
+        address: "10.1.0.4", protocolName: "tcp", ports: "443", hereAddress: "", isGone: false, isOn: false
+    )
+
+    private func share(
+        _ stateId: String, sideId: String = SdkSidecarNetworkShareSideGiven, reasonId: String = "",
+        networkName: String = "Harbor", keyDeviceName: String = "", dueAt: Date? = nil
+    ) -> NetworkSharesScreen.Share {
+        .init(
+            id: "s", version: 1, sideId: sideId, stateId: stateId, reasonId: reasonId, networkName: networkName,
+            targets: [Self.target], endsAt: Date(timeIntervalSince1970: 1_800_000_000),
+            inviteEndsAt: Date(timeIntervalSince1970: 1_700_000_000), checkNumber: "", keyDeviceName: keyDeviceName,
+            dueAt: dueAt, actIds: [], isActing: false
+        )
+    }
+
+    @Test func eachStateHasItsOwnWords() {
+        let ids = [
+            SdkSidecarNetworkShareStateInvited, SdkSidecarNetworkShareStateInvitedElsewhere,
+            SdkSidecarNetworkShareStateAccepted, SdkSidecarNetworkShareStateRefused, SdkSidecarNetworkShareStateOn,
+            SdkSidecarNetworkShareStateUnfinished, SdkSidecarNetworkShareStateWaiting,
+            SdkSidecarNetworkShareStateReady, SdkSidecarNetworkShareStatePaused, SdkSidecarNetworkShareStateEnded,
+        ]
+        #expect(Set(ids.compactMap { NetworkSharesWords.state(share($0)) }).count == ids.count)
+        // one that a newer sdk names stands in the list by its network
+        #expect(NetworkSharesWords.state(share("newer")) == nil)
+        #expect(NetworkSharesWords.title(share("newer")).contains("Harbor"))
+        #expect(NetworkSharesWords.title(share("invited", networkName: "")) == sidecarText("netshare_other_network"))
+    }
+
+    /// On for this device is not on for the network.
+    @Test func oneThatWasTakenIsOnForThisDevice() {
+        let taken = share(SdkSidecarNetworkShareStateOn, sideId: SdkSidecarNetworkShareSideTaken)
+        #expect(NetworkSharesWords.state(taken) != NetworkSharesWords.state(share(SdkSidecarNetworkShareStateOn)))
+    }
+
+    @Test func itSaysWhenADeviceHasToComeOnline() throws {
+        let due = Date(timeIntervalSince1970: 1_790_000_000)
+        let on = share(SdkSidecarNetworkShareStateOn, keyDeviceName: "Laptop", dueAt: due)
+        #expect(try #require(NetworkSharesWords.due(on)).contains("Laptop"))
+        #expect(NetworkSharesWords.due(share(SdkSidecarNetworkShareStateOn)) == nil)
+        #expect(NetworkSharesWords.due(share(SdkSidecarNetworkShareStateEnded, dueAt: due)) == nil)
+    }
+
+    @Test func aTargetSaysHowItIsReached() throws {
+        let facts = try #require(NetworkSharesWords.facts(Self.target))
+        #expect(facts.contains("Studio"))
+        #expect(facts.contains("10.1.0.4"))
+        #expect(facts.contains("TCP 443"))
+    }
+
+    /// Ending and withdrawing are red, and only a yes that opens something
+    /// asks for more.
+    @Test func eachActIsAQuestionOfItsOwn() {
+        let ids = [
+            SdkSidecarNetworkShareActTurnOn, SdkSidecarNetworkShareActUse, SdkSidecarNetworkShareActEnd,
+            SdkSidecarNetworkShareActWithdraw, SdkSidecarNetworkShareActRemove,
+        ]
+        let questions = ids.compactMap { id in
+            NetworkSharesWords.question(.init(
+                revision: 1, actId: id, share: share(SdkSidecarNetworkShareStateOn), lifetimeIds: [], lifetimeId: "",
+                isReading: false
+            ))
+        }
+        #expect(Set(questions).count == ids.count)
+        #expect(Set(ids.compactMap(NetworkSharesWords.act)).count == ids.count)
+        #expect(ids.filter(NetworkSharesWords.isDanger) == [
+            SdkSidecarNetworkShareActEnd, SdkSidecarNetworkShareActWithdraw,
+        ])
+        #expect(NetworkSharesWords.act("newer") == nil)
+    }
+
+    @Test func aCodeThatCantBeTakenSaysWhy() {
+        #expect(NetworkSharesWords.look(SdkSidecarNetworkShareLookReady) == nil)
+        #expect(NetworkSharesWords.look(SdkSidecarNetworkShareLookReading) == nil)
+        #expect(NetworkSharesWords.look(SdkSidecarNetworkShareLookOwn) == sidecarText("netshare_look_own"))
+        #expect(NetworkSharesWords.look("newer") == sidecarText("netshare_no_code"))
+    }
+
+    /// The code is shown once, and in no log.
+    @Test func aCodeIsNeverPrinted() {
+        let invite = NetworkSharesScreen.Invite(code: "SECRET-CODE", endsAt: nil, targets: [])
+        #expect(!"\(invite)".contains("SECRET-CODE"))
+        #expect(!String(reflecting: invite).contains("SECRET-CODE"))
+        var screen = NetworkSharesScreen()
+        #expect(!screen.holdsOnceGiven)
+        screen.invite = invite
+        #expect(screen.holdsOnceGiven)
+        var dumped = ""
+        dump(screen, to: &dumped)
+        #expect(!dumped.contains("SECRET-CODE"))
+    }
+}

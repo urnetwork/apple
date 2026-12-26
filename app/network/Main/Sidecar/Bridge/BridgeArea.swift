@@ -10,6 +10,9 @@ import URnetworkSdk
 
 enum BridgeRoute: Hashable {
     case home
+    /// shares with other networks, beginning a new one with the row of Bridge's
+    /// that `targetKey` names, "" for none
+    case networkShares(targetKey: String)
 }
 
 struct BridgeArea: View {
@@ -21,7 +24,9 @@ struct BridgeArea: View {
     var body: some View {
         switch route {
         case .home:
-            BridgeView(onHarness: openHarness)
+            BridgeView(onHarness: openHarness) { open(.bridge(.networkShares(targetKey: $0))) }
+        case .networkShares(let targetKey):
+            NetworkSharesView(targetKey: targetKey) { open(.approvals(.pending)) }
         }
     }
 

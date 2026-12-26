@@ -16,6 +16,8 @@ struct BridgeEndpointsPage: View {
     let screen: BridgeScreen
     let controller: BridgeController?
     let onHarness: (BridgeScreen.Harness) -> Void
+    /// shares the device of that key with another network
+    let onShare: (_ deviceId: String) -> Void
 
     private var isEveryone: Bool { screen.endpointsDeviceId.isEmpty }
 
@@ -75,6 +77,15 @@ struct BridgeEndpointsPage: View {
                     BridgeEnclaveSection(enclave: enclave) { controller?.stop(enclave) }
                 }
                 BridgeHarnessesSection(harnesses: screen.harnesses, onOpen: onHarness)
+                if let device = screen.device {
+                    KitSection {
+                        KitGroup {
+                            KitRow(title: sidecarText("netshare_share_this"), end: .go(), isWhole: true) {
+                                onShare(device.id)
+                            }
+                        }
+                    }
+                }
                 if let local = screen.local {
                     BridgeLocalSections(local: local, controller: controller)
                 }

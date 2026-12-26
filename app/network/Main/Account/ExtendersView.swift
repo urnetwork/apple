@@ -53,6 +53,7 @@ struct ExtendersView: View {
                         label: "Extender DNS name",
                         placeholder: defaultPlaceholder(store.placeholders.dnsName),
                         supportingText: nil,
+                        isEnabled: store.changing == nil,
                         disableCapitalization: true
                     )
 
@@ -61,12 +62,13 @@ struct ExtendersView: View {
                         label: "Gossip URL",
                         placeholder: defaultPlaceholder(store.placeholders.gossipUrl),
                         supportingText: nil,
+                        isEnabled: store.changing == nil,
                         disableCapitalization: true
                     )
 
                     VStack(alignment: .leading, spacing: 8) {
                         UrLabel(text: "Extender hosts")
-                        UrTextEditor(text: $store.fields.hostsText)
+                        UrTextEditor(text: $store.fields.hostsText, enabled: store.changing == nil)
                         Text("One hostname or IP address per line. These are added to the discovered extenders.")
                             .font(themeManager.currentTheme.secondaryBodyFont)
                             .foregroundColor(themeManager.currentTheme.textMutedColor)
@@ -76,7 +78,8 @@ struct ExtendersView: View {
                     UrButton(
                         text: "Save",
                         action: save,
-                        enabled: store.loaded && !store.resettingExtenders
+                        enabled: store.loaded && changeOffered,
+                        isProcessing: store.changing == .save
                     )
                     .accessibilityIdentifier("acceptance.extenders.save")
 
@@ -101,7 +104,7 @@ struct ExtendersView: View {
                  */
                 ControlDohSettingsSection(
                     store: controlDohStore,
-                    enabled: store.loaded && controlDohStore.loaded
+                    enabled: store.loaded && controlDohStore.loaded && store.changing == nil
                 )
 
                 Divider()
@@ -120,7 +123,9 @@ struct ExtendersView: View {
                         text: "Import extenders",
                         action: { presentedSheet = .import },
                         style: .outlineSecondary,
-                        leadingSystemImage: "qrcode.viewfinder"
+                        enabled: changeOffered,
+                        leadingSystemImage: "qrcode.viewfinder",
+                        isProcessing: store.changing == .importShare
                     )
 
                     // back to a fresh install's extenders (E7): what the user
@@ -130,7 +135,7 @@ struct ExtendersView: View {
                         text: "Reset extenders",
                         action: { store.requestResetExtenders() },
                         style: .outlineSecondary,
-                        enabled: store.loaded,
+                        enabled: store.loaded && changeOffered,
                         leadingSystemImage: "arrow.counterclockwise",
                         isProcessing: store.resettingExtenders
                     )
@@ -163,6 +168,7 @@ struct ExtendersView: View {
                             label: "IP address",
                             placeholder: "IP address",
                             supportingText: nil,
+                            isEnabled: store.changing == nil,
                             disableCapitalization: true
                         )
 
@@ -171,6 +177,7 @@ struct ExtendersView: View {
                             label: "Secret",
                             placeholder: "Secret",
                             supportingText: nil,
+                            isEnabled: store.changing == nil,
                             disableCapitalization: true
                         )
 
@@ -190,7 +197,9 @@ struct ExtendersView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
-            store.setup(deviceManager)
+            // an import that a closed screen left running may replace the
+            // space's bootstrap DoH servers at its end
+            store.setup(deviceManager, earlierChangeEnded: { controlDohStore.reload() })
             controlDohStore.setup(deviceManager.networkSpace)
         }
         .onDisappear {
@@ -235,9 +244,26 @@ struct ExtendersView: View {
         value.isEmpty ? "" : "Default: \(value)"
     }
 
+    /// One change of the space at a time: an extender change or a save of the
+    /// bootstrap DoH servers holds the other's buttons.
+    private var changeOffered: Bool {
+        store.changing == nil && !controlDohStore.saving
+    }
+
+    /// The save's outcome shows also when the screen has closed meanwhile.
     private func save() {
-        store.save()
-        snackbarManager.showSnackbar(message: String(localized: "Extender settings saved"))
+        let store = self.store
+        let snackbarManager = self.snackbarManager
+        Task {
+            guard let saved = await store.save() else {
+                return
+            }
+            snackbarManager.showSnackbar(
+                message: saved
+                    ? String(localized: "Extender settings saved")
+                    : String(localized: "Something went wrong. Please try again later.")
+            )
+        }
     }
 
     private func resetExtenders() async {

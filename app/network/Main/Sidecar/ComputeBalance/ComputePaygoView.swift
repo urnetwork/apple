@@ -75,6 +75,8 @@ private struct ComputePaygoFollowing: View {
             }
         }
         .kitOnChange(of: paygo.ask.kindId) { _ in typed = [:] }
+        // once it is sent, the fields have what was sent, not what was typed too late to go with it
+        .kitOnChange(of: paygo.ask.stateId == SdkSidecarComputeActionSending) { _ in typed = [:] }
         .onAppear { isOnScreen = true }
         .onDisappear {
             isOnScreen = false

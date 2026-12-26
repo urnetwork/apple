@@ -141,13 +141,13 @@ struct ComputePaygoQuestion {
         /// an SdkSidecarComputePaygo*
         let id: String
         let label: String
-        /// the limit as the question began
-        let begun: String
+        /// the limit as the controller has it: typed last, at first as it is
+        let text: String
         /// why it isn't taken
         let note: String?
 
-        /// What the person typed stays, whatever the controller says by then.
-        func text(typed: [String: String]) -> String { typed[id] ?? begun }
+        /// What the person typed stays, whatever the controller has read by then.
+        func text(typed: [String: String]) -> String { typed[id] ?? text }
     }
 
     let title: String
@@ -176,7 +176,7 @@ struct ComputePaygoQuestion {
             title = sidecarText("compute_tier_paygo")
             fields = [SdkSidecarComputePaygoThreshold, SdkSidecarComputePaygoBillAt, SdkSidecarComputePaygoCap].map {
                 Field(
-                    id: $0, label: ComputePaygoPage.limit($0), begun: ask.texts[$0] ?? "",
+                    id: $0, label: ComputePaygoPage.limit($0), text: ask.texts[$0] ?? "",
                     note: $0 == ask.limitId ? Self.refused(ask) : nil
                 )
             }

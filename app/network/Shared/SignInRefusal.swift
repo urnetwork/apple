@@ -78,9 +78,9 @@ func signInCallFailureText(for error: Error) -> String? {
 /// A sign-in screen's line for a failed sign-in, on every path (password,
 /// code, recovery phrase, create network, verify, single sign-on):
 /// `failureMessage` (a wallet's words for a signature from another account),
-/// the account's cap of active sessions, a Team that takes its own provider's
-/// sign-in alone, the server's words for a refusal it
-/// worded (signInErrorWords), the line for a failed call's kind
+/// a Team that takes its own provider's sign-in alone, the account's cap of
+/// active sessions, the server's words for a refusal it worded
+/// (signInErrorWords), the line for a failed call's kind
 /// (signInCallFailureText), else the screen's `generic` line.
 func signInFailureText(
     _ error: Error,
@@ -88,8 +88,8 @@ func signInFailureText(
     generic: String = String(localized: "There was an error logging in")
 ) -> String {
     failureMessage
-        ?? SessionLimitReachedError.message(for: error)
         ?? TeamSignInRequiredError.message(for: error)
+        ?? SessionLimitReachedError.message(for: error)
         ?? signInErrorWords(for: error)
         ?? signInCallFailureText(for: error)
         ?? generic

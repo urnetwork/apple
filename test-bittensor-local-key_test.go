@@ -347,7 +347,7 @@ func TestBittensorKeyCardLeadsAndBackUpFirstOpensTheKey(t *testing.T) {
 		t.Error("the payout reminder must open the Key screen on a tap and finish the response once")
 	}
 	if !bittensorKeyReminderSilent(t, delegate) {
-		t.Error("only trial, plan, hotspot, program and model provider notices may show a foreground banner and list entry")
+		t.Error("only trial, plan, hotspot, program, left open and model provider notices may show a foreground banner and list entry")
 	}
 	// with the app in front the reminder shows nothing: willPresent shows only
 	// the notices it names (518c4241 replaced its completionHandler([]) with
@@ -400,6 +400,7 @@ func bittensorKeyReminderSilent(t *testing.T, delegate string) bool {
 		" || DataPlanAlertNotice.isLowDataAlert(notification.request.content.userInfo)"+
 		" || Self.hotspotProxyLink(notification) != nil"+
 		" || BotProgramNotice.programId(notification) != nil"+
+		" || BotLeftOpenNotice.isOne(notification)"+
 		" || ModelProviderNotice.providerId(notification) != nil"+
 		" completionHandler(shown ? [.banner, .list] : []) }"
 }
@@ -418,6 +419,7 @@ func TestBittensorKeyReminderRejectsMisdirectedTapsAndForegroundBanners(t *testi
 		{"also shows payout", "let shown = ", "let shown = notification.request.identifier == BittensorKeyReminderNotice.identifier || "},
 		{"no hotspot banner", "Self.hotspotProxyLink(notification) != nil", "false"},
 		{"no program banner", "BotProgramNotice.programId(notification) != nil", "false"},
+		{"no left open banner", "BotLeftOpenNotice.isOne(notification)", "false"},
 		{"no provider banner", "ModelProviderNotice.providerId(notification) != nil", "false"},
 	} {
 		t.Run(change.name, func(t *testing.T) {

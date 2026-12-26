@@ -20,7 +20,7 @@ struct BridgeRowsTests {
             id: "device", version: 1, name: name, privateName: "", address: address, whoseId: whoseId,
             statusId: statusId, updatedAt: nil, isTruncated: false, offerCount: 3, holds: holds,
             holdsMoreCount: holdsMoreCount, goApps: goApps, goAppsMoreCount: goAppsMoreCount,
-            enclaveStateId: enclaveStateId, tierId: "", isTierOff: isTierOff
+            enclaveStateId: enclaveStateId, tierId: "", isTierOff: isTierOff, publishNameId: ""
         )
     }
 

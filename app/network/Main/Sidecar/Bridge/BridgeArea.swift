@@ -13,6 +13,9 @@ enum BridgeRoute: Hashable {
     /// shares with other networks, beginning a new one with the row of Bridge's
     /// that `targetKey` names, "" for none
     case networkShares(targetKey: String)
+    /// the public names of a computer's ports, beginning one for `port`, 0 for
+    /// none
+    case publicNames(deviceId: String, port: Int64)
 }
 
 struct BridgeArea: View {
@@ -24,9 +27,15 @@ struct BridgeArea: View {
     var body: some View {
         switch route {
         case .home:
-            BridgeView(onHarness: openHarness) { open(.bridge(.networkShares(targetKey: $0))) }
+            BridgeView(
+                onHarness: openHarness,
+                onNetworkShares: { open(.bridge(.networkShares(targetKey: $0))) },
+                onPublicNames: { open(.bridge(.publicNames(deviceId: $0, port: $1))) }
+            )
         case .networkShares(let targetKey):
             NetworkSharesView(targetKey: targetKey) { open(.approvals(.pending)) }
+        case .publicNames(let deviceId, let port):
+            PublicNamesView(deviceId: deviceId, port: port) { open(.approvals(.pending)) }
         }
     }
 

@@ -15,6 +15,8 @@ struct BridgeEntryPage: View {
     let controller: BridgeController?
     /// shares it with another network
     let onShare: () -> Void
+    /// gives its port a public name
+    let onPublicName: () -> Void
 
     @State private var isSignInOpen = false
     @State private var isLabeling = false
@@ -62,6 +64,15 @@ struct BridgeEntryPage: View {
                                 }
                             },
                             isEnabled: controller != nil
+                        )
+                    }
+                }
+            }
+            if entry.canPublishName {
+                KitSection {
+                    KitGroup {
+                        KitRow(
+                            title: sidecarText("publish_name_give"), end: .go(), isWhole: true, action: onPublicName
                         )
                     }
                 }

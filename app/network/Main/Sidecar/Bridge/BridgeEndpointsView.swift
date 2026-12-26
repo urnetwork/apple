@@ -18,6 +18,8 @@ struct BridgeEndpointsPage: View {
     let onHarness: (BridgeScreen.Harness) -> Void
     /// shares the device of that key with another network
     let onShare: (_ deviceId: String) -> Void
+    /// the public names of that computer's ports
+    let onPublicNames: (_ deviceId: String) -> Void
 
     private var isEveryone: Bool { screen.endpointsDeviceId.isEmpty }
 
@@ -80,6 +82,18 @@ struct BridgeEndpointsPage: View {
                 if let device = screen.device {
                     KitSection {
                         KitGroup {
+                            if device.publishNameId == SdkSidecarBridgePublishNameCan {
+                                KitRow(title: sidecarText("publish_name_title"), end: .go(), isWhole: true) {
+                                    onPublicNames(device.id)
+                                }
+                            } else if device.publishNameId == SdkSidecarBridgePublishNameEnclave {
+                                KitRow(
+                                    title: sidecarText("publish_name_title"),
+                                    supporting: sidecarText("publish_name_no_enclave"),
+                                    isEnabled: false,
+                                    isWhole: true
+                                )
+                            }
                             KitRow(title: sidecarText("netshare_share_this"), end: .go(), isWhole: true) {
                                 onShare(device.id)
                             }

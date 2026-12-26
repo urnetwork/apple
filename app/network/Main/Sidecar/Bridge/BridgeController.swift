@@ -45,6 +45,9 @@ struct BridgeScreen: SidecarScreenValue {
         let enclaveStateId: String
         let tierId: String
         let isTierOff: Bool
+        /// whether its ports can have public names, an
+        /// SdkSidecarBridgePublishName*, "" where nothing is said of it
+        let publishNameId: String
     }
 
     /// A harness on the open device. Its words are other people's.
@@ -136,6 +139,8 @@ struct BridgeScreen: SidecarScreenValue {
         let canCopy: Bool
         let canOpen: Bool
         let canSignIn: Bool
+        /// the person may give this port a public name
+        let canPublishName: Bool
     }
 
     struct Filter: Identifiable {
@@ -467,6 +472,7 @@ private extension BridgeScreen.Device {
         enclaveStateId = row.enclaveStateId
         tierId = row.tierId
         isTierOff = row.tierOff
+        publishNameId = row.publishNameId
     }
 }
 
@@ -544,6 +550,7 @@ private extension BridgeScreen.Entry {
         canCopy = row.canCopy
         canOpen = row.canOpen
         canSignIn = row.canSignIn
+        canPublishName = row.canPublishName
     }
 }
 

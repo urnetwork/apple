@@ -13,6 +13,9 @@ struct BridgeView: View {
     let onHarness: (BridgeScreen.Harness, BridgeScreen.Device?) -> Void
     /// the shares with other networks, beginning one with the row of that key
     let onNetworkShares: (_ targetKey: String) -> Void
+    /// the public names of a computer's ports, beginning one for that port, 0
+    /// for none
+    let onPublicNames: (_ deviceId: String, _ port: Int64) -> Void
 
     var body: some View {
         SidecarDetailScreen(
@@ -31,12 +34,17 @@ struct BridgeView: View {
         } detail: { screen, controller in
             BridgeEndpointsPage(
                 screen: screen, controller: controller, onHarness: { onHarness($0, screen.device) },
-                onShare: { onNetworkShares($0) }
+                onShare: { onNetworkShares($0) },
+                onPublicNames: { onPublicNames($0, 0) }
             )
                 .bridgeActs(screen: screen, controller: controller, isShown: screen.entry == nil)
         } inner: { screen, controller in
             if let entry = screen.entry {
-                BridgeEntryPage(screen: screen, entry: entry, controller: controller) { onNetworkShares(entry.id) }
+                BridgeEntryPage(
+                    screen: screen, entry: entry, controller: controller,
+                    onShare: { onNetworkShares(entry.id) },
+                    onPublicName: { onPublicNames(entry.deviceId, entry.port) }
+                )
                     .bridgeActs(screen: screen, controller: controller, isShown: true)
             }
         }

@@ -326,6 +326,19 @@ struct SidecarWakesTests {
         #expect(posts.last == "0c")
     }
 
+    /// Also where the app has no device any more to sign out.
+    @Test func everySignOutTakesWhatThePhoneKeepsForThePerson() {
+        let manager = DeviceManager(startupMode: .production, automaticallyInitialize: false)
+        var leaveCount = 0
+        manager.accountLeaves = { leaveCount += 1 }
+        #expect(manager.device == nil)
+        #expect(manager.beginLogout())
+        #expect(leaveCount == 1)
+        // the first is still on its way
+        #expect(!manager.beginLogout())
+        #expect(leaveCount == 1)
+    }
+
     // MARK: a tap
 
     @Test func aTapLandsOnTheApprovalOrTheMail() {

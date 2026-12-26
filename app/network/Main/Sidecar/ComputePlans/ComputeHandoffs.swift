@@ -117,7 +117,9 @@ struct ComputeHandoffs {
         case SdkSidecarComputeHandoffOpenUrl:
             var isOpened = false
             if let url = URL(string: handoff.url), url.scheme == "https" {
-                isOpened = await app.openPage(url)
+                // only ur.io's page of the subscription gets the code
+                let isSubscription = handoff.url == SdkSidecarComputeWebSubscriptionUrl
+                isOpened = await app.openPage(isSubscription ? await app.signedInPage() : url)
             }
             done(handoff, isOpened ? SdkSidecarComputeOutcomeDone : SdkSidecarComputeOutcomeFailed)
         case SdkSidecarComputeHandoffCheckGuest:

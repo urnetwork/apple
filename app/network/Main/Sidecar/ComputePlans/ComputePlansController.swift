@@ -146,6 +146,51 @@ struct ComputePlansScreen: SidecarScreenValue {
         let retentionNanoUsd: Int64
     }
 
+    /// Pay as you go, on the page that T7 opens. What may be done about it
+    /// here is the controller's to say, for each part by itself.
+    struct Paygo {
+        /// the balance's page has a row of it while it is off too
+        var showsOff = false
+        var isOpen = false
+        var shown = KitShown.loading
+        /// an SdkSidecarComputePaygo*, "" until it was read
+        var stateId = ""
+        var blockNanoUsd: Int64 = 0
+        var addedNanoUsd: Int64 = 0
+        var thresholdNanoUsd: Int64 = 0
+        var billAtNanoUsd: Int64 = 0
+        var capNanoUsd: Int64 = 0
+        var canTurnOn = false
+        var canTurnOff = false
+        /// where else it is set, an SdkSidecarComputeWeb*, "" for nowhere to name
+        var webId = ""
+        /// why nothing can be changed, an SdkSidecarComputeError*
+        var reasonId = ""
+        var canOpenBilling = false
+        /// of the page that opens, an SdkSidecarComputeAction*, and why it failed
+        var pageStateId = ""
+        var pageErrorId = ""
+        var ask = PaygoAsk()
+    }
+
+    /// The question to turn it on, with its limits, or off.
+    struct PaygoAsk {
+        /// an SdkSidecarComputePaygo*, on or off, "" for no question
+        var kindId = ""
+        /// names what the person saw, "" while nothing can be sent
+        var revision = ""
+        /// the limits in dollars as the question began, by their
+        /// SdkSidecarComputePaygo*
+        var texts: [String: String] = [:]
+        /// the limit that isn't taken, why, and the amount of the reason
+        var limitId = ""
+        var limitReasonId = ""
+        var limitNanoUsd: Int64 = 0
+        /// an SdkSidecarComputeAction*, and why it failed
+        var stateId = ""
+        var errorId = ""
+    }
+
     /// What only an app can do.
     struct Handoff: Identifiable {
         let id: Int64
@@ -293,6 +338,7 @@ struct ComputePlansScreen: SidecarScreenValue {
     var storage: StorageCost?
     /// an SdkSidecarComputeSuggestion*, which the app keeps
     var suggestionId = ""
+    var paygo = Paygo()
     var handoffs: [Handoff] = []
     /// what the app keeps for the next start, and never reads
     var savedState = ""
@@ -387,6 +433,18 @@ final class ComputePlansController: SidecarScreenController {
     func choose(enclaveId: String) { plans.chooseEnclave(enclaveId) }
     func search(_ text: String) { plans.searchSellers(text) }
     func showMoreSellers() { plans.moreSellers() }
+}
+
+// MARK: pay as you go
+
+extension ComputePlansController: ComputePaygoActs {
+    func openPaygo() { plans.openPaygo() }
+    func closePaygo() { plans.closePaygo() }
+    func askPaygo(_ kindId: String) { plans.askPaygo(kindId) }
+    func setPaygoLimit(_ limitId: String, _ text: String) { plans.setPaygoLimit(limitId, text: text) }
+    func sendPaygo(_ revision: String) { plans.sendPaygo(revision) }
+    func openPaygoWeb() { plans.openPaygoWeb() }
+    func openBilling() { plans.openBilling() }
 }
 
 // MARK: the handoffs
@@ -492,6 +550,7 @@ private extension ComputePlansScreen {
             retentionNanoUsd: snapshot.storageRetentionNanoUsd
         )
         suggestionId = snapshot.suggestion
+        paygo = snapshot.paygo.map(Paygo.init) ?? Paygo()
         handoffs = sidecarValues(snapshot.handoffs?.len(), { snapshot.handoffs?.get($0) }) {
             Handoff($0)
         }
@@ -513,6 +572,33 @@ private extension ComputePlansScreen.Plan {
 private extension ComputePlansScreen.OtherPlan {
     init(_ plan: SdkSidecarComputeOtherPlan) {
         self.init(name: plan.name, marketId: plan.market, renewalId: plan.renewal, endMillis: plan.endMillis)
+    }
+}
+
+private extension ComputePlansScreen.Paygo {
+    init(_ paygo: SdkSidecarComputePaygo) {
+        self.init(
+            showsOff: paygo.showsOff, isOpen: paygo.open, shown: KitShown(paygo.read), stateId: paygo.state,
+            blockNanoUsd: paygo.blockNanoUsd, addedNanoUsd: paygo.addedNanoUsd,
+            thresholdNanoUsd: paygo.thresholdNanoUsd, billAtNanoUsd: paygo.billAtNanoUsd, capNanoUsd: paygo.capNanoUsd,
+            canTurnOn: paygo.canTurnOn, canTurnOff: paygo.canTurnOff, webId: paygo.webId, reasonId: paygo.reasonId,
+            canOpenBilling: paygo.canOpenBilling, pageStateId: paygo.pageState, pageErrorId: paygo.pageErrorId,
+            ask: paygo.ask.map(ComputePlansScreen.PaygoAsk.init) ?? ComputePlansScreen.PaygoAsk()
+        )
+    }
+}
+
+private extension ComputePlansScreen.PaygoAsk {
+    init(_ ask: SdkSidecarComputePaygoAsk) {
+        self.init(
+            kindId: ask.kind, revision: ask.revision,
+            texts: [
+                SdkSidecarComputePaygoThreshold: ask.thresholdText, SdkSidecarComputePaygoBillAt: ask.billAtText,
+                SdkSidecarComputePaygoCap: ask.capText,
+            ],
+            limitId: ask.limitId, limitReasonId: ask.limitReasonId, limitNanoUsd: ask.limitNanoUsd,
+            stateId: ask.state, errorId: ask.errorId
+        )
     }
 }
 

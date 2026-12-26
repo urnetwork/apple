@@ -180,6 +180,7 @@ struct ComputeHandoffsTests {
     private func app(opens: Bool = true, reaches: Bool = true) -> ComputePlans.App {
         .init(
             openPage: { _ in opens },
+            signedInPage: { URL(string: "https://ur.io/app/subscription?auth_code=once")! },
             checkGuest: {},
             reachingStore: { run in if reaches { await run() } }
         )
@@ -231,12 +232,38 @@ struct ComputeHandoffsTests {
             == ["product mini.month $5", "done 3 \(SdkSidecarComputeOutcomeDone)"])
     }
 
+    /// Only ur.io's page of the subscription gets the one-time code.
+    @Test func theSubscriptionsPageOpensSignedIn() async {
+        for (address, page) in [
+            (SdkSidecarComputeWebSubscriptionUrl, "https://ur.io/app/subscription?auth_code=once"),
+            (SdkSidecarComputeWebSubscriptionUrl + "/", SdkSidecarComputeWebSubscriptionUrl + "/"),
+            (SdkSidecarComputeWebComputeUrl, SdkSidecarComputeWebComputeUrl),
+            ("https://billing.example.com/p/session", "https://billing.example.com/p/session"),
+        ] {
+            let opened = Opened()
+            var browser = app()
+            browser.openPage = { url in
+                await opened.add(url.absoluteString)
+                return true
+            }
+            let calls = await run(handoff(SdkSidecarComputeHandoffOpenUrl, url: address), store: nil, app: browser)
+            #expect(await opened.pages == [page])
+            #expect(calls == ["done 3 \(SdkSidecarComputeOutcomeDone)"])
+        }
+    }
+
     @Test func theStoreIsToldOnceTheServerIsDone() async {
         let store = FakeStore()
         let calls = await run(handoff(SdkSidecarComputeHandoffFinish, proofId: "7"), store: store, app: app())
         #expect(calls.isEmpty)
         #expect(await store.calls == ["finish 7"])
     }
+}
+
+private actor Opened {
+    private(set) var pages: [String] = []
+
+    func add(_ page: String) { pages.append(page) }
 }
 
 private final class FakeTarget: ComputeHandoffTarget {

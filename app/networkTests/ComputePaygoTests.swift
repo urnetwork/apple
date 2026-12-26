@@ -1,0 +1,347 @@
+//
+//  ComputePaygoTests.swift
+//  networkTests
+//
+//  Pay as you go over the compute balance (DESIGN-UI T7): each part with its
+//  field on and off, and the questions in each of their states. The controller
+//  is a fake: nothing is sent and no page opens.
+//
+
+import Foundation
+import Testing
+import URnetworkSdk
+@testable import URnetwork
+
+struct ComputePaygoTests {
+    private final class Acts: ComputePaygoActs {
+        var made: [String] = []
+
+        func openPaygo() { made.append("open") }
+        func closePaygo() { made.append("close") }
+        func askPaygo(_ kindId: String) { made.append("ask " + kindId) }
+        func setPaygoLimit(_ limitId: String, _ text: String) { made.append(limitId + " " + text) }
+        func sendPaygo(_ revision: String) { made.append("send " + revision) }
+        func openPaygoWeb() { made.append("web") }
+        func openBilling() { made.append("billing") }
+        func refresh() { made.append("refresh") }
+    }
+
+    private static let on = SdkSidecarComputePaygoOn
+    private static let off = SdkSidecarComputePaygoOff
+    private static let limitIds = [
+        SdkSidecarComputePaygoThreshold, SdkSidecarComputePaygoBillAt, SdkSidecarComputePaygoCap,
+    ]
+
+    private func dollars(_ dollars: Int64) -> String {
+        KitMoney.text(nanoUsd: dollars * 1_000_000_000, form: .balance)
+    }
+
+    /// As a store's build has it: nothing can be done.
+    private func paygo(
+        _ stateId: String = ComputePaygoTests.on, _ change: (inout ComputePlansScreen.Paygo) -> Void = { _ in }
+    ) -> ComputePlansScreen.Paygo {
+        var paygo = ComputePlansScreen.Paygo()
+        paygo.isOpen = true
+        paygo.shown = KitShown(body: .content)
+        paygo.stateId = stateId
+        paygo.blockNanoUsd = 10_000_000_000
+        paygo.addedNanoUsd = 20_000_000_000
+        paygo.thresholdNanoUsd = 5_000_000_000
+        paygo.billAtNanoUsd = 50_000_000_000
+        paygo.capNanoUsd = 100_000_000_000
+        change(&paygo)
+        return paygo
+    }
+
+    private func asking(
+        _ kindId: String, _ stateId: String = "", errorId: String = "", revision: String = "now",
+        _ change: (inout ComputePlansScreen.PaygoAsk) -> Void = { _ in }
+    ) -> ComputePlansScreen.Paygo {
+        paygo(kindId == Self.on ? Self.off : Self.on) {
+            $0.ask.kindId = kindId
+            $0.ask.stateId = stateId
+            $0.ask.errorId = errorId
+            $0.ask.revision = revision
+            $0.ask.texts = [
+                SdkSidecarComputePaygoThreshold: "5", SdkSidecarComputePaygoBillAt: "50",
+                SdkSidecarComputePaygoCap: "100",
+            ]
+            change(&$0.ask)
+        }
+    }
+
+    // MARK: the balance's row
+
+    @Test func theRowSaysHowItStands() {
+        func row(_ stateId: String, showsOff: Bool) -> String? {
+            ComputeBalanceWords.paygo(
+                .init(
+                    stateId: stateId, blockNanoUsd: 10_000_000_000, addedNanoUsd: 20_000_000_000,
+                    capNanoUsd: 100_000_000_000
+                ),
+                showsOff: showsOff
+            )
+        }
+        for showsOff in [true, false] {
+            #expect(row(Self.on, showsOff: showsOff)
+                == sidecarText("compute_paygo_state", dollars(10), dollars(20), dollars(100)))
+            #expect(row(SdkSidecarComputePaygoSuspended, showsOff: showsOff)
+                == sidecarText("site_compute_paygo_failed"))
+            #expect(row("", showsOff: showsOff) == nil)
+        }
+        #expect(row(Self.off, showsOff: true) == String(localized: "Off"))
+        // a store's build has no row of it then
+        #expect(row(Self.off, showsOff: false) == nil)
+    }
+
+    // MARK: the page
+
+    @Test func aStoresBuildSaysHowItStandsAndOffersNothing() {
+        for stateId in [Self.on, Self.off, SdkSidecarComputePaygoSuspended] {
+            let page = ComputePaygoPage(paygo(stateId), acts: Acts())
+            #expect(page.state != nil)
+            #expect(page.isSuspended == (stateId == SdkSidecarComputePaygoSuspended))
+            #expect(page.rule == sidecarText("site_compute_paygo_rule", dollars(10)))
+            #expect(page.limits.map(\.label) == [
+                sidecarText("site_compute_paygo_threshold"), sidecarText("site_compute_paygo_bill"),
+                sidecarText("site_compute_paygo_cap"),
+            ])
+            #expect(page.limits.map(\.value) == [dollars(5), dollars(50), dollars(100)])
+            #expect(page.setUp == nil)
+            #expect(page.turnOff == nil)
+            #expect(page.web == nil)
+            #expect(page.billing == nil)
+            #expect(page.pay == nil)
+            #expect(page.reason == nil)
+            #expect(page.pageFailed == nil)
+        }
+    }
+
+    @Test func beforeItWasReadThereIsNothing() {
+        let page = ComputePaygoPage(paygo("") {
+            $0.canTurnOn = true
+            $0.canOpenBilling = true
+        }, acts: Acts())
+        #expect(page.state == nil)
+        #expect(page.limits.isEmpty)
+        #expect(page.setUp == nil)
+        #expect(page.billing == nil)
+    }
+
+    /// Each by its own field, and none with another's.
+    @Test func eachPartFollowsItsOwnField() {
+        func check(
+            _ change: (inout ComputePlansScreen.Paygo) -> Void, label: String, does: String,
+            _ part: (ComputePaygoPage) -> KitAction?
+        ) {
+            let acts = Acts()
+            let page = ComputePaygoPage(paygo(Self.on, change), acts: acts)
+            #expect([page.setUp, page.turnOff, page.web, page.billing, page.pay].compactMap { $0 }.count == 1)
+            #expect(part(page)?.label == label)
+            part(page)?.run()
+            #expect(acts.made == [does])
+        }
+        check({ $0.canTurnOn = true }, label: sidecarText("site_compute_paygo_setup"), does: "ask " + Self.on, \.setUp)
+        check({ $0.canTurnOff = true }, label: sidecarText("site_compute_paygo_stop"), does: "ask " + Self.off, \.turnOff)
+        check({ $0.webId = SdkSidecarComputeWebCompute }, label: sidecarText("compute_paygo_on_web"), does: "web", \.web)
+        check({ $0.canOpenBilling = true }, label: sidecarText("compute_billing_open"), does: "billing", \.billing)
+        // a place that this version can't name
+        #expect(ComputePaygoPage(paygo { $0.webId = "elsewhere" }, acts: Acts()).web == nil)
+    }
+
+    @Test func anUnpaidInvoiceIsPaidWhereItsPageCanOpen() {
+        let acts = Acts()
+        let suspended = SdkSidecarComputePaygoSuspended
+        let page = ComputePaygoPage(paygo(suspended) { $0.canOpenBilling = true }, acts: acts)
+        #expect(page.pay?.label == sidecarText("compute_paygo_pay"))
+        page.pay?.run()
+        #expect(acts.made == ["billing"])
+    }
+
+    @Test func itSaysWhyNothingCanBeChanged() {
+        func reason(_ reasonId: String) -> String? {
+            ComputePaygoPage(paygo { $0.reasonId = reasonId }, acts: Acts()).reason
+        }
+        #expect(reason(SdkSidecarComputeErrorMayNotBuy) == sidecarText("site_compute_paygo_role"))
+        #expect(reason(SdkSidecarComputeErrorSalesClosed) == sidecarText("site_compute_paygo_closed"))
+        #expect(reason("") == nil)
+    }
+
+    @Test func aPageThatOpensOrDidNotIsSaid() {
+        func page(_ stateId: String, _ errorId: String = "") -> ComputePaygoPage {
+            ComputePaygoPage(paygo {
+                $0.canOpenBilling = true
+                $0.pageStateId = stateId
+                $0.pageErrorId = errorId
+            }, acts: Acts())
+        }
+        #expect(page(SdkSidecarComputeActionSending).isPageOpening)
+        #expect(!page("").isPageOpening)
+        #expect(page(SdkSidecarComputeActionFailed, SdkSidecarComputeErrorNoCustomer).pageFailed
+            == sidecarText("compute_billing_none"))
+        #expect(page(SdkSidecarComputeActionFailed, SdkSidecarComputeErrorNoBrowser).pageFailed
+            == sidecarText("compute_manage_failed"))
+    }
+
+    // MARK: coming and going
+
+    @Test func comingBackReadsAgainAndLeavingOnlyCloses() {
+        let acts = Acts()
+        ComputePaygoVisit.shown(paygo { $0.isOpen = false }, acts: acts)
+        #expect(acts.made == ["open"])
+        ComputePaygoVisit.shown(paygo(), acts: acts)
+        #expect(acts.made == ["open"])
+
+        acts.made = []
+        ComputePaygoVisit.returned(paygo(), acts: acts)
+        #expect(acts.made == ["refresh"])
+        ComputePaygoVisit.returned(paygo { $0.isOpen = false }, acts: acts)
+        #expect(acts.made == ["refresh"])
+
+        // whatever is on its way
+        acts.made = []
+        ComputePaygoVisit.left(acts: acts)
+        #expect(acts.made == ["close"])
+    }
+
+    // MARK: to turn it on
+
+    @Test func theLimitsAreAskedAsTheyBegan() throws {
+        let question = try #require(ComputePaygoQuestion(asking(Self.on), acts: Acts()))
+        #expect(question.title == sidecarText("compute_tier_paygo"))
+        #expect(question.fields.map(\.id) == Self.limitIds)
+        #expect(question.fields.map { $0.text(typed: [:]) } == ["5", "50", "100"])
+        #expect(question.fields.allSatisfy { $0.note == nil })
+        #expect(question.blocks == sidecarText("site_compute_paygo_blocks", dollars(10)))
+        #expect(question.text == nil)
+        #expect(question.notice == nil)
+        #expect(question.send.label == sidecarText("site_compute_paygo_setup"))
+        #expect(!question.send.isDanger)
+    }
+
+    @Test func whatThePersonTypesIsNeverFilledAgain() throws {
+        // the controller's words for the limits move under it
+        let question = try #require(ComputePaygoQuestion(asking(Self.on) {
+            $0.texts[SdkSidecarComputePaygoCap] = "200"
+        }, acts: Acts()))
+        let typed = [SdkSidecarComputePaygoCap: "15", SdkSidecarComputePaygoBillAt: ""]
+        #expect(question.fields.map { $0.text(typed: typed) } == ["5", "", "15"])
+    }
+
+    @Test func aLimitThatIsNotTakenSaysWhyUnderItsField() throws {
+        for (reasonId, words) in [
+            SdkSidecarComputePaygoLimitAmount: sidecarText("compute_paygo_limit_amount"),
+            SdkSidecarComputePaygoLimitMax: sidecarText("compute_paygo_limit_max", dollars(30)),
+            SdkSidecarComputePaygoLimitStep: sidecarText("site_compute_paygo_blocks", dollars(30)),
+            SdkSidecarComputePaygoLimitAdded: sidecarText("compute_paygo_limit_added", dollars(30)),
+            SdkSidecarComputePaygoLimitFirst: sidecarText("site_compute_paygo_first", dollars(30)),
+        ] {
+            for limitId in Self.limitIds {
+                let question = try #require(ComputePaygoQuestion(asking(Self.on, revision: "") {
+                    $0.limitId = limitId
+                    $0.limitReasonId = reasonId
+                    $0.limitNanoUsd = 30_000_000_000
+                }, acts: Acts()))
+                for field in question.fields {
+                    #expect(field.note == (field.id == limitId ? words : nil))
+                }
+                #expect(!question.send.isEnabled)
+            }
+        }
+    }
+
+    @Test func itSendsTheRevisionOnTheScreen() throws {
+        for (kindId, stateId) in [
+            (Self.on, ""), (Self.on, SdkSidecarComputeActionOpened), (Self.on, SdkSidecarComputeActionFailed),
+            (Self.off, ""), (Self.off, SdkSidecarComputeActionUnknown), (Self.off, SdkSidecarComputeActionFailed),
+        ] {
+            let acts = Acts()
+            for revision in ["first", "second"] {
+                let question = try #require(
+                    ComputePaygoQuestion(asking(kindId, stateId, revision: revision), acts: acts)
+                )
+                #expect(question.send.isEnabled)
+                question.send.run()
+            }
+            #expect(acts.made == ["send first", "send second"])
+        }
+    }
+
+    /// The person may close the card company's page: it is on only once the
+    /// page says so.
+    @Test func anOpenedPageIsNeitherOnNorFailed() throws {
+        let question = try #require(ComputePaygoQuestion(asking(Self.on, SdkSidecarComputeActionOpened), acts: Acts()))
+        #expect(question.notice == sidecarText("compute_paygo_opened"))
+        #expect(!question.isFailed)
+        #expect(question.send.label == sidecarText("site_compute_paygo_setup"))
+        #expect(question.close.label == String(localized: "Cancel"))
+    }
+
+    // MARK: to turn it off
+
+    @Test func turningItOffIsAskedFirst() throws {
+        let acts = Acts()
+        let question = try #require(ComputePaygoQuestion(asking(Self.off), acts: acts))
+        #expect(question.title == sidecarText("site_compute_paygo_stop"))
+        #expect(question.text == sidecarText("site_compute_paygo_owed"))
+        #expect(question.fields.isEmpty)
+        #expect(question.blocks == nil)
+        #expect(question.send.label == sidecarText("turn_off"))
+        question.close.run()
+        #expect(acts.made == ["ask "])
+    }
+
+    @Test func aLostAnswerIsNeitherOffNorFailed() throws {
+        let question = try #require(ComputePaygoQuestion(
+            asking(Self.off, SdkSidecarComputeActionUnknown, errorId: SdkSidecarComputeErrorUnanswered), acts: Acts()
+        ))
+        #expect(question.notice == sidecarText("compute_paygo_off_unknown"))
+        #expect(!question.isFailed)
+        #expect(question.send.label == String(localized: "Try again"))
+    }
+
+    // MARK: both
+
+    @Test func itWaitsWhileItSends() throws {
+        for kindId in [Self.on, Self.off] {
+            let question = try #require(ComputePaygoQuestion(asking(kindId, SdkSidecarComputeActionSending), acts: Acts()))
+            #expect(question.isSending)
+            #expect(!question.close.isEnabled)
+            #expect(question.notice == nil)
+        }
+    }
+
+    @Test func whatIsDoneAsksNoMore() {
+        for kindId in [Self.on, Self.off] {
+            #expect(ComputePaygoQuestion(asking(kindId, SdkSidecarComputeActionDone), acts: Acts()) == nil)
+        }
+        #expect(ComputePaygoQuestion(paygo(), acts: Acts()) == nil)
+    }
+
+    @Test func aRefusalSaysWhy() throws {
+        func said(_ kindId: String, _ errorId: String) throws -> String? {
+            let question = try #require(
+                ComputePaygoQuestion(asking(kindId, SdkSidecarComputeActionFailed, errorId: errorId), acts: Acts())
+            )
+            #expect(question.isFailed)
+            return question.notice
+        }
+        for kindId in [Self.on, Self.off] {
+            for (errorId, words) in [
+                SdkSidecarComputeErrorOfferChanged: sidecarText("compute_paygo_changed"),
+                SdkSidecarComputeErrorMayNotBuy: sidecarText("site_compute_paygo_role"),
+                SdkSidecarComputeErrorSalesClosed: sidecarText("site_compute_paygo_closed"),
+                SdkSidecarComputeErrorInvoiceUnpaid: sidecarText("site_compute_paygo_failed"),
+                SdkSidecarComputeErrorGuest: sidecarText("compute_pay_guest"),
+                SdkSidecarComputeErrorSignInAgain: String(localized: "Sign in again, then try once more."),
+                SdkSidecarComputeErrorOffline: sidecarText("compute_pay_offline"),
+                SdkSidecarComputeErrorBusy: sidecarText("compute_redeem_rate_limited"),
+                SdkSidecarComputeErrorNoBrowser: sidecarText("compute_manage_failed"),
+            ] {
+                #expect(try said(kindId, errorId) == words)
+            }
+        }
+        #expect(try said(Self.on, "another") == sidecarText("compute_paygo_page_failed"))
+        #expect(try said(Self.off, "another") == sidecarText("compute_paygo_off_failed"))
+    }
+}

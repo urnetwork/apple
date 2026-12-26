@@ -14,6 +14,8 @@ enum ComputeBalanceRoute: Hashable {
     case charges
     /// what was added to the balance
     case credits
+    /// credit that is added by itself
+    case paygo
 }
 
 struct ComputeBalanceArea: View {
@@ -29,6 +31,7 @@ struct ComputeBalanceArea: View {
             ComputeBalanceView(
                 onCharges: { open(.computeBalance(.charges)) },
                 onCredits: { open(.computeBalance(.credits)) },
+                onPaygo: { open(.computeBalance(.paygo)) },
                 onStorage: leaves ? { open(.storage(.home)) } : nil,
                 onProvider: { open(.models($0.isEmpty ? .providers : .provider($0))) }
             )
@@ -36,6 +39,8 @@ struct ComputeBalanceArea: View {
             ComputeChargesView()
         case .credits:
             ComputeCreditsView()
+        case .paygo:
+            ComputePaygoView()
         }
     }
 }

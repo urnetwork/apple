@@ -81,12 +81,15 @@ enum ComputeBalanceWords {
         ])
     }
 
-    static func paygo(_ paygo: ComputeBalanceScreen.Paygo) -> String {
-        sidecarText(
-            "compute_paygo_state",
-            KitMoney.text(nanoUsd: paygo.blockNanoUsd, form: .balance),
-            KitMoney.text(nanoUsd: paygo.addedNanoUsd, form: .balance),
-            KitMoney.text(nanoUsd: paygo.capNanoUsd, form: .balance)
+    /// How pay as you go stands. Nil where there is no row of it: it is off,
+    /// and this build has nothing to say of that.
+    static func paygo(_ paygo: ComputeBalanceScreen.Paygo, showsOff: Bool) -> String? {
+        if paygo.stateId == SdkSidecarComputePaygoOff, !showsOff {
+            return nil
+        }
+        return ComputePaygoPage.state(
+            paygo.stateId, blockNanoUsd: paygo.blockNanoUsd, addedNanoUsd: paygo.addedNanoUsd,
+            capNanoUsd: paygo.capNanoUsd
         )
     }
 

@@ -30,9 +30,11 @@ struct ComputeBalanceScreen: SidecarScreenValue {
         let needNanoUsd: Int64
     }
 
-    /// Pay as you go: what it adds at a time, and how much of its limit it
-    /// added this month.
+    /// Pay as you go: how it stands, what it adds at a time, and how much of
+    /// its limit it added this month.
     struct Paygo {
+        /// an SdkSidecarComputePaygo*: on, off or suspended
+        let stateId: String
         let blockNanoUsd: Int64
         let addedNanoUsd: Int64
         let capNanoUsd: Int64
@@ -263,9 +265,9 @@ final class ComputeBalanceController: SidecarScreenController, ComputeRefundActs
             next.planCredits = snapshot.planCredits
             next.planMarketId = snapshot.planMarket
             next.planRenewMillis = snapshot.planRenewMillis
-            next.paygo = snapshot.paygoState != "on" ? nil : .init(
-                blockNanoUsd: snapshot.paygoBlockNanoUsd, addedNanoUsd: snapshot.paygoAddedNanoUsd,
-                capNanoUsd: snapshot.paygoCapNanoUsd
+            next.paygo = snapshot.paygoState.isEmpty ? nil : .init(
+                stateId: snapshot.paygoState, blockNanoUsd: snapshot.paygoBlockNanoUsd,
+                addedNanoUsd: snapshot.paygoAddedNanoUsd, capNanoUsd: snapshot.paygoCapNanoUsd
             )
             next.payActId = snapshot.payAct
             next.spend = ComputeBalanceScreen.Spend(snapshot)

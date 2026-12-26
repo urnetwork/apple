@@ -143,14 +143,14 @@ struct ComputeRefundSheet: View {
             KitSection {
                 VStack(alignment: .leading, spacing: KitSpace.m) {
                     if let notice = page.notice {
-                        ComputeRefundNotice(text: notice, isFailed: page.isFailed)
+                        ComputeNotice(text: notice, isFailed: page.isFailed)
                     }
                     ForEach(page.texts, id: \.self) { KitPlainText(text: $0) }
                 }
             }
         } foot: {
             if let send = page.send {
-                ComputeRefundButtons(cancel: page.close, send: send, isSending: page.isSending)
+                ComputeQuestionButtons(cancel: page.close, send: send, isSending: page.isSending)
             } else {
                 KitButton(action: page.close, weight: .primary, isFullWidth: true)
             }
@@ -161,61 +161,6 @@ struct ComputeRefundSheet: View {
             }
         }
     }
-}
-
-private struct ComputeRefundNotice: View {
-    @EnvironmentObject private var themeManager: ThemeManager
-
-    let text: String
-    let isFailed: Bool
-
-    var body: some View {
-        Text(verbatim: text)
-            .font(themeManager.currentTheme.kitBodyFont)
-            .foregroundColor(isFailed ? KitTone.danger.textColor : themeManager.currentTheme.textColor)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// Cancel and the refund. With a keyboard the focus starts on Cancel, so that
-/// Return alone gives nothing back.
-private struct ComputeRefundButtons: View {
-    let cancel: KitAction
-    let send: KitAction
-    let isSending: Bool
-
-    #if os(macOS)
-    @FocusState private var isCancelFocused: Bool
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            KitEqualColumns(gap: KitSpace.s) {
-                cancelButton
-                sendButton
-            }
-            VStack(spacing: KitSpace.s) {
-                sendButton
-                cancelButton
-            }
-        }
-        .defaultFocus($isCancelFocused, true)
-    }
-
-    private var cancelButton: some View {
-        KitButton(action: cancel, isFullWidth: true)
-            .focused($isCancelFocused)
-            .keyboardShortcut(.cancelAction)
-    }
-
-    private var sendButton: some View {
-        KitButton(action: send, weight: .primary, isFullWidth: true, isBusy: isSending)
-    }
-    #else
-    var body: some View {
-        KitButtonPair(secondary: cancel, primary: send, isBusy: isSending)
-    }
-    #endif
 }
 
 struct ComputeRefundStoreSheet: View {

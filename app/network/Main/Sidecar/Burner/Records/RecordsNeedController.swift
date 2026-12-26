@@ -13,6 +13,7 @@ import URnetworkSdk
 struct RecordsNeed: SidecarScreenValue {
     let version: Int64
     let needCount: Int
+    /// for the first time, again, or on from where this device stopped
     let canTurnOn: Bool
     let isTurningOn: Bool
 }
@@ -36,11 +37,12 @@ final class RecordsNeedController: SidecarScreenController {
 
     func read(after held: RecordsNeed?) -> RecordsNeed? {
         records.getSnapshotSince(held?.version ?? 0).map {
-            RecordsNeed(
+            let turnsOn = [SdkSidecarMailRecordsActTurnOn, SdkSidecarMailRecordsActStartAgain].contains($0.act)
+            return RecordsNeed(
                 version: $0.version,
                 needCount: $0.needCount,
-                canTurnOn: $0.canTurnOn,
-                isTurningOn: $0.act == SdkSidecarMailRecordsActTurnOn && BurnerTask($0.task).isRunning
+                canTurnOn: $0.canTurnOn || $0.unfinished?.canStartAgain == true,
+                isTurningOn: turnsOn && BurnerTask($0.task).isRunning
             )
         }
     }

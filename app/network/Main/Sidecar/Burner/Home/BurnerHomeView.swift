@@ -112,21 +112,14 @@ private struct BurnerHomePage: View {
     /// logins the person saved, which stay theirs without any mail.
     @ViewBuilder
     private func mailOff(_ screen: BurnerHomeScreen) -> some View {
-        let turnOnLabel = sidecarText(screen.isTurnedOff ? "burner_mail_turn_on_again" : "burner_records_enable")
-        let turnOn = records?.canTurnOn == true ? KitAction(label: turnOnLabel) { open(.records) } : nil
+        let turnOn = records?.canTurnOn == true
+            ? KitAction(label: sidecarText("burner_records_enable")) { open(.records) } : nil
         let isAlone = screen.loginCount == 0 && screen.addLoginKey.isEmpty && screen.loginsErrorId.isEmpty
         KitSection {
             if let rules = screen.rules {
                 BurnerNetworkRulesCard(rules: rules) { controller?.turnOnRules() }
             } else if screen.isTurnedOff {
-                let isOff = sidecarText("burner_mail_turned_off")
-                if let turnOn {
-                    KitAttention(title: isOff, actions: [turnOn])
-                } else {
-                    // nothing is said of who may until the records say it
-                    let more = records.flatMap { RecordsWords.turnedOffMore(true, canTurnOn: $0.isTurningOn) }
-                    KitMessage(text: [isOff, more].compactMap { $0 }.joined(separator: " "), isInCard: !isAlone)
-                }
+                turnedOff(isInCard: !isAlone)
             } else if screen.loginsNeedMail {
                 KitAttention(
                     title: sidecarText("burner_mail_off"),
@@ -150,6 +143,22 @@ private struct BurnerHomePage: View {
             KitSection {
                 KitMessage(text: sidecarText("bot_agents_no_match"))
             }
+        }
+    }
+
+    /// An Owner or Admin turned mail off for the whole network: said with the
+    /// way on for who may, whether the network has addresses or not.
+    @ViewBuilder
+    private func turnedOff(isInCard: Bool) -> some View {
+        let isOff = sidecarText("burner_mail_turned_off")
+        if records?.canTurnOn == true {
+            KitAttention(title: isOff, actions: [
+                KitAction(label: sidecarText("burner_mail_turn_on_again")) { open(.records) }
+            ])
+        } else {
+            // nothing is said of who may until the records say it
+            let more = records.flatMap { RecordsWords.turnedOffMore(true, canTurnOn: $0.isTurningOn) }
+            KitMessage(text: [isOff, more].compactMap { $0 }.joined(separator: " "), isInCard: isInCard)
         }
     }
 
@@ -208,6 +217,11 @@ private struct BurnerHomePage: View {
         if let receiver = screen.receiver {
             BurnerReceiverLine(receiver: receiver)
                 .padding(.top, KitSpace.gap(.tight))
+        }
+        if screen.isTurnedOff {
+            KitSection {
+                turnedOff(isInCard: true)
+            }
         }
         if let startsAt = screen.startsAt {
             KitNote(text: RecordsWords.starts(startsAt))

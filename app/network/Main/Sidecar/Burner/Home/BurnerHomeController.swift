@@ -62,8 +62,8 @@ struct BurnerHomeScreen: SidecarScreenValue {
     var indexer = ""
     var indexerAsk = SdkSidecarBurnerAskNone
     var isStorageFull = false
-    /// `body` is off because an Owner or Admin turned mail off for the whole
-    /// network
+    /// an Owner or Admin turned mail off for the whole network: with `body`
+    /// off, and with mail, whose lists stay
     var isTurnedOff = false
     /// when mail starts to come in here, nil for nothing to wait for
     var startsAt: Date?

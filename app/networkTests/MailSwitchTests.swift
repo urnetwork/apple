@@ -78,7 +78,8 @@ struct MailSwitchTests {
     }
 
     @Test func everyDomainOfTheirOwnIsNamedBeforeMailGoesOff() {
-        #expect(RecordsWords.turnOffNote([]) == sidecarText("burner_mail_turn_off_network_note"))
+        #expect(RecordsWords.turnOffNote([]) == sidecarText("burner_mail_turn_off_network_note") + "\n\n"
+            + sidecarText("burner_mail_turn_off_network_waiting"))
         #expect(RecordsWords.turnOnAgainNote([]) == sidecarText("burner_mail_turn_on_again_note"))
         let domains = ["one.example", "two.example", "three.example"]
         for note in [RecordsWords.turnOffNote(domains), RecordsWords.turnOnAgainNote(domains)] {
@@ -104,6 +105,8 @@ struct MailSwitchTests {
         }
         #expect(said(RecordsWords.turnedOffCode) == sidecarText("burner_mail_turned_off"))
         #expect(said(SdkSidecarMailErrorBegunElsewhere) == sidecarText("burner_records_unfinished_unnamed"))
+        // an old sign-in: nothing was done, and the person can help it
+        #expect(said(SdkSidecarTeamErrorSignInAgain) == String(localized: "Sign in again, then try once more."))
         #expect(said("new_error") == sidecarText("burner_unavailable"))
     }
 }

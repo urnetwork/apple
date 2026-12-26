@@ -115,11 +115,14 @@ enum RecordsWords {
         }
     }
 
-    /// What turning it off for the whole network does, with what is left to do
-    /// at the DNS host of the network's own domains.
+    /// What turning it off for the whole network does, what becomes of messages
+    /// that wait, and what is left to do at the DNS host of the network's own
+    /// domains.
     static func turnOffNote(_ ownDomains: [String]) -> String {
         [
             sidecarText("burner_mail_turn_off_network_note"),
+            // everybody's, whatever is in this person's own Outbox
+            sidecarText("burner_mail_turn_off_network_waiting"),
             named(ownDomains).map { sidecarText("burner_mail_turn_off_network_domains", $0) },
         ].compactMap { $0 }.joined(separator: "\n\n")
     }
@@ -148,6 +151,8 @@ enum RecordsWords {
                 return sidecarText("burner_records_unfinished_unnamed")
             case turnedOffCode:
                 return sidecarText("burner_mail_turned_off")
+            case SdkSidecarTeamErrorSignInAgain:
+                return String(localized: "Sign in again, then try once more.")
             default:
                 return sidecarText("burner_unavailable")
             }

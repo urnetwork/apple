@@ -355096,7 +355096,7 @@
       }
     },
     "We couldn't confirm the sign-in. Sign with your wallet again." : {
-      "comment" : "Wallet sign-in (Solana, Ethos, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.",
+      "comment" : "Wallet sign-in (Solana, Bittensor): the outcome is unknown. The challenge may be spent, so the person signs a new challenge rather than resending the signature.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

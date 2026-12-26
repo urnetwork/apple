@@ -243,6 +243,13 @@ enum PendingApprovalWords {
         }
     }
 
+    /// The removal that shows which files an alarm's answer would lose, and
+    /// asks again; nil for every other outcome.
+    static func removal(outcomeId: String, alarmId: String, deviceKey: String) -> OtherDevicesView.Alarm? {
+        guard outcomeId == SdkSidecarApprovalsOutcomeLosesFiles, !alarmId.isEmpty, !deviceKey.isEmpty else { return nil }
+        return .init(id: alarmId, deviceKey: deviceKey)
+    }
+
     /// What came of the last decision, or why the item that was open is no
     /// longer shown; nil for nothing to say.
     static func outcome(
@@ -258,6 +265,8 @@ enum PendingApprovalWords {
             return PresenceWords.text(presenceId) ?? sidecarText("settings_approvals_presence")
         case SdkSidecarApprovalsOutcomeUnlock: return UnlockWords.outcome(unlockId)
         case SdkSidecarApprovalsOutcomeNotHere: return sidecarText("approval_outcome_not_here")
+        // the removal's own page says it
+        case SdkSidecarApprovalsOutcomeLosesFiles: return nil
         case SdkSidecarApprovalsOutcomeUnknown: return sidecarText("approval_outcome_unknown")
         default: return text.isEmpty ? sidecarText("approval_outcome_refused") : text
         }

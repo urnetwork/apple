@@ -39,6 +39,9 @@ struct PendingApprovalsScreen: SidecarScreenValue {
     var outcomePresenceId = ""
     /// why this Mac was not unlocked for it, an SdkSidecarUnlock*
     var outcomeUnlockId = ""
+    /// the removal to open for an alarm whose answer would have lost files, nil
+    /// for none: nothing was signed yet
+    var removal: OtherDevicesView.Alarm?
 }
 
 /// One item whole, as a decision signs it.
@@ -166,6 +169,9 @@ final class PendingApprovalsController: SidecarScreenController {
             next.outcomeText = snapshot.outcomeText
             next.outcomePresenceId = snapshot.outcomePresenceId
             next.outcomeUnlockId = snapshot.outcomeUnlockId
+            next.removal = PendingApprovalWords.removal(
+                outcomeId: snapshot.outcomeId, alarmId: snapshot.outcomeAlarmId, deviceKey: snapshot.outcomeDeviceKey
+            )
             return next.rows.apply(snapshot.list) { index in
                 snapshot.rows?.get(index).map {
                     .init(

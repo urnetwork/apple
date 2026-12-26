@@ -12,6 +12,9 @@ enum OtherDevicesRoute: Hashable {
     /// the request of one device that waits, by the request's id and the
     /// device's
     case approval(approvalId: String, sidecarId: String)
+    /// the removal that answers an alarm, by the alarm's id and its device's:
+    /// it would lose files, which that page shows before it asks
+    case alarm(alarmId: String, deviceKey: String)
 }
 
 struct OtherDevicesArea: View {
@@ -22,6 +25,8 @@ struct OtherDevicesArea: View {
         switch route {
         case .home:
             OtherDevicesView(open: open)
+        case .alarm(let alarmId, let deviceKey):
+            OtherDevicesView(open: open, alarm: .init(id: alarmId, deviceKey: deviceKey))
         case .approval(let approvalId, let sidecarId):
             DeviceApprovalView(approvalId: approvalId, sidecarId: sidecarId, open: open)
         }

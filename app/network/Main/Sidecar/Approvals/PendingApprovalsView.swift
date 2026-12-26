@@ -10,6 +10,8 @@
 import SwiftUI
 
 struct PendingApprovalsView: View {
+    let open: SidecarAccountOpen
+
     var body: some View {
         SidecarDetailScreen(
             open: PendingApprovalsController.init,
@@ -20,6 +22,11 @@ struct PendingApprovalsView: View {
         } detail: { screen, controller in
             if let approval = screen.detail {
                 PendingApprovalPage(screen: screen, approval: approval, controller: controller)
+                    // once for each such answer, and not again on the way back
+                    .kitOnChange(of: screen.removal) { removal in
+                        guard let removal else { return }
+                        open(.otherDevices(.alarm(alarmId: removal.id, deviceKey: removal.deviceKey)))
+                    }
             }
         }
     }

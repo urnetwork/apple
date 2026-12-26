@@ -21,7 +21,7 @@ struct ApprovalsArea: View {
     var body: some View {
         switch route {
         case .pending:
-            PendingApprovalsView()
+            PendingApprovalsView(open: open)
         case .automatic:
             AutoApprovalsView()
         case .lasting:

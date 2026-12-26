@@ -19,6 +19,10 @@ struct OtherDevicesScreen: SidecarScreenValue {
         let addedAt: Date?
         /// it can be taken away, or be reported as lost or stolen after it was
         let canRevoke: Bool
+        /// a removed one whose notes and settings the person kept: they are
+        /// still being saved, or they weren't kept after all
+        var isKeepSaving = false
+        var isNotKept = false
     }
 
     /// a line of the plan: what goes, stays or changes with the device
@@ -32,6 +36,18 @@ struct OtherDevicesScreen: SidecarScreenValue {
         let idText: String
         let canChoose: Bool
         let isOn: Bool
+    }
+
+    /// What no device opens any more once the plan is signed.
+    struct LostFiles: Equatable {
+        /// what the removal names, so that it loses what the person read
+        let id: String
+        var projectCount: Int64 = 0
+        var vaultCount: Int64 = 0
+        /// of agents, programs and mail
+        var otherCount: Int64 = 0
+        /// what the person can do about it, an SdkSidecarRevokeLossHint*
+        var hintId = ""
     }
 
     /// the device being taken away, from the question to done
@@ -48,12 +64,26 @@ struct OtherDevicesScreen: SidecarScreenValue {
         /// they gave one
         var reasonId = ""
         var heldAt: Date?
+        /// files that the device brought in stop opening where the person last
+        /// had it before this; nil for a device that brought none
+        var keepsFrom: Date?
         var canPreview = false
         var undoneFrom: Date?
         var plan = SidecarRows<PlanRow>()
         /// how many lines each effect has, by its id
         var counts: [String: Int64] = [:]
         var signatureCount: Int64 = 0
+        /// nil for a plan that loses nothing
+        var lost: LostFiles?
+        /// whether to keep what the device wrote last: the person says so
+        /// before it can be taken away
+        var asksKeep = false
+        /// their answer, an SdkSidecarRevokeKeep*, "" until they gave one
+        var keepId = ""
+        /// when it last changed its notes or settings
+        var keepAt: Date?
+        /// they couldn't be read, so they can't be kept now
+        var isKeepUnread = false
         var asksPresence = false
         /// it asks for one, and this device has no key to give it
         var hasNoPresence = false
@@ -76,6 +106,10 @@ struct OtherDevicesScreen: SidecarScreenValue {
     /// device
     var outcomeId = ""
     var outcomeName = ""
+    /// what came of keeping its notes and settings, an SdkSidecarRevokeKept*
+    var outcomeKeptId = ""
+    /// the settings that weren't kept, an SdkSidecarSetting* each
+    var outcomeSetAgain: [String] = []
 }
 
 final class OtherDevicesController: SidecarScreenController {
@@ -101,6 +135,8 @@ final class OtherDevicesController: SidecarScreenController {
             next.shown = KitShown(snapshot.read)
             next.outcomeId = snapshot.outcomeId
             next.outcomeName = snapshot.outcomeName
+            next.outcomeKeptId = snapshot.outcomeKeptId
+            next.outcomeSetAgain = snapshot.outcomeSetAgain.map(sidecarStrings) ?? []
             if let revocation = snapshot.revocation {
                 guard let applied = Self.next(next.revocation, revocation) else { return false }
                 next.revocation = applied
@@ -115,14 +151,16 @@ final class OtherDevicesController: SidecarScreenController {
                         name: $0.name,
                         stateId: $0.stateId,
                         addedAt: sidecarDate(millis: $0.admittedAtMillis),
-                        canRevoke: $0.canRevoke
+                        canRevoke: $0.canRevoke,
+                        isKeepSaving: $0.keepSaving,
+                        isNotKept: $0.notKept
                     )
                 }
             }
         }
     }
 
-    private static func next(
+    static func next(
         _ held: OtherDevicesScreen.Revocation?, _ revocation: SdkSidecarDeviceRevocation
     ) -> OtherDevicesScreen.Revocation? {
         var next = held ?? OtherDevicesScreen.Revocation()
@@ -133,6 +171,7 @@ final class OtherDevicesController: SidecarScreenController {
         next.isRemoved = revocation.removed
         next.reasonId = revocation.reasonId
         next.heldAt = sidecarDate(millis: revocation.heldAtMillis)
+        next.keepsFrom = sidecarDate(millis: revocation.keepsFromMillis)
         next.canPreview = revocation.canPreview
         next.undoneFrom = sidecarDate(millis: revocation.sinceAtMillis)
         next.counts = [
@@ -142,6 +181,17 @@ final class OtherDevicesController: SidecarScreenController {
             SdkSidecarRevokeEffectStands: revocation.standsCount,
             SdkSidecarRevokeEffectKey: revocation.keyCount,
         ]
+        next.lost = revocation.lossId.isEmpty ? nil : .init(
+            id: revocation.lossId,
+            projectCount: revocation.lostProjectCount,
+            vaultCount: revocation.lostVaultCount,
+            otherCount: revocation.lostOtherCount,
+            hintId: revocation.lossHintId
+        )
+        next.asksKeep = revocation.asksKeep
+        next.keepId = revocation.keepId
+        next.keepAt = sidecarDate(millis: revocation.keepAtMillis)
+        next.isKeepUnread = revocation.keepUnread
         next.signatureCount = revocation.signatureCount
         next.asksPresence = revocation.asksPresence
         next.hasNoPresence = revocation.noPresence
@@ -172,6 +222,8 @@ final class OtherDevicesController: SidecarScreenController {
     func loadOlder() { devices.loadOlder() }
     func loadNewer() { devices.loadNewer() }
     func choose(_ device: OtherDevicesScreen.Device) { devices.choose(device.id) }
+    /// The removal that answers an alarm, at its plan.
+    func choose(alarmId: String, deviceKey: String) { devices.chooseAlarm(alarmId, deviceKey: deviceKey) }
     /// The person's own answer, never one that was chosen for them.
     func answer(_ reasonId: String) { devices.answer(reasonId) }
     /// From a refusal: back at the question, which then asks since when.
@@ -186,7 +238,14 @@ final class OtherDevicesController: SidecarScreenController {
     func loadMorePlan() { devices.loadMorePlan() }
     func loadPlanBefore() { devices.loadPlanBefore() }
     func back() { devices.back() }
-    func revoke(_ revocation: OtherDevicesScreen.Revocation) { devices.revoke(revocation.version) }
+    /// The person's own answer to whether the device's notes and settings are
+    /// kept, never one that was chosen for them.
+    func keep(_ keepId: String) { devices.setKeep(keepId) }
+    /// By the plan that the person confirmed, with the files that it said it
+    /// loses. The sdk refuses one that loses any other.
+    func revoke(_ revocation: OtherDevicesScreen.Revocation) {
+        devices.revokeLosing(revocation.version, lossId: revocation.lost?.id ?? "")
+    }
 }
 
 /// The controller's listener, on an sdk thread.

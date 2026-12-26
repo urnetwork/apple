@@ -140391,6 +140391,7 @@
     },
     "Fallback enabled (temporary)" : {
       "comment" : "Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -220360,7 +220361,7 @@
       }
     },
     "Post Quantum Encryption" : {
-      "comment" : "Connect drawer: post quantum encryption toggle label.",
+      "comment" : "Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -220538,360 +220539,360 @@
         }
       }
     },
-    "Post Quantum Encryption is in the app. Turn it on in the connection options on the Connect screen to seal your session between your device and the provider." : {
+    "Post Quantum Encryption is on by default in the app. It seals your session between your device and the provider." : {
       "comment" : "Re-engagement 'what changed' item. 'Post Quantum Encryption' is the switch's name in the app (keep it identical to the app's label). Sent only once the post-quantum connection fix is live. Also a 'what changed' item on the apps' welcome-back sheet, under the same rule.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«التشفير ما بعد الكمومي» متوفر في التطبيق. فعّله من خيارات الاتصال في شاشة «اربط» لتكون جلستك محكمة الإغلاق بين جهازك والمزوّد."
+            "value" : "«التشفير ما بعد الكمومي» مفعّل افتراضيًا في التطبيق، ويجعل جلستك محكمة الإغلاق بين جهازك والمزوّد."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postkvantové šifrování je teď v aplikaci. Zapněte ho v možnostech připojení na obrazovce Připojit, abyste svou relaci zapečetili mezi svým zařízením a poskytovatelem."
+            "value" : "Postkvantové šifrování je v aplikaci ve výchozím nastavení zapnuté. Zapečetí vaši relaci mezi vaším zařízením a poskytovatelem."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die „Post-Quanten-Verschlüsselung“ ist jetzt in der App. Schalte sie in den Verbindungsoptionen auf dem Bildschirm „Verbinde“ ein, um deine Sitzung zwischen deinem Gerät und dem Anbieter zu versiegeln."
+            "value" : "Die „Post-Quanten-Verschlüsselung“ ist in der App standardmäßig eingeschaltet. Sie versiegelt deine Sitzung zwischen deinem Gerät und dem Anbieter."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η Μετακβαντική κρυπτογράφηση είναι πλέον στην εφαρμογή. Ενεργοποίησέ την στις επιλογές σύνδεσης, στην οθόνη Σύνδεση, για να σφραγίσεις τη συνεδρία σου ανάμεσα στη συσκευή σου και τον πάροχο."
+            "value" : "Η Μετακβαντική κρυπτογράφηση είναι ενεργή από προεπιλογή στην εφαρμογή. Σφραγίζει τη συνεδρία σου ανάμεσα στη συσκευή σου και τον πάροχο."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Post Quantum Encryption is in the app. Turn it on in the connection options on the Connect screen to seal your session between your device and the provider."
+            "value" : "Post Quantum Encryption is on by default in the app. It seals your session between your device and the provider."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Cifrado poscuántico está disponible en la app. Actívalo en las opciones de conexión de la pantalla Conecta para sellar tu sesión entre tu dispositivo y el proveedor."
+            "value" : "El Cifrado poscuántico está activado de forma predeterminada en la app. Sella tu sesión entre tu dispositivo y el proveedor."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Cifrado poscuántico está disponible en la app. Actívalo en las opciones de conexión de la pantalla Conectar para sellar tu sesión entre tu dispositivo y el proveedor."
+            "value" : "El Cifrado poscuántico está activado de forma predeterminada en la app. Sella tu sesión entre tu dispositivo y el proveedor."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Cifrado poscuántico está disponible en la app. Actívalo en las opciones de conexión de la pantalla Conecta para sellar tu sesión entre tu dispositivo y el proveedor."
+            "value" : "El Cifrado poscuántico está activado de forma predeterminada en la app. Sella tu sesión entre tu dispositivo y el proveedor."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«رمزنگاری پساکوانتومی» به برنامه اضافه شده است. آن را در گزینه‌های اتصال در صفحهٔ «اتصال» روشن کنید تا نشست شما بین دستگاهتان و ارائه‌دهنده مهروموم شود."
+            "value" : "«رمزنگاری پساکوانتومی» در برنامه به‌طور پیش‌فرض روشن است و نشست شما را بین دستگاهتان و ارائه‌دهنده مهروموم می‌کند."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Chiffrement post-quantique est disponible dans l'app. Il s'active dans les options de connexion de l'écran Connecte et scelle la session entre l'appareil et le fournisseur."
+            "value" : "Le Chiffrement post-quantique est activé par défaut dans l'app. Il scelle la session entre l'appareil et le fournisseur."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "״הצפנה פוסט-קוונטית״ זמינה באפליקציה. מפעילים אותה באפשרויות החיבור במסך ״התחבר״ כדי לאטום את הסשן בין המכשיר שלכם לספק."
+            "value" : "״הצפנה פוסט-קוונטית״ מופעלת באפליקציה כברירת מחדל. היא אוטמת את הסשן בין המכשיר שלכם לספק."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“पोस्ट-क्वांटम एन्क्रिप्शन” ऐप में उपलब्ध है। अपने डिवाइस और प्रदाता के बीच अपना सेशन सील करने के लिए इसे “कनेक्ट करें” स्क्रीन पर कनेक्शन विकल्पों में चालू करें।"
+            "value" : "“पोस्ट-क्वांटम एन्क्रिप्शन” ऐप में डिफ़ॉल्ट रूप से चालू है। यह आपके डिवाइस और प्रदाता के बीच आपका सेशन सील करता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Enkripsi pasca-kuantum” sudah ada di aplikasi. Aktifkan di opsi koneksi pada layar “Hubungkan” untuk menyegel sesimu antara perangkatmu dan penyedia."
+            "value" : "“Enkripsi pasca-kuantum” aktif secara bawaan di aplikasi. Fitur ini menyegel sesimu antara perangkatmu dan penyedia."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Crittografia post-quantistica è disponibile nell'app. Attivala nelle opzioni di connessione della schermata Connetti per sigillare la tua sessione tra il tuo dispositivo e il provider."
+            "value" : "La Crittografia post-quantistica è attiva per impostazione predefinita nell'app. Sigilla la tua sessione tra il tuo dispositivo e il provider."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アプリで「ポスト量子暗号」が使えるようになりました。「接続」画面の接続オプションでオンにすると、お使いのデバイスとプロバイダーの間でセッションが密封されます。"
+            "value" : "アプリでは「ポスト量子暗号」が既定でオンです。お使いのデバイスとプロバイダーの間でセッションを密封します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "앱에서 '포스트 양자 암호화'를 쓸 수 있게 되었습니다. 연결 화면의 연결 옵션에서 켜면 기기와 제공자 사이의 세션이 봉인됩니다."
+            "value" : "앱에서 '포스트 양자 암호화'는 기본으로 켜져 있습니다. 기기와 제공자 사이의 세션을 봉인합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Post-quantumversleuteling zit nu in de app. Zet die aan in de verbindingsopties op het scherm Verbinden om je sessie tussen je apparaat en de provider te verzegelen."
+            "value" : "Post-quantumversleuteling staat standaard aan in de app. Die verzegelt je sessie tussen je apparaat en de provider."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szyfrowanie postkwantowe jest już w aplikacji. Włącz je w opcjach połączenia na ekranie Połącz, aby zapieczętować sesję między twoim urządzeniem a dostawcą."
+            "value" : "Szyfrowanie postkwantowe jest w aplikacji domyślnie włączone. Pieczętuje sesję między twoim urządzeniem a dostawcą."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Encriptação pós-quântica está disponível no app. Ative-a nas opções de conexão da tela Conecte para selar sua sessão entre seu dispositivo e o provedor."
+            "value" : "A Encriptação pós-quântica está ativada por padrão no app. Ela sela sua sessão entre seu dispositivo e o provedor."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Criptografia pós-quântica está disponível no app. Ative-a nas opções de conexão da tela Conectar para selar sua sessão entre seu dispositivo e o provedor."
+            "value" : "A Criptografia pós-quântica está ativada por padrão no app. Ela sela sua sessão entre seu dispositivo e o provedor."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Encriptação pós-quântica está disponível na app. Ative-a nas opções de conexão do ecrã Ligar para selar a sua sessão entre o seu dispositivo e o fornecedor."
+            "value" : "A Encriptação pós-quântica está ativada por predefinição na app. Sela a sua sessão entre o seu dispositivo e o fornecedor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Постквантовое шифрование» теперь есть в приложении. Включите его в параметрах подключения на экране «Подключить», чтобы запечатать сеанс между вашим устройством и провайдером."
+            "value" : "«Постквантовое шифрование» в приложении включено по умолчанию. Оно запечатывает сеанс между вашим устройством и провайдером."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postkvantkryptering finns nu i appen. Slå på den i anslutningsalternativen på skärmen Anslut för att försegla din session mellan din enhet och leverantören."
+            "value" : "Postkvantkryptering är på som standard i appen. Den förseglar din session mellan din enhet och leverantören."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“การเข้ารหัสแบบโพสต์ควอนตัม” มีในแอปแล้ว เปิดใช้ได้ในตัวเลือกการเชื่อมต่อบนหน้าจอ “เชื่อมต่อ” เพื่อปิดผนึกเซสชันของคุณระหว่างอุปกรณ์ของคุณกับผู้ให้บริการ"
+            "value" : "“การเข้ารหัสแบบโพสต์ควอนตัม” เปิดอยู่ตามค่าเริ่มต้นในแอป โดยจะปิดผนึกเซสชันของคุณระหว่างอุปกรณ์ของคุณกับผู้ให้บริการ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kuantum Sonrası Şifreleme artık uygulamada. Oturumunuzu cihazınız ile sağlayıcı arasında mühürlemek için bu özelliği “Bağlan” ekranındaki bağlantı seçeneklerinden açın."
+            "value" : "Kuantum Sonrası Şifreleme uygulamada varsayılan olarak açıktır. Oturumunuzu cihazınız ile sağlayıcı arasında mühürler."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Постквантове шифрування» тепер є в застосунку. Увімкніть його в параметрах підключення на екрані «Підключитися», щоб запечатати сеанс між вашим пристроєм і провайдером."
+            "value" : "«Постквантове шифрування» в застосунку ввімкнено за замовчуванням. Воно запечатує сеанс між вашим пристроєм і провайдером."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Mã hóa hậu lượng tử” đã có trong ứng dụng. Hãy bật nó trong tùy chọn kết nối trên màn hình “Kết nối” để niêm phong phiên của bạn giữa thiết bị và nhà cung cấp."
+            "value" : "“Mã hóa hậu lượng tử” được bật theo mặc định trong ứng dụng. Tính năng này niêm phong phiên của bạn giữa thiết bị và nhà cung cấp."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "应用里已经有“后量子加密”了。在“连接”页面的连接选项中开启它，就能在你的设备和提供者之间密封你的会话。"
+            "value" : "应用中的“后量子加密”默认开启。它会在你的设备和提供者之间密封你的会话。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "應用程式內已經有「後量子加密」了。在「連接」頁面的連接選項中開啟它，就能在你的裝置和提供者之間密封你的會話。"
+            "value" : "應用程式內的「後量子加密」預設為開啟。它會在你的裝置和提供者之間密封你的會話。"
           }
         }
       }
     },
-    "Post Quantum Encryption is ready to use. Turn it on in the connection options on the Connect screen." : {
-      "comment" : "Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app and 'Connect' the screen's (keep both identical to the app's labels).",
+    "Post Quantum Encryption is on by default. Find it under Advanced in the connection options on the Connect screen." : {
+      "comment" : "Local reminder notification, after 14 or 30 days without a connection, once the post-quantum connection fix reached the device's platform. 'Post Quantum Encryption' is the switch's name in the app (post_quantum_encryption), 'Advanced' the row of the connection options that has it (advanced) and 'Connect' the screen's (connect): keep all three identical to the app's labels.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«التشفير ما بعد الكمومي» جاهز للاستخدام. فعّله من خيارات الاتصال في شاشة «اربط»."
+            "value" : "«التشفير ما بعد الكمومي» مفعّل افتراضيًا. تجده ضمن «متقدم» في خيارات الاتصال في شاشة «اربط»."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postkvantové šifrování je připravené k použití. Zapněte ho v možnostech připojení na obrazovce Připojit."
+            "value" : "Postkvantové šifrování je ve výchozím nastavení zapnuté. Najdete ho pod položkou Pokročilé v možnostech připojení na obrazovce Připojit."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die „Post-Quanten-Verschlüsselung“ ist bereit. Schalte sie in den Verbindungsoptionen auf dem Bildschirm „Verbinde“ ein."
+            "value" : "Die „Post-Quanten-Verschlüsselung“ ist standardmäßig eingeschaltet. Du findest sie unter „Erweitert“ in den Verbindungsoptionen auf dem Bildschirm „Verbinde“."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Η Μετακβαντική κρυπτογράφηση είναι έτοιμη για χρήση. Ενεργοποίησέ την στις επιλογές σύνδεσης, στην οθόνη Σύνδεση."
+            "value" : "Η Μετακβαντική κρυπτογράφηση είναι ενεργή από προεπιλογή. Θα τη βρεις στην ενότητα Για προχωρημένους, στις επιλογές σύνδεσης της οθόνης Σύνδεση."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Post Quantum Encryption is ready to use. Turn it on in the connection options on the Connect screen."
+            "value" : "Post Quantum Encryption is on by default. Find it under Advanced in the connection options on the Connect screen."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Cifrado poscuántico está listo para usar. Actívalo en las opciones de conexión de la pantalla Conecta."
+            "value" : "El Cifrado poscuántico está activado de forma predeterminada. Lo encuentras en Avanzado, en las opciones de conexión de la pantalla Conecta."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Cifrado poscuántico está listo para usar. Actívalo en las opciones de conexión de la pantalla Conectar."
+            "value" : "El Cifrado poscuántico está activado de forma predeterminada. Lo encuentras en Avanzado, en las opciones de conexión de la pantalla Conectar."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Cifrado poscuántico está listo para usar. Actívalo en las opciones de conexión de la pantalla Conecta."
+            "value" : "El Cifrado poscuántico está activado de forma predeterminada. Lo encuentras en Avanzado, en las opciones de conexión de la pantalla Conecta."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«رمزنگاری پساکوانتومی» آمادهٔ استفاده است. آن را در گزینه‌های اتصال در صفحهٔ «اتصال» روشن کنید."
+            "value" : "«رمزنگاری پساکوانتومی» به‌طور پیش‌فرض روشن است. آن را در بخش «پیشرفته» در گزینه‌های اتصال در صفحهٔ «اتصال» پیدا می‌کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Chiffrement post-quantique est prêt. Activez-le dans les options de connexion de l'écran Connecte."
+            "value" : "Le Chiffrement post-quantique est activé par défaut. Il se trouve sous Avancé, dans les options de connexion de l'écran Connecte."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "״הצפנה פוסט-קוונטית״ מוכנה לשימוש. מפעילים אותה באפשרויות החיבור במסך ״התחבר״."
+            "value" : "״הצפנה פוסט-קוונטית״ מופעלת כברירת מחדל. היא נמצאת תחת ״מתקדם״ באפשרויות החיבור במסך ״התחבר״."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“पोस्ट-क्वांटम एन्क्रिप्शन” इस्तेमाल के लिए तैयार है। इसे “कनेक्ट करें” स्क्रीन पर कनेक्शन विकल्पों में चालू करें।"
+            "value" : "“पोस्ट-क्वांटम एन्क्रिप्शन” डिफ़ॉल्ट रूप से चालू है। यह “कनेक्ट करें” स्क्रीन पर कनेक्शन विकल्पों में “उन्नत” के अंदर मिलेगा।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Enkripsi pasca-kuantum” siap digunakan. Aktifkan di opsi koneksi pada layar “Hubungkan”."
+            "value" : "“Enkripsi pasca-kuantum” aktif secara bawaan. Temukan di “Lanjutan” dalam opsi koneksi pada layar “Hubungkan”."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Crittografia post-quantistica è pronta. Attivala nelle opzioni di connessione della schermata Connetti."
+            "value" : "La Crittografia post-quantistica è attiva per impostazione predefinita. La trovi in Avanzate, nelle opzioni di connessione della schermata Connetti."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「ポスト量子暗号」が使えるようになりました。「接続」画面の接続オプションでオンにできます。"
+            "value" : "「ポスト量子暗号」は既定でオンです。「接続」画面の接続オプションの「詳細」にあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'포스트 양자 암호화'를 사용할 수 있습니다. 연결 화면의 연결 옵션에서 켜세요."
+            "value" : "'포스트 양자 암호화'는 기본으로 켜져 있습니다. 연결 화면의 연결 옵션에서 '고급'에 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Post-quantumversleuteling is klaar voor gebruik. Zet die aan in de verbindingsopties op het scherm Verbinden."
+            "value" : "Post-quantumversleuteling staat standaard aan. Je vindt die onder Geavanceerd in de verbindingsopties op het scherm Verbinden."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Szyfrowanie postkwantowe jest gotowe do użycia. Włącz je w opcjach połączenia na ekranie Połącz."
+            "value" : "Szyfrowanie postkwantowe jest domyślnie włączone. Znajdziesz je w sekcji Zaawansowane w opcjach połączenia na ekranie Połącz."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Encriptação pós-quântica está pronta a usar. Ative-a nas opções de conexão do ecrã Ligar."
+            "value" : "A Encriptação pós-quântica está ativada por padrão. Você a encontra em Avançado, nas opções de conexão da tela Conecte."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Criptografia pós-quântica está pronta para usar. Ative-a nas opções de conexão da tela Conectar."
+            "value" : "A Criptografia pós-quântica está ativada por padrão. Você a encontra em Avançado, nas opções de conexão da tela Conectar."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Encriptação pós-quântica está pronta a usar. Ative-a nas opções de conexão do ecrã Ligar."
+            "value" : "A Encriptação pós-quântica está ativada por predefinição. Encontra-a em Avançado, nas opções de conexão do ecrã Ligar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Постквантовое шифрование» готово к работе. Включите его в параметрах подключения на экране «Подключить»."
+            "value" : "«Постквантовое шифрование» включено по умолчанию. Оно находится в разделе «Дополнительно» в параметрах подключения на экране «Подключить»."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Postkvantkryptering är redo att användas. Slå på den i anslutningsalternativen på skärmen Anslut."
+            "value" : "Postkvantkryptering är på som standard. Du hittar den under Avancerat i anslutningsalternativen på skärmen Anslut."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“การเข้ารหัสแบบโพสต์ควอนตัม” พร้อมใช้งานแล้ว เปิดใช้ได้ในตัวเลือกการเชื่อมต่อบนหน้าจอ “เชื่อมต่อ”"
+            "value" : "“การเข้ารหัสแบบโพสต์ควอนตัม” เปิดอยู่ตามค่าเริ่มต้น ดูได้ที่ “ขั้นสูง” ในตัวเลือกการเชื่อมต่อบนหน้าจอ “เชื่อมต่อ”"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kuantum Sonrası Şifreleme kullanıma hazır. “Bağlan” ekranındaki bağlantı seçeneklerinden açın."
+            "value" : "Kuantum Sonrası Şifreleme varsayılan olarak açıktır. “Bağlan” ekranındaki bağlantı seçeneklerinde “Gelişmiş” altında bulabilirsiniz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Постквантове шифрування» готове до використання. Увімкніть його в параметрах підключення на екрані «Підключитися»."
+            "value" : "«Постквантове шифрування» увімкнено за замовчуванням. Воно в розділі «Додатково» в параметрах підключення на екрані «Підключитися»."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Mã hóa hậu lượng tử” đã sẵn sàng. Hãy bật nó trong tùy chọn kết nối trên màn hình “Kết nối”."
+            "value" : "“Mã hóa hậu lượng tử” được bật theo mặc định. Bạn có thể tìm thấy nó trong mục “Nâng cao” của tùy chọn kết nối trên màn hình “Kết nối”."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“后量子加密”已可使用。在“连接”页面的连接选项中开启它。"
+            "value" : "“后量子加密”默认开启。你可以在“连接”页面连接选项的“高级”中找到它。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「後量子加密」已可使用。在「連接」頁面的連接選項中開啟它。"
+            "value" : "「後量子加密」預設為開啟。你可以在「連接」頁面連接選項的「進階」中找到它。"
           }
         }
       }
@@ -221071,6 +221072,185 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "後量子"
+          }
+        }
+      }
+    },
+    "Post-quantum off" : {
+      "comment" : "Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما بعد الكمومي متوقف"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postkvantové vypnuto"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-Quanten aus"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μετακβαντική ανενεργή"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantum off"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poscuántico desactivado"
+          }
+        },
+        "es-419" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poscuántico desactivado"
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poscuántico desactivado"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پساکوانتومی خاموش"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantique désactivé"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "פוסט-קוונטי כבוי"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पोस्ट-क्वांटम बंद"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasca-kuantum nonaktif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantistico disattivato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポスト量子オフ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "포스트 양자 꺼짐"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post-quantum uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postkwantowe wyłączone"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pós-quântico desativado"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pós-quântico desativado"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pós-quântico desativado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постквантовое выключено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postkvant av"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "โพสต์ควอนตัมปิดอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kuantum sonrası kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Постквантове вимкнено"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hậu lượng tử đang tắt"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "后量子已关闭"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後量子已關閉"
           }
         }
       }

@@ -116,6 +116,11 @@ private struct StoragePage: View {
                     KitPageNote(line)
                 }
                 thisDevice
+            }
+            if let repositories = screen.repositories {
+                StorageRepositoriesGroup(repositories: repositories, controller: controller)
+            }
+            if screen.shown.body == .content {
                 more
             }
             LeftStorageGroup(onUse: enter.map { enter in { enter(.takeBack(chosenId: $0)) } })

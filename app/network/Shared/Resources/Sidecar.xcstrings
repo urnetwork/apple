@@ -331480,6 +331480,17 @@
         }
       }
     },
+    "calendar_events_change_note" : {
+      "comment" : "Calendars, under the list of the coming days' events, which can only be read there. An agent is an AI agent; the calendar app is the person's own, such as Google Calendar.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To add, change or delete an event, ask an agent or use your calendar app."
+          }
+        }
+      }
+    },
     "calendar_events_declined" : {
       "comment" : "Upcoming events of the person’s calendars, on the Calendars page. Said of an event to which the person answered that they don’t come.",
       "localizations" : {
@@ -406429,6 +406440,578 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無法將檔案儲存到該位置。"
+          }
+        }
+      }
+    },
+    "filelink_choose" : {
+      "comment" : "File links. The button that picks the file to share by link.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a file"
+          }
+        }
+      }
+    },
+    "filelink_day" : {
+      "comment" : "File links, a choice under filelink_ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 hours"
+          }
+        }
+      }
+    },
+    "filelink_empty" : {
+      "comment" : "File links. The list with nothing in it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’re not sharing any files by link"
+          }
+        }
+      }
+    },
+    "filelink_end" : {
+      "comment" : "File links. The button that ends a link.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End link"
+          }
+        }
+      }
+    },
+    "filelink_end_line" : {
+      "comment" : "File links. Under filelink_end_title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody can open it any more. If someone is getting the file now, that stops. What they already have, they keep."
+          }
+        }
+      }
+    },
+    "filelink_end_title" : {
+      "comment" : "File links. The question before a link ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End this link?"
+          }
+        }
+      }
+    },
+    "filelink_ends" : {
+      "comment" : "File links, in the sheet of a new link: the heading of the choice how long it works. The choices are filelink_hour, filelink_day, filelink_week and filelink_month.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long it works"
+          }
+        }
+      }
+    },
+    "filelink_error_changed" : {
+      "comment" : "File links. The shared file was changed after the link was made, so it isn't given out any more.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file was changed after it was shared. Ask for a new link."
+          }
+        }
+      }
+    },
+    "filelink_error_cut_off" : {
+      "comment" : "File links. The connection ended while the file came. Trying again goes on from there and doesn't count as another use.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The connection ended. Try again to continue where it stopped."
+          }
+        }
+      }
+    },
+    "filelink_error_ended" : {
+      "comment" : "File links. The link was ended or ran out, or its text isn't complete.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link has ended, or part of it is missing"
+          }
+        }
+      }
+    },
+    "filelink_error_exists" : {
+      "comment" : "File links. There is a file of that name already.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There’s already a file with this name. Choose another name."
+          }
+        }
+      }
+    },
+    "filelink_error_failed" : {
+      "comment" : "File links. Any failure that has no text of its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again."
+          }
+        }
+      }
+    },
+    "filelink_error_file_changed" : {
+      "comment" : "File links. The file changed while its link was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file changed while its link was being made. Try again."
+          }
+        }
+      }
+    },
+    "filelink_error_no_file" : {
+      "comment" : "File links. The file is a folder, or gone, or can't be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file can’t be read"
+          }
+        }
+      }
+    },
+    "filelink_error_no_link" : {
+      "comment" : "File links. What was pasted is no link of this kind.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That isn’t a file link. Copy the whole link and paste it again."
+          }
+        }
+      }
+    },
+    "filelink_error_no_space" : {
+      "comment" : "File links. The disk is full.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There isn’t enough space on this device"
+          }
+        }
+      }
+    },
+    "filelink_error_not_allowed" : {
+      "comment" : "File links. The network's rules don't let this device open links.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s rules don’t let this device open the link"
+          }
+        }
+      }
+    },
+    "filelink_error_not_served" : {
+      "comment" : "File links. The device that shares the file isn't reachable, or the link has ended. The two can't be told apart.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device that shares this file isn’t online, or the link has ended"
+          }
+        }
+      }
+    },
+    "filelink_error_offline" : {
+      "comment" : "File links. There is no connection to the network yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device isn’t connected yet. Try again in a moment."
+          }
+        }
+      }
+    },
+    "filelink_error_other_network" : {
+      "comment" : "File links. The link was made in another network, and works only there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link is from another network. It only works for devices in that network."
+          }
+        }
+      }
+    },
+    "filelink_error_spent" : {
+      "comment" : "File links. It was opened as often as its maker allowed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link has been used as often as it can be. Ask for a new one."
+          }
+        }
+      }
+    },
+    "filelink_get" : {
+      "comment" : "File links. The button in the sheet of filelink_open.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get the file"
+          }
+        }
+      }
+    },
+    "filelink_getting" : {
+      "comment" : "File links. While the file comes, over its progress.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting the file…"
+          }
+        }
+      }
+    },
+    "filelink_got" : {
+      "comment" : "File links. The file has come and is saved.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File saved"
+          }
+        }
+      }
+    },
+    "filelink_hour" : {
+      "comment" : "File links, a choice under filelink_ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hour"
+          }
+        }
+      }
+    },
+    "filelink_keep_file" : {
+      "comment" : "File links, in the sheet of a new link on a computer: the shared file is the person's own, not a copy.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you change or move the file, the link stops working"
+          }
+        }
+      }
+    },
+    "filelink_left" : {
+      "comment" : "File links, in the list: how often a link can still be opened.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld left"
+          }
+        }
+      }
+    },
+    "filelink_made" : {
+      "comment" : "File links. The heading of the sheet once the link is made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your link is ready"
+          }
+        }
+      }
+    },
+    "filelink_made_how" : {
+      "comment" : "File links. Under filelink_made: what the other person does with the link. “Bridge” is account_bridge and “Open a link” is filelink_open.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To get the file, they go to Bridge in their app and choose Open a link"
+          }
+        }
+      }
+    },
+    "filelink_made_line" : {
+      "comment" : "File links. Under filelink_made: who has the link can get the file, and it can't be shown again later.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone in your network who has this link can get the file. It’s shown only now."
+          }
+        }
+      }
+    },
+    "filelink_make" : {
+      "comment" : "File links. The action on a file's page and in Bridge that opens the sheet for a new link to a file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share by link"
+          }
+        }
+      }
+    },
+    "filelink_make_button" : {
+      "comment" : "File links. The button that makes the link, in its sheet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make link"
+          }
+        }
+      }
+    },
+    "filelink_making" : {
+      "comment" : "File links. While the file is read and its link is made, which takes a while for a large file.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing the file…"
+          }
+        }
+      }
+    },
+    "filelink_month" : {
+      "comment" : "File links, a choice under filelink_ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 days"
+          }
+        }
+      }
+    },
+    "filelink_name" : {
+      "comment" : "File links. The label of the field in the sheet of filelink_open for the name under which the file is saved.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as"
+          }
+        }
+      }
+    },
+    "filelink_name_line" : {
+      "comment" : "File links. Under filelink_name: the link has no file name in it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The link doesn’t say what the file is called. Ask who sent it if you’re not sure."
+          }
+        }
+      }
+    },
+    "filelink_open" : {
+      "comment" : "File links. The action in Bridge that opens a link somebody else made, and the title of its sheet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a link"
+          }
+        }
+      }
+    },
+    "filelink_paste" : {
+      "comment" : "File links. The label of the field in the sheet of filelink_open.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste the link here"
+          }
+        }
+      }
+    },
+    "filelink_row" : {
+      "comment" : "File links. Under the row's name on the Bridge page: what they are.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share a file with people and devices in your network"
+          }
+        }
+      }
+    },
+    "filelink_send" : {
+      "comment" : "File links. The button that hands the link to the system's share sheet, beside Copy link.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send link"
+          }
+        }
+      }
+    },
+    "filelink_title" : {
+      "comment" : "File links (Bridge). The heading of the page or section that lists the links to files that this device shares, and the name of its row.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File links"
+          }
+        }
+      }
+    },
+    "filelink_unread" : {
+      "comment" : "File links, in the list: a link whose record is damaged. It works for nobody and can only be ended.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link can’t be read and no longer works"
+          }
+        }
+      }
+    },
+    "filelink_uses" : {
+      "comment" : "File links, in the sheet of a new link: the heading of the choice how often it can be opened. The choices are filelink_uses_once, filelink_uses_ten and filelink_uses_any.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How often it can be opened"
+          }
+        }
+      }
+    },
+    "filelink_uses_any" : {
+      "comment" : "File links, a choice under filelink_uses, and in the list of links.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any number of times"
+          }
+        }
+      }
+    },
+    "filelink_uses_once" : {
+      "comment" : "File links, a choice under filelink_uses.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once"
+          }
+        }
+      }
+    },
+    "filelink_uses_ten" : {
+      "comment" : "File links, a choice under filelink_uses.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 times"
+          }
+        }
+      }
+    },
+    "filelink_waiting" : {
+      "comment" : "File links, in the list: a link that nobody can open just now, because this device has no connection. It works again by itself.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a connection"
+          }
+        }
+      }
+    },
+    "filelink_week" : {
+      "comment" : "File links, a choice under filelink_ends.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 days"
+          }
+        }
+      }
+    },
+    "filelink_while_app" : {
+      "comment" : "File links, in the sheet of a new link, before it is made, on a phone or tablet: how long the link is served.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It works only while this app is open on your screen. To share for longer, make the link on a computer that stays on."
+          }
+        }
+      }
+    },
+    "filelink_while_app_runs" : {
+      "comment" : "File links, in the sheet of a new link, before it is made, on a computer where the app itself shares the file: how long the link is served.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It works while this app is running"
+          }
+        }
+      }
+    },
+    "filelink_while_computer" : {
+      "comment" : "File links, in the sheet of a new link, before it is made, on a computer: how long the link is served.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It works while this computer is on and connected"
+          }
+        }
+      }
+    },
+    "filelink_who" : {
+      "comment" : "File links, in the sheet of a new link: whom the link works for.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For people and devices in your network"
           }
         }
       }
@@ -681000,6 +681583,336 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "留在原處"
+          }
+        }
+      }
+    },
+    "storage_repositories" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The part's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git repositories"
+          }
+        }
+      }
+    },
+    "storage_repositories_failed" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where it could not be read. The rest of the page is there.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your repositories couldn’t be read."
+          }
+        }
+      }
+    },
+    "storage_repositories_none" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In place of the list, where there is no repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No repository yet"
+          }
+        }
+      }
+    },
+    "storage_repository_address" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). What Copy copies, read out by a screen reader: the address that git clones. {name} is the repository's name, or its id where it has no name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address of %@"
+          }
+        }
+      }
+    },
+    "storage_repository_closed" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can neither read it nor write to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t open it"
+          }
+        }
+      }
+    },
+    "storage_repository_error_cant_read" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A newer version of the app wrote what is stored.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version can’t read what is stored here. Update URnetwork."
+          }
+        }
+      }
+    },
+    "storage_repository_error_device" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A cloud computer, a tagged server or a device that only reads can't make one.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can’t make a repository. Use one of your own devices."
+          }
+        }
+      }
+    },
+    "storage_repository_error_directory" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. An admin of the Team has to make the Team's first repository that isn't shown to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your team isn’t ready for private repositories yet. An admin of your team has to make the first one."
+          }
+        }
+      }
+    },
+    "storage_repository_error_elsewhere" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that the other device began.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another of your devices is making a repository with this name. Finish it there, or try again in 10 minutes."
+          }
+        }
+      }
+    },
+    "storage_repository_error_failed" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. A reason that has no words of its own.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That didn’t work. Try again with the same name."
+          }
+        }
+      }
+    },
+    "storage_repository_error_full" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your network’s storage has no room for another repository."
+          }
+        }
+      }
+    },
+    "storage_repository_error_holder_offline" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The network's storage is on a device of the person.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The device that holds your network’s storage is offline. Try again when it’s back."
+          }
+        }
+      }
+    },
+    "storage_repository_error_max_count" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The person's list of names is full.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no room for another name. Delete a repository first."
+          }
+        }
+      }
+    },
+    "storage_repository_error_name" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can’t be a name. Choose a short one without slashes."
+          }
+        }
+      }
+    },
+    "storage_repository_error_no_team" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This network has no team to show it to."
+          }
+        }
+      }
+    },
+    "storage_repository_error_not_enrolled" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device isn’t set up in your network yet."
+          }
+        }
+      }
+    },
+    "storage_repository_error_taken" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. The list shows the one that has the name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You already have a repository with this name."
+          }
+        }
+      }
+    },
+    "storage_repository_error_unavailable" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repositories can’t be made on this device."
+          }
+        }
+      }
+    },
+    "storage_repository_error_unfinished" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made. It is begun and not done, or the answer was lost. Beside it stands the button bot_thr_finish.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It isn’t finished yet. You can finish it now or later."
+          }
+        }
+      }
+    },
+    "storage_repository_error_unreachable" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Why no repository was made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The network can’t be reached. Nothing was made."
+          }
+        }
+      }
+    },
+    "storage_repository_for_team" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). A choice in the form, off at first, only in a Team: the Team's list of repositories then shows this one with its name. The line under it is storage_repository_for_team_note.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show it to your team"
+          }
+        }
+      }
+    },
+    "storage_repository_for_team_note" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the choice storage_repository_for_team. 'They' are the people of the Team; the choice itself gives nobody access.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They can ask you for access."
+          }
+        }
+      }
+    },
+    "storage_repository_made" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). It was made. {name} is the repository's name, as the person wrote it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is ready."
+          }
+        }
+      }
+    },
+    "storage_repository_making" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). While it is made.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making the repository"
+          }
+        }
+      }
+    },
+    "storage_repository_name_note" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). Under the field for the new repository's name, whose label is name_label.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a short name without slashes."
+          }
+        }
+      }
+    },
+    "storage_repository_new" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). The button that opens the form for a new one, and the form's title.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New repository"
+          }
+        }
+      }
+    },
+    "storage_repository_reads" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: this device can read it and not write to it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This device can only read it"
+          }
+        }
+      }
+    },
+    "storage_repository_shown" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: the Team's list of repositories shows it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown to your team"
+          }
+        }
+      }
+    },
+    "storage_repository_unfinished" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: making it was cut short on this device. Beside it stands the button bot_thr_finish, which goes on with it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not finished yet"
+          }
+        }
+      }
+    },
+    "storage_repository_unfinished_device" : {
+      "comment" : "Account > Storage, the part with the person's git repositories, where they make a new one (DESIGN.md 11.11). In a repository's row: another device of the person began to make it. {device} is that device's name. Nobody knows here whether it goes on.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not finished on %@. It may still be at it."
           }
         }
       }

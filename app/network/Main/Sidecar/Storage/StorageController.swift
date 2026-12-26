@@ -98,6 +98,8 @@ struct StorageScreen: SidecarScreenValue {
     /// an SdkSidecarStorageNotice*, with the core's words
     var noticeId = ""
     var noticeText = ""
+    /// nil where there are none to speak of
+    var repositories: StorageRepositories?
 }
 
 final class StorageController: SidecarScreenController {
@@ -168,7 +170,8 @@ final class StorageController: SidecarScreenController {
                 hasUnreadParts: 0 < (snapshot.unreadPartIds?.len() ?? 0),
                 actId: snapshot.actId,
                 noticeId: snapshot.noticeId,
-                noticeText: snapshot.noticeText
+                noticeText: snapshot.noticeText,
+                repositories: snapshot.repositories.map(StorageRepositories.init)
             )
             return true
         }
@@ -187,6 +190,11 @@ final class StorageController: SidecarScreenController {
     }
     func resumeExport() { storage.resumeExport() }
     func dismissNotice() { storage.dismissNotice() }
+
+    /// Only the person's own tap leads here. One of this name that this device
+    /// began is finished.
+    func makeRepository(_ name: String, isForTeam: Bool) { storage.makeRepository(name, forTeam: isForTeam) }
+    func dismissRepositoryAnswer() { storage.dismissRepositoryAnswer() }
 }
 
 /// The folder an export writes to. The system lets this app into a folder of

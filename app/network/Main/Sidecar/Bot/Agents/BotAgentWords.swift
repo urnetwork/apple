@@ -10,9 +10,12 @@ import Foundation
 import URnetworkSdk
 
 enum BotAgentWords {
-    static func state(_ stateId: String, isRetired: Bool = false) -> String {
+    static func state(_ stateId: String, isRetired: Bool = false, isStopped: Bool = false) -> String {
         if isRetired {
             return sidecarText("bot_agent_retired")
+        }
+        if isStopped {
+            return sidecarText("bot_run_stopped")
         }
         switch stateId {
         case SdkSidecarAgentStateWorking: return sidecarText("bot_agent_status_working")
@@ -24,9 +27,10 @@ enum BotAgentWords {
         }
     }
 
-    /// The mark beside the word, never alone.
-    static func dot(_ stateId: String, isRetired: Bool = false) -> KitDot {
-        if isRetired {
+    /// The mark beside the word, never alone. One that was stopped has an idle
+    /// one's.
+    static func dot(_ stateId: String, isRetired: Bool = false, isStopped: Bool = false) -> KitDot {
+        if isRetired || isStopped {
             return .idle
         }
         switch stateId {
@@ -35,6 +39,28 @@ enum BotAgentWords {
         case SdkSidecarAgentStateBlocked: return .caution
         case SdkSidecarAgentStateOffline: return .offline
         default: return .idle
+        }
+    }
+
+    static func state(of agent: BotFeedScreen.Agent) -> String {
+        state(agent.stateId, isRetired: agent.isRetired, isStopped: agent.isStopped)
+    }
+
+    static func dot(of agent: BotFeedScreen.Agent) -> KitDot {
+        dot(agent.stateId, isRetired: agent.isRetired, isStopped: agent.isStopped)
+    }
+
+    // MARK: its end
+
+    /// What came of the end, "" for nothing yet. One that this app doesn't know
+    /// is no word that it has ended.
+    static func ended(_ outcomeId: String, name: String) -> String? {
+        switch outcomeId {
+        case SdkSidecarAgentEndNone: return nil
+        case SdkSidecarAgentEndDone: return sidecarText("bot_agent_end_done", sidecarName(name))
+        case SdkSidecarAgentEndNotHere: return sidecarText("bot_agent_end_not_here", sidecarName(name))
+        case SdkSidecarAgentEndFailed: return sidecarText("bot_agent_end_failed", sidecarName(name))
+        default: return sidecarText("bot_agent_end_unsure", sidecarName(name))
         }
     }
 

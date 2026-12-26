@@ -263,14 +263,12 @@ private struct BotAgentStrip: View {
             onAgent(agent.id)
         } label: {
             HStack(spacing: KitSpace.s) {
-                KitDotMark(dot: BotAgentWords.dot(agent.stateId, isRetired: agent.isRetired))
+                KitDotMark(dot: BotAgentWords.dot(of: agent))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: agent.id)
                         .font(themeManager.currentTheme.kitBodyFont)
                         .foregroundColor(themeManager.currentTheme.textColor)
-                    Text(verbatim: KitRules.facts([
-                        BotAgentWords.state(agent.stateId, isRetired: agent.isRetired), agent.hostName,
-                    ]) ?? "")
+                    Text(verbatim: KitRules.facts([BotAgentWords.state(of: agent), agent.hostName]) ?? "")
                     .font(themeManager.currentTheme.kitDetailFont)
                     .foregroundColor(themeManager.currentTheme.textMutedColor)
                 }
@@ -342,9 +340,7 @@ private struct BotFeedComposer: View {
                 ForEach(mentions) { agent in
                     KitRow(
                         title: "@" + agent.id,
-                        supporting: KitRules.facts([
-                            BotAgentWords.state(agent.stateId, isRetired: agent.isRetired), agent.hostName, agent.task,
-                        ]),
+                        supporting: KitRules.facts([BotAgentWords.state(of: agent), agent.hostName, agent.task]),
                         supportingLines: 1
                     ) { controller?.chooseMention(agent.id) }
                 }

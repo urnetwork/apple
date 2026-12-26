@@ -125,7 +125,8 @@ private struct BotAgentPage: View {
                         switch part {
                         case nil: BotAgentOverview(
                             name: name, screen: screen, facts: facts, now: now, links: links,
-                            onRetry: { agent.controller?.retry() }
+                            onRetry: { agent.controller?.retry() },
+                            onEnd: { agent.controller?.end() }
                         )
                         case .summaries: summaries(screen)
                         case .threads: threads(screen)
@@ -172,10 +173,7 @@ private struct BotAgentPage: View {
                 KitRow(
                     title: child.id,
                     supporting: KitRules.facts([child.hostName, child.task]),
-                    end: .status(
-                        BotAgentWords.dot(child.stateId, isRetired: child.isRetired),
-                        BotAgentWords.state(child.stateId, isRetired: child.isRetired)
-                    ),
+                    end: .status(BotAgentWords.dot(of: child), BotAgentWords.state(of: child)),
                     supportingLines: 1
                 ) { links.agent(child.id) }
             }
@@ -204,6 +202,7 @@ private struct BotAgentOverview: View {
     let now: Date
     let links: BotAgentLinks
     let onRetry: () -> Void
+    let onEnd: () -> Void
 
     var body: some View {
         KitGroup {
@@ -226,6 +225,7 @@ private struct BotAgentOverview: View {
                 }
             }
         }
+        BotAgentEnd(name: name, end: screen.end, onEnd: onEnd)
     }
 
     @ViewBuilder
@@ -290,6 +290,49 @@ private struct BotAgentOverview: View {
     }
 }
 
+/// The way to end the agent, apart from the rest and last, or that it has
+/// ended. Nothing else ends one: no link, no notification and no other row.
+private struct BotAgentEnd: View {
+    let name: String
+    let end: BotAgentScreen.End
+    let onEnd: () -> Void
+
+    @State private var confirmation: KitConfirmation?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: KitSpace.s) {
+            if let words = BotAgentWords.ended(end.outcomeId, name: name) {
+                KitPlainText(text: words)
+                if end.isDone, !end.hasLeft {
+                    KitNote(text: sidecarText("bot_agent_end_later"))
+                }
+            }
+            if !end.isDone, end.isOffered || end.isRunning {
+                KitGroup {
+                    KitRow(
+                        title: sidecarText("bot_agent_end"), end: end.isRunning ? .busy : .none,
+                        isEnabled: !end.isRunning, isDanger: true, action: ask
+                    )
+                }
+            }
+        }
+        .kitConfirmation($confirmation)
+        .kitOnChange(of: end.outcomeId) { outcomeId in
+            if let words = BotAgentWords.ended(outcomeId, name: name) {
+                KitAnnouncement.say(words)
+            }
+        }
+    }
+
+    private func ask() {
+        confirmation = KitConfirmation(
+            title: sidecarText("bot_agent_end_title", sidecarName(name)),
+            message: sidecarText("bot_agent_end_body"),
+            action: KitAction(label: sidecarText("bot_agent_end"), isDanger: true, run: onEnd)
+        )
+    }
+}
+
 private struct BotAgentSummaryText: View {
     @EnvironmentObject private var themeManager: ThemeManager
 
@@ -324,7 +367,7 @@ extension BotAgentWords {
     }
 
     static func facts(_ facts: BotAgentScreen.Facts) -> [KitFact] {
-        let state = state(facts.stateId, isRetired: facts.isRetired)
+        let state = state(facts.stateId, isRetired: facts.isRetired, isStopped: facts.isStopped)
         var strength: String?
         switch facts.strength {
         case "strong": strength = sidecarText("bot_harness_strong")

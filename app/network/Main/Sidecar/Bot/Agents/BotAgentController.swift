@@ -26,8 +26,22 @@ struct BotAgentScreen: SidecarScreenValue {
         /// the agent that started it, "" for the person
         let parentName: String
         let isRetired: Bool
+        var isStopped = false
         let isTrusted: Bool
         let startedAt: Date?
+    }
+
+    /// The end of the agent, which the person alone asks for.
+    struct End: Equatable {
+        /// it works on this device
+        var isOffered = false
+        var isRunning = false
+        /// an SdkSidecarAgentEnd*
+        var outcomeId = SdkSidecarAgentEndNone
+        /// it left the lists too: false while the network can't be reached
+        var hasLeft = false
+
+        var isDone: Bool { outcomeId == SdkSidecarAgentEndDone }
     }
 
     struct Summary {
@@ -77,6 +91,7 @@ struct BotAgentScreen: SidecarScreenValue {
     var runs: [Run] = []
     var runCount = 0
     var canMessage = false
+    var end = End()
     var open: Open?
 }
 
@@ -107,6 +122,8 @@ final class BotAgentController: SidecarScreenController {
     func retry() { agent.retry() }
     func openThread(_ key: String) { agent.openThread(key) }
     func closeThread() { agent.closeThread() }
+    /// For good, once the person said yes to it.
+    func end() { agent.end() }
 }
 
 /// The controller's listener, on an sdk thread.
@@ -150,6 +167,10 @@ private extension BotAgentScreen {
         }
         runCount = Int(snapshot.runCount)
         canMessage = snapshot.canMessage
+        end = End(
+            isOffered: snapshot.canEnd, isRunning: snapshot.ending, outcomeId: snapshot.endOutcome,
+            hasLeft: snapshot.endRetired
+        )
         if !snapshot.openThreadKey.isEmpty {
             open = Open(
                 key: snapshot.openThreadKey, shown: KitShown(snapshot.threadRead),
@@ -171,6 +192,7 @@ private extension BotAgentScreen.Facts {
         task = facts.task
         parentName = facts.parentName
         isRetired = facts.retired
+        isStopped = facts.stopped
         isTrusted = facts.trusted
         startedAt = sidecarDate(millis: facts.startedAtMillis)
     }

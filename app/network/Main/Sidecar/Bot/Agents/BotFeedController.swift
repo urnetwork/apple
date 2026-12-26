@@ -19,6 +19,9 @@ struct BotFeedScreen: SidecarScreenValue {
         let stateId: String
         let task: String
         let isRetired: Bool
+        /// a message starts no turn of it: it reads what waits at its next
+        /// prompt
+        var isStopped = false
     }
 
     /// Where agents run, and how many items are from there.
@@ -210,6 +213,7 @@ extension BotFeedScreen.Agent {
         stateId = agent.state
         task = agent.task
         isRetired = agent.retired
+        isStopped = agent.stopped
     }
 }
 

@@ -38,7 +38,7 @@ struct DeveloperScreenTests {
                 let text = try String(contentsOf: file, encoding: .utf8)
                 for call in [
                     ".setReliabilitySettings(", ".resetReliabilitySettings(", ".migrateExit(",
-                    ".dropExit(", ".stallExit(", ".shuffle", ".simulateNetworkChange(",
+                    ".dropExit(", ".stallExit(", ".shuffleExits(", ".simulateNetworkChange(",
                 ] {
                     #expect(!text.contains(call), "\(file.lastPathComponent) calls \(call)")
                 }

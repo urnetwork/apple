@@ -235461,181 +235461,181 @@
         }
       }
     },
-    "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io." : {
+    "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app." : {
       "comment" : "The Burner and Bot beta (mmm/SIDECAR-BETA.md): a signed-in account asks to join, waits on one waitlist, and a daily job lets people in; Burner and Bot are product names, never translated. The beta card for a member, under the platform rows: Pro stays as it is, and a purchase in a TestFlight build is a test that charges and unlocks nothing (the app's test_purchases_in_test_builds_don_t_unlock_pro).",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "خطة Pro التي لديك تبقى مع حسابك. عمليات الشراء في إصدار TestFlight مجرد اختبارات، لذا اشترِ Pro أو جدّدها في تطبيق App Store أو على ur.io."
+            "value" : "خطة Pro التي لديك تبقى مع حسابك. عمليات الشراء في إصدار TestFlight مجرد اختبارات، لذا اشترِ Pro أو جدّدها في تطبيق App Store."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro, které už máte, zůstává u vašeho účtu. Nákupy ve verzi z TestFlightu jsou jen testovací, takže Pro kupujte nebo obnovujte v aplikaci z App Storu nebo na ur.io."
+            "value" : "Pro, které už máte, zůstává u vašeho účtu. Nákupy ve verzi z TestFlightu jsou jen testovací, takže Pro kupujte nebo obnovujte v aplikaci z App Storu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro, das du schon hast, bleibt bei deinem Konto. Käufe in einer TestFlight-Version sind nur Tests, also kaufe oder verlängere Pro in der App aus dem App Store oder auf ur.io."
+            "value" : "Pro, das du schon hast, bleibt bei deinem Konto. Käufe in einer TestFlight-Version sind nur Tests, also kaufe oder verlängere Pro in der App aus dem App Store."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το Pro που έχετε ήδη παραμένει στον λογαριασμό σας. Οι αγορές σε έκδοση TestFlight είναι μόνο δοκιμαστικές, γι’ αυτό αγοράστε ή ανανεώστε το Pro στην εφαρμογή του App Store ή στο ur.io."
+            "value" : "Το Pro που έχετε ήδη παραμένει στον λογαριασμό σας. Οι αγορές σε έκδοση TestFlight είναι μόνο δοκιμαστικές, γι’ αυτό αγοράστε ή ανανεώστε το Pro στην εφαρμογή του App Store."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app or on ur.io."
+            "value" : "Pro you already have stays with your account. Purchases in a TestFlight build are only tests, so buy or renew Pro in the App Store app."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Pro que ya tienes sigue en tu cuenta. Las compras en una versión de TestFlight son solo pruebas, así que compra o renueva Pro en la aplicación del App Store o en ur.io."
+            "value" : "El Pro que ya tienes sigue en tu cuenta. Las compras en una versión de TestFlight son solo pruebas, así que compra o renueva Pro en la aplicación del App Store."
           }
         },
         "es-419" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Pro que ya tienes sigue en tu cuenta. Las compras en una versión de TestFlight son solo pruebas, así que compra o renueva Pro en la aplicación del App Store o en ur.io."
+            "value" : "El Pro que ya tienes sigue en tu cuenta. Las compras en una versión de TestFlight son solo pruebas, así que compra o renueva Pro en la aplicación del App Store."
           }
         },
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El Pro que ya tienes sigue en tu cuenta. Las compras en una versión de TestFlight son solo pruebas, así que compra o renueva Pro en la aplicación del App Store o en ur.io."
+            "value" : "El Pro que ya tienes sigue en tu cuenta. Las compras en una versión de TestFlight son solo pruebas, así que compra o renueva Pro en la aplicación del App Store."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اشتراک Pro که از قبل دارید در حساب شما می‌ماند. خریدها در نسخهٔ TestFlight فقط آزمایشی‌اند، پس Pro را در برنامهٔ App Store یا در ur.io بخرید یا تمدید کنید."
+            "value" : "اشتراک Pro که از قبل دارید در حساب شما می‌ماند. خریدها در نسخهٔ TestFlight فقط آزمایشی‌اند، پس Pro را در برنامهٔ App Store بخرید یا تمدید کنید."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le Pro que vous avez déjà reste lié à votre compte. Les achats dans une version TestFlight ne sont que des tests : achetez ou renouvelez donc Pro dans l’application de l’App Store ou sur ur.io."
+            "value" : "Le Pro que vous avez déjà reste lié à votre compte. Les achats dans une version TestFlight ne sont que des tests : achetez ou renouvelez donc Pro dans l’application de l’App Store."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ה-Pro שכבר יש לכם נשאר בחשבון שלכם. רכישות בגרסת TestFlight הן רק ניסיון, לכן רכשו או חדשו את Pro באפליקציה מ-App Store או ב-ur.io."
+            "value" : "ה-Pro שכבר יש לכם נשאר בחשבון שלכם. רכישות בגרסת TestFlight הן רק ניסיון, לכן רכשו או חדשו את Pro באפליקציה מ-App Store."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जो Pro आपके पास पहले से है, वह आपके खाते के साथ रहता है। TestFlight बिल्ड में की गई खरीदारी केवल टेस्ट होती है, इसलिए Pro को App Store वाले ऐप में या ur.io पर खरीदें या नवीनीकृत करें।"
+            "value" : "जो Pro आपके पास पहले से है, वह आपके खाते के साथ रहता है। TestFlight बिल्ड में की गई खरीदारी केवल टेस्ट होती है, इसलिए Pro को App Store वाले ऐप में खरीदें या नवीनीकृत करें।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro yang sudah Anda miliki tetap ada di akun Anda. Pembelian di versi TestFlight hanya uji coba, jadi beli atau perpanjang Pro di aplikasi App Store atau di ur.io."
+            "value" : "Pro yang sudah Anda miliki tetap ada di akun Anda. Pembelian di versi TestFlight hanya uji coba, jadi beli atau perpanjang Pro di aplikasi App Store."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il Pro che hai già resta sul tuo account. Gli acquisti in una versione TestFlight sono solo di prova, quindi acquista o rinnova Pro nell’app dell’App Store o su ur.io."
+            "value" : "Il Pro che hai già resta sul tuo account. Gli acquisti in una versione TestFlight sono solo di prova, quindi acquista o rinnova Pro nell’app dell’App Store."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "すでにお持ちの Pro は、アカウントにそのまま残ります。TestFlight 版での購入はテストにすぎないため、Pro の購入や更新は App Store 版のアプリまたは ur.io で行ってください。"
+            "value" : "すでにお持ちの Pro は、アカウントにそのまま残ります。TestFlight 版での購入はテストにすぎないため、Pro の購入や更新は App Store 版のアプリで行ってください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이미 보유한 Pro는 계정에 그대로 유지됩니다. TestFlight 빌드에서의 구매는 테스트일 뿐이므로, Pro는 App Store 앱이나 ur.io에서 구매하거나 갱신하세요."
+            "value" : "이미 보유한 Pro는 계정에 그대로 유지됩니다. TestFlight 빌드에서의 구매는 테스트일 뿐이므로, Pro는 App Store 앱에서 구매하거나 갱신하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro dat je al hebt, blijft bij je account. Aankopen in een TestFlight-versie zijn alleen tests, dus koop of verleng Pro in de app uit de App Store of op ur.io."
+            "value" : "Pro dat je al hebt, blijft bij je account. Aankopen in een TestFlight-versie zijn alleen tests, dus koop of verleng Pro in de app uit de App Store."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Posiadane już Pro pozostaje na Twoim koncie. Zakupy w wersji z TestFlight są tylko testowe, więc kupuj lub odnawiaj Pro w aplikacji z App Store albo na ur.io."
+            "value" : "Posiadane już Pro pozostaje na Twoim koncie. Zakupy w wersji z TestFlight są tylko testowe, więc kupuj lub odnawiaj Pro w aplikacji z App Store."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Pro que já tem continua na sua conta. As compras numa versão do TestFlight são apenas testes, por isso compre ou renove o Pro na aplicação da App Store ou em ur.io."
+            "value" : "O Pro que já tem continua na sua conta. As compras numa versão do TestFlight são apenas testes, por isso compre ou renove o Pro na aplicação da App Store."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Pro que você já tem continua na sua conta. Compras em uma versão do TestFlight são apenas testes, então compre ou renove o Pro no aplicativo da App Store ou em ur.io."
+            "value" : "O Pro que você já tem continua na sua conta. Compras em uma versão do TestFlight são apenas testes, então compre ou renove o Pro no aplicativo da App Store."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Pro que já tem continua na sua conta. As compras numa versão do TestFlight são apenas testes, por isso compre ou renove o Pro na aplicação da App Store ou em ur.io."
+            "value" : "O Pro que já tem continua na sua conta. As compras numa versão do TestFlight são apenas testes, por isso compre ou renove o Pro na aplicação da App Store."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro, который у вас уже есть, остаётся в вашем аккаунте. Покупки в сборке TestFlight — только тестовые, поэтому покупайте или продлевайте Pro в приложении из App Store или на ur.io."
+            "value" : "Pro, который у вас уже есть, остаётся в вашем аккаунте. Покупки в сборке TestFlight — только тестовые, поэтому покупайте или продлевайте Pro в приложении из App Store."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro som du redan har stannar kvar på ditt konto. Köp i en TestFlight-version är bara tester, så köp eller förnya Pro i appen från App Store eller på ur.io."
+            "value" : "Pro som du redan har stannar kvar på ditt konto. Köp i en TestFlight-version är bara tester, så köp eller förnya Pro i appen från App Store."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro ที่คุณมีอยู่แล้วจะยังอยู่กับบัญชีของคุณ การซื้อในเวอร์ชัน TestFlight เป็นเพียงการทดสอบ ดังนั้นให้ซื้อหรือต่ออายุ Pro ในแอปจาก App Store หรือที่ ur.io"
+            "value" : "Pro ที่คุณมีอยู่แล้วจะยังอยู่กับบัญชีของคุณ การซื้อในเวอร์ชัน TestFlight เป็นเพียงการทดสอบ ดังนั้นให้ซื้อหรือต่ออายุ Pro ในแอปจาก App Store"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sahip olduğunuz Pro hesabınızda kalır. TestFlight sürümündeki satın alımlar yalnızca testtir; bu yüzden Pro'yu App Store uygulamasında veya ur.io'da satın alın ya da yenileyin."
+            "value" : "Sahip olduğunuz Pro hesabınızda kalır. TestFlight sürümündeki satın alımlar yalnızca testtir; bu yüzden Pro'yu App Store uygulamasında satın alın ya da yenileyin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro, який у вас уже є, залишається у вашому обліковому записі. Покупки у збірці TestFlight лише тестові, тож купуйте або продовжуйте Pro в застосунку з App Store чи на ur.io."
+            "value" : "Pro, який у вас уже є, залишається у вашому обліковому записі. Покупки у збірці TestFlight лише тестові, тож купуйте або продовжуйте Pro в застосунку з App Store."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gói Pro bạn đã có vẫn thuộc về tài khoản của bạn. Giao dịch mua trong bản TestFlight chỉ là thử nghiệm, vì vậy hãy mua hoặc gia hạn Pro trong ứng dụng từ App Store hoặc trên ur.io."
+            "value" : "Gói Pro bạn đã có vẫn thuộc về tài khoản của bạn. Giao dịch mua trong bản TestFlight chỉ là thử nghiệm, vì vậy hãy mua hoặc gia hạn Pro trong ứng dụng từ App Store."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用或 ur.io 上购买或续订 Pro。"
+            "value" : "你已有的 Pro 会保留在你的账户中。在 TestFlight 版本中的购买只是测试，因此请在 App Store 版应用上购买或续订 Pro。"
           }
         },
         "zh-HK" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你已有的 Pro 會保留在你的帳戶中。在 TestFlight 版本中的購買只是測試，因此請在 App Store 版應用程式或 ur.io 上購買或續訂 Pro。"
+            "value" : "你已有的 Pro 會保留在你的帳戶中。在 TestFlight 版本中的購買只是測試，因此請在 App Store 版應用程式上購買或續訂 Pro。"
           }
         }
       }

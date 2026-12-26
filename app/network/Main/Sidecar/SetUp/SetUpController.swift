@@ -42,7 +42,8 @@ final class SetUpController: SidecarScreenController {
             replacesCode: snapshot.replaces,
             canCreateCode: snapshot.canCreateCode,
             hasOwnStore: snapshot.ownStore,
-            starterName: snapshot.starterName
+            starterName: snapshot.starterName,
+            codeMadeAt: sidecarDate(millis: snapshot.codeMadeMs)
         )
     }
 

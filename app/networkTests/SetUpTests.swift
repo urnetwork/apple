@@ -25,6 +25,14 @@ struct SetUpTests {
         #expect(SetUpScreen(stateId: "a newer step").lines == said("sidecar_state_setting_up"))
     }
 
+    @Test func thePageOfACodeSaysWhenItWasMade() {
+        let madeAt = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(SetUpScreen(stateId: "done", codeId: "on").notes.isEmpty)
+        #expect(SetUpScreen(stateId: "done", codeId: "on", codeMadeAt: madeAt).notes
+            == [sidecarText("recovery_code_made", madeAt.formatted(date: .abbreviated, time: .omitted))])
+        #expect(SetUpScreen(stateId: "words", codeMadeAt: madeAt).notes.isEmpty)
+    }
+
     /// Without words the set-up begins with the first press, so the device's
     /// lock is asked before it and not after.
     @Test func theLockIsAskedBeforeWhateverSetsUp() {

@@ -17,13 +17,15 @@ struct LastingApprovalsTests {
         SdkSidecarStandingKindProgramShare, SdkSidecarStandingKindProgramSchedule, SdkSidecarStandingKindRepository,
         SdkSidecarStandingKindAlwaysFinish, SdkSidecarStandingKindListen, SdkSidecarStandingKindPublish,
         SdkSidecarStandingKindForward, SdkSidecarStandingKindRoute, SdkSidecarStandingKindDevice,
-        SdkSidecarStandingKindNetwork, SdkSidecarStandingKindAccess,
+        SdkSidecarStandingKindNetwork, SdkSidecarStandingKindAccess, SdkSidecarStandingKindExpose,
+        SdkSidecarStandingKindEgress, SdkSidecarStandingKindGroupAddress, SdkSidecarStandingKindSpendingLimit,
     ]
 
     private let outcomes = [
         SdkSidecarStandingOutcomeElsewhere, SdkSidecarStandingOutcomeDevice, SdkSidecarStandingOutcomeUnread,
         SdkSidecarStandingOutcomeOffline, SdkSidecarStandingOutcomeNotConfirmed, SdkSidecarStandingOutcomeNoKey,
-        SdkSidecarStandingOutcomeUnsure, SdkSidecarStandingOutcomeStillThere, "of a newer sdk", "",
+        SdkSidecarStandingOutcomeUnsure, SdkSidecarStandingOutcomeStillThere, SdkSidecarStandingOutcomeAsks,
+        "of a newer sdk", "",
     ]
 
     @Test func eachKindHasWordsOfItsOwn() {
@@ -46,6 +48,36 @@ struct LastingApprovalsTests {
             LastingApprovalsWords.outcomeWordsId(SdkSidecarStandingOutcomeUnsure)
                 != LastingApprovalsWords.outcomeWordsId(SdkSidecarStandingOutcomeStillThere)
         )
+    }
+
+    /// It ends with one more yes, and until then it is never said to have
+    /// ended.
+    @Test func oneThatAsksOnceMoreSaysWhereThatWaits() {
+        #expect(LastingApprovalsWords.outcome(SdkSidecarStandingOutcomeAsks, of: nil) == sidecarText("approvals_lasting_asks"))
+        for (kind, key) in [
+            (SdkSidecarStandingKindEgress, "approvals_lasting_ask_egress"),
+            (SdkSidecarStandingKindGroupAddress, "approvals_lasting_ask_address"),
+            (SdkSidecarStandingKindExpose, "approvals_lasting_ask_expose"),
+            (SdkSidecarStandingKindSpendingLimit, "approvals_lasting_ask_limit"),
+        ] {
+            #expect(LastingApprovalsWords.consequence(.init(id: "a", kindId: kind, deviceName: "Laptop")) == sidecarText(key))
+        }
+    }
+
+    @Test func aLimitSaysWhoseItIsAndForHowLong() {
+        let limit = LastingApprovalsScreen.Approval(
+            id: "a", kindId: SdkSidecarStandingKindSpendingLimit, name: "$20", forAgentName: "Researcher",
+            periodId: SdkSidecarStandingPeriodDay
+        )
+        #expect(LastingApprovalsWords.setting(limit)
+            == KitRules.facts([sidecarText("approval_word_per_day"), sidecarName("Researcher")]))
+        #expect(LastingApprovalsWords.what(limit).contains("Researcher"))
+        let egress = LastingApprovalsScreen.Approval(
+            id: "b", kindId: SdkSidecarStandingKindEgress, egressModeId: SdkSidecarStandingEgressNone
+        )
+        #expect(LastingApprovalsWords.setting(egress) == sidecarText("approval_word_internet_none"))
+        #expect(LastingApprovalsWords.setting(.init(id: "c", kindId: SdkSidecarStandingKindEgress, egressModeId: "newer")) == nil)
+        #expect(LastingApprovalsWords.setting(.init(id: "d", kindId: SdkSidecarStandingKindDevice, periodId: "day")) == nil)
     }
 
     @Test func theQuestionNamesWhatIsTakenBackAndWhoLosesIt() {

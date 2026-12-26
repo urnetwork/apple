@@ -82,6 +82,8 @@ struct SetUpScreen {
     var hasOwnStore = false
     /// the device that was first, "" while the server hasn't said its name
     var starterName = ""
+    /// when the code that counts was made, nil where that isn't known
+    var codeMadeAt: Date?
 
     /// The words go with the page, so it stays through a resize.
     var holdsOnceGiven: Bool { words != nil }
@@ -136,6 +138,9 @@ extension SetUpScreen {
 
     /// Under the lines, in the quiet words.
     var notes: [String] {
+        if stateId == SetUpName.done, let codeMadeAt {
+            return [sidecarText("recovery_code_made", codeMadeAt.formatted(date: .abbreviated, time: .omitted))]
+        }
         guard stateId == SetUpName.otherFirst else { return [] }
         return (starterName.isEmpty ? [] : [sidecarText("set_up_started_by", sidecarName(starterName))])
             + [sidecarText("set_up_not_yours")]

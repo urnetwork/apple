@@ -184,6 +184,7 @@ private struct LastingApprovalPage: View {
 
     private var lines: [String] {
         [
+            LastingApprovalsWords.setting(approval),
             LastingApprovalsWords.device(approval),
             LastingApprovalsWords.approved(approval),
             LastingApprovalsWords.uses(approval),

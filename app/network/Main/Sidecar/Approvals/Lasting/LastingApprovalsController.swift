@@ -25,6 +25,12 @@ struct LastingApprovalsScreen: SidecarScreenValue {
         var deviceName = ""
         var targetDeviceName = ""
         var agentName = ""
+        /// the agent whose spending limit it raises, and the time that the limit
+        /// counts for, an SdkSidecarStandingPeriod*
+        var forAgentName = ""
+        var periodId = ""
+        /// how a device reaches the internet by it, an SdkSidecarStandingEgress*
+        var egressModeId = ""
         var isTainted = false
         var approvedOnName = ""
         /// nil where nobody asked for it: the person set it up
@@ -194,6 +200,9 @@ private extension LastingApprovalsScreen.Approval {
             deviceName: approval.deviceName,
             targetDeviceName: approval.targetDeviceName,
             agentName: approval.agentName,
+            forAgentName: approval.forAgentName,
+            periodId: approval.periodId,
+            egressModeId: approval.egressModeId,
             isTainted: approval.tainted,
             approvedOnName: approval.approvedOnDeviceName,
             approvedAt: sidecarDate(millis: approval.approvedAtMillis),

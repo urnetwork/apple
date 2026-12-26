@@ -25,6 +25,10 @@ enum LastingApprovalsWords {
         SdkSidecarStandingKindDevice: "approvals_lasting_shell",
         SdkSidecarStandingKindNetwork: "approval_act_share",
         SdkSidecarStandingKindAccess: "approval_act_access_request",
+        SdkSidecarStandingKindExpose: "approval_act_expose",
+        SdkSidecarStandingKindEgress: "approval_act_egress_change",
+        SdkSidecarStandingKindGroupAddress: "approval_act_alias_create",
+        SdkSidecarStandingKindSpendingLimit: "approval_act_compute_budget_raise",
     ]
 
     /// What was approved, in a few words. A kind that this version doesn't
@@ -50,8 +54,32 @@ enum LastingApprovalsWords {
         case SdkSidecarStandingKindProgramShare, SdkSidecarStandingKindProgramSchedule:
             return sidecarName(approval.name)
         default:
-            // a host, a repository, a socket
+            // a host, a repository, a socket, a port, an address, an amount
             return sidecarAddress(approval.name)
+        }
+    }
+
+    /// How a device reaches the internet by it, or whose spending limit it is
+    /// and for how long that counts. Nil for every other kind, and nothing of a
+    /// value that this version doesn't know.
+    static func setting(_ approval: Approval) -> String? {
+        switch approval.kindId {
+        case SdkSidecarStandingKindEgress:
+            switch approval.egressModeId {
+            case SdkSidecarStandingEgressExits: return sidecarText("approval_word_internet_chosen")
+            case SdkSidecarStandingEgressNone: return sidecarText("approval_word_internet_none")
+            default: return nil
+            }
+        case SdkSidecarStandingKindSpendingLimit:
+            var period: String?
+            switch approval.periodId {
+            case SdkSidecarStandingPeriodDay: period = sidecarText("approval_word_per_day")
+            case SdkSidecarStandingPeriodMonth: period = sidecarText("approval_word_per_month")
+            default: break
+            }
+            return KitRules.facts([period, approval.forAgentName.isEmpty ? nil : sidecarName(approval.forAgentName)])
+        default:
+            return nil
         }
     }
 
@@ -92,7 +120,8 @@ enum LastingApprovalsWords {
     /// Its line in the list: what it is for, on which computer, and until when.
     static func facts(_ approval: Approval) -> String? {
         KitRules.facts([
-            unnamedAct(approval), name(approval), host(approval), device(approval), uses(approval), end(approval),
+            unnamedAct(approval), name(approval), setting(approval), host(approval), device(approval), uses(approval),
+            end(approval),
         ])
     }
 
@@ -101,13 +130,17 @@ enum LastingApprovalsWords {
         let when = ended.endedAt.map(date)
         let place = ended.endedOnName.isEmpty
             ? when : when.map { sidecarText("approvals_lasting_ended_on", sidecarName(ended.endedOnName), $0) }
-        return KitRules.facts([unnamedAct(approval), name(approval), host(approval), device(approval), place])
+        return KitRules.facts([
+            unnamedAct(approval), name(approval), setting(approval), host(approval), device(approval), place,
+        ])
     }
 
     /// What it is and what it is for, as the question before a Take back and
     /// what came of one name it.
     static func what(_ approval: Approval) -> String {
-        KitRules.facts([title(approval), unnamedAct(approval), name(approval), host(approval), device(approval)]) ?? ""
+        KitRules.facts([
+            title(approval), unnamedAct(approval), name(approval), setting(approval), host(approval), device(approval),
+        ]) ?? ""
     }
 
     /// Why there is no Take back here.
@@ -142,6 +175,8 @@ enum LastingApprovalsWords {
         case SdkSidecarStandingOutcomeNotConfirmed: return "approvals_lasting_not_confirmed"
         case SdkSidecarStandingOutcomeNoKey: return "other_device_no_key_here"
         case SdkSidecarStandingOutcomeUnsure: return "approvals_lasting_unsure"
+        // it stands until the person says yes to one more request
+        case SdkSidecarStandingOutcomeAsks: return "approvals_lasting_asks"
         default: return "approvals_lasting_still"
         }
     }
@@ -162,6 +197,14 @@ enum LastingApprovalsWords {
             return sidecarText("approvals_lasting_ask_body")
         case SdkSidecarStandingKindNetwork:
             return sidecarText("approvals_lasting_ask_network")
+        case SdkSidecarStandingKindExpose:
+            return sidecarText("approvals_lasting_ask_expose")
+        case SdkSidecarStandingKindEgress:
+            return sidecarText("approvals_lasting_ask_egress")
+        case SdkSidecarStandingKindGroupAddress:
+            return sidecarText("approvals_lasting_ask_address")
+        case SdkSidecarStandingKindSpendingLimit:
+            return sidecarText("approvals_lasting_ask_limit")
         default:
             let device = approval.deviceName.isEmpty ? approval.targetDeviceName : approval.deviceName
             return device.isEmpty
